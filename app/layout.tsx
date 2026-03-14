@@ -18,10 +18,43 @@ const inter = Inter({
   display: 'swap',
 })
 
+const siteUrl = 'https://adrunners.ca'
+const siteTitle = 'AdRunners | Door Hanger Printing & Distribution in the GTA'
+const siteDescription =
+  'High-quality door hanger printing and reliable neighbourhood distribution in the Greater Toronto Area. We put your business in front of real households — guaranteed.'
+
 export const metadata: Metadata = {
-  title: 'AdRunners | Door Hanger Printing & Distribution in the GTA',
-  description: 'High-quality door hanger printing and reliable neighbourhood distribution in the Greater Toronto Area. We put your business in front of real households.',
-  generator: 'AdRunners',
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  keywords: [
+    'door hanger advertising',
+    'door hanger distribution GTA',
+    'flyer delivery Toronto',
+    'neighbourhood marketing',
+    'direct mail alternative',
+    'Mississauga flyer distribution',
+    'Oakville door hangers',
+    'local business advertising Toronto',
+  ],
+  authors: [{ name: 'AdRunners' }],
+  openGraph: {
+    type: 'website',
+    url: siteUrl,
+    title: siteTitle,
+    description: siteDescription,
+    siteName: 'AdRunners',
+    locale: 'en_CA',
+  },
+  twitter: {
+    card: 'summary',
+    title: siteTitle,
+    description: siteDescription,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: [
       {
