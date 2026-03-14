@@ -332,6 +332,21 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 2px 8px rgba(43, 146, 217, 0.4);
 }
 
+/* ─── Reduced motion accessibility ──────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .fade-left, .fade-right, .scale-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .badge-float, .scroll-progress-bar {
+    animation: none !important;
+  }
+  .btn-shimmer::after {
+    animation: none !important;
+  }
+}
+
 /* ─── Section divider line ───────────────────────────────── */
 .section-tag {
   font-family: var(--font-sans), system-ui, sans-serif;

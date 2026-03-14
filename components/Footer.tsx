@@ -16,12 +16,6 @@ export function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-5">
 
           {/* Logo */}
-          {/*
-            Using logo-white.svg (white-text version for dark background).
-            To swap in the actual logo from your Drive ZIP:
-            1. Copy the white/inverted logo file into /public/ as "logo-white.svg"
-            2. No other code changes needed — the Image tag below handles it.
-          */}
           <Link href="/" className="group flex items-center transition-opacity hover:opacity-80">
             <Image
               src="/logo-white.svg"

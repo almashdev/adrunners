@@ -31,6 +31,9 @@ export async function generateMetadata({
   return {
     title: area.metaTitle,
     description: area.metaDescription,
+    alternates: {
+      canonical: `https://adrunners.ca/areas/${area.slug}`,
+    },
   }
 }
 
