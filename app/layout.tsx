@@ -47,13 +47,16 @@ export const metadata: Metadata = {
     locale: 'en_CA',
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: siteTitle,
     description: siteDescription,
   },
   robots: {
     index: true,
     follow: true,
+  },
+  alternates: {
+    canonical: siteUrl,
   },
   icons: {
     icon: [
@@ -86,8 +89,32 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en-CA">
       <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'LocalBusiness',
+              name: 'AdRunners',
+              description: siteDescription,
+              url: siteUrl,
+              email: 'hello@adrunners.ca',
+              areaServed: [
+                'Mississauga', 'Oakville', 'Etobicoke', 'Brampton', 'Burlington',
+                'Greater Toronto Area',
+              ],
+              serviceType: [
+                'Door Hanger Printing',
+                'Door Hanger Distribution',
+                'Flyer Distribution',
+                'Direct Mail Marketing',
+              ],
+              sameAs: [siteUrl],
+            }),
+          }}
+        />
         {children}
         <Analytics />
         <SpeedInsights />
