@@ -50,26 +50,21 @@ export function Navbar() {
           <div className="flex h-16 items-center justify-between">
 
             {/* LOGO */}
-            <Link href="/" className="flex items-center gap-2.5 group">
-              {/*
-                LOGO: Once you extract the logo from the ZIP, place the full logo file in /public/
-                and replace the contents of this <Link> with:
-                <Image src="/logo.svg" alt="AdRunners" width={160} height={44} priority />
-              */}
-              <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md transition-transform duration-200 group-hover:scale-105">
-                <Image
-                  src="/icon.svg"
-                  alt="AdRunners icon"
-                  width={32}
-                  height={32}
-                  priority
-                  className="h-full w-full object-contain"
-                />
-              </div>
-              <span className="font-display text-[1.2rem] font-[800] leading-none tracking-tight">
-                <span className="text-black">Ad</span>
-                <span className="text-orange">Runners</span>
-              </span>
+            {/*
+              Using logo.svg (SVG approximation). To swap in the actual logo:
+              1. Copy your logo PNG/SVG from the Drive ZIP into /public/ as "logo.svg"
+              2. The Image tag below will automatically use it — no other changes needed.
+              For the footer dark version, also add "logo-white.svg" to /public/.
+            */}
+            <Link href="/" className="flex items-center group">
+              <Image
+                src="/logo.svg"
+                alt="AdRunners"
+                width={180}
+                height={44}
+                priority
+                className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+              />
             </Link>
 
             {/* Desktop Navigation */}
@@ -127,12 +122,8 @@ export function Navbar() {
           }`}
         >
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2" onClick={() => setMobileOpen(false)}>
-              <Image src="/icon.svg" alt="AdRunners" width={28} height={28} />
-              <span className="font-display text-lg font-[800]">
-                <span className="text-black">Ad</span>
-                <span className="text-orange">Runners</span>
-              </span>
+            <Link href="/" className="flex items-center" onClick={() => setMobileOpen(false)}>
+              <Image src="/logo.svg" alt="AdRunners" width={150} height={36} className="h-8 w-auto object-contain" />
             </Link>
             <button
               onClick={() => setMobileOpen(false)}

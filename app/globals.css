@@ -8,9 +8,10 @@
   --black: #0d0d0d;
   --white: #fafaf8;
   --cream: #f5f3ee;
-  --orange: #e85c2b;
-  --orange-dark: #c44920;
-  --orange-light: #f7ede7;
+  /* Logo blue — extracted from AdRunners brand mark */
+  --orange: #2B92D9;
+  --orange-dark: #1B7AB8;
+  --orange-light: #E6F3FA;
   --mid: #6b6660;
   --border-color: #e2ddd8;
 
@@ -109,8 +110,8 @@
 
 /* Glow pulse for borders */
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 92, 43, 0); }
-  50%       { box-shadow: 0 0 20px 4px rgba(232, 92, 43, 0.25); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(43, 146, 217, 0); }
+  50%       { box-shadow: 0 0 20px 4px rgba(43, 146, 217, 0.25); }
 }
 
 /* Fade + slide up (base) */
@@ -145,8 +146,8 @@
 
 /* Card hover border glow pulse */
 @keyframes border-glow {
-  0%, 100% { border-color: rgba(232, 92, 43, 0.4); }
-  50%       { border-color: rgba(232, 92, 43, 0.9); }
+  0%, 100% { border-color: rgba(43, 146, 217, 0.4); }
+  50%       { border-color: rgba(43, 146, 217, 0.9); }
 }
 
 /* Rotating ring around icon */
@@ -180,7 +181,7 @@ html {
   top: 0;
   left: 0;
   height: 3px;
-  background: linear-gradient(90deg, #e85c2b, #f7a07a);
+  background: linear-gradient(90deg, #2B92D9, #71C0F0);
   z-index: 100;
   transform-origin: left;
   transition: transform 0.05s linear;
@@ -273,8 +274,8 @@ html {
 }
 .card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(232, 92, 43, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
-  border-color: rgba(232, 92, 43, 0.45);
+  box-shadow: 0 12px 40px rgba(43, 146, 217, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: rgba(43, 146, 217, 0.45);
 }
 
 /* ─── Floating Badge ─────────────────────────────────────── */
@@ -310,25 +311,25 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 22px;
   height: 22px;
-  background: #e85c2b;
+  background: #2B92D9;
   border-radius: 50%;
   cursor: pointer;
   border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(232, 92, 43, 0.4);
+  box-shadow: 0 2px 8px rgba(43, 146, 217, 0.4);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  box-shadow: 0 4px 16px rgba(232, 92, 43, 0.5);
+  box-shadow: 0 4px 16px rgba(43, 146, 217, 0.5);
 }
 input[type="range"]::-moz-range-thumb {
   width: 22px;
   height: 22px;
-  background: #e85c2b;
+  background: #2B92D9;
   border-radius: 50%;
   cursor: pointer;
   border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(232, 92, 43, 0.4);
+  box-shadow: 0 2px 8px rgba(43, 146, 217, 0.4);
 }
 
 /* ─── Section divider line ───────────────────────────────── */
