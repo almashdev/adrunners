@@ -50,12 +50,6 @@ export function Navbar() {
           <div className="flex h-16 items-center justify-between">
 
             {/* LOGO */}
-            {/*
-              Using logo.svg (SVG approximation). To swap in the actual logo:
-              1. Copy your logo PNG/SVG from the Drive ZIP into /public/ as "logo.svg"
-              2. The Image tag below will automatically use it — no other changes needed.
-              For the footer dark version, also add "logo-white.svg" to /public/.
-            */}
             <Link href="/" className="flex items-center group">
               <Image
                 src="/logo.svg"
