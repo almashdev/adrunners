@@ -98,7 +98,7 @@ export function Hero() {
       {/* Static corner glow */}
       <div
         className="pointer-events-none absolute -top-20 -right-20 h-[600px] w-[600px] rounded-full opacity-20"
-        style={{ background: 'radial-gradient(circle, rgba(232,92,43,0.9) 0%, transparent 68%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(43, 146, 217,0.9) 0%, transparent 68%)' }}
       />
 
       {/* Mouse-tracking glow */}
@@ -106,7 +106,7 @@ export function Hero() {
         ref={glowRef}
         className="pointer-events-none absolute h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-700 hover:opacity-100"
         style={{
-          background: 'radial-gradient(circle, rgba(232,92,43,0.18) 0%, transparent 65%)',
+          background: 'radial-gradient(circle, rgba(43, 146, 217,0.18) 0%, transparent 65%)',
           top: '30%',
           left: '70%',
           transition: 'left 0.12s ease-out, top 0.12s ease-out, opacity 0.7s',
@@ -155,7 +155,7 @@ export function Hero() {
               Generate
               <span
                 className="absolute -inset-x-2 -inset-y-1 rounded-lg opacity-20 blur-xl"
-                style={{ background: 'rgba(232,92,43,0.8)' }}
+                style={{ background: 'rgba(43, 146, 217,0.8)' }}
                 aria-hidden="true"
               />
             </span>{' '}

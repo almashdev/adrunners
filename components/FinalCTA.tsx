@@ -12,7 +12,7 @@ export function FinalCTA() {
       <div
         className="pointer-events-none absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
-          background: 'radial-gradient(circle, rgba(232,92,43,0.55) 0%, transparent 60%)',
+          background: 'radial-gradient(circle, rgba(43, 146, 217,0.55) 0%, transparent 60%)',
           animation: 'pulse-dot 4s ease-in-out infinite',
         }}
         aria-hidden="true"

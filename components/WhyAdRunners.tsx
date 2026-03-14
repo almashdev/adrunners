@@ -109,7 +109,7 @@ function ExclusivityCard() {
       {/* Subtle glow inside card */}
       <div
         className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full opacity-30"
-        style={{ background: 'radial-gradient(circle, rgba(232,92,43,0.7) 0%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(43, 146, 217,0.7) 0%, transparent 70%)' }}
         aria-hidden="true"
       />
 

@@ -17,18 +17,19 @@ export function Footer() {
 
           {/* Logo */}
           {/*
-            LOGO: Once you extract the logo from the ZIP, replace the block below with:
-            <Link href="/"><Image src="/logo-white.svg" alt="AdRunners" width={140} height={40} /></Link>
-            (Use a white/inverted version of the logo for the dark footer background)
+            Using logo-white.svg (white-text version for dark background).
+            To swap in the actual logo from your Drive ZIP:
+            1. Copy the white/inverted logo file into /public/ as "logo-white.svg"
+            2. No other code changes needed — the Image tag below handles it.
           */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="h-7 w-7 shrink-0 overflow-hidden rounded-md opacity-80 transition-opacity group-hover:opacity-100">
-              <Image src="/icon.svg" alt="AdRunners" width={28} height={28} className="h-full w-full object-contain" />
-            </div>
-            <span className="font-display text-[1.1rem] font-[800] leading-none">
-              <span className="text-white">Ad</span>
-              <span className="text-orange">Runners</span>
-            </span>
+          <Link href="/" className="group flex items-center transition-opacity hover:opacity-80">
+            <Image
+              src="/logo-white.svg"
+              alt="AdRunners"
+              width={160}
+              height={40}
+              className="h-8 w-auto object-contain"
+            />
           </Link>
 
           {/* Links */}
