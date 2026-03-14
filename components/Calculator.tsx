@@ -87,28 +87,30 @@ export function Calculator() {
           {/* Main card */}
           <div className="mt-12 rounded-2xl border border-border bg-cream p-6 lg:p-12">
             {/* Tabs */}
-            <div className="mb-8 w-fit rounded-lg border border-border bg-white p-1">
-              <div className="flex">
-                {(['Printing', 'Distribution', 'Bundle Both'] as Tab[]).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setTab(t)}
-                    className={`rounded-md px-4 py-2 text-sm font-semibold transition-colors ${
-                      tab === t
-                        ? 'bg-black text-white'
-                        : 'text-mid hover:text-black'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
+            <div className="mb-8 overflow-x-auto">
+              <div className="w-fit rounded-lg border border-border bg-white p-1">
+                <div className="flex">
+                  {(['Printing', 'Distribution', 'Bundle Both'] as Tab[]).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setTab(t)}
+                      className={`min-h-[44px] whitespace-nowrap rounded-md px-4 py-2.5 text-sm font-semibold transition-colors ${
+                        tab === t
+                          ? 'bg-black text-white'
+                          : 'text-mid hover:text-black'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
             {/* Two-column layout */}
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_340px]">
               {/* Fields column */}
-              <div className="space-y-8">
+              <div className="order-2 lg:order-1 space-y-8">
                 {/* Print fields */}
                 {showPrint && (
                   <div className="space-y-6">
@@ -257,7 +259,7 @@ export function Calculator() {
               </div>
 
               {/* Estimate panel */}
-              <div className="rounded-2xl bg-black p-8 lg:sticky lg:top-24 lg:self-start">
+              <div className="order-1 lg:order-2 rounded-2xl bg-black p-8 lg:sticky lg:top-24 lg:self-start">
                 <h3 className="font-display text-xl font-bold text-white">
                   Your Estimate
                 </h3>
@@ -347,7 +349,7 @@ function RadioOption({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-md border-2 px-4 py-2 text-sm font-semibold transition-all ${
+      className={`min-h-[44px] rounded-md border-2 px-4 py-2.5 text-sm font-semibold transition-all ${
         selected
           ? 'border-orange bg-orange-light text-orange'
           : 'border-border text-mid hover:border-black/30'
