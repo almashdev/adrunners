@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans, Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -17,10 +18,43 @@ const inter = Inter({
   display: 'swap',
 })
 
+const siteUrl = 'https://adrunners.ca'
+const siteTitle = 'AdRunners | Door Hanger Printing & Distribution in the GTA'
+const siteDescription =
+  'High-quality door hanger printing and reliable neighbourhood distribution in the Greater Toronto Area. We put your business in front of real households — guaranteed.'
+
 export const metadata: Metadata = {
-  title: 'AdRunners | Door Hanger Printing & Distribution in the GTA',
-  description: 'High-quality door hanger printing and reliable neighbourhood distribution in the Greater Toronto Area. We put your business in front of real households.',
-  generator: 'AdRunners',
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  keywords: [
+    'door hanger advertising',
+    'door hanger distribution GTA',
+    'flyer delivery Toronto',
+    'neighbourhood marketing',
+    'direct mail alternative',
+    'Mississauga flyer distribution',
+    'Oakville door hangers',
+    'local business advertising Toronto',
+  ],
+  authors: [{ name: 'AdRunners' }],
+  openGraph: {
+    type: 'website',
+    url: siteUrl,
+    title: siteTitle,
+    description: siteDescription,
+    siteName: 'AdRunners',
+    locale: 'en_CA',
+  },
+  twitter: {
+    card: 'summary',
+    title: siteTitle,
+    description: siteDescription,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: [
       {
@@ -56,6 +90,7 @@ export default function RootLayout({
       <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}>
         {children}
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )

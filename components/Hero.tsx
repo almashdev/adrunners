@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 
 const stats = [
@@ -82,7 +83,7 @@ export function Hero() {
   }, [])
 
   return (
-    <section ref={sectionRef} className="relative min-h-screen bg-black pt-16 overflow-hidden">
+    <section ref={sectionRef} className="relative bg-black pt-16 overflow-hidden">
       {/* Line grid overlay */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -120,7 +121,26 @@ export function Hero() {
         style={{ background: 'linear-gradient(to bottom, transparent, rgba(13,13,13,0.6))' }}
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 pt-20 pb-16 sm:px-6 lg:px-8 lg:pt-32">
+      <div className="relative mx-auto max-w-7xl px-4 pt-14 pb-14 sm:px-6 lg:px-8 lg:pt-20">
+        {/* Logo */}
+        <div
+          className="mb-8 flex justify-center lg:justify-start"
+          style={{
+            opacity: badgeVisible ? 1 : 0,
+            transform: badgeVisible ? 'translateY(0)' : 'translateY(-12px)',
+            transition: 'opacity 0.5s ease, transform 0.5s cubic-bezier(0.22,1,0.36,1)',
+          }}
+        >
+          <Image
+            src="/logo-white.svg"
+            alt="AdRunners"
+            width={220}
+            height={52}
+            priority
+            className="h-12 w-auto object-contain"
+          />
+        </div>
+
         {/* Badge */}
         <div
           className="mb-8 flex justify-center lg:justify-start"
