@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { useFadeUp } from '@/hooks/useFadeUp'
 
@@ -35,6 +36,15 @@ export function FinalCTA() {
         ref={contentRef}
         className="fade-up relative mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8"
       >
+        <div className="mb-6 flex justify-center">
+          <Image
+            src="/logo-white.svg"
+            alt="AdRunners"
+            width={200}
+            height={48}
+            className="h-10 w-auto object-contain opacity-90"
+          />
+        </div>
         <span className="section-tag text-white/40">Ready to grow?</span>
         <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
           Get in the Next Door Hanger Campaign
