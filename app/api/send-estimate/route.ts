@@ -4,8 +4,6 @@ import { Resend } from 'resend'
 // NOTE: adrunners.ca must be verified in your Resend dashboard before emails will send.
 // See: https://resend.com/docs/dashboard/domains/introduction
 
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 interface EstimateConfig {
   tab: string
   size?: string
@@ -23,6 +21,7 @@ interface EstimateConfig {
 }
 
 export async function POST(request: Request) {
+  const resend = new Resend(process.env.RESEND_API_KEY)
   try {
     const body = await request.json()
     const { name, businessName, email, phone, config } = body as {
