@@ -8,9 +8,10 @@
   --black: #0d0d0d;
   --white: #fafaf8;
   --cream: #f5f3ee;
-  --orange: #e85c2b;
-  --orange-dark: #c44920;
-  --orange-light: #f7ede7;
+  /* Logo blue — extracted from AdRunners brand mark */
+  --orange: #2B92D9;
+  --orange-dark: #1B7AB8;
+  --orange-light: #E6F3FA;
   --mid: #6b6660;
   --border-color: #e2ddd8;
 
@@ -38,10 +39,10 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --font-display: var(--font-syne), system-ui, sans-serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-display: var(--font-display), system-ui, sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  
+
   /* AdRunners Colors */
   --color-black: var(--black);
   --color-white: var(--white);
@@ -51,7 +52,7 @@
   --color-orange-light: var(--orange-light);
   --color-mid: var(--mid);
   --color-border: var(--border);
-  
+
   /* System Colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -71,23 +72,94 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Marquee Animation */
+/* ─── Keyframes ──────────────────────────────────────────── */
+
+/* Marquee */
 @keyframes marquee {
   from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  to   { transform: translateX(-50%); }
 }
 
-/* Pulse Animation for Badge */
+/* Badge pulsing dot */
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.15); }
+  50%       { opacity: 0.6; transform: scale(1.2); }
+}
+
+/* Badge float */
+@keyframes float-badge {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-5px); }
+}
+
+/* Shimmer sweep on buttons */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%) skewX(-15deg); }
+  100% { transform: translateX(250%) skewX(-15deg); }
+}
+
+/* Scroll progress bar fill */
+@keyframes none {}
+
+/* Glow pulse for borders */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(43, 146, 217, 0); }
+  50%       { box-shadow: 0 0 20px 4px rgba(43, 146, 217, 0.25); }
+}
+
+/* Fade + slide up (base) */
+@keyframes fade-up-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Slide in from left */
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-32px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Slide in from right */
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(32px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Scale in */
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Counter number tick */
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Card hover border glow pulse */
+@keyframes border-glow {
+  0%, 100% { border-color: rgba(43, 146, 217, 0.4); }
+  50%       { border-color: rgba(43, 146, 217, 0.9); }
+}
+
+/* Rotating ring around icon */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ─── Base Layer ─────────────────────────────────────────── */
+
+html {
+  scroll-behavior: smooth;
 }
 
 @layer base {
@@ -96,25 +168,135 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans), system-ui, sans-serif;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
+    font-family: var(--font-display), system-ui, sans-serif;
   }
 }
 
-/* Fade up animation classes */
-.fade-up {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+/* ─── Scroll Progress Bar ────────────────────────────────── */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2B92D9, #71C0F0);
+  z-index: 100;
+  transform-origin: left;
+  transition: transform 0.05s linear;
 }
 
+/* ─── Fade Up (Intersection Observer) ───────────────────── */
+.fade-up {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .fade-up.visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Custom range slider */
+/* Stagger delays for grouped card animations */
+.stagger-1 { transition-delay: 0ms; }
+.stagger-2 { transition-delay: 100ms; }
+.stagger-3 { transition-delay: 200ms; }
+.stagger-4 { transition-delay: 300ms; }
+.stagger-5 { transition-delay: 400ms; }
+.stagger-6 { transition-delay: 500ms; }
+
+/* Slide variants */
+.fade-left {
+  opacity: 0;
+  transform: translateX(-32px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fade-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.fade-right {
+  opacity: 0;
+  transform: translateX(32px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fade-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.scale-in {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scale-in.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ─── Shimmer Button ─────────────────────────────────────── */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+  transform: skewX(-15deg);
+  transition: none;
+}
+.btn-shimmer:hover::after {
+  animation: shimmer 0.65s ease-out forwards;
+}
+
+/* ─── Card Hover Glow ────────────────────────────────────── */
+.card-hover {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(43, 146, 217, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: rgba(43, 146, 217, 0.45);
+}
+
+/* ─── Floating Badge ─────────────────────────────────────── */
+.badge-float {
+  animation: float-badge 3.5s ease-in-out infinite;
+}
+
+/* ─── Stats Counter ──────────────────────────────────────── */
+.stat-value {
+  display: inline-block;
+  animation: count-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ─── Step Card Number ───────────────────────────────────── */
+.step-number {
+  font-family: var(--font-display), system-ui, sans-serif;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ─── Custom Range Slider ────────────────────────────────── */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -124,25 +306,38 @@ input[type="range"] {
   border-radius: 3px;
   outline: none;
 }
-
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
-  background: #e85c2b;
+  width: 22px;
+  height: 22px;
+  background: #2B92D9;
   border-radius: 50%;
   cursor: pointer;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(43, 146, 217, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 4px 16px rgba(43, 146, 217, 0.5);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background: #2B92D9;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(43, 146, 217, 0.4);
 }
 
-input[type="range"]::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  background: #e85c2b;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+/* ─── Section divider line ───────────────────────────────── */
+.section-tag {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mid);
 }
