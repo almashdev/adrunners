@@ -74,7 +74,7 @@ export async function POST(request: Request) {
       <p><strong>Phone:</strong> ${phone || 'Not provided'}</p>
       
       <h3>Campaign Configuration</h3>
-      <pre style="background: #f5f3ee; padding: 16px; border-radius: 8px; font-family: monospace;">
+      <pre style="background: #f0f7fd; padding: 16px; border-radius: 8px; font-family: monospace; border-left: 3px solid #2B92D9;">
 ${configSummary}
       </pre>
     `
