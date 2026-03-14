@@ -2,7 +2,16 @@
 
 import { useEffect, useRef } from 'react'
 
-export function useFadeUp<T extends HTMLElement = HTMLDivElement>() {
+/**
+ * Returns a ref. When element enters viewport (threshold: 0.12),
+ * adds class "visible" which triggers the transition defined in globals.css.
+ *
+ * Apply class "fade-up", "fade-left", "fade-right", or "scale-in"
+ * to the element alongside the ref.
+ */
+export function useFadeUp<T extends HTMLElement = HTMLDivElement>(
+  threshold = 0.12,
+) {
   const ref = useRef<T>(null)
 
   useEffect(() => {
@@ -18,7 +27,7 @@ export function useFadeUp<T extends HTMLElement = HTMLDivElement>() {
           }
         })
       },
-      { threshold: 0.12 }
+      { threshold },
     )
 
     observer.observe(element)
@@ -26,7 +35,7 @@ export function useFadeUp<T extends HTMLElement = HTMLDivElement>() {
     return () => {
       observer.disconnect()
     }
-  }, [])
+  }, [threshold])
 
   return ref
 }
