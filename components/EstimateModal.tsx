@@ -165,7 +165,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                   onChange={(e) =>
                     setFormState({ ...formState, name: e.target.value })
                   }
-                  className="w-full rounded-md border-[1.5px] border-border px-4 py-3 text-sm transition-colors focus:border-orange focus:outline-none"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/15 hover:border-mid/60"
                 />
                 <input
                   type="text"
@@ -175,7 +175,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                   onChange={(e) =>
                     setFormState({ ...formState, businessName: e.target.value })
                   }
-                  className="w-full rounded-md border-[1.5px] border-border px-4 py-3 text-sm transition-colors focus:border-orange focus:outline-none"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/15 hover:border-mid/60"
                 />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -187,7 +187,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                   onChange={(e) =>
                     setFormState({ ...formState, email: e.target.value })
                   }
-                  className="w-full rounded-md border-[1.5px] border-border px-4 py-3 text-sm transition-colors focus:border-orange focus:outline-none"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/15 hover:border-mid/60"
                 />
                 <input
                   type="tel"
@@ -196,7 +196,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                   onChange={(e) =>
                     setFormState({ ...formState, phone: e.target.value })
                   }
-                  className="w-full rounded-md border-[1.5px] border-border px-4 py-3 text-sm transition-colors focus:border-orange focus:outline-none"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/15 hover:border-mid/60"
                 />
               </div>
 
@@ -205,7 +205,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange px-6 py-4 font-semibold text-white transition-colors hover:bg-orange-dark disabled:opacity-50"
+                className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-orange px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-orange-dark hover:shadow-lg hover:shadow-orange/25 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
               </button>

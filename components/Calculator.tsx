@@ -73,13 +73,11 @@ export function Calculator() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div ref={headerRef} className="fade-up">
-            <span className="text-sm font-medium uppercase tracking-wide text-mid">
-              Pricing Calculator
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-extrabold text-black sm:text-4xl">
+            <span className="section-tag">Pricing Calculator</span>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
               Get an Instant Estimate
             </h2>
-            <div className="mt-4 h-[3px] w-12 bg-orange" />
+            <div className="mt-4 h-[3px] w-12 rounded-full bg-orange" />
             <p className="mt-4 max-w-xl text-mid">
               Configure your campaign below and get a ballpark price. When you&apos;re
               ready, submit it directly as an inquiry.
@@ -259,7 +257,7 @@ export function Calculator() {
               </div>
 
               {/* Estimate panel */}
-              <div className="rounded-xl bg-black p-8 lg:sticky lg:top-24 lg:self-start">
+              <div className="rounded-2xl bg-black p-8 lg:sticky lg:top-24 lg:self-start">
                 <h3 className="font-display text-xl font-bold text-white">
                   Your Estimate
                 </h3>
@@ -302,7 +300,7 @@ export function Calculator() {
 
                 <button
                   onClick={() => setModalOpen(true)}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange px-6 py-4 font-semibold text-white transition-colors hover:bg-orange-dark"
+                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-orange px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-orange-dark hover:shadow-lg hover:shadow-orange/25 hover:-translate-y-0.5"
                 >
                   Submit This Estimate as Inquiry <span aria-hidden="true">→</span>
                 </button>
