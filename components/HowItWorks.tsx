@@ -29,6 +29,8 @@ const steps = [
   },
 ]
 
+const staggerClasses = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4']
+
 export function HowItWorks() {
   const headerRef = useFadeUp()
 
@@ -37,19 +39,17 @@ export function HowItWorks() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div ref={headerRef} className="fade-up">
-          <span className="text-sm font-medium uppercase tracking-wide text-mid">
-            Process
-          </span>
-          <h2 className="mt-2 font-display text-3xl font-extrabold text-black sm:text-4xl">
+          <span className="section-tag">Process</span>
+          <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
             Simple. Done for you. Start to finish.
           </h2>
-          <div className="mt-4 h-[3px] w-12 bg-orange" />
+          <div className="mt-4 h-[3px] w-12 rounded-full bg-orange" />
         </div>
 
         {/* Cards */}
-        <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step) => (
-            <StepCard key={step.number} step={step} />
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step, index) => (
+            <StepCard key={step.number} step={step} stagger={staggerClasses[index]} />
           ))}
         </div>
       </div>
@@ -59,31 +59,41 @@ export function HowItWorks() {
 
 function StepCard({
   step,
+  stagger,
 }: {
   step: { number: string; icon: string; title: string; body: string }
+  stagger: string
 }) {
   const ref = useFadeUp()
 
   return (
     <div
       ref={ref}
-      className="fade-up group relative overflow-hidden rounded-xl border border-border bg-white p-8 transition-all hover:-translate-y-1 hover:shadow-xl"
+      className={`fade-up ${stagger} card-hover group relative overflow-hidden rounded-2xl border border-border bg-white p-8 cursor-default`}
     >
-      {/* Large step number */}
-      <span className="absolute -right-2 -top-4 font-display text-6xl font-extrabold text-orange-light">
+      {/* Large step number — decorative */}
+      <span
+        className="step-number pointer-events-none absolute -right-3 -top-5 select-none text-7xl font-extrabold text-orange-light/80 transition-all duration-300 group-hover:text-orange-light"
+        aria-hidden="true"
+      >
         {step.number}
       </span>
 
+      {/* Orange accent line at top on hover */}
+      <div className="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-orange opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
       {/* Icon */}
-      <div className="relative z-10 mb-4 text-3xl">{step.icon}</div>
+      <div className="relative z-10 mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-light text-2xl transition-transform duration-200 group-hover:scale-110">
+        {step.icon}
+      </div>
 
       {/* Title */}
-      <h3 className="relative z-10 font-display text-lg font-bold text-black">
+      <h3 className="relative z-10 font-display text-[1.05rem] font-bold leading-snug text-black">
         {step.title}
       </h3>
 
       {/* Body */}
-      <p className="relative z-10 mt-2 text-sm leading-relaxed text-mid">
+      <p className="relative z-10 mt-2.5 text-sm leading-relaxed text-mid">
         {step.body}
       </p>
     </div>
