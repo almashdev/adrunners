@@ -1,30 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 76" width="460" height="76" role="img" aria-label="AdRunners">
-  <!--
-    Logo approximation — replicate by dropping your actual logo file here as logo-white.svg
-    Dark version: white "RUNNERS" for black/dark backgrounds (Footer, dark sections)
-  -->
-
-  <!-- "Ad" — blue italic serif -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 72" width="420" height="72" role="img" aria-label="AdRunners">
+  <!-- "Ad" — blue serif -->
   <text
     x="2"
-    y="62"
+    y="58"
     font-family="'Georgia', 'Times New Roman', 'Palatino Linotype', serif"
-    font-style="italic"
-    font-size="68"
+    font-size="66"
     font-weight="700"
     fill="#2B92D9"
-    letter-spacing="-1"
+    letter-spacing="-2"
   >Ad</text>
 
-  <!-- "RUNNERS" — bold condensed white -->
+  <!-- "RUNNERS" — bold condensed white, forward italic -->
   <text
-    x="104"
-    y="62"
-    font-family="'Impact', 'Arial Narrow', 'Helvetica Neue Condensed', 'Helvetica Neue', sans-serif"
-    font-size="56"
+    x="90"
+    y="58"
+    font-family="'Arial Black', 'Impact', 'Haettenschweiler', sans-serif"
+    font-size="58"
     font-weight="900"
-    fill="#fafaf8"
-    letter-spacing="2"
-    transform="skewX(-7)"
+    fill="#ffffff"
+    letter-spacing="1"
+    transform="skewX(-8)"
   >RUNNERS</text>
 </svg>
