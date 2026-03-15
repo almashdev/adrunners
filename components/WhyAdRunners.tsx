@@ -114,7 +114,7 @@ function ExclusivityCard() {
       />
 
       <h3 className="relative font-display text-xl font-bold text-white leading-snug">
-        🔒 Industry Exclusivity —{' '}
+        🔒 Industry Exclusivity:{' '}
         <span className="text-orange">Your Competitive Edge</span>
       </h3>
       <p className="relative mt-4 leading-relaxed text-white/60">

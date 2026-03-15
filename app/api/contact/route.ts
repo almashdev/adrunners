@@ -44,7 +44,7 @@ ${message ? `Message: ${message}` : ''}
       from: 'AdRunners <hello@adrunners.ca>',
       to: process.env.CONTACT_EMAIL || 'hello@adrunners.ca',
       replyTo: email,
-      subject: `New Campaign Inquiry — ${businessName}`,
+      subject: `New Campaign Inquiry - ${businessName}`,
       html: emailHtml,
       text: emailText,
     })

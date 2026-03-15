@@ -184,7 +184,7 @@ export function Hero() {
 
           {/* Subheadline */}
           <p className="mt-6 max-w-2xl text-center text-lg leading-relaxed text-white/60 lg:text-left font-medium">
-            High-quality printing and reliable neighbourhood distribution — done
+            High-quality printing and reliable neighbourhood distribution, done
             for you. We put your business in front of real households in the areas
             you want to grow.
           </p>
