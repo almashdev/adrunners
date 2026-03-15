@@ -21,7 +21,7 @@ const inter = Inter({
 const siteUrl = 'https://adrunners.ca'
 const siteTitle = 'AdRunners | Door Hanger Printing & Distribution in the GTA'
 const siteDescription =
-  'High-quality door hanger printing and reliable neighbourhood distribution in the Greater Toronto Area. We put your business in front of real households — guaranteed.'
+  'High-quality door hanger printing and reliable neighbourhood distribution in the Greater Toronto Area. We put your business in front of real households, guaranteed.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -90,6 +90,7 @@ export default function RootLayout({
               name: 'AdRunners',
               description: siteDescription,
               url: siteUrl,
+              telephone: '+16475753377',
               email: 'hello@adrunners.ca',
               areaServed: [
                 'Mississauga', 'Oakville', 'Etobicoke', 'Brampton', 'Burlington',

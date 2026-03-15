@@ -39,10 +39,15 @@ export function Footer() {
             ))}
           </div>
 
-          {/* Copyright */}
-          <p className="text-sm text-white/20">
-            © 2025 AdRunners. All rights reserved.
-          </p>
+          {/* Contact + Copyright */}
+          <div className="flex flex-col items-end gap-1">
+            <a href="tel:+16475753377" className="text-sm text-white/35 transition-colors hover:text-white/75">
+              +1 (647) 575-3377
+            </a>
+            <p className="text-sm text-white/20">
+              © 2025 AdRunners. All rights reserved.
+            </p>
+          </div>
         </div>
       </div>
     </footer>

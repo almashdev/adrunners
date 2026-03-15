@@ -64,7 +64,7 @@ export function WebSupport() {
             </p>
             <p className="mt-4 text-sm text-mid leading-relaxed">
               This is a secondary service. Our main focus is print and
-              distribution — but if you need the page to go with it, we can help.
+              distribution, but if you need the page to go with it, we can help.
             </p>
           </div>
         </div>
