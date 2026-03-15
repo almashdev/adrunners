@@ -9,7 +9,7 @@ const areasList = [
   { icon: '🌆', name: 'Etobicoke', slug: 'etobicoke', sub: 'Active distribution zones' },
   { icon: '🏘️', name: 'Brampton', slug: 'brampton', sub: 'Active distribution zones' },
   { icon: '🏞️', name: 'Burlington', slug: 'burlington', sub: 'Active distribution zones' },
-  { icon: '➕', name: 'More Areas', slug: null, sub: 'Expanding regularly — ask us' },
+  { icon: '➕', name: 'More Areas', slug: null, sub: 'Expanding regularly, ask us' },
 ]
 
 const staggerMap = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4', 'stagger-5', 'stagger-6']

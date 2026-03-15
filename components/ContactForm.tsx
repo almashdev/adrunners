@@ -8,13 +8,14 @@ const serviceOptions = [
   'Printing Only',
   'Distribution Only',
   'Campaign Landing Page',
-  'Not Sure — Need Advice',
+  'Not Sure - Need Advice',
 ]
 
 const contactDetails = [
-  { icon: '📧', label: 'Email', value: 'hello@adrunners.ca' },
-  { icon: '🌐', label: 'Website', value: 'adrunners.ca' },
-  { icon: '📍', label: 'Service Area', value: 'Greater Toronto Area' },
+  { icon: '📞', label: 'Phone', value: '+1 (647) 575-3377', href: 'tel:+16475753377' },
+  { icon: '💬', label: 'WhatsApp', value: '+1 (647) 575-3377', href: 'https://wa.me/16475753377' },
+  { icon: '📧', label: 'Email', value: 'hello@adrunners.ca', href: 'mailto:hello@adrunners.ca' },
+  { icon: '📍', label: 'Service Area', value: 'Greater Toronto Area', href: null },
 ]
 
 interface ContactFormProps {
@@ -104,20 +105,35 @@ export function ContactForm({ extended = false }: ContactFormProps) {
 
             {/* Contact details */}
             <div className="mt-8 space-y-3">
-              {contactDetails.map((detail) => (
-                <div
-                  key={detail.label}
-                  className="flex items-center gap-3 rounded-xl bg-cream p-4 border border-border/50 transition-colors hover:border-border"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm text-xl">
-                    {detail.icon}
+              {contactDetails.map((detail) => {
+                const inner = (
+                  <>
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm text-xl">
+                      {detail.icon}
+                    </div>
+                    <div>
+                      <span className="text-xs font-semibold uppercase tracking-wide text-mid">{detail.label}</span>
+                      <p className="font-semibold text-black">{detail.value}</p>
+                    </div>
+                  </>
+                )
+                return detail.href ? (
+                  <a
+                    key={detail.label}
+                    href={detail.href}
+                    className="flex items-center gap-3 rounded-xl bg-cream p-4 border border-border/50 transition-colors hover:border-border"
+                  >
+                    {inner}
+                  </a>
+                ) : (
+                  <div
+                    key={detail.label}
+                    className="flex items-center gap-3 rounded-xl bg-cream p-4 border border-border/50"
+                  >
+                    {inner}
                   </div>
-                  <div>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-mid">{detail.label}</span>
-                    <p className="font-semibold text-black">{detail.value}</p>
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
 

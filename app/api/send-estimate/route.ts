@@ -97,7 +97,7 @@ ${configSummary}
       from: 'AdRunners <hello@adrunners.ca>',
       to: process.env.CONTACT_EMAIL || 'hello@adrunners.ca',
       replyTo: email,
-      subject: `New Estimate Inquiry — ${businessName}`,
+      subject: `New Estimate Inquiry - ${businessName}`,
       html: emailHtml,
       text: emailText,
     })
