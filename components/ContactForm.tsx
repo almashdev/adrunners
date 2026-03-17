@@ -14,7 +14,7 @@ const serviceOptions = [
 const contactDetails = [
   { icon: '📞', label: 'Phone', value: '+1 (647) 575-3377', href: 'tel:+16475753377' },
   { icon: '💬', label: 'WhatsApp', value: '+1 (647) 575-3377', href: 'https://wa.me/16475753377' },
-  { icon: '📧', label: 'Email', value: 'hello@adrunners.ca', href: 'mailto:hello@adrunners.ca' },
+  { icon: '📧', label: 'Email', value: 'sales@adrunners.ca', href: 'mailto:sales@adrunners.ca' },
   { icon: '📍', label: 'Service Area', value: 'Greater Toronto Area', href: null },
 ]
 
