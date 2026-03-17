@@ -91,7 +91,7 @@ export default function RootLayout({
               description: siteDescription,
               url: siteUrl,
               telephone: '+16475753377',
-              email: 'hello@adrunners.ca',
+              email: 'sales@adrunners.ca',
               areaServed: [
                 'Mississauga', 'Oakville', 'Etobicoke', 'Brampton', 'Burlington',
                 'Greater Toronto Area',
