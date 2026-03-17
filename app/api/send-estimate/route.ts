@@ -94,8 +94,8 @@ ${configSummary}
     `.trim()
 
     await resend.emails.send({
-      from: 'AdRunners <hello@adrunners.ca>',
-      to: process.env.CONTACT_EMAIL || 'hello@adrunners.ca',
+      from: 'AdRunners <sales@adrunners.ca>',
+      to: process.env.CONTACT_EMAIL || 'sales@adrunners.ca',
       replyTo: email,
       subject: `New Estimate Inquiry - ${businessName}`,
       html: emailHtml,
