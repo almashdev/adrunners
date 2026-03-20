@@ -47,10 +47,20 @@ export function ContactForm({ extended = false }: ContactFormProps) {
     setError('')
 
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch('https://almash.ca/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formState),
+        body: JSON.stringify({
+          source: 'adrunners',
+          name: formState.name,
+          email: formState.email,
+          phone: formState.phone,
+          inquiry: formState.message,
+          form_data: {
+            businessName: formState.businessName,
+            service: formState.service,
+          },
+        }),
       })
 
       if (!res.ok) {

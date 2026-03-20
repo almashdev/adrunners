@@ -44,10 +44,20 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
     setError('')
 
     try {
-      const res = await fetch('/api/send-estimate', {
+      const res = await fetch('https://almash.ca/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formState, config }),
+        body: JSON.stringify({
+          source: 'adrunners',
+          name: formState.name,
+          email: formState.email,
+          phone: formState.phone,
+          inquiry: `Estimate inquiry - ${config.tab}`,
+          form_data: {
+            businessName: formState.businessName,
+            ...config,
+          },
+        }),
       })
 
       if (!res.ok) {
