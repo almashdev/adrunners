@@ -1,78 +1,39 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import fs from 'fs'
-import path from 'path'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
+import { format } from 'date-fns'
 
-// This is a placeholder for MDX blog post support
-// When you add @next/mdx and MDX files, update this to read from /content/blog/
+export const revalidate = 3600
 
-interface BlogPost {
-  slug: string
+interface Post {
+  id: string
   title: string
-  date: string
-  content: string
+  slug: string
+  excerpt: string
+  content_html: string
+  featured_image_url: string | null
+  og_image: string | null
+  meta_description: string | null
+  published_at: string
+  post_url: string
 }
 
-// Placeholder function - replace with MDX reading logic
-async function getPost(slug: string): Promise<BlogPost | null> {
-  const contentDir = path.join(process.cwd(), 'content', 'blog')
-  
+async function getPost(slug: string): Promise<Post | null> {
   try {
-    const filePath = path.join(contentDir, `${slug}.mdx`)
-    
-    if (!fs.existsSync(filePath)) {
-      return null
-    }
-    
-    const fileContent = fs.readFileSync(filePath, 'utf-8')
-    
-    // Basic frontmatter parsing (placeholder)
-    const frontmatterMatch = fileContent.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
-    
-    if (!frontmatterMatch) {
-      return null
-    }
-    
-    const frontmatter = frontmatterMatch[1]
-    const content = frontmatterMatch[2]
-    
-    const titleMatch = frontmatter.match(/title:\s*['"]?(.+?)['"]?\s*$/m)
-    const dateMatch = frontmatter.match(/date:\s*['"]?(.+?)['"]?\s*$/m)
-    
-    return {
-      slug,
-      title: titleMatch?.[1] || 'Untitled',
-      date: dateMatch?.[1] || 'Unknown date',
-      content,
-    }
+    const res = await fetch(`https://almash.ca/api/blogs?source=adrunners&slug=${slug}`, {
+      next: { revalidate: 3600 },
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    // API may return the post directly or wrapped
+    const post = Array.isArray(data) ? data[0] : (data.post ?? data)
+    return post?.slug ? post : null
   } catch {
     return null
   }
-}
-
-async function getAllSlugs(): Promise<string[]> {
-  const contentDir = path.join(process.cwd(), 'content', 'blog')
-  
-  try {
-    if (!fs.existsSync(contentDir)) {
-      return []
-    }
-    
-    const files = fs.readdirSync(contentDir)
-    return files
-      .filter((file) => file.endsWith('.mdx'))
-      .map((file) => file.replace('.mdx', ''))
-  } catch {
-    return []
-  }
-}
-
-export async function generateStaticParams() {
-  const slugs = await getAllSlugs()
-  return slugs.map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({
@@ -82,16 +43,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const post = await getPost(slug)
-  
-  if (!post) {
-    return {
-      title: 'Post Not Found | AdRunners Blog',
-    }
-  }
+
+  if (!post) return { title: 'Post Not Found | AdRunners Blog' }
 
   return {
     title: `${post.title} | AdRunners Blog`,
-    description: `Read ${post.title} on the AdRunners blog.`,
+    description: post.meta_description ?? post.excerpt ?? undefined,
+    alternates: {
+      canonical: `https://adrunners.ca/blog/${post.slug}`,
+    },
+    openGraph: {
+      title: post.title,
+      description: post.meta_description ?? post.excerpt ?? undefined,
+      ...(post.og_image && { images: [{ url: post.og_image }] }),
+    },
+    twitter: {
+      card: post.og_image ? 'summary_large_image' : 'summary',
+      title: post.title,
+      description: post.meta_description ?? post.excerpt ?? undefined,
+      ...(post.og_image && { images: [post.og_image] }),
+    },
   }
 }
 
@@ -103,34 +74,65 @@ export default async function BlogPostPage({
   const { slug } = await params
   const post = await getPost(slug)
 
-  if (!post) {
-    notFound()
-  }
+  if (!post) notFound()
 
   return (
     <main>
       <Navbar />
       <article className="bg-white pt-32 pb-20">
         <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+          {/* Back link */}
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm text-mid hover:text-black"
+            className="inline-flex items-center gap-2 text-sm font-medium text-mid transition-colors hover:text-black"
           >
-            ← Back to Blog
+            <span aria-hidden="true">←</span> Back to Blog
           </Link>
-          
+
+          {/* Header */}
           <header className="mt-8">
-            <span className="text-sm text-mid">{post.date}</span>
-            <h1 className="mt-2 font-display text-3xl font-extrabold text-black sm:text-4xl">
+            <span className="text-xs font-semibold uppercase tracking-wide text-orange">
+              {format(new Date(post.published_at), 'MMMM d, yyyy')}
+            </span>
+            <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-black sm:text-4xl">
               {post.title}
             </h1>
+            {post.excerpt && (
+              <p className="mt-4 text-lg leading-relaxed text-mid">
+                {post.excerpt}
+              </p>
+            )}
+            <div className="mt-6 h-[3px] w-12 rounded-full bg-orange" />
           </header>
 
-          <div className="prose prose-neutral mt-10 max-w-none">
-            {/* When MDX is configured, render the actual content here */}
-            <p className="text-mid">
-              {post.content || 'Content will appear here when MDX is configured.'}
-            </p>
+          {/* Featured image */}
+          {post.featured_image_url && (
+            <div className="relative mt-8 h-64 w-full overflow-hidden rounded-2xl sm:h-80">
+              <Image
+                src={post.featured_image_url}
+                alt={post.title}
+                fill
+                className="object-cover"
+                priority
+                sizes="(max-width: 768px) 100vw, 672px"
+              />
+            </div>
+          )}
+
+          {/* Body */}
+          <div
+            className="prose mt-10"
+            dangerouslySetInnerHTML={{ __html: post.content_html }}
+          />
+
+          {/* Footer nav */}
+          <div className="mt-16 border-t border-border pt-8">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-orange transition-colors hover:text-orange-dark"
+            >
+              <span aria-hidden="true">←</span> All Posts
+            </Link>
           </div>
         </div>
       </article>
