@@ -7,6 +7,7 @@ const footerLinks = [
   { href: '/#areas', label: 'Areas' },
   { href: '/#calculator', label: 'Pricing' },
   { href: '/contact', label: 'Contact' },
+  { href: '/blog', label: 'Blog' },
 ]
 
 export function Footer() {

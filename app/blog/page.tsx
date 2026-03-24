@@ -1,40 +1,49 @@
-{/* TODO: Replace placeholder cards with MDX posts. See /blog/[slug]/page.tsx for post template. */}
-
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
+import { format } from 'date-fns'
+
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Blog | AdRunners',
-  description: 'Tips, insights, and updates on door hanger marketing and local advertising strategies.',
+  description: 'Tips, insights, and updates on door hanger marketing and local advertising strategies for GTA businesses.',
+  alternates: {
+    canonical: 'https://adrunners.ca/blog',
+  },
 }
 
-const placeholderPosts = [
-  {
-    id: 1,
-    title: 'The Ultimate Guide to Door Hanger Marketing',
-    date: 'Coming Soon',
-    excerpt: 'Learn the fundamentals of effective door hanger campaigns and how they can drive local leads for your business.',
-    accent: 'from-blue-100 to-blue-50',
-  },
-  {
-    id: 2,
-    title: 'Design Tips for High-Converting Door Hangers',
-    date: 'Coming Soon',
-    excerpt: 'Discover the design principles that make door hangers stand out and drive action from potential customers.',
-    accent: 'from-orange-light to-cream',
-  },
-  {
-    id: 3,
-    title: 'How Local Businesses Win With Print Advertising',
-    date: 'Coming Soon',
-    excerpt: 'Real results from businesses that have used targeted door hanger campaigns to grow their customer base.',
-    accent: 'from-cream to-white',
-  },
-]
+interface Post {
+  id: string
+  title: string
+  slug: string
+  excerpt: string
+  content_html: string
+  featured_image_url: string | null
+  og_image: string | null
+  meta_description: string | null
+  published_at: string
+  post_url: string
+}
 
-export default function BlogPage() {
+async function getPosts(): Promise<Post[]> {
+  try {
+    const res = await fetch('https://almash.ca/api/blogs?source=adrunners', {
+      next: { revalidate: 3600 },
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    return Array.isArray(data) ? data : (data.posts ?? [])
+  } catch {
+    return []
+  }
+}
+
+export default async function BlogPage() {
+  const posts = await getPosts()
+
   return (
     <main>
       <Navbar />
@@ -42,50 +51,65 @@ export default function BlogPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <span className="section-tag">Blog</span>
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-black sm:text-5xl">
-            Insights & Updates
+            Insights &amp; Updates
           </h1>
           <div className="mt-4 h-[3px] w-12 rounded-full bg-orange" />
           <p className="mt-5 max-w-xl text-mid">
-            Tips, strategies, and updates on door hanger marketing and local advertising. Posts coming soon.
+            Tips, strategies, and updates on door hanger marketing and local advertising.
           </p>
 
-          {/* Placeholder grid */}
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {placeholderPosts.map((post) => (
-              <article
-                key={post.id}
-                className="overflow-hidden rounded-2xl border border-border bg-white transition-shadow hover:shadow-md"
-              >
-                {/* Placeholder thumbnail — gradient instead of flat grey */}
-                <div className={`h-44 w-full bg-gradient-to-br ${post.accent} flex items-center justify-center`}>
-                  <span className="text-4xl opacity-20">📰</span>
-                </div>
-                <div className="p-6">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-orange">
-                    {post.date}
-                  </span>
-                  <h2 className="mt-2 font-display text-lg font-bold leading-snug text-black">
-                    {post.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-mid">{post.excerpt}</p>
-                  <span
-                    className="mt-4 inline-block text-sm font-semibold text-mid/40 cursor-not-allowed select-none"
-                    aria-disabled="true"
-                    title="Coming soon"
-                  >
-                    Read More →
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
+          {posts.length === 0 ? (
+            <div className="mt-16 rounded-2xl border border-border bg-white p-12 text-center">
+              <p className="text-mid">No posts yet. Check back soon.</p>
+            </div>
+          ) : (
+            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {posts.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/blog/${post.slug}`}
+                  className="group overflow-hidden rounded-2xl border border-border bg-white transition-all duration-200 hover:shadow-lg hover:shadow-black/5 hover:-translate-y-0.5"
+                >
+                  <article>
+                    {/* Thumbnail */}
+                    <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-orange-light to-cream">
+                      {post.featured_image_url ? (
+                        <Image
+                          src={post.featured_image_url}
+                          alt={post.title}
+                          fill
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <span className="text-4xl opacity-20">📰</span>
+                        </div>
+                      )}
+                    </div>
 
-          <p className="mt-10 text-sm text-mid">
-            Want to be notified when we publish?{' '}
-            <Link href="/contact" className="font-semibold text-orange underline underline-offset-2 hover:text-orange-dark">
-              Get in touch →
-            </Link>
-          </p>
+                    <div className="p-6">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-orange">
+                        {format(new Date(post.published_at), 'MMM d, yyyy')}
+                      </span>
+                      <h2 className="mt-2 font-display text-lg font-bold leading-snug text-black transition-colors group-hover:text-orange">
+                        {post.title}
+                      </h2>
+                      {post.excerpt && (
+                        <p className="mt-2 text-sm leading-relaxed text-mid line-clamp-3">
+                          {post.excerpt}
+                        </p>
+                      )}
+                      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-orange">
+                        Read More
+                        <span className="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>
+                      </span>
+                    </div>
+                  </article>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
       <Footer />
