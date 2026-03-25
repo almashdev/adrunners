@@ -347,6 +347,105 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
+/* ─── Blog Prose ─────────────────────────────────────────── */
+.prose {
+  color: var(--black);
+  line-height: 1.75;
+  font-size: 1rem;
+  max-width: none;
+}
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--black);
+  margin-top: 2em;
+  margin-bottom: 0.75em;
+  line-height: 1.25;
+}
+.prose h1 { font-size: 2rem; }
+.prose h2 { font-size: 1.5rem; }
+.prose h3 { font-size: 1.25rem; }
+.prose h4 { font-size: 1.1rem; }
+.prose p {
+  margin-top: 0;
+  margin-bottom: 1.25em;
+}
+.prose a {
+  color: var(--orange);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+.prose a:hover { color: var(--orange-dark); }
+.prose strong { font-weight: 700; color: var(--black); }
+.prose em { font-style: italic; }
+.prose ul, .prose ol {
+  margin-bottom: 1.25em;
+  padding-left: 1.5em;
+}
+.prose ul { list-style-type: disc; }
+.prose ol { list-style-type: decimal; }
+.prose li { margin-bottom: 0.4em; }
+.prose li::marker { color: var(--orange); }
+.prose blockquote {
+  border-left: 3px solid var(--orange);
+  padding-left: 1.25em;
+  margin: 1.5em 0;
+  color: var(--mid);
+  font-style: italic;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--cream);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+}
+.prose pre {
+  background: var(--black);
+  color: #e2ddd8;
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  margin-bottom: 1.5em;
+  font-size: 0.875em;
+}
+.prose pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+.prose img {
+  border-radius: 0.75rem;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5em 0;
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 2em 0;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  margin-bottom: 1.5em;
+}
+.prose th, .prose td {
+  border: 1px solid var(--border-color);
+  padding: 0.6em 0.9em;
+  text-align: left;
+}
+.prose th {
+  background: var(--cream);
+  font-weight: 700;
+}
+
 /* ─── Section divider line ───────────────────────────────── */
 .section-tag {
   font-family: var(--font-sans), system-ui, sans-serif;
