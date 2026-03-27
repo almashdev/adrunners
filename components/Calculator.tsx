@@ -2,10 +2,34 @@
 
 import { useState } from 'react'
 import { useFadeUp } from '@/hooks/useFadeUp'
-import { calcPrintPrice, calcDistPrice, BUNDLE_DISCOUNT } from '@/lib/pricing'
+import {
+  calcPrintPrice,
+  calcDistPrice,
+  BUNDLE_DISCOUNT as DEFAULT_BUNDLE_DISCOUNT,
+  BASE_PRINT,
+  COLOR_MULT,
+  SIDES_MULT,
+  PAPER_ADD,
+  QTY_BREAKS,
+  BASE_DIST,
+  AREA_MULT,
+  FREQ_MULT,
+} from '@/lib/pricing'
 import { EstimateModal } from './EstimateModal'
 
 type Tab = 'Printing' | 'Distribution' | 'Bundle Both'
+
+export type PricingConfig = {
+  basePrint?: Record<string, number>
+  colorMult?: Record<string, number>
+  sidesMult?: Record<string, number>
+  paperAdd?: Record<string, number>
+  qtyBreaks?: [number, number][]
+  baseDist?: number
+  areaMult?: Record<string, number>
+  freqMult?: Record<string, number>
+  bundleDiscount?: number
+}
 
 const sizes = ['4x7', '4x9', '4x11', '5.5x8.5']
 const colors = ['Full Colour', 'One Side Colour', 'Black & White']
@@ -14,7 +38,9 @@ const papers = ['Standard', 'Heavy Stock (16pt)', 'Premium (18pt)']
 const areaOptions = ['Mississauga', 'Oakville', 'Etobicoke', 'Brampton', 'Burlington']
 const frequencies = ['One-Time', 'Monthly (4 drops)', 'Bi-Weekly (8 drops)']
 
-export function Calculator() {
+export function Calculator({ pricingConfig }: { pricingConfig?: PricingConfig }) {
+  const pc = pricingConfig ?? {}
+  const effectiveBundleDiscount = pc.bundleDiscount ?? DEFAULT_BUNDLE_DISCOUNT
   const headerRef = useFadeUp()
   const [tab, setTab] = useState<Tab>('Bundle Both')
   const [modalOpen, setModalOpen] = useState(false)
@@ -34,11 +60,27 @@ export function Calculator() {
   const showPrint = tab === 'Printing' || tab === 'Bundle Both'
   const showDist = tab === 'Distribution' || tab === 'Bundle Both'
 
-  const printPrice = showPrint ? calcPrintPrice(printQty, size, color, side, paper) : 0
-  const distPrice = showDist ? calcDistPrice(distQty, selectedAreas, frequency) : 0
+  const printPrice = showPrint
+    ? calcPrintPrice(
+        printQty, size, color, side, paper,
+        pc.basePrint ?? BASE_PRINT,
+        pc.colorMult ?? COLOR_MULT,
+        pc.sidesMult ?? SIDES_MULT,
+        pc.paperAdd ?? PAPER_ADD,
+        pc.qtyBreaks ?? QTY_BREAKS
+      )
+    : 0
+  const distPrice = showDist
+    ? calcDistPrice(
+        distQty, selectedAreas, frequency,
+        pc.baseDist ?? BASE_DIST,
+        pc.areaMult ?? AREA_MULT,
+        pc.freqMult ?? FREQ_MULT
+      )
+    : 0
 
   const subtotal = printPrice + distPrice
-  const bundleDiscount = tab === 'Bundle Both' ? Math.round(subtotal * BUNDLE_DISCOUNT) : 0
+  const bundleDiscount = tab === 'Bundle Both' ? Math.round(subtotal * effectiveBundleDiscount) : 0
   const total = subtotal - bundleDiscount
 
   const toggleArea = (area: string) => {

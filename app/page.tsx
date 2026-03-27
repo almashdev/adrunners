@@ -4,7 +4,7 @@ import { ValueStrip } from '@/components/ValueStrip'
 import { HowItWorks } from '@/components/HowItWorks'
 import { WhyAdRunners } from '@/components/WhyAdRunners'
 import { Areas } from '@/components/Areas'
-import { Calculator } from '@/components/Calculator'
+import { CalculatorSection } from '@/components/CalculatorSection'
 import { WebSupport } from '@/components/WebSupport'
 import { ContactForm } from '@/components/ContactForm'
 import { FinalCTA } from '@/components/FinalCTA'
@@ -19,7 +19,7 @@ export default function Home() {
       <HowItWorks />
       <WhyAdRunners />
       <Areas />
-      <Calculator />
+      <CalculatorSection />
       <WebSupport />
       <ContactForm />
       <FinalCTA />

@@ -53,13 +53,18 @@ export function calcPrintPrice(
   size: string,
   color: string,
   sides: string,
-  paper: string
+  paper: string,
+  basePrint = BASE_PRINT,
+  colorMult = COLOR_MULT,
+  sidesMult = SIDES_MULT,
+  paperAdd = PAPER_ADD,
+  qtyBreaks = QTY_BREAKS
 ): number {
-  const base = BASE_PRINT[size] ?? 0.075
-  const cm = COLOR_MULT[color] ?? 1
-  const sm = SIDES_MULT[sides] ?? 1
-  const pm = PAPER_ADD[paper] ?? 0
-  const qtyMult = QTY_BREAKS.reduce(
+  const base = basePrint[size] ?? 0.075
+  const cm = colorMult[color] ?? 1
+  const sm = sidesMult[sides] ?? 1
+  const pm = paperAdd[paper] ?? 0
+  const qtyMult = qtyBreaks.reduce(
     (acc, [threshold, mult]) => (qty >= threshold ? mult : acc),
     1
   )
@@ -69,14 +74,17 @@ export function calcPrintPrice(
 export function calcDistPrice(
   qty: number,
   areas: string[],
-  frequency: string
+  frequency: string,
+  baseDist = BASE_DIST,
+  areaMult = AREA_MULT,
+  freqMult = FREQ_MULT
 ): number {
-  const areaMult =
+  const am =
     areas.length > 0
-      ? areas.reduce((s, a) => s + (AREA_MULT[a] ?? 1), 0) / areas.length
+      ? areas.reduce((s, a) => s + (areaMult[a] ?? 1), 0) / areas.length
       : 1
-  const fm = FREQ_MULT[frequency] ?? 1
-  return Math.round(qty * BASE_DIST * areaMult * fm)
+  const fm = freqMult[frequency] ?? 1
+  return Math.round(qty * baseDist * am * fm)
 }
 
 export const BUNDLE_DISCOUNT = 0.1 // 10% discount for bundling
