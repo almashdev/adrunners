@@ -9,7 +9,7 @@ const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estim
 
 export default async function Leads() {
   const staff = await requireStaff('/staff/leads')
-  const rows = await door<Lead[]>(staff, 'staff_read', 'leads')
+  const [rows, { line }] = await Promise.all([door<Lead[]>(staff, 'staff_read', 'leads'), door<{ line: string }>(staff, 'staff_read', 'calls')])
   return (
     <>
       <Live topics={['leads']} />
@@ -19,7 +19,7 @@ export default async function Leads() {
           {rows.map((l) => (
             <tr key={l.id} data-testid="lead-row">
               <td className={td}>{l.name}<span className="block text-xs text-mid">{l.business_name}</span><span className="block text-xs text-mid">{when(l.created_at)}</span></td>
-              <td className={td}>{l.email && <a className="block underline" href={`mailto:${l.email}`}>{l.email}</a>}{l.phone && <a className="block underline" href={`tel:${l.phone}`}>{l.phone}</a>}</td>
+              <td className={td}>{l.email && <a className="block underline" href={`mailto:${l.email}`}>{l.email}</a>}{l.phone && <a className="block underline" href={`tel:${l.phone}`}>{l.phone}</a>}{l.phone && line && staff.role !== 'finance' && <Link className="block text-brand-dark underline" href={`/staff/phone?to=${encodeURIComponent(l.phone)}`}>Text</Link>}</td>
               <td className={td}>{KIND[l.kind] ?? l.kind}{l.booking_id && <Link className="block text-brand-dark underline" href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}<span className="block text-xs text-mid">{l.path}</span></td>
               <td className={`${td} max-w-xs whitespace-pre-wrap`}>{l.message}</td>
               <td className={td}>{l.owner ?? <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}</td>

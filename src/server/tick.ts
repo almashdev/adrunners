@@ -2,8 +2,11 @@ import 'server-only';
 import { tick, type Job, type TickResult } from '@almash/kit/platform';
 import { buildEmail } from '@/emails/catalogue';
 import { rpc } from './db';
+import { hubComms } from '@/integrations/hub-comms';
+import { gscSync, indexNow } from '@/integrations/search';
 import { sendDue } from './outbox';
-import { siteData } from './site';
+import { siteData, siteDataChanged } from './site';
+import { sitemapUrls } from './sitemap';
 import { setting } from '@/lib/site-types';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
@@ -18,6 +21,10 @@ const torontoOffset = (now: Date): number => {
 
 const jobs: Job[] = [
   { name: 'outbox', every: 1, run: () => sendDue() },
+  { name: 'texts', every: 1, run: () => sendTexts() },
+  { name: 'hub_line', every: 15, run: () => syncLine() },
+  { name: 'gsc', every: 30, run: () => syncSearchConsole() },
+  { name: 'indexnow', every: 60, run: () => sendIndexNow() },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
   { name: 'rate_limit_purge', dailyAt: '03:20', run: () => rpc('rate_limit_purge') },
@@ -32,8 +39,53 @@ const jobs: Job[] = [
   } }
 ];
 
+/** Texts waiting in the outbox go to the hub's gateway. A text the hub does not take stays queued and is tried again. */
+export async function sendTexts(): Promise<{ sent: number; waiting: number }> {
+  const due = await rpc<Array<{ id: string; to: string; body: string; kind: string }>>('texts_due', { p_limit: 20 });
+  if (!due.length) return { sent: 0, waiting: 0 };
+  const hub = await hubComms();
+  const out: Array<{ id: string; ok: boolean; provider_id?: string; error?: string; final?: boolean }> = [];
+  for (const t of due) { const r = await hub.text(t); out.push(r.ok ? { id: t.id, ok: true, provider_id: r.providerId } : { id: t.id, ok: false, error: r.error, final: r.final }); }
+  await rpc('texts_result', { p: out });
+  return { sent: out.filter((o) => o.ok).length, waiting: out.filter((o) => !o.ok).length };
+}
+
+/** The shared number comes from the hub. No answer changes nothing; a blank answer hides the Call and Text buttons. */
+export async function syncLine(): Promise<boolean> {
+  const line = await (await hubComms()).line();
+  if (line === null) return false;
+  const changed = await rpc<boolean>('hub_line_set', { p_number: line });
+  // The public pages read settings through a shared copy; a new number shows on the next page view, not in 5 minutes.
+  if (changed) siteDataChanged();
+  return changed;
+}
+
+export async function syncSearchConsole() {
+  const origin = setting(await siteData(), 'site_origin');
+  return gscSync(origin, { begin: async () => rpc<{ due: boolean }>('gsc_sync_begin', { p_pages: (await sitemapUrls()).map((u) => ({ path: u.path })) }), finish: (p) => rpc('gsc_sync_finish', { p }) });
+}
+
+/** New and changed indexable pages are sent to IndexNow, within the day's allowance. Off while the key is blank. */
+export async function sendIndexNow(): Promise<{ sent: number }> {
+  const urls = (await sitemapUrls()).map((u) => ({ path: u.path, lastmod: u.lastmod ?? null }));
+  const due = await rpc<{ on: boolean; key: string; origin: string; urls: Array<{ path: string; lastmod: string | null }> }>('indexnow_due', { p: urls });
+  if (!due.on || !due.key || !due.urls.length || !due.origin.startsWith('https://')) return { sent: 0 };
+  const r = await indexNow(due.origin, due.key, due.urls.map((u) => u.path));
+  await rpc('indexnow_done', { p: { urls: due.urls, ok: r.ok, status: r.status, note: r.note ?? null } });
+  return { sent: r.ok ? due.urls.length : 0 };
+}
+
 export async function runTick(now = new Date()): Promise<TickResult[]> {
   const results = await tick(jobs, now, torontoOffset(now));
   for (const r of results) if (!r.ok) console.error(`tick job ${r.name} failed: ${r.error ?? 'error'}`);
   return results;
+}
+
+/** One job, now, whatever its cadence (the same secret as the tick): for the runbook and the tests. Null when the name is not a job. */
+export async function runJob(name: string, now = new Date()): Promise<TickResult | null> {
+  const j = jobs.find((x) => x.name === name);
+  if (!j) return null;
+  const t0 = Date.now();
+  try { await j.run(now); return { name, ok: true, ms: Date.now() - t0 }; }
+  catch (e) { console.error(`job ${name} failed: ${e instanceof Error ? e.name : 'error'}`); return { name, ok: false, error: e instanceof Error ? e.name : 'error', ms: Date.now() - t0 }; }
 }

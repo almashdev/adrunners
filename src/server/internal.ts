@@ -66,6 +66,18 @@ const routes: Record<string, Route> = {
     for (let d = from; d <= to && days.length < 400; d = new Date(d.getTime() + 86_400_000)) days.push({ day: d.toISOString().slice(0, 10), ...zeroMoney });
     return { data: days };
   } },
+  // The hub forwards each call and text of the shared line that belongs to a number this business knows.
+  'POST /comms/events': { async handle(ctx) {
+    const b = ctx.body as { events?: unknown } | null;
+    const events = Array.isArray(b?.events) ? b.events.slice(0, 50) : null;
+    if (!events) throw new ApiFailure(400, 'bad_request', 'events is required.');
+    let taken = 0;
+    for (const e of events) {
+      try { await rpc('phone_event', { p: e as Record<string, unknown> }); taken++; }
+      catch (err) { if (!(err instanceof Refusal)) throw err; }
+    }
+    return { data: { ok: true, taken, refused: events.length - taken } };
+  } },
   'POST /staff/revoke': { async handle(ctx) {
     const sid = (ctx.body as { sid?: unknown } | null)?.sid;
     if (typeof sid !== 'string' || !sid || sid.length > 100) throw new ApiFailure(400, 'bad_request', 'sid is required.');

@@ -1,0 +1,26 @@
+// Browser tests (Playwright, 375 and 1440 wide, with axe) against the built standalone server on a fresh database:
+//   npm run build && npm run e2e        (PGADMIN set; `npx playwright install --with-deps chromium` once)
+// Starts the same stack as the smoke run (scripts/stack.ts), plus a small control port the specs use to switch the
+// signed-in staff role and to run the minute tick. Written for CI: the e2e step of .github/workflows/ci.yml.
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { startStack } from './stack.ts';
+
+const S = await startStack({ port: Number(process.env.E2E_PORT ?? 3104), db: 'adrunners_e2e' });
+S.line.number = '+1 555 0100';
+const control = createServer(async (req, res) => {
+  const body = await new Promise<string>((r) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => r(b)); });
+  if (req.url === '/become') { S.become(String((JSON.parse(body || '{}') as { role?: string }).role ?? 'admin')); res.end('{}'); return; }
+  if (req.url === '/tick') { for (const job of ['texts', 'outbox']) await fetch(`${S.BASE}/api/tick?job=${job}`, { method: 'POST', headers: { 'x-tick-secret': S.TICK } }); res.end('{}'); return; }
+  res.statusCode = 404; res.end('{}');
+});
+await new Promise<void>((r) => control.listen(0, '127.0.0.1', () => r()));
+const code = await new Promise<number>((resolve) => {
+  const p = spawn('npx', ['playwright', 'test', ...process.argv.slice(2)], { stdio: 'inherit',
+    env: { ...process.env, E2E_BASE_URL: S.BASE, E2E_DB_ADMIN_URL: S.DB_ADMIN, E2E_CONTROL_URL: `http://127.0.0.1:${(control.address() as AddressInfo).port}` } });
+  p.on('exit', (c) => resolve(c ?? 1));
+});
+control.close();
+await S.stop();
+process.exit(code);

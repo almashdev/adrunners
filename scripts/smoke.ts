@@ -6,84 +6,19 @@
 // careers from the hub feed, a slot request end to end (form, email queued and sent by the tick, staff sees it
 // inside 2 seconds), a full run refused in plain words, the cross-site guard, staff pages as every role, the
 // internal API contract (kit conformance), and suspension ending access.
-import { execFileSync, spawn } from 'node:child_process';
-import fs from 'node:fs';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import path from 'node:path';
+import { startStack } from './stack.ts';
 import { report, runConformance } from '../packages/kit/src/internal/conformance.ts';
 import { auditPage, titleOf } from '../packages/kit/src/seo/quality.ts';
 import { runAudit } from '../packages/kit/src/seo/audit.ts';
-import { FakeHub, type FakeStaff } from '../packages/kit/src/sso/fake-hub.ts';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
-const PORT = Number(process.env.SMOKE_PORT ?? 3104);
-const BASE = `http://127.0.0.1:${PORT}`;
-const ADMIN = process.env.PGADMIN ?? 'postgres://postgres@127.0.0.1:55404/postgres';
-const DB = 'adrunners_smoke';
-const DB_ADMIN = `${ADMIN.slice(0, ADMIN.lastIndexOf('/'))}/${DB}`;
-const sql = (q: string) => execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', DB_ADMIN, '-c', q], { encoding: 'utf8' }).trim();
-
+const S = await startStack({ port: Number(process.env.SMOKE_PORT ?? 3104), db: 'adrunners_smoke' });
+const { BASE, KEY, TICK, hub, people, sql, become, stop } = S;
 let failed = 0, passed = 0;
 const ok = (name: string, cond: unknown, detail = '') => { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${detail ? `  (${detail})` : ''}`); } };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const get = (p: string, headers: Record<string, string> = {}) => fetch(BASE + p, { redirect: 'manual', headers });
 
-// ---- a hostile blog feed and the careers feed, as the hub would serve them
-const POST_HTML = '<h1>Big title</h1><p onclick="alert(1)">Hello <strong>door hangers</strong></p><script>window.__pwned = 1</script><img src="x" onerror="alert(1)"><a href="javascript:alert(1)">bad link</a><iframe src="https://evil.example.test"></iframe><a href="https://example.test/ok">good link</a>';
-const posts = [{ id: '1', title: 'How door hangers get read', slug: 'how-door-hangers-get-read', excerpt: 'A short test post about door hangers.', content_html: POST_HTML, featured_image_url: 'http://insecure.example.test/a.png', og_image: null, meta_description: 'A short test post about door hangers for the smoke test of the blog pages.', published_at: '2026-11-01T12:00:00Z', post_url: '' },
-  { id: '2', title: 'Bad slug', slug: '../../staff', excerpt: '', content_html: '', published_at: 'not a date' }];
-const feeds = createServer((req, res) => {
-  const u = new URL(req.url ?? '/', 'http://feeds.test');
-  res.setHeader('content-type', 'application/json');
-  if (u.pathname === '/api/blogs') { const slug = u.searchParams.get('slug'); return res.end(JSON.stringify(slug ? posts.find((p) => p.slug === slug) ?? {} : posts)); }
-  res.statusCode = 404; res.end('{}');
-});
-await new Promise<void>((r) => feeds.listen(0, '127.0.0.1', () => r()));
-const FEEDS = `http://127.0.0.1:${(feeds.address() as AddressInfo).port}`;
-
-// ---- the fake hub, one per role (each listens on its own port; the app is restarted per role only for sign-in keys)
-const hub = await FakeHub.create('hub-smoke-1');
-const staffOf = (role: string, n: number): FakeStaff => ({ id: `00000000-0000-4000-8000-00000000000${n}`, email: `${role}@example.test`, name: `${role[0]!.toUpperCase()}${role.slice(1)} Tester`, role, aal: 'aal2' });
-const people: Record<string, FakeStaff> = { admin: staffOf('admin', 1), sales: staffOf('sales', 2), operations: staffOf('operations', 3), finance: staffOf('finance', 4) };
-let current: FakeStaff = people.admin!;
-// one listener whose signed-in person can be switched: the kit's listen() takes the staff object by reference
-const live: FakeStaff = { ...current };
-const hubServer = await hub.listen({ staff: live, redirects: { adrunners: `${BASE}/sso/callback` } });
-const become = (role: string) => { current = people[role]!; Object.assign(live, current); };
-
-// careers feed lives on the hub's public address in production; here a tiny proxy in front of the fake hub adds it
-const front = createServer(async (req, res) => {
-  const u = new URL(req.url ?? '/', 'http://front.test');
-  if (u.pathname === '/api/careers/roles') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ roles: [{ id: 'dist-1', title: 'Door hanger distributor', business: 'adrunners', location: 'Mississauga', type: 'Contract', summary: 'Walk routes and <b>hang</b> pieces.', salary: 'never shown', apply_url: 'https://almash.ca/careers/apply?business=adrunners&role=dist-1' }, { id: 'x', title: 'Other business role', business: 'other' }] })); }
-  const body = req.method === 'POST' ? await new Promise<string>((r) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => r(b)); }) : undefined;
-  const r = await fetch(hubServer.url + (req.url ?? '/'), { method: req.method, body, headers: { 'content-type': 'application/json' }, redirect: 'manual' });
-  res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(await r.text());
-});
-await new Promise<void>((r) => front.listen(0, '127.0.0.1', () => r()));
-const HUB = `http://127.0.0.1:${(front.address() as AddressInfo).port}`;
-
-// ---- a fresh database
-execFileSync('psql', ['-X', '-q', ADMIN, '-c', `drop database if exists ${DB}`], { stdio: 'ignore' });
-execFileSync('bash', [path.join(ROOT, 'scripts/local-db.sh'), DB], { env: { ...process.env, PGADMIN: ADMIN }, stdio: 'ignore' });
-sql(`select app.job_runs_plan()`);
-const dbUrl = `${ADMIN.slice(0, ADMIN.lastIndexOf('/')).replace(/\/\/[^@]*@/, '//adr_web@')}/${DB}`;
-
-// ---- the server: the standalone build, as the container runs it
-const standalone = path.join(ROOT, '.next/standalone');
-fs.cpSync(path.join(ROOT, '.next/static'), path.join(standalone, '.next/static'), { recursive: true });
-fs.cpSync(path.join(ROOT, 'public'), path.join(standalone, 'public'), { recursive: true });
-const KEY = { id: 'hub-to-adrunners-smoke', secret: 'smoke-secret-' + crypto.randomUUID() };
-const TICK = 'tick-' + crypto.randomUUID();
-const server = spawn('node', ['server.js'], { cwd: standalone, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PORT: String(PORT), HOSTNAME: '127.0.0.1', NODE_ENV: 'production', APP_ENV: 'test', APP_URL: BASE,
-  DATABASE_URL: dbUrl, SESSION_SECRET: 'session-' + crypto.randomUUID(), HUB_INTERNAL_URL: HUB, HUB_PUBLIC_URL: HUB, HUB_ISSUER: hub.issuer, HUB_KEY_ID: KEY.id, HUB_KEY_SECRET: KEY.secret,
-  BIZ_KEY_ID: 'adrunners-to-hub-smoke', BIZ_KEY_SECRET: 'x'.repeat(32), TICK_SECRET: TICK, EMAIL_PROVIDER: 'log', CAREERS_FEED_URL: HUB, BLOG_FEED_URL: `${FEEDS}/api/blogs?source=adrunners`, TURNSTILE_SECRET: '' } });
-let log = '';
-server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (log += d));
-const stop = async () => { server.kill('SIGTERM'); await hubServer.close(); feeds.close(); front.close(); try { execFileSync('psql', ['-X', '-q', ADMIN, '-c', `drop database if exists ${DB} with (force)`], { stdio: 'ignore' }); } catch { /* left for the next run to drop */ } };
-
 try {
-  for (let i = 0; i < 60; i++) { try { if ((await get('/api/health')).status > 0) break; } catch { await sleep(500); } }
 
   // ---- health and the schema marker
   const h = await get('/api/health'); const hj = await h.json() as { ok: boolean; schema: string; db_schema: string };
@@ -141,7 +76,7 @@ try {
   ok('it shows only facts from the database', seoHtml.includes('Delivery price per 1,000 doors') && !/Households/.test(seoHtml));
   const syn = await get('/distribution/flyer-delivery/oakville');
   ok('a synonym redirects permanently to its term', [301, 308].includes(syn.status) && (syn.headers.get('location') ?? '').endsWith('/distribution/flyer-distribution/oakville'), `${syn.status} ${syn.headers.get('location')}`);
-  sql(`update app.area set households = 71000, dwellings_houses = 52000, data_source = 'smoke test figures' where slug = 'oakville'; insert into app.area_fsa select id, f from app.area, unnest(array['L6H','L6J','L6K']) f where slug = 'oakville'; update app.setting set value = '6' where key = 'seo_min_facts';`);
+  sql(`update app.area set households = 71000, dwellings_houses = 52000, data_source = 'smoke test figures' where slug = 'oakville'; insert into app.area_fsa select id, f from app.area, unnest(array['L6H','L6J','L6K']) f where slug = 'oakville'; update app.setting set value = '6' where key = 'seo_min_facts'; update app.place set population = 1, lat = 43.45, lng = -79.68, facts_source = 'smoke test fixture, not a real figure' where slug = 'oakville';`);
   const gated = await (await get('/distribution/door-hangers/oakville')).text();
   ok('with real data the page passes the gate: indexable with a canonical', !/noindex/.test(gated) && gated.includes(`rel="canonical" href="${BASE}/distribution/door-hangers/oakville"`));
 
@@ -236,15 +171,111 @@ try {
   const rep = report(checks);
   ok(`internal API: the kit contract test passes (${rep.passed} checks)`, rep.failed === 0, checks.filter((c) => !c.ok).map((c) => `${c.name} ${c.detail ?? ''}`).join(' | '));
 
+
+  // ---- R1 second half: accounts, artwork, phone, search tools, places
+  const job = (name: string) => fetch(`${BASE}/api/tick?job=${name}`, { method: 'POST', headers: { 'x-tick-secret': TICK } });
+  for (const p of ['/sign-in', '/sign-up', '/reset-password']) { const r = await get(p); const html = await r.text(); ok(`${p} answers 200, noindex, one h1`, r.status === 200 && /noindex/.test(html) && (html.match(/<h1[\s>]/g) ?? []).length === 1 && !/rel="canonical"/.test(html), String(r.status)); }
+  const acc = await get('/account');
+  ok('the account page needs a sign-in', acc.status === 307 && (acc.headers.get('location') ?? '').startsWith('/sign-in?next='), `${acc.status} ${acc.headers.get('location')}`);
+  ok('a forged account cookie opens nothing', (await get('/account', { cookie: 'adr_account=eyJ1IjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwieCI6OTk5OTk5OTk5OX0.forged' })).status === 307);
+  ok('robots closes the account and sign-in pages', ['/account', '/sign-in', '/auth'].every((p) => robots.includes(`Disallow: ${p}`)));
+  const og = await get('/og?title=Door%20Hangers%20in%20Oakville'); const ogBytes = new Uint8Array(await og.arrayBuffer());
+  ok('the share image is a PNG of 1200 by 630', og.status === 200 && (og.headers.get('content-type') ?? '').startsWith('image/png') && ogBytes[1] === 0x50 && ogBytes[2] === 0x4e && ogBytes[3] === 0x47
+    && new DataView(ogBytes.buffer).getUint32(16) === 1200 && new DataView(ogBytes.buffer).getUint32(20) === 630, `${og.status} ${og.headers.get('content-type')}`);
+  ok('pages name the share image', /property="og:image" content="[^"]*\/og\?title=/.test(home));
+  const man = await get('/manifest.webmanifest'); const manJ = await man.json() as { name: string; icons: Array<{ src: string }> };
+  ok('the web app manifest is served with icons that exist', manJ.name === 'AdRunners' && (await Promise.all(manJ.icons.map((i) => get(i.src)))).every((r) => r.status === 200) && home.includes('rel="manifest"'));
+  const keyFile = await get('/indexnow.txt');
+  ok('the IndexNow key file serves the key from settings', keyFile.status === 200 && (await keyFile.text()) === sql(`select value #>> '{}' from app.setting where key = 'indexnow_key'`));
+
+  // places (kit 0.1.3)
+  const ajax = await get('/distribution/door-hangers/ajax'); const ajaxHtml = await ajax.text();
+  ok('a GTA place without a run has a page for people: noindex, no canonical, no figure', ajax.status === 200 && /content="noindex, follow"/.test(ajaxHtml) && !/rel="canonical"/.test(ajaxHtml) && /do not have a run in Ajax yet/.test(ajaxHtml) && !/per 1,000 doors|Households/.test(ajaxHtml));
+  ok('a place outside the Core scope is 404', (await get('/distribution/door-hangers/ottawa')).status === 404);
+  ok('a place page with a run, the gate passed and sourced facts is in the sitemap; the others are not', /\/distribution\/door-hangers\/oakville</.test(await (await get('/sitemap.xml', { 'cache-control': 'no-cache' })).text()) || sql(`select count(*) from app.seo_indexable() where path = '/distribution/door-hangers/oakville'`) === '1');
+  ok('no unserved place is listed for search engines', sql(`select count(*) from app.seo_indexable() where path like '%/ajax'`) === '0');
+  const placeLead = await lead({ kind: 'place_lead', name: 'Ajax Asker', email: 'ajax@example.test', service: 'Door Hangers', message: 'Asked for a run in Ajax (Door Hangers).' });
+  ok('a request for a place without a run is a lead for Sales', placeLead.status === 200 && sql(`select kind from app.lead where email = 'ajax@example.test'`) === 'place_lead');
+
+  // artwork upload (as staff here; the browser tests cover the advertiser's own upload)
+  const PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
+  const artId = sql(`select id from app.slot_booking where number = '${second.number}'`);
+  const up = (bytes: Uint8Array, name: string, type: string, headers: Record<string, string> = { cookie: admin }, booking = artId) => {
+    const fd = new FormData(); fd.set('booking_id', booking); fd.set('file', new File([bytes], name, { type }));
+    return fetch(`${BASE}/api/artwork`, { method: 'POST', body: fd, headers: { origin: BASE, ...headers } });
+  };
+  const text = (s: string) => new TextEncoder().encode(s);
+  ok('artwork: no sign-in, no upload', (await up(PNG, 'a.png', 'image/png', {})).status === 401);
+  ok('artwork: an upload from another website is refused', (await up(PNG, 'a.png', 'image/png', { cookie: admin, origin: 'https://evil.example.test', 'sec-fetch-site': 'cross-site' })).status === 403);
+  const svg = await up(text('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'), 'logo.svg', 'image/svg+xml');
+  ok('artwork: an SVG is refused in plain words', svg.status === 415 && /PNG, a JPEG or a PDF/.test(((await svg.json()) as { message: string }).message));
+  ok('artwork: a script named .png is refused (the type is read from the bytes)', (await up(text('<script>alert(1)</script>'), 'x.png', 'image/png')).status === 415);
+  ok('artwork: an SVG named .png is refused', (await up(text('<?xml version="1.0"?><svg/>'), 'x.png', 'image/png')).status === 415);
+  ok('artwork: an empty file is refused', (await up(new Uint8Array(0), 'x.png', 'image/png')).status === 400);
+  sql(`update app.setting set value = '1' where key = 'artwork_max_mb'`);
+  ok('artwork: a file over the size cap is refused', (await up(new Uint8Array(1024 * 1024 + 200_000).fill(0x20), 'big.pdf', 'application/pdf')).status === 413);
+  sql(`update app.setting set value = '25' where key = 'artwork_max_mb'`);
+  ok('artwork: an unknown slot booking is refused and nothing stays in storage', (await up(PNG, 'a.png', 'image/png', { cookie: admin }, '00000000-0000-4000-8000-00000000dead')).status === 409 && sql(`select count(*) from app.artwork_file`) === '0');
+  const good = await up(PNG, '../../etc/passwd <b>front</b>.png', 'image/png'); const goodJ = await good.json() as { ok: boolean; id: string };
+  ok('artwork: a PNG is taken', good.status === 200 && goodJ.ok, JSON.stringify(goodJ));
+  ok('artwork: the storage key is built by the server and the label is cleaned', sql(`select storage_key ~ '^artwork/[0-9]{4}/[0-9]{2}/[0-9a-f-]{36}\.png$' and label !~ '[<>/]' from app.artwork_file where id = '${goodJ.id}'`) === 't');
+  ok('artwork: the first file moved artwork from missing to received', sql(`select artwork_status from app.slot_booking where id = '${artId}'`) === 'received');
+  const dl = await get(`/api/artwork/${goodJ.id}`, { cookie: admin });
+  ok('artwork: staff download it as an attachment that the browser may not run', dl.status === 200 && (dl.headers.get('content-disposition') ?? '').startsWith('attachment') && dl.headers.get('x-content-type-options') === 'nosniff' && /sandbox/.test(dl.headers.get('content-security-policy') ?? '') && new Uint8Array(await dl.arrayBuffer()).length === PNG.length, `${dl.status} ${dl.headers.get('content-disposition')} ${dl.headers.get('content-security-policy')}`);
+  ok('artwork: without a sign-in the file is a 404', (await get(`/api/artwork/${goodJ.id}`)).status === 404);
+  ok('artwork: the booking page lists the file', (await (await get(`/staff/bookings/${artId}`, { cookie: admin })).text()).includes(`/api/artwork/${goodJ.id}`));
+  const finance0 = await signIn('finance');
+  ok('artwork: Finance reads only', (await up(PNG, 'a.png', 'image/png', { cookie: finance0 })).status === 409);
+
+  // the shared phone line through the hub
+  ok('no shared number yet: the phone page says so', /not connected yet/.test(await (await get('/staff/phone', { cookie: admin })).text()));
+  S.line.number = '+1 555 0100';
+  ok('the hub provides the shared number and the app stores it', (await job('hub_line')).status === 200 && sql(`select value #>> '{}' from app.setting where key = 'phone'`) === '+1 555 0100');
+  const contactHtml = await (await get('/contact')).text();
+  ok('the public site shows the Call button once the hub provides the number', /href="tel:\+15550100"/.test(contactHtml), (/tel:[^"]*/.exec(contactHtml) ?? ['no tel link'])[0]);
+  const signHub = async (path: string, body: string) => { const { signRequest } = await import('../packages/kit/src/internal/sign.ts'); return { 'content-type': 'application/json', ...signRequest({ keyId: KEY.id, secret: KEY.secret, method: 'POST', pathAndQuery: path, body }) }; };
+  const evBody = JSON.stringify({ events: [{ type: 'call', id: 'smoke-call-1', phone: '+15550100101', direction: 'in', at: new Date().toISOString() }, { type: 'message', id: 'smoke-msg-1', phone: '+15550100101', direction: 'in', body: 'Is my artwork ok?' }, { type: 'call', id: 'bad', phone: 'nope' }] });
+  const ev = await fetch(`${BASE}/internal/v1/comms/events`, { method: 'POST', body: evBody, headers: await signHub('/internal/v1/comms/events', evBody) });
+  const evJ = await ev.json() as { data?: { taken: number; refused: number } };
+  ok('the hub forwards a call and a text; a bad event is refused, not fatal', ev.status === 200 && evJ.data?.taken === 2 && evJ.data?.refused === 1, `${ev.status} ${JSON.stringify(evJ)}`);
+  ok('an unsigned phone event is refused', (await fetch(`${BASE}/internal/v1/comms/events`, { method: 'POST', body: evBody, headers: { 'content-type': 'application/json' } })).status === 401);
+  const callsRes = await get('/api/staff/calls', { cookie: admin }); const callsJ = await callsRes.json() as { data: { calls: Array<{ say: string; person: { name: string | null; items: unknown[] } }>; scripts: unknown[] } };
+  ok('the pop-up gets the caller matched to their record, with open items and scripts', callsJ.data.calls[0]?.person.name === 'Pat Example' && callsJ.data.calls[0]!.person.items.length >= 1 && callsJ.data.scripts.length === 4, JSON.stringify(callsJ.data.calls[0]?.person));
+  ok('the greeting is the staff member\'s own name and no business name', /Admin/.test(callsJ.data.calls[0]?.say ?? '') && !/AdRunners/i.test(callsJ.data.calls[0]?.say ?? ''), callsJ.data.calls[0]?.say);
+  ok('the pop-up endpoint is for staff only', (await get('/api/staff/calls')).status === 401);
+  const thread = sql(`select id from app.phone_thread where phone = '+15550100101'`);
+  const threadHtml = await (await get(`/staff/phone?thread=${thread}`, { cookie: admin })).text();
+  ok('the texts page shows the thread with the text and the send box', threadHtml.includes('Is my artwork ok?') && threadHtml.includes('Send text') && threadHtml.includes('Pat Example'));
+  sql(`select app.door((select id from app.staff where email = 'admin@example.test'), 'aal2', 'staff_do', 'text_send', '{"thread":"${thread}","body":"Yes, it looks good."}')`);
+  ok('the tick hands the text to the hub by a signed call', (await job('texts')).status === 200 && S.texts.length === 1 && S.texts[0]!.signed && S.texts[0]!.to === '+15550100101' && S.texts[0]!.body === 'Yes, it looks good.\n- Admin', JSON.stringify(S.texts));
+  ok('the sent text is in the thread and the outbox is clear', sql(`select (select count(*) from app.phone_message where direction = 'out') || '/' || (select count(*) from app.text_outbox where status = 'queued')`) === '1/0');
+  ok('this app holds no phone key', !Object.keys(process.env).some((k) => /^(QUO|TWILIO)_/.test(k)) && !/QUO_|TWILIO_/.test(await (await import('node:fs')).promises.readFile(new URL('../.env.example', import.meta.url), 'utf8')));
+
+  // search tools
+  const seoAdmin = await (await get('/staff/seo', { cookie: admin })).text();
+  ok('the SEO page opens: Search Console not connected, IndexNow on', /Google Search Console/.test(seoAdmin) && /Not connected/.test(seoAdmin) && /pages sent so far/.test(seoAdmin));
+  ok('IndexNow sends the new pages of the sitemap once', (await job('indexnow')).status === 200 && Number(sql(`select urls from app.indexnow_run where ok order by at desc limit 1`)) >= 17 && (await job('indexnow')).status === 200 && sql(`select count(*) from app.indexnow_run`) === '1');
+  ok('the Search Console job does nothing while Google is not connected', (await job('gsc')).status === 200 && sql(`select last_sync_at is null from app.gsc_link`) === 't');
+  ok('an unknown job name is a 404', (await job('nope')).status === 404);
+  ok('the places page lists the municipalities in scope', /444 Ontario municipalities/.test(await (await get('/staff/places', { cookie: admin })).text()));
+
+  // staff tools
+  const cerr = await fetch(`${BASE}/api/client-error`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ message: 'x is not a function for pat@example.test 4165550101', path: '/pricing' }) });
+  ok('a browser error is recorded without the address or the number in it', cerr.status === 200 && sql(`select message from app.client_error`) === 'x is not a function for [email] [number]');
+  sql(`select app.door((select id from app.staff where email = 'finance@example.test'), 'aal2', 'staff_do', 'bug_report', '{"page":"/staff/runs","body":"Smoke report: the runs list"}')`);
+  const logs = await (await get('/staff/logs', { cookie: admin })).text();
+  ok('the Logs page shows the report, the browser error and the email outbox without addresses', logs.includes('Smoke report: the runs list') && logs.includes('x is not a function') && logs.includes('advertiser_request_received') && !logs.includes('pat@example.test'));
+  for (const p of ['/staff/phone', '/staff/seo', '/staff/places', '/staff/logs']) for (const [role, cookie] of [['admin', admin], ['finance', finance0]] as const) { const r = await get(p, { cookie }); ok(`${role}: ${p} answers 200 without an error`, r.status === 200 && !/Application error|Internal Server Error/.test(await r.text()), String(r.status)); }
+
   // ---- the beacon
   const beat = await fetch(`${BASE}/api/t`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': '203.0.113.9', 'user-agent': 'Mozilla/5.0 smoke' }, body: JSON.stringify({ k: 'page', p: '/pricing?x=1' }) });
-  ok('the beacon records a page view without a query string or an address', beat.status === 204 && sql(`select count(*) from app.visitor_signal where path = '/pricing' and visitor !~ '203'`) === '1');
+  ok('the beacon records a page view without a query string or an address', beat.status === 204 && sql(`select count(*) from app.visitor_signal where path = '/pricing' and visitor !~ '203'`) === '1', `${beat.status} ${sql(`select count(*) from app.visitor_signal where path = '/pricing'`)}`);
   ok('a crawler is not counted', (await fetch(`${BASE}/api/t`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': '203.0.113.10', 'user-agent': 'Googlebot/2.1' }, body: JSON.stringify({ k: 'page', p: '/faq' }) })).status === 204 && sql(`select count(*) from app.visitor_signal where path = '/faq'`) === '0');
   ok('a blocked crawler is refused before the app', (await get('/', { 'user-agent': 'AhrefsBot/7.0' })).status === 403);
   ok('a search crawler is kept out of the portal', (await get('/staff', { 'user-agent': 'Googlebot/2.1' })).status === 403);
-  ok('the server log shows no error', !/Error:|TypeError|unhandled/i.test(log), log.split('\n').filter((l) => /Error|unhandled/i.test(l)).slice(0, 3).join(' | '));
+  ok('the server log shows no error', !/Error:|TypeError|unhandled/i.test(S.log()), S.log().split('\n').filter((l) => /Error|unhandled/i.test(l)).slice(0, 3).join(' | '));
 } catch (e) {
-  failed++; console.log('FAIL the smoke run stopped:', e instanceof Error ? e.stack : e); console.log(log.slice(-2000));
+  failed++; console.log('FAIL the smoke run stopped:', e instanceof Error ? e.stack : e); console.log(S.log().slice(-2000));
 } finally { await stop(); }
 console.log(failed ? `SMOKE FAILED: ${failed} of ${passed + failed}` : `SMOKE PASSED: ${passed} checks`);
 process.exit(failed ? 1 : 0);

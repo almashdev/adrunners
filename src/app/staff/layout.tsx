@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { BugButton } from '@/features/staff/Bug'
+import { CallerPopup } from '@/features/staff/Phone'
 import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
 
 export const dynamic = 'force-dynamic'
@@ -8,8 +10,8 @@ export const metadata: Metadata = { title: 'AdRunners staff', robots: { index: f
 // One staff portal; the pages a person sees depend on the role, and the database enforces it (app.door).
 const NAV: Array<{ href: string; label: string; admin?: boolean }> = [
   { href: '/staff', label: 'Overview' }, { href: '/staff/bookings', label: 'Slot requests' }, { href: '/staff/leads', label: 'Leads' },
-  { href: '/staff/todos', label: 'To do' }, { href: '/staff/runs', label: 'Runs' }, { href: '/staff/visitors', label: 'Visitors' },
-  { href: '/staff/alerts', label: 'Alerts' }, { href: '/staff/guide', label: 'Guide' }, { href: '/staff/settings', label: 'Settings', admin: true }
+  { href: '/staff/todos', label: 'To do' }, { href: '/staff/runs', label: 'Runs' }, { href: '/staff/phone', label: 'Texts and calls' }, { href: '/staff/visitors', label: 'Visitors' },
+  { href: '/staff/alerts', label: 'Alerts' }, { href: '/staff/seo', label: 'SEO' }, { href: '/staff/logs', label: 'Logs' }, { href: '/staff/guide', label: 'Guide' }, { href: '/staff/settings', label: 'Settings', admin: true }
 ]
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
@@ -35,6 +37,8 @@ export default async function StaffLayout({ children }: { children: React.ReactN
         </nav>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
+      <footer className="mx-auto max-w-7xl px-4 pb-10"><BugButton /></footer>
+      <CallerPopup canWrite={staff.role !== 'finance'} />
     </div>
   )
 }

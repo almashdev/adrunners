@@ -3,13 +3,18 @@ import { sharedRead } from '@almash/kit/db';
 import { rpc } from './db';
 
 // One programmatic page is one database read (app.seo_page). Null means 404; a redirect means the term is a synonym.
+// The address is a municipality of the kit's place set (@almash/kit/places, seeded into app.place) or a delivery area.
 export interface SeoFact { key: string; label: string; value: string }
 export interface SeoPage {
   redirect?: string;
   term: { slug: string; name: string; noun: string; slot_type: string | null; synonyms: string[] };
-  area: { slug: string; name: string; intro: string; updated_at: string };
+  area: { slug: string; page_slug?: string; area_slug?: string | null; name: string; intro: string | null; updated_at: string };
+  /** false for a municipality AdRunners does not deliver to yet: a page for people, never indexed, with no figures. */
+  served: boolean;
+  /** the municipality of the kit's place set this page is for; null for a delivery area that is not one */
+  place: { slug: string; name: string; official_name: string; kind: string; region: string; has_facts: boolean; population: number | null; facts_source: string | null } | null;
   facts: SeoFact[]; run: { id: string; run_date: string; open_slots: number; capacity: number } | null;
-  price_per_1000_cents: number; data_source: string | null; score: { facts: number; needed: number; has_run: boolean }; indexable: boolean;
+  price_per_1000_cents: number | null; data_source: string | null; score: { facts: number; needed: number; has_run: boolean }; indexable: boolean;
   siblings: Array<{ slug: string; name: string }>; nearby: Array<{ slug: string; name: string }>;
 }
 const SLUG = /^[a-z][a-z0-9-]{1,59}$/;

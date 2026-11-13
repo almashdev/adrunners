@@ -1,0 +1,18 @@
+import { addressKey } from '@almash/kit/security';
+import { env } from '@/lib/env';
+import { rpc } from '@/server/db';
+import { clientIp, crossSite, json, readJson } from '@/server/request';
+
+export const dynamic = 'force-dynamic';
+// Errors the browser caught on our pages (the error page sends them). Words only, capped per visitor and per hour.
+export async function POST(req: Request) {
+  if (crossSite(req)) return json({ ok: false }, 403);
+  const body = await readJson(req, 4000);
+  if (!body || typeof body.message !== 'string') return json({ ok: false }, 400);
+  const key = await addressKey(clientIp(req), env.visitorSalt);
+  if ((await rpc<boolean>('rate_check', { p_key: `cerr:${key ?? 'x'}`, p_max: 10, p_window: '1 hour' }).catch(() => false)) === false) return json({ ok: true });
+  // an email address or a long number in the message is cut out before it is stored
+  const clean = (v: unknown, n: number) => String(v ?? '').replace(/[^\s@]+@[^\s@]+/g, '[email]').replace(/\d{7,}/g, '[number]').slice(0, n);
+  await rpc('client_error_add', { p: { message: clean(body.message, 500), path: clean(body.path, 300), digest: clean(body.digest, 80) } }).catch(() => undefined);
+  return json({ ok: true });
+}

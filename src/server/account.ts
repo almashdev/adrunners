@@ -1,0 +1,86 @@
+import 'server-only';
+import { createHmac } from 'node:crypto';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { cache } from 'react';
+import type { AuthSession } from '@/integrations/auth';
+import { buildEmail, type EmailCode } from '@/emails/catalogue';
+import { env } from '@/lib/env';
+import { setting } from '@/lib/site-types';
+import { rpc } from './db';
+import { constantTimeEqual } from './request';
+import { siteData } from './site';
+
+// Advertiser accounts. The auth service proves who the person is; this app then keeps its own signed cookie for 30
+// days (HttpOnly, SameSite=Lax) holding only the account id, and reads the account from the database on every
+// request, so closing an account ends access at once. No token of the auth service is kept in the browser.
+
+export const ACCOUNT_COOKIE = 'adr_account';
+const DAYS = 30;
+const sign = (payload: string) => createHmac('sha256', env.sessionSecret).update(`account|${payload}`).digest('base64url');
+const secure = () => (env.raw('APP_URL') || '').startsWith('https://');
+
+export function sealAccount(authId: string, now = Date.now()): string {
+  const payload = Buffer.from(JSON.stringify({ u: authId, x: Math.floor(now / 1000) + DAYS * 86400 })).toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+export function openAccount(value: string | undefined, now = Date.now()): string | null {
+  if (!value || !env.sessionSecret) return null;
+  const [payload, mac] = value.split('.');
+  if (!payload || !mac || !constantTimeEqual(sign(payload), mac)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { u?: unknown; x?: unknown };
+    return typeof p.u === 'string' && /^[0-9a-f-]{36}$/i.test(p.u) && typeof p.x === 'number' && p.x * 1000 > now ? p.u : null;
+  } catch { return null; }
+}
+
+export interface AccountFile { id: string; label: string | null; content_type: string; bytes: number; created_at: string }
+export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null
+  estimate_cents: number | null; artwork_status: string; token: string; files: AccountFile[] }
+export interface Account { authId: string; id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[] }
+
+export const currentAccount = cache(async (): Promise<Account | null> => {
+  const authId = openAccount((await cookies()).get(ACCOUNT_COOKIE)?.value);
+  if (!authId) return null;
+  const data = await rpc<Omit<Account, 'authId'> | null>('account_data', { p_auth: authId });
+  return data ? { ...data, authId } : null;
+});
+
+export async function requireAccount(next = '/account'): Promise<Account> {
+  const a = await currentAccount();
+  if (!a) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
+  return a;
+}
+
+export async function queueAccountEmail(code: EmailCode, to: string, vars: Record<string, string | undefined>, dedupe: string): Promise<void> {
+  const site = await siteData();
+  const mail = buildEmail(code, vars, { origin: setting(site, 'site_origin'), supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
+  await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
+}
+
+/** After the auth service proved the person: link or make the account, set the cookie. Throws a Refusal when the account is closed. */
+export async function startAccountSession(s: AuthSession): Promise<{ isNew: boolean }> {
+  const a = await rpc<{ id: string; new: boolean; name: string | null }>('advertiser_link', { p_auth: s.user.id, p_email: s.user.email, p_name: s.user.name ?? null });
+  (await cookies()).set(ACCOUNT_COOKIE, sealAccount(s.user.id), { httpOnly: true, sameSite: 'lax', secure: secure(), path: '/', maxAge: DAYS * 86400 });
+  if (a.new) {
+    const site = await siteData();
+    await queueAccountEmail('advertiser_account_created', s.user.email, { name: a.name ?? s.user.name ?? '', url: `${setting(site, 'site_origin')}/account` }, `acct:${a.id}`);
+  }
+  return { isNew: a.new };
+}
+
+export async function endAccountSession(): Promise<void> { (await cookies()).delete(ACCOUNT_COOKIE); }
+
+// A short-lived cookie that carries one value between two steps of a flow (the new-password step, the Google step).
+const stepName = (k: string) => `adr_step_${k}`;
+export async function setStep(kind: 'pw' | 'pkce', value: string, minutes = 15): Promise<void> {
+  const payload = Buffer.from(JSON.stringify({ v: value, x: Date.now() + minutes * 60_000 })).toString('base64url');
+  (await cookies()).set(stepName(kind), `${payload}.${sign(`${kind}|${payload}`)}`, { httpOnly: true, sameSite: 'lax', secure: secure(), path: '/', maxAge: minutes * 60 });
+}
+export async function takeStep(kind: 'pw' | 'pkce', keep = false): Promise<string | null> {
+  const jar = await cookies();
+  const [payload, mac] = (jar.get(stepName(kind))?.value ?? '').split('.');
+  if (!keep) jar.delete(stepName(kind));
+  if (!payload || !mac || !constantTimeEqual(sign(`${kind}|${payload}`), mac)) return null;
+  try { const p = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { v: string; x: number }; return p.x > Date.now() ? p.v : null; } catch { return null; }
+}

@@ -9,7 +9,7 @@ select test.eq('no policy opens a table to anon or public', (select count(*) fro
 -- BYPASSRLS, so those grants read nothing: the server goes through functions. This business's own tables carry no grant.
 select test.eq('the web role has no grant on a business table or a hub view', (
   select count(*) from information_schema.role_table_grants where grantee = 'service_role' and (table_schema = 'internal_api' or (table_schema = 'app'
-    and table_name in ('setting', 'status_flow', 'status_history', 'area', 'area_fsa', 'slot_type', 'industry', 'rate', 'run', 'advertiser', 'slot_booking', 'seo_term', 'note')))), 0::bigint);
+    and table_name in ('setting', 'status_flow', 'status_history', 'area', 'area_fsa', 'slot_type', 'industry', 'rate', 'run', 'advertiser', 'slot_booking', 'seo_term', 'note', 'artwork_file', 'text_outbox', 'indexnow_url', 'indexnow_run', 'bug_report', 'client_error', 'place', 'place_area', 'gsc_link', 'gsc_page_totals', 'gsc_page_queries', 'gsc_url_inspection', 'gsc_rewrite_queue')))), 0::bigint);
 select test.ok('the web role does not bypass row level security', not (select rolbypassrls from pg_roles where rolname = 'service_role'));
 insert into app.lead (name, email) values ('Rls Probe', 'probe@example.test');
 grant usage on schema test to service_role;

@@ -12,6 +12,6 @@ export async function POST(req: Request) {
   const v = await verifySns(raw, { topicArn: env.snsTopicArn });
   if (!v.ok) return json({ ok: false }, 403);
   if (v.message.Type === 'SubscriptionConfirmation' && v.message.SubscribeURL) { await fetch(v.message.SubscribeURL, { signal: AbortSignal.timeout(5000) }); return json({ ok: true }); }
-  for (const e of sesEvents(v.message.Message)) await rpc('suppress', { p_address: e.email, p_reason: e.kind });
+  for (const e of sesEvents(v.message.Message)) await rpc('email_suppress', { p_address: e.email, p_reason: e.kind });
   return json({ ok: true });
 }
