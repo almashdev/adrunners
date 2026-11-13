@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { emitTrack } from '@/lib/track/emit'
+import { emitTrack } from '@almash/kit/track/emit'
 import { Consent, sendLead, Trap, Turnstile } from '@/features/site/forms'
 import { useSite } from '@/features/site/SiteContext'
 import { calcDistPrice } from '@/lib/pricing'

@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { ArtworkUpload } from '@/features/account/ArtworkUpload'
+import { fileSize } from '@/lib/file-size'
 import { Act, sinput } from '@/features/staff/Act'
+import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
 import { Badge, day, dollars, Panel, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
@@ -15,7 +18,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const { id } = await params
   const staff = await requireStaff(`/staff/bookings/${id}`)
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
-  const [b, industries] = await Promise.all([door<Booking | null>(staff, 'staff_read', 'booking', { id }), door<Array<{ id: string; name: string }>>(staff, 'staff_read', 'industries')])
+  const [b, industries, files, phone] = await Promise.all([door<Booking | null>(staff, 'staff_read', 'booking', { id }), door<Array<{ id: string; name: string }>>(staff, 'staff_read', 'industries'),
+    door<Array<{ id: string; label: string | null; bytes: number; created_at: string; by: string }>>(staff, 'staff_read', 'artwork', { id }), door<{ line: string }>(staff, 'staff_read', 'calls')])
   if (!b) notFound()
   const facts: Array<[string, string | null]> = [['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', b.phone], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'],
     ['Slot', b.slot_type], ['Industry', b.industry], ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]
@@ -30,6 +34,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {facts.filter((f): f is [string, string] => !!f[1]).map(([k, v]) => (<div key={k}><dt className="text-xs font-semibold uppercase tracking-wide text-mid">{k}</dt><dd className="text-sm text-black">{k === 'Email' ? <a className="underline" href={`mailto:${v}`}>{v}</a> : k === 'Phone' ? <a className="underline" href={`tel:${v}`}>{v}</a> : v}</dd></div>))}
             </dl>
+            {b.phone && phone.line && <div className="mt-4"><TextButton phone={b.phone} canSend={staff.role !== 'finance'} /></div>}
             {b.message && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{b.message}</p>}
           </Panel>
           <Panel title="Notes">
@@ -64,6 +69,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="artwork_note">Where the file is</label>
                 <input id="artwork_note" name="artwork_note" defaultValue={b.artwork_note ?? ''} maxLength={500} className={sinput} placeholder="For example: emailed on Nov 13" />
               </Act>)}
+            {files.length > 0 && <ul className="mt-4 divide-y divide-border" data-testid="artwork-files">{files.map((f) => <li key={f.id} className="py-2 text-sm"><a href={`/api/artwork/${f.id}`} className="font-medium text-brand-dark underline underline-offset-2">{f.label || 'Artwork file'}</a><p className="text-xs text-mid">{fileSize(f.bytes)}, {f.by}, {when(f.created_at)}</p></li>)}</ul>}
+            {staff.role !== 'finance' && !['printed', 'delivered', 'cancelled'].includes(b.status) && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={25} compact /></div>}
           </Panel>
         </div>
       </div>

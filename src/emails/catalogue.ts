@@ -31,31 +31,37 @@ export const CATALOGUE = {
       blocks: [{ p: `A person on our team will reply to you. ${req(v, 'reply_promise')}` }, { p: 'If it is urgent, reply to this email and it reaches us directly.' }] })
   },
   advertiser_continue_request: {
-    trigger: 'An advertiser asks for a link back to a request (R2 sends it; ready now)', to: 'advertiser', category: 'transactional',
+    trigger: 'An advertiser asks for a link back to a request ', to: 'advertiser', category: 'transactional',
     sample: { url: 'https://adrunners.ca/my-request/sample', number: 'AR-10001' },
     build: (v) => ({ subject: `Your link to request ${req(v, 'number')}`, preheader: 'Open your AdRunners request with one tap.', heading: 'Pick up where you left off',
       blocks: [{ p: `Here is the link to your request ${req(v, 'number')}.` }, { button: { label: 'Open your request', url: req(v, 'url') } }, { note: 'This link is for you. Do not forward it.' }] })
   },
   advertiser_account_created: {
-    trigger: 'An advertiser account is made (R2 sends it; ready now)', to: 'account', category: 'transactional',
+    trigger: 'An advertiser account is made ', to: 'account', category: 'transactional',
     sample: { name: 'Sam Sample', url: 'https://adrunners.ca/account' },
     build: (v) => ({ subject: 'Your AdRunners account is ready', preheader: 'Sign in to see your requests, runs and artwork.', heading: `Welcome, ${req(v, 'name').split(' ')[0] || 'there'}`,
       blocks: [{ p: 'Your AdRunners account is ready. Sign in to see your requests, your runs and your artwork in one place.' }, { button: { label: 'Open your account', url: req(v, 'url') } }] })
   },
+  account_confirm_email: {
+    trigger: 'An advertiser signs up with an email address and a password (one email per sign-up)', to: 'account', category: 'transactional',
+    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/auth/confirm?t=sample&k=signup', minutes: '60' },
+    build: (v) => ({ subject: 'Confirm your email for AdRunners', preheader: 'One tap confirms your address and opens your account.', heading: `Almost there, ${req(v, 'name').split(' ')[0] || 'there'}`,
+      blocks: [{ p: `Confirm your email address to open your AdRunners account. The link works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Confirm my email', url: req(v, 'url') } }, { note: 'If you did not sign up, you can ignore this email. No account is opened without this step.' }] })
+  },
   account_password_reset: {
-    trigger: 'A password reset is asked for (R2 sends it; ready now)', to: 'account', category: 'transactional',
+    trigger: 'A password reset is asked for ', to: 'account', category: 'transactional',
     sample: { url: 'https://adrunners.ca/update-password?t=sample', minutes: '60' },
     build: (v) => ({ subject: 'Reset your AdRunners password', preheader: 'Use this link to choose a new password.', heading: 'Choose a new password',
       blocks: [{ p: `Use the button to choose a new password. The link works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Choose a new password', url: req(v, 'url') } }, { note: 'If you did not ask for this, you can ignore this email. Your password stays the same.' }] })
   },
   account_sign_in_link: {
-    trigger: 'A sign-in link is asked for (R2 sends it; ready now)', to: 'account', category: 'transactional',
+    trigger: 'A sign-in link is asked for ', to: 'account', category: 'transactional',
     sample: { url: 'https://adrunners.ca/continue?t=sample', minutes: '15' },
     build: (v) => ({ subject: 'Your AdRunners sign-in link', preheader: 'One tap signs you in.', heading: 'Sign in to AdRunners',
       blocks: [{ p: `This link signs you in. It works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Sign in', url: req(v, 'url') } }, { note: 'If you did not ask for this, you can ignore this email.' }] })
   },
   account_security_notice: {
-    trigger: 'A password or sign-in detail changes (R2 sends it; ready now)', to: 'account', category: 'transactional',
+    trigger: 'A password or sign-in detail changes ', to: 'account', category: 'transactional',
     sample: { what: 'Your password was changed', when: 'November 13, 2026 at 2:10 PM' },
     build: (v, s) => ({ subject: 'A change to your AdRunners account', preheader: req(v, 'what'), heading: 'Your account was changed',
       blocks: [rows([['What', v.what], ['When', v.when]]), { p: `If this was you, there is nothing to do. If it was not, write to ${s.supportEmail} right away.` }] })

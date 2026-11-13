@@ -1,0 +1,46 @@
+import Link from 'next/link'
+import { Act, sinput } from '@/features/staff/Act'
+import { Live } from '@/features/staff/Live'
+import { Panel, Table, td, Title } from '@/features/staff/ui'
+import { door, requireStaff } from '@/server/staff'
+
+interface Places { scope: string; counts: { all: number; in_scope: number; served: number; with_facts: number }; areas: Array<{ id: string; name: string }>
+  places: Array<{ slug: string; name: string; kind: string; region: string; area_id: string | null; area: string | null; population: number | null; lat: number | null; lng: number | null; facts_source: string | null }> }
+
+// The places behind the search pages: Ontario's municipalities from the province's own list (kit places). A place page
+// may be indexed only when a delivery area serves it and its population and coordinates carry a named source.
+// Every role reads this; an Admin links areas and records figures. No figure is filled in by the system.
+export default async function PlacesPage() {
+  const staff = await requireStaff('/staff/places')
+  const d = await door<Places>(staff, 'staff_read', 'places')
+  const admin = staff.role === 'admin'
+  return (
+    <>
+      <Live topics={['seo']} />
+      <p className="mb-2 text-sm"><Link href="/staff/seo" className="text-brand-dark underline underline-offset-2">SEO</Link></p>
+      <Title sub={`${d.counts.all} Ontario municipalities on the list, ${d.counts.in_scope} in the ${d.scope === 'full' ? 'Full' : 'Core (Greater Toronto Area)'} scope, ${d.counts.served} with a delivery area, ${d.counts.with_facts} with sourced figures.`}>Places</Title>
+      <Panel>
+        <p className="mb-4 text-sm text-mid">A page for a place without a delivery area asks visitors if they want a run there. A page with a delivery area shows that area's runs and prices. Neither is listed in search until the place has a population and coordinates with their source named, and the page passes the quality gate in Settings.</p>
+        <Table head={admin ? ['Place', 'Region', 'Delivery area', 'Population, latitude, longitude, source'] : ['Place', 'Region', 'Delivery area', 'Figures']}>
+          {d.places.map((p) => (
+            <tr key={p.slug}>
+              <td className={td}><Link href={`/distribution/door-hangers/${p.slug}`} className="font-medium underline underline-offset-2">{p.name}</Link><span className="block text-xs text-mid">{p.kind}</span></td>
+              <td className={td}>{p.region}</td>
+              <td className={td}>{admin ? (
+                <Act action="place_set" hidden={{ slug: p.slug }} label="Save" quiet className="flex gap-2">
+                  <label className="sr-only" htmlFor={`a-${p.slug}`}>Delivery area for {p.name}</label>
+                  <select id={`a-${p.slug}`} name="area_id" defaultValue={p.area_id ?? ''} className={sinput}><option value="">No run here yet</option>{d.areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+                </Act>) : p.area ?? 'No run here yet'}</td>
+              <td className={td}>{admin ? (
+                <Act action="place_set" hidden={{ slug: p.slug }} label="Save" quiet className="grid gap-2 sm:grid-cols-[90px_90px_90px_1fr_auto]">
+                  <input aria-label={`Population of ${p.name}`} name="population" inputMode="numeric" defaultValue={p.population ?? ''} placeholder="Population" className={sinput} />
+                  <input aria-label={`Latitude of ${p.name}`} name="lat" inputMode="decimal" defaultValue={p.lat ?? ''} placeholder="Latitude" className={sinput} />
+                  <input aria-label={`Longitude of ${p.name}`} name="lng" inputMode="decimal" defaultValue={p.lng ?? ''} placeholder="Longitude" className={sinput} />
+                  <input aria-label={`Source of the figures for ${p.name}`} name="facts_source" defaultValue={p.facts_source ?? ''} maxLength={200} placeholder="Source, for example Statistics Canada, 2021 Census" className={sinput} />
+                </Act>) : p.facts_source ? `${p.population?.toLocaleString('en-CA') ?? ''} people (${p.facts_source})` : 'None yet'}</td>
+            </tr>))}
+        </Table>
+      </Panel>
+    </>
+  )
+}

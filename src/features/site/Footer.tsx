@@ -16,6 +16,7 @@ const footerLinks = [
   { href: '/areas', label: 'All Areas' },
   { href: '/pricing', label: 'Pricing Guide' },
   { href: '/faq', label: 'FAQ' },
+  { href: '/sign-in', label: 'Your Account' },
   { href: '/careers', label: 'Careers' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },

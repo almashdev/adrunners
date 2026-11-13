@@ -1,4 +1,5 @@
 import 'server-only';
+import { FUNCTIONS, type FnName } from '@/lib/db/types';
 import { env } from '@/lib/env';
 
 // The one module that talks to the database (the driver is imported here only). Every call is a function in schema
@@ -26,15 +27,17 @@ function local(): Promise<Driver> {
   return driver;
 }
 
-const NAME = /^[a-z_][a-z0-9_]*$/;
-export async function rpc<T = unknown>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
-  if (!NAME.test(fn) || Object.keys(args).some((k) => !NAME.test(k))) throw new DbFailure('Bad call name.');
-  const keys = Object.keys(args);
-  const isObj = (x: unknown) => x !== null && typeof x === 'object' && !Array.isArray(x) && !(x instanceof Date);
-  const list = keys.map((k, i) => `${k} => $${i + 1}${isObj(args[k]) ? '::text::jsonb' : ''}`).join(', ');
+/** One call of a function in schema app. The name and the argument names are checked against the generated types
+ *  (src/lib/db/types.ts), and a jsonb argument is sent as JSON whatever its shape. */
+export async function rpc<T = unknown>(fn: FnName, args: Record<string, unknown> = {}): Promise<T> {
+  const spec = FUNCTIONS[fn] as Record<string, string> | undefined;
+  const keys = Object.keys(args).filter((k) => args[k] !== undefined);
+  if (!spec || keys.some((k) => !(k in spec))) throw new DbFailure('Bad call name.');
+  const json = (k: string) => spec[k] === 'jsonb';
+  const list = keys.map((k, i) => `${k} => $${i + 1}${json(k) ? '::text::jsonb' : ''}`).join(', ');
   try {
     const sql = await local();
-    const rows = await sql.unsafe(`select app.${fn}(${list}) as r`, keys.map((k) => (isObj(args[k]) ? JSON.stringify(args[k]) : args[k])));
+    const rows = await sql.unsafe(`select app.${fn}(${list}) as r`, keys.map((k) => (json(k) && args[k] !== null ? JSON.stringify(args[k]) : args[k])));
     return rows[0]?.r as T;
   } catch (e) {
     const err = e as { code?: string; message?: string };

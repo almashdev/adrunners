@@ -19,7 +19,9 @@
     "check:migrations": "node scripts/check-migrations.mjs",
     "smoke": "node --experimental-strip-types --no-warnings scripts/smoke.ts",
     "check": "npm run check:text && npm run check:migrations && npm run lint && npm run typecheck && npm run test:unit && npm run test:db && npm run build && npm run smoke",
-    "guide": "node scripts/guide.mjs"
+    "guide": "node scripts/guide.mjs",
+    "db:types": "node scripts/db-types.mjs",
+    "e2e": "node --experimental-strip-types --no-warnings scripts/e2e.ts"
   },
   "dependencies": {
     "@almash/kit": "file:./packages/kit",
@@ -32,6 +34,8 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.0",
     "@tailwindcss/postcss": "^4.2.0",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
-import { emitTrack } from '@/lib/track/emit'
+import { emitTrack } from '@almash/kit/track/emit'
 import { estimate, type EstimateTab } from '@/lib/pricing'
 import { useSite } from './SiteContext'
 import { EstimateModal } from './EstimateModal'

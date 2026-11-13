@@ -10,8 +10,9 @@ AdRunners sells door hanger and flyer ad slots to local businesses in the Greate
 
 - Next.js 16 App Router, TypeScript strict, Tailwind 4. `output: 'standalone'`, one Node server in the `adrunners` container on the Almash server behind Caddy. Owner rule (November 13, 2026): no Vercel, no Cloudflare Workers. Cloudflare is DNS, proxy and Turnstile only.
 - Postgres, database `adrunners`. Every database change is a numbered migration in `db/migrations`. Schema marker: `src/lib/schema-marker.ts`, `/api/health`, header `x-almash-schema`.
-- The web server calls database functions only (`src/server/db.ts`, `rpc`). It reads and writes no table itself. The list of functions it may call is pinned in `db/tests/02_security.sql`.
-- `@almash/kit` 0.1.1 is vendored in `packages/kit` (see `packages/kit/VENDORED_FROM`). When GitHub is connected it becomes the git dependency the pack describes.
+- The web server calls database functions only (`src/server/db.ts`, `rpc`). It reads and writes no table itself. The list of functions it may call is pinned in `db/tests/02_security.sql`, and `src/lib/db/types.ts` is generated from the database (`npm run db:types`; the database suite fails when it is stale). `rpc` refuses a function or argument name that is not in that file.
+- Outside services each have an adapter with a fake in `src/integrations/<service>`: `auth` (advertiser sign-in), `storage` (files on the server's disk), `hub-comms` (the shared phone line through the hub), `search` (Search Console, IndexNow). Fakes load by dynamic import and never in production.
+- `@almash/kit` 0.1.3 is vendored in `packages/kit` (see `packages/kit/VENDORED_FROM`). When GitHub is connected it becomes the git dependency the pack describes.
 
 ## Roles
 
@@ -22,7 +23,9 @@ AdRunners sells door hanger and flyer ad slots to local businesses in the Greate
 | Operations | Same pages as Sales | Also moves runs and sets run capacity |
 | Finance | Same pages as Sales | Reads only (closes To-dos and alerts) |
 
-Staff sign in at the Almash hub with two steps (`/sso/start`, `/sso/callback`, `/sso/logout`). Hub role `operations` maps to `ops` here. Switching a person off in Settings ends access on the next request. Advertisers have no accounts yet (R2); they follow a request by the long link in the confirmation email (`/my-request/<token>`).
+Staff sign in at the Almash hub with two steps (`/sso/start`, `/sso/callback`, `/sso/logout`). Hub role `operations` maps to `ops` here. Switching a person off in Settings ends access on the next request.
+
+Advertisers sign in at `/sign-in` (password, emailed link, Google once switched on) through the business's own auth service; this app keeps a 30 day signed cookie with the account id only and reads the account from the database on every request. An account sees only its own slot bookings. The long link in the confirmation email (`/my-request/<token>`) still works without an account.
 
 ## Where things live
 
@@ -43,20 +46,27 @@ Staff sign in at the Almash hub with two steps (`/sso/start`, `/sso/callback`, `
 | Careers | `/careers` reads the hub roles feed (`src/server/careers.ts`); Apply opens the central application |
 | Hub internal API v1 | `/internal/v1/*`, `src/server/internal.ts`, views in schema `internal_api` |
 | Consent and unsubscribe | `app.contact_consent` (brand `adrunners` only), `app.may_market`, `/unsubscribe`, `POST /api/unsubscribe` |
-| Checks | `scripts/check-text.sh`, `scripts/check-migrations.mjs`, `scripts/test-db.sh`, `tests/unit`, `scripts/smoke.ts` |
+| Advertiser accounts | `src/integrations/auth`, `src/server/account.ts`, `src/server/actions/account.ts`, `src/features/account`, pages `/sign-in`, `/sign-up`, `/reset-password`, `/auth/confirm`, `/account`; `app.advertiser_link`, `app.account_data` (`0015`) |
+| Artwork files | `src/server/artwork.ts`, `POST /api/artwork`, `GET /api/artwork/<id>`, `src/integrations/storage`; `app.artwork_file`, `app.artwork_add` (`0015`) |
+| Shared phone line | `src/integrations/hub-comms`, `src/features/staff/Phone.tsx`, `/staff/phone`, `/api/staff/calls`, `POST /internal/v1/comms/events`; `app.phone_event`, `app.text_outbox`, `app.hub_line_set` (`0016`) |
+| Search Console, IndexNow, SEO page | `src/integrations/search`, `/staff/seo`, `/indexnow.txt`; `app.gsc_sync_begin`, `app.indexnow_due` (`0017`) |
+| Places | `@almash/kit/places`, `app.place`, `app.place_area`, `app.seo_page` (`0020`), `/staff/places` |
+| Logs, problem reports, browser errors | `/staff/logs`, `src/features/staff/Bug.tsx`, `src/app/error.tsx`, `POST /api/client-error` (`0018`) |
+| Checks | `scripts/check-text.sh`, `scripts/check-migrations.mjs`, `scripts/test-db.sh`, `tests/unit`, `scripts/smoke.ts`, `tests/e2e` (Playwright, run by `scripts/e2e.ts`; both start the stack in `scripts/stack.ts`) |
 
 ## Settings (Admin > Settings; all rows of `app.setting`)
 
-Brand (name, origin, support email, phone, reply promise), email (sender, staff alert address, daily cap), runs (capacity, day of month, months ahead, run-due days), pricing (per-door price, bundle discount, calculator range, estimate note), leads, search (quality gate, minimum facts, scope). The rate card and the area figures are on the same page.
+Brand (name, origin, support email, reply promise; the phone number is set by the hub), email (sender, staff alert address, daily cap), runs (capacity, day of month, months ahead, run-due days), pricing (per-door price, bundle discount, calculator range, estimate note), leads, search (quality gate, minimum facts, scope, Search Console and IndexNow switches), signin (which sign-in methods are on), phone (texts on, missed-call To-do), runs (also the artwork size and count caps). The rate card and the area figures are on the same page.
 
 ## Tables, buckets, jobs (for the cutover plan)
 
 - The old site had no database, no buckets and no scheduled jobs. It used Vercel hosting, Vercel Analytics and Speed Insights (removed), the hub contact endpoint (replaced by this app's own capture) and the hub blog feed (kept, now sanitised).
-- Now: schema `app` (platform, leads, alerts, phone, search console, settings, areas, runs, advertisers, slot bookings, notes, search terms), schema `internal_api` (views). Jobs on the tick: outbox every minute; runs_plan, run_due, purges and the waiting-requests email once a day.
+- Now: schema `app` (platform, leads, alerts, phone, search console, settings, areas, runs, advertisers, slot bookings, notes, search terms), schema `internal_api` (views). Jobs on the tick: outbox and texts every minute; hub_line every 15 minutes; gsc every 30; indexnow every hour; runs_plan, run_due, purges and the waiting-requests email once a day. One job by hand: `POST /api/tick?job=<name>`.
+- Buckets: none. Artwork files are in the folder `STORAGE_DIR` on the server (keys `artwork/<yyyy>/<mm>/<uuid>.<ext>`), listed in `app.artwork_file`.
 - Cutover A (domain to the Almash server): DNS only. Cutover B (data): nothing to copy, the old site kept no data.
 
 ## Release log
 
 | Release | What | Notes |
 |---|---|---|
-| R1 | Slot-request MVP on the new platform | `docs/releases/r1.md` |
+| R1 | Slot-request MVP on the new platform (two sessions: the core, then accounts, artwork, phone, search tools, places) | `docs/releases/r1.md` |

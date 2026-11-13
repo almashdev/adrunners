@@ -11,6 +11,7 @@ const inter = localFont({ src: '../fonts/inter-latin-wght-normal.woff2', weight:
 export const metadata: Metadata = {
   metadataBase: new URL(ORIGIN),
   authors: [{ name: 'AdRunners' }],
+  manifest: '/manifest.webmanifest',
   icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon-dark-32x32.png', sizes: '32x32' }], apple: '/apple-icon.png' },
 }
 export const viewport: Viewport = { themeColor: '#0d0d0d', width: 'device-width', initialScale: 1 }
