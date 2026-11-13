@@ -8,20 +8,22 @@ One line each, the exact button. Everything else is done or waits on these. Noth
 2. **GitHub.** Connect the `almashdev/adrunners` repository so this code can be pushed there (it lives in a local repository on the build machine today).
 3. **Hub sign-in.** Open the hub, approve your own AdRunners Admin membership, and set the break-glass password with its second step.
 4. **Amazon SES.** Only if the Almash AWS key was not pasted at hub setup: paste it once and submit the SES production access form.
-5. **Resend.** Paste the API key of the AdRunners Resend account (fallback for confirmations).
-6. **Phone number.** Confirm the shared line's number in the hub. The old site's number differs from it by one digit, so no phone number is shown on the site until Admin > Settings > Brand > Shared phone line is filled.
+5. **Resend.** Paste the API key of the AdRunners Resend account. It is used for marketing email only; confirmations go through Amazon SES.
+6. **Phone number.** Confirm the shared line's number in the hub. The old site's number differs from it by one digit, so no phone number is shown on the site until the hub provides it. The site reads the number from the hub every 15 minutes; Call and Text buttons appear by themselves.
 7. **Legal.** Have the privacy policy and the terms read by the lawyer, then tell Claude "approved" or send the changes. Drafts are live at `/privacy` and `/terms`.
-8. **Search Console.** After the domain is on the server: Admin > Settings, click Connect Google Search Console (ships with the SEO admin page in R5; the tables are ready).
+8. **Search Console.** After the domain is on the server: Admin > Settings, Staff > SEO, click **Connect Google Search Console** and pick the Google account that owns the property. The button appears once the Google client id and secret are on the server (step 12 makes the client).
 
 ## To turn search pages on (they stay noindex until then)
 
 9. **Area figures.** Admin > Settings > Areas: fill households, houses and the source for each area (Statistics Canada, Census 2021), and send the postal areas (first three characters) each area covers. A search page is indexed only with real figures and an open run.
 10. **Service list.** Confirm which of these you sell beyond door hangers, flyers and print and deliver: postcard drops, menu drops, just listed cards, campaign literature, product sampling, shared coupon pack, bag drops, GPS verified drops. Each one confirmed is switched on.
+10a. **Place figures.** Staff > Places: for each municipality you deliver to, enter the population, the latitude and longitude and the source (for example "Statistics Canada, 2021 Census"). The list comes from the province with no figures, and the site never fills one in by itself. A place page stays out of search until its figures have a source.
+10b. **Places you serve.** Staff > Places: link each municipality to the delivery area that covers it (Mississauga, Oakville, Brampton and Burlington are linked already; Etobicoke is part of Toronto and keeps its own page).
 
 ## Before R2 (payments and advertiser accounts)
 
 11. **Stripe.** Create or sign in to the AdRunners Stripe account, accept the terms, enter the business details and the payout bank account.
-12. **Google sign-in.** Sign in to Google once when asked, so the OAuth client for advertiser Google sign-in can be made.
+12. **Google sign-in.** Sign in to Google once when asked, so the OAuth client for advertiser Google sign-in and for Search Console can be made. Then Admin > Settings > Signin: switch "Advertisers may sign in with Google" on.
 
 ## Before R2a (apps)
 

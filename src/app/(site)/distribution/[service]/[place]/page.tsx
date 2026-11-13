@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { faq, service } from '@almash/kit/seo'
 import { runDate } from '@/features/request/OpenRuns'
+import { PlaceLeadForm } from '@/features/site/PlaceLeadForm'
 import { btn, card, h2, Page } from '@/features/site/Page'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
@@ -12,16 +13,20 @@ import { seoIndexable, seoPage, type SeoPage } from '@/server/seo-pages'
 // with a number comes from that read; a fact that is missing drops its sentence. A page below the quality gate is
 // served to people with noindex and no canonical, and is in no sitemap.
 type Props = { params: Promise<{ service: string; place: string }> }
-const path = (p: SeoPage) => `/distribution/${p.term.slug}/${p.area.slug}`
+const slugOf = (p: SeoPage) => p.area.page_slug ?? p.area.slug
+const nameOf = (p: SeoPage) => p.place?.name ?? p.area.name
+const path = (p: SeoPage) => `/distribution/${p.term.slug}/${slugOf(p)}`
 const fact = (p: SeoPage, key: string) => p.facts.find((f) => f.key === key)?.value
 const description = (p: SeoPage) => {
+  if (!p.served) return `${p.term.name} in ${nameOf(p)}: AdRunners has no run here yet. Tell us you want one and see the areas we deliver to today.`.slice(0, 160)
   const run = p.run ? ` Next run ${runDate(p.run.run_date)}, ${p.run.open_slots} slots open.` : ''
-  return `${p.term.name} in ${p.area.name} from ${fact(p, 'price_per_1000')} per 1,000 doors, one business per industry on each run.${run}`.slice(0, 160)
+  return `${p.term.name} in ${nameOf(p)} from ${fact(p, 'price_per_1000')} per 1,000 doors, one business per industry on each run.${run}`.slice(0, 160)
 }
 
 /** Questions answered with this page's own numbers only. */
 function questions(p: SeoPage) {
   const out: Array<{ question: string; answer: string }> = []
+  if (!p.served) return out
   out.push({ question: `How much does ${p.term.name.toLowerCase()} cost in ${p.area.name}?`, answer: `Delivery in ${p.area.name} is ${fact(p, 'price_per_1000')} per 1,000 doors. Printing is priced per piece on top, and booking both together takes the bundle discount off.` })
   if (p.run) out.push({ question: `When is the next run in ${p.area.name}?`, answer: `The next run goes out on ${runDate(p.run.run_date)}. ${p.run.open_slots} of ${p.run.capacity} advertiser slots are open.` })
   if (fact(p, 'households')) out.push({ question: `How many households can I reach in ${p.area.name}?`, answer: `${p.area.name} has ${fact(p, 'households')} households${p.data_source ? ` (${p.data_source})` : ''}.` })
@@ -33,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { service: s, place } = await params
   const p = await seoPage(s, place)
   if (!p || p.redirect) return { robots: { index: false, follow: true } }
-  return meta({ title: `${p.term.name} in ${p.area.name}`, description: description(p), path: path(p), noindex: !p.indexable, modified: p.area.updated_at })
+  return meta({ title: `${p.term.name} in ${nameOf(p)}`, description: description(p), path: path(p), noindex: !p.indexable, modified: p.area.updated_at })
 }
 
 export default async function ServiceInAreaPage({ params }: Props) {
@@ -45,11 +50,13 @@ export default async function ServiceInAreaPage({ params }: Props) {
   // An indexed page links only to pages that also pass the gate.
   const gated = new Set(p.indexable ? (await seoIndexable()).map((x) => x.path) : [])
   const linkable = (href: string) => !p.indexable || gated.has(href)
+  if (!p.served) return <Unserved p={p} />
+  const other = p.place && p.place.name !== p.area.name ? p.place.name : null
   return (
-    <Page tag={p.area.name} title={`${p.term.name} in ${p.area.name}`} path={path(p)}
-      trail={[['Home', '/'], ['Distribution', '/distribution'], [p.term.name, `/distribution/${p.term.slug}`], [p.area.name]]}
-      lead={p.area.intro}
-      nodes={[service(seo, { name: `${p.term.name} in ${p.area.name}`, path: path(p), description: description(p), serviceType: p.term.name, areaServed: [p.area.name], fromPriceCents: p.price_per_1000_cents }),
+    <Page tag={nameOf(p)} title={`${p.term.name} in ${nameOf(p)}`} path={path(p)}
+      trail={[['Home', '/'], ['Distribution', '/distribution'], [p.term.name, `/distribution/${p.term.slug}`], [nameOf(p)]]}
+      lead={other ? `${other} is covered by our ${p.area.name} run.` : p.area.intro ?? undefined}
+      nodes={[service(seo, { name: `${p.term.name} in ${nameOf(p)}`, path: path(p), description: description(p), serviceType: p.term.name, areaServed: [nameOf(p)], fromPriceCents: p.price_per_1000_cents ?? undefined }),
         qs.filter((q) => /\d/.test(q.answer)).length >= 3 ? faq(qs) : null]}>
       <div className="grid gap-6 md:grid-cols-[1fr_320px]">
         <div>
@@ -72,19 +79,41 @@ export default async function ServiceInAreaPage({ params }: Props) {
         <aside className={`${card} h-fit`}>
           <p className="font-display text-lg font-bold text-black">{p.run ? `Next run: ${runDate(p.run.run_date)}` : 'Ask for the next date'}</p>
           <p className="mt-1 text-sm text-mid">{fact(p, 'price_per_1000')} per 1,000 doors delivered.</p>
-          <Link href={`/request?area=${p.area.slug}${p.run ? `&run=${p.run.id}` : ''}`} className={`${btn} mt-4 w-full`}>Request a slot in {p.area.name}</Link>
+          <Link href={`/request?area=${p.area.area_slug ?? p.area.slug}${p.run ? `&run=${p.run.id}` : ''}`} className={`${btn} mt-4 w-full`}>Request a slot in {p.area.name}</Link>
           <Link href="/#calculator" className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-dark underline underline-offset-4">Open the price calculator</Link>
         </aside>
       </div>
       <nav aria-label="Related pages" className="mt-12 grid gap-6 md:grid-cols-2">
         <div><h2 className="font-display text-lg font-bold text-black">More in {p.area.name}</h2>
           <ul className="mt-2 space-y-1 text-mid">
-            <li><Link className="underline underline-offset-2" href={`/areas/${p.area.slug}`}>Door hanger campaigns in {p.area.name}</Link></li>
-            {p.siblings.filter((x) => linkable(`/distribution/${x.slug}/${p.area.slug}`)).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${x.slug}/${p.area.slug}`}>{x.name} in {p.area.name}</Link></li>)}
+            <li><Link className="underline underline-offset-2" href={`/areas/${p.area.area_slug ?? p.area.slug}`}>Door hanger campaigns in {p.area.name}</Link></li>
+            {p.siblings.filter((x) => linkable(`/distribution/${x.slug}/${slugOf(p)}`)).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${x.slug}/${slugOf(p)}`}>{x.name} in {nameOf(p)}</Link></li>)}
           </ul></div>
         <div><h2 className="font-display text-lg font-bold text-black">{p.term.name} nearby</h2>
-          <ul className="mt-2 space-y-1 text-mid">{p.nearby.filter((x) => linkable(`/distribution/${p.term.slug}/${x.slug}`)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
+          <ul className="mt-2 space-y-1 text-mid">{p.nearby.filter((x) => x.slug !== slugOf(p) && linkable(`/distribution/${p.term.slug}/${x.slug}`)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
       </nav>
+    </Page>
+  )
+}
+
+// A municipality in scope that AdRunners does not deliver to yet. The page says so, shows no figure (there is none to
+// show), takes a request for the place, and points to the areas that have runs. It is never indexed.
+function Unserved({ p }: { p: SeoPage }) {
+  const name = nameOf(p)
+  return (
+    <Page tag={name} title={`${p.term.name} in ${name}`} path={path(p)} trail={[['Home', '/'], ['Distribution', '/distribution'], [p.term.name, `/distribution/${p.term.slug}`], [name]]}
+      lead={`We do not have a run in ${name} yet. Tell us you want one and we will write to you when a run opens.`}>
+      <div className="grid gap-8 md:grid-cols-2">
+        <div className={card} data-testid="place-lead">
+          <h2 className="font-display text-lg font-bold text-black">Ask for a run in {name}</h2>
+          <PlaceLeadForm place={name} service={p.term.name} />
+        </div>
+        <div>
+          <h2 className={h2}>Where we deliver today</h2>
+          <ul className="mt-3 space-y-1 text-mid">{p.nearby.map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/areas/${x.slug}`}>Door hanger campaigns in {x.name}</Link></li>)}</ul>
+          <Link href="/areas" className={`${btn} mt-6`}>See open slots by area</Link>
+        </div>
+      </div>
     </Page>
   )
 }

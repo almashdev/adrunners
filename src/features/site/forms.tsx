@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { emitTrack } from '@/lib/track/emit'
+import { emitTrack } from '@almash/kit/track/emit'
 import { useSite } from './SiteContext'
 
 // What every public form shares: the bot check, the hidden trap field, the consent line, and one way to send.

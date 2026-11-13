@@ -21,6 +21,13 @@ psql -X -q -At "$URL" -c "select suite || ': ' || count(*) filter (where passed)
 psql -X -q -At "$URL" -c "select 'FAIL ' || suite || ' / ' || name || coalesce(' (' || detail || ')', '') from test.results where not passed order by id"
 FAILED="$(psql -X -q -At "$URL" -c "select count(*) from test.results where not passed")"
 TOTAL="$(psql -X -q -At "$URL" -c "select count(*) from test.results")"
+# Generated types: a fresh database of every migration must give the file that is committed (CI fails on a difference).
+TYPES_DB="${DB}_types"
+run "$ADMIN" -c "drop database if exists $TYPES_DB" >/dev/null
+PGADMIN="$ADMIN" "$ROOT/scripts/local-db.sh" "$TYPES_DB" >/dev/null 2>&1
+TYPES_OK=1; DATABASE_ADMIN_URL="${ADMIN%/*}/$TYPES_DB" node "$ROOT/scripts/db-types.mjs" --check || TYPES_OK=0
+run "$ADMIN" -c "drop database if exists $TYPES_DB" >/dev/null
 run "$ADMIN" -c "drop database if exists $DB" >/dev/null
 [ "$FAILED" = "0" ] || { echo "FAILED: $FAILED of $TOTAL assertions"; exit 1; }
+[ "$TYPES_OK" = "1" ] || { echo "FAILED: generated database types are out of date"; exit 1; }
 echo "ALL $TOTAL DATABASE ASSERTIONS PASSED"

@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test';
+import { axe, PNG, shape, sql, staffSignIn, unique } from './helpers';
+
+const PAGES = ['/staff', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/runs', '/staff/phone', '/staff/visitors', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
+
+test.describe('staff portal', () => {
+  for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {
+    test(`every page as ${role}: renders, fits the screen, passes axe`, async ({ page }) => {
+      await staffSignIn(page, role);
+      for (const path of [...PAGES, ...(role === 'admin' ? ['/staff/settings'] : [])]) {
+        const res = await page.goto(path);
+        expect(res?.status(), `${path} as ${role}`).toBe(200);
+        await shape(page, `${path} as ${role}`);
+        await axe(page, `${path} as ${role}`);
+      }
+      if (role !== 'admin') { await page.goto('/staff/settings'); await expect(page).toHaveURL(/\/staff$/); }
+    });
+  }
+
+  test('artwork: staff upload a file to a slot request and the To-do closes itself', async ({ page, request }) => {
+    const email = `${unique('art')}@example.test`;
+    await request.post('/api/lead', { data: { kind: 'slot_request', name: 'Art Advertiser', email, area: 'oakville' }, headers: { origin: process.env.E2E_BASE_URL! } });
+    const id = sql(`select b.id from app.slot_booking b join app.advertiser a on a.id = b.advertiser_id where a.email = '${email}'`);
+    await staffSignIn(page, 'sales');
+    await page.goto(`/staff/bookings/${id}`);
+    await page.locator('input[type="file"]').setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: PNG });
+    await expect(page.getByTestId('artwork-files')).toContainText('front.png');
+    expect(sql(`select artwork_status from app.slot_booking where id = '${id}'`)).toBe('received');
+    expect(sql(`select count(*) from app.todo where kind = 'artwork_missing' and subject_id = '${id}' and done_at is null`)).toBe('0');
+  });
+
+  test('phone: the pop-up shows a known caller with the greeting, and a text goes out through the hub', async ({ page, request }) => {
+    const email = `${unique('call')}@example.test`, digits = String(1000 + Math.floor(Math.random() * 8999));
+    const phone = `+1555010${digits}`;
+    await request.post('/api/lead', { data: { kind: 'slot_request', name: 'Casey Caller', email, phone, area: 'oakville' }, headers: { origin: process.env.E2E_BASE_URL! } });
+    sql(`select app.hub_line_set('+1 555 0100')`);
+    await staffSignIn(page, 'sales');
+    sql(`select app.phone_event('{"type":"call","id":"e2e-${digits}","phone":"${phone}","direction":"in"}')`);
+    await page.goto('/staff');
+    const popup = page.getByTestId('caller-popup');
+    await expect(popup).toContainText('Casey Caller', { timeout: 15_000 });
+    await expect(popup).toContainText(/Say: .*Sales/);
+    await expect(popup).not.toContainText(/AdRunners, this is|Thank you for calling AdRunners/i);
+    await expect(popup.getByRole('link', { name: /Slot request AR-/ })).toBeVisible();
+    await axe(page, 'caller pop-up');
+    await shape(page, 'caller pop-up');
+
+    await popup.getByRole('link', { name: 'Open the thread' }).click();
+    await page.getByLabel('Text', { exact: true }).fill('Your proof is ready.');
+    await page.getByRole('button', { name: 'Send text' }).click();
+    await expect(page.getByTestId('thread-events')).toContainText('Your proof is ready.');
+    expect(sql(`select body from app.text_outbox where to_phone = '${phone}'`)).toBe('Your proof is ready.\n- Sales');
+    await page.request.post(`${process.env.E2E_CONTROL_URL}/tick`);
+    await expect.poll(() => sql(`select status from app.text_outbox where to_phone = '${phone}'`)).toBe('sent');
+  });
+
+  test('phone: with no shared number, texts are off and the page says why', async ({ page }) => {
+    sql(`select app.hub_line_set('')`);
+    await staffSignIn(page, 'sales');
+    await page.goto('/staff/phone?to=%2B15550100777');
+    await expect(page.getByText(/not connected yet/i).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send text' })).toHaveCount(0);
+  });
+
+  test('SEO page: not connected, and only an Admin is offered the connection', async ({ page }) => {
+    await staffSignIn(page, 'sales');
+    await page.goto('/staff/seo');
+    await expect(page.getByText(/An Admin connects Google/)).toBeVisible();
+    await expect(page.getByTestId('indexnow')).toContainText(/pages sent so far/);
+  });
+
+  test('a problem report reaches the Logs page', async ({ page }) => {
+    const words = `The runs list looks wrong ${unique('bug')}`;
+    await staffSignIn(page, 'finance');
+    await page.goto('/staff/runs');
+    await page.getByRole('button', { name: 'Report a problem' }).click();
+    await page.getByLabel(/What went wrong/).fill(words);
+    await page.getByRole('button', { name: 'Send report' }).click();
+    await page.goto('/staff/logs');
+    await expect(page.getByTestId('bug-list')).toContainText(words);
+  });
+
+  test('suspending a person ends access on the next request', async ({ page }) => {
+    await staffSignIn(page, 'operations');
+    sql(`update app.staff set active = false where role = 'ops'`);
+    await page.goto('/staff/runs');
+    await expect(page).not.toHaveURL(/\/staff\/runs$/);
+    sql(`update app.staff set active = true where role = 'ops'`);
+  });
+});

@@ -1,0 +1,52 @@
+-- The shared phone line: one thread per number, texts leave through the hub signed with a first name, STOP ends
+-- marketing only, a missed call from a known number opens a To-do that closes itself.
+select test.suite('15_phone');
+update app.advertiser set phone = '(555) 010-0142' where email = 'pat@example.test';
+select test.ok('a known number is matched whatever its format', (app.phone_person('+15550100142') ->> 'known')::boolean and app.phone_person('+15550100142') ->> 'name' = 'Pat Example');
+select test.ok('the person card lists open slot requests', jsonb_array_length(app.phone_person('+15550100142') -> 'items') >= 1);
+select test.ok('an unknown number is a new caller', not (app.phone_person('+15550100999') ->> 'known')::boolean);
+select test.throws('a number not in the international form is refused', $$select app.phone_event('{"type":"call","id":"c0","phone":"5550100142"}')$$, 'international form');
+select app.phone_event('{"type":"call","id":"c1","phone":"+15550100142","direction":"in","at":"2026-11-13T15:00:00Z","missed":true}');
+select app.phone_event('{"type":"call","id":"c1","phone":"+15550100142","direction":"in","at":"2026-11-13T15:00:00Z","missed":true}');
+select test.eq('the same call twice is one call', (select count(*) from app.phone_call where id = 'c1'), 1::bigint);
+select test.eq('one thread for the number, tagged to this business', (select count(*) from app.phone_thread where phone = '+15550100142' and tagged_brand = 'adrunners'), 1::bigint);
+select test.eq('a missed call from a known number opens a call back To-do', (select count(*) from app.todo where kind = 'call_back' and done_at is null), 1::bigint);
+select app.phone_event('{"type":"call","id":"c9","phone":"+15550100999","direction":"in","missed":true}');
+select test.eq('a missed call from a stranger opens none', (select count(*) from app.todo where kind = 'call_back' and done_at is null), 1::bigint);
+select app.phone_event('{"type":"message","id":"m1","phone":"+15550100142","direction":"in","body":"Is my artwork ok?"}');
+select app.phone_event('{"type":"message","id":"m1","phone":"+15550100142","direction":"in","body":"Is my artwork ok?"}');
+select test.eq('a text twice is one text, one unread', (select unread from app.phone_thread where phone = '+15550100142'), 1);
+select test.throws('no shared line yet: a text cannot be sent', format($$select app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_do', 'text_send', '{"thread":"%s","body":"Hi"}')$$, (select id from app.phone_thread where phone = '+15550100142')), 'not set up yet');
+select test.ok('the hub provides the shared number', app.hub_line_set('+1 555 0100'));
+select test.ok('the same number again changes nothing', not app.hub_line_set('+1 555 0100'));
+select test.throws('a number that is not one is refused', $$select app.hub_line_set('call me')$$, 'does not look right');
+select test.eq('the public site reads it from settings', app.site_data() -> 'settings' ->> 'phone', '+1 555 0100');
+create temp table tx as select app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_do', 'text_send', jsonb_build_object('thread', (select id from app.phone_thread where phone = '+15550100142'), 'body', 'Yes, it looks good.')) as r;
+select test.eq('the text is signed with the first name and no business name', (select body from app.text_outbox), E'Yes, it looks good.\n- Omar');
+select test.ok('no text carries the business name', (select bool_and(body !~* 'adrunners') from app.text_outbox));
+select test.throws('the same text is sent once', format($$select app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_do', 'text_send', '{"thread":"%s","body":"Yes, it looks good."}')$$, (select id from app.phone_thread where phone = '+15550100142')), 'already sent');
+select test.throws('an empty text is refused', format($$select app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_do', 'text_send', '{"thread":"%s","body":"  "}')$$, (select id from app.phone_thread where phone = '+15550100142')), 'Write the text');
+select test.throws('Finance cannot send a text', $$select app.door('00000000-0000-0000-0000-0000000000a2', 'aal2', 'staff_do', 'text_send', '{"phone":"+15550100142","body":"Hi"}')$$, 'Finance staff can read');
+select test.eq('one text is due', jsonb_array_length(app.texts_due(20)), 1);
+select app.texts_result(jsonb_build_array(jsonb_build_object('id', (select id from app.text_outbox), 'ok', false, 'error', 'The hub did not take the text')));
+select test.eq('a text the hub did not take stays queued for later', (select status || '/' || attempts from app.text_outbox), 'queued/1');
+select test.eq('and is not due this minute', jsonb_array_length(app.texts_due(20)), 0);
+update app.text_outbox set send_after = now();
+select app.texts_result(jsonb_build_array(jsonb_build_object('id', (select id from app.text_outbox), 'ok', true, 'provider_id', 'hub-1')));
+select test.eq('once sent it is in the thread', (select count(*) from app.phone_message where id = 'hub-1' and direction = 'out'), 1::bigint);
+select test.eq('our reply closes the call back To-do', (select count(*) from app.todo where kind = 'call_back' and done_at is null), 0::bigint);
+select app.phone_event('{"type":"message","id":"m2","phone":"+15550100142","direction":"in","body":"STOP","keyword":"stop"}');
+select test.ok('STOP opts the number out of marketing texts', (select marketing_opt_out from app.phone_thread where phone = '+15550100142'));
+select test.ok('a reply about their request can still be sent after STOP', app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_do', 'text_send', jsonb_build_object('phone', '+15550100142', 'body', 'Understood, no more offers.')) ? 'id');
+update app.text_outbox set created_at = now() - interval '25 hours' where status = 'queued';
+select app.texts_result((select jsonb_agg(jsonb_build_object('id', id, 'ok', false, 'error', 'hub down')) from app.text_outbox where status = 'queued'));
+select test.eq('after 24 hours a text fails and staff are told', (select count(*) from app.text_outbox where status = 'failed'), 1::bigint);
+select test.ok('the pop-up read gives the caller, the greeting name and the scripts', (select jsonb_typeof(d -> 'calls') = 'array' and d ->> 'me' = 'Omar' and jsonb_array_length(d -> 'scripts') = 4
+  from (select app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_read', 'calls') d) q));
+select test.ok('no script names another business', (select bool_and(body::text !~* 'carma|zillions|cleanguys') from app.call_script));
+select app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_do', 'phone_note', jsonb_build_object('thread', (select id from app.phone_thread where phone = '+15550100142'), 'body', 'Asked about artwork'));
+select test.eq('a note is tagged to this business', (select brand_id from app.phone_note), 'adrunners');
+select test.ok('the thread read lists texts, calls and notes', (select jsonb_array_length(d -> 'events') >= 4 and jsonb_array_length(d -> 'notes') = 1
+  from (select app.door('00000000-0000-0000-0000-0000000000a2', 'aal2', 'staff_read', 'thread', jsonb_build_object('id', (select id from app.phone_thread where phone = '+15550100142'))) d) q));
+select app.hub_line_set('');
+select test.eq('a blank number from the hub hides the buttons again', app.site_data() -> 'settings' ->> 'phone', '');

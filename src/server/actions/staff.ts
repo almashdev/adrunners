@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { e164 } from '@almash/kit/comms';
 import { Refusal } from '../db';
 import { currentStaff, door, type DoorCall } from '../staff';
 
@@ -20,7 +21,15 @@ const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbe
   setting_set: { call: 'admin_do', fields: ['key', 'value'] },
   rate_set: { call: 'admin_do', fields: ['kind', 'key', 'value'] },
   area_set: { call: 'admin_do', fields: ['id', 'dist_mult', 'households', 'dwellings_houses', 'data_source', 'active'] },
-  staff_active: { call: 'admin_do', fields: ['id', 'active'] }
+  staff_active: { call: 'admin_do', fields: ['id', 'active'] },
+  text_send: { call: 'staff_do', fields: ['thread', 'phone', 'body'] },
+  thread_read: { call: 'staff_do', fields: ['id'] },
+  phone_note: { call: 'staff_do', fields: ['thread', 'body', 'call'] },
+  bug_report: { call: 'staff_do', fields: ['page', 'body'] },
+  bug_close: { call: 'admin_do', fields: ['id', 'to'] },
+  gsc_disconnect: { call: 'admin_do', fields: [] },
+  advertiser_block: { call: 'admin_do', fields: ['id', 'blocked'] },
+  place_set: { call: 'admin_do', fields: ['slug', 'area_id', 'population', 'lat', 'lng', 'facts_source'] }
 };
 
 export interface ActState { ok: boolean; message: string }
@@ -37,6 +46,11 @@ export async function act(_prev: ActState, form: FormData): Promise<ActState> {
     const dollars = Number(p.estimate_cents);
     if (!Number.isFinite(dollars) || dollars < 0) return { ok: false, message: 'The price must be a number of dollars.' };
     p.estimate_cents = String(Math.round(dollars * 100));
+  }
+  if (name === 'text_send' && typeof p.phone === 'string') {
+    const n = e164(p.phone);
+    if (!n) return { ok: false, message: 'That phone number does not look right.' };
+    p.phone = n;
   }
   if (name === 'setting_set') {
     // the value keeps the type the setting already has; the database refuses a change of type

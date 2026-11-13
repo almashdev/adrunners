@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
-import { takeWaitingTracks, type TrackDetail } from '@/lib/track/emit'
+import { takeWaitingTracks, type TrackDetail } from '@almash/kit/track/emit'
 
 // The first-party beacon (replaces the third-party analytics the old site loaded). One small POST per page view and
 // per signal, to this site's own /api/t. No cookie.
