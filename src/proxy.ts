@@ -1,0 +1,33 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { createShield, crossSiteWriteRefused, shieldResponse, unusedFrameworkPath } from '@almash/kit/security';
+
+// Before every page and route: the bot shield (blocked crawlers, no crawler in the portals), the cross-site write
+// guard, and a per-request nonce for the content security policy. Signed senders (/internal, webhooks, one-click
+// unsubscribe) check their own signatures.
+const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe'] });
+const TURNSTILE = 'https://challenges.cloudflare.com';
+
+export function proxy(req: NextRequest) {
+  const path = req.nextUrl.pathname;
+  if (unusedFrameworkPath(path)) return new NextResponse('Not found', { status: 404 });
+  const verdict = shield(req.method, req.url, req.headers.get('user-agent'));
+  if (verdict.kind !== 'pass') return shieldResponse(verdict, {});
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? req.nextUrl.host;
+  if (crossSiteWriteRefused(req.method, `https://${host}${path}`, req.headers.get('origin'), req.headers.get('sec-fetch-site'))) {
+    return new NextResponse('This form was sent from another website, so it was not accepted. Open the site and try again.', { status: 403 });
+  }
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const dev = process.env.NODE_ENV === 'development';
+  const csp = [
+    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}`, "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https:", "font-src 'self'", "connect-src 'self'", `frame-src ${TURNSTILE}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
+  ].join('; ');
+  const h = new Headers(req.headers);
+  h.set('x-nonce', nonce);
+  h.set('content-security-policy', csp);
+  const res = NextResponse.next({ request: { headers: h } });
+  res.headers.set('content-security-policy', csp);
+  return res;
+}
+
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|ico|txt|xml|webmanifest)$).*)'] };

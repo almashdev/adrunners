@@ -43,13 +43,13 @@ export function HowItWorks() {
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
             Simple. Done for you. Start to finish.
           </h2>
-          <div className="mt-4 h-[3px] w-12 rounded-full bg-orange" />
+          <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
         </div>
 
         {/* Cards */}
         <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (
-            <StepCard key={step.number} step={step} stagger={staggerClasses[index]} />
+            <StepCard key={step.number} step={step} stagger={staggerClasses[index] ?? ""} />
           ))}
         </div>
       </div>
@@ -71,19 +71,19 @@ function StepCard({
       ref={ref}
       className={`fade-up ${stagger} card-hover group relative overflow-hidden rounded-2xl border border-border bg-white p-8 cursor-default`}
     >
-      {/* Large step number — decorative */}
+      {/* Large step number: decorative */}
       <span
-        className="step-number pointer-events-none absolute -right-3 -top-5 select-none text-7xl font-extrabold text-orange-light/80 transition-all duration-300 group-hover:text-orange-light"
+        className="step-number pointer-events-none absolute -right-3 -top-5 select-none text-7xl font-extrabold text-brand-light/80 transition-all duration-300 group-hover:text-brand-light"
         aria-hidden="true"
       >
         {step.number}
       </span>
 
       {/* Orange accent line at top on hover */}
-      <div className="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-orange opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <div className="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
       {/* Icon */}
-      <div className="relative z-10 mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-light text-2xl transition-transform duration-200 group-hover:scale-110">
+      <div className="relative z-10 mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-2xl transition-transform duration-200 group-hover:scale-110">
         {step.icon}
       </div>
 

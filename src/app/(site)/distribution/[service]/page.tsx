@@ -1,0 +1,39 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { card, Page } from '@/features/site/Page'
+import { meta } from '@/lib/page-meta'
+import { rpc } from '@/server/db'
+import { seoIndexable } from '@/server/seo-pages'
+import { siteData } from '@/server/site'
+
+type Term = { slug: string; name: string; noun: string }
+type Props = { params: Promise<{ service: string }> }
+const find = async (slug: string) => (await rpc<Term[]>('seo_terms_json')).find((t) => t.slug === slug)
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const t = await find((await params).service)
+  if (!t) return { robots: { index: false, follow: true } }
+  const any = (await seoIndexable()).some((x) => x.path.startsWith(`/distribution/${t.slug}/`))
+  return meta({ title: `${t.name} in the GTA`, path: `/distribution/${t.slug}`, noindex: !any,
+    description: `${t.name} by AdRunners across the Greater Toronto Area. Pick your area to see the next run date, the slots open and the price per 1,000 doors.` })
+}
+
+export default async function ServiceHubPage({ params }: Props) {
+  const t = await find((await params).service)
+  if (!t) notFound()
+  const site = await siteData()
+  return (
+    <Page tag="Distribution" title={`${t.name} in the GTA`} path={`/distribution/${t.slug}`} trail={[['Home', '/'], ['Distribution', '/distribution'], [t.name]]}
+      lead={`Choose an area to see when your ${t.noun} can go out and how many slots are open.`}>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {site.areas.map((a) => (
+          <li key={a.slug} className={card}>
+            <Link href={`/distribution/${t.slug}/${a.slug}`} className="font-display text-lg font-bold text-black underline-offset-4 hover:underline">{t.name} in {a.name}</Link>
+            <p className="mt-1 text-sm text-mid">{a.runs[0] ? `${a.runs[0].open_slots} slots open on the next run` : 'Ask for the next run date'}</p>
+          </li>
+        ))}
+      </ul>
+    </Page>
+  )
+}

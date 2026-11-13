@@ -42,7 +42,7 @@ export function WhyAdRunners() {
               <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
                 The simplest path to local leads.
               </h2>
-              <div className="mt-4 h-[3px] w-12 rounded-full bg-orange" />
+              <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
             </div>
 
             <div className="space-y-0">
@@ -51,7 +51,7 @@ export function WhyAdRunners() {
                   key={feature.title}
                   feature={feature}
                   isLast={index === features.length - 1}
-                  stagger={staggerClasses[index]}
+                  stagger={staggerClasses[index] ?? ""}
                 />
               ))}
             </div>
@@ -85,7 +85,7 @@ function FeatureItem({
         !isLast ? 'border-b border-border pb-7 mb-7' : ''
       }`}
     >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-light text-xl transition-transform duration-200 group-hover:scale-110">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-light text-xl transition-transform duration-200 group-hover:scale-110">
         {feature.icon}
       </div>
       <div>
@@ -115,7 +115,7 @@ function ExclusivityCard() {
 
       <h3 className="relative font-display text-xl font-bold text-white leading-snug">
         🔒 Industry Exclusivity:{' '}
-        <span className="text-orange">Your Competitive Edge</span>
+        <span className="text-brand">Your Competitive Edge</span>
       </h3>
       <p className="relative mt-4 leading-relaxed text-white/60">
         Only one business per industry is allowed in any shared campaign drop.
@@ -124,14 +124,14 @@ function ExclusivityCard() {
 
       {/* Badge rows */}
       <div className="relative mt-6 space-y-3">
-        <div className="flex items-start gap-3 rounded-xl border border-orange/30 bg-orange/12 p-4 transition-colors hover:bg-orange/18">
-          <span className="mt-0.5 text-base text-orange font-bold">✓</span>
+        <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/12 p-4 transition-colors hover:bg-brand/18">
+          <span className="mt-0.5 text-base text-brand font-bold">✓</span>
           <p className="text-sm text-white/80">
             Zero head-to-head competition. Your category, your campaign, your
             customers.
           </p>
         </div>
-        <div className="flex items-start gap-3 rounded-xl border border-orange/30 bg-orange/12 p-4 transition-colors hover:bg-orange/18">
+        <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/12 p-4 transition-colors hover:bg-brand/18">
           <span className="mt-0.5 text-base">🏆</span>
           <p className="text-sm text-white/80">
             Spots fill fast. Once your industry is claimed in an area, no one
@@ -144,8 +144,8 @@ function ExclusivityCard() {
       <Link
         href="/contact"
         className="btn-shimmer relative mt-6 flex w-full items-center justify-center gap-2 rounded-xl
-          bg-orange px-6 py-4 font-semibold text-white transition-all duration-200
-          hover:bg-orange-dark hover:shadow-xl hover:shadow-orange/30 hover:-translate-y-0.5"
+          bg-brand px-6 py-4 font-semibold text-white transition-all duration-200
+          hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5"
       >
         Lock In Your Spot <span aria-hidden="true">→</span>
       </Link>

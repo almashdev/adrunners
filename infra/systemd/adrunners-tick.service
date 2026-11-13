@@ -1,0 +1,10 @@
+# The minute tick of AdRunners: sends the email outbox, plans runs, opens run-due To-dos, purges old rows.
+# The secret is read from the app's env file on the server (never from the repository).
+[Unit]
+Description=AdRunners minute tick
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/almash/adrunners/web.env
+ExecStart=/usr/bin/curl -fsS -m 50 -X POST -H "x-tick-secret: ${TICK_SECRET}" http://127.0.0.1:${TICK_PORT}/api/tick

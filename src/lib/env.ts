@@ -1,0 +1,30 @@
+import 'server-only';
+
+// Server-side settings from the environment. Nothing here reaches the browser.
+const v = (k: string): string => (process.env[k] ?? '').trim();
+export const env = {
+  get appEnv() { return v('APP_ENV') || 'development'; },
+  get isProduction() { return v('APP_ENV') === 'production'; },
+  get databaseUrl() { return v('DATABASE_URL'); },
+  get sessionSecret() { return v('SESSION_SECRET'); },
+  get hubInternalUrl() { return v('HUB_INTERNAL_URL'); },
+  get hubPublicUrl() { return v('HUB_PUBLIC_URL') || v('HUB_INTERNAL_URL'); },
+  get hubIssuer() { return v('HUB_ISSUER') || undefined; },
+  /** keys the hub signs with when it calls this app (current and next during a rotation) */
+  get hubKeys(): Record<string, string | undefined> {
+    const ring: Record<string, string | undefined> = {};
+    if (v('HUB_KEY_ID')) ring[v('HUB_KEY_ID')] = v('HUB_KEY_SECRET') || undefined;
+    if (v('HUB_KEY_ID_NEXT')) ring[v('HUB_KEY_ID_NEXT')] = v('HUB_KEY_SECRET_NEXT') || undefined;
+    return ring;
+  },
+  /** the key this app signs with when it calls the hub */
+  get bizKey() { return { id: v('BIZ_KEY_ID'), secret: v('BIZ_KEY_SECRET') }; },
+  get turnstileSecret() { return v('TURNSTILE_SECRET') || undefined; },
+  get tickSecret() { return v('TICK_SECRET'); },
+  get visitorSalt() { return v('VISITOR_SALT') || v('SESSION_SECRET'); },
+  get linkSecret() { return v('LINK_SECRET') || v('SESSION_SECRET'); },
+  get resendKey() { return v('RESEND_API_KEY'); },
+  get snsTopicArn() { return v('AWS_SES_SNS_TOPIC_ARN') || undefined; },
+  raw: v
+};
+export const SLUG = 'adrunners';

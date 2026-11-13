@@ -9,6 +9,10 @@ import { WebSupport } from '@/features/site/WebSupport'
 import { ContactForm } from '@/features/site/ContactForm'
 import { FinalCTA } from '@/features/site/FinalCTA'
 import { Footer } from '@/features/site/Footer'
+import { meta } from '@/lib/page-meta'
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/seo'
+
+export const metadata = meta({ title: SITE_TITLE, rawTitle: true, description: SITE_DESCRIPTION, path: '/' })
 
 export default function Home() {
   return (

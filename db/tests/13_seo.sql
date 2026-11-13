@@ -1,0 +1,21 @@
+-- Programmatic pages: unknown is 404 (null), a synonym redirects, and the quality gate decides what may be indexed.
+select test.suite('13_seo');
+select test.ok('an unknown term is null', app.seo_page('AR1', 'nope', 'oakville') is null);
+select test.ok('an unknown place is null', app.seo_page('AR1', 'door-hangers', 'atlantis') is null);
+select test.ok('a term that is off is null', app.seo_page('AR1', 'menu-drops', 'oakville') is null);
+select test.eq('a synonym redirects to its term', app.seo_page('AR1', 'flyer-delivery', 'oakville') ->> 'redirect', '/distribution/flyer-distribution/oakville');
+select test.ok('a synonym of an unknown place is null', app.seo_page('AR1', 'flyer-delivery', 'atlantis') is null);
+select test.eq('with few facts the page is not indexable', (app.seo_page('AR1', 'door-hangers', 'oakville') ->> 'indexable')::boolean, false);
+select test.ok('the page still carries its real facts', jsonb_array_length(app.seo_page('AR1', 'door-hangers', 'oakville') -> 'facts') >= 3);
+select test.ok('no household fact is shown until one is loaded', not exists (select 1 from jsonb_array_elements(app.seo_page('AR1', 'door-hangers', 'oakville') -> 'facts') f where f ->> 'key' = 'households'));
+select test.eq('nothing is in the sitemap list yet', jsonb_array_length(app.seo_indexable_json()), 0);
+update app.area set households = 70000, dwellings_houses = 52000, data_source = 'test figures' where slug = 'oakville';
+insert into app.area_fsa select id, f from app.area, unnest(array['L6H', 'L6J']) f where slug = 'oakville';
+update app.setting set value = '5' where key = 'seo_min_facts';
+select test.eq('with real data and a run the page passes the gate', (app.seo_page('AR1', 'door-hangers', 'oakville') ->> 'indexable')::boolean, true);
+select test.eq('a sibling area without data still fails', (app.seo_page('AR1', 'door-hangers', 'burlington') ->> 'indexable')::boolean, false);
+select test.eq('only gated pages are listed', (select count(*) from app.seo_indexable() where path not like '%/oakville'), 0::bigint);
+update app.run set status = 'printing' where area_id = (select id from app.area where slug = 'oakville');
+select test.eq('without an open run the page is not indexable, however rich the data', (app.seo_page('AR1', 'door-hangers', 'oakville') ->> 'indexable')::boolean, false);
+select test.eq('site data lists five areas', jsonb_array_length(app.site_data() -> 'areas'), 5);
+select test.ok('site data shows no private setting', not (app.site_data() -> 'settings' ? 'from_email'));

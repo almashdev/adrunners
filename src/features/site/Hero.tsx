@@ -19,7 +19,7 @@ function AnimatedStat({ stat, delay }: { stat: typeof stats[0]; delay: number })
     const el = ref.current
     if (!el) return
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect() } },
+      ([entry]) => { if (entry?.isIntersecting) { setVisible(true); observer.disconnect() } },
       { threshold: 0.3 },
     )
     observer.observe(el)
@@ -152,7 +152,7 @@ export function Hero() {
         >
           <div className="badge-float inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/8 px-4 py-2 shadow-lg shadow-black/20">
             <span
-              className="h-2 w-2 rounded-full bg-orange"
+              className="h-2 w-2 rounded-full bg-brand"
               style={{ animation: 'pulse-dot 2s ease-in-out infinite' }}
             />
             <span className="text-sm font-semibold text-white tracking-wide">
@@ -171,7 +171,7 @@ export function Hero() {
         >
           <h1 className="max-w-4xl text-center font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-left lg:text-6xl xl:text-7xl">
             Door Hanger Campaigns That{' '}
-            <span className="relative inline-block text-orange">
+            <span className="relative inline-block text-brand">
               Generate
               <span
                 className="absolute -inset-x-2 -inset-y-1 rounded-lg opacity-20 blur-xl"
@@ -193,9 +193,9 @@ export function Hero() {
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
             <Link
               href="/contact"
-              className="btn-shimmer group relative rounded-xl bg-orange px-8 py-4 text-base font-semibold
-                text-white transition-all duration-200 hover:bg-orange-dark
-                hover:shadow-xl hover:shadow-orange/30 hover:-translate-y-0.5
+              className="btn-shimmer group relative rounded-xl bg-brand px-8 py-4 text-base font-semibold
+                text-white transition-all duration-200 hover:bg-brand-dark
+                hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5
                 active:translate-y-0 active:shadow-none"
             >
               Start a Campaign

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# The database suite: a fresh database, every migration, every test file. One command:
+#   PGADMIN=postgres://postgres@127.0.0.1:55404/postgres scripts/test-db.sh
+# PGADMIN is a superuser connection to a Postgres you run (CI gives a throwaway one). The test database is dropped
+# and made again on each run. Assertions never abort: the summary lists every failure.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ADMIN="${PGADMIN:?Set PGADMIN to a superuser connection string}"
+DB=adrunners_test
+URL="${ADMIN%/*}/$DB"
+run() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
+run "$ADMIN" -c "drop database if exists $DB" >/dev/null
+PGADMIN="$ADMIN" "$ROOT/scripts/local-db.sh" "$DB" >/dev/null
+run "$URL" -f "$ROOT/packages/kit/src/sql/test-helpers.sql" >/dev/null
+for f in "$ROOT"/db/tests/[0-9]*.sql; do
+  echo "   $(basename "$f")"
+  run "$URL" -f "$f" >/dev/null 2>"$ROOT/.dbtest.err" || { cat "$ROOT/.dbtest.err"; rm -f "$ROOT/.dbtest.err"; echo "FAILED: $(basename "$f") stopped with an error"; exit 1; }
+done
+rm -f "$ROOT/.dbtest.err"
+psql -X -q -At "$URL" -c "select suite || ': ' || count(*) filter (where passed) || '/' || count(*) from test.results group by suite order by suite"
+psql -X -q -At "$URL" -c "select 'FAIL ' || suite || ' / ' || name || coalesce(' (' || detail || ')', '') from test.results where not passed order by id"
+FAILED="$(psql -X -q -At "$URL" -c "select count(*) from test.results where not passed")"
+TOTAL="$(psql -X -q -At "$URL" -c "select count(*) from test.results")"
+run "$ADMIN" -c "drop database if exists $DB" >/dev/null
+[ "$FAILED" = "0" ] || { echo "FAILED: $FAILED of $TOTAL assertions"; exit 1; }
+echo "ALL $TOTAL DATABASE ASSERTIONS PASSED"
