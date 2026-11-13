@@ -1,0 +1,33 @@
+import Link from 'next/link'
+import { Live } from '@/features/staff/Live'
+import { Badge, day, Empty, Panel, Title } from '@/features/staff/ui'
+import { door, requireStaff } from '@/server/staff'
+
+interface Overview { requests_open: number; booked: number; artwork_missing: number; leads_new: number; todos_open: number; visitors_today: number; visitors_live: number
+  runs_next: Array<{ id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number }> }
+
+export default async function StaffHome() {
+  const staff = await requireStaff('/staff')
+  const o = await door<Overview>(staff, 'staff_read', 'overview')
+  const tiles: Array<[string, number, string]> = [['Slot requests to answer', o.requests_open, '/staff/bookings?status=requested'], ['New leads', o.leads_new, '/staff/leads'], ['Open To-dos', o.todos_open, '/staff/todos'],
+    ['Booked slots', o.booked, '/staff/bookings?status=booked'], ['Artwork missing', o.artwork_missing, '/staff/bookings?status=booked'], ['Visitors now', o.visitors_live, '/staff/visitors']]
+  return (
+    <>
+      <Live topics={['bookings', 'leads', 'todos', 'runs']} />
+      <Title sub="What needs a person right now.">Overview</Title>
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        {tiles.map(([label, n, href]) => (
+          <li key={label}><Link href={href} className="block rounded-xl border border-border bg-white p-4 hover:border-brand"><span className="block font-display text-3xl font-extrabold text-black">{n}</span><span className="text-sm text-mid">{label}</span></Link></li>
+        ))}
+      </ul>
+      <div className="mt-8">
+        <Panel title="Next runs">
+          {o.runs_next.length === 0 ? <Empty>No runs are planned yet. They are planned each night.</Empty> : (
+            <ul className="divide-y divide-border">
+              {o.runs_next.map((r) => (<li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span className="font-semibold text-black">{r.area}, {day(r.run_date)}</span><span className="flex items-center gap-3 text-mid">{r.open_slots} of {r.capacity} open <Badge status={r.status} /></span></li>))}
+            </ul>)}
+        </Panel>
+      </div>
+    </>
+  )
+}

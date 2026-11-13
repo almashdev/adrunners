@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import type { Area } from '@/lib/areas'
+import type { SiteArea } from '@/lib/site-types'
 
 interface AreaHeroProps {
-  area: Area
+  area: SiteArea
 }
 
 export function AreaHero({ area }: AreaHeroProps) {
@@ -62,7 +62,7 @@ export function AreaHero({ area }: AreaHeroProps) {
             {area.headline}
           </h1>
 
-          <div className="mt-4 h-[3px] w-12 rounded-full bg-orange" />
+          <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
 
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/60 font-medium">
             {area.intro}
@@ -70,9 +70,9 @@ export function AreaHero({ area }: AreaHeroProps) {
 
           <Link
             href="/contact"
-            className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl bg-orange px-8 py-4
-              font-semibold text-white transition-all duration-200 hover:bg-orange-dark
-              hover:shadow-xl hover:shadow-orange/30 hover:-translate-y-0.5 group"
+            className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl bg-brand px-8 py-4
+              font-semibold text-white transition-all duration-200 hover:bg-brand-dark
+              hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5 group"
           >
             Start a Campaign
             <span className="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>

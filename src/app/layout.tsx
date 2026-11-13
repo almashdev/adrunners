@@ -1,115 +1,24 @@
 import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans, Inter } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import localFont from 'next/font/local'
+import { ORIGIN } from '@/lib/seo'
 import './globals.css'
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-display',
-  display: 'swap',
-})
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-
-const siteUrl = 'https://adrunners.ca'
-const siteTitle = 'AdRunners | Door Hanger Printing & Distribution in the GTA'
-const siteDescription =
-  'High-quality door hanger printing and reliable neighbourhood distribution in the Greater Toronto Area. We put your business in front of real households, guaranteed.'
+// Fonts are served from this site (files in src/fonts, SIL Open Font License): no request to another host at build
+// time or in the browser.
+const plusJakartaSans = localFont({ src: '../fonts/plus-jakarta-sans-latin-wght-normal.woff2', weight: '600 800', variable: '--font-display', display: 'swap' })
+const inter = localFont({ src: '../fonts/inter-latin-wght-normal.woff2', weight: '400 600', variable: '--font-sans', display: 'swap' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: siteTitle,
-  description: siteDescription,
-  keywords: [
-    'door hanger advertising',
-    'door hanger distribution GTA',
-    'flyer delivery Toronto',
-    'neighbourhood marketing',
-    'direct mail alternative',
-    'Mississauga flyer distribution',
-    'Oakville door hangers',
-    'local business advertising Toronto',
-  ],
+  metadataBase: new URL(ORIGIN),
   authors: [{ name: 'AdRunners' }],
-  openGraph: {
-    type: 'website',
-    url: siteUrl,
-    title: siteTitle,
-    description: siteDescription,
-    siteName: 'AdRunners',
-    locale: 'en_CA',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: siteTitle,
-    description: siteDescription,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: siteUrl,
-  },
-  icons: {
-    icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/icon-dark-32x32.png', sizes: '32x32' },
-    ],
-    apple: '/apple-icon.png',
-  },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon-dark-32x32.png', sizes: '32x32' }], apple: '/apple-icon.png' },
 }
+export const viewport: Viewport = { themeColor: '#0d0d0d', width: 'device-width', initialScale: 1 }
 
-export const viewport: Viewport = {
-  themeColor: '#0d0d0d',
-  width: 'device-width',
-  initialScale: 1,
-}
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-CA">
-      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'LocalBusiness',
-              name: 'AdRunners',
-              description: siteDescription,
-              url: siteUrl,
-              telephone: '+16475753377',
-              email: 'sales@adrunners.ca',
-              areaServed: [
-                'Mississauga', 'Oakville', 'Etobicoke', 'Brampton', 'Burlington',
-                'Greater Toronto Area',
-              ],
-              serviceType: [
-                'Door Hanger Printing',
-                'Door Hanger Distribution',
-                'Flyer Distribution',
-                'Direct Mail Marketing',
-              ],
-              sameAs: [siteUrl],
-            }),
-          }}
-        />
-        {children}
-        <Analytics />
-        <SpeedInsights />
-      </body>
+      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}>{children}</body>
     </html>
   )
 }

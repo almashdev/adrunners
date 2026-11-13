@@ -23,7 +23,7 @@ export function WebSupport() {
         >
           {/* Left */}
           <div>
-            <span className="inline-block rounded-full bg-orange-light px-3 py-1 text-xs font-bold uppercase tracking-widest text-orange">
+            <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand">
               Add-On
             </span>
             <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
@@ -38,7 +38,7 @@ export function WebSupport() {
             <ul className="mt-6 space-y-3">
               {bulletPoints.map((point) => (
                 <li key={point} className="flex items-start gap-2.5 group">
-                  <span className="mt-0.5 text-orange font-bold transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+                  <span className="mt-0.5 text-brand font-bold transition-transform duration-150 group-hover:translate-x-0.5">→</span>
                   <span className="text-sm font-medium text-black/80">{point}</span>
                 </li>
               ))}

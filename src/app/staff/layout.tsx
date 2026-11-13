@@ -1,0 +1,40 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
+
+export const dynamic = 'force-dynamic'
+export const metadata: Metadata = { title: 'AdRunners staff', robots: { index: false, follow: false } }
+
+// One staff portal; the pages a person sees depend on the role, and the database enforces it (app.door).
+const NAV: Array<{ href: string; label: string; admin?: boolean }> = [
+  { href: '/staff', label: 'Overview' }, { href: '/staff/bookings', label: 'Slot requests' }, { href: '/staff/leads', label: 'Leads' },
+  { href: '/staff/todos', label: 'To do' }, { href: '/staff/runs', label: 'Runs' }, { href: '/staff/visitors', label: 'Visitors' },
+  { href: '/staff/alerts', label: 'Alerts' }, { href: '/staff/guide', label: 'Guide' }, { href: '/staff/settings', label: 'Settings', admin: true }
+]
+
+export default async function StaffLayout({ children }: { children: React.ReactNode }) {
+  const staff = await requireStaff()
+  const alerts = await door<Array<{ read_at: string | null }>>(staff, 'staff_read', 'alerts')
+  const unread = alerts.filter((a) => !a.read_at).length
+  return (
+    <div className="min-h-screen bg-cream">
+      <header className="border-b border-border bg-black text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <Link href="/staff" className="font-display text-lg font-extrabold">Ad<span className="text-brand">Runners</span> <span className="text-sm font-semibold text-white/60">staff</span></Link>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="text-white/70">{ROLE_LABEL[staff.role]}</span>
+            <form action="/sso/logout" method="post"><button className="min-h-[36px] rounded-lg border border-white/25 px-3 font-semibold">Sign out</button></form>
+          </div>
+        </div>
+        <nav aria-label="Staff" className="mx-auto max-w-7xl overflow-x-auto px-4">
+          <ul className="flex gap-1 pb-2 text-sm font-semibold">
+            {NAV.filter((n) => !n.admin || staff.role === 'admin').map((n) => (
+              <li key={n.href}><Link href={n.href} className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-lg px-3 text-white/80 hover:bg-white/10 hover:text-white">{n.label}{n.href === '/staff/alerts' && unread > 0 ? <span className="ml-1.5 rounded-full bg-brand px-1.5 text-xs text-white">{unread}</span> : null}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+      <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
+    </div>
+  )
+}

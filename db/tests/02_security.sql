@@ -1,0 +1,22 @@
+-- Functions: fixed search path, closed to browser roles, and the list the web server may call is pinned.
+select test.suite('02_security');
+select test.ok('search_path is fixed on ' || p.proname, exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%'))
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'app' and p.prosecdef;
+select test.eq('no app function is callable by public, anon or authenticated', (
+  select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'app' and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))), 0::bigint);
+-- The pinned list. A new server call must be added here on purpose.
+select test.eq('the functions service_role may call', (
+  select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'app' and has_function_privilege('service_role', p.oid, 'execute')),
+  'alert_raise,capture,door,email_queue,gsc_token,gsc_token_set,health,hub_action,internal_counts,internal_customer,internal_list,job_run_due,job_runs_plan,job_visitor_purge,live_bump,may_market,my_request,outbox_due,outbox_result,phone_keyword,phone_thread_for,rate_check,rate_limit,rate_limit_purge,requests_waiting,seo_indexable_json,seo_page,seo_terms_json,session_revoke,session_revoked,setting_int,setting_text,site_data,sso_jti_remember,staff_upsert,suppress,track,unsubscribe');
+insert into app.audit_log (actor, action) values ('test', 'probe');
+select test.throws('the audit log cannot be changed', $$update app.audit_log set action = 'x' where actor = 'test'$$, 'cannot be changed');
+select test.throws('an audit row cannot be deleted', $$delete from app.audit_log where actor = 'test'$$, 'cannot be changed');
+grant usage on schema test to service_role;
+grant execute on all functions in schema test to service_role;
+set role service_role;
+select test.throws('the web role cannot read a table', 'select * from app.setting', 'permission denied');
+select test.eq('the web role sees no outbox row directly', (select count(*) from app.notification_outbox), 0::bigint);
+select test.throws('the web role cannot change the audit log', $$delete from app.audit_log where actor = 'test'$$, null);
+reset role;

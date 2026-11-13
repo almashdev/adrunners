@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { X } from 'lucide-react'
+import { Consent, sendLead, Trap, Turnstile } from './forms'
 
 interface EstimateConfig {
   tab: string
@@ -35,6 +36,10 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [error, setError] = useState('')
+  const [trap, setTrap] = useState('')
+  const [consent, setConsent] = useState(false)
+  const [token, setToken] = useState('')
+  const [number, setNumber] = useState('')
 
   if (!open) return null
 
@@ -43,34 +48,13 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
     setIsSubmitting(true)
     setError('')
 
-    try {
-      const res = await fetch('https://almash.ca/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          source: 'adrunners',
-          name: formState.name,
-          email: formState.email,
-          phone: formState.phone,
-          inquiry: `Estimate inquiry - ${config.tab}`,
-          form_data: {
-            businessName: formState.businessName,
-            ...config,
-          },
-        }),
-      })
-
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || 'Something went wrong')
-      }
-
-      setIsSuccess(true)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
-    } finally {
-      setIsSubmitting(false)
-    }
+    const { printPrice: _p, distPrice: _d, bundleDiscount: _b, total: _t, ...choices } = config
+    const sent = await sendLead({
+      kind: 'estimate', name: formState.name, business_name: formState.businessName, email: formState.email, phone: formState.phone,
+      config: choices, consent_marketing: consent, website: trap, turnstile: token,
+    })
+    if (sent.ok) { setNumber(sent.number ?? ''); setIsSuccess(true) } else setError(sent.message ?? '')
+    setIsSubmitting(false)
   }
 
   const handleClose = () => {
@@ -175,7 +159,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                   onChange={(e) =>
                     setFormState({ ...formState, name: e.target.value })
                   }
-                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/15 hover:border-mid/60"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
                 />
                 <input
                   type="text"
@@ -185,7 +169,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                   onChange={(e) =>
                     setFormState({ ...formState, businessName: e.target.value })
                   }
-                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/15 hover:border-mid/60"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
                 />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -197,7 +181,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                   onChange={(e) =>
                     setFormState({ ...formState, email: e.target.value })
                   }
-                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/15 hover:border-mid/60"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
                 />
                 <input
                   type="tel"
@@ -206,16 +190,19 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                   onChange={(e) =>
                     setFormState({ ...formState, phone: e.target.value })
                   }
-                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/15 hover:border-mid/60"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
                 />
               </div>
 
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              <Trap value={trap} onChange={setTrap} />
+              <Consent id="estimate-consent" checked={consent} onChange={setConsent} />
+              <Turnstile onToken={setToken} />
+              {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-orange px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-orange-dark hover:shadow-lg hover:shadow-orange/25 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
               </button>
@@ -239,7 +226,7 @@ function ConfigRow({
   return (
     <div className="flex justify-between">
       <span className="text-mid">{label}</span>
-      <span className={bold ? 'font-bold text-orange' : 'text-black'}>{value}</span>
+      <span className={bold ? 'font-bold text-brand' : 'text-black'}>{value}</span>
     </div>
   )
 }

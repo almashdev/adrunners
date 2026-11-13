@@ -1,0 +1,54 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { Refusal } from '../db';
+import { currentStaff, door, type DoorCall } from '../staff';
+
+// Every staff write goes through one action and then through the door. The action names here are the only ones a
+// form can ask for; the database decides who may do what and says no in plain words.
+const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbers?: readonly string[] }> = {
+  booking_move: { call: 'staff_do', fields: ['id', 'to'] },
+  booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents'] },
+  booking_note: { call: 'staff_do', fields: ['id', 'note'] },
+  lead_status: { call: 'staff_do', fields: ['id', 'to'] },
+  lead_take: { call: 'staff_do', fields: ['id'] },
+  todo_close: { call: 'staff_do', fields: ['id'] },
+  todo_add: { call: 'staff_do', fields: ['title', 'due'] },
+  alert_read: { call: 'staff_do', fields: ['id'] },
+  run_move: { call: 'ops_do', fields: ['id', 'to'] },
+  run_set: { call: 'ops_do', fields: ['id', 'capacity', 'notes'] },
+  setting_set: { call: 'admin_do', fields: ['key', 'value'] },
+  rate_set: { call: 'admin_do', fields: ['kind', 'key', 'value'] },
+  area_set: { call: 'admin_do', fields: ['id', 'dist_mult', 'households', 'dwellings_houses', 'data_source', 'active'] },
+  staff_active: { call: 'admin_do', fields: ['id', 'active'] }
+};
+
+export interface ActState { ok: boolean; message: string }
+
+export async function act(_prev: ActState, form: FormData): Promise<ActState> {
+  const name = String(form.get('_action') ?? '');
+  const spec = ACTIONS[name];
+  const staff = await currentStaff();
+  if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
+  if (!spec) return { ok: false, message: 'That action is not available.' };
+  const p: Record<string, unknown> = {};
+  for (const f of spec.fields) if (form.has(f)) p[f] = String(form.get(f) ?? '').slice(0, 4000);
+  if (name === 'booking_set' && typeof p.estimate_cents === 'string') {
+    const dollars = Number(p.estimate_cents);
+    if (!Number.isFinite(dollars) || dollars < 0) return { ok: false, message: 'The price must be a number of dollars.' };
+    p.estimate_cents = String(Math.round(dollars * 100));
+  }
+  if (name === 'setting_set') {
+    // the value keeps the type the setting already has; the database refuses a change of type
+    const raw = String(p.value ?? ''), kind = String(form.get('_kind') ?? 'string');
+    p.value = kind === 'number' ? Number(raw) : kind === 'boolean' ? raw === 'true' : raw;
+    if (kind === 'number' && !Number.isFinite(p.value as number)) return { ok: false, message: 'That setting needs a number.' };
+  }
+  try {
+    await door(staff, spec.call, name, p);
+    revalidatePath('/staff', 'layout');
+    return { ok: true, message: 'Saved.' };
+  } catch (e) {
+    return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' };
+  }
+}

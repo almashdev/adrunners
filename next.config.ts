@@ -1,0 +1,23 @@
+import type { NextConfig } from 'next';
+import { SCHEMA_MARKER } from './src/lib/schema-marker';
+
+// Owner rule 2026-11-13: no Vercel and no Cloudflare Workers. One standalone Node server in this business's container on
+// the Almash server, behind Caddy; Cloudflare is DNS and proxy only (docs/hosting/README.md).
+const config: NextConfig = {
+  output: 'standalone',
+  reactStrictMode: true,
+  poweredByHeader: false,
+  transpilePackages: ['@almash/kit'],
+  // The image optimizer path stays closed: images are sized at upload and served as they are.
+  images: { unoptimized: true },
+  async headers() {
+    return [{ source: '/:path*', headers: [
+      { key: 'x-almash-schema', value: SCHEMA_MARKER }, { key: 'x-almash-contract', value: 'v1' },
+      { key: 'strict-transport-security', value: 'max-age=31536000; includeSubDomains' }, { key: 'x-content-type-options', value: 'nosniff' },
+      { key: 'referrer-policy', value: 'strict-origin-when-cross-origin' }, { key: 'x-frame-options', value: 'DENY' },
+      { key: 'permissions-policy', value: 'camera=(), microphone=(), geolocation=()' }
+    ] },
+    { source: '/(staff|sso|api|internal)/:path*', headers: [{ key: 'x-robots-tag', value: 'noindex, nofollow' }, { key: 'cache-control', value: 'no-store' }] }];
+  }
+};
+export default config;

@@ -2,20 +2,22 @@
 
 import { useState } from 'react'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
-import { calcPrintPrice, calcDistPrice, BUNDLE_DISCOUNT } from '@/lib/pricing'
+import { emitTrack } from '@/lib/track/emit'
+import { estimate, type EstimateTab } from '@/lib/pricing'
+import { useSite } from './SiteContext'
 import { EstimateModal } from './EstimateModal'
 
-type Tab = 'Printing' | 'Distribution' | 'Bundle Both'
-
-const sizes = ['4x7', '4x9', '4x11', '5.5x8.5']
-const colors = ['Full Colour', 'One Side Colour', 'Black & White']
-const sides = ['Single Sided', 'Double Sided']
-const papers = ['Standard', 'Heavy Stock (16pt)', 'Premium (18pt)']
-const areaOptions = ['Mississauga', 'Oakville', 'Etobicoke', 'Brampton', 'Burlington']
-const frequencies = ['One-Time', 'Monthly (4 drops)', 'Bi-Weekly (8 drops)']
+type Tab = EstimateTab
 
 export function Calculator() {
   const headerRef = useFadeUp()
+  const { site, card } = useSite()
+  const sizes = Object.keys(card.print_base)
+  const colors = Object.keys(card.color_mult)
+  const sides = Object.keys(card.sides_mult)
+  const papers = Object.keys(card.paper_add)
+  const areaOptions = site.areas.map((a) => a.name)
+  const frequencies = Object.keys(card.freq_mult)
   const [tab, setTab] = useState<Tab>('Bundle Both')
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -34,12 +36,12 @@ export function Calculator() {
   const showPrint = tab === 'Printing' || tab === 'Bundle Both'
   const showDist = tab === 'Distribution' || tab === 'Bundle Both'
 
-  const printPrice = showPrint ? calcPrintPrice(printQty, size, color, side, paper) : 0
-  const distPrice = showDist ? calcDistPrice(distQty, selectedAreas, frequency) : 0
-
-  const subtotal = printPrice + distPrice
-  const bundleDiscount = tab === 'Bundle Both' ? Math.round(subtotal * BUNDLE_DISCOUNT) : 0
-  const total = subtotal - bundleDiscount
+  const config = {
+    tab,
+    ...(showPrint && { size, color, sides: side, paper, printQuantity: printQty }),
+    ...(showDist && { areas: selectedAreas, distQuantity: distQty, frequency }),
+  }
+  const { printPrice, distPrice, bundleDiscount, total } = estimate(card, config)
 
   const toggleArea = (area: string) => {
     setSelectedAreas((prev) =>
@@ -47,25 +49,7 @@ export function Calculator() {
     )
   }
 
-  const configSummary = {
-    tab,
-    ...(showPrint && {
-      size,
-      color,
-      sides: side,
-      paper,
-      printQuantity: printQty,
-    }),
-    ...(showDist && {
-      areas: selectedAreas,
-      distQuantity: distQty,
-      frequency,
-    }),
-    printPrice,
-    distPrice,
-    bundleDiscount,
-    total,
-  }
+  const configSummary = { ...config, printPrice, distPrice, bundleDiscount, total }
 
   return (
     <>
@@ -77,7 +61,7 @@ export function Calculator() {
             <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
               Get an Instant Estimate
             </h2>
-            <div className="mt-4 h-[3px] w-12 rounded-full bg-orange" />
+            <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
             <p className="mt-4 max-w-xl text-mid">
               Configure your campaign below and get a ballpark price. When you&apos;re
               ready, submit it directly as an inquiry.
@@ -179,7 +163,7 @@ export function Calculator() {
                       label={
                         <>
                           Quantity:{' '}
-                          <span className="text-lg font-bold text-orange">
+                          <span className="text-lg font-bold text-brand">
                             {printQty.toLocaleString()}
                           </span>
                         </>
@@ -187,9 +171,9 @@ export function Calculator() {
                     >
                       <input
                         type="range"
-                        min={500}
-                        max={25000}
-                        step={500}
+                        min={card.qty_min}
+                        max={card.qty_max}
+                        step={card.qty_step}
                         value={printQty}
                         onChange={(e) => setPrintQty(Number(e.target.value))}
                         className="w-full"
@@ -224,7 +208,7 @@ export function Calculator() {
                       label={
                         <>
                           Quantity:{' '}
-                          <span className="text-lg font-bold text-orange">
+                          <span className="text-lg font-bold text-brand">
                             {distQty.toLocaleString()}
                           </span>
                         </>
@@ -232,9 +216,9 @@ export function Calculator() {
                     >
                       <input
                         type="range"
-                        min={500}
-                        max={25000}
-                        step={500}
+                        min={card.qty_min}
+                        max={card.qty_max}
+                        step={card.qty_step}
                         value={distQty}
                         onChange={(e) => setDistQty(Number(e.target.value))}
                         className="w-full"
@@ -287,10 +271,10 @@ export function Calculator() {
                 </div>
 
                 {/* Total */}
-                <div className="my-5 rounded-lg border border-orange/30 bg-white/6 p-4">
+                <div className="my-5 rounded-lg border border-brand/30 bg-white/6 p-4">
                   <span className="text-xs text-white/50">Estimated Total</span>
                   <p className="font-display text-3xl font-extrabold text-white">
-                    <span className="text-orange">$</span>
+                    <span className="text-brand">$</span>
                     {total.toLocaleString()}
                   </p>
                 </div>
@@ -301,8 +285,8 @@ export function Calculator() {
                 </p>
 
                 <button
-                  onClick={() => setModalOpen(true)}
-                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-orange px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-orange-dark hover:shadow-lg hover:shadow-orange/25 hover:-translate-y-0.5"
+                  onClick={() => { setModalOpen(true); emitTrack({ k: 'estimate_open' }) }}
+                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5"
                 >
                   Submit This Estimate as Inquiry <span aria-hidden="true">→</span>
                 </button>
@@ -351,7 +335,7 @@ function RadioOption({
       onClick={onClick}
       className={`min-h-[44px] rounded-md border-2 px-4 py-2.5 text-sm font-semibold transition-all ${
         selected
-          ? 'border-orange bg-orange-light text-orange'
+          ? 'border-brand bg-brand-light text-brand'
           : 'border-border text-mid hover:border-black/30'
       }`}
     >
@@ -372,7 +356,7 @@ function LineItem({
   return (
     <div className="flex justify-between border-b border-white/8 py-2.5 text-sm">
       <span className="text-white/70">{label}</span>
-      <span className={highlight ? 'text-orange' : 'text-white'}>{value}</span>
+      <span className={highlight ? 'text-brand' : 'text-white'}>{value}</span>
     </div>
   )
 }
