@@ -1,0 +1,29 @@
+import { Navbar } from '@/features/site/Navbar'
+import { Hero } from '@/features/site/Hero'
+import { ValueStrip } from '@/features/site/ValueStrip'
+import { HowItWorks } from '@/features/site/HowItWorks'
+import { WhyAdRunners } from '@/features/site/WhyAdRunners'
+import { Areas } from '@/features/site/Areas'
+import { Calculator } from '@/features/site/Calculator'
+import { WebSupport } from '@/features/site/WebSupport'
+import { ContactForm } from '@/features/site/ContactForm'
+import { FinalCTA } from '@/features/site/FinalCTA'
+import { Footer } from '@/features/site/Footer'
+
+export default function Home() {
+  return (
+    <main>
+      <Navbar />
+      <Hero />
+      <ValueStrip />
+      <HowItWorks />
+      <WhyAdRunners />
+      <Areas />
+      <Calculator />
+      <WebSupport />
+      <ContactForm />
+      <FinalCTA />
+      <Footer />
+    </main>
+  )
+}
