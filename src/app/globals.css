@@ -8,10 +8,10 @@
   --black: #0d0d0d;
   --white: #fafaf8;
   --cream: #f5f3ee;
-  /* Logo blue — extracted from AdRunners brand mark */
-  --orange: #2B92D9;
-  --orange-dark: #1B7AB8;
-  --orange-light: #E6F3FA;
+  /* Logo blue: extracted from AdRunners brand mark */
+  --brand: #2B92D9;
+  --brand-dark: #1B7AB8;
+  --brand-light: #E6F3FA;
   --mid: #6b6660;
   --border-color: #e2ddd8;
 
@@ -22,19 +22,19 @@
   --card-foreground: var(--black);
   --popover: var(--white);
   --popover-foreground: var(--black);
-  --primary: var(--orange);
+  --primary: var(--brand);
   --primary-foreground: var(--white);
   --secondary: var(--cream);
   --secondary-foreground: var(--black);
   --muted: var(--cream);
   --muted-foreground: var(--mid);
-  --accent: var(--orange-light);
+  --accent: var(--brand-light);
   --accent-foreground: var(--black);
   --destructive: #dc2626;
   --destructive-foreground: var(--white);
   --border: var(--border-color);
   --input: var(--border-color);
-  --ring: var(--orange);
+  --ring: var(--brand);
   --radius: 0.625rem;
 }
 
@@ -47,9 +47,9 @@
   --color-black: var(--black);
   --color-white: var(--white);
   --color-cream: var(--cream);
-  --color-orange: var(--orange);
-  --color-orange-dark: var(--orange-dark);
-  --color-orange-light: var(--orange-light);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-light: var(--brand-light);
   --color-mid: var(--mid);
   --color-border: var(--border);
 
@@ -372,13 +372,13 @@ input[type="range"]::-moz-range-thumb {
   margin-bottom: 1.25em;
 }
 .prose a {
-  color: var(--orange);
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 500;
   transition: color 0.15s;
 }
-.prose a:hover { color: var(--orange-dark); }
+.prose a:hover { color: var(--brand-dark); }
 .prose strong { font-weight: 700; color: var(--black); }
 .prose em { font-style: italic; }
 .prose ul, .prose ol {
@@ -388,9 +388,9 @@ input[type="range"]::-moz-range-thumb {
 .prose ul { list-style-type: disc; }
 .prose ol { list-style-type: decimal; }
 .prose li { margin-bottom: 0.4em; }
-.prose li::marker { color: var(--orange); }
+.prose li::marker { color: var(--brand); }
 .prose blockquote {
-  border-left: 3px solid var(--orange);
+  border-left: 3px solid var(--brand);
   padding-left: 1.25em;
   margin: 1.5em 0;
   color: var(--mid);

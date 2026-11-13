@@ -50,7 +50,7 @@ export function Navbar() {
           <div className="flex h-16 items-center justify-between">
 
             {/* LOGO */}
-            <Link href="/" className="flex items-center group">
+            <Link href="/" className="flex items-center group"><span className="sr-only">AdRunners home</span>
               <Image
                 src="/logo.svg"
                 alt="AdRunners"
@@ -68,7 +68,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className="relative text-sm font-medium text-black/65 transition-colors hover:text-black
-                    after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-0 after:bg-orange
+                    after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-0 after:bg-brand
                     after:transition-all after:duration-200 hover:after:w-full"
                 >
                   {link.label}
@@ -76,8 +76,8 @@ export function Navbar() {
               ))}
               <Link
                 href="/contact"
-                className="btn-shimmer rounded-xl bg-orange px-5 py-2.5 text-sm font-semibold text-white
-                  transition-all duration-200 hover:bg-orange-dark hover:shadow-lg hover:shadow-orange/20
+                className="btn-shimmer rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white
+                  transition-all duration-200 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/20
                   hover:-translate-y-px active:translate-y-0"
               >
                 Start a Campaign
@@ -116,7 +116,7 @@ export function Navbar() {
           }`}
         >
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center" onClick={() => setMobileOpen(false)}>
+            <Link href="/" className="flex items-center" onClick={() => setMobileOpen(false)}><span className="sr-only">AdRunners home</span>
               <Image src="/logo.svg" alt="AdRunners" width={150} height={36} className="h-8 w-auto object-contain" />
             </Link>
             <button
@@ -135,7 +135,7 @@ export function Navbar() {
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-4 py-3 font-display text-base font-semibold text-black
-                  transition-colors hover:bg-cream hover:text-orange"
+                  transition-colors hover:bg-cream hover:text-brand"
               >
                 {link.label}
               </Link>
@@ -143,8 +143,8 @@ export function Navbar() {
             <Link
               href="/contact"
               onClick={() => setMobileOpen(false)}
-              className="btn-shimmer mt-6 rounded-xl bg-orange px-5 py-3.5 text-center text-sm
-                font-semibold text-white transition-all hover:bg-orange-dark"
+              className="btn-shimmer mt-6 rounded-xl bg-brand px-5 py-3.5 text-center text-sm
+                font-semibold text-white transition-all hover:bg-brand-dark"
             >
               Start a Campaign
             </Link>

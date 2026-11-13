@@ -57,8 +57,8 @@ export function FinalCTA() {
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
             href="/contact"
-            className="btn-shimmer group rounded-xl bg-orange px-8 py-4 font-semibold text-white
-              transition-all duration-200 hover:bg-orange-dark hover:shadow-xl hover:shadow-orange/30
+            className="btn-shimmer group rounded-xl bg-brand px-8 py-4 font-semibold text-white
+              transition-all duration-200 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30
               hover:-translate-y-0.5"
           >
             Contact AdRunners

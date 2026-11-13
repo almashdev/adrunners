@@ -1,0 +1,95 @@
+import 'server-only';
+import { ApiFailure, createInternalHandler, healthPayload, MAX_NOTE_CHARS, MemoryIdempotency, once, REQUIRED_ACTIONS, type Route, type RouteContext } from '@almash/kit/internal';
+import { env, SLUG } from '@/lib/env';
+import { SCHEMA_MARKER } from '@/lib/schema-marker';
+import { rpc, Refusal } from './db';
+import { hubKeys, ROLE_LABEL, ROLES } from './staff';
+
+// Internal API v1 for the Almash hub (kit internal: signature, actor, rate limit, envelope). The reads are the views
+// of schema internal_api, one page per call. No payments yet in R1, so the money reads answer with zeros.
+
+const idempotency = new MemoryIdempotency();
+const offset = (c: string | null): number => { const n = c ? Number(Buffer.from(c, 'base64url').toString('utf8')) : 0; return Number.isInteger(n) && n >= 0 ? n : 0; };
+const list = (view: string, filter: (ctx: RouteContext) => Record<string, unknown> = () => ({})): Route => ({
+  async handle(ctx) {
+    const off = offset(ctx.cursor);
+    const { rows } = await rpc<{ rows: unknown[] }>('internal_list', { p_view: view, p_limit: ctx.limit, p_offset: off, p: filter(ctx) });
+    const more = rows.length > ctx.limit;
+    return { data: rows.slice(0, ctx.limit), next_cursor: more ? Buffer.from(String(off + ctx.limit)).toString('base64url') : null };
+  }
+});
+const pad = (n: number) => String(n).padStart(4, '0');
+const zeroMoney = { currency: 'CAD', gross_cents: 0, refunds_cents: 0, fees_cents: 0, net_cents: 0, payouts_cents: 0, outstanding_cents: 0, orders_count: 0, average_order_cents: 0, by_method: {} };
+const day = (v: string | null): string => { if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new ApiFailure(400, 'bad_request', 'from and to are days: YYYY-MM-DD.'); return v; };
+
+const routes: Record<string, Route> = {
+  'GET /health': { async handle() {
+    const h = await rpc<{ schema: number }>('health');
+    return { data: healthPayload({ slug: SLUG, version: env.raw('APP_VERSION') || 'dev', schema: SCHEMA_MARKER, dbSchema: pad(h.schema) }) };
+  } },
+  'GET /meta': { async handle() {
+    return { data: {
+      biz: SLUG, name: 'AdRunners',
+      roles: ROLES.map((r) => ({ role: r, label: ROLE_LABEL[r], description: `${ROLE_LABEL[r]} staff`, is_admin: r === 'admin', functions: [r] })),
+      order_kinds: ['slot_booking'], lead_statuses: ['new', 'contacted', 'won', 'lost', 'spam'],
+      order_statuses: ['requested', 'quoted', 'booked', 'artwork_ok', 'printed', 'delivered', 'cancelled'],
+      actions: REQUIRED_ACTIONS.map((a) => ({ action: a, target_kind: a.split('.')[0] === 'order' ? 'order' : a.split('.')[0], roles: ['admin', 'sales', 'ops'], money: false })),
+      metrics: ['leads_new', 'todos_open', 'alerts_open', 'slot_requests_open', 'slots_sold', 'runs_due']
+    } };
+  } },
+  'GET /changes': { async handle() {
+    const [todos, alerts, activity, counts] = await Promise.all([
+      rpc<{ rows: unknown[] }>('internal_list', { p_view: 'todos', p_limit: 50, p_offset: 0, p: { status: 'open' } }),
+      rpc<{ rows: unknown[] }>('internal_list', { p_view: 'alerts', p_limit: 50, p_offset: 0, p: { open: '1' } }),
+      rpc<{ rows: unknown[] }>('internal_list', { p_view: 'activity', p_limit: 50, p_offset: 0, p: {} }),
+      rpc<Record<string, number>>('internal_counts')
+    ]);
+    return { data: { todos: todos.rows.slice(0, 50), alerts: alerts.rows.slice(0, 50), activity: activity.rows.slice(0, 50), counts } };
+  } },
+  'GET /todos': list('todos', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
+  'GET /alerts': list('alerts', (c) => ({ open: c.url.searchParams.get('open') ?? undefined })),
+  'GET /activity': list('activity'),
+  'GET /leads': list('leads', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
+  'GET /orders': list('orders', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
+  'GET /staff': list('staff'),
+  'GET /customers/changes': list('customer_changes', (c) => ({ since: c.url.searchParams.get('since') ?? undefined })),
+  'GET /customers/lookup': { actor: true, async handle(ctx) {
+    const q = ctx.url.searchParams;
+    const found = await rpc<unknown>('internal_customer', { p: { id: q.get('id') ?? undefined, email: q.get('email') ?? undefined, phone: q.get('phone') ?? undefined } });
+    if (!found) throw new ApiFailure(404, 'not_found', 'No customer matches.');
+    return { data: found };
+  } },
+  'GET /money/summary': { actor: true, roles: ['admin', 'finance'], async handle(ctx) { day(ctx.url.searchParams.get('from')); day(ctx.url.searchParams.get('to')); return { data: zeroMoney }; } },
+  'GET /money/days': { async handle(ctx) {
+    const from = new Date(`${day(ctx.url.searchParams.get('from'))}T00:00:00Z`), to = new Date(`${day(ctx.url.searchParams.get('to'))}T00:00:00Z`);
+    const days: unknown[] = [];
+    for (let d = from; d <= to && days.length < 400; d = new Date(d.getTime() + 86_400_000)) days.push({ day: d.toISOString().slice(0, 10), ...zeroMoney });
+    return { data: days };
+  } },
+  'POST /staff/revoke': { async handle(ctx) {
+    const sid = (ctx.body as { sid?: unknown } | null)?.sid;
+    if (typeof sid !== 'string' || !sid || sid.length > 100) throw new ApiFailure(400, 'bad_request', 'sid is required.');
+    await rpc('session_revoke', { p_sid: sid, p_reason: 'hub' });
+    return { data: { ok: true } };
+  } },
+  'POST /actions': { actor: true, roles: ['admin', 'sales', 'ops'], async handle(ctx) {
+    const b = ctx.body as { action?: string; target?: { id?: string }; params?: Record<string, unknown> } | null;
+    const data = await once(idempotency, ctx.idempotencyKey, async () => {
+      if (!b?.action || !(REQUIRED_ACTIONS as readonly string[]).includes(b.action) || typeof b.target?.id !== 'string') throw new ApiFailure(400, 'bad_request', 'Unknown action or target.');
+      if (typeof b.params?.note === 'string' && b.params.note.length > MAX_NOTE_CHARS) throw new ApiFailure(422, 'too_long', 'The note is too long.');
+      try { return await rpc('hub_action', { p_action: b.action, p_id: b.target.id, p: b.params ?? {}, p_staff: ctx.actor!.staff_id }); }
+      catch (e) { if (e instanceof Refusal) throw new ApiFailure(422, 'refused', e.message); throw e; }
+    });
+    return { data };
+  } }
+};
+
+let handler: ((req: Request) => Promise<Response>) | null = null;
+export function internalApi(req: Request): Promise<Response> {
+  // INTERNAL_API_HOSTS (comma separated) names the hostnames the hub calls; on any other hostname this API is 404.
+  const allowed = env.raw('INTERNAL_API_HOSTS').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+  const host = (req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '').toLowerCase();
+  if (allowed.length && !allowed.includes(host)) return Promise.resolve(new Response('Not found', { status: 404 }));
+  handler ??= createInternalHandler({ slug: SLUG, schemaMarker: SCHEMA_MARKER, keys: env.hubKeys, hubKeys: hubKeys(), routes });
+  return handler(req);
+}

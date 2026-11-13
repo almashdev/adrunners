@@ -1,82 +1,53 @@
-export const BASE_PRINT: Record<string, number> = {
-  '4x7': 0.06,
-  '4x9': 0.075,
-  '4x11': 0.09,
-  '5.5x8.5': 0.11,
+import type { SiteData } from './site-types';
+
+// The estimate maths of the original site, unchanged. The numbers come from the rate card rows (app.rate, app.area,
+// app.setting), so staff change a price without a deploy. One implementation: the calculator and the server both use it.
+export interface RateCard {
+  print_base: Record<string, number>; color_mult: Record<string, number>; sides_mult: Record<string, number>; paper_add: Record<string, number>;
+  /** quantity at or above the threshold uses the multiplier */ qty_breaks: Array<[number, number]>;
+  freq_mult: Record<string, number>; area_mult: Record<string, number>;
+  /** dollars per door */ dist_base: number; /** 0.1 is ten percent */ bundle_discount: number;
+  qty_min: number; qty_max: number; qty_step: number;
 }
 
-export const COLOR_MULT: Record<string, number> = {
-  'Full Colour': 1,
-  'One Side Colour': 0.82,
-  'Black & White': 0.6,
+export function rateCard(site: SiteData): RateCard {
+  const of = (kind: string) => Object.fromEntries(site.rates.filter((r) => r.kind === kind).map((r) => [r.key, Number(r.value)]));
+  const n = (k: string, d: number) => { const v = Number(site.settings[k]); return Number.isFinite(v) ? v : d; };
+  return {
+    print_base: of('print_base'), color_mult: of('color_mult'), sides_mult: of('sides_mult'), paper_add: of('paper_add'), freq_mult: of('freq_mult'),
+    qty_breaks: site.rates.filter((r) => r.kind === 'qty_break').map((r) => [Number(r.key), Number(r.value)] as [number, number]).sort((a, b) => a[0] - b[0]),
+    area_mult: Object.fromEntries(site.areas.map((a) => [a.name, Number(a.dist_mult)])),
+    dist_base: n('dist_base_cents_per_door', 8) / 100, bundle_discount: n('bundle_discount_pct', 10) / 100,
+    qty_min: n('qty_min', 500), qty_max: n('qty_max', 25000), qty_step: n('qty_step', 500)
+  };
 }
 
-export const SIDES_MULT: Record<string, number> = {
-  'Single Sided': 1,
-  'Double Sided': 1.55,
+export function calcPrintPrice(c: RateCard, qty: number, size: string, color: string, sides: string, paper: string): number {
+  const base = c.print_base[size] ?? 0.075;
+  const cm = c.color_mult[color] ?? 1, sm = c.sides_mult[sides] ?? 1, pm = c.paper_add[paper] ?? 0;
+  const qtyMult = c.qty_breaks.reduce((acc, [threshold, mult]) => (qty >= threshold ? mult : acc), 1);
+  return Math.round(qty * (base + pm) * cm * sm * qtyMult);
 }
 
-export const PAPER_ADD: Record<string, number> = {
-  Standard: 0,
-  'Heavy Stock (16pt)': 0.008,
-  'Premium (18pt)': 0.014,
+export function calcDistPrice(c: RateCard, qty: number, areas: string[], frequency: string): number {
+  const areaMult = areas.length > 0 ? areas.reduce((s, a) => s + (c.area_mult[a] ?? 1), 0) / areas.length : 1;
+  return Math.round(qty * c.dist_base * areaMult * (c.freq_mult[frequency] ?? 1));
 }
 
-// qty >= threshold → apply multiplier
-export const QTY_BREAKS: [number, number][] = [
-  [500, 1],
-  [1000, 0.88],
-  [2500, 0.8],
-  [5000, 0.74],
-  [10000, 0.68],
-  [25000, 0.62],
-]
-
-export const BASE_DIST = 0.08
-
-export const AREA_MULT: Record<string, number> = {
-  Mississauga: 1,
-  Oakville: 1.05,
-  Etobicoke: 1,
-  Brampton: 0.97,
-  Burlington: 1.08,
+export type EstimateTab = 'Printing' | 'Distribution' | 'Bundle Both';
+export interface EstimateConfig {
+  tab: EstimateTab; size?: string; color?: string; sides?: string; paper?: string; printQuantity?: number;
+  areas?: string[]; distQuantity?: number; frequency?: string;
 }
+export interface Estimate { printPrice: number; distPrice: number; bundleDiscount: number; total: number }
 
-export const FREQ_MULT: Record<string, number> = {
-  'One-Time': 1,
-  'Monthly (4 drops)': 3.6,
-  'Bi-Weekly (8 drops)': 6.8,
+/** The whole estimate in dollars, from a configuration. The server runs this again on what the browser sent. */
+export function estimate(c: RateCard, cfg: EstimateConfig): Estimate {
+  const showPrint = cfg.tab === 'Printing' || cfg.tab === 'Bundle Both', showDist = cfg.tab === 'Distribution' || cfg.tab === 'Bundle Both';
+  const clampQ = (q: unknown) => Math.min(c.qty_max, Math.max(c.qty_min, Math.round(Number(q) || c.qty_min)));
+  const printPrice = showPrint ? calcPrintPrice(c, clampQ(cfg.printQuantity), cfg.size ?? '', cfg.color ?? '', cfg.sides ?? '', cfg.paper ?? '') : 0;
+  const distPrice = showDist ? calcDistPrice(c, clampQ(cfg.distQuantity), cfg.areas ?? [], cfg.frequency ?? '') : 0;
+  const subtotal = printPrice + distPrice;
+  const bundleDiscount = cfg.tab === 'Bundle Both' ? Math.round(subtotal * c.bundle_discount) : 0;
+  return { printPrice, distPrice, bundleDiscount, total: subtotal - bundleDiscount };
 }
-
-export function calcPrintPrice(
-  qty: number,
-  size: string,
-  color: string,
-  sides: string,
-  paper: string
-): number {
-  const base = BASE_PRINT[size] ?? 0.075
-  const cm = COLOR_MULT[color] ?? 1
-  const sm = SIDES_MULT[sides] ?? 1
-  const pm = PAPER_ADD[paper] ?? 0
-  const qtyMult = QTY_BREAKS.reduce(
-    (acc, [threshold, mult]) => (qty >= threshold ? mult : acc),
-    1
-  )
-  return Math.round(qty * (base + pm) * cm * sm * qtyMult)
-}
-
-export function calcDistPrice(
-  qty: number,
-  areas: string[],
-  frequency: string
-): number {
-  const areaMult =
-    areas.length > 0
-      ? areas.reduce((s, a) => s + (AREA_MULT[a] ?? 1), 0) / areas.length
-      : 1
-  const fm = FREQ_MULT[frequency] ?? 1
-  return Math.round(qty * BASE_DIST * areaMult * fm)
-}
-
-export const BUNDLE_DISCOUNT = 0.1 // 10% discount for bundling

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-/** Returns scroll progress 0–1 for a top-of-page progress bar. */
+/** Returns scroll progress 0 to 1 for a top-of-page progress bar. */
 export function useScrollProgress() {
   const [progress, setProgress] = useState(0)
 
