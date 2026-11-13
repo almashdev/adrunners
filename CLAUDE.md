@@ -1,3 +1,5 @@
+> **Claude Code project: start by reading docs/handoff/START_HERE.md and do everything in it. The owner may say only "go".**
+
 # AdRunners (adrunners.ca, OPEN_QUESTIONS.md 1)
 
 Sells flyer and door-hanger ad slots to local advertisers, with bundles. Advertisers pick an area and a slot, pay, and AdRunners prints and delivers.
