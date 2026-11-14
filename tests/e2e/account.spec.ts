@@ -70,7 +70,9 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/account$/);
 
-  // a used link does not work twice
+  // a used link does not work twice (signed out first: a signed-in person is sent on to their account from /sign-in)
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
   await page.goto(emailLink(email, 'account_sign_in_link'));
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/sign-in\?why=link/);
