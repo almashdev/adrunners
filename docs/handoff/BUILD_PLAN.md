@@ -26,6 +26,22 @@ Emails: sources are `emails/src/emails/<code>.mjs` in CarmaCars, built by `email
 
 Dependency: R1 texts and calls need the hub phone gateway (Almash R1). Until it is live, the outbox keeps texts queued (the kit `sms` fake in tests) and calls ring the shared line as today.
 
+## Release 44 port (reference platform releases 43 and 44, 2026-11-13)
+
+| Piece | From | AdRunners change | Status |
+|---|---|---|---|
+| Calls in the browser on the shared line | `2790_r44_browser_calls` | The hub places every call (kit 0.1.4); Call on leads and slot bookings asks the hub; no `tel:` links | Done (R1.1, 0021) |
+| Sales reads only their own leads | `2790` | Own leads plus the open pool; no taking a colleague's lead; hub list the same | Done (R1.1, 0021) |
+| Payment capture asks the processor first | `s/portal/payment.ts` | Kit `captureChecked` for card payments | R2 (payments) |
+| Which cars are free | `2792` | Which run slots are free per area and month, with the next free run | R3 (runs) |
+| Missing check-in and check-out list | `2815` | Runs finished without their delivery photos, for Ops | R3 (distributors) |
+| Booking totals follow every line change; a hand-set total | `2810` | Quote and bundle lines | R2 |
+| Owner statements: cancellations only for what was kept, first period, partial-month notice | `2781`, `2783` | Distributor and partner statements | R4 |
+| Listing photos to one standard (Gemini from originals only; never an image service that edits photos) | `2780` | Vehicle wrap and artwork mock-ups | R5 |
+| AI auto-reply waits when staff reply | `2814`, r43 | With AI answers | R5 |
+| Phone menu stays closable | `GroupNav.tsx` | The staff nav does not cover the page | Not needed |
+| Hiring defaults, welcome, staff terms by country | `2791`, `2820` | Central in the hub | Not here (hub) |
+
 ## R1. Slot-request MVP on the new platform
 
 - **Branded email theme** (CLAUDE.md, "Email branding"): every email in this business's own brand from the first send.

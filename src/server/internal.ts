@@ -49,7 +49,8 @@ const routes: Record<string, Route> = {
   'GET /todos': list('todos', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
   'GET /alerts': list('alerts', (c) => ({ open: c.url.searchParams.get('open') ?? undefined })),
   'GET /activity': list('activity'),
-  'GET /leads': list('leads', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
+  // r44 port (0021): a Sales actor reads their own leads and the open pool, never another person's
+  'GET /leads': list('leads', (c) => ({ status: c.url.searchParams.get('status') ?? undefined, ...(c.actor?.role === 'sales' ? { only_owner: c.actor.staff_id } : {}) })),
   'GET /orders': list('orders', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
   'GET /staff': list('staff'),
   'GET /customers/changes': list('customer_changes', (c) => ({ since: c.url.searchParams.get('since') ?? undefined })),

@@ -51,7 +51,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
           {detail && (
             <>
               <Panel title={detail.person.name ?? detail.phone}>
-                <p className="text-sm text-mid">{detail.person.business_name ? `${detail.person.business_name}, ` : ''}<a className="underline" href={`tel:${detail.phone}`}>{detail.phone}</a>{detail.opted_out ? '. Opted out of marketing texts (STOP).' : ''}</p>
+                <p className="text-sm text-mid">{detail.person.business_name ? `${detail.person.business_name}, ` : ''}{detail.phone}{detail.opted_out ? '. Opted out of marketing texts (STOP).' : ''}</p>
                 {detail.person.items.length > 0 && <ul className="mt-2 space-y-1 text-sm">{detail.person.items.map((i) => <li key={i.id}><Link href={i.url} className="font-medium text-brand-dark underline underline-offset-2">{i.label}</Link> <Badge status={i.status} /></li>)}</ul>}
                 {!detail.person.known && <p className="mt-2 text-sm text-mid">No AdRunners record has this number yet.</p>}
               </Panel>
