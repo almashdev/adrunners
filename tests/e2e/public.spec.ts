@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { axe, shape, sql, unique } from './helpers';
+import { clearVisitorLimit, axe, shape, sql, unique } from './helpers';
+
+test.beforeEach(clearVisitorLimit);
 
 const PAGES = ['/', '/areas', '/areas/oakville', '/pricing', '/how-it-works', '/faq', '/request', '/contact', '/blog', '/careers', '/privacy', '/terms', '/sign-in', '/sign-up', '/reset-password',
   '/distribution', '/distribution/door-hangers', '/distribution/door-hangers/oakville', '/distribution/door-hangers/ajax'];
