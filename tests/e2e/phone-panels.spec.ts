@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { labelsInButtons, panelFits, sql, staffSignIn, unique } from './helpers';
+import { clearVisitorLimit, labelsInButtons, panelFits, sql, staffSignIn, unique } from './helpers';
+
+test.beforeEach(clearVisitorLimit);
 
 // Ported from the reference platform's Release 46 ("on mobile the text goes off the sides"). At 375 and 320 px, as every role: each
 // staff page has no sideways scroll and the menu's labels stay inside their buttons; Report a problem and the caller

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { alertOf, axe, emailLink, PNG, shape, sql, unique } from './helpers';
+import { clearVisitorLimit, alertOf, axe, emailLink, PNG, shape, sql, unique } from './helpers';
+
+test.beforeEach(clearVisitorLimit);
 
 // Advertiser accounts with the fake auth adapter: sign up, confirm by the emailed link, see the request sent with the
 // same address, upload artwork (and have the wrong kinds of file refused), sign out, sign in by password and by link.
