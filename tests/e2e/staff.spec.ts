@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { axe, PNG, shape, sql, staffSignIn, unique } from './helpers';
+import { clearVisitorLimit, axe, PNG, shape, sql, staffSignIn, unique } from './helpers';
+
+test.beforeEach(clearVisitorLimit);
 
 const PAGES = ['/staff', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/runs', '/staff/phone', '/staff/visitors', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
 
@@ -57,6 +59,8 @@ test.describe('staff portal', () => {
     expect(sql(`select body from app.text_outbox where to_phone = '${phone}'`)).toBe('Your proof is ready.\n- Sales');
     await page.request.post(`${process.env.E2E_CONTROL_URL}/tick`);
     await expect.poll(() => sql(`select status from app.text_outbox where to_phone = '${phone}'`)).toBe('sent');
+    // the call is put in the past, so its card does not stand in for the next project's caller of the same name
+    sql(`update app.phone_call set started_at = now() - interval '3 hours', ended_at = now() - interval '3 hours' where id = 'e2e-${digits}'`);
   });
 
   test('phone: with no shared number, texts are off and the page says why', async ({ page }) => {

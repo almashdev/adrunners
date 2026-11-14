@@ -39,6 +39,10 @@ export async function staffSignIn(page: Page, role: 'admin' | 'sales' | 'operati
 /** The page's own alert. Next.js keeps an empty route announcer with role alert on every page, so a bare getByRole('alert') matches two. */
 export const alertOf = (page: Page) => page.getByRole('alert').and(page.locator(':not(#__next-route-announcer__)'));
 
+/** Each test starts with the visitor write limit cleared. Every spec posts from the same address, and the second project
+ * (desktop) repeats the first one's forms, so without this the app's own rate limit (rightly) refuses the later ones. */
+export const clearVisitorLimit = () => { sql(`delete from app.rate_limit_hits where key like 'capture:%'`); };
+
 export const unique = (p: string) => `${p}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
