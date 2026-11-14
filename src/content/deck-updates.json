@@ -1,0 +1,28 @@
+[
+  {
+    "id": "r1",
+    "title": "R1: slot-request MVP on the new platform",
+    "date": null,
+    "summary": "Status: built and checked locally. Not deployed: GitHub is not connected and the server is not set up yet.",
+    "points": [
+      "Hosting (November 13, 2026): no Vercel and no Cloudflare Workers. The site is a Next.js standalone Node server in the AdRunners container on the Almash server, behind Caddy. Cloudflare is DNS,...",
+      "Every email is in AdRunners' own branding (one theme, 13 templates, a test renders each one).",
+      "The careers page shows AdRunners roles from the central hub feed and sends applicants to the central application. No pay figures are read or stored.",
+      "The shared phone line: this app holds no phone key and shows no number of its own.",
+      "No reviews, ratings or testimonials are written. No statistic was added.",
+      "The existing site, kept. Every page, URL, anchor, price and piece of copy of the old site is imported: /, /contact, /blog, /blog/<slug>, the five /areas/<slug> pages, the calculator with every..."
+    ]
+  },
+  {
+    "id": "r1-1",
+    "title": "R1.1: follow-ups from the reference platform's release 44",
+    "date": "2026-11-13",
+    "summary": "Built and checked locally on 2026-11-13. Not deployed (no server, no GitHub connection yet). Change record: docs/changes/r1-1-migrations.md.",
+    "points": [
+      "Call on a lead and on a slot booking opens the call in the Almash hub, from the shared number. Greet with your own name; your own phone number is never used.",
+      "Sales: you see the leads you own and the open pool. A lead a colleague owns stays theirs.",
+      "Admin sees every lead. The hub shows a Sales person only their own leads and the pool.",
+      "Kit 0.1.4: the hub places every call; this site holds no phone keys."
+    ]
+  }
+]

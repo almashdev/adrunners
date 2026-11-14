@@ -1,7 +1,7 @@
 import next from 'eslint-config-next';
 
 const config = [
-  { ignores: ['.next/**', 'node_modules/**', 'packages/**', 'next-env.d.ts', 'src/guides/staff.ts'] },
+  { ignores: ['.next/**', 'node_modules/**', 'packages/**', 'next-env.d.ts'] },
   ...next,
   {
     rules: {
