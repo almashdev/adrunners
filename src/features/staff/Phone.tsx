@@ -1,4 +1,5 @@
 'use client'
+import { CallButton } from './CallButton'
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -75,11 +76,12 @@ export function CallerPopup({ canWrite }: { canWrite: boolean }) {
   )
 }
 
-/** A Text button beside a phone number. It opens the thread for that number in Texts and calls. */
-export function TextButton({ phone, canSend }: { phone: string; canSend: boolean }) {
+/** Call and Text beside a phone number. Call places the call in the Almash hub's browser phone on the shared line (r44
+ *  port), never from the staff member's own phone; Text opens the thread for that number in Texts and calls. */
+export function TextButton({ phone, canSend, call }: { phone: string; canSend: boolean; call?: { kind: 'lead' | 'booking'; id: string } }) {
   return (
     <span className="inline-flex flex-wrap gap-2">
-      <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={sbtn2}>Call</a>
+      {call && <CallButton kind={call.kind} id={call.id} className={sbtn2} />}
       {canSend && <Link href={`/staff/phone?to=${encodeURIComponent(phone)}`} className={sbtn2}>Text</Link>}
     </span>
   )
