@@ -14,6 +14,6 @@ export default defineConfig({
   use: { baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3104', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     { name: 'phone-375', use: { viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
-    { name: 'desktop-1440', use: { viewport: { width: 1440, height: 900 } } }
+    { name: 'desktop-1440', testIgnore: /phone-panels/, use: { viewport: { width: 1440, height: 900 } } }
   ]
 });

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { ORIGIN } from '@/lib/seo'
 import './globals.css'
+import { StaleGuard } from '@/lib/client-error/StaleGuard'
 
 // Fonts are served from this site (files in src/fonts, SIL Open Font License): no request to another host at build
 // time or in the browser.
@@ -14,12 +15,12 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon-dark-32x32.png', sizes: '32x32' }], apple: '/apple-icon.png' },
 }
-export const viewport: Viewport = { themeColor: '#0d0d0d', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#0d0d0d', width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-CA">
-      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}>{children}</body>
+      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}><StaleGuard />{children}</body>
     </html>
   )
 }

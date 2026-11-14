@@ -1,0 +1,90 @@
+{
+  "slug": "portal-basics",
+  "title": "The staff portal",
+  "blurb": "Sign in, Overview, To do, Alerts and problem reports.",
+  "lessons": [
+    {
+      "title": "Sign in and Overview",
+      "scenes": [
+        {
+          "caption": "You sign in through the Almash hub with your two steps. Your role comes from the hub.",
+          "points": [
+            "Admin, Sales, Operations or Finance"
+          ]
+        },
+        {
+          "caption": "Overview shows what needs a person right now: slot requests to answer, new leads, open To-dos, booked slots, artwork missing, visitors and the next runs."
+        }
+      ]
+    },
+    {
+      "title": "To-dos, alerts and problems",
+      "scenes": [
+        {
+          "caption": "Automatic To-dos close themselves when the work is done. Add your own with Add a To-do.",
+          "points": [
+            "Reply to a request",
+            "Artwork missing",
+            "Run due",
+            "Call back"
+          ]
+        },
+        {
+          "caption": "Report a problem at the foot of any page sends a report an Admin closes when it is fixed."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Where does your AdRunners role come from?",
+      "options": [
+        "Settings on this site",
+        "The Almash hub",
+        "Your email address"
+      ],
+      "answer": 1,
+      "explain": "People and roles are managed in the hub."
+    },
+    {
+      "prompt": "An automatic To-do says Artwork missing. How does it close?",
+      "options": [
+        "Only when you press Done",
+        "After the run",
+        "By itself, when the artwork is received"
+      ],
+      "answer": 2,
+      "explain": "Automatic To-dos close themselves when the work is done."
+    },
+    {
+      "prompt": "A page looks broken. What do you do?",
+      "options": [
+        "Press Report a problem and say what happened",
+        "Ignore it",
+        "Email the advertiser"
+      ],
+      "answer": 0,
+      "explain": "Reports go to the Admins, who mark them fixed."
+    },
+    {
+      "prompt": "Where do you see what needs a person right now?",
+      "options": [
+        "Logs",
+        "Overview",
+        "SEO"
+      ],
+      "answer": 1,
+      "explain": "Overview counts the work waiting."
+    },
+    {
+      "prompt": "What does the number beside Alerts mean?",
+      "options": [
+        "Runs this month",
+        "Leads you own",
+        "Alerts you have not read"
+      ],
+      "answer": 2,
+      "explain": "Mark all as read clears it."
+    }
+  ]
+}

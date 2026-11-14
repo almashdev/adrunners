@@ -14,6 +14,20 @@
     ]
   },
   {
+    "id": "r1-2",
+    "title": "R1.2: guides, academy and investor deck written; phones and sturdier pages",
+    "date": "2026-11-14",
+    "summary": "AdRunners now has full staff, Admin and advertiser guides, a training academy for every staff role, and its first investor deck.",
+    "points": [
+      "Guide has chapters for every task, step by step, and an If something goes wrong table, for staff, Admins and advertisers.",
+      "Academy: one path for each role (Sales, Operations, Finance, Admin), 9 sections and 46 quiz questions in all.",
+      "On a phone (375 and 320 px wide) the staff menu wraps instead of scrolling sideways, each label stays inside its button, and Report a problem and the caller card stay on the screen.",
+      "If a page fails after an update, it reloads once by itself.",
+      "Investor deck: 12 slides. Every figure names its file (distribution per door, bundle discount, slots per run, marked as a placeholder to confirm); anything the repository does not hold says \"to...",
+      "Every date and time is written with the kit clock or our own words, so the server and the browser write the same text (staff lists, run dates on the request form)."
+    ]
+  },
+  {
     "id": "r1-1",
     "title": "R1.1: follow-ups from the reference platform's release 44",
     "date": "2026-11-13",

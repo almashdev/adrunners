@@ -1,0 +1,15 @@
+import { dayClockTo } from '@almash/kit/time'
+
+// Dates and times written the same way by the server and by every browser (Toronto time, Intl's numbers, our words),
+// so a page never fails to hydrate on a date (ported from the reference platform's Release 46). No Intl words: their spacing and
+// abbreviations change with the ICU version.
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** "Nov 8, 3:05 p.m." in Toronto time. */
+export const dayClock = (iso: string) => dayClockTo(iso)
+/** A calendar date ("2026-11-15") as "Nov 15, 2026", or "November 15, 2026" with long. */
+export function calendarDay(iso: string, long = false): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
+  if (!m) return ''
+  return `${(long ? MONTH : MON)[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`
+}

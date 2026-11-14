@@ -1,65 +1,111 @@
 ---
 title: AdRunners staff guide
-blurb: How to do each task in the staff portal.
+blurb: Slot requests, artwork, leads, runs, the shared line and your To-dos.
 audience: staff
 sort: 1
 ---
-## Signing in
+## Getting started {#getting-started}
+> kind: start
+> blurb: Sign in, read Overview, know your menu.
 
-Open /staff. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub. Sign out with the button at the top right.
+1. Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.
+2. You land on **Overview**: slot requests to answer, new leads, open To-dos, booked slots, artwork missing, visitors now and the next runs.
+3. The menu: **Slot requests**, **Leads**, **To do**, **Runs**, **Texts and calls**, **Visitors**, **Alerts**, **SEO**, **Logs**, **Guide** and **Academy**. Admins also see **Settings**, **Academy setup** and **Investor deck**.
+4. Press **Sign out** at the top right when you finish on a shared computer.
 
-## Slot requests
+| Role | Mostly works in |
+| --- | --- |
+| Sales | Slot requests, Leads, Texts and calls |
+| Operations | Runs, artwork, Slot requests |
+| Finance | Slot requests and bookings (reads), Texts and calls (reads) |
+| Admin | Everything, plus Settings |
 
-Every request from the site lands in **Slot requests**, newest first, and the list updates on its own. Open a request to see who sent it, the area, the run, the industry and the estimate.
+## Answer a slot request {#slot-requests}
+> blurb: From a request on the site to a booked slot.
 
-1. Reply to the advertiser the same hour. Add a note with what was said.
-2. Set the run, the industry and the confirmed price, then press **Save run and industry**.
-3. Press **Mark as quoted** when the price is sent, and **Book the slot** when the advertiser says yes.
+Every request from the site lands in **Slot requests and bookings**, newest first, and the list updates on its own.
 
-The portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.
+1. Open the request. Read who sent it, the area, the run, the industry, the doors and the estimate.
+2. Reply to the advertiser the same hour. Add a note with what was said and press **Add note**.
+3. Under **Run and industry**, set the run, the industry and the confirmed price, then press **Save run and industry**.
+4. Press **Mark as quoted** when the price is sent.
+5. Press **Book the slot** when the advertiser says yes.
 
-## Artwork
+> Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.
 
-A slot that is booked without artwork opens the To-do "Artwork missing". Advertisers upload their file from their account page; you can also upload it for them on the booking page under **Artwork** (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself. If the file came another way, write where it is and press **Mark artwork as received**. Every file is listed on the booking with who added it; press its name to download it. Operations presses **Approve artwork** once the file is print ready.
+| Status | Meaning |
+| --- | --- |
+| Requested | New, waiting for a reply |
+| Quoted | The price is sent |
+| Booked | The slot is on the run |
+| Artwork approved | The file is checked and ready to print |
+| Printed | The run is printed |
+| Delivered | The run is delivered |
+| Cancelled | The slot will not run |
 
-## Leads
+## Handle artwork {#artwork}
+> blurb: Get the file, check it, approve it.
 
-**Leads** holds every form: the contact form, estimates, slot requests and search pages. A lead without an owner is open to anyone in Sales: press **Take it**. Move it to Contacted, Won, Lost or Spam.
+A slot booked without artwork opens the To-do "Artwork missing".
 
-## To do
+1. Advertisers upload their file from their account. You can also upload it for them on the booking page under **Artwork** (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself.
+2. If the file came another way, write where it is under **Where the file is** and press **Mark artwork as received**.
+3. Check the file, then press **Approve artwork**.
+4. Operations presses **Mark as printed** and **Mark as delivered** as the run goes out.
 
-Automatic To-dos (reply to a request, artwork missing, run due) close themselves when the work is done. Add your own with **Add a To-do**.
+## Work your leads {#leads}
+> blurb: Every form on the site in one list.
 
-## Runs
+1. Open **Leads**: the contact form, estimates, slot requests and search pages, newest first.
+2. A lead without an owner is open to anyone in Sales: press **Take it**.
+3. Reach them by email, **Call** or **Text**, then move the lead to Contacted, Won, Lost or Spam.
+4. Press **Open the request** to go to its slot request.
 
-One shared run per area per month. Operations moves a run from Planned to Printing, Out for delivery and Done, and can change how many advertiser slots a run has. A run that is close and has bookings opens the To-do "Run due".
+## Your To-dos {#todos}
+> blurb: Automatic and your own.
 
-## Visitors and alerts
+1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back) close themselves when the work is done.
+2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.
+3. Press **Done** when you finish one.
 
-**Visitors** shows the last 24 hours from the site's own beacon. **Alerts** shows new requests and leads for you; the number in the menu is what you have not read.
+## Run the runs (Operations) {#runs}
+> blurb: One shared run per area per month.
 
-## Texts and calls
+1. Open **Runs**. Each run shows its area, its date and its slots.
+2. Move a run with **Send to print**, **Out for delivery** and **Mark as done**.
+3. To change how many advertiser slots a run has, change the number and press **Save slots**.
+
+> Good to know: A run that is close and has bookings opens the To-do "Run due". One business per industry goes on each run.
+
+## Texts and calls {#phone}
+> blurb: The shared line: greet with your own name.
 
 All Almash businesses share one phone line. Greet every caller with your own name only, for example "Hi, this is Sam", never a business name.
 
-- When a call comes in, a card pops up at the bottom of the screen. It shows who is calling when AdRunners knows the number, their open slot requests, what to say, and call scripts for the common questions. Write a note about the call on the card and press **Save note**.
-- **Texts and calls** has one thread per phone number, with every call and text. Write in the box and press **Send text**. Your first name is added at the end. The same text is never sent twice.
-- A missed call from a number we know opens the To-do "Call back". It closes itself when you text or reach them.
-- If a person texts STOP, they get no more marketing texts from any Almash business. You can still answer a question about their request.
-- The **Call** and **Text** buttons on a slot request and on a lead appear once the Almash hub has given this site the shared number. Until then the page says the line is not connected.
+1. When a call comes in, a card pops up at the bottom of the screen with who is calling, their open slot requests, what to say and **Call scripts**. Write a note on the card and press **Save note**.
+2. **Texts and calls** has one thread per phone number. Write in the box and press **Send text**. Your first name is added at the end.
+3. A missed call from a number we know opens the To-do "Call back". It closes itself when you text or reach them.
+4. If a person texts STOP, they get no more marketing texts from any Almash business. You can still answer a question about their request.
 
-## Advertiser accounts
+> Note: Finance staff read threads but do not send texts.
 
-Advertisers can make an account at /sign-up with the email address they used for a request. They then see every request, its status and run date, and can upload artwork. They sign in with a password or with a link sent to their email. You never see or set a password. An Admin can close an account in an emergency; the person is signed out at once.
+## Visitors, alerts and problems {#visitors}
+> blurb: Who is on the site, what is new, what broke.
 
-## SEO and places
+1. **Visitors** shows the last 24 hours from the site's own beacon: no cookies and no addresses.
+2. **Alerts** shows new requests and leads for you. Press **Mark all as read** when you have seen them.
+3. See something wrong? Press **Report a problem** at the foot of any page, say what happened and press **Send report**.
 
-**SEO** shows what Google Search Console reports (clicks, searches, which pages are indexed) once an Admin has connected it, what was sent to other search engines (IndexNow), and pages worth writing again. **Places** lists Ontario's municipalities. A search page for a place is shown to search engines only when a delivery area serves it and the place has a population and coordinates with their source named. An Admin links a place to a delivery area and enters figures. Never enter a figure without its source.
+## If something goes wrong {#trouble}
+> kind: reference
+> blurb: Quick answers.
 
-## Logs and problem reports
-
-**Logs** shows the latest activity, problem reports, errors that browsers hit and the email outbox (the template and the outcome, never the address). See something wrong? Press **Report a problem** at the foot of any page and say what happened. An Admin marks it fixed.
-
-## Settings (Admin)
-
-Prices, the rate card, run capacity, area figures and email settings are in **Settings**. Every change is in the audit log at the bottom of that page. Fill in households for an area only from a named source.
+| What you see | What to do |
+| --- | --- |
+| "This run is full" when you book | Pick another run date with the advertiser |
+| The booking is refused for the industry | Another business in that industry holds the run; offer the next date |
+| The artwork upload is refused | Only PNG, JPEG or PDF up to 25 MB; ask for another file |
+| "The shared phone line is not connected yet" | Calls and texts start once the Almash hub gives the number; use email until then |
+| A lead you want has an owner | It stays theirs; ask them or an Admin |
+| A To-do will not close | Its cause is still open; finish the slot request or the artwork |
+| A page shows an error after an update | It reloads once by itself; if it stays, press **Report a problem** |

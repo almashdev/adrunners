@@ -123,7 +123,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                 {config.printQuantity && (
                   <ConfigRow
                     label="Print Quantity"
-                    value={config.printQuantity.toLocaleString()}
+                    value={config.printQuantity.toLocaleString('en-CA')}
                   />
                 )}
                 {config.areas && config.areas.length > 0 && (
@@ -132,7 +132,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                 {config.distQuantity && (
                   <ConfigRow
                     label="Distribution Quantity"
-                    value={config.distQuantity.toLocaleString()}
+                    value={config.distQuantity.toLocaleString('en-CA')}
                   />
                 )}
                 {config.frequency && (
@@ -141,7 +141,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                 <div className="mt-3 border-t border-border pt-3">
                   <ConfigRow
                     label="Estimated Total"
-                    value={`$${config.total.toLocaleString()}`}
+                    value={`$${config.total.toLocaleString('en-CA')}`}
                     bold
                   />
                 </div>

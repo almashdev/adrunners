@@ -24,7 +24,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   // the academy gate (off unless an Admin turns it on): until their path is passed, only the academy and the guide open
   const path = (await headers()).get('x-path') ?? '/staff'
   if (!gateAllows(path, LEARN) && (await learn.gate(staff.id).catch(() => null))?.blocked) redirect(LEARN.academy)
-  const alerts = await door<Array<{ read_at: string | null }>>(staff, 'staff_read', 'alerts')
+  const alerts = await door<Array<{ read_at: string | null }>>(staff, 'staff_read', 'alerts').catch(() => [] as Array<{ read_at: string | null }>)
   const unread = alerts.filter((a) => !a.read_at).length
   return (
     <div className="min-h-screen bg-cream">
@@ -36,15 +36,15 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             <form action="/sso/logout" method="post"><button className="min-h-[36px] rounded-lg border border-white/25 px-3 font-semibold">Sign out</button></form>
           </div>
         </div>
-        <nav aria-label="Staff" className="mx-auto max-w-7xl overflow-x-auto px-4">
-          <ul className="flex gap-1 pb-2 text-sm font-semibold">
+        <nav aria-label="Staff" className="staff-nav mx-auto max-w-7xl px-4">
+          <ul className="flex flex-wrap gap-1 pb-2 text-sm font-semibold">
             {NAV.filter((n) => !n.admin || staff.role === 'admin').map((n) => (
-              <li key={n.href}><Link href={n.href} className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-lg px-3 text-white/80 hover:bg-white/10 hover:text-white">{n.label}{n.href === '/staff/alerts' && unread > 0 ? <span className="ml-1.5 rounded-full bg-brand px-1.5 text-xs text-white">{unread}</span> : null}</Link></li>
+              <li key={n.href}><Link href={n.href} className="inline-flex min-h-[40px] items-center justify-center text-center whitespace-normal sm:whitespace-nowrap rounded-lg px-3 text-white/80 hover:bg-white/10 hover:text-white">{n.label}{n.href === '/staff/alerts' && unread > 0 ? <span className="ml-1.5 rounded-full bg-brand px-1.5 text-xs text-white">{unread}</span> : null}</Link></li>
             ))}
           </ul>
         </nav>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
+      <main className="staff-main mx-auto max-w-7xl px-4 py-8">{children}</main>
       <footer className="mx-auto max-w-7xl px-4 pb-10"><BugButton /></footer>
       <CallerPopup canWrite={staff.role !== 'finance'} />
     </div>
