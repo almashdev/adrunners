@@ -202,7 +202,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-brand-deep hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
               </button>
@@ -226,7 +226,7 @@ function ConfigRow({
   return (
     <div className="flex justify-between">
       <span className="text-mid">{label}</span>
-      <span className={bold ? 'font-bold text-brand' : 'text-black'}>{value}</span>
+      <span className={bold ? 'font-bold text-brand-dark' : 'text-black'}>{value}</span>
     </div>
   )
 }

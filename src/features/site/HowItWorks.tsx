@@ -75,9 +75,8 @@ function StepCard({
       <span
         className="step-number pointer-events-none absolute -right-3 -top-5 select-none text-7xl font-extrabold text-brand-light/80 transition-all duration-300 group-hover:text-brand-light"
         aria-hidden="true"
-      >
-        {step.number}
-      </span>
+        data-step={step.number}
+      />
 
       {/* Orange accent line at top on hover */}
       <div className="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100" />

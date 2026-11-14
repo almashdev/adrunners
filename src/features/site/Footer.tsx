@@ -48,7 +48,7 @@ export function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm text-white/35 transition-colors hover:text-white/75"
+                className="text-sm text-white/60 transition-colors hover:text-white/90"
               >
                 {link.label}
               </Link>
@@ -58,11 +58,11 @@ export function Footer() {
           {/* Contact + Copyright */}
           <div className="flex flex-col items-end gap-1">
             {digits && (
-              <a href={`tel:${digits}`} className="text-sm text-white/35 transition-colors hover:text-white/75">
+              <a href={`tel:${digits}`} className="text-sm text-white/60 transition-colors hover:text-white/90">
                 {phone}
               </a>
             )}
-            <p className="text-sm text-white/20">
+            <p className="text-sm text-white/55">
               © {year} AdRunners. All rights reserved.
             </p>
           </div>

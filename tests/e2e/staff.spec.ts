@@ -37,7 +37,8 @@ test.describe('staff portal', () => {
     await staffSignIn(page, 'sales');
     sql(`select app.phone_event('{"type":"call","id":"e2e-${digits}","phone":"${phone}","direction":"in"}')`);
     await page.goto('/staff');
-    const popup = page.getByTestId('caller-popup');
+    // the pop-up holds one card per ringing call (the phone-panels spec leaves its own call ringing): this caller's card
+    const popup = page.getByTestId('caller-popup').getByRole('region', { name: 'Call from Casey Caller' });
     await expect(popup).toContainText('Casey Caller', { timeout: 15_000 });
     await expect(popup).toContainText(/Say: .*Sales/);
     await expect(popup).not.toContainText(/AdRunners, this is|Thank you for calling AdRunners/i);
@@ -46,6 +47,10 @@ test.describe('staff portal', () => {
     await shape(page, 'caller pop-up');
 
     await popup.getByRole('link', { name: 'Open the thread' }).click();
+    // the call cards float over the page; staff close them before typing (other specs leave their own calls ringing)
+    const cards = page.getByTestId('caller-popup').getByRole('button', { name: 'Close' });
+    await expect(cards.first()).toBeVisible();
+    while (await cards.count()) await cards.first().click();
     await page.getByLabel('Text', { exact: true }).fill('Your proof is ready.');
     await page.getByRole('button', { name: 'Send text' }).click();
     await expect(page.getByTestId('thread-events')).toContainText('Your proof is ready.');

@@ -10,7 +10,10 @@
   --cream: #f5f3ee;
   /* Logo blue: extracted from AdRunners brand mark */
   --brand: #2B92D9;
-  --brand-dark: #1B7AB8;
+  /* Text and button shades of the logo blue, dark enough for WCAG AA (4.5:1) on white, cream and brand-light and
+     under white text. The logo blue itself stays for marks, borders, bars and text on the dark sections. */
+  --brand-dark: #1872AD;
+  --brand-deep: #125C8C;
   --brand-light: #E6F3FA;
   --mid: #6b6660;
   --border-color: #e2ddd8;
@@ -49,6 +52,7 @@
   --color-cream: var(--cream);
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
+  --color-brand-deep: var(--brand-deep);
   --color-brand-light: var(--brand-light);
   --color-mid: var(--mid);
   --color-border: var(--border);
@@ -229,6 +233,10 @@ html {
   opacity: 1;
   transform: translateX(0);
 }
+/* Below the two-column width the side slides come in from below: a block waiting off to the right widened the page at 375. */
+@media (max-width: 63.99rem) {
+  .fade-left:not(.visible), .fade-right:not(.visible) { transform: translateY(28px); }
+}
 
 .scale-in {
   opacity: 0;
@@ -292,6 +300,10 @@ html {
 /* ─── Step Card Number ───────────────────────────────────── */
 .step-number {
   font-family: var(--font-display), system-ui, sans-serif;
+}
+/* The big number is drawn by CSS so it stays decoration: it is not text a reader needs (the step has its own heading). */
+.step-number::before {
+  content: attr(data-step);
   line-height: 1;
   letter-spacing: -0.04em;
 }
@@ -467,3 +479,7 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
   .staff-nav, .staff-main { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
   .staff-main :is(td, th, dd, p, li) { overflow-wrap: anywhere; }
 }
+
+/* The kit's guide, academy and deck screens colour links and buttons with --accent and --accent-fg. Here --accent is the
+   pale brand tint (a background), so those screens get the text shade instead: links read at 4.5:1 on cream and white. */
+.lr, .gd { --accent: var(--brand-dark); --accent-fg: #ffffff; }

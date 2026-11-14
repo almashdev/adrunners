@@ -89,10 +89,10 @@ export default async function BlogPage() {
                     </div>
 
                     <div className="p-6">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-brand">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-brand-dark">
                         {postDate(post.published_at, 'MMM d, yyyy')}
                       </span>
-                      <h2 className="mt-2 font-display text-lg font-bold leading-snug text-black transition-colors group-hover:text-brand">
+                      <h2 className="mt-2 font-display text-lg font-bold leading-snug text-black transition-colors group-hover:text-brand-dark">
                         {post.title}
                       </h2>
                       {post.excerpt && (
@@ -100,7 +100,7 @@ export default async function BlogPage() {
                           {post.excerpt}
                         </p>
                       )}
-                      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+                      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-dark">
                         Read More
                         <span className="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>
                       </span>
