@@ -32,9 +32,9 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         <div className="space-y-5">
           <Panel title="Details">
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-              {facts.filter((f): f is [string, string] => !!f[1]).map(([k, v]) => (<div key={k}><dt className="text-xs font-semibold uppercase tracking-wide text-mid">{k}</dt><dd className="text-sm text-black">{k === 'Email' ? <a className="underline" href={`mailto:${v}`}>{v}</a> : k === 'Phone' ? <a className="underline" href={`tel:${v}`}>{v}</a> : v}</dd></div>))}
+              {facts.filter((f): f is [string, string] => !!f[1]).map(([k, v]) => (<div key={k}><dt className="text-xs font-semibold uppercase tracking-wide text-mid">{k}</dt><dd className="text-sm text-black">{k === 'Email' ? <a className="underline" href={`mailto:${v}`}>{v}</a> : v}</dd></div>))}
             </dl>
-            {b.phone && phone.line && <div className="mt-4"><TextButton phone={b.phone} canSend={staff.role !== 'finance'} /></div>}
+            {b.phone && phone.line && <div className="mt-4"><TextButton phone={b.phone} canSend={staff.role !== 'finance'} call={{ kind: 'booking', id: b.id }} /></div>}
             {b.message && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{b.message}</p>}
           </Panel>
           <Panel title="Notes">

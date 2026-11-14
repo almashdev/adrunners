@@ -1,7 +1,9 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { e164 } from '@almash/kit/comms';
+import { e164, requestHubCall } from '@almash/kit/comms';
+import { redirect } from 'next/navigation';
+import { env } from '@/lib/env';
 import { Refusal } from '../db';
 import { currentStaff, door, type DoorCall } from '../staff';
 
@@ -65,4 +67,20 @@ export async function act(_prev: ActState, form: FormData): Promise<ActState> {
   } catch (e) {
     return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' };
   }
+}
+
+/** Call on the shared line (r44 port, kit 0.1.4): the call is placed in the Almash hub's browser phone from the shared
+ *  number, never the staff member's own. The number is read on the server (Sales: only a lead they own). */
+export async function callOnLine(_prev: { message: string }, form: FormData): Promise<{ message: string }> {
+  const staff = await currentStaff();
+  if (!staff) return { message: 'Your session has ended. Sign in again.' };
+  const kind = String(form.get('kind') ?? ''), id = String(form.get('id') ?? '');
+  if (!['lead', 'booking'].includes(kind) || !/^[0-9a-f-]{36}$/.test(id)) return { message: 'Nothing to call.' };
+  let t: { phone: string; name: string | null; about: { kind: string; id: string } };
+  try { t = await door(staff, 'staff_read', 'call_target', { kind, id }) as typeof t; }
+  catch (e) { return { message: e instanceof Refusal ? e.message : 'That did not work. Try again.' }; }
+  const k = env.bizKey;
+  const r = await requestHubCall(env.hubInternalUrl && k.id && k.secret ? { base: env.hubInternalUrl, keyId: k.id, secret: k.secret } : null, { to: t.phone, staffId: staff.id, about: t.about, name: t.name });
+  if (!r.ok) return { message: r.message };
+  redirect(r.url);
 }
