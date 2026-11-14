@@ -50,8 +50,8 @@ export function CallerPopup({ canWrite }: { canWrite: boolean }) {
               <div><p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{stateOf(c)}</p><h2 className="font-display text-lg font-bold text-black">{name}</h2>
                 <p className="text-sm text-mid">{c.person.business_name ? `${c.person.business_name}, ` : ''}{c.number}</p></div>
               <div className="flex gap-1">
-                <button type="button" onClick={() => setSmall((s) => ({ ...s, [c.id]: true }))} className="min-h-[36px] rounded-lg border border-border px-2 text-xs font-semibold">Smaller</button>
-                <button type="button" onClick={() => setGone((g) => ({ ...g, [c.id]: true }))} className="min-h-[36px] rounded-lg border border-border px-2 text-xs font-semibold">Close</button>
+                <button type="button" onClick={() => setSmall((s) => ({ ...s, [c.id]: true }))} className="min-h-[36px] shrink-0 whitespace-nowrap rounded-lg border border-border px-2 text-xs font-semibold [overflow-wrap:normal]">Smaller</button>
+                <button type="button" onClick={() => setGone((g) => ({ ...g, [c.id]: true }))} className="min-h-[36px] shrink-0 whitespace-nowrap rounded-lg border border-border px-2 text-xs font-semibold [overflow-wrap:normal]">Close</button>
               </div>
             </div>
             <p className="mt-3 rounded-lg bg-cream p-3 text-sm text-black"><span className="font-semibold">Say: </span>{c.say}</p>

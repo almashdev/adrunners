@@ -40,4 +40,6 @@ test('phone widths: the caller card fits 375 and 320', async ({ page, request })
     await expect(popup).toContainText('Pat Panel', { timeout: 15_000 });
     await panelFits(page, popup);
   }
+  // the call is put in the past, so its card does not sit over the pages of later specs (the pop-up keeps ended calls ten minutes)
+  sql(`update app.phone_call set started_at = now() - interval '3 hours', ended_at = now() - interval '3 hours' where id = 'pp-${digits}'`);
 });
