@@ -1,0 +1,67 @@
+{
+  "portal": "admin",
+  "title": "AdRunners admin guide",
+  "blurb": "Prices, the rate card, areas, staff access, search pages, the academy and the deck.",
+  "audience": [
+    "admin"
+  ],
+  "sort": 2,
+  "sections": [
+    {
+      "slug": "getting-started",
+      "kind": "start",
+      "title": "Getting started as an Admin",
+      "blurb": "What only an Admin does.",
+      "body_md": "An Admin has every staff page plus **Settings**, **Academy setup** and **Investor deck**. Every change in **Settings** is in the audit log at the bottom of that page.",
+      "html": "<p class=\"gd-p\">An Admin has every staff page plus <b class=\"gd-ui\">Settings</b>, <b class=\"gd-ui\">Academy setup</b> and <b class=\"gd-ui\">Investor deck</b>. Every change in <b class=\"gd-ui\">Settings</b> is in the audit log at the bottom of that page.</p>"
+    },
+    {
+      "slug": "settings",
+      "kind": "chapter",
+      "title": "Prices and the rate card",
+      "blurb": "What the calculator and the estimates use.",
+      "body_md": "1. Open **Settings**. Change a value and press **Save** beside it.\n2. The **Rate card** holds the print price per piece and the multipliers for colour, sides, paper, quantity breaks and frequency.\n3. Runs: the advertiser slots per run, the day of the month a run goes out and how many months are planned ahead.\n\n> Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Settings</b>. Change a value and press <b class=\"gd-ui\">Save</b> beside it.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The <b class=\"gd-ui\">Rate card</b> holds the print price per piece and the multipliers for colour, sides, paper, quantity breaks and frequency.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Runs: the advertiser slots per run, the day of the month a run goes out and how many months are planned ahead.</div></li></ol></div><aside class=\"gd-box gd-box--warn\"><span class=\"gd-lbl\">Watch out</span><div>An estimate is only as right as the rate card. Change a price only when the new price is agreed.</div></aside>"
+    },
+    {
+      "slug": "areas",
+      "kind": "chapter",
+      "title": "Areas and households",
+      "blurb": "Fill in households only from a named source.",
+      "body_md": "1. Under **Areas**, fill in **Households** and **Houses** for each area.\n2. Always fill in **Source of the figures**, for example a census table. A figure without a source is never shown to advertisers.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Under <b class=\"gd-ui\">Areas</b>, fill in <b class=\"gd-ui\">Households</b> and <b class=\"gd-ui\">Houses</b> for each area.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Always fill in <b class=\"gd-ui\">Source of the figures</b>, for example a census table. A figure without a source is never shown to advertisers.</div></li></ol></div>"
+    },
+    {
+      "slug": "staff",
+      "kind": "chapter",
+      "title": "Staff access",
+      "blurb": "People and roles live in the Almash hub.",
+      "body_md": "1. People and roles are managed in the Almash hub.\n2. Under **Staff**, **Switch off** ends that person's AdRunners session at once. **Switch on** gives it back.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">People and roles are managed in the Almash hub.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Under <b class=\"gd-ui\">Staff</b>, <b class=\"gd-ui\">Switch off</b> ends that person&#39;s AdRunners session at once. <b class=\"gd-ui\">Switch on</b> gives it back.</div></li></ol></div>"
+    },
+    {
+      "slug": "seo",
+      "kind": "chapter",
+      "title": "Search pages and places",
+      "blurb": "Google Search Console and the places behind the search pages.",
+      "body_md": "1. Open **SEO** and press **Connect Google Search Console**. Once connected, the site reads clicks, searches and index coverage once a day and sends the sitemap.\n2. **Index coverage** shows what Google says about each page. **Pages worth writing again** lists pages close to page one, or shown often and rarely clicked.\n3. **Places** lists Ontario's municipalities. A search page for a place is shown to search engines only when a delivery area serves it and the place has a population and coordinates with their source. Fill in the **Population**, **Latitude**, **Longitude** and the source, then press **Save**.\n4. **Disconnect Google** stops the daily reads.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">SEO</b> and press <b class=\"gd-ui\">Connect Google Search Console</b>. Once connected, the site reads clicks, searches and index coverage once a day and sends the sitemap.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\"><b class=\"gd-ui\">Index coverage</b> shows what Google says about each page. <b class=\"gd-ui\">Pages worth writing again</b> lists pages close to page one, or shown often and rarely clicked.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\"><b class=\"gd-ui\">Places</b> lists Ontario&#39;s municipalities. A search page for a place is shown to search engines only when a delivery area serves it and the place has a population and coordinates with their source. Fill in the <b class=\"gd-ui\">Population</b>, <b class=\"gd-ui\">Latitude</b>, <b class=\"gd-ui\">Longitude</b> and the source, then press <b class=\"gd-ui\">Save</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\"><b class=\"gd-ui\">Disconnect Google</b> stops the daily reads.</div></li></ol></div>"
+    },
+    {
+      "slug": "logs",
+      "kind": "chapter",
+      "title": "Logs, the academy and the deck",
+      "blurb": "Problems, training and investors.",
+      "body_md": "1. **Logs** shows the latest activity, **Problem reports**, **Errors in the browser** and the **Email outbox**. Press **Mark fixed** when a report is fixed.\n2. **Academy setup** sets the pass mark (80% by default) and the gate, shows everyone's **Progress** and lets you edit a lesson or a question (**Save lesson**, **Save question**).\n3. **Investor deck** shows the slides and the **Investor updates** written from each release note.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\"><b class=\"gd-ui\">Logs</b> shows the latest activity, <b class=\"gd-ui\">Problem reports</b>, <b class=\"gd-ui\">Errors in the browser</b> and the <b class=\"gd-ui\">Email outbox</b>. Press <b class=\"gd-ui\">Mark fixed</b> when a report is fixed.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\"><b class=\"gd-ui\">Academy setup</b> sets the pass mark (80% by default) and the gate, shows everyone&#39;s <b class=\"gd-ui\">Progress</b> and lets you edit a lesson or a question (<b class=\"gd-ui\">Save lesson</b>, <b class=\"gd-ui\">Save question</b>).</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\"><b class=\"gd-ui\">Investor deck</b> shows the slides and the <b class=\"gd-ui\">Investor updates</b> written from each release note.</div></li></ol></div>"
+    },
+    {
+      "slug": "trouble",
+      "kind": "reference",
+      "title": "If something goes wrong",
+      "blurb": "",
+      "body_md": "| What you see | What to do |\n| --- | --- |\n| \"The database vault is not available here\" on **SEO** | Connect Google on the Almash server, not on a test copy |\n| Google no longer accepts the connection | Press **Connect Google Search Console** again and leave the Search Console box ticked |\n| A place page is not in search | It needs a delivery area and its population and coordinates with a source |\n| A staff member still sees AdRunners after leaving | Press **Switch off** under **Staff**; their session ends at once |\n| An estimate looks wrong | Check the **Rate card** and the audit log for a recent change |",
+      "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">What you see</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>&quot;The database vault is not available here&quot; on <b class=\"gd-ui\">SEO</b></td><td>Connect Google on the Almash server, not on a test copy</td></tr><tr><td>Google no longer accepts the connection</td><td>Press <b class=\"gd-ui\">Connect Google Search Console</b> again and leave the Search Console box ticked</td></tr><tr><td>A place page is not in search</td><td>It needs a delivery area and its population and coordinates with a source</td></tr><tr><td>A staff member still sees AdRunners after leaving</td><td>Press <b class=\"gd-ui\">Switch off</b> under <b class=\"gd-ui\">Staff</b>; their session ends at once</td></tr><tr><td>An estimate looks wrong</td><td>Check the <b class=\"gd-ui\">Rate card</b> and the audit log for a recent change</td></tr></tbody></table></div>"
+    }
+  ]
+}

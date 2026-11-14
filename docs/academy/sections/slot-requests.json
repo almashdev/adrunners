@@ -1,0 +1,92 @@
+{
+  "slug": "slot-requests",
+  "title": "Answering slot requests",
+  "blurb": "Reply the same hour, set the run, quote, book.",
+  "lessons": [
+    {
+      "title": "Reply and set the run",
+      "scenes": [
+        {
+          "caption": "Every request lands in Slot requests, newest first. Reply the same hour and add a note of what was said."
+        },
+        {
+          "caption": "Set the run, the industry and the confirmed price, then press Save run and industry."
+        }
+      ]
+    },
+    {
+      "title": "Quote and book",
+      "scenes": [
+        {
+          "caption": "Press Mark as quoted when the price is sent, and Book the slot when the advertiser says yes.",
+          "points": [
+            "Requested, Quoted, Booked",
+            "Then Artwork approved, Printed, Delivered"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "How soon do you reply to a new slot request?",
+      "options": [
+        "Within a week",
+        "The same hour",
+        "When the run is printed"
+      ],
+      "answer": 1,
+      "explain": "Fast replies win slots."
+    },
+    {
+      "prompt": "What do you press when the price is sent?",
+      "options": [
+        "Book the slot",
+        "Approve artwork",
+        "Mark as quoted"
+      ],
+      "answer": 2,
+      "explain": "Quoted means the advertiser has the price."
+    },
+    {
+      "prompt": "The advertiser says yes. What do you press?",
+      "options": [
+        "Book the slot",
+        "Mark as quoted",
+        "Mark as delivered"
+      ],
+      "answer": 0,
+      "explain": "Booking puts the slot on the run."
+    },
+    {
+      "prompt": "Where do you record what was said on the call?",
+      "options": [
+        "Nowhere",
+        "A note on the request, Add note",
+        "In the artwork box"
+      ],
+      "answer": 1,
+      "explain": "Notes keep the story for the next person."
+    },
+    {
+      "prompt": "Which comes right after Booked?",
+      "options": [
+        "Requested",
+        "Quoted",
+        "Artwork approved"
+      ],
+      "answer": 2,
+      "explain": "After booking, the file is checked and approved before print."
+    },
+    {
+      "prompt": "The booking is refused because the industry is taken. What now?",
+      "options": [
+        "Offer another run date",
+        "Change the industry to something else",
+        "Book it on paper"
+      ],
+      "answer": 0,
+      "explain": "Never change a business's industry to get round the rule."
+    }
+  ]
+}

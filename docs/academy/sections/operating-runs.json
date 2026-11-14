@@ -1,0 +1,81 @@
+{
+  "slug": "operating-runs",
+  "title": "Operating a run",
+  "blurb": "Print, deliver, done.",
+  "lessons": [
+    {
+      "title": "Moving a run",
+      "scenes": [
+        {
+          "caption": "A run moves from Planned to Printing (Send to print), Out for delivery and Done (Mark as done)."
+        },
+        {
+          "caption": "A run that is close and has bookings opens the To-do Run due.",
+          "points": [
+            "Check every slot has approved artwork"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Each booking",
+      "scenes": [
+        {
+          "caption": "Mark each booking printed and delivered as the run goes out, so the advertiser sees where it is."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What do you press when the pieces go to the printer?",
+      "options": [
+        "Mark as done",
+        "Out for delivery",
+        "Send to print"
+      ],
+      "answer": 2,
+      "explain": "Planned becomes Printing."
+    },
+    {
+      "prompt": "What opens the Run due To-do?",
+      "options": [
+        "A run that is close and has bookings",
+        "A new lead",
+        "A missed call"
+      ],
+      "answer": 0,
+      "explain": "It reminds you to get the run ready."
+    },
+    {
+      "prompt": "Which comes after Printing?",
+      "options": [
+        "Planned",
+        "Out for delivery",
+        "Booked"
+      ],
+      "answer": 1,
+      "explain": "Then Done."
+    },
+    {
+      "prompt": "Before a run is printed, what must every slot have?",
+      "options": [
+        "A phone call",
+        "A second quote",
+        "Approved artwork"
+      ],
+      "answer": 2,
+      "explain": "Only approved artwork is printed."
+    },
+    {
+      "prompt": "Who may press Save slots on a run?",
+      "options": [
+        "Operations and Admins",
+        "Sales",
+        "Advertisers"
+      ],
+      "answer": 0,
+      "explain": "Run changes are for operations staff."
+    }
+  ]
+}

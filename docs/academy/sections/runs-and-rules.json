@@ -1,0 +1,85 @@
+{
+  "slug": "runs-and-rules",
+  "title": "Runs and the rules",
+  "blurb": "One shared run per area per month, one business per industry.",
+  "lessons": [
+    {
+      "title": "How a run works",
+      "scenes": [
+        {
+          "caption": "Each area has one shared run a month. Advertisers buy a slot on it; we print and deliver every piece together.",
+          "points": [
+            "Runs are planned months ahead",
+            "The run day is a setting"
+          ]
+        },
+        {
+          "caption": "A run has a set number of advertiser slots. When they are taken, the run is full."
+        }
+      ]
+    },
+    {
+      "title": "One business per industry",
+      "scenes": [
+        {
+          "caption": "Only one business per industry goes on each run, so an advertiser never shares a run with a competitor.",
+          "points": [
+            "A taken industry: offer another date"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "How many runs does an area have each month?",
+      "options": [
+        "One per advertiser",
+        "As many as are sold",
+        "One shared run"
+      ],
+      "answer": 2,
+      "explain": "One shared run per area per month."
+    },
+    {
+      "prompt": "Two plumbers want the same run. What happens?",
+      "options": [
+        "Only one gets it; offer the other another date",
+        "Both go on it",
+        "The run is cancelled"
+      ],
+      "answer": 0,
+      "explain": "One business per industry on each run."
+    },
+    {
+      "prompt": "The run is full. What do you tell the advertiser?",
+      "options": [
+        "Add a slot anyway",
+        "Offer the next run date",
+        "Cancel someone else"
+      ],
+      "answer": 1,
+      "explain": "The portal refuses a booking on a full run."
+    },
+    {
+      "prompt": "Who can change how many slots a run has?",
+      "options": [
+        "Any advertiser",
+        "Finance",
+        "Operations or an Admin, on Runs"
+      ],
+      "answer": 2,
+      "explain": "Save slots on Runs is for operations staff."
+    },
+    {
+      "prompt": "Where is the day of the month a run goes out set?",
+      "options": [
+        "Settings, by an Admin",
+        "On each booking",
+        "In the guide"
+      ],
+      "answer": 0,
+      "explain": "Run timing is a setting, never fixed in code."
+    }
+  ]
+}

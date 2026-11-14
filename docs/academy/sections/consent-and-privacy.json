@@ -1,0 +1,78 @@
+{
+  "slug": "consent-and-privacy",
+  "title": "Consent and privacy",
+  "blurb": "Who may get marketing, and what we never share.",
+  "lessons": [
+    {
+      "title": "Consent",
+      "scenes": [
+        {
+          "caption": "STOP ends marketing texts from every Almash business. Consent for AdRunners never covers another business."
+        }
+      ]
+    },
+    {
+      "title": "Privacy",
+      "scenes": [
+        {
+          "caption": "Visitors uses the site's own beacon: no cookies and no addresses; a visitor is a code that changes every day."
+        },
+        {
+          "caption": "Logs show the template and the outcome of an email, never the address."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Does a STOP text cover every Almash business?",
+      "options": [
+        "No, only AdRunners",
+        "Yes, for marketing texts",
+        "Only for a week"
+      ],
+      "answer": 1,
+      "explain": "STOP covers marketing from every business."
+    },
+    {
+      "prompt": "Does Visitors show a visitor's address?",
+      "options": [
+        "Yes",
+        "Only for leads",
+        "No, a visitor is a code that changes every day"
+      ],
+      "answer": 2,
+      "explain": "No cookies, no addresses."
+    },
+    {
+      "prompt": "Does consent given to another Almash business let us market AdRunners to them?",
+      "options": [
+        "No",
+        "Yes",
+        "Only by phone"
+      ],
+      "answer": 0,
+      "explain": "Consent is per business."
+    },
+    {
+      "prompt": "Where is an advertiser's password shown to staff?",
+      "options": [
+        "In Settings",
+        "Nowhere: staff never see or set it",
+        "In Logs"
+      ],
+      "answer": 1,
+      "explain": "Advertisers manage their own sign-in."
+    },
+    {
+      "prompt": "A colleague asks for an advertiser's phone in a chat. What do you send?",
+      "options": [
+        "The number",
+        "A screenshot",
+        "The link to the slot request"
+      ],
+      "answer": 2,
+      "explain": "Personal details stay in the portal."
+    }
+  ]
+}
