@@ -123,7 +123,7 @@ export function RequestForm({ initialArea, initialRun }: { initialArea: string; 
       <Trap value={trap} onChange={setTrap} />
       <div className="md:col-span-2"><Turnstile onToken={setToken} /></div>
       <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-start">
-        <button type="submit" disabled={busy} className="btn-shimmer inline-flex min-h-[52px] items-center justify-center rounded-xl bg-brand px-8 py-3 font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn-shimmer inline-flex min-h-[52px] items-center justify-center rounded-xl bg-brand-dark px-8 py-3 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-60">
           {busy ? 'Sending your request' : 'Send slot request'}
         </button>
         <div aria-live="polite" className="text-sm">

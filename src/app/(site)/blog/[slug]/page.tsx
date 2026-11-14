@@ -80,7 +80,7 @@ export default async function BlogPostPage({
 
           {/* Header */}
           <header className="mt-8">
-            <span className="text-xs font-semibold uppercase tracking-wide text-brand">
+            <span className="text-xs font-semibold uppercase tracking-wide text-brand-dark">
               {postDate(post.published_at, 'MMMM d, yyyy')}
             </span>
             <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-black sm:text-4xl">
@@ -118,7 +118,7 @@ export default async function BlogPostPage({
           <div className="mt-16 border-t border-border pt-8">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-brand-dark"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-brand-dark transition-colors hover:text-brand-deep"
             >
               <span aria-hidden="true">←</span> All Posts
             </Link>

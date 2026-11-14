@@ -33,7 +33,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
               {threads.map((t) => (
                 <li key={t.id}>
                   <Link href={`/staff/phone?thread=${t.id}`} aria-current={t.id === openId ? 'true' : undefined} className={`block rounded-lg px-2 py-2.5 ${t.id === openId ? 'bg-brand-light' : 'hover:bg-cream'}`}>
-                    <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-black">{t.name ?? t.phone}</span>{t.unread > 0 && <span className="rounded-full bg-brand px-1.5 text-xs font-semibold text-white">{t.unread}<span className="sr-only"> unread</span></span>}</span>
+                    <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-black">{t.name ?? t.phone}</span>{t.unread > 0 && <span className="rounded-full bg-brand-dark px-1.5 text-xs font-semibold text-white">{t.unread}<span className="sr-only"> unread</span></span>}</span>
                     <span className="block truncate text-xs text-mid">{t.missed ? 'Missed call. ' : ''}{t.last ? `${t.last.direction === 'out' ? 'You: ' : ''}${t.last.body}` : t.phone}</span>
                     <span className="block text-xs text-mid">{when(t.last_at)}</span>
                   </Link>

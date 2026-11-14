@@ -16,6 +16,7 @@ export const day = (iso: string | null | undefined) => (iso ? calendarDay(iso) :
 export const dollars = (cents: number | null | undefined) => (cents === null || cents === undefined ? '' : `$${(cents / 100).toLocaleString('en-CA')}`)
 export const th = 'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-mid'
 export const td = 'px-3 py-2.5 align-top text-sm text-black'
-export function Table({ head, children }: { head: string[]; children: ReactNode }) {
-  return (<div className="overflow-x-auto rounded-xl border border-border bg-white"><table className="w-full min-w-[640px]"><thead className="border-b border-border bg-cream"><tr>{head.map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead><tbody className="divide-y divide-border">{children}</tbody></table></div>)
+// The wrapper scrolls sideways on a phone, so it takes keyboard focus (and a name) for people who scroll with arrow keys.
+export function Table({ head, children, label }: { head: string[]; children: ReactNode; label?: string }) {
+  return (<div role="region" aria-label={label ?? `Table: ${head.join(', ')}`} tabIndex={0} className="overflow-x-auto rounded-xl border border-border bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"><table className="w-full min-w-[640px]"><thead className="border-b border-border bg-cream"><tr>{head.map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead><tbody className="divide-y divide-border">{children}</tbody></table></div>)
 }

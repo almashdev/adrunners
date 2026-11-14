@@ -2,8 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 
-/** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. */
+/** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. Entrance fades are let finish first: a frame
+ * caught half way through a fade is not what a reader sees (endless loops such as the marquee are left running). */
 export async function axe(page: Page, name: string) {
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target.join(' ')})`), `axe on ${name}`).toEqual([]);
 }
@@ -33,6 +35,9 @@ export async function staffSignIn(page: Page, role: 'admin' | 'sales' | 'operati
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page).toHaveURL(/\/staff/);
 }
+
+/** The page's own alert. Next.js keeps an empty route announcer with role alert on every page, so a bare getByRole('alert') matches two. */
+export const alertOf = (page: Page) => page.getByRole('alert').and(page.locator(':not(#__next-route-announcer__)'));
 
 export const unique = (p: string) => `${p}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');

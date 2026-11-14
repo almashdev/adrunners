@@ -23,7 +23,7 @@ export function WebSupport() {
         >
           {/* Left */}
           <div>
-            <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand">
+            <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-dark">
               Add-On
             </span>
             <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">

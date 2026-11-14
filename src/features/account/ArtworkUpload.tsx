@@ -30,7 +30,7 @@ export function ArtworkUpload({ bookingId, maxMb, compact = false }: { bookingId
       <label htmlFor={id} className="block text-sm font-semibold text-black">Upload artwork</label>
       <p id={`${id}-hint`} className="mb-2 text-xs text-mid">PNG, JPEG or PDF, up to {maxMb} MB.</p>
       <input ref={input} id={id} type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" aria-describedby={`${id}-hint`} disabled={state.busy}
-        onChange={(e) => void send(e.target.files?.[0])} className="block w-full text-sm text-black file:mr-3 file:min-h-[44px] file:rounded-lg file:border-0 file:bg-brand file:px-4 file:font-semibold file:text-white" />
+        onChange={(e) => void send(e.target.files?.[0])} className="block w-full text-sm text-black file:mr-3 file:min-h-[44px] file:rounded-lg file:border-0 file:bg-brand-dark file:px-4 file:font-semibold file:text-white" />
       {state.busy && <p role="status" className="mt-2 text-sm text-mid">Uploading</p>}
       {state.message && <p role={state.ok ? 'status' : 'alert'} className={`mt-2 text-sm ${state.ok ? 'font-medium text-emerald-800' : 'font-semibold text-red-700'}`}>{state.message}</p>}
     </div>

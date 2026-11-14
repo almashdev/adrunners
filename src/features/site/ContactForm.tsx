@@ -152,6 +152,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                   <input
                     type="text"
                     placeholder="Name"
+                    aria-label="Name"
                     required
                     value={formState.name}
                     onChange={(e) => setFormState({ ...formState, name: e.target.value })}
@@ -160,6 +161,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                   <input
                     type="text"
                     placeholder="Business Name"
+                    aria-label="Business Name"
                     required
                     value={formState.businessName}
                     onChange={(e) => setFormState({ ...formState, businessName: e.target.value })}
@@ -171,6 +173,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                   <input
                     type="email"
                     placeholder="Email"
+                    aria-label="Email"
                     required
                     value={formState.email}
                     onChange={(e) => setFormState({ ...formState, email: e.target.value })}
@@ -179,6 +182,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                   <input
                     type="tel"
                     placeholder="Phone"
+                    aria-label="Phone"
                     value={formState.phone}
                     onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
                     className={inputClass}
@@ -186,6 +190,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                 </div>
 
                 <select
+                  aria-label="Service Needed"
                   required
                   value={formState.service}
                   onChange={(e) => setFormState({ ...formState, service: e.target.value })}
@@ -199,6 +204,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
 
                 <textarea
                   placeholder="Message (optional)"
+                    aria-label="Message (optional)"
                   rows={4}
                   value={formState.message}
                   onChange={(e) => setFormState({ ...formState, message: e.target.value })}
@@ -213,8 +219,8 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4
-                    font-semibold text-white transition-all duration-200 hover:bg-brand-dark
+                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-4
+                    font-semibold text-white transition-all duration-200 hover:bg-brand-deep
                     hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5
                     disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                 >

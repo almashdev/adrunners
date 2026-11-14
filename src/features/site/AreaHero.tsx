@@ -70,8 +70,8 @@ export function AreaHero({ area }: AreaHeroProps) {
 
           <Link
             href="/contact"
-            className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl bg-brand px-8 py-4
-              font-semibold text-white transition-all duration-200 hover:bg-brand-dark
+            className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-dark px-8 py-4
+              font-semibold text-white transition-all duration-200 hover:bg-brand-deep
               hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5 group"
           >
             Start a Campaign
