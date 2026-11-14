@@ -1,3 +1,3 @@
 // The migration number this build was made for. A unit test fails until it equals the highest file in db/migrations.
-export const SCHEMA_MARKER = '0021';
+export const SCHEMA_MARKER = '0023';
 export const SCHEMA_HEADER = 'x-almash-schema';

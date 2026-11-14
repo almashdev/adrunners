@@ -1,0 +1,19 @@
+{
+  "portal": "advertiser",
+  "title": "Advertiser guide",
+  "blurb": "Request a slot, send artwork and follow your runs.",
+  "audience": [
+    "public"
+  ],
+  "sort": 10,
+  "sections": [
+    {
+      "slug": "getting-started",
+      "kind": "start",
+      "title": "Getting started",
+      "blurb": "",
+      "body_md": "This guide is being written. Its chapters will show here.",
+      "html": "<p class=\"gd-p\">This guide is being written. Its chapters will show here.</p>"
+    }
+  ]
+}
