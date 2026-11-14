@@ -42,11 +42,16 @@ test.describe('slot request', () => {
     await page.goto('/areas');
     await page.getByRole('link', { name: /Oakville/ }).first().click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Oakville/i);
+    await expect(page.getByTestId('open-runs')).toContainText(/\d+ of \d+ slots open/);
     await page.goto('/request?area=oakville');
-    await expect(page.getByText(/slots? (left|open)/i).first()).toBeVisible();
+    // the open slots of each run are in the run date list (an option is never "visible" to Playwright)
+    await expect(page.getByLabel('Run date')).toContainText(/\d+ of \d+ slots open/);
+    // a run date and an industry are required when the area has runs (the form lists them as missing otherwise)
+    await page.getByLabel('Run date').selectOption({ index: 1 });
+    await page.getByLabel('Your industry').selectOption({ index: 1 });
     await page.getByLabel(/your name/i).fill('Pat Example');
     await page.getByLabel(/business name/i).fill('Example Dental');
-    await page.getByLabel(/email/i).fill(email);
+    await page.getByLabel('Email', { exact: true }).fill(email);
     await axe(page, '/request filled');
     await page.getByRole('button', { name: /send|request/i }).last().click();
     await expect(page).toHaveURL(/\/my-request\/[0-9a-f]{64}/);
@@ -69,18 +74,27 @@ test.describe('slot request', () => {
     await page.goto('/request?area=oakville');
     await page.getByLabel(/business name/i).fill('Kept Bakery');
     await page.getByRole('button', { name: /send|request/i }).last().click();
-    await expect(page.getByRole('alert').first()).toBeVisible();
+    // the missing fields are listed beside the send button, in a polite live region (not an alert)
+    await expect(page.getByTestId('request-form').getByText('Still needed:')).toBeVisible();
+    await expect(page.getByTestId('request-form').getByRole('listitem').filter({ hasText: 'Your name' })).toBeVisible();
     await expect(page.getByLabel(/business name/i)).toHaveValue('Kept Bakery');
     await expect(page).toHaveURL(/\/request/);
   });
 
   test('a full run cannot be requested, in plain words', async ({ page, request }) => {
     const run = sql(`select r.id from app.run r join app.area a on a.id = r.area_id where a.slug = 'burlington' and r.status = 'planned' order by r.run_date limit 1`);
-    sql(`update app.run set capacity = 0 where id = '${run}'`);
-    const r = await request.post('/api/lead', { data: { kind: 'slot_request', name: 'Full Run', email: `${unique('full')}@example.test`, area: 'burlington', run_id: run }, headers: { origin: new URL(page.url() === 'about:blank' ? process.env.E2E_BASE_URL! : page.url()).origin } });
-    expect(r.status()).toBe(409);
-    expect((await r.json()).message).toMatch(/run is full/i);
-    sql(`update app.run set capacity = 8 where id = '${run}'`);
+    // a run holds at least one slot (the database refuses 0), so it is filled the way it fills in life: one slot, booked
+    sql(`update app.run set capacity = 1 where id = '${run}'`);
+    const held = sql(`select app.capture(jsonb_build_object('kind', 'slot_request', 'name', 'Held Slot', 'email', '${unique('held')}@example.test', 'area', 'burlington', 'run_id', '${run}')) ->> 'booking_id'`);
+    sql(`update app.slot_booking set status = 'booked' where id = '${held}'`);
+    try {
+      const r = await request.post('/api/lead', { data: { kind: 'slot_request', name: 'Full Run', email: `${unique('full')}@example.test`, area: 'burlington', run_id: run }, headers: { origin: new URL(page.url() === 'about:blank' ? process.env.E2E_BASE_URL! : page.url()).origin } });
+      expect(r.status()).toBe(409);
+      expect((await r.json()).message).toMatch(/run is full/i);
+    } finally {
+      sql(`update app.slot_booking set status = 'cancelled' where id = '${held}'`);
+      sql(`update app.run set capacity = 8 where id = '${run}'`);
+    }
   });
 
   test('a place without a run takes a request for that place and is not indexed', async ({ page }) => {
@@ -89,7 +103,7 @@ test.describe('slot request', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     const email = `${unique('place')}@example.test`;
     await page.getByLabel(/your name/i).fill('Ajax Asker');
-    await page.getByLabel(/email/i).fill(email);
+    await page.getByLabel('Email address').fill(email);
     await page.getByRole('button', { name: /ask for a run in ajax/i }).click();
     await expect(page.getByRole('status')).toContainText(/Ajax/);
     expect(sql(`select kind from app.lead where email = '${email}'`)).toBe('place_lead');

@@ -144,8 +144,8 @@ function ExclusivityCard() {
       <Link
         href="/contact"
         className="btn-shimmer relative mt-6 flex w-full items-center justify-center gap-2 rounded-xl
-          bg-brand px-6 py-4 font-semibold text-white transition-all duration-200
-          hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5"
+          bg-brand-dark px-6 py-4 font-semibold text-white transition-all duration-200
+          hover:bg-brand-deep hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5"
       >
         Lock In Your Spot <span aria-hidden="true">→</span>
       </Link>

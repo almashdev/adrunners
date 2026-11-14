@@ -9,10 +9,10 @@ const items = [
 
 export function ValueStrip() {
   return (
-    <section className="relative bg-brand py-4 overflow-hidden" aria-hidden="true">
+    <section className="relative bg-brand-dark py-4 overflow-hidden" aria-hidden="true">
       {/* Subtle inner shadow for depth */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-brand to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-brand to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-brand-dark to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-brand-dark to-transparent z-10" />
 
       <div
         className="flex whitespace-nowrap will-change-transform"

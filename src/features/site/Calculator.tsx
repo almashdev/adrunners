@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
 import { emitTrack } from '@almash/kit/track/emit'
 import { estimate, type EstimateTab } from '@/lib/pricing'
@@ -160,16 +160,18 @@ export function Calculator() {
 
                     {/* Print Quantity */}
                     <FieldGroup
+                      htmlFor="calc-print-qty"
                       label={
                         <>
                           Quantity:{' '}
-                          <span className="text-lg font-bold text-brand">
+                          <span className="text-lg font-bold text-brand-dark">
                             {printQty.toLocaleString()}
                           </span>
                         </>
                       }
                     >
                       <input
+                        id="calc-print-qty"
                         type="range"
                         min={card.qty_min}
                         max={card.qty_max}
@@ -205,16 +207,18 @@ export function Calculator() {
 
                     {/* Dist Quantity */}
                     <FieldGroup
+                      htmlFor="calc-dist-qty"
                       label={
                         <>
                           Quantity:{' '}
-                          <span className="text-lg font-bold text-brand">
+                          <span className="text-lg font-bold text-brand-dark">
                             {distQty.toLocaleString()}
                           </span>
                         </>
                       }
                     >
                       <input
+                        id="calc-dist-qty"
                         type="range"
                         min={card.qty_min}
                         max={card.qty_max}
@@ -279,14 +283,14 @@ export function Calculator() {
                   </p>
                 </div>
 
-                <p className="mb-5 text-xs leading-relaxed text-white/35">
+                <p className="mb-5 text-xs leading-relaxed text-white/60">
                   Estimates are approximate. Final pricing confirmed after
                   consultation.
                 </p>
 
                 <button
                   onClick={() => { setModalOpen(true); emitTrack({ k: 'estimate_open' }) }}
-                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5"
+                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-4 font-semibold text-white transition-all duration-200 hover:bg-brand-deep hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5"
                 >
                   Submit This Estimate as Inquiry <span aria-hidden="true">→</span>
                 </button>
@@ -307,14 +311,26 @@ export function Calculator() {
 
 function FieldGroup({
   label,
+  htmlFor,
   children,
 }: {
   label: React.ReactNode
+  /** the id of the one control this label names; without it the label names the group of buttons below it */
+  htmlFor?: string
   children: React.ReactNode
 }) {
+  const id = useId()
+  if (htmlFor) {
+    return (
+      <div>
+        <label htmlFor={htmlFor} className="mb-2 block text-sm font-medium text-black">{label}</label>
+        {children}
+      </div>
+    )
+  }
   return (
-    <div>
-      <label className="mb-2 block text-sm font-medium text-black">{label}</label>
+    <div role="group" aria-labelledby={id}>
+      <p id={id} className="mb-2 block text-sm font-medium text-black">{label}</p>
       {children}
     </div>
   )
@@ -335,7 +351,7 @@ function RadioOption({
       onClick={onClick}
       className={`min-h-[44px] rounded-md border-2 px-4 py-2.5 text-sm font-semibold transition-all ${
         selected
-          ? 'border-brand bg-brand-light text-brand'
+          ? 'border-brand bg-brand-light text-brand-dark'
           : 'border-border text-mid hover:border-black/30'
       }`}
     >

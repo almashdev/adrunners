@@ -76,8 +76,8 @@ export function Navbar() {
               ))}
               <Link
                 href="/contact"
-                className="btn-shimmer rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white
-                  transition-all duration-200 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/20
+                className="btn-shimmer rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white
+                  transition-all duration-200 hover:bg-brand-deep hover:shadow-lg hover:shadow-brand/20
                   hover:-translate-y-px active:translate-y-0"
               >
                 Start a Campaign
@@ -135,7 +135,7 @@ export function Navbar() {
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-4 py-3 font-display text-base font-semibold text-black
-                  transition-colors hover:bg-cream hover:text-brand"
+                  transition-colors hover:bg-cream hover:text-brand-dark"
               >
                 {link.label}
               </Link>
@@ -143,8 +143,8 @@ export function Navbar() {
             <Link
               href="/contact"
               onClick={() => setMobileOpen(false)}
-              className="btn-shimmer mt-6 rounded-xl bg-brand px-5 py-3.5 text-center text-sm
-                font-semibold text-white transition-all hover:bg-brand-dark"
+              className="btn-shimmer mt-6 rounded-xl bg-brand-dark px-5 py-3.5 text-center text-sm
+                font-semibold text-white transition-all hover:bg-brand-deep"
             >
               Start a Campaign
             </Link>
