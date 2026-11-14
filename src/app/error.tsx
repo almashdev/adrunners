@@ -1,13 +1,23 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { recoverInBrowser } from '@/lib/client-error/recover'
 
 // The error page says whose problem it is (ours) and what to do, and tells us what broke (words only, no personal data).
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  // a page of an older deploy or a busy server reloads once by itself and is not reported (the reference platform's Release 46)
+  const [reloading] = useState(() => recoverInBrowser(error))
   useEffect(() => {
+    if (reloading) return
     void fetch('/api/client-error', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
       body: JSON.stringify({ message: error.message || 'Page error', digest: error.digest, path: window.location.pathname }) }).catch(() => undefined)
-  }, [error])
+  }, [error, reloading])
+  if (reloading) return (
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-16" role="status">
+      <h1 className="font-display text-3xl font-extrabold tracking-tight text-black">Loading the latest version</h1>
+      <p className="mt-4 text-mid">One moment, the page reloads by itself.</p>
+    </main>
+  )
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-16">
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-black">Something went wrong on our side</h1>

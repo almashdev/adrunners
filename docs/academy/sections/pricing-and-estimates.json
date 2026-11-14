@@ -1,0 +1,79 @@
+{
+  "slug": "pricing-and-estimates",
+  "title": "Pricing and estimates",
+  "blurb": "The rate card and what an estimate means.",
+  "lessons": [
+    {
+      "title": "The rate card",
+      "scenes": [
+        {
+          "caption": "Prices come from Settings: the print price per piece and its multipliers, and the distribution price per door.",
+          "points": [
+            "Bundles get a discount",
+            "Every change is audited"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Estimates",
+      "scenes": [
+        {
+          "caption": "An estimate is approximate; the final price is confirmed after the consultation and saved on the booking."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Where do prices come from?",
+      "options": [
+        "Settings, the rate card",
+        "Each staff member's notes",
+        "Last year's invoices"
+      ],
+      "answer": 0,
+      "explain": "Prices are settings, never constants in code."
+    },
+    {
+      "prompt": "Is the estimate on the site the final price?",
+      "options": [
+        "Yes, always",
+        "No, it is confirmed after the consultation",
+        "Only for bundles"
+      ],
+      "answer": 1,
+      "explain": "Every estimate carries that note."
+    },
+    {
+      "prompt": "Where is the confirmed price for a slot written?",
+      "options": [
+        "In an email only",
+        "Nowhere",
+        "On the booking, with Save run and industry"
+      ],
+      "answer": 2,
+      "explain": "The booking holds the confirmed price."
+    },
+    {
+      "prompt": "Who may change the rate card?",
+      "options": [
+        "An Admin",
+        "Anyone",
+        "Advertisers"
+      ],
+      "answer": 0,
+      "explain": "Settings are Admin only and audited."
+    },
+    {
+      "prompt": "Where do you see who changed a price?",
+      "options": [
+        "Visitors",
+        "The audit log on Settings",
+        "Alerts"
+      ],
+      "answer": 1,
+      "explain": "Every change is in the audit log."
+    }
+  ]
+}

@@ -1,17 +1,61 @@
 {
   "paths": [
     {
-      "code": "all_staff",
-      "title": "Everyone",
-      "blurb": "",
+      "code": "sales",
+      "title": "Sales",
+      "blurb": "Answer every slot request the same hour and fill every run.",
       "roles": [
-        "admin",
-        "sales",
-        "ops",
+        "sales"
+      ],
+      "sections": [
+        "portal-basics",
+        "runs-and-rules",
+        "slot-requests",
+        "leads-and-phone",
+        "consent-and-privacy"
+      ]
+    },
+    {
+      "code": "ops",
+      "title": "Operations",
+      "blurb": "Artwork in, runs printed and delivered on time.",
+      "roles": [
+        "ops"
+      ],
+      "sections": [
+        "portal-basics",
+        "runs-and-rules",
+        "artwork",
+        "operating-runs"
+      ]
+    },
+    {
+      "code": "finance",
+      "title": "Finance",
+      "blurb": "Prices, estimates and what each booking is worth.",
+      "roles": [
         "finance"
       ],
       "sections": [
-        "getting-started"
+        "portal-basics",
+        "runs-and-rules",
+        "pricing-and-estimates",
+        "consent-and-privacy"
+      ]
+    },
+    {
+      "code": "admin",
+      "title": "Admin",
+      "blurb": "Run AdRunners: settings, areas, search pages and the team.",
+      "roles": [
+        "admin"
+      ],
+      "sections": [
+        "portal-basics",
+        "runs-and-rules",
+        "slot-requests",
+        "pricing-and-estimates",
+        "admin-tools"
       ]
     }
   ]

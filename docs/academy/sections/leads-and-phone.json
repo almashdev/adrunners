@@ -1,0 +1,82 @@
+{
+  "slug": "leads-and-phone",
+  "title": "Leads and the shared line",
+  "blurb": "Take it, reach them, greet with your own name.",
+  "lessons": [
+    {
+      "title": "Leads",
+      "scenes": [
+        {
+          "caption": "Leads holds every form: contact, estimates, slot requests and search pages. A lead without an owner is open to anyone in Sales: press Take it."
+        }
+      ]
+    },
+    {
+      "title": "The shared line",
+      "scenes": [
+        {
+          "caption": "All Almash businesses share one line. Greet every caller with your own name only, never a business name.",
+          "points": [
+            "The call card shows their open requests",
+            "Call scripts for common questions"
+          ]
+        },
+        {
+          "caption": "Texts are signed with your first name. A missed call opens a Call back To-do that closes when you reach them."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "How do you greet a caller?",
+      "options": [
+        "\"Hi, this is Sam\"",
+        "\"AdRunners, good morning\"",
+        "\"Almash head office\""
+      ],
+      "answer": 0,
+      "explain": "Staff greet with their own name only."
+    },
+    {
+      "prompt": "A lead has no owner. Who may take it?",
+      "options": [
+        "Only the owner",
+        "Anyone in Sales",
+        "Only Finance"
+      ],
+      "answer": 1,
+      "explain": "Press Take it to make it yours."
+    },
+    {
+      "prompt": "What is added to the end of every text you send?",
+      "options": [
+        "The business name",
+        "Nothing",
+        "Your first name"
+      ],
+      "answer": 2,
+      "explain": "Texts are signed with the person's name."
+    },
+    {
+      "prompt": "A known number calls and nobody answers. What happens?",
+      "options": [
+        "A Call back To-do opens",
+        "Nothing",
+        "An email to the owner"
+      ],
+      "answer": 0,
+      "explain": "It closes itself when you text or reach them."
+    },
+    {
+      "prompt": "Someone texted STOP. May you answer their question about their request?",
+      "options": [
+        "No, never",
+        "Yes",
+        "Only by email"
+      ],
+      "answer": 1,
+      "explain": "STOP ends marketing texts; answering their own request is still fine."
+    }
+  ]
+}

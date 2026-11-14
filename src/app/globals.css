@@ -455,3 +455,15 @@ input[type="range"]::-moz-range-thumb {
   text-transform: uppercase;
   color: var(--mid);
 }
+
+/* Phone net (ported from the reference platform's Release 46). At 375 and 320 px: every dialog, panel and pop-up (Report a problem, the
+   caller card) stays inside the screen and its safe area, a long word, number or link wraps instead of running past the
+   sides, and the staff menu wraps with each label inside its own button. */
+dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 1rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
+@media (max-width: 47.99rem) {
+  dialog, [role="dialog"], [data-testid="caller-popup"], section[aria-label="Report a problem"] { overflow-wrap: anywhere; }
+  [data-testid="caller-popup"] { left: max(0.5rem, env(safe-area-inset-left, 0px)); right: max(0.5rem, env(safe-area-inset-right, 0px)); bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); }
+  .staff-nav a { flex: 1 0 auto; overflow-wrap: anywhere; }
+  .staff-nav, .staff-main { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+  .staff-main :is(td, th, dd, p, li) { overflow-wrap: anywhere; }
+}

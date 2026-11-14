@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 
 /** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. */
@@ -36,3 +36,29 @@ export async function staffSignIn(page: Page, role: 'admin' | 'sales' | 'operati
 
 export const unique = (p: string) => `${p}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+/** A panel (dialog, pop-up, card) lies inside the window and nothing inside it runs past either side (the reference platform's Release 46). */
+export async function panelFits(page: Page, panel: Locator) {
+  await expect(panel).toBeVisible();
+  const { box, wide } = await panel.evaluate((root) => {
+    const w = window.innerWidth;
+    const r = root.getBoundingClientRect();
+    const name = (e: Element) => `${e.tagName.toLowerCase()} ${Math.round(e.getBoundingClientRect().left)}..${Math.round(e.getBoundingClientRect().right)} "${(e.textContent ?? '').trim().slice(0, 30)}"`;
+    const wide = [...root.querySelectorAll('*')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > w + 0.5 || b.left < -0.5) && !e.closest('[aria-hidden="true"]'); })
+      .filter((e, _i, all) => !all.some((o) => o !== e && e.contains(o))).slice(0, 5).map(name);
+    return { box: r.left >= -0.5 && r.right <= w + 0.5 ? null : `the panel ${Math.round(r.left)}..${Math.round(r.right)} in ${w}`, wide };
+  });
+  expect(box, 'the panel inside the window').toBeNull();
+  expect(wide, 'nothing inside the panel past the edge').toEqual([]);
+}
+
+/** Each label of the staff menu stays inside its own button: it wraps instead of running over its neighbours. */
+export async function labelsInButtons(page: Page, selector = 'nav[aria-label="Staff"] a') {
+  const out = await page.evaluate((sel) => [...document.querySelectorAll(sel)].filter((b) => (b as HTMLElement).offsetParent).map((b) => {
+    const range = document.createRange(); range.selectNodeContents(b);
+    const lr = range.getBoundingClientRect(); const br = b.getBoundingClientRect();
+    if (lr.width <= 1) return null;
+    return lr.left < br.left - 0.5 || lr.right > br.right + 0.5 || br.right > window.innerWidth + 0.5 ? `"${b.textContent}" ${Math.round(lr.left)}..${Math.round(lr.right)} in ${Math.round(br.left)}..${Math.round(br.right)}` : null;
+  }).filter(Boolean), selector);
+  expect(out, 'menu labels past their button').toEqual([]);
+}

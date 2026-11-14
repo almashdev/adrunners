@@ -1,107 +1,83 @@
 {
   "portal": "staff",
   "title": "AdRunners staff guide",
-  "blurb": "How to do each task in the staff portal.",
+  "blurb": "Slot requests, artwork, leads, runs, the shared line and your To-dos.",
   "audience": [
     "staff"
   ],
   "sort": 1,
   "sections": [
     {
-      "slug": "signing-in",
-      "kind": "chapter",
-      "title": "Signing in",
-      "blurb": "",
-      "body_md": "Open /staff. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub. Sign out with the button at the top right.",
-      "html": "<p class=\"gd-p\">Open /staff. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub. Sign out with the button at the top right.</p>"
+      "slug": "getting-started",
+      "kind": "start",
+      "title": "Getting started",
+      "blurb": "Sign in, read Overview, know your menu.",
+      "body_md": "1. Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.\n2. You land on **Overview**: slot requests to answer, new leads, open To-dos, booked slots, artwork missing, visitors now and the next runs.\n3. The menu: **Slot requests**, **Leads**, **To do**, **Runs**, **Texts and calls**, **Visitors**, **Alerts**, **SEO**, **Logs**, **Guide** and **Academy**. Admins also see **Settings**, **Academy setup** and **Investor deck**.\n4. Press **Sign out** at the top right when you finish on a shared computer.\n\n| Role | Mostly works in |\n| --- | --- |\n| Sales | Slot requests, Leads, Texts and calls |\n| Operations | Runs, artwork, Slot requests |\n| Finance | Slot requests and bookings (reads), Texts and calls (reads) |\n| Admin | Everything, plus Settings |",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">You land on <b class=\"gd-ui\">Overview</b>: slot requests to answer, new leads, open To-dos, booked slots, artwork missing, visitors now and the next runs.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">The menu: <b class=\"gd-ui\">Slot requests</b>, <b class=\"gd-ui\">Leads</b>, <b class=\"gd-ui\">To do</b>, <b class=\"gd-ui\">Runs</b>, <b class=\"gd-ui\">Texts and calls</b>, <b class=\"gd-ui\">Visitors</b>, <b class=\"gd-ui\">Alerts</b>, <b class=\"gd-ui\">SEO</b>, <b class=\"gd-ui\">Logs</b>, <b class=\"gd-ui\">Guide</b> and <b class=\"gd-ui\">Academy</b>. Admins also see <b class=\"gd-ui\">Settings</b>, <b class=\"gd-ui\">Academy setup</b> and <b class=\"gd-ui\">Investor deck</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Sign out</b> at the top right when you finish on a shared computer.</div></li></ol></div><div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Role</th><th scope=\"col\">Mostly works in</th></tr></thead><tbody><tr><td>Sales</td><td>Slot requests, Leads, Texts and calls</td></tr><tr><td>Operations</td><td>Runs, artwork, Slot requests</td></tr><tr><td>Finance</td><td>Slot requests and bookings (reads), Texts and calls (reads)</td></tr><tr><td>Admin</td><td>Everything, plus Settings</td></tr></tbody></table></div>"
     },
     {
       "slug": "slot-requests",
       "kind": "chapter",
-      "title": "Slot requests",
-      "blurb": "",
-      "body_md": "Every request from the site lands in **Slot requests**, newest first, and the list updates on its own. Open a request to see who sent it, the area, the run, the industry and the estimate.\n\n1. Reply to the advertiser the same hour. Add a note with what was said.\n2. Set the run, the industry and the confirmed price, then press **Save run and industry**.\n3. Press **Mark as quoted** when the price is sent, and **Book the slot** when the advertiser says yes.\n\nThe portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.",
-      "html": "<p class=\"gd-p\">Every request from the site lands in <b class=\"gd-ui\">Slot requests</b>, newest first, and the list updates on its own. Open a request to see who sent it, the area, the run, the industry and the estimate.</p><div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Reply to the advertiser the same hour. Add a note with what was said.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Set the run, the industry and the confirmed price, then press <b class=\"gd-ui\">Save run and industry</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Mark as quoted</b> when the price is sent, and <b class=\"gd-ui\">Book the slot</b> when the advertiser says yes.</div></li></ol></div><p class=\"gd-p\">The portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.</p>"
+      "title": "Answer a slot request",
+      "blurb": "From a request on the site to a booked slot.",
+      "body_md": "Every request from the site lands in **Slot requests and bookings**, newest first, and the list updates on its own.\n\n1. Open the request. Read who sent it, the area, the run, the industry, the doors and the estimate.\n2. Reply to the advertiser the same hour. Add a note with what was said and press **Add note**.\n3. Under **Run and industry**, set the run, the industry and the confirmed price, then press **Save run and industry**.\n4. Press **Mark as quoted** when the price is sent.\n5. Press **Book the slot** when the advertiser says yes.\n\n> Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.\n\n| Status | Meaning |\n| --- | --- |\n| Requested | New, waiting for a reply |\n| Quoted | The price is sent |\n| Booked | The slot is on the run |\n| Artwork approved | The file is checked and ready to print |\n| Printed | The run is printed |\n| Delivered | The run is delivered |\n| Cancelled | The slot will not run |",
+      "html": "<p class=\"gd-p\">Every request from the site lands in <b class=\"gd-ui\">Slot requests and bookings</b>, newest first, and the list updates on its own.</p><div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open the request. Read who sent it, the area, the run, the industry, the doors and the estimate.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Reply to the advertiser the same hour. Add a note with what was said and press <b class=\"gd-ui\">Add note</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Under <b class=\"gd-ui\">Run and industry</b>, set the run, the industry and the confirmed price, then press <b class=\"gd-ui\">Save run and industry</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Mark as quoted</b> when the price is sent.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">5</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Book the slot</b> when the advertiser says yes.</div></li></ol></div><aside class=\"gd-box gd-box--warn\"><span class=\"gd-lbl\">Watch out</span><div>The portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.</div></aside><div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Status</th><th scope=\"col\">Meaning</th></tr></thead><tbody><tr><td>Requested</td><td>New, waiting for a reply</td></tr><tr><td>Quoted</td><td>The price is sent</td></tr><tr><td>Booked</td><td>The slot is on the run</td></tr><tr><td>Artwork approved</td><td>The file is checked and ready to print</td></tr><tr><td>Printed</td><td>The run is printed</td></tr><tr><td>Delivered</td><td>The run is delivered</td></tr><tr><td>Cancelled</td><td>The slot will not run</td></tr></tbody></table></div>"
     },
     {
       "slug": "artwork",
       "kind": "chapter",
-      "title": "Artwork",
-      "blurb": "",
-      "body_md": "A slot that is booked without artwork opens the To-do \"Artwork missing\". Advertisers upload their file from their account page; you can also upload it for them on the booking page under **Artwork** (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself. If the file came another way, write where it is and press **Mark artwork as received**. Every file is listed on the booking with who added it; press its name to download it. Operations presses **Approve artwork** once the file is print ready.",
-      "html": "<p class=\"gd-p\">A slot that is booked without artwork opens the To-do &quot;Artwork missing&quot;. Advertisers upload their file from their account page; you can also upload it for them on the booking page under <b class=\"gd-ui\">Artwork</b> (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself. If the file came another way, write where it is and press <b class=\"gd-ui\">Mark artwork as received</b>. Every file is listed on the booking with who added it; press its name to download it. Operations presses <b class=\"gd-ui\">Approve artwork</b> once the file is print ready.</p>"
+      "title": "Handle artwork",
+      "blurb": "Get the file, check it, approve it.",
+      "body_md": "A slot booked without artwork opens the To-do \"Artwork missing\".\n\n1. Advertisers upload their file from their account. You can also upload it for them on the booking page under **Artwork** (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself.\n2. If the file came another way, write where it is under **Where the file is** and press **Mark artwork as received**.\n3. Check the file, then press **Approve artwork**.\n4. Operations presses **Mark as printed** and **Mark as delivered** as the run goes out.",
+      "html": "<p class=\"gd-p\">A slot booked without artwork opens the To-do &quot;Artwork missing&quot;.</p><div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Advertisers upload their file from their account. You can also upload it for them on the booking page under <b class=\"gd-ui\">Artwork</b> (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">If the file came another way, write where it is under <b class=\"gd-ui\">Where the file is</b> and press <b class=\"gd-ui\">Mark artwork as received</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Check the file, then press <b class=\"gd-ui\">Approve artwork</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Operations presses <b class=\"gd-ui\">Mark as printed</b> and <b class=\"gd-ui\">Mark as delivered</b> as the run goes out.</div></li></ol></div>"
     },
     {
       "slug": "leads",
       "kind": "chapter",
-      "title": "Leads",
-      "blurb": "",
-      "body_md": "**Leads** holds every form: the contact form, estimates, slot requests and search pages. A lead without an owner is open to anyone in Sales: press **Take it**. Move it to Contacted, Won, Lost or Spam.",
-      "html": "<p class=\"gd-p\"><b class=\"gd-ui\">Leads</b> holds every form: the contact form, estimates, slot requests and search pages. A lead without an owner is open to anyone in Sales: press <b class=\"gd-ui\">Take it</b>. Move it to Contacted, Won, Lost or Spam.</p>"
+      "title": "Work your leads",
+      "blurb": "Every form on the site in one list.",
+      "body_md": "1. Open **Leads**: the contact form, estimates, slot requests and search pages, newest first.\n2. A lead without an owner is open to anyone in Sales: press **Take it**.\n3. Reach them by email, **Call** or **Text**, then move the lead to Contacted, Won, Lost or Spam.\n4. Press **Open the request** to go to its slot request.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Leads</b>: the contact form, estimates, slot requests and search pages, newest first.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">A lead without an owner is open to anyone in Sales: press <b class=\"gd-ui\">Take it</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Reach them by email, <b class=\"gd-ui\">Call</b> or <b class=\"gd-ui\">Text</b>, then move the lead to Contacted, Won, Lost or Spam.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Open the request</b> to go to its slot request.</div></li></ol></div>"
     },
     {
-      "slug": "to-do",
+      "slug": "todos",
       "kind": "chapter",
-      "title": "To do",
-      "blurb": "",
-      "body_md": "Automatic To-dos (reply to a request, artwork missing, run due) close themselves when the work is done. Add your own with **Add a To-do**.",
-      "html": "<p class=\"gd-p\">Automatic To-dos (reply to a request, artwork missing, run due) close themselves when the work is done. Add your own with <b class=\"gd-ui\">Add a To-do</b>.</p>"
+      "title": "Your To-dos",
+      "blurb": "Automatic and your own.",
+      "body_md": "1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back) close themselves when the work is done.\n2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.\n3. Press **Done** when you finish one.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">To do</b>. Automatic To-dos (reply to a request, artwork missing, run due, call back) close themselves when the work is done.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Add your own under <b class=\"gd-ui\">Add a To-do</b>, with an optional due date, and press <b class=\"gd-ui\">Add</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Done</b> when you finish one.</div></li></ol></div>"
     },
     {
       "slug": "runs",
       "kind": "chapter",
-      "title": "Runs",
-      "blurb": "",
-      "body_md": "One shared run per area per month. Operations moves a run from Planned to Printing, Out for delivery and Done, and can change how many advertiser slots a run has. A run that is close and has bookings opens the To-do \"Run due\".",
-      "html": "<p class=\"gd-p\">One shared run per area per month. Operations moves a run from Planned to Printing, Out for delivery and Done, and can change how many advertiser slots a run has. A run that is close and has bookings opens the To-do &quot;Run due&quot;.</p>"
+      "title": "Run the runs (Operations)",
+      "blurb": "One shared run per area per month.",
+      "body_md": "1. Open **Runs**. Each run shows its area, its date and its slots.\n2. Move a run with **Send to print**, **Out for delivery** and **Mark as done**.\n3. To change how many advertiser slots a run has, change the number and press **Save slots**.\n\n> Good to know: A run that is close and has bookings opens the To-do \"Run due\". One business per industry goes on each run.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Runs</b>. Each run shows its area, its date and its slots.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Move a run with <b class=\"gd-ui\">Send to print</b>, <b class=\"gd-ui\">Out for delivery</b> and <b class=\"gd-ui\">Mark as done</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">To change how many advertiser slots a run has, change the number and press <b class=\"gd-ui\">Save slots</b>.</div></li></ol></div><aside class=\"gd-box\"><span class=\"gd-lbl\">Good to know</span><div>A run that is close and has bookings opens the To-do &quot;Run due&quot;. One business per industry goes on each run.</div></aside>"
     },
     {
-      "slug": "visitors-and-alerts",
-      "kind": "chapter",
-      "title": "Visitors and alerts",
-      "blurb": "",
-      "body_md": "**Visitors** shows the last 24 hours from the site's own beacon. **Alerts** shows new requests and leads for you; the number in the menu is what you have not read.",
-      "html": "<p class=\"gd-p\"><b class=\"gd-ui\">Visitors</b> shows the last 24 hours from the site&#39;s own beacon. <b class=\"gd-ui\">Alerts</b> shows new requests and leads for you; the number in the menu is what you have not read.</p>"
-    },
-    {
-      "slug": "texts-and-calls",
+      "slug": "phone",
       "kind": "chapter",
       "title": "Texts and calls",
-      "blurb": "",
-      "body_md": "All Almash businesses share one phone line. Greet every caller with your own name only, for example \"Hi, this is Sam\", never a business name.\n\n- When a call comes in, a card pops up at the bottom of the screen. It shows who is calling when AdRunners knows the number, their open slot requests, what to say, and call scripts for the common questions. Write a note about the call on the card and press **Save note**.\n- **Texts and calls** has one thread per phone number, with every call and text. Write in the box and press **Send text**. Your first name is added at the end. The same text is never sent twice.\n- A missed call from a number we know opens the To-do \"Call back\". It closes itself when you text or reach them.\n- If a person texts STOP, they get no more marketing texts from any Almash business. You can still answer a question about their request.\n- The **Call** and **Text** buttons on a slot request and on a lead appear once the Almash hub has given this site the shared number. Until then the page says the line is not connected.",
-      "html": "<p class=\"gd-p\">All Almash businesses share one phone line. Greet every caller with your own name only, for example &quot;Hi, this is Sam&quot;, never a business name.</p><ul class=\"gd-ul\"><li>When a call comes in, a card pops up at the bottom of the screen. It shows who is calling when AdRunners knows the number, their open slot requests, what to say, and call scripts for the common questions. Write a note about the call on the card and press <b class=\"gd-ui\">Save note</b>.</li><li><b class=\"gd-ui\">Texts and calls</b> has one thread per phone number, with every call and text. Write in the box and press <b class=\"gd-ui\">Send text</b>. Your first name is added at the end. The same text is never sent twice.</li><li>A missed call from a number we know opens the To-do &quot;Call back&quot;. It closes itself when you text or reach them.</li><li>If a person texts STOP, they get no more marketing texts from any Almash business. You can still answer a question about their request.</li><li>The <b class=\"gd-ui\">Call</b> and <b class=\"gd-ui\">Text</b> buttons on a slot request and on a lead appear once the Almash hub has given this site the shared number. Until then the page says the line is not connected.</li></ul>"
+      "blurb": "The shared line: greet with your own name.",
+      "body_md": "All Almash businesses share one phone line. Greet every caller with your own name only, for example \"Hi, this is Sam\", never a business name.\n\n1. When a call comes in, a card pops up at the bottom of the screen with who is calling, their open slot requests, what to say and **Call scripts**. Write a note on the card and press **Save note**.\n2. **Texts and calls** has one thread per phone number. Write in the box and press **Send text**. Your first name is added at the end.\n3. A missed call from a number we know opens the To-do \"Call back\". It closes itself when you text or reach them.\n4. If a person texts STOP, they get no more marketing texts from any Almash business. You can still answer a question about their request.\n\n> Note: Finance staff read threads but do not send texts.",
+      "html": "<p class=\"gd-p\">All Almash businesses share one phone line. Greet every caller with your own name only, for example &quot;Hi, this is Sam&quot;, never a business name.</p><div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">When a call comes in, a card pops up at the bottom of the screen with who is calling, their open slot requests, what to say and <b class=\"gd-ui\">Call scripts</b>. Write a note on the card and press <b class=\"gd-ui\">Save note</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\"><b class=\"gd-ui\">Texts and calls</b> has one thread per phone number. Write in the box and press <b class=\"gd-ui\">Send text</b>. Your first name is added at the end.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">A missed call from a number we know opens the To-do &quot;Call back&quot;. It closes itself when you text or reach them.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">If a person texts STOP, they get no more marketing texts from any Almash business. You can still answer a question about their request.</div></li></ol></div><aside class=\"gd-box\"><span class=\"gd-lbl\">Note</span><div>Finance staff read threads but do not send texts.</div></aside>"
     },
     {
-      "slug": "advertiser-accounts",
+      "slug": "visitors",
       "kind": "chapter",
-      "title": "Advertiser accounts",
-      "blurb": "",
-      "body_md": "Advertisers can make an account at /sign-up with the email address they used for a request. They then see every request, its status and run date, and can upload artwork. They sign in with a password or with a link sent to their email. You never see or set a password. An Admin can close an account in an emergency; the person is signed out at once.",
-      "html": "<p class=\"gd-p\">Advertisers can make an account at /sign-up with the email address they used for a request. They then see every request, its status and run date, and can upload artwork. They sign in with a password or with a link sent to their email. You never see or set a password. An Admin can close an account in an emergency; the person is signed out at once.</p>"
+      "title": "Visitors, alerts and problems",
+      "blurb": "Who is on the site, what is new, what broke.",
+      "body_md": "1. **Visitors** shows the last 24 hours from the site's own beacon: no cookies and no addresses.\n2. **Alerts** shows new requests and leads for you. Press **Mark all as read** when you have seen them.\n3. See something wrong? Press **Report a problem** at the foot of any page, say what happened and press **Send report**.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\"><b class=\"gd-ui\">Visitors</b> shows the last 24 hours from the site&#39;s own beacon: no cookies and no addresses.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\"><b class=\"gd-ui\">Alerts</b> shows new requests and leads for you. Press <b class=\"gd-ui\">Mark all as read</b> when you have seen them.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">See something wrong? Press <b class=\"gd-ui\">Report a problem</b> at the foot of any page, say what happened and press <b class=\"gd-ui\">Send report</b>.</div></li></ol></div>"
     },
     {
-      "slug": "seo-and-places",
-      "kind": "chapter",
-      "title": "SEO and places",
-      "blurb": "",
-      "body_md": "**SEO** shows what Google Search Console reports (clicks, searches, which pages are indexed) once an Admin has connected it, what was sent to other search engines (IndexNow), and pages worth writing again. **Places** lists Ontario's municipalities. A search page for a place is shown to search engines only when a delivery area serves it and the place has a population and coordinates with their source named. An Admin links a place to a delivery area and enters figures. Never enter a figure without its source.",
-      "html": "<p class=\"gd-p\"><b class=\"gd-ui\">SEO</b> shows what Google Search Console reports (clicks, searches, which pages are indexed) once an Admin has connected it, what was sent to other search engines (IndexNow), and pages worth writing again. <b class=\"gd-ui\">Places</b> lists Ontario&#39;s municipalities. A search page for a place is shown to search engines only when a delivery area serves it and the place has a population and coordinates with their source named. An Admin links a place to a delivery area and enters figures. Never enter a figure without its source.</p>"
-    },
-    {
-      "slug": "logs-and-problem-reports",
-      "kind": "chapter",
-      "title": "Logs and problem reports",
-      "blurb": "",
-      "body_md": "**Logs** shows the latest activity, problem reports, errors that browsers hit and the email outbox (the template and the outcome, never the address). See something wrong? Press **Report a problem** at the foot of any page and say what happened. An Admin marks it fixed.",
-      "html": "<p class=\"gd-p\"><b class=\"gd-ui\">Logs</b> shows the latest activity, problem reports, errors that browsers hit and the email outbox (the template and the outcome, never the address). See something wrong? Press <b class=\"gd-ui\">Report a problem</b> at the foot of any page and say what happened. An Admin marks it fixed.</p>"
-    },
-    {
-      "slug": "settings-admin",
-      "kind": "chapter",
-      "title": "Settings (Admin)",
-      "blurb": "",
-      "body_md": "Prices, the rate card, run capacity, area figures and email settings are in **Settings**. Every change is in the audit log at the bottom of that page. Fill in households for an area only from a named source.",
-      "html": "<p class=\"gd-p\">Prices, the rate card, run capacity, area figures and email settings are in <b class=\"gd-ui\">Settings</b>. Every change is in the audit log at the bottom of that page. Fill in households for an area only from a named source.</p>"
+      "slug": "trouble",
+      "kind": "reference",
+      "title": "If something goes wrong",
+      "blurb": "Quick answers.",
+      "body_md": "| What you see | What to do |\n| --- | --- |\n| \"This run is full\" when you book | Pick another run date with the advertiser |\n| The booking is refused for the industry | Another business in that industry holds the run; offer the next date |\n| The artwork upload is refused | Only PNG, JPEG or PDF up to 25 MB; ask for another file |\n| \"The shared phone line is not connected yet\" | Calls and texts start once the Almash hub gives the number; use email until then |\n| A lead you want has an owner | It stays theirs; ask them or an Admin |\n| A To-do will not close | Its cause is still open; finish the slot request or the artwork |\n| A page shows an error after an update | It reloads once by itself; if it stays, press **Report a problem** |",
+      "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">What you see</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>&quot;This run is full&quot; when you book</td><td>Pick another run date with the advertiser</td></tr><tr><td>The booking is refused for the industry</td><td>Another business in that industry holds the run; offer the next date</td></tr><tr><td>The artwork upload is refused</td><td>Only PNG, JPEG or PDF up to 25 MB; ask for another file</td></tr><tr><td>&quot;The shared phone line is not connected yet&quot;</td><td>Calls and texts start once the Almash hub gives the number; use email until then</td></tr><tr><td>A lead you want has an owner</td><td>It stays theirs; ask them or an Admin</td></tr><tr><td>A To-do will not close</td><td>Its cause is still open; finish the slot request or the artwork</td></tr><tr><td>A page shows an error after an update</td><td>It reloads once by itself; if it stays, press <b class=\"gd-ui\">Report a problem</b></td></tr></tbody></table></div>"
     }
   ]
 }

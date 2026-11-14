@@ -8,12 +8,44 @@
   "sort": 10,
   "sections": [
     {
-      "slug": "getting-started",
+      "slug": "request",
       "kind": "start",
-      "title": "Getting started",
+      "title": "Request a slot on a run",
+      "blurb": "Pick an area and a run, tell us about your business.",
+      "body_md": "1. Open Request a slot on a run, or start from the price calculator on the pricing page.\n2. Choose the **Area**, the **Run date** and the **Slot type**.\n3. Choose **Your industry**. One business per industry goes on each run, so a taken industry asks you to pick another date.\n4. Write **How many doors**, say whether your artwork is ready, and fill in **Your name**, **Business name** and **Email**.\n5. Press **Send slot request**. We reply within one business day, and your confirmation email has a link to follow your request.\n\n> Tip: **Still needed** beside the button lists anything missing. What you typed is kept.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open Request a slot on a run, or start from the price calculator on the pricing page.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Choose the <b class=\"gd-ui\">Area</b>, the <b class=\"gd-ui\">Run date</b> and the <b class=\"gd-ui\">Slot type</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Choose <b class=\"gd-ui\">Your industry</b>. One business per industry goes on each run, so a taken industry asks you to pick another date.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Write <b class=\"gd-ui\">How many doors</b>, say whether your artwork is ready, and fill in <b class=\"gd-ui\">Your name</b>, <b class=\"gd-ui\">Business name</b> and <b class=\"gd-ui\">Email</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">5</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Send slot request</b>. We reply within one business day, and your confirmation email has a link to follow your request.</div></li></ol></div><aside class=\"gd-box\"><span class=\"gd-lbl\">Tip</span><div><b class=\"gd-ui\">Still needed</b> beside the button lists anything missing. What you typed is kept.</div></aside>"
+    },
+    {
+      "slug": "account",
+      "kind": "chapter",
+      "title": "Make an account",
+      "blurb": "Every request, its status and run date, and your artwork.",
+      "body_md": "1. Press **Create an account** and use the email address you sent your slot request with. Your requests appear in your account.\n2. Sign in with your password, with **Email me a sign-in link**, or with **Continue with Google**.\n3. **Your slot requests** lists each request with its area, run date, slot and artwork.\n4. Forgot your password? Press **Forgot your password** and choose a new one from the link we email you.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Create an account</b> and use the email address you sent your slot request with. Your requests appear in your account.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Sign in with your password, with <b class=\"gd-ui\">Email me a sign-in link</b>, or with <b class=\"gd-ui\">Continue with Google</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\"><b class=\"gd-ui\">Your slot requests</b> lists each request with its area, run date, slot and artwork.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Forgot your password? Press <b class=\"gd-ui\">Forgot your password</b> and choose a new one from the link we email you.</div></li></ol></div>"
+    },
+    {
+      "slug": "artwork",
+      "kind": "chapter",
+      "title": "Send your artwork",
+      "blurb": "A print-ready file for your slot.",
+      "body_md": "1. In your account, open the request and press **Upload artwork**.\n2. Upload a PNG, a JPEG or a PDF. You see \"Uploaded. Thank you.\" when it is in.\n3. We check it and mark it approved before the run is printed.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">In your account, open the request and press <b class=\"gd-ui\">Upload artwork</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Upload a PNG, a JPEG or a PDF. You see &quot;Uploaded. Thank you.&quot; when it is in.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">We check it and mark it approved before the run is printed.</div></li></ol></div>"
+    },
+    {
+      "slug": "status",
+      "kind": "chapter",
+      "title": "Follow your request",
+      "blurb": "What each status means.",
+      "body_md": "| Status | What it means |\n| --- | --- |\n| Received. We are on it. | We are preparing your price |\n| Quote sent. Check your email. | Your price is in your email |\n| Booked on the run. | Your slot is on the run |\n| Artwork approved. | Your file is ready to print |",
+      "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Status</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Received. We are on it.</td><td>We are preparing your price</td></tr><tr><td>Quote sent. Check your email.</td><td>Your price is in your email</td></tr><tr><td>Booked on the run.</td><td>Your slot is on the run</td></tr><tr><td>Artwork approved.</td><td>Your file is ready to print</td></tr></tbody></table></div>"
+    },
+    {
+      "slug": "trouble",
+      "kind": "reference",
+      "title": "If something goes wrong",
       "blurb": "",
-      "body_md": "This guide is being written. Its chapters will show here.",
-      "html": "<p class=\"gd-p\">This guide is being written. Its chapters will show here.</p>"
+      "body_md": "| What you see | What to do |\n| --- | --- |\n| \"That run is full, pick another date\" | Choose the next run date, or **Ask us for the next date** |\n| \"Your industry is taken on that run\" | Pick another date; one business per industry goes on each run |\n| \"That file type is not accepted\" | Upload a PNG, a JPEG or a PDF |\n| \"The upload did not finish\" | Check your connection and press **Upload artwork** again |\n| \"That link has expired or was already used\" | Ask for a new sign-in link on the sign-in page |\n| \"We could not send that just now\" | Wait a moment and press **Send slot request** again |",
+      "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">What you see</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>&quot;That run is full, pick another date&quot;</td><td>Choose the next run date, or <b class=\"gd-ui\">Ask us for the next date</b></td></tr><tr><td>&quot;Your industry is taken on that run&quot;</td><td>Pick another date; one business per industry goes on each run</td></tr><tr><td>&quot;That file type is not accepted&quot;</td><td>Upload a PNG, a JPEG or a PDF</td></tr><tr><td>&quot;The upload did not finish&quot;</td><td>Check your connection and press <b class=\"gd-ui\">Upload artwork</b> again</td></tr><tr><td>&quot;That link has expired or was already used&quot;</td><td>Ask for a new sign-in link on the sign-in page</td></tr><tr><td>&quot;We could not send that just now&quot;</td><td>Wait a moment and press <b class=\"gd-ui\">Send slot request</b> again</td></tr></tbody></table></div>"
     }
   ]
 }

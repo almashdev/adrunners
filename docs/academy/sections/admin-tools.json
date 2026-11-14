@@ -1,0 +1,81 @@
+{
+  "slug": "admin-tools",
+  "title": "Admin tools",
+  "blurb": "Areas, staff access, search pages and the academy.",
+  "lessons": [
+    {
+      "title": "Areas and staff",
+      "scenes": [
+        {
+          "caption": "Households for an area are filled in only from a named source. A figure without a source is never shown."
+        },
+        {
+          "caption": "Switch off ends a person's AdRunners session at once; roles themselves live in the hub."
+        }
+      ]
+    },
+    {
+      "title": "Search and training",
+      "scenes": [
+        {
+          "caption": "A place page is in search only with a delivery area and its population and coordinates with a source."
+        },
+        {
+          "caption": "Academy setup sets the pass mark (80% by default) and the gate."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "An area's households come with no source. What do you do?",
+      "options": [
+        "Guess",
+        "Copy another area",
+        "Leave them out until there is a source"
+      ],
+      "answer": 2,
+      "explain": "Never a number without its source."
+    },
+    {
+      "prompt": "A person left the team. What is the fastest way to end their access here?",
+      "options": [
+        "Switch off under Staff",
+        "Change their email",
+        "Delete their leads"
+      ],
+      "answer": 0,
+      "explain": "Their session ends at once."
+    },
+    {
+      "prompt": "A place page is not shown to search engines. Why might that be?",
+      "options": [
+        "It is too short a name",
+        "It lacks a delivery area or sourced figures",
+        "It is new"
+      ],
+      "answer": 1,
+      "explain": "The quality gate needs real data."
+    },
+    {
+      "prompt": "What is the default academy pass mark?",
+      "options": [
+        "70%",
+        "90%",
+        "80%"
+      ],
+      "answer": 2,
+      "explain": "An Admin may set 50% to 100%."
+    },
+    {
+      "prompt": "Where do you close a problem report?",
+      "options": [
+        "Logs, Mark fixed",
+        "Settings",
+        "SEO"
+      ],
+      "answer": 0,
+      "explain": "Admins mark reports fixed in Logs."
+    }
+  ]
+}

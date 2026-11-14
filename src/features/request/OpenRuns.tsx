@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import type { SiteArea } from '@/lib/site-types'
+import { calendarDay } from '@/lib/clock'
 
-export const runDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+// the same words on the server and in the browser (the reference platform's Release 46)
+export const runDate = (iso: string) => calendarDay(iso, true)
 
 /** The coming runs of one area with the slots left on each. A full run cannot be asked for. */
 export function OpenRuns({ area }: { area: SiteArea }) {
