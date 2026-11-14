@@ -30,6 +30,7 @@ export function proxy(req: NextRequest) {
   ].join('; ');
   const h = new Headers(req.headers);
   h.set('x-nonce', nonce);
+  h.set('x-path', path); // the page asked for, set here (never taken from the request) for the academy gate in the staff layout
   h.set('content-security-policy', csp);
   const res = NextResponse.next({ request: { headers: h } });
   res.headers.set('content-security-policy', csp);

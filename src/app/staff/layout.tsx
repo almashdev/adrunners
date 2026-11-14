@@ -2,6 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BugButton } from '@/features/staff/Bug'
 import { CallerPopup } from '@/features/staff/Phone'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { gateAllows } from '@almash/kit/learn'
+import { learn, LEARN } from '@/features/learn/server'
 import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
 
 export const dynamic = 'force-dynamic'
@@ -11,11 +15,15 @@ export const metadata: Metadata = { title: 'AdRunners staff', robots: { index: f
 const NAV: Array<{ href: string; label: string; admin?: boolean }> = [
   { href: '/staff', label: 'Overview' }, { href: '/staff/bookings', label: 'Slot requests' }, { href: '/staff/leads', label: 'Leads' },
   { href: '/staff/todos', label: 'To do' }, { href: '/staff/runs', label: 'Runs' }, { href: '/staff/phone', label: 'Texts and calls' }, { href: '/staff/visitors', label: 'Visitors' },
-  { href: '/staff/alerts', label: 'Alerts' }, { href: '/staff/seo', label: 'SEO' }, { href: '/staff/logs', label: 'Logs' }, { href: '/staff/guide', label: 'Guide' }, { href: '/staff/settings', label: 'Settings', admin: true }
+  { href: '/staff/alerts', label: 'Alerts' }, { href: '/staff/seo', label: 'SEO' }, { href: '/staff/logs', label: 'Logs' }, { href: '/staff/guide', label: 'Guide' }, { href: '/staff/academy', label: 'Academy' },
+  { href: '/staff/settings', label: 'Settings', admin: true }, { href: '/staff/academy-setup', label: 'Academy setup', admin: true }, { href: '/staff/deck', label: 'Investor deck', admin: true }
 ]
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff()
+  // the academy gate (off unless an Admin turns it on): until their path is passed, only the academy and the guide open
+  const path = (await headers()).get('x-path') ?? '/staff'
+  if (!gateAllows(path, LEARN) && (await learn.gate(staff.id).catch(() => null))?.blocked) redirect(LEARN.academy)
   const alerts = await door<Array<{ read_at: string | null }>>(staff, 'staff_read', 'alerts')
   const unread = alerts.filter((a) => !a.read_at).length
   return (
