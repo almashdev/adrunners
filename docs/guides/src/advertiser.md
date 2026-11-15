@@ -28,9 +28,10 @@ sort: 10
 > blurb: One page, and your slot is booked.
 
 1. When your quote is ready we email you. Open **See the quote and pay** in the email, or your request from your account.
-2. Check the price, the HST and the pay-by date.
-3. Tick the box to accept the advertising terms and press the pay button.
-4. Enter your card on the secure card form and pay. Your slot is booked at once and the confirmation email is your receipt.
+2. Check the price, any bundle saving, late-booking extra or code, the HST and the pay-by date. Have a promo code? Type it under **Promo code** and press **Apply**.
+3. Read the advertising terms, type your full name as your signature and tick the box to sign electronically.
+4. Press the pay button and enter your card on the secure card form. Tick **Keep my card** to pay your next quote in one tap. Your slot is booked at once and the confirmation email is your receipt.
+5. Paying by e-Transfer or cheque instead? Reply to the quote email. We record it and your slot is booked once the quote is paid in full.
 
 > Tip: A card that does not go through charges nothing. You get an email and a text with a link to try again.
 
@@ -48,12 +49,29 @@ sort: 10
 2. Check every word, price and phone number.
 3. Press **Approve the proof**, or write what to change and press **Ask for changes**. We send a new proof for every change.
 
-## Cancel or get a refund {#refund}
-> blurb: Write to us; the terms say what comes back.
+## Book several months {#bundles}
+> blurb: More runs in one campaign cost less each.
 
-1. Write to us with your request number.
-2. Before you approve your proof, the full amount comes back. The terms page has the rest.
-3. You get an email when the refund is sent. Banks take 5 to 10 business days to show it.
+1. On the request form, choose **How many months**. We place one slot on the first open run of each month in your area.
+2. Two or more slots in one campaign save on every slot. Your quote shows the bundle saving.
+3. Want another area, or flyers with your door hangers? Ask us and we add it to your campaign.
+
+## Move your slot, add a run or cancel {#changes}
+> blurb: Ask from your request page; we answer within a business day.
+
+1. Open your request and go to **Change, extra run or cancel**.
+2. Pick **Move to another run date** or **Add an extra run** and choose an open date in your area, or write what you need under **Something else**.
+3. We answer by email and on the same page. An extra run comes with its own quote to pay.
+4. To cancel, pick **Cancel this slot**. The page shows what comes back by our terms: everything before you approve your proof, the distribution part after it, nothing once the run is out. A request not paid yet is cancelled at once.
+5. You get an email when a refund is sent. Banks take 5 to 10 business days to show it.
+
+## Your documents, card and account {#account-tools}
+> blurb: Signed terms, discounts, your saved card and deleting your account.
+
+1. **Documents** in your account holds the signed copy of the advertising terms for each slot you paid.
+2. **Your discounts** lists codes you won and when they end.
+3. **Saved card** shows the card you chose to keep. Press **Remove my saved card** to forget it.
+4. **Delete my account**, at the bottom of the page: type DELETE and press the button. We erase your details. A paid run that is not delivered yet has to be delivered or cancelled first.
 
 ## Follow your request {#status}
 > blurb: What each status means.
@@ -75,7 +93,10 @@ sort: 10
 | "That file type is not accepted" | Upload a PNG, a JPEG or a PDF |
 | "Print needs at least" a size | Upload a larger image, or a PDF |
 | "This quote has expired" | Reply to the quote email and we send a fresh one |
-| "Tick the box to accept the advertising terms" | Tick the box above the pay button |
+| "Type your full name to sign the advertising terms" | Type your name in the signature box, then tick the box |
+| "That code ended" or "has been used up" | Press **Take the code off** to pay the new total |
+| "We are still answering your last request" | Wait for our answer; it comes within 1 business day |
+| "You have a paid run that is not delivered yet" | Wait until it is delivered, or ask to cancel it first |
 | Your card is declined | Nothing was charged; try again or use another card |
 | "The upload did not finish" | Check your connection and press **Upload artwork** again |
 | "That link has expired or was already used" | Ask for a new sign-in link on the sign-in page |

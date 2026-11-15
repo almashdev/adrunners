@@ -28,7 +28,7 @@ try {
   ok('every response carries x-almash-schema', h.headers.get('x-almash-schema') === hj.schema && (await get('/')).headers.get('x-almash-schema') === hj.schema);
 
   // ---- public pages
-  const PAGES = ['/', '/areas', '/areas/mississauga', '/areas/oakville', '/areas/etobicoke', '/areas/brampton', '/areas/burlington', '/pricing', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/blog/how-door-hangers-get-read', '/careers', '/privacy', '/terms'];
+  const PAGES = ['/', '/areas', '/areas/mississauga', '/areas/oakville', '/areas/etobicoke', '/areas/brampton', '/areas/burlington', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/blog/how-door-hangers-get-read', '/careers', '/privacy', '/terms'];
   const titles = new Map<string, string>(), descs = new Map<string, string>();
   for (const p of PAGES) {
     const r = await get(p); const html = await r.text();
@@ -47,6 +47,14 @@ try {
   ok('home shows no hard-coded phone number while the shared line is not set', !/\(?647\)?[ .-]?\d{3}[ .-]?\d{4}/.test(home));
   ok('area page shows open runs from the database', /slots open/.test(await (await get('/areas/oakville')).text()));
   for (const p of ['/nope', '/areas/atlantis', '/blog/..%2F..%2Fstaff', '/blog/no-such-post', '/distribution/menu-drops/oakville', '/distribution/door-hangers/atlantis', '/my-request/abc']) ok(`${p} answers 404`, (await get(p)).status === 404, String((await get(p)).status));
+
+  // ---- R2 part 2: bundles from the settings, the game and documents behind their checks
+  const bund = await (await get('/bundles')).text();
+  ok('bundles page shows the saving tiers from the settings', /data-testid="bundle-tiers"/.test(bund) && bund.includes('10 percent'));
+  ok('bundles page is in the sitemap', (await (await get('/sitemap.xml')).text()).includes('/bundles'));
+  ok('a game play from another site is refused', (await fetch(BASE + '/api/game', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example.test' }, body: '{"email":"x@example.test"}' })).status === 403);
+  ok('a document without a session is a 404', (await get('/api/documents/00000000-0000-0000-0000-000000000000')).status === 404);
+  ok('the request form offers months and a promo code', /rq-months/.test(await (await get('/request?promo=SPRING10')).text()));
 
   // ---- the blog renders a hostile feed safely
   const post = await (await get('/blog/how-door-hangers-get-read')).text();
@@ -279,6 +287,10 @@ try {
   ok('an SEO tool reads the public pages (no crawler is refused)', (await get('/', { 'user-agent': 'AhrefsBot/7.0' })).status === 200);
   ok('a search crawler is kept out of the portal', (await get('/staff', { 'user-agent': 'Googlebot/2.1' })).status === 403);
   ok('the server log shows no error', !/Error:|TypeError|unhandled/i.test(S.log()), S.log().split('\n').filter((l) => /Error|unhandled/i.test(l)).slice(0, 3).join(' | '));
+  // ---- the discount game last: its code email would change the outbox counts above
+  const game = await fetch(BASE + '/api/game', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ email: 'smoke-game@example.test', remind: true }) });
+  const gj = await game.json() as { ok: boolean; code?: string };
+  ok('the game draws a code on the server', game.status === 200 && gj.ok && /^WIN-[0-9A-F]{6}$/.test(gj.code ?? ''), JSON.stringify(gj));
 } catch (e) {
   failed++; console.log('FAIL the smoke run stopped:', e instanceof Error ? e.stack : e); console.log(S.log().slice(-2000));
 } finally { await stop(); }

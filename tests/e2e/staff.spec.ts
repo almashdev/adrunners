@@ -85,6 +85,7 @@ test.describe('staff portal', () => {
     await page.getByRole('button', { name: 'Report a problem' }).click();
     await page.getByLabel(/What went wrong/).fill(words);
     await page.getByRole('button', { name: 'Send report' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible(); // saved before leaving the page
     await page.goto('/staff/logs');
     await expect(page.getByTestId('bug-list')).toContainText(words);
   });

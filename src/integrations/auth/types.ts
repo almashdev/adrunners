@@ -20,6 +20,8 @@ export interface AuthAdapter {
   /** Where to send the browser for Google sign-in, or null when Google is not set up. */
   googleUrl(redirectTo: string, challenge: string): string | null;
   exchange(code: string, verifier: string): Promise<AuthResult<AuthSession>>;
+  /** Removes the person from the auth service (delete my account). True when gone, or already gone. */
+  deleteUser(id: string): Promise<boolean>;
 }
 
 export const fail = (reason: AuthFail['reason'], message: string): AuthFail => ({ ok: false, reason, message });

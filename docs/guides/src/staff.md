@@ -68,7 +68,34 @@ A slot booked without artwork opens the To-do "Artwork missing".
 3. Above the limit, the refund waits under **Approvals**. An Admin other than the person who asked presses **Approve and refund** or **Decline**.
 4. A card that did not go through emails and texts the advertiser a link to try again, and you get an alert. Call them if it fails twice.
 
+5. A payment made another way (e-Transfer, cheque, cash): under **Payment made another way**, enter the amount, how and the reference, then press **Record the payment**. Paid in full books the slot and emails the receipt; a part payment is acknowledged and the rest stays open. Your role has a limit per payment, set by an Admin.
+6. A balance still owed after the pay-by date is chased once a week by email and text, and opens a To-do for you.
+7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself.
+
 > Watch out: Paid, not booked: when a run fills up before a payment lands, the money is kept and a To-do opens. Move the slot to another run with the advertiser, or refund it.
+
+## Changes, extra runs and cancellations {#changes}
+> blurb: Advertisers ask; Sales, Operations and Admins answer.
+
+1. A request from an advertiser shows under **Approvals** and on the booking under **Changes and campaign**, with a To-do and an alert.
+2. **Move to another run date**: press **Approve** and the slot moves (the database checks the run has room and the industry is free).
+3. **Add an extra run**: check the price, then **Approve and send the quote**. The extra run is a new slot in the campaign with its own pay link.
+4. A cancellation: call first, a move often saves the booking. **Approve the cancellation** with the refund by tier (you can change it), and Finance gets the refund To-do.
+5. **Decline** always needs the reason; the advertiser reads it word for word.
+
+## Campaigns, bundles and promo codes {#campaigns}
+> blurb: Several slots, one saving.
+
+1. Slots booked together share a campaign number. **Add to the campaign** on a booking adds another area or slot type as a new request in the same campaign.
+2. The quote you send is your price. The site takes off the bundle saving and any promo code and adds the late-booking extra from the settings; the line shows on the quote.
+3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes.
+4. A discount game player becomes a lead with a To-do **Call ...**: call within the hour and help them send their first slot request.
+
+## Your morning email {#digest}
+> blurb: What waits for your role, every morning.
+
+1. At 7:40 each morning you get one email with what waits for your role: requests to quote, payments, changes, artwork, proofs, runs or refunds.
+2. A day with nothing waiting sends nothing. Admins also get a summary of the day at 5:40 PM on weekdays.
 
 ## Work your leads {#leads}
 > blurb: Every form on the site in one list.
@@ -125,6 +152,9 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 | "Pick a run before sending the quote" | Set the run under **Run and industry** first |
 | "A refund above" the limit waits | An Admin approves it under **Approvals** |
 | "You asked for this refund" | Another Admin approves it |
+| "Your role cannot record payments" | Finance or an Admin records payments made another way |
+| "The balance is" an amount | Record up to the balance; anything more is not owed |
+| "Write the reason for the advertiser" | A decline always says why |
 | "The shared phone line is not connected yet" | Calls and texts start once the Almash hub gives the number; use email until then |
 | A lead you want has an owner | It stays theirs; ask them or an Admin |
 | A To-do will not close | Its cause is still open; finish the slot request or the artwork |

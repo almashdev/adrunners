@@ -70,4 +70,5 @@ Brand (name, origin, support email, reply promise; the phone number is set by th
 | Release | What | Notes |
 |---|---|---|
 | R1 | Slot-request MVP on the new platform (two sessions: the core, then accounts, artwork, phone, search tools, places) | `docs/releases/r1.md` |
-| R2 part 1 | Quotes paid online (kit payments, Stripe), proofs, refunds with Admin approval, notices by email with urgent texts and in-page updates | `docs/releases/r2.md`; next: R2 part 2 (bundles, promo codes, saved cards, e-sign, change requests), then R2a apps |
+| R2 part 1 | Quotes paid online (kit payments, Stripe), proofs, refunds with Admin approval, notices by email with urgent texts and in-page updates | `docs/releases/r2.md` |
+| R2 part 2 | Campaigns and bundles, late booking, promo codes, e-signed terms and the document store, saved cards, payments by hand with a balance chase, change requests, extra runs and cancellations by tier, delete my account, discount game, staff digests, `/bundles` | `docs/releases/r2.md`; schema 0030; next: the rest of R2 (view-as, account merge, exports, PDF invoices, web push), then R2a apps |

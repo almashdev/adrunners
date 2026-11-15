@@ -124,3 +124,26 @@ export async function saveProfile(_p: FormState, f: FormData): Promise<FormState
     return { ok: true, message: 'Saved.' };
   } catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
 }
+
+/** Forget the saved card (the next payment asks for a card again). */
+export async function forgetCard(): Promise<void> {
+  const a = await currentAccount();
+  if (!a) redirect('/sign-in?next=/account');
+  await rpc('card_forget', { p_auth: a.authId });
+  revalidatePath('/account');
+}
+
+/** Delete my account: refused in plain words while a paid run is not delivered; otherwise the details are erased, the
+ *  person is removed from the auth service, a goodbye email goes out and the session ends. */
+export async function deleteAccount(_p: FormState, f: FormData): Promise<FormState> {
+  const a = await currentAccount();
+  if (!a) return { ok: false, message: 'Your session ended. Sign in again.' };
+  if (await limited('delete', a.email, 5)) return { ok: false, message: BUSY };
+  let gone: { email: string | null; name: string | null };
+  try { gone = await rpc<{ email: string | null; name: string | null }>('account_delete', { p_auth: a.authId, p: { confirm: text(f, 'confirm', 20) } }); }
+  catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not work. Try again in a moment.' }; }
+  await (await auth())?.deleteUser(a.authId).catch(() => false);
+  if (gone.email) await queueAccountEmail('account_deleted', gone.email, { name: gone.name ?? '' }, `deleted:${a.id}`).catch(() => undefined);
+  await endAccountSession();
+  redirect('/?account=deleted');
+}

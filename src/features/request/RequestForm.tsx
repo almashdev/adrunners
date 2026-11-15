@@ -13,11 +13,11 @@ import { runDate } from './OpenRuns'
 const input = 'w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60'
 const label = 'mb-1.5 block text-sm font-semibold text-black'
 
-export function RequestForm({ initialArea, initialRun }: { initialArea: string; initialRun: string }) {
+export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { initialArea: string; initialRun: string; initialPromo?: string }) {
   const { site, card } = useSite()
   const router = useRouter()
   const [f, setF] = useState({ area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: site.slot_types[0]?.id ?? '', industry: '',
-    quantity: '2500', artwork: 'ready', landing: false, name: '', business: '', email: '', phone: '', message: '' })
+    quantity: '2500', artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), landing: false, name: '', business: '', email: '', phone: '', message: '' })
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
   const [token, setToken] = useState('')
@@ -43,6 +43,8 @@ export function RequestForm({ initialArea, initialRun }: { initialArea: string; 
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim())) m.push('A valid email address')
     return m
   }, [area, run, f.industry, f.name, f.business, f.email, qty, taken, card.qty_min, card.qty_max])
+  const tiers = (Array.isArray(site.settings.bundle_tiers) ? site.settings.bundle_tiers : []) as unknown as Array<[number, number]>
+  const saving = tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100
   const delivery = area && Number.isFinite(qty) && qty > 0 ? calcDistPrice(card, qty, [area.name], Object.keys(card.freq_mult)[0] ?? '') : null
 
   async function submit(e: React.FormEvent) {
@@ -53,7 +55,7 @@ export function RequestForm({ initialArea, initialRun }: { initialArea: string; 
     const sent = await sendLead({
       kind: 'slot_request', area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
       config: { tab: 'Distribution', areas: area ? [area.name] : [], distQuantity: qty, frequency: Object.keys(card.freq_mult)[0] },
-      landing_page: f.landing, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
+      landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
       message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
       service: site.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent, website: trap, turnstile: token,
     })
@@ -99,6 +101,17 @@ export function RequestForm({ initialArea, initialRun }: { initialArea: string; 
         <label className={label} htmlFor="rq-qty">How many doors</label>
         <input id="rq-qty" className={input} type="number" inputMode="numeric" min={card.qty_min} max={card.qty_max} step={card.qty_step} value={f.quantity} onChange={set('quantity')} />
         {delivery !== null && <p className="mt-1.5 text-sm text-mid">Delivery estimate for {area?.name}: ${delivery.toLocaleString('en-CA')}. Printing is priced on top.</p>}
+      </div>
+      <div>
+        <label className={label} htmlFor="rq-months">How many months</label>
+        <select id="rq-months" className={input} value={f.months} onChange={set('months')}>
+          {[1, 2, 3, 6, 12].filter((n) => n <= (Number(site.settings.campaign_months_max) || 12)).map((n) => <option key={n} value={String(n)}>{n === 1 ? 'One run' : `${n} months, one run a month`}</option>)}
+        </select>
+        <p className="mt-1.5 text-sm text-mid">{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : 'Book two months or more and each slot costs less.'} <a href="/bundles" className="underline">How bundles work</a></p>
+      </div>
+      <div>
+        <label className={label} htmlFor="rq-promo">Promo code (optional)</label>
+        <input id="rq-promo" className={`${input} uppercase`} maxLength={24} value={f.promo} onChange={set('promo')} />
       </div>
       <fieldset>
         <legend className={label}>Artwork</legend>

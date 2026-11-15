@@ -6,19 +6,26 @@ import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
 
 interface Ask { id: string; booking_id: string; number: string; business_name: string | null; amount_cents: number; reason: string; status: string; asked_by: string | null; asked_by_id: string; decided_by: string | null; created_at: string; error: string | null }
+interface Change { id: string; booking_id: string; number: string; business_name: string | null; what: string; run_date: string | null; note: string | null; refund_cents: number | null; created_at: string }
 const WORD: Record<string, string> = { waiting: 'Waiting for an Admin', approved: 'Approved, sending', declined: 'Declined', done: 'Refunded', failed: 'The provider refused it' }
 
 // Refunds above the Finance limit wait here for an Admin who did not ask for them. Admin and Finance see the list;
 // only an Admin decides (the database refuses anyone else, and anyone deciding their own ask).
 export default async function Approvals() {
   const staff = await requireStaff('/staff/approvals')
-  const rows = await door<Ask[]>(staff, 'staff_read', 'approvals')
+  const [rows, changes] = await Promise.all([door<Ask[]>(staff, 'staff_read', 'approvals'), door<Change[]>(staff, 'staff_read', 'changes')])
   const waiting = rows.filter((a) => a.status === 'waiting'), past = rows.filter((a) => a.status !== 'waiting')
   return (
     <>
       <Live topics={['bookings']} />
-      <Title sub="Refunds above the Finance limit. An Admin other than the person who asked approves each one.">Approvals</Title>
+      <Title sub="Changes, extra runs and cancellations advertisers asked for, and refunds above the Finance limit (an Admin other than the person who asked approves each one).">Approvals</Title>
       <div className="space-y-5">
+        <Panel title="Changes asked by advertisers">
+          {changes.length === 0 ? <p className="text-sm text-mid">Nothing is waiting. New requests appear here on their own.</p> : (
+            <ul className="divide-y divide-border text-sm" data-testid="changes-waiting">{changes.map((c) => <li key={c.id} className="py-2">
+              <p className="font-semibold text-black"><Link className="underline underline-offset-2" href={`/staff/bookings/${c.booking_id}`}>{c.number}</Link>{c.business_name ? `, ${c.business_name}` : ''}: {c.what}{c.run_date ? `, ${new Date(`${c.run_date}T12:00:00Z`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'UTC' })}` : ''}</p>
+              <p className="text-xs text-mid">{c.note ? `${c.note}. ` : ''}{c.refund_cents !== null ? `Refund by tier ${dollarsCents(c.refund_cents)}. ` : ''}Asked {when(c.created_at)}. Answer it on the slot booking.</p></li>)}</ul>)}
+        </Panel>
         {waiting.length === 0 ? <Empty>No refund is waiting. New ones appear here on their own.</Empty> : (
           <ul className="space-y-2" data-testid="approvals">
             {waiting.map((a) => (
