@@ -2,6 +2,9 @@ import Link from 'next/link'
 import { ArtworkUpload } from '@/features/account/ArtworkUpload'
 import { fileSize } from '@/lib/file-size'
 import { ProfileForm } from '@/features/account/AuthForms'
+import { ProofAnswer } from '@/features/pay/QuoteActions'
+import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
+import { dollarsCents } from '@/lib/money'
 import { runDate } from '@/features/request/OpenRuns'
 import { btn, card, h2, Page } from '@/features/site/Page'
 import { meta } from '@/lib/page-meta'
@@ -13,7 +16,7 @@ import { siteData } from '@/server/site'
 export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Your AdRunners Account', description: 'Your AdRunners account: every slot request with its status and run date, your artwork files and your contact details.', path: '/account', noindex: true })
 
-const WORDS: Record<string, string> = { requested: 'Received. We are on it.', quoted: 'Quote sent. Check your email.', booked: 'Booked on the run.', artwork_ok: 'Artwork approved.', printed: 'Printed.', delivered: 'Delivered.', cancelled: 'Cancelled.' }
+const WORDS: Record<string, string> = { requested: 'Received. We are on it.', quoted: 'Quote ready. Pay to book.', booked: 'Paid and booked on the run.', artwork_ok: 'Artwork approved.', printed: 'Printed.', delivered: 'Delivered.', cancelled: 'Cancelled.' }
 const ART: Record<string, string> = { missing: 'Not received yet', received: 'Received, being checked', approved: 'Approved' }
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
@@ -35,13 +38,21 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <div><dt className="font-semibold text-mid">Run date</dt><dd className="text-black">{b.run_date ? runDate(b.run_date) : 'To be confirmed'}</dd></div>
                 <div><dt className="font-semibold text-mid">Slot</dt><dd className="text-black">{b.slot_type}</dd></div>
                 <div><dt className="font-semibold text-mid">Artwork</dt><dd className="text-black">{ART[b.artwork_status] ?? b.artwork_status}</dd></div>
+                {b.quote_cents ? <div><dt className="font-semibold text-mid">{b.paid_at ? 'Paid' : 'Quote, with HST'}</dt><dd className="text-black">{dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}</dd></div> : null}
               </dl>
+              {b.status === 'quoted' && !b.paid_at && <p className="mt-3 text-sm"><Link href={`/my-request/${b.token}`} className="font-semibold text-brand-dark underline underline-offset-2">Pay and book {b.number}</Link></p>}
+              {b.proof_status === 'sent' && <div className="mt-4 rounded-xl border border-border bg-white p-4"><p className="text-sm font-semibold text-black">Your proof is ready. Download it above, check it, then answer.</p><ProofAnswer token={b.token} /></div>}
               {b.files.length > 0 && (
                 <ul className="mt-3 space-y-1 text-sm">{b.files.map((f) => <li key={f.id}><a href={`/api/artwork/${f.id}`} className="font-medium text-brand-dark underline underline-offset-2">{f.label || 'Artwork file'}</a> <span className="text-mid">({fileSize(f.bytes)})</span></li>)}</ul>)}
               {!['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={maxMb} /></div>}
               <p className="mt-3 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2">Open request {b.number}</Link></p>
             </li>))}
         </ul>)}
+      {account.notices.length > 0 && (<>
+        <h2 className={`${h2} mt-12`}>Updates</h2>
+        <ul className={`${card} mt-4 max-w-2xl divide-y divide-border text-sm`} data-testid="account-updates">
+          {account.notices.map((n, i) => <li key={i} className="flex justify-between gap-4 py-2"><span className="text-black">{(isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update'}{n.number ? `, ${n.number}` : ''}</span><span className="text-mid">{new Date(n.at).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' })}</span></li>)}
+        </ul></>)}
       <h2 className={`${h2} mt-12`}>Your details</h2>
       <div className={`${card} mt-4`}>
         <p className="mb-4 text-sm text-mid">Signed in as {account.email}.</p>

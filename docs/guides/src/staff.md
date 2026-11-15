@@ -27,17 +27,20 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 
 1. Open the request. Read who sent it, the area, the run, the industry, the doors and the estimate.
 2. Reply to the advertiser the same hour. Add a note with what was said and press **Add note**.
-3. Under **Run and industry**, set the run, the industry and the confirmed price, then press **Save run and industry**.
-4. Press **Mark as quoted** when the price is sent.
-5. Press **Book the slot** when the advertiser says yes.
+3. Under **Run and industry**, set the run and the industry, then press **Save run and industry**. A quote needs a run that can still take the slot.
+4. Under **Quote**, write the price before HST and a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings.
+5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price, press **Send a new quote**: the old pay link closes.
+6. Paid another way (cheque or bank transfer)? Press **Book the slot** after Finance confirms the money arrived.
+
+> Tip: A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready.
 
 > Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.
 
 | Status | Meaning |
 | --- | --- |
 | Requested | New, waiting for a reply |
-| Quoted | The price is sent |
-| Booked | The slot is on the run |
+| Quoted | The quote is sent and waits for payment |
+| Booked | Paid, the slot is on the run |
 | Artwork approved | The file is checked and ready to print |
 | Printed | The run is printed |
 | Delivered | The run is delivered |
@@ -50,8 +53,22 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 1. Advertisers upload their file from their account. You can also upload it for them on the booking page under **Artwork** (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself.
 2. If the file came another way, write where it is under **Where the file is** and press **Mark artwork as received**.
-3. Check the file, then press **Approve artwork**.
-4. Operations presses **Mark as printed** and **Mark as delivered** as the run goes out.
+3. Check the file and make the print proof. Upload the proof file under **Artwork**, write a short **Note with the proof** and press **Send the proof**.
+4. The advertiser downloads the proof from their account and approves it, or asks for changes. Approving moves a paid slot to Artwork approved by itself.
+5. Changes asked open the To-do "Proof changes asked" with their words. Upload the new proof and press **Send a new proof**: the To-do closes.
+6. Operations presses **Mark as printed** and **Mark as delivered** as the run goes out. When the run is marked out for delivery, every advertiser on it is emailed.
+
+> Watch out: An image below print size is refused with the exact size needed. Ask for a larger file or a PDF.
+
+## Payments and refunds (Finance) {#payments}
+> blurb: What was paid, and money given back.
+
+1. Open the booking. **Payment** lists every card payment, what the bank said and any refund.
+2. To refund, write the amount and why, then press **Refund**. Up to the Finance limit in Settings the refund goes at once and the advertiser is emailed.
+3. Above the limit, the refund waits under **Approvals**. An Admin other than the person who asked presses **Approve and refund** or **Decline**.
+4. A card that did not go through emails and texts the advertiser a link to try again, and you get an alert. Call them if it fails twice.
+
+> Watch out: Paid, not booked: when a run fills up before a payment lands, the money is kept and a To-do opens. Move the slot to another run with the advertiser, or refund it.
 
 ## Work your leads {#leads}
 > blurb: Every form on the site in one list.
@@ -104,7 +121,10 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 | --- | --- |
 | "This run is full" when you book | Pick another run date with the advertiser |
 | The booking is refused for the industry | Another business in that industry holds the run; offer the next date |
-| The artwork upload is refused | Only PNG, JPEG or PDF up to 25 MB; ask for another file |
+| The artwork upload is refused | Only PNG, JPEG or PDF up to 25 MB, and images at print size; ask for another file |
+| "Pick a run before sending the quote" | Set the run under **Run and industry** first |
+| "A refund above" the limit waits | An Admin approves it under **Approvals** |
+| "You asked for this refund" | Another Admin approves it |
 | "The shared phone line is not connected yet" | Calls and texts start once the Almash hub gives the number; use email until then |
 | A lead you want has an owner | It stays theirs; ask them or an Admin |
 | A To-do will not close | Its cause is still open; finish the slot request or the artwork |

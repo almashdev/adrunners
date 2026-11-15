@@ -9,5 +9,10 @@ export const FAQ: Array<{ question: string; answer: string }> = [
   { question: 'What if the run I want is full?', answer: 'A full run cannot take more advertisers. Pick the next date in the same area, or ask us about a nearby area.' },
   { question: 'Do I need my own artwork?', answer: 'Send print-ready artwork if you have it. If you do not, tell us in your request and we will talk through the options with you.' },
   { question: 'Can you build a landing page for my campaign?', answer: 'Yes. We build single-page campaign pages with a contact form, made for phones, so a QR code on your door hanger has somewhere to go. There are no long contracts.' },
+  { question: 'How do I pay for my slot?', answer: 'When your quote is ready we email you a link. Open it, accept the advertising terms and pay by card. Your slot is booked on the run the moment the payment goes through, and the confirmation email is your receipt.' },
+  { question: 'Is HST included in the quote?', answer: 'Your quote shows the price, the HST and the total separately, so you see exactly what you pay before you pay it.' },
+  { question: 'Do I see my door hanger before it is printed?', answer: 'Yes. We send you a proof to check. You approve it or tell us what to change on the same page, and nothing is printed until you approve it.' },
+  { question: 'What size should my artwork be?', answer: 'Send a PDF, or a PNG or JPEG large enough to print sharply. If a file is too small, the upload tells you the exact size needed.' },
+  { question: 'Can I cancel a paid slot?', answer: 'Yes. Before you approve your proof you get the full amount back. After that, printing has started, so the distribution part is refunded. The terms page has the details.' },
   { question: 'How fast do you reply?', answer: 'We reply to every request within one business day.' },
 ];

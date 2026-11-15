@@ -1,5 +1,19 @@
 [
   {
+    "id": "r2",
+    "title": "R2 part 1: quotes paid online, proofs, refunds with approvals, and every notice",
+    "date": "2026-11-15",
+    "summary": "Built 2026-11-15. Schema marker 0027. Change records: docs/changes/r2-migrations.md. Not deployed: no server yet; card payments switch on with the owner's Stripe keys (OWNER_STEPS 11).",
+    "points": [
+      "Pay your quote online. The quote email opens your request page with the price, the HST, the total and the pay-by date. Tick the advertising terms and pay by card on one page: the slot is booked on...",
+      "Proofs. We send a proof before anything is printed. Approve it, or say what to change, from your request page or your account. Approving a paid slot sends it to print.",
+      "Artwork at print size. An image below print size is refused with the exact size needed; PDFs are welcome.",
+      "Updates on your request page and in your account list every step we emailed you about.",
+      "Emails at every step: quote ready, one reminder before the pay-by date, quote expired, paid and booked (the receipt), payment did not go through (also a text), refund sent, cancelled, proof ready,...",
+      "How it works, FAQ (five new answers), the advertiser guide and the terms (quotes and payment, proofs, cancellations and refunds) say how it all works."
+    ]
+  },
+  {
     "id": "r1",
     "title": "R1: slot-request MVP on the new platform",
     "date": null,
@@ -11,6 +25,16 @@
       "The shared phone line: this app holds no phone key and shows no number of its own.",
       "No reviews, ratings or testimonials are written. No statistic was added.",
       "The existing site, kept. Every page, URL, anchor, price and piece of copy of the old site is imported: /, /contact, /blog, /blog/<slug>, the five /areas/<slug> pages, the calculator with every..."
+    ]
+  },
+  {
+    "id": "r1-3",
+    "title": "Release 1.3: About and advertiser guide pages, kit 0.1.7",
+    "date": "2026-11-15",
+    "summary": "Built 2026-11-15. Schema marker unchanged. Change record: docs/changes/2026-11-15-r1-3-pages.md.",
+    "points": [
+      "About (what AdRunners does, industry exclusivity, the rate card, areas) and the advertiser guide (the written advertiser chapters, public at /guide), in the footer, the sitemap and llms.txt.",
+      "No crawler is restricted in robots.txt or at the door; the Search Console and Bing verification slot; pages survive browser translation (kit 0.1.7)."
     ]
   },
   {
