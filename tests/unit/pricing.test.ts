@@ -5,7 +5,7 @@ import type { SiteData } from '@/lib/site-types';
 // The rate card as seeded by db/migrations/0008 (the numbers of the original site).
 const site: SiteData = {
   settings: { dist_base_cents_per_door: 8, bundle_discount_pct: 10, qty_min: 500, qty_max: 25000, qty_step: 500 },
-  areas: [['Mississauga', 1], ['Oakville', 1.05], ['Etobicoke', 1], ['Brampton', 0.97], ['Burlington', 1.08]].map(([name, m]) => ({ slug: String(name).toLowerCase(), name: String(name), icon: null, headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: Number(m), households: null, updated_at: '', runs: [] })),
+  areas: [['Mississauga', 1], ['Oakville', 1.05], ['Etobicoke', 1], ['Brampton', 0.97], ['Burlington', 1.08]].map(([name, m]) => ({ slug: String(name).toLowerCase(), name: String(name), icon: null, headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: Number(m), households: null, updated_at: '', runs: [], map: null })),
   slot_types: [], industries: [],
   rates: [['print_base', '4x7', 0.06], ['print_base', '4x9', 0.075], ['print_base', '4x11', 0.09], ['print_base', '5.5x8.5', 0.11], ['color_mult', 'Full Colour', 1], ['color_mult', 'One Side Colour', 0.82], ['color_mult', 'Black & White', 0.6],
     ['sides_mult', 'Single Sided', 1], ['sides_mult', 'Double Sided', 1.55], ['paper_add', 'Standard', 0], ['paper_add', 'Heavy Stock (16pt)', 0.008], ['paper_add', 'Premium (18pt)', 0.014],

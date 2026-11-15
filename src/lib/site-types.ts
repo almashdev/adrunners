@@ -3,6 +3,8 @@ export interface SiteRun { id: string; run_date: string; capacity: number; open_
 export interface SiteArea {
   slug: string; name: string; icon: string | null; headline: string; intro: string; meta_title: string; meta_description: string;
   dist_mult: number; households: number | null; updated_at: string; runs: SiteRun[];
+  /** The coverage map an Admin uploaded (served at /area-map/<slug>), or null. v changes on each upload. */
+  map: { type: 'image/png' | 'image/jpeg' | 'application/pdf'; label: string | null; v: number } | null;
 }
 export interface SiteData {
   settings: Record<string, string | number | boolean>;
