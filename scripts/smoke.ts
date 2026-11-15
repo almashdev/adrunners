@@ -240,6 +240,25 @@ try {
   const finance0 = await signIn('finance');
   ok('artwork: Finance reads only', (await up(PNG, 'a.png', 'image/png', { cookie: finance0 })).status === 409);
 
+  // area coverage maps (Admin, Settings, Areas): only an Admin, PNG/JPEG/PDF read from the bytes, shown on the area page
+  const mapUp = (bytes: Uint8Array, type: string, cookie: string, extra: Record<string, string> = {}) => {
+    const fd = new FormData(); fd.set('area_id', sql(`select id from app.area where slug = 'oakville'`)); fd.set('label', 'Oakville <b>north</b>');
+    for (const [k, v] of Object.entries(extra)) fd.set(k, v);
+    if (bytes.length) fd.set('file', new File([bytes], 'map.png', { type }));
+    return fetch(`${BASE}/api/area-map`, { method: 'POST', body: fd, headers: { origin: BASE, cookie } });
+  };
+  ok('area map: no sign-in, no upload', (await mapUp(PNG, 'image/png', '')).status === 401);
+  ok('area map: Finance cannot set a map and nothing stays', (await mapUp(PNG, 'image/png', finance0)).status === 409 && sql(`select count(*) from app.area where map_key is not null`) === '0');
+  ok('area map: a script named .png is refused', (await mapUp(text('<script>alert(1)</script>'), 'image/png', admin)).status === 415);
+  const mapOk = await mapUp(PNG, 'image/png', admin);
+  ok('area map: an Admin uploads a PNG', mapOk.status === 200 && sql(`select map_key ~ '^area-maps/' and map_label !~ '[<>]' from app.area where slug = 'oakville'`) === 't', String(mapOk.status));
+  const mapPage = await (await get('/areas/oakville')).text();
+  ok('area map: the area page shows it', /src="\/area-map\/oakville\?v=\d+"/.test(mapPage) && /Coverage map/.test(mapPage));
+  const mapFile = await get('/area-map/oakville');
+  ok('area map: served inline as the image, nothing can run', mapFile.status === 200 && mapFile.headers.get('content-type') === 'image/png' && mapFile.headers.get('x-content-type-options') === 'nosniff' && /sandbox/.test(mapFile.headers.get('content-security-policy') ?? '') && new Uint8Array(await mapFile.arrayBuffer()).length === PNG.length, `${mapFile.status} ${mapFile.headers.get('content-type')} ${mapFile.headers.get('content-security-policy')}`);
+  ok('area map: an area without one is a 404', (await get('/area-map/brampton')).status === 404 && !/area-map\/brampton/.test(await (await get('/areas/brampton')).text()));
+  ok('area map: an Admin takes it off', (await mapUp(new Uint8Array(0), '', admin, { remove: '1' })).status === 200 && (await get('/area-map/oakville')).status === 404);
+
   // the shared phone line through the hub
   ok('no shared number yet: the phone page says so', /not connected yet/.test(await (await get('/staff/phone', { cookie: admin })).text()));
   S.line.number = '+1 555 0100';

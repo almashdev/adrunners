@@ -19,7 +19,7 @@ export function proxy(req: NextRequest) {
     return new NextResponse('This form was sent from another website, so it was not accepted. Open the site and try again.', { status: 403 });
   }
   // Uploaded files carry their own stricter policy (no scripts at all, sandboxed); the page policy must not replace it.
-  if (path.startsWith('/api/artwork/') && req.method === 'GET') {
+  if ((path.startsWith('/api/artwork/') || path.startsWith('/area-map/')) && req.method === 'GET') {
     const res = NextResponse.next();
     res.headers.set('content-security-policy', "default-src 'none'; sandbox");
     return res;
