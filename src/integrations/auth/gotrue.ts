@@ -29,6 +29,11 @@ export function goTrue(c: GoTrueConfig, f: typeof fetch = fetch): AuthAdapter {
     return r.status < 300 && hash ? { hash } : { status: r.status, code: code(r.body) };
   };
   return {
+    async deleteUser(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+      const r = await call(`/admin/users/${id}`, { method: 'DELETE' });
+      return !!r && (r.status < 300 || r.status === 404);
+    },
     async signUp(email, password, name) {
       const r = await link('signup', email, { password, data: { name } });
       if (r.fail) return r.fail;

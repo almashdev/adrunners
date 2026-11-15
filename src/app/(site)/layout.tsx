@@ -1,4 +1,5 @@
 import { Beacon } from '@/features/site/Beacon'
+import { GamePopup } from '@/features/games/GamePopup'
 import { SiteJsonLd } from '@/features/site/JsonLd'
 import { SiteProvider } from '@/features/site/SiteContext'
 import { siteData } from '@/server/site'
@@ -14,6 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteJsonLd site={site} />
       {children}
       <Beacon />
+      <GamePopup />
     </SiteProvider>
   )
 }

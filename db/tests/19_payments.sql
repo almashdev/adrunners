@@ -2,6 +2,8 @@
 -- text too), a proof approved moves a paid slot to artwork approved, refunds stay within what was taken and above the
 -- Finance limit wait for an Admin who did not ask, and the daily job reminds and expires quotes.
 select test.suite('19_payments');
+-- This suite covers paying; the e-signed terms are covered in 20_campaigns_terms_changes.sql.
+update app.setting set value = 'false' where key = 'terms_esign';
 insert into app.staff (id, email, name, role, owner) values ('00000000-0000-0000-0000-0000000019b9', 'admin2@example.test', 'Ari Admin', 'admin', false);
 create function pg_temp.d(p_staff text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$
   select app.door(('00000000-0000-0000-0000-' || lpad(p_staff, 12, '0'))::uuid, 'aal2', p_call, p_name, p) $$;

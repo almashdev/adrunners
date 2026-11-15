@@ -1,9 +1,9 @@
 [
   {
     "id": "r2",
-    "title": "R2 part 1: quotes paid online, proofs, refunds with approvals, and every notice",
+    "title": "R2: quotes paid online, proofs, refunds, bundles, promo codes, signed terms, changes and every notice",
     "date": "2026-11-15",
-    "summary": "Built 2026-11-15. Schema marker 0027. Change records: docs/changes/r2-migrations.md. Not deployed: no server yet; card payments switch on with the owner's Stripe keys (OWNER_STEPS 11).",
+    "summary": "Built 2026-11-15 in two parts. Schema marker 0030 (part 1 ended at 0027). Change records: docs/changes/r2-migrations.md. Not deployed: no server yet; card payments switch on with the owner's Stripe keys (OWNER_STEPS 11).",
     "points": [
       "Pay your quote online. The quote email opens your request page with the price, the HST, the total and the pay-by date. Tick the advertising terms and pay by card on one page: the slot is booked on...",
       "Proofs. We send a proof before anything is printed. Approve it, or say what to change, from your request page or your account. Approving a paid slot sends it to print.",

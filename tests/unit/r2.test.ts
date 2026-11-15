@@ -15,7 +15,7 @@ describe('R2 notices', () => {
     for (const c of R2.filter((x) => x.startsWith('advertiser_'))) expect(NOTICE_TITLE[c as EmailCode], c).toBeTruthy();
   });
   it('only urgent moments have a text, each short, plain and naming no business', () => {
-    expect(Object.keys(URGENT_TEXT).sort()).toEqual(['advertiser_artwork_reminder', 'advertiser_payment_failed']);
+    expect(Object.keys(URGENT_TEXT).sort()).toEqual(['advertiser_artwork_reminder', 'advertiser_balance_overdue', 'advertiser_payment_failed']);
     for (const [code, make] of Object.entries(URGENT_TEXT)) {
       const t = make!(CATALOGUE[code as EmailCode].sample);
       expect(t.length, code).toBeLessThan(320);

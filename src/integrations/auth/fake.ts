@@ -13,6 +13,10 @@ export class FakeAuth implements AuthAdapter {
   private token(email: string, kind: LinkKind) { const t = randomUUID().replace(/-/g, ''); this.tokens.set(t, { email, kind }); return t; }
   private session(p: Person): AuthSession { const accessToken = `fake-${randomUUID()}`; this.access.set(accessToken, p.email); return { accessToken, user: { id: p.id, email: p.email, name: p.name } }; }
 
+  async deleteUser(id: string) {
+    for (const [email, p] of this.people) if (p.id === id) this.people.delete(email);
+    return true;
+  }
   async signUp(email: string, password: string, name: string) {
     if (password.length < 10) return fail('weak', WORDS.weak);
     if (this.people.get(email)?.confirmed) return fail('exists', WORDS.exists);

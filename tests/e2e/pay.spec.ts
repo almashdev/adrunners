@@ -30,8 +30,9 @@ test('quote, pay, artwork, proof: the booking ends at artwork approved', async (
   await shape(page, '/my-request quote');
   await axe(page, '/my-request quote');
   await page.getByRole('button', { name: 'Pay $452.00 and book' }).click();
-  await expect(page.locator('input[name="terms"]:invalid')).toHaveCount(1);
-  await page.getByLabel(/I accept the/).check();
+  await expect(page.locator('input[name="signer"]:invalid')).toHaveCount(1);
+  await page.getByLabel('Your full name, as your signature').fill('Pat Payer');
+  await page.getByLabel(/I sign the/).check();
   await page.getByRole('button', { name: 'Pay $452.00 and book' }).click();
   await expect(page).toHaveURL(/\/pay\/[A-Za-z0-9_-]+$/);
   await axe(page, '/pay');
