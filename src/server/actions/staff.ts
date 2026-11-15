@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { e164, requestHubCall } from '@almash/kit/comms';
 import { redirect } from 'next/navigation';
 import { env } from '@/lib/env';
-import { Refusal } from '../db';
+import { payments } from '@/integrations/payments';
+import { Refusal, rpc } from '../db';
 import { currentStaff, door, type DoorCall } from '../staff';
 
 // Every staff write goes through one action and then through the door. The action names here are the only ones a
@@ -13,6 +14,8 @@ const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbe
   booking_move: { call: 'staff_do', fields: ['id', 'to'] },
   booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents'] },
   booking_note: { call: 'staff_do', fields: ['id', 'note'] },
+  booking_quote: { call: 'staff_do', fields: ['id', 'amount', 'note'] },
+  proof_send: { call: 'staff_do', fields: ['id', 'note'] },
   lead_status: { call: 'staff_do', fields: ['id', 'to'] },
   lead_take: { call: 'staff_do', fields: ['id'] },
   todo_close: { call: 'staff_do', fields: ['id'] },
@@ -83,4 +86,31 @@ export async function callOnLine(_prev: { message: string }, form: FormData): Pr
   const r = await requestHubCall(env.hubInternalUrl && k.id && k.secret ? { base: env.hubInternalUrl, keyId: k.id, secret: k.secret } : null, { to: t.phone, staffId: staff.id, about: t.about, name: t.name });
   if (!r.ok) return { message: r.message };
   redirect(r.url);
+}
+
+interface Ready { ready: boolean; declined?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
+
+/** Refunds: Finance or an Admin asks (within the Finance limit it goes at once); above the limit an Admin who did not
+ *  ask approves. The database decides who may and how much; then the processor is asked and its answer recorded. */
+export async function refundAct(_prev: ActState, form: FormData): Promise<ActState> {
+  const staff = await currentStaff();
+  if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
+  const decide = form.get('_action') === 'refund_decide';
+  const p = decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true' }
+    : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500) };
+  let r: Ready;
+  try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : 'refund_ask', p); }
+  catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
+  revalidatePath('/staff', 'layout');
+  if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
+  try {
+    const out = await payments().adapter.refund({ paymentIntentId: r.intent_id ?? null, chargeId: r.charge_id ?? null, amountCents: r.amount_cents ?? 0, idempotencyKey: r.key ?? `refund:${r.ask_id}`, metadata: { reference: r.number ?? '', refund_ask_id: r.ask_id ?? '' } });
+    if (out.status !== 'failed' && out.status !== 'canceled') await rpc('refund_event', { p: { refund_id: out.id, status: out.status, amount: out.amountCents, intent_id: r.intent_id ?? null, charge_id: r.charge_id ?? null } });
+    await rpc('refund_result', { p: { id: r.ask_id, ok: out.status !== 'failed' && out.status !== 'canceled', error: out.failureReason } });
+    revalidatePath('/staff', 'layout');
+    return out.status === 'failed' || out.status === 'canceled' ? { ok: false, message: 'The payment provider refused the refund. Nothing was refunded.' } : { ok: true, message: 'Refund sent. The advertiser is emailed.' };
+  } catch {
+    await rpc('refund_result', { p: { id: r.ask_id, ok: false, error: 'The payment provider did not answer.' } }).catch(() => undefined);
+    return { ok: false, message: 'The payment provider did not answer, so nothing was refunded. Ask again in a moment.' };
+  }
 }

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
+import { whitePng } from '../fixtures/png';
 
 /** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. Entrance fades are let finish first: a frame
  * caught half way through a fade is not what a reader sees (endless loops such as the marquee are left running). */
@@ -44,7 +45,9 @@ export const alertOf = (page: Page) => page.getByRole('alert').and(page.locator(
 export const clearVisitorLimit = () => { sql(`delete from app.rate_limit_hits where key like 'capture:%'`); };
 
 export const unique = (p: string) => `${p}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
-export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+/** A print-size artwork file, and one far too small for print. */
+export const PNG = whitePng();
+export const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 /** A panel (dialog, pop-up, card) lies inside the window and nothing inside it runs past either side (the reference platform's Release 46). */
 export async function panelFits(page: Page, panel: Locator) {

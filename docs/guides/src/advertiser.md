@@ -24,12 +24,36 @@ sort: 10
 3. **Your slot requests** lists each request with its area, run date, slot and artwork.
 4. Forgot your password? Press **Forgot your password** and choose a new one from the link we email you.
 
+## Pay your quote {#pay}
+> blurb: One page, and your slot is booked.
+
+1. When your quote is ready we email you. Open **See the quote and pay** in the email, or your request from your account.
+2. Check the price, the HST and the pay-by date.
+3. Tick the box to accept the advertising terms and press the pay button.
+4. Enter your card on the secure card form and pay. Your slot is booked at once and the confirmation email is your receipt.
+
+> Tip: A card that does not go through charges nothing. You get an email and a text with a link to try again.
+
 ## Send your artwork {#artwork}
 > blurb: A print-ready file for your slot.
 
 1. In your account, open the request and press **Upload artwork**.
-2. Upload a PNG, a JPEG or a PDF. You see "Uploaded. Thank you." when it is in.
-3. We check it and mark it approved before the run is printed.
+2. Upload a PDF, or a PNG or JPEG at print size. A file that is too small is refused with the exact size needed.
+3. Send it by the artwork due date in your booking email. If it is missing close to the date, we email and text you once.
+
+## Approve your proof {#proof}
+> blurb: Nothing is printed until you say yes.
+
+1. We email you when your proof is ready. Download it from your account.
+2. Check every word, price and phone number.
+3. Press **Approve the proof**, or write what to change and press **Ask for changes**. We send a new proof for every change.
+
+## Cancel or get a refund {#refund}
+> blurb: Write to us; the terms say what comes back.
+
+1. Write to us with your request number.
+2. Before you approve your proof, the full amount comes back. The terms page has the rest.
+3. You get an email when the refund is sent. Banks take 5 to 10 business days to show it.
 
 ## Follow your request {#status}
 > blurb: What each status means.
@@ -37,8 +61,8 @@ sort: 10
 | Status | What it means |
 | --- | --- |
 | Received. We are on it. | We are preparing your price |
-| Quote sent. Check your email. | Your price is in your email |
-| Booked on the run. | Your slot is on the run |
+| Quote ready. Pay to book. | Your price is ready to pay |
+| Paid and booked on the run. | Your slot is on the run |
 | Artwork approved. | Your file is ready to print |
 
 ## If something goes wrong {#trouble}
@@ -49,6 +73,10 @@ sort: 10
 | "That run is full, pick another date" | Choose the next run date, or **Ask us for the next date** |
 | "Your industry is taken on that run" | Pick another date; one business per industry goes on each run |
 | "That file type is not accepted" | Upload a PNG, a JPEG or a PDF |
+| "Print needs at least" a size | Upload a larger image, or a PDF |
+| "This quote has expired" | Reply to the quote email and we send a fresh one |
+| "Tick the box to accept the advertising terms" | Tick the box above the pay button |
+| Your card is declined | Nothing was charged; try again or use another card |
 | "The upload did not finish" | Check your connection and press **Upload artwork** again |
 | "That link has expired or was already used" | Ask for a new sign-in link on the sign-in page |
 | "We could not send that just now" | Wait a moment and press **Send slot request** again |

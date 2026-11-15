@@ -16,6 +16,9 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 1. Open **Settings**. Change a value and press **Save** beside it.
 2. The **Rate card** holds the print price per piece and the multipliers for colour, sides, paper, quantity breaks and frequency.
 3. Runs: the advertiser slots per run, the day of the month a run goes out and how many months are planned ahead.
+4. Payments: the HST rate, the days a quote can be paid, when the one reminder goes, the Finance refund limit and the version of the advertising terms. Change the terms version whenever the terms page changes.
+5. Artwork: the days before a run when artwork is due, and the smallest image size for print.
+6. Card payments switch on once the Stripe keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
 
@@ -56,3 +59,5 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 | A place page is not in search | It needs a delivery area and its population and coordinates with a source |
 | A staff member still sees AdRunners after leaving | Press **Switch off** under **Staff**; their session ends at once |
 | An estimate looks wrong | Check the **Rate card** and the audit log for a recent change |
+| A refund waits under **Approvals** | Approve it if you did not ask for it; the person who asked cannot |
+| "Card payments are not switched on yet" on the pay page | The Stripe keys are not on the server yet (owner steps) |

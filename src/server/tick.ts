@@ -5,6 +5,7 @@ import { rpc } from './db';
 import { hubComms } from '@/integrations/hub-comms';
 import { gscSync, indexNow } from '@/integrations/search';
 import { sendDue } from './outbox';
+import { sendNotices } from './notices';
 import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
 import { setting } from '@/lib/site-types';
@@ -20,6 +21,7 @@ const torontoOffset = (now: Date): number => {
 };
 
 const jobs: Job[] = [
+  { name: 'notices', every: 1, run: () => sendNotices() },
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'texts', every: 1, run: () => sendTexts() },
   { name: 'hub_line', every: 15, run: () => syncLine() },
@@ -27,6 +29,7 @@ const jobs: Job[] = [
   { name: 'indexnow', every: 60, run: () => sendIndexNow() },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
+  { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'rate_limit_purge', dailyAt: '03:20', run: () => rpc('rate_limit_purge') },
   { name: 'visitor_purge', dailyAt: '03:30', run: () => rpc('job_visitor_purge') },
   { name: 'requests_waiting', dailyAt: '09:00', weekdays: [1, 2, 3, 4, 5], run: async (now) => {

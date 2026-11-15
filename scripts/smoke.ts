@@ -7,6 +7,7 @@
 // inside 2 seconds), a full run refused in plain words, the cross-site guard, staff pages as every role, the
 // internal API contract (kit conformance), and suspension ending access.
 import { startStack } from './stack.ts';
+import { whitePng } from '../tests/fixtures/png.ts';
 import { report, runConformance } from '../packages/kit/src/internal/conformance.ts';
 import { auditPage, titleOf } from '../packages/kit/src/seo/quality.ts';
 import { runAudit } from '../packages/kit/src/seo/audit.ts';
@@ -43,7 +44,7 @@ try {
   }
   const home = await (await get('/')).text();
   ok('home keeps the original sections and anchors', ['id="how-it-works"', 'id="why-adrunners"', 'id="areas"', 'id="calculator"', 'id="contact"'].every((a) => home.includes(a)));
-  ok('home shows no hard-coded phone number while the shared line is not set', !/647/.test(home));
+  ok('home shows no hard-coded phone number while the shared line is not set', !/\(?647\)?[ .-]?\d{3}[ .-]?\d{4}/.test(home));
   ok('area page shows open runs from the database', /slots open/.test(await (await get('/areas/oakville')).text()));
   for (const p of ['/nope', '/areas/atlantis', '/blog/..%2F..%2Fstaff', '/blog/no-such-post', '/distribution/menu-drops/oakville', '/distribution/door-hangers/atlantis', '/my-request/abc']) ok(`${p} answers 404`, (await get(p)).status === 404, String((await get(p)).status));
 
@@ -199,7 +200,8 @@ try {
   ok('a request for a place without a run is a lead for Sales', placeLead.status === 200 && sql(`select kind from app.lead where email = 'ajax@example.test'`) === 'place_lead');
 
   // artwork upload (as staff here; the browser tests cover the advertiser's own upload)
-  const PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
+  const PNG = Uint8Array.from(whitePng());
+  const TINY = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
   const artId = sql(`select id from app.slot_booking where number = '${second.number}'`);
   const up = (bytes: Uint8Array, name: string, type: string, headers: Record<string, string> = { cookie: admin }, booking = artId) => {
     const fd = new FormData(); fd.set('booking_id', booking); fd.set('file', new File([bytes], name, { type }));
@@ -213,6 +215,8 @@ try {
   ok('artwork: a script named .png is refused (the type is read from the bytes)', (await up(text('<script>alert(1)</script>'), 'x.png', 'image/png')).status === 415);
   ok('artwork: an SVG named .png is refused', (await up(text('<?xml version="1.0"?><svg/>'), 'x.png', 'image/png')).status === 415);
   ok('artwork: an empty file is refused', (await up(new Uint8Array(0), 'x.png', 'image/png')).status === 400);
+  const tiny = await up(TINY, 'tiny.png', 'image/png');
+  ok('artwork: an image below print size is refused with the exact size needed', tiny.status === 422 && /1 by 1 pixels\. Print needs at least 1275 by 3300 pixels/.test(((await tiny.json()) as { message: string }).message));
   sql(`update app.setting set value = '1' where key = 'artwork_max_mb'`);
   ok('artwork: a file over the size cap is refused', (await up(new Uint8Array(1024 * 1024 + 200_000).fill(0x20), 'big.pdf', 'application/pdf')).status === 413);
   sql(`update app.setting set value = '25' where key = 'artwork_max_mb'`);
@@ -270,7 +274,7 @@ try {
 
   // ---- the beacon
   const beat = await fetch(`${BASE}/api/t`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': '203.0.113.9', 'user-agent': 'Mozilla/5.0 smoke' }, body: JSON.stringify({ k: 'page', p: '/pricing?x=1' }) });
-  ok('the beacon records a page view without a query string or an address', beat.status === 204 && sql(`select count(*) from app.visitor_signal where path = '/pricing' and visitor !~ '203'`) === '1', `${beat.status} ${sql(`select count(*) from app.visitor_signal where path = '/pricing'`)}`);
+  ok('the beacon records a page view without a query string or an address', beat.status === 204 && sql(`select count(*) from app.visitor_signal where path = '/pricing' and visitor !~ '203\\.0\\.113'`) === '1', `${beat.status} ${sql(`select count(*) from app.visitor_signal where path = '/pricing'`)}`);
   ok('a crawler is not counted', (await fetch(`${BASE}/api/t`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': '203.0.113.10', 'user-agent': 'Googlebot/2.1' }, body: JSON.stringify({ k: 'page', p: '/faq' }) })).status === 204 && sql(`select count(*) from app.visitor_signal where path = '/faq'`) === '0');
   ok('an SEO tool reads the public pages (no crawler is refused)', (await get('/', { 'user-agent': 'AhrefsBot/7.0' })).status === 200);
   ok('a search crawler is kept out of the portal', (await get('/staff', { 'user-agent': 'Googlebot/2.1' })).status === 403);

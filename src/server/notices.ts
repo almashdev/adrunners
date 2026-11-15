@@ -1,0 +1,56 @@
+import 'server-only';
+import { buildEmail, isEmailCode, URGENT_TEXT } from '@/emails/catalogue';
+import { dollarsCents } from '@/lib/money';
+import { setting } from '@/lib/site-types';
+import { rpc } from './db';
+import { siteData } from './site';
+
+// Notices (R2): the database writes one row per moment (a quote sent, a payment, a proof, a reminder), whichever
+// screen, webhook or job caused it. The minute tick renders each in AdRunners' email look and queues it; an urgent
+// one also goes out as a text on the shared line when the advertiser has a phone. The advertiser sees the same notice
+// on their request page and in their account. Email is the default channel; text is only for urgent notices.
+
+interface Due { id: string; code: string; audience: 'advertiser' | 'staff'; urgent: boolean; to: string | null; phone: string | null; vars: Record<string, unknown> }
+
+const money = (cents: unknown): string | undefined => (typeof cents === 'number' ? dollarsCents(cents) || undefined : undefined);
+const longDate = (v: unknown): string | undefined => {
+  if (typeof v !== 'string' || !v) return undefined;
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T12:00:00Z` : v);
+  return Number.isNaN(d.getTime()) ? undefined : d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : 'America/Toronto' });
+};
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'yes' : 'no') : undefined);
+
+/** The words the templates read, from the facts the database gave. */
+export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: string): Record<string, string | undefined> {
+  const v = n.vars;
+  return {
+    name: str(v.name), number: str(v.number), area: str(v.area), slot_type: str(v.slot_type), run_date: longDate(v.run_date), artwork_due: longDate(v.artwork_due),
+    quote: money(v.quote_cents), tax: money(v.tax_cents), total: money(v.total_cents), expires: longDate(v.quote_expires_at), note: n.code === 'advertiser_quote_ready' ? str(v.quote_note) : n.code === 'advertiser_proof_ready' ? str(v.proof_note) : str(v.note),
+    paid: n.audience === 'staff' || 'paid_cents' in v ? (money(v.paid_cents) ?? str(v.paid)) : str(v.paid), refund: money(v.refund_cents), card: str(v.card_last4),
+    error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: str(v.review_url),
+    url: n.audience === 'staff' ? `${origin}/staff/bookings/${str(v.booking_id) ?? ''}`
+      : `${origin}/my-request/${str(v.token) ?? ''}`
+  };
+}
+
+export async function sendNotices(): Promise<{ sent: number; texts: number }> {
+  const due = await rpc<Due[]>('notices_due', { p_limit: 50 });
+  if (!due.length) return { sent: 0, texts: 0 };
+  const site = await siteData();
+  const origin = setting(site, 'site_origin');
+  const brand = { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined };
+  const done: Array<{ id: string; text: string | null }> = [];
+  for (const n of due) {
+    if (!isEmailCode(n.code)) { done.push({ id: n.id, text: null }); continue; }
+    const base = noticeVars(n, origin);
+    const vars = n.code === 'advertiser_run_done' ? { ...base, url: `${origin}/request` } : n.code === 'staff_approval_needed' ? { ...base, url: `${origin}/staff/approvals` } : base;
+    if (n.to) {
+      const mail = buildEmail(n.code, vars, brand);
+      await rpc('email_queue', { p_to: n.to, p_code: n.code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `notice:${n.id}` });
+    }
+    const text = n.urgent && n.phone ? URGENT_TEXT[n.code]?.(vars) ?? null : null;
+    done.push({ id: n.id, text });
+  }
+  await rpc('notices_sent', { p: done });
+  return { sent: done.length, texts: done.filter((d) => d.text).length };
+}
