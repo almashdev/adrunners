@@ -15,6 +15,7 @@ const footerLinks = [
   { href: '/blog', label: 'Blog' },
   { href: '/areas', label: 'All Areas' },
   { href: '/pricing', label: 'Pricing Guide' },
+  { href: '/bundles', label: 'Bundles' },
   { href: '/about', label: 'About' },
   { href: '/faq', label: 'FAQ' },
   { href: '/guide', label: 'Advertiser Guide' },

@@ -6,6 +6,8 @@ import { hubComms } from '@/integrations/hub-comms';
 import { gscSync, indexNow } from '@/integrations/search';
 import { sendDue } from './outbox';
 import { sendNotices } from './notices';
+import { sendDigests } from './digests';
+import { runDocumentJobs } from './documents';
 import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
 import { setting } from '@/lib/site-types';
@@ -30,6 +32,10 @@ const jobs: Job[] = [
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
+  { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },
+  { name: 'documents', every: 1, run: async () => runDocumentJobs(setting(await siteData(), 'site_origin')) },
+  { name: 'digest_morning', dailyAt: '07:40', run: (now) => sendDigests('morning', now) },
+  { name: 'digest_eod', dailyAt: '17:40', weekdays: [1, 2, 3, 4, 5], run: (now) => sendDigests('eod', now) },
   { name: 'rate_limit_purge', dailyAt: '03:20', run: () => rpc('rate_limit_purge') },
   { name: 'visitor_purge', dailyAt: '03:30', run: () => rpc('job_visitor_purge') },
   { name: 'requests_waiting', dailyAt: '09:00', weekdays: [1, 2, 3, 4, 5], run: async (now) => {

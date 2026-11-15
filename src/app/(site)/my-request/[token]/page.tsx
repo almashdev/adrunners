@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { runDate } from '@/features/request/OpenRuns'
-import { PayQuote, ProofAnswer } from '@/features/pay/QuoteActions'
+import { toBlocks } from '@almash/kit/esign'
+import { ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
 import { btn, card, h2, Page } from '@/features/site/Page'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
@@ -12,7 +13,13 @@ import { siteData } from '@/server/site'
 
 interface Mine { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string
   quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; proof_note: string | null
-  terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ code: string; at: string }> }
+  terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ code: string; at: string }>
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number
+  campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null
+  changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
+  cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
+const CHANGE: Record<string, string> = { waiting: 'With our team', approved: 'Done', declined: 'Not possible' }
+const cap = (w: string | null) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Card')
 const WORDS: Record<string, string> = { requested: 'Received. We are on it.', quoted: 'Quote ready. Pay to book.', booked: 'Paid and booked on the run.', artwork_ok: 'Artwork approved.', printed: 'Printed.', delivered: 'Delivered.', cancelled: 'Cancelled.' }
 const PROOF: Record<string, string> = { none: 'Not sent yet', sent: 'Ready for you to check', approved: 'Approved', changes: 'Changes asked, a new proof is coming' }
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto' })
@@ -23,8 +30,12 @@ export const metadata = meta({ title: 'Your Slot Request', description: 'The sta
 // Opened by the long token in each email. The token is the key: it shows this one request and nothing else.
 export default async function MyRequestPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ sent?: string }> }) {
   const [{ token }, q, site] = await Promise.all([params, searchParams, siteData()])
-  const r = /^[0-9a-f]{64}$/.test(token) ? await rpc<Mine | null>('my_request', { p_token: token }) : null
+  const [r, agreement] = /^[0-9a-f]{64}$/.test(token) ? await Promise.all([rpc<Mine | null>('my_request', { p_token: token }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' })]) : [null, null]
   if (!r) notFound()
+  const terms = toBlocks(agreement?.body ?? '').map((b, i) => b.t === 'title' ? null : b.t === 'h' ? <h3 key={i} className="pt-2 font-semibold">{b.text}</h3> : b.t === 'li' ? <p key={i} className="pl-3">{b.text}</p> : <p key={i}>{b.text}</p>)
+  const saved = r.saved_card?.last4 ? `${cap(r.saved_card.brand)} ending ${r.saved_card.last4}` : null
+  const open = !['cancelled', 'delivered'].includes(r.status)
+  const waiting = r.changes.some((c) => c.status === 'waiting')
   const quoteOpen = r.quote_open
   const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', WORDS[r.status] ?? r.status], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
     ['Slot', r.slot_type], ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? dollarsCents(r.estimate_cents) : null],
@@ -44,15 +55,24 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
             <section className={card} data-testid="quote" aria-labelledby="quote-h">
               <h2 id="quote-h" className="font-display text-xl font-bold text-black">{r.paid_at ? 'Your receipt' : 'Your quote'}</h2>
               <dl className="mt-3 divide-y divide-border text-sm">
+                {r.base_cents && r.base_cents !== r.quote_cents ? <div className="flex justify-between py-2"><dt className="text-mid">Slot price</dt><dd className="font-medium text-black">{dollarsCents(r.base_cents)}</dd></div> : null}
+                {r.bundle_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Bundle saving</dt><dd className="font-medium text-emerald-800">-{dollarsCents(r.bundle_cents)}</dd></div>}
+                {r.late_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Late booking</dt><dd className="font-medium text-black">{dollarsCents(r.late_cents)}</dd></div>}
+                {r.promo_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Code {r.promo_code}</dt><dd className="font-medium text-emerald-800">-{dollarsCents(r.promo_cents)}</dd></div>}
                 <div className="flex justify-between py-2"><dt className="text-mid">Price</dt><dd className="font-medium text-black">{dollarsCents(r.quote_cents)}</dd></div>
                 <div className="flex justify-between py-2"><dt className="text-mid">HST</dt><dd className="font-medium text-black">{dollarsCents(r.tax_cents)}</dd></div>
                 <div className="flex justify-between py-2"><dt className="font-semibold text-black">Total</dt><dd className="font-bold text-black">{dollarsCents(r.total_cents)}</dd></div>
                 {r.paid_at ? <div className="flex justify-between py-2"><dt className="text-mid">Paid</dt><dd className="font-medium text-black">{day(r.paid_at)}</dd></div>
                   : r.quote_expires_at ? <div className="flex justify-between py-2"><dt className="text-mid">Pay by</dt><dd className="font-medium text-black">{day(r.quote_expires_at)}</dd></div> : null}
+                {!r.paid_at && r.paid_cents > 0 && <><div className="flex justify-between py-2"><dt className="text-mid">Paid so far</dt><dd className="font-medium text-black">{dollarsCents(r.paid_cents)}</dd></div>
+                  <div className="flex justify-between py-2"><dt className="font-semibold text-black">Left to pay</dt><dd className="font-bold text-black">{dollarsCents(r.balance_cents)}</dd></div></>}
                 {r.refunded_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Refunded</dt><dd className="font-medium text-black">{dollarsCents(r.refunded_cents)}</dd></div>}
               </dl>
               {r.quote_note && !r.paid_at && <p className="mt-3 whitespace-pre-wrap text-sm text-black">{r.quote_note}</p>}
-              {quoteOpen ? <PayQuote token={token} total={dollarsCents(r.total_cents)} termsVersion={r.terms_version} />
+              {r.promo_problem && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">Your code {r.promo_code}: {r.promo_problem} Take it off to pay the new total.</p>}
+              {quoteOpen && <PromoForm token={token} code={r.promo_code} />}
+              {r.terms_signed && r.paid_at && <p className="mt-3 text-sm text-mid">You signed the advertising terms. The signed copy is under Documents in <Link href="/account#documents" className="underline">your account</Link>.</p>}
+              {quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} />
                 : r.status === 'requested' && !r.paid_at ? <p className="mt-3 text-sm text-mid">This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</p> : null}
             </section>
           ) : null}
@@ -67,6 +87,24 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
           {(r.proof_status === 'approved' || r.proof_status === 'changes') && (
             <p role="status" className={`${card} text-sm font-semibold text-black`}>{r.proof_status === 'approved' ? 'Your proof is approved and goes to print.' : 'Thank you. We are making the changes you asked for and send you a new proof.'}</p>
           )}
+          {r.campaign && (
+            <section className={card} aria-labelledby="campaign-h">
+              <h2 id="campaign-h" className={`${h2} text-xl`}>Campaign {r.campaign.number}</h2>
+              <p className="mt-1 text-sm text-mid">Slots booked together share the bundle saving.</p>
+              <ul className="mt-3 divide-y divide-border text-sm" data-testid="campaign">{r.campaign.slots.map((c) => <li key={c.number} className="flex justify-between gap-4 py-2">
+                {c.token === token ? <span className="font-semibold text-black">{c.number} (this slot)</span> : <Link href={`/my-request/${c.token}`} className="font-semibold text-brand-dark underline underline-offset-2">{c.number}</Link>}
+                <span className="text-mid">{c.area ?? ''}{c.run_date ? `, ${runDate(c.run_date)}` : ''}, {WORDS[c.status] ?? c.status}</span></li>)}</ul>
+            </section>)}
+          {(open || r.changes.length > 0) && (
+            <section className={card} aria-labelledby="change-h">
+              <h2 id="change-h" className={`${h2} text-xl`}>Change, extra run or cancel</h2>
+              {r.changes.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="changes">{r.changes.map((c) => <li key={c.id} className="py-2">
+                <p className="flex justify-between gap-4"><span className="text-black">{c.what}{c.run_date ? `, ${runDate(c.run_date)}` : ''}</span><span className="font-semibold text-brand-dark">{CHANGE[c.status] ?? c.status}</span></p>
+                {c.answer && <p className="mt-1 text-mid">{c.answer}</p>}
+                {c.new_token && <p className="mt-1"><Link href={`/my-request/${c.new_token}`} className="font-semibold text-brand-dark underline underline-offset-2">Open extra run {c.new_number}</Link></p>}</li>)}</ul>}
+              {open && !waiting && <ChangeForm token={token} paid={!!r.paid_at} refund={r.cancel_refund_cents ? dollarsCents(r.cancel_refund_cents) : r.paid_cents > 0 ? dollarsCents(0) : null}
+                runs={r.runs.map((x) => ({ id: x.id, label: runDate(x.run_date) }))} />}
+            </section>)}
           {r.notices.length > 0 && (
             <section className={card} aria-labelledby="updates-h">
               <h2 id="updates-h" className={`${h2} text-xl`}>Updates</h2>

@@ -18,6 +18,7 @@ const longDate = (v: unknown): string | undefined => {
   const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T12:00:00Z` : v);
   return Number.isNaN(d.getTime()) ? undefined : d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : 'America/Toronto' });
 };
+const METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Another way' };
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'yes' : 'no') : undefined);
 
 /** The words the templates read, from the facts the database gave. */
@@ -28,9 +29,20 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
     quote: money(v.quote_cents), tax: money(v.tax_cents), total: money(v.total_cents), expires: longDate(v.quote_expires_at), note: n.code === 'advertiser_quote_ready' ? str(v.quote_note) : n.code === 'advertiser_proof_ready' ? str(v.proof_note) : str(v.note),
     paid: n.audience === 'staff' || 'paid_cents' in v ? (money(v.paid_cents) ?? str(v.paid)) : str(v.paid), refund: money(v.refund_cents), card: str(v.card_last4),
     error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: str(v.review_url),
+    what: str(v.what), new_run_date: longDate(v.new_run_date), answer: str(v.answer), balance: money(v.balance_cents), method: METHOD[str(v.method) ?? ''] ?? str(v.method),
+    code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original),
     url: n.audience === 'staff' ? `${origin}/staff/bookings/${str(v.booking_id) ?? ''}`
       : `${origin}/my-request/${str(v.token) ?? ''}`
   };
+}
+
+/** Where a notice's button leads when it is not the booking's own page. */
+export function noticeUrl(code: string, v: Record<string, string | undefined>, origin: string): string | undefined {
+  if (code === 'advertiser_run_done' || code === 'advertiser_cancellation_confirmed') return `${origin}/request`;
+  if (code === 'staff_approval_needed') return `${origin}/staff/approvals`;
+  if (code === 'advertiser_terms_signed') return `${origin}/account#documents`;
+  if (code === 'advertiser_game_code' || code === 'advertiser_game_code_reminder' || code === 'advertiser_promo_last_day') return `${origin}/request?promo=${encodeURIComponent(v.code ?? '')}`;
+  return undefined;
 }
 
 export async function sendNotices(): Promise<{ sent: number; texts: number }> {
@@ -43,7 +55,7 @@ export async function sendNotices(): Promise<{ sent: number; texts: number }> {
   for (const n of due) {
     if (!isEmailCode(n.code)) { done.push({ id: n.id, text: null }); continue; }
     const base = noticeVars(n, origin);
-    const vars = n.code === 'advertiser_run_done' ? { ...base, url: `${origin}/request` } : n.code === 'staff_approval_needed' ? { ...base, url: `${origin}/staff/approvals` } : base;
+    const vars = { ...base, url: noticeUrl(n.code, base, origin) ?? base.url };
     if (n.to) {
       const mail = buildEmail(n.code, vars, brand);
       await rpc('email_queue', { p_to: n.to, p_code: n.code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `notice:${n.id}` });
