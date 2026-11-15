@@ -90,3 +90,20 @@ Resend (unused), Vercel Analytics, Vercel Speed Insights, the Almash hub contact
 | Landing-page add-on | Keep as a sellable add-on on the slot booking. |
 | Dead Resend routes, MDX example, shadcn starter, unused hooks and PNGs, Vercel analytics | Remove; replaced by the outbox, Guides, kit UI, first-party beacon. |
 | `ignoreBuildErrors`, `unoptimized` images | Turn type errors on; keep the image optimizer closed (inventory row "Image optimizer path closed"). |
+
+## Side branch claude/improve-design-animations-Te3ht
+
+Read 2026-11-15 (one commit `b3de21b`, "Build full backend + admin and client portals", never merged into `main`). Despite the name it changes no design or animation: it adds a Supabase backend (`supabase/migrations/001..003`), an `/account` client portal, an `/admin` portal, Stripe checkout and API routes on top of the old v0 site. Item by item against `almash-rebuild`:
+
+| Item on the branch | Decision |
+|---|---|
+| Tables `adrunners_clients`, `_campaigns`, `_quotes`, `_invoices`, `_bundles` | Already in almash-rebuild: `app.advertiser`, `app.campaign`, `app.slot_booking` with quotes and pay links (`0026`, `0029`), `app.payment*` (`0025`), bundle savings (`0029`). |
+| `adrunners_pricing_rules` + Admin pricing editor + calculator reading the database (`CalculatorSection`) | Already in almash-rebuild: `app.rate`, `app.area.dist_mult` and settings, edited in Staff, Settings, Rate card; `src/lib/pricing.ts` reads them. |
+| `adrunners_zones` + Admin zones page | Already in almash-rebuild as `app.area` (areas from the database, Places gazetteer). |
+| `adrunners_zone_maps` (a map image or PDF per zone, uploaded by Admin) | **Ported now** (`0031_area_maps`): Settings, Areas uploads a PNG, JPEG or PDF per area; the area page shows it. |
+| `adrunners_inventory` (slots by format door hanger, flyer, postcard; side front or back; size full, half or quarter; slots remaining) and the client "inventory" page | Partly in almash-rebuild: runs with capacity, open slots shown on the area and request pages, one advertiser per industry per run. Not ported: front or back and half or quarter slot sizes and the postcard format have no prices or print specs anywhere and would change the rate card model; recorded as an open question for the owner, not built on a guess. |
+| Client portal: campaigns, campaign detail with artwork upload, quotes accept or decline, invoices with pay button, settings, order form | Already in almash-rebuild: `/account`, `/my-request/<token>`, `/pay/<token>`, artwork upload with type and print-size checks, quotes paid online. |
+| Admin: dashboard, clients, campaigns, invoices, quotes, bundles | Already in almash-rebuild: Staff overview, Slot requests, Leads, Approvals, Promo codes, Runs, Settings. |
+| Stripe Checkout routes and webhook | Already in almash-rebuild (kit payments, signed webhook). The branch's routes trusted the browser's amount; not reused. |
+| Admin login by a shared password cookie (`lib/admin-auth.ts`, `middleware.ts`), service-role Supabase client in pages | Not worth porting: replaced by hub SSO with two-step sign-in and the door; the branch read tables from pages with a service key. |
+| `.env.example` names (Supabase, Stripe, admin password) | Not ported: no secrets were in the branch; the rebuild has its own env names. |

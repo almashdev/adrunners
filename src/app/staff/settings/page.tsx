@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation'
 import { Act, sinput } from '@/features/staff/Act'
+import { AreaMapUpload } from '@/features/staff/AreaMapUpload'
 import { Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'
 
 interface Settings { settings: Array<{ key: string; value: string | number | boolean; label: string; section: string }>
-  areas: Array<{ id: string; name: string; dist_mult: number; households: number | null; dwellings_houses: number | null; data_source: string | null; active: boolean }>
+  areas: Array<{ id: string; name: string; dist_mult: number; households: number | null; dwellings_houses: number | null; data_source: string | null; active: boolean; slug: string; map_type: string | null; map_label: string | null }>
   rates: Array<{ kind: string; key: string; value: number }>; staff: Array<{ id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }>
   audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
 const RATE_KIND: Record<string, string> = { print_base: 'Print, dollars per piece', color_mult: 'Colour multiplier', sides_mult: 'Sides multiplier', paper_add: 'Paper, dollars added per piece', qty_break: 'Quantity break multiplier', freq_mult: 'Frequency multiplier' }
@@ -51,7 +52,8 @@ export default async function SettingsPage() {
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`h-${a.id}`}>Households</label><input id={`h-${a.id}`} name="households" inputMode="numeric" defaultValue={a.households ?? ''} className={sinput} /></div>
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`d-${a.id}`}>Houses</label><input id={`d-${a.id}`} name="dwellings_houses" inputMode="numeric" defaultValue={a.dwellings_houses ?? ''} className={sinput} /></div>
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`src-${a.id}`}>Source of the figures</label><input id={`src-${a.id}`} name="data_source" defaultValue={a.data_source ?? ''} className={sinput} /></div>
-              </Act></li>
+              </Act>
+              <AreaMapUpload areaId={a.id} slug={a.slug} name={a.name} hasMap={!!a.map_type} label={a.map_label} /></li>
             ))}
           </ul>
         </Panel>

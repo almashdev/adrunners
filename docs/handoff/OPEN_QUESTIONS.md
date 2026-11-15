@@ -22,3 +22,6 @@ Only decisions that block building. Each has a recommended default; the build pr
 
 7. **Which phone number is right?**
    Default: the shared Almash line from the hub. The number hard-coded in the existing site does not match it (one digit differs, EXISTING.md quality note 7); settings take the hub's number and the old one is not used.
+
+8. **Shared hanger slots: front or back, full, half or quarter, and postcards?**
+   An earlier GitHub branch (EXISTING.md, side branch section) sold slots by side and size and listed a postcard format, without prices or print specs. Default: one advertiser per industry per run, sold by the rate card as now; sides, sizes and postcards are added as rate card rows once their prices and specs are set.
