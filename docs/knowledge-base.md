@@ -56,12 +56,12 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 
 ## Settings (Admin > Settings; all rows of `app.setting`)
 
-Brand (name, origin, support email, reply promise; the phone number is set by the hub), email (sender, staff alert address, daily cap), runs (capacity, day of month, months ahead, run-due days), pricing (per-door price, bundle discount, calculator range, estimate note), leads, search (quality gate, minimum facts, scope, Search Console and IndexNow switches), signin (which sign-in methods are on), phone (texts on, missed-call To-do), runs (also the artwork size and count caps). The rate card and the area figures are on the same page.
+Brand (name, origin, support email, reply promise; the phone number is set by the hub), email (sender, staff alert address, daily cap), runs (capacity, day of month, months ahead, run-due days), pricing (per-door price, bundle discount, calculator range, estimate note), leads, search (quality gate, minimum facts, scope, Search Console and IndexNow switches), signin (which sign-in methods are on), phone (texts on, missed-call To-do, urgent texts to advertisers), payments (HST rate, quote days, reminder days, Finance refund limit, terms version), artwork (due days, smallest print image), runs (also the artwork size and count caps). The rate card and the area figures are on the same page.
 
 ## Tables, buckets, jobs (for the cutover plan)
 
 - The old site had no database, no buckets and no scheduled jobs. It used Vercel hosting, Vercel Analytics and Speed Insights (removed), the hub contact endpoint (replaced by this app's own capture) and the hub blog feed (kept, now sanitised).
-- Now: schema `app` (platform, leads, alerts, phone, search console, settings, areas, runs, advertisers, slot bookings, notes, search terms), schema `internal_api` (views). Jobs on the tick: outbox and texts every minute; hub_line every 15 minutes; gsc every 30; indexnow every hour; runs_plan, run_due, purges and the waiting-requests email once a day. One job by hand: `POST /api/tick?job=<name>`.
+- Now: schema `app` (platform, leads, alerts, phone, search console, settings, areas, runs, advertisers, slot bookings, notes, search terms), schema `internal_api` (views). Jobs on the tick: notices, outbox and texts every minute; booking_followups daily at 9:30; hub_line every 15 minutes; gsc every 30; indexnow every hour; runs_plan, run_due, purges and the waiting-requests email once a day. One job by hand: `POST /api/tick?job=<name>`.
 - Buckets: none. Artwork files are in the folder `STORAGE_DIR` on the server (keys `artwork/<yyyy>/<mm>/<uuid>.<ext>`), listed in `app.artwork_file`.
 - Cutover A (domain to the Almash server): DNS only. Cutover B (data): nothing to copy, the old site kept no data.
 
@@ -70,3 +70,4 @@ Brand (name, origin, support email, reply promise; the phone number is set by th
 | Release | What | Notes |
 |---|---|---|
 | R1 | Slot-request MVP on the new platform (two sessions: the core, then accounts, artwork, phone, search tools, places) | `docs/releases/r1.md` |
+| R2 part 1 | Quotes paid online (kit payments, Stripe), proofs, refunds with Admin approval, notices by email with urgent texts and in-page updates | `docs/releases/r2.md`; next: R2 part 2 (bundles, promo codes, saved cards, e-sign, change requests), then R2a apps |

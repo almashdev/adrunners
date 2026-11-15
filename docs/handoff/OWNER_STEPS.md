@@ -22,7 +22,9 @@ One line each, the exact button. Everything else is done or waits on these. Noth
 
 ## Before R2 (payments and advertiser accounts)
 
-11. **Stripe.** Create or sign in to the AdRunners Stripe account, accept the terms, enter the business details and the payout bank account.
+11. **Stripe.** Create or sign in to the AdRunners Stripe account, accept the terms, enter the business details and the payout bank account. Then in Developers > API keys, make a restricted key, and in Developers > Webhooks add `https://adrunners.ca/api/webhooks/stripe` with the events `payment_intent.succeeded`, `payment_intent.amount_capturable_updated`, `payment_intent.payment_failed`, `charge.refunded`, `refund.created`, `refund.updated`, `charge.dispute.created`. Paste the three values once when asked; they go to the server env as `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, with `PAYMENTS_PROVIDER=stripe`. Until then the pay page asks advertisers to reply for another way to pay; nothing is faked.
+11a. **Terms.** Read the new terms sections (quotes and payment, proofs, cancellations and refunds) at `/terms#advertising` with the lawyer, or tell Claude "approved". The refund rule written is: full refund before the proof is approved, distribution part after, none once the run is out.
+11b. **Review link (optional).** Admin > Settings > brand: paste the Google review link in "Where a finished campaign asks for a review" to add a review button to the delivered email.
 12. **Google sign-in.** Sign in to Google once when asked, so the OAuth client for advertiser Google sign-in and for Search Console can be made. Then Admin > Settings > Signin: switch "Advertisers may sign in with Google" on.
 
 ## Before R2a (apps)

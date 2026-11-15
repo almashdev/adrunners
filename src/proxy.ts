@@ -4,8 +4,10 @@ import { createShield, crossSiteWriteRefused, shieldResponse, unusedFrameworkPat
 // Before every page and route: the bot shield (blocked crawlers, no crawler in the portals), the cross-site write
 // guard, and a per-request nonce for the content security policy. Signed senders (/internal, webhooks, one-click
 // unsubscribe) check their own signatures.
-const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password'] });
+const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay'] });
 const TURNSTILE = 'https://challenges.cloudflare.com';
+// The card page loads the payment provider's own card frame; no other page may.
+const STRIPE = { script: 'https://js.stripe.com', frames: 'https://js.stripe.com https://hooks.stripe.com', api: 'https://api.stripe.com' };
 
 export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
@@ -24,9 +26,10 @@ export function proxy(req: NextRequest) {
   }
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
+  const pay = path.startsWith('/pay/');
   const csp = [
-    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}`, "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https:", "font-src 'self'", "connect-src 'self'", `frame-src ${TURNSTILE}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
+    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}${pay ? ` ${STRIPE.script}` : ''}`, "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https:", "font-src 'self'", `connect-src 'self'${pay ? ` ${STRIPE.api}` : ''}`, `frame-src ${TURNSTILE}${pay ? ` ${STRIPE.frames}` : ''}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
   ].join('; ');
   const h = new Headers(req.headers);
   h.set('x-nonce', nonce);

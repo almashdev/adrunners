@@ -5,13 +5,21 @@ import { fileSize } from '@/lib/file-size'
 import { Act, sinput } from '@/features/staff/Act'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
+import { RefundForm } from '@/features/staff/Refund'
+import { dollarsCents } from '@/lib/money'
 import { Badge, day, dollars, Panel, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Booking { id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
-  runs: Array<{ id: string; run_date: string; open_slots: number }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; notes: Array<{ at: string; body: string; by: string | null }> }
+  runs: Array<{ id: string; run_date: string; open_slots: number }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }> }
+interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
+  terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
+  payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
+  refunds: Array<{ id: string; amount_cents: number; reason: string; status: string; asked_by: string | null; created_at: string }> }
+const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' }
+const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' }
 const MOVE_LABEL: Record<string, string> = { quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' }
 
 export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
@@ -53,6 +61,28 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
               <div className="flex flex-col gap-2">{b.next.map((to) => <Act key={to} action="booking_move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet={to === 'cancelled'} />)}</div>)}
           </Panel>
+          {['requested', 'quoted'].includes(b.status) && staff.role !== 'finance' && (
+            <Panel title="Quote">
+              {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(b.money.quote_expires_at.slice(0, 10))}` : ''}.</p> : null}
+              <Act action="booking_quote" hidden={{ id: b.id }} label={b.money.quote_cents ? 'Send a new quote' : 'Send the quote'} className="space-y-3">
+                <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_amount">Price before HST, dollars</label>
+                  <input id="quote_amount" name="amount" inputMode="decimal" required defaultValue={b.money.quote_cents ? String(b.money.quote_cents / 100) : b.estimate_cents ? String(b.estimate_cents / 100) : ''} className={sinput} /></div>
+                <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_note">Note for the advertiser</label>
+                  <textarea id="quote_note" name="note" rows={2} maxLength={1000} defaultValue={b.money.quote_note ?? ''} className={`${sinput} py-2`} /></div>
+                <p className="text-xs text-mid">HST at {b.money.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to pay and book.</p>
+              </Act>
+            </Panel>)}
+          <Panel title="Payment">
+            {b.money.paid_at ? <p className="text-sm text-black">Paid {when(b.money.paid_at)}{b.money.terms_version ? `, terms ${b.money.terms_version} accepted` : ''}.</p> : <p className="text-sm text-mid">Not paid yet.</p>}
+            {b.money.payments.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="payments">{b.money.payments.map((y) => <li key={y.id} className="py-2"><p className="text-black">{dollarsCents(y.amount_cents)}, {PAY_WORD[y.status] ?? y.status}{y.card ? `, ${y.card}` : ''}{y.refunded_cents ? `, refunded ${dollarsCents(y.refunded_cents)}` : ''}</p><p className="text-xs text-mid">{when(y.created_at)}{y.error ? `: ${y.error}` : ''}</p></li>)}</ul>}
+            {b.money.refunds.length > 0 && <ul className="mt-3 space-y-1 text-sm text-mid">{b.money.refunds.map((a) => <li key={a.id}>Refund {dollarsCents(a.amount_cents)}: {a.status}, asked by {a.asked_by ?? 'staff'} ({a.reason})</li>)}</ul>}
+            {(staff.role === 'finance' || staff.role === 'admin') && b.money.payments.some((y) => y.kind === 'charge' && y.status === 'succeeded' && y.captured_cents > y.refunded_cents) && (
+              <RefundForm action="refund_ask" hidden={{ id: b.id }} label="Refund" className="mt-4 space-y-2">
+                <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="refund_amount">Refund, dollars</label><input id="refund_amount" name="amount" inputMode="decimal" required className={sinput} /></div>
+                <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="refund_reason">Why</label><input id="refund_reason" name="reason" required maxLength={500} className={sinput} /></div>
+                <p className="text-xs text-mid">Up to {dollarsCents(b.money.refund_limit_cents)} goes at once. Above that, another Admin approves it under Approvals.</p>
+              </RefundForm>)}
+          </Panel>
           <Panel title="Run and industry">
             <Act action="booking_set" hidden={{ id: b.id }} label="Save run and industry" className="space-y-3">
               <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="run_id">Run</label>
@@ -71,6 +101,16 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               </Act>)}
             {files.length > 0 && <ul className="mt-4 divide-y divide-border" data-testid="artwork-files">{files.map((f) => <li key={f.id} className="py-2 text-sm"><a href={`/api/artwork/${f.id}`} className="font-medium text-brand-dark underline underline-offset-2">{f.label || 'Artwork file'}</a><p className="text-xs text-mid">{fileSize(f.bytes)}, {f.by}, {when(f.created_at)}</p></li>)}</ul>}
             {staff.role !== 'finance' && !['printed', 'delivered', 'cancelled'].includes(b.status) && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={25} compact /></div>}
+            <div className="mt-4 border-t border-border pt-4">
+              <p className="text-sm text-black">Proof: <strong>{PROOF_WORD[b.money.proof_status] ?? b.money.proof_status}</strong></p>
+              {b.money.proof_note && <p className="mt-1 whitespace-pre-wrap text-sm text-mid">{b.money.proof_note}</p>}
+              {staff.role !== 'finance' && b.artwork_status !== 'missing' && b.money.proof_status !== 'approved' && !['printed', 'delivered', 'cancelled'].includes(b.status) && (
+                <Act action="proof_send" hidden={{ id: b.id }} label={b.money.proof_status === 'none' ? 'Send the proof' : 'Send a new proof'} className="mt-2 space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="proof_note">Note with the proof</label>
+                  <input id="proof_note" name="note" maxLength={1000} className={sinput} placeholder="For example: logo on the front, offer on the back" />
+                  <p className="text-xs text-mid">Upload the proof file above first. The advertiser downloads it from their account and approves it.</p>
+                </Act>)}
+            </div>
           </Panel>
         </div>
       </div>
