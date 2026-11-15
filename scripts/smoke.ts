@@ -27,7 +27,7 @@ try {
   ok('every response carries x-almash-schema', h.headers.get('x-almash-schema') === hj.schema && (await get('/')).headers.get('x-almash-schema') === hj.schema);
 
   // ---- public pages
-  const PAGES = ['/', '/areas', '/areas/mississauga', '/areas/oakville', '/areas/etobicoke', '/areas/brampton', '/areas/burlington', '/pricing', '/how-it-works', '/faq', '/request', '/contact', '/blog', '/blog/how-door-hangers-get-read', '/careers', '/privacy', '/terms'];
+  const PAGES = ['/', '/areas', '/areas/mississauga', '/areas/oakville', '/areas/etobicoke', '/areas/brampton', '/areas/burlington', '/pricing', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/blog/how-door-hangers-get-read', '/careers', '/privacy', '/terms'];
   const titles = new Map<string, string>(), descs = new Map<string, string>();
   for (const p of PAGES) {
     const r = await get(p); const html = await r.text();
@@ -272,7 +272,7 @@ try {
   const beat = await fetch(`${BASE}/api/t`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': '203.0.113.9', 'user-agent': 'Mozilla/5.0 smoke' }, body: JSON.stringify({ k: 'page', p: '/pricing?x=1' }) });
   ok('the beacon records a page view without a query string or an address', beat.status === 204 && sql(`select count(*) from app.visitor_signal where path = '/pricing' and visitor !~ '203'`) === '1', `${beat.status} ${sql(`select count(*) from app.visitor_signal where path = '/pricing'`)}`);
   ok('a crawler is not counted', (await fetch(`${BASE}/api/t`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': '203.0.113.10', 'user-agent': 'Googlebot/2.1' }, body: JSON.stringify({ k: 'page', p: '/faq' }) })).status === 204 && sql(`select count(*) from app.visitor_signal where path = '/faq'`) === '0');
-  ok('a blocked crawler is refused before the app', (await get('/', { 'user-agent': 'AhrefsBot/7.0' })).status === 403);
+  ok('an SEO tool reads the public pages (no crawler is refused)', (await get('/', { 'user-agent': 'AhrefsBot/7.0' })).status === 200);
   ok('a search crawler is kept out of the portal', (await get('/staff', { 'user-agent': 'Googlebot/2.1' })).status === 403);
   ok('the server log shows no error', !/Error:|TypeError|unhandled/i.test(S.log()), S.log().split('\n').filter((l) => /Error|unhandled/i.test(l)).slice(0, 3).join(' | '));
 } catch (e) {
