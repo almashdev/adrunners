@@ -17,6 +17,15 @@
   --brand-light: #E6F3FA;
   --mid: #6b6660;
   --border-color: #e2ddd8;
+  /* Motion tokens (owner design rules): slow in, slow out; micro-interactions 120 to 250 ms; nothing over 300 ms */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-press: 120ms;
+  --dur-fast: 180ms;
+  --dur-base: 250ms;
+  --dur-max: 300ms;
+  --stagger: 40ms;
+  --border-alpha: rgb(0 0 0 / 0.12);
 
   /* System Tokens */
   --background: var(--white);
@@ -188,15 +197,15 @@ html {
   background: linear-gradient(90deg, #2B92D9, #71C0F0);
   z-index: 100;
   transform-origin: left;
-  transition: transform 0.05s linear;
+  transition: transform 0.05s linear; /* progress bar: linear is right here */
 }
 
 /* ─── Fade Up (Intersection Observer) ───────────────────── */
 .fade-up {
   opacity: 0;
   transform: translateY(28px);
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.3s var(--ease-out),
+              transform 0.3s var(--ease-out);
 }
 .fade-up.visible {
   opacity: 1;
@@ -205,18 +214,18 @@ html {
 
 /* Stagger delays for grouped card animations */
 .stagger-1 { transition-delay: 0ms; }
-.stagger-2 { transition-delay: 100ms; }
-.stagger-3 { transition-delay: 200ms; }
-.stagger-4 { transition-delay: 300ms; }
-.stagger-5 { transition-delay: 400ms; }
-.stagger-6 { transition-delay: 500ms; }
+.stagger-2 { transition-delay: 40ms; }
+.stagger-3 { transition-delay: 80ms; }
+.stagger-4 { transition-delay: 120ms; }
+.stagger-5 { transition-delay: 160ms; }
+.stagger-6 { transition-delay: 200ms; }
 
 /* Slide variants */
 .fade-left {
   opacity: 0;
   transform: translateX(-32px);
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.3s var(--ease-out),
+              transform 0.3s var(--ease-out);
 }
 .fade-left.visible {
   opacity: 1;
@@ -226,8 +235,8 @@ html {
 .fade-right {
   opacity: 0;
   transform: translateX(32px);
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.3s var(--ease-out),
+              transform 0.3s var(--ease-out);
 }
 .fade-right.visible {
   opacity: 1;
@@ -241,8 +250,8 @@ html {
 .scale-in {
   opacity: 0;
   transform: scale(0.92);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.3s var(--ease-out),
+              transform 0.3s var(--ease-out);
 }
 .scale-in.visible {
   opacity: 1;
@@ -270,8 +279,8 @@ html {
   transform: skewX(-15deg);
   transition: none;
 }
-.btn-shimmer:hover::after {
-  animation: shimmer 0.65s ease-out forwards;
+@media (hover: hover) {
+  .btn-shimmer:hover::after { animation: shimmer 0.3s var(--ease-out) forwards; }
 }
 
 /* ─── Card Hover Glow ────────────────────────────────────── */
@@ -280,10 +289,12 @@ html {
               box-shadow 0.3s ease,
               border-color 0.3s ease;
 }
-.card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(43, 146, 217, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
-  border-color: rgba(43, 146, 217, 0.45);
+@media (hover: hover) {
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(43, 146, 217, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
+    border-color: rgba(43, 146, 217, 0.45);
+  }
 }
 
 /* ─── Floating Badge ─────────────────────────────────────── */
@@ -294,7 +305,7 @@ html {
 /* ─── Stats Counter ──────────────────────────────────────── */
 .stat-value {
   display: inline-block;
-  animation: count-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: count-up 0.3s var(--ease-out) both;
 }
 
 /* ─── Step Card Number ───────────────────────────────────── */
@@ -326,13 +337,15 @@ input[type="range"]::-webkit-slider-thumb {
   background: #2B92D9;
   border-radius: 50%;
   cursor: pointer;
-  border: 3px solid #fff;
+  border: 3px solid rgb(255 255 255 / 0.95);
   box-shadow: 0 2px 8px rgba(43, 146, 217, 0.4);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-  box-shadow: 0 4px 16px rgba(43, 146, 217, 0.5);
+@media (hover: hover) {
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 16px rgba(43, 146, 217, 0.5);
+  }
 }
 input[type="range"]::-moz-range-thumb {
   width: 22px;
@@ -340,7 +353,7 @@ input[type="range"]::-moz-range-thumb {
   background: #2B92D9;
   border-radius: 50%;
   cursor: pointer;
-  border: 3px solid #fff;
+  border: 3px solid rgb(255 255 255 / 0.95);
   box-shadow: 0 2px 8px rgba(43, 146, 217, 0.4);
 }
 
@@ -390,7 +403,7 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 500;
   transition: color 0.15s;
 }
-.prose a:hover { color: var(--brand-dark); }
+@media (hover: hover) { .prose a:hover { color: var(--brand-dark); } }
 .prose strong { font-weight: 700; color: var(--black); }
 .prose em { font-style: italic; }
 .prose ul, .prose ol {
@@ -483,3 +496,44 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
 /* The kit's guide, academy and deck screens colour links and buttons with --accent and --accent-fg. Here --accent is the
    pale brand tint (a background), so those screens get the text shade instead: links read at 4.5:1 on cream and white. */
 .lr, .gd { --accent: var(--brand-dark); --accent-fg: #ffffff; }
+
+/* ─── Design kit additions (owner design rules, Nov 20) ───────────────────────────────────────────────────────────── */
+/* Mobile rules: no iOS zoom on focus, no grey tap flash, no double-tap zoom on buttons, sheets do not scroll the page behind. */
+input, select, textarea { font-size: 16px; }
+a, button, [role='button'], summary, label { -webkit-tap-highlight-color: transparent; }
+button, [role='button'], a.btn, .btn { touch-action: manipulation; }
+dialog, [role='dialog'], .sheet, .popover { overscroll-behavior: contain; }
+.hero-full { min-height: 100dvh; }
+
+/* Press, busy and success on every button: a small squash on press that springs back (interruptible: a transition, not a keyframe). */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled), a.btn, .btn { transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-fast) var(--ease-in-out), background-color var(--dur-fast) var(--ease-in-out); }
+  button:not(:disabled):active, a.btn:active, .btn:active { transform: scale(0.97); }
+  button[aria-busy='true'] { cursor: progress; }
+  .success-pop { animation: success-pop var(--dur-base) var(--ease-out) both; }
+  /* Hover only where a hover exists */
+}
+@keyframes success-pop { 0% { transform: scale(0.9); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Skeletons shaped like the content, never a bare spinner. Reduced motion shows the still shape. */
+.skeleton { background: color-mix(in oklch, var(--mid) 14%, transparent); border-radius: 0.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { background-image: linear-gradient(90deg in oklch, transparent, color-mix(in oklch, var(--white) 55%, transparent), transparent); background-size: 200% 100%; animation: skeleton-sweep 1.4s ease-in-out infinite; }
+}
+@keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* The logo draws itself once in the hero: an outline runs round each shape, then the fill settles in. */
+.logo-draw path { stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='paused']) .logo-draw path { animation: logo-line 700ms var(--ease-in-out) calc(var(--i, 0) * 40ms) both, logo-fill 250ms var(--ease-out) calc(550ms + var(--i, 0) * 40ms) both; }
+}
+@keyframes logo-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes logo-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+
+/* Carousels: edges fade, cards snap */
+.carousel-track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; mask: linear-gradient(90deg, transparent, black 15% 85%, transparent); overscroll-behavior-x: contain; }
+.carousel-track > * { scroll-snap-align: start; flex: none; }
+
+/* The "Pause animations" control in the footer (and reduced motion) stops every transition and animation. */
+html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-motion='paused'] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html[data-motion='paused'] .fade-up, html[data-motion='paused'] .fade-left, html[data-motion='paused'] .fade-right, html[data-motion='paused'] .scale-in { opacity: 1 !important; transform: none !important; }

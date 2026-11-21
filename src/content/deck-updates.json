@@ -1,5 +1,19 @@
 [
   {
+    "id": "r48-port",
+    "title": "R48 port: ledger, run-time keys, native app, design rules, sturdier sign-in",
+    "date": "2026-11-20",
+    "summary": "Built 2026-11-20 on branch almash-rebuild, from the reference platform Release 48 upgrades that apply to AdRunners. Schema marker 0034. Change record: docs/changes/r48-port.md. Not deployed.",
+    "points": [
+      "A native app for iPhone and Android: your slots with their status and what needs doing next, updates, alerts and a Face ID or fingerprint unlock. Paying a quote, uploading artwork and approving a...",
+      "Faster pages. Every page shows its shape at once while it loads instead of a blank screen.",
+      "Smoother buttons and motion. Buttons press, load and confirm; the logo draws itself on the home page; Pause animations in the footer stops all motion.",
+      "Sign-in is safer. Look-alike letters in an email address no longer create a second account, and sign-in tries are counted per address.",
+      "Accounting (Finance and Admin): the trial balance, profit and loss, balance sheet, general ledger, GST/HST return and payouts owed, with manual entries, month close and CSV and PDF downloads. A...",
+      "Inputs are 16 pixels so phones do not zoom, and every staff page shows a skeleton while it loads."
+    ]
+  },
+  {
     "id": "r2",
     "title": "R2: quotes paid online, proofs, refunds, bundles, promo codes, signed terms, changes and every notice",
     "date": "2026-11-15",

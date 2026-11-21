@@ -1,8 +1,10 @@
 import 'server-only';
+import { clientIp as clientAddress } from '@/lib/identity';
 import { crossSiteWriteRefused } from '@almash/kit/security';
 
-export const clientIp = (req: Request): string | null =>
-  req.headers.get('cf-connecting-ip') ?? req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+// Cloudflare's CF-Connecting-IP only (Caddy takes traffic from Cloudflare's ranges and overwrites it). X-Forwarded-For is
+// never read: anyone can write it. A missing or malformed value is 'unknown', one shared rate-limit bucket.
+export const clientIp = (req: Request): string => clientAddress(req.headers);
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });

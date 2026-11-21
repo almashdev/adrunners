@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
+import { LogoDraw } from './LogoDraw'
 import Link from 'next/link'
 
 const stats = [
@@ -33,7 +33,7 @@ function AnimatedStat({ stat, delay }: { stat: typeof stats[0]; delay: number })
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? 'translateY(0)' : 'translateY(20px)',
-        transition: `opacity 0.7s ease ${delay}ms, transform 0.7s cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
+        transition: `opacity 0.3s ease ${delay}ms, transform 0.3s cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
       }}
     >
       <div className="font-display text-3xl font-extrabold text-white tracking-tight">
@@ -110,7 +110,7 @@ export function Hero() {
           background: 'radial-gradient(circle, rgba(43, 146, 217,0.18) 0%, transparent 65%)',
           top: '30%',
           left: '70%',
-          transition: 'left 0.12s ease-out, top 0.12s ease-out, opacity 0.7s',
+          transition: 'left 0.12s ease-out, top 0.12s ease-out, opacity 0.3s',
         }}
         aria-hidden="true"
       />
@@ -128,17 +128,10 @@ export function Hero() {
           style={{
             opacity: badgeVisible ? 1 : 0,
             transform: badgeVisible ? 'translateY(0)' : 'translateY(-12px)',
-            transition: 'opacity 0.5s ease, transform 0.5s cubic-bezier(0.22,1,0.36,1)',
+            transition: 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1)',
           }}
         >
-          <Image
-            src="/logo-white.svg"
-            alt="AdRunners"
-            width={220}
-            height={52}
-            priority
-            className="h-12 w-auto object-contain"
-          />
+          <LogoDraw className="h-12 w-auto" />
         </div>
 
         {/* Badge */}
@@ -147,7 +140,7 @@ export function Hero() {
           style={{
             opacity: badgeVisible ? 1 : 0,
             transform: badgeVisible ? 'translateY(0)' : 'translateY(-12px)',
-            transition: 'opacity 0.6s ease, transform 0.6s cubic-bezier(0.22,1,0.36,1)',
+            transition: 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1)',
           }}
         >
           <div className="badge-float inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/8 px-4 py-2 shadow-lg shadow-black/20">
@@ -166,7 +159,7 @@ export function Hero() {
           style={{
             opacity: headlineVisible ? 1 : 0,
             transform: headlineVisible ? 'translateY(0)' : 'translateY(24px)',
-            transition: 'opacity 0.75s ease, transform 0.75s cubic-bezier(0.22,1,0.36,1)',
+            transition: 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1)',
           }}
         >
           <h1 className="max-w-4xl text-center font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-left lg:text-6xl xl:text-7xl">
@@ -217,7 +210,7 @@ export function Hero() {
         <div className="mt-16 border-t border-white/10 pt-10">
           <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
             {stats.map((stat, i) => (
-              <AnimatedStat key={stat.display} stat={stat} delay={i * 120} />
+              <AnimatedStat key={stat.display} stat={stat} delay={i * 40} />
             ))}
           </div>
         </div>

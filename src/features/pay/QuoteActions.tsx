@@ -27,11 +27,11 @@ export function PayQuote({ token, total, termsVersion, terms, savedCard }: { tok
         <label htmlFor="signer" className="block text-sm font-semibold text-black">Your full name, as your signature</label>
         <input id="signer" name="signer" required minLength={2} maxLength={120} autoComplete="name" className="mt-1 min-h-[48px] w-full rounded-xl border border-border bg-white px-3 text-black" />
       </div>
-      <label className="flex items-start gap-3 text-sm text-black">
+      <label className="flex items-start gap-3 text-base text-black">
         <input type="checkbox" name="consent" required className="mt-1 h-5 w-5 accent-brand-dark" />
         <span>I sign the <Link href="/terms#advertising" className="font-semibold text-brand-dark underline underline-offset-2">advertising terms</Link> electronically, including the cancellation and refund rules, and my typed name has the same effect as a signature on paper.</span>
       </label>
-      {!savedCard && <label className="flex items-start gap-3 text-sm text-black"><input type="checkbox" name="keep_card" className="mt-1 h-5 w-5 accent-brand-dark" /><span>Keep my card for my next campaign (you can remove it from your account at any time).</span></label>}
+      {!savedCard && <label className="flex items-start gap-3 text-base text-black"><input type="checkbox" name="keep_card" className="mt-1 h-5 w-5 accent-brand-dark" /><span>Keep my card for my next campaign (you can remove it from your account at any time).</span></label>}
       <div className="flex flex-wrap gap-3">
         {savedCard && <button type="submit" name="saved" value="1" disabled={pending} className={button}>{pending ? 'Paying' : `Sign and pay ${total} with ${savedCard}`}</button>}
         <button type="submit" disabled={pending} className={savedCard ? quietButton : button}>{pending ? 'Opening the payment' : savedCard ? 'Pay with another card' : `Pay ${total} and book`}</button>
@@ -77,7 +77,7 @@ export function ChangeForm({ token, runs, paid, refund }: { token: string; runs:
       ) : <p className="text-sm text-mid">No other run in your area has room right now. Tell us under Something else and we find a date.</p>)}
       {kind === 'cancel' && <p className="text-sm text-black">{refund ? `By our cancellation terms, ${refund} comes back to you.` : 'Nothing was paid, so your request is cancelled at once.'}</p>}
       <div><label htmlFor="change-note" className="block text-sm font-semibold text-black">{kind === 'other' ? 'What should we change?' : 'Anything we should know (optional)'}</label>
-        <textarea id="change-note" name="note" rows={2} maxLength={1000} required={kind === 'other'} className="mt-1 w-full rounded-xl border border-border bg-white p-3 text-sm text-black" /></div>
+        <textarea id="change-note" name="note" rows={2} maxLength={1000} required={kind === 'other'} className="mt-1 w-full rounded-xl border border-border bg-white p-3 text-base text-black" /></div>
       <button type="submit" disabled={pending} className={kind === 'cancel' ? quietButton : button}>{kind === 'cancel' ? 'Cancel this slot' : 'Send my request'}</button>
       <Said s={s} />
     </form>
@@ -94,7 +94,7 @@ export function ProofAnswer({ token }: { token: string }) {
         <button type="submit" disabled={pending} className={button}>Approve the proof</button></form>
       <form action={run} className="space-y-2"><input type="hidden" name="token" value={token} /><input type="hidden" name="answer" value="change" />
         <label htmlFor="proof-note" className="block text-sm font-semibold text-black">What should we change?</label>
-        <textarea id="proof-note" name="note" rows={3} maxLength={1000} className="w-full rounded-xl border border-border bg-white p-3 text-sm text-black" />
+        <textarea id="proof-note" name="note" rows={3} maxLength={1000} className="w-full rounded-xl border border-border bg-white p-3 text-base text-black" />
         <button type="submit" disabled={pending} className={quietButton}>Ask for changes</button></form>
       <Said s={s} />
     </div>

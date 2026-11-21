@@ -34,6 +34,8 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Text check (dashes, focused tests, secrets, words that do not belong)
         run: bash scripts/check-text.sh
+      - name: Design rules (100vh, linear easing, hex borders, small inputs, hover outside hover media, motion over 300 ms)
+        run: npm run check:design --if-present || node scripts/check-design.mjs
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
       - uses: actions/setup-node@v4
@@ -46,7 +48,17 @@ jobs:
       - run: npm run test:unit
       - name: Database suite (every migration, every test, generated types compared)
         run: npm run test:db
-      - run: npm run build
+      - name: Ledger package (its own database suite, then the migration equals the package)
+        run: PGURL_BASE=postgres://postgres:postgres@localhost:5432 npm run test:ledger
+      - name: Build with a marker in every public key, then prove none was baked into the build
+        env:
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: BAKED_MARKER_TURNSTILE
+          TURNSTILE_SITE_KEY: BAKED_MARKER_TURNSTILE
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: BAKED_MARKER_STRIPE
+          STRIPE_PUBLISHABLE_KEY: BAKED_MARKER_STRIPE
+        run: |
+          npm run build
+          if grep -rIl "BAKED_MARKER" .next/static .next/server 2>/dev/null | grep -q .; then echo "A public key was baked into the build:"; grep -rIl "BAKED_MARKER" .next/static .next/server; exit 1; fi
       - name: Smoke, SEO audit and contract test against the standalone server
         run: npm run smoke
       - name: Browser tests at 375 and 1440 with axe (Playwright)
@@ -57,8 +69,22 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4
         with: { name: standalone, path: .next/standalone, retention-days: 3, include-hidden-files: true }
+  native:
+    # The native app (Expo): types and the API client tests on every run. The store build is EAS (docs/handoff/OWNER_STEPS.md).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: { run: { working-directory: apps/adrunners-native } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/adrunners-native/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: API client tests
+        run: npm test
   deploy:
-    needs: check
+    needs: [check, native]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/r')
     runs-on: ubuntu-24.04
     environment: production

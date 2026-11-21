@@ -28,7 +28,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const alerts = await door<Array<{ read_at: string | null }>>(staff, 'staff_read', 'alerts').catch(() => [] as Array<{ read_at: string | null }>)
   const unread = alerts.filter((a) => !a.read_at).length
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-dvh bg-cream">
       <header className="border-b border-border bg-black text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/staff" className="font-display text-lg font-extrabold">Ad<span className="text-brand">Runners</span> <span className="text-sm font-semibold text-white/60">staff</span></Link>

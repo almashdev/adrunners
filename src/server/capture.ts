@@ -48,7 +48,7 @@ export async function captureForm(req: Request): Promise<Response> {
   // A filled honeypot is a bot: answer as if it worked and record nothing.
   if (s(body.website, 200)) return json({ ok: true });
   const ip = clientIp(req);
-  if (!(await verifyTurnstile({ secret: env.turnstileSecret, token: s(body.turnstile, 2048), ip, allowMissingSecret: !env.isProduction }))) {
+  if (!(await verifyTurnstile({ secret: env.turnstileSecret, token: s(body.turnstile, 2048), ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction }))) {
     return json({ ok: false, message: 'We could not confirm you are a person. Tick the check again and send once more.' }, 400);
   }
   // the limit fails closed: when the check cannot run, the form is refused rather than left open

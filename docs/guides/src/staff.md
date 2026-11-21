@@ -91,6 +91,18 @@ A slot booked without artwork opens the To-do "Artwork missing".
 3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes.
 4. A discount game player becomes a lead with a To-do **Call ...**: call within the hour and help them send their first slot request.
 
+## Accounting (Finance and Admin) {#accounting}
+> blurb: The books: every payment posts by itself, you check and close the month.
+
+1. Open **Accounting**. Every card payment, payment recorded by hand, refund, distributor payout and chargeback is posted as a balanced entry within a minute, once. Dates are Toronto dates.
+2. Pick a view: **Trial balance**, **Profit and loss**, **Balance sheet**, **General ledger**, **GST/HST return** (by CRA line), **Payouts owed** or **Manual entries**. Press **Download CSV** or **Download PDF** to send a view to the accountant.
+3. For what the platform does not post itself (bank fees, printer bills, distributor pay, HST paid on bills, a remittance to the CRA), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
+4. A mistake is never edited. Use **Reverse a manual entry** with its entry number, then post the right one.
+5. On the 1st you get last month's statement by email. Check it against the bank and Stripe statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
+6. A payment that no slot booking claims waits in Unallocated payments until you move it with a manual entry. If an event cannot be posted, a To-do opens for Finance with the reason.
+
+> Watch out: Printing and distribution are booked by the share set in Settings (Payments, accounting). Confirm it with your accountant before the first month is closed.
+
 ## Your morning email {#digest}
 > blurb: What waits for your role, every morning.
 
