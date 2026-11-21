@@ -64,7 +64,7 @@ describe('advertiser sign-in adapters', () => {
   it('real adapter: asks the auth service with the service key, sends no email itself, and maps answers to plain words', async () => {
     const seen: Array<{ url: string; auth: string; body: Record<string, unknown> }> = [];
     const answers: Array<[number, unknown]> = [[200, { hashed_token: 'h1' }], [404, { error_code: 'user_not_found' }], [200, { properties: { hashed_token: 'h2' } }],
-      [200, { access_token: 'at', user: { id: 'u1', email: 'Pat@Example.test', user_metadata: { name: 'Pat' } } }], [400, { error_code: 'invalid_credentials' }], [403, { error_code: 'otp_expired' }]];
+      [200, { access_token: 'at', user: { id: 'u1', email: 'Pat@Example.test', email_confirmed_at: '2026-11-01T00:00:00Z', user_metadata: { name: 'Pat' } } }], [400, { error_code: 'invalid_credentials' }], [403, { error_code: 'otp_expired' }]];
     const f = (async (url: string, init: RequestInit) => { seen.push({ url, auth: (init.headers as Record<string, string>).authorization!, body: JSON.parse(String(init.body ?? '{}')) as Record<string, unknown> }); const [status, body] = answers.shift()!; return new Response(JSON.stringify(body), { status }); }) as unknown as typeof fetch;
     const a = goTrue({ url: 'http://auth.internal:9999/', serviceKey: 'service-key', google: true }, f);
     expect(await a.signUp('pat@example.test', 'a-long-password', 'Pat')).toEqual({ ok: true, value: { tokenHash: 'h1' } });

@@ -18,3 +18,7 @@ export function clientIp(h: { get(name: string): string | null }): string {
   const v = (h.get('cf-connecting-ip') ?? '').trim().slice(0, 45);
   return IPV4.test(v) || (v.includes(':') && IPV6.test(v)) ? v : 'unknown';
 }
+
+/** bcrypt (the auth service's hash) reads 72 bytes only, so a longer new password would be cut without a word: it is
+ *  refused instead, counted in bytes (checklist 2). */
+export const passwordTooLong = (p: string): boolean => new TextEncoder().encode(p).length > 72;

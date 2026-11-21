@@ -30,5 +30,6 @@ export const WORDS = {
   exists: 'That address already has an account. Sign in, or ask for a sign-in link.',
   weak: 'Choose a password of at least 10 characters.',
   expired: 'That link has expired or was already used. Ask for a new one.',
+  unconfirmed: 'Confirm your email address first: open the link we sent you, or ask for a sign-in link.',
   down: 'Sign-in is not available right now. Try again in a moment.'
 } as const;
