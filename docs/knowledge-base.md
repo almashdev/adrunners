@@ -52,6 +52,10 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 | Search Console, IndexNow, SEO page | `src/integrations/search`, `/staff/seo`, `/indexnow.txt`; `app.gsc_sync_begin`, `app.indexnow_due` (`0017`) |
 | Places | `@almash/kit/places`, `app.place`, `app.place_area`, `app.seo_page` (`0020`), `/staff/places` |
 | Logs, problem reports, browser errors | `/staff/logs`, `src/features/staff/Bug.tsx`, `src/app/error.tsx`, `POST /api/client-error` (`0018`) |
+| Ledger (the books) | `packages/ledger`, `0032_ledger.sql`, `scripts/ledger-params.mjs` (Toronto dates), `scripts/ledger-pkg.test.mjs`, `/staff/accounting` and its export, `src/server/ledger.ts` (the minute job and the statement email), `app.ledger_parts` (printing 4010, distribution 4000, HST 2100) |
+| Native app and its API | `apps/adrunners-native` (Expo, `ca.adrunners.app`), `/api/m/v1` (`src/features/mobile/contract.ts`, `src/server/mobile.ts`), `app.mobile_session`, `app.push_device` (`0033`) |
+| Public keys at run time | `src/lib/public-env.ts`, `GET /api/public-config`; never `process.env.NEXT_PUBLIC_` in source (a unit test and a CI build marker check) |
+| Design kit and its check | motion tokens, press, skeleton and logo line-draw in `src/app/globals.css`, `src/features/site/Skeleton.tsx`, `LogoDraw.tsx`, `MotionToggle.tsx`, `scripts/check-design.mjs` |
 | Checks | `scripts/check-text.sh`, `scripts/check-migrations.mjs`, `scripts/test-db.sh`, `tests/unit`, `scripts/smoke.ts`, `tests/e2e` (Playwright, run by `scripts/e2e.ts`; both start the stack in `scripts/stack.ts`) |
 
 ## Settings (Admin > Settings; all rows of `app.setting`)
@@ -71,4 +75,5 @@ Brand (name, origin, support email, reply promise; the phone number is set by th
 |---|---|---|
 | R1 | Slot-request MVP on the new platform (two sessions: the core, then accounts, artwork, phone, search tools, places) | `docs/releases/r1.md` |
 | R2 part 1 | Quotes paid online (kit payments, Stripe), proofs, refunds with Admin approval, notices by email with urgent texts and in-page updates | `docs/releases/r2.md` |
+| R48 port | In-house ledger and Accounting, native app and its API, run-time public keys, design kit and check, skeleton screens, sign-in hardening, BIMI logo | `docs/releases/r48-port.md`; schema 0034; next: `docs/handoff/NEXT.md` |
 | R2 part 2 | Campaigns and bundles, late booking, promo codes, e-signed terms and the document store, saved cards, payments by hand with a balance chase, change requests, extra runs and cancellations by tier, delete my account, discount game, staff digests, `/bundles` | `docs/releases/r2.md`; schema 0030; next: the rest of R2 (view-as, account merge, exports, PDF invoices, web push), then R2a apps |

@@ -23,6 +23,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 8. Games: the discount game on or off, the seconds before it shows, the exit-intent switch, the days a code lasts, the days before a person can play again, and the prizes with how often each is drawn.
 9. Email: staff digests on or off for the morning email and your end-of-day summary.
 10. Card payments switch on once the Stripe keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
+11. Accounting: the share of a slot price booked as printing (the rest is distribution), the card fee booked on each card payment, and the monthly statement email to Finance on or off. Finance and Admin use the **Accounting** page for the books.
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
 
