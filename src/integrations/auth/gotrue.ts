@@ -1,10 +1,11 @@
+import { foldIdentity } from '@/lib/identity';
 import { fail, WORDS, type AuthAdapter, type AuthResult, type AuthSession, type LinkKind } from './types';
 
 // The real adapter: the business's own auth service (the GoTrue API of the slim self-hosted Supabase set), reached
 // from the server only. One-time tokens are made with the service key and sent in AdRunners' own emails; the auth
 // service sends no email itself. No token and no password is ever logged.
 export interface GoTrueConfig { url: string; serviceKey: string; google: boolean }
-interface UserJson { id?: string; email?: string; user_metadata?: { name?: string; full_name?: string } }
+interface UserJson { id?: string; email?: string; email_confirmed_at?: string | null; confirmed_at?: string | null; user_metadata?: { name?: string; full_name?: string } }
 interface Body { access_token?: string; user?: UserJson; hashed_token?: string; properties?: { hashed_token?: string }; error_code?: string; code?: number | string; msg?: string; error?: string; error_description?: string }
 
 export function goTrue(c: GoTrueConfig, f: typeof fetch = fetch): AuthAdapter {
@@ -20,7 +21,10 @@ export function goTrue(c: GoTrueConfig, f: typeof fetch = fetch): AuthAdapter {
   const session = (b: Body): AuthResult<AuthSession> => {
     const u = b.user;
     if (!b.access_token || !u?.id || !u.email) return fail('down', WORDS.down);
-    return { ok: true, value: { accessToken: b.access_token, user: { id: u.id, email: u.email.toLowerCase(), name: u.user_metadata?.name ?? u.user_metadata?.full_name } } };
+    // a session counts only for an address the service has confirmed: an account is linked by its email, so an
+    // unproven address (auto-confirm left on, or a provider that does not vouch for it) must never reach one
+    if (!u.email_confirmed_at) return fail('invalid', WORDS.unconfirmed);
+    return { ok: true, value: { accessToken: b.access_token, user: { id: u.id, email: foldIdentity(u.email), name: u.user_metadata?.name ?? u.user_metadata?.full_name } } };
   };
   const link = async (type: LinkKind, email: string, extra: Record<string, unknown> = {}) => {
     const r = await call('/admin/generate_link', { body: { type, email, ...extra } });
