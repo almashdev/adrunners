@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useState, type ReactNode } from 'react'
-import { Trap, Turnstile } from '@/features/site/forms'
+import { useActionState, useEffect, useState, type ReactNode } from 'react'
+import { resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
 import { btn } from '@/features/site/Page'
 import { emailLink, newPassword, resetPassword, saveProfile, signIn, signUp, type FormState } from '@/server/actions/account'
 
@@ -67,6 +67,7 @@ export function SignUpForm() {
   const [state, run, pending] = useActionState(signUp, start)
   const [token, setToken] = useState('')
   const [trap, setTrap] = useState('')
+  useEffect(() => { if (state.message) resetBotCheck() }, [state])
   if (state.ok && state.message) return <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">{state.message}</p>
   return (
     <form action={run} className="relative space-y-4" data-testid="sign-up-form">

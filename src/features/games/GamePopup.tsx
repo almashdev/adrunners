@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSite } from '@/features/site/SiteContext'
-import { Consent, Trap, Turnstile } from '@/features/site/forms'
+import { Consent, resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
 
 // The discount game: pick one of three cards to reveal a discount on a first run. It shows once a visit, after the set
 // seconds or when a visitor on a computer moves to leave, never on pages where someone is paying, signing in or filling
@@ -59,6 +59,7 @@ export function GamePopup() {
     try {
       const res = await fetch('/api/game', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: form.email, name: form.name, phone: form.phone, remind: form.remind, consent_marketing: form.consent, website: form.website, turnstile: form.turnstile, path, device: device() }) })
+      resetBotCheck()
       const data = (await res.json().catch(() => null)) as { ok: boolean; message?: string; code: string; prize: string; ends_at: string } | null
       if (!res.ok || !data?.ok) { setState({ busy: false, error: data?.message ?? 'The game could not be played just now. Try again in a moment.' }); return }
       write('done')
