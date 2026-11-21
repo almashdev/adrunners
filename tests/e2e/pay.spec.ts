@@ -49,6 +49,8 @@ test('quote, pay, artwork, proof: the booking ends at artwork approved', async (
   // artwork, from staff here (the account spec covers the advertiser's own upload): too small first, then print size
   await staffSignIn(page, 'sales');
   await page.goto(`/staff/bookings/${id}`);
+  // the file field acts only once the page has hydrated (setInputFiles before that is lost on a fast runner)
+  await page.waitForLoadState('networkidle');
   const upload = page.locator('input[type="file"]').first();
   await upload.setInputFiles({ name: 'tiny.png', mimeType: 'image/png', buffer: TINY_PNG });
   await expect(alertOf(page).filter({ hasText: 'Print needs at least 1275 by 3300 pixels' })).toBeVisible();
