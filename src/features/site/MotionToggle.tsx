@@ -10,6 +10,8 @@ const write = (on: boolean) => { try { window.localStorage.setItem(KEY, on ? 'pa
 
 export function MotionToggle() {
   const [paused, setPaused] = useState(false)
+  // Reads the saved choice once after mount (localStorage does not exist on the server render).
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { const p = read(); setPaused(p); if (p) document.documentElement.dataset.motion = 'paused' }, [])
   const flip = () => {
     const next = !paused
