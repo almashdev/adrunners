@@ -25,6 +25,8 @@ test.describe('staff portal', () => {
     const id = sql(`select b.id from app.slot_booking b join app.advertiser a on a.id = b.advertiser_id where a.email = '${email}'`);
     await staffSignIn(page, 'sales');
     await page.goto(`/staff/bookings/${id}`);
+    // the file field works once the page is live (a file set before that has no handler to send it)
+    await page.waitForLoadState('networkidle');
     await page.locator('input[type="file"]').setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: PNG });
     await expect(page.getByTestId('artwork-files')).toContainText('front.png');
     expect(sql(`select artwork_status from app.slot_booking where id = '${id}'`)).toBe('received');
