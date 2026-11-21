@@ -30,7 +30,7 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
     paid: n.audience === 'staff' || 'paid_cents' in v ? (money(v.paid_cents) ?? str(v.paid)) : str(v.paid), refund: money(v.refund_cents), card: str(v.card_last4),
     error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: str(v.review_url),
     what: str(v.what), new_run_date: longDate(v.new_run_date), answer: str(v.answer), balance: money(v.balance_cents), method: METHOD[str(v.method) ?? ''] ?? str(v.method),
-    code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original),
+    code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents),
     url: n.audience === 'staff' ? `${origin}/staff/bookings/${str(v.booking_id) ?? ''}`
       : `${origin}/my-request/${str(v.token) ?? ''}`
   };
@@ -40,12 +40,15 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
 export function noticeUrl(code: string, v: Record<string, string | undefined>, origin: string): string | undefined {
   if (code === 'advertiser_run_done' || code === 'advertiser_cancellation_confirmed') return `${origin}/request`;
   if (code === 'staff_approval_needed') return `${origin}/staff/approvals`;
+  if (code === 'advertiser_birthday_credit') return `${origin}/account#rewards`;
   if (code === 'advertiser_terms_signed') return `${origin}/account#documents`;
   if (code === 'advertiser_game_code' || code === 'advertiser_game_code_reminder' || code === 'advertiser_promo_last_day') return `${origin}/request?promo=${encodeURIComponent(v.code ?? '')}`;
   return undefined;
 }
 
 export async function sendNotices(): Promise<{ sent: number; texts: number }> {
+  // the advertiser's choices first: a topic switched off is closed, a digest is held (locked and urgent notices go on)
+  await rpc('notice_gate');
   const due = await rpc<Due[]>('notices_due', { p_limit: 50 });
   if (!due.length) return { sent: 0, texts: 0 };
   const site = await siteData();
@@ -57,7 +60,8 @@ export async function sendNotices(): Promise<{ sent: number; texts: number }> {
     const base = noticeVars(n, origin);
     const vars = { ...base, url: noticeUrl(n.code, base, origin) ?? base.url };
     if (n.to) {
-      const mail = buildEmail(n.code, vars, brand);
+      const prefs = n.audience === 'advertiser' ? await rpc<string | null>('notify_token', { p_audience: 'advertiser', p_email: n.to }) : null;
+      const mail = buildEmail(n.code, vars, prefs ? { ...brand, prefsUrl: `${origin}/notifications/${prefs}` } : brand);
       await rpc('email_queue', { p_to: n.to, p_code: n.code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `notice:${n.id}` });
     }
     const text = n.urgent && n.phone ? URGENT_TEXT[n.code]?.(vars) ?? null : null;

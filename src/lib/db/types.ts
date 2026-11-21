@@ -87,6 +87,7 @@ export const FUNCTIONS = {
   notice_gate: {  },
   notices_due: { p_limit: 'integer' },
   notices_sent: { p: 'jsonb' },
+  notify_allows: { p_audience: 'text', p_code: 'text', p_to: 'text', p_channel: 'text' },
   notify_by_token: { p_token: 'text', p: 'jsonb' },
   notify_digest_take: { p_now: 'timestamp with time zone' },
   notify_token: { p_audience: 'text', p_email: 'text' },
@@ -240,6 +241,7 @@ export interface FnArgs {
   notice_gate: {  };
   notices_due: { p_limit?: number | null };
   notices_sent: { p: Json };
+  notify_allows: { p_audience: string; p_code: string; p_to: string; p_channel: string };
   notify_by_token: { p_token: string; p?: Json | null };
   notify_digest_take: { p_now?: string | null };
   notify_token: { p_audience: string; p_email: string };
@@ -391,6 +393,7 @@ export interface FnReturns {
   notice_gate: number;
   notices_due: Json;
   notices_sent: number;
+  notify_allows: boolean;
   notify_by_token: Json;
   notify_digest_take: Json;
   notify_token: string;
