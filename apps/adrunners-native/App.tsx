@@ -14,6 +14,7 @@ import { Bookings } from './src/screens/Bookings';
 import { Booking } from './src/screens/Booking';
 import { Updates } from './src/screens/Updates';
 import { Settings } from './src/screens/Settings';
+import { TermsGate } from './src/screens/TermsGate';
 
 type TabList = { Slots: undefined; Updates: undefined; Settings: undefined };
 type Stack = { Tabs: NavigatorScreenParams<TabList> | undefined; Booking: { number: string } };
@@ -37,6 +38,7 @@ function Main({ signedOut }: { signedOut: () => void }) {
         )}</S.Screen>
         <S.Screen name="Booking" options={{ title: 'Slot' }}>{({ route }) => <Booking number={route.params.number} />}</S.Screen>
       </S.Navigator>
+      <TermsGate />
     </NavigationContainer>
   );
 }

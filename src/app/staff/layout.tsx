@@ -7,16 +7,17 @@ import { redirect } from 'next/navigation'
 import { gateAllows } from '@almash/kit/learn'
 import { learn, LEARN } from '@/features/learn/server'
 import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
+import { TermsPopup, type TermsPending } from '@/features/choices/Popups'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'AdRunners staff', robots: { index: false, follow: false } }
 
 // One staff portal; the pages a person sees depend on the role, and the database enforces it (app.door).
-const NAV: Array<{ href: string; label: string; admin?: boolean }> = [
+const NAV: Array<{ href: string; label: string; admin?: boolean; money?: boolean; sales?: boolean }> = [
   { href: '/staff', label: 'Overview' }, { href: '/staff/bookings', label: 'Slot requests' }, { href: '/staff/leads', label: 'Leads' },
-  { href: '/staff/todos', label: 'To do' }, { href: '/staff/approvals', label: 'Approvals' }, { href: '/staff/promos', label: 'Promo codes' }, { href: '/staff/accounting', label: 'Accounting' }, { href: '/staff/runs', label: 'Runs' }, { href: '/staff/phone', label: 'Texts and calls' }, { href: '/staff/visitors', label: 'Visitors' },
+  { href: '/staff/todos', label: 'To do' }, { href: '/staff/approvals', label: 'Approvals' }, { href: '/staff/advertisers', label: 'Advertisers' }, { href: '/staff/data-checks', label: 'Details to fix' }, { href: '/staff/evidence', label: 'Fee evidence', money: true }, { href: '/staff/social', label: 'Content', sales: true }, { href: '/staff/promos', label: 'Promo codes' }, { href: '/staff/accounting', label: 'Accounting' }, { href: '/staff/runs', label: 'Runs' }, { href: '/staff/phone', label: 'Texts and calls' }, { href: '/staff/visitors', label: 'Visitors' },
   { href: '/staff/alerts', label: 'Alerts' }, { href: '/staff/seo', label: 'SEO' }, { href: '/staff/logs', label: 'Logs' }, { href: '/staff/guide', label: 'Guide' }, { href: '/staff/academy', label: 'Academy' },
-  { href: '/staff/settings', label: 'Settings', admin: true }, { href: '/staff/academy-setup', label: 'Academy setup', admin: true }, { href: '/staff/deck', label: 'Investor deck', admin: true }
+  { href: '/staff/notifications', label: 'Email choices' }, { href: '/staff/terms', label: 'Updated terms', admin: true }, { href: '/staff/settings', label: 'Settings', admin: true }, { href: '/staff/academy-setup', label: 'Academy setup', admin: true }, { href: '/staff/deck', label: 'Investor deck', admin: true }
 ]
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
@@ -27,6 +28,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   if (!gateAllows(path, LEARN) && (await learn.gate(staff.id).catch(() => null))?.blocked) redirect(LEARN.academy)
   const alerts = await door<Array<{ read_at: string | null }>>(staff, 'staff_read', 'alerts').catch(() => [] as Array<{ read_at: string | null }>)
   const unread = alerts.filter((a) => !a.read_at).length
+  const terms = await door<TermsPending | null>(staff, 'staff_read', 'terms_pending').catch(() => null)
   return (
     <div className="min-h-dvh bg-cream">
       <header className="border-b border-border bg-black text-white">
@@ -39,12 +41,13 @@ export default async function StaffLayout({ children }: { children: React.ReactN
         </div>
         <nav aria-label="Staff" className="staff-nav mx-auto max-w-7xl px-4">
           <ul className="flex flex-wrap gap-1 pb-2 text-sm font-semibold">
-            {NAV.filter((n) => (!n.admin || staff.role === 'admin') && (n.href !== '/staff/accounting' || staff.role === 'admin' || staff.role === 'finance')).map((n) => (
+            {NAV.filter((n) => (!n.admin || staff.role === 'admin') && (!n.money || staff.role === 'admin' || staff.role === 'finance') && (!n.sales || staff.role === 'admin' || staff.role === 'sales') && (n.href !== '/staff/accounting' || staff.role === 'admin' || staff.role === 'finance')).map((n) => (
               <li key={n.href}><Link href={n.href} className="inline-flex min-h-[40px] items-center justify-center text-center whitespace-normal sm:whitespace-nowrap rounded-lg px-3 text-white/80 hover:bg-white/10 hover:text-white">{n.label}{n.href === '/staff/alerts' && unread > 0 ? <span className="ml-1.5 rounded-full bg-brand-dark px-1.5 text-xs text-white">{unread}</span> : null}</Link></li>
             ))}
           </ul>
         </nav>
       </header>
+      <TermsPopup terms={terms} />
       <main className="staff-main mx-auto max-w-7xl px-4 py-8">{children}</main>
       <footer className="mx-auto max-w-7xl px-4 pb-10"><BugButton /></footer>
       <CallerPopup canWrite={staff.role !== 'finance'} />

@@ -73,6 +73,16 @@ sort: 10
 3. **Saved card** shows the card you chose to keep. Press **Remove my saved card** to forget it.
 4. **Delete my account**, at the bottom of the page: type DELETE and press the button. We erase your details. A paid run that is not delivered yet has to be delivered or cancelled first.
 
+## Email choices, details and rewards {#choices}
+> blurb: Choose what we send you, keep your details right and use your birthday credit.
+
+1. Open **Your account** and press **Choose what we send you**, or use **Email choices** at the foot of any email from us. Tick or untick each topic by email, phone alert and text. Quotes and proofs are yours to choose. Payments, security, terms and booking confirmations always come.
+2. Pick **At once**, **One email a day** or **One email a week**, and your quiet hours for texts and phone alerts. Press **Save my choices**.
+3. If something is missing or looks wrong (your name, your phone, your postal code), a box at the top of your account shows it. Fix it there and press **Save**. A warning can wait 30 days with **Remind me in 30 days**.
+4. When we change our terms, a box asks you to read them and press **I agree**. Your answer is kept with the date.
+5. Under **Rewards**, add the month and day of your birthday. On that day we send you a $25 credit as a code. Press **Use my credit** to start a slot request with it.
+6. Each request with a price has a **Receipt (PDF)** or **Invoice (PDF)** link. **Download my data** gives you everything we hold about your account in one file.
+
 ## Follow your request {#status}
 > blurb: What each status means.
 

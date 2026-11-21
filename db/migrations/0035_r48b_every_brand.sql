@@ -672,6 +672,7 @@ select pg_temp.patch_fn('app.staff_leads()'::regprocedure, $o$'booking_id', (sel
   $n$'booking_id', (select b.id from app.slot_booking b where b.lead_id = l.id limit 1), 'source_label', l.source_label, 'source_detail', l.source_detail, 'repeat_of', l.repeat_of,
       'repeat_of_name', (select coalesce(r.name, r.email) from app.lead r where r.id = l.repeat_of),
       'repeats', (select count(*) from app.lead r where r.repeat_of = l.id and r.status <> 'merged'),$n$);
+select pg_temp.patch_fn('app.staff_leads()'::regprocedure, $o$f.entity = 'lead' and f.from_status = l.status)$o$, $n$f.entity = 'lead' and f.from_status = l.status and f.to_status <> 'merged')$n$);
 
 -- ================================================================ 6. the social content calendar
 create table app.social_post (
@@ -930,6 +931,10 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
     when 'admin_do:advertiser_merge' then return app.advertiser_merge(p, p_staff);
     when 'staff_read:export' then return app.export_rows(p ->> 'kind');
     when 'staff_read:industries'$n$);
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$    when 'staff_do:lead_status' then
+$o$, $n$    when 'staff_do:lead_status' then
+      if p ->> 'to' = 'merged' then raise exception 'Merge a repeat with the Merge button, so its details move over.' using errcode = 'P0001'; end if;
+$n$);
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$p_name not in ('todo_close', 'alert_read',$o$, $n$p_name not in ('todo_close', 'alert_read', 'notify_save', 'terms_accept', 'fee_evidence_act',$n$);
 
 do $$

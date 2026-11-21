@@ -109,6 +109,36 @@ A slot booked without artwork opens the To-do "Artwork missing".
 1. At 7:40 each morning you get one email with what waits for your role: requests to quote, payments, changes, artwork, proofs, runs or refunds.
 2. A day with nothing waiting sends nothing. Admins also get a summary of the day at 5:40 PM on weekdays.
 
+## Fee evidence and card disputes (Finance and Admin) {#evidence}
+> blurb: Proof for every fee, and the dispute kit for a chargeback.
+
+1. Open **Fee evidence**. Every late-booking fee and every part kept on a cancellation is listed with its proof: the signed terms, the quote or the change request, the payment, the proof and the artwork. Most are added by themselves.
+2. A fee marked **Waiting for evidence** also opens a To-do for Finance. Add a **note** that says what the evidence is, then press **Check again**.
+3. An Admin can press **Let it through** and give a reason when the advertiser agreed in another way.
+4. Open **Card disputes** (link on the Fee evidence page). A dispute that needs an answer gets a To-do 7, 3 and 1 day before it is due.
+5. Press **Download the kit (PDF)**: the order, the signed terms with their fingerprints, the artwork, every step, the messages sent, the fees with their proof and the payments, in one file. Send it to the card provider.
+
+## Content calendar (Sales and Admin) {#social}
+> blurb: Approve the month's posts. Nothing goes out unapproved.
+
+1. On the 20th a plan for the next month is written for each channel and you get an alert. Open **Content**.
+2. Read each post. Change the words if you like, then press **Approve**, or **Reject** with a reason so the next plan is better.
+3. Post an approved one yourself on its day, then press **Mark as posted**. A post that is not approved cannot be marked posted.
+
+## Details to fix, advertisers and merging {#advertisers}
+> blurb: Find an advertiser, see their account, fix a duplicate.
+
+1. **Details to fix** lists advertisers with a missing name or phone, a postal code outside the areas we serve, or a name that does not match what they signed. Press **Email a reminder** (once a day at most).
+2. Open **Advertisers** and search by business, name or email. Opening one shows their account the way they see it. It is read only and every view is logged.
+3. An Admin who finds the same business twice opens the one to keep, pastes the id of the other under **Merge a duplicate** and presses **Merge it into this one**. Slot requests, payments and documents move over and the other record is closed.
+4. A lead marked **Repeat of** someone already open has a **Merge** button that moves its details onto the first lead.
+
+## Your email choices {#choices}
+> blurb: Choose which of your emails you get, and how often.
+
+1. Open **Email choices**. Access, site health and money emails always come. The daily digests and the content plan are yours to switch off.
+2. Choose **At once**, **One email a day** or **One email a week** and press **Save my choices**.
+
 ## Work your leads {#leads}
 > blurb: Every form on the site in one list.
 
