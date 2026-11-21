@@ -1,0 +1,51 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Act, sinput } from '@/features/staff/Act'
+import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
+import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
+import { dollarsCents } from '@/lib/money'
+import { Refusal } from '@/server/db'
+import { door, requireStaff } from '@/server/staff'
+
+interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; created_at: string;
+  bookings: Array<{ id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; proof_status: string; quote_cents: number | null; tax_cents: number | null; paid_cents: number; campaign: string | null }>;
+  notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>;
+  checks: Array<{ code: string; level: string; title: string }>; terms: Array<{ version: number; at: string }> }
+
+// View as an advertiser: what they see in their account, read only. Every view is written to the audit log.
+export default async function ViewAs({ params }: { params: Promise<{ id: string }> }) {
+  const staff = await requireStaff('/staff/advertisers')
+  const { id } = await params
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
+  const a = await door<Adv>(staff, 'staff_read', 'advertiser', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
+  if (!a) notFound()
+  return (
+    <>
+      <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900" data-testid="view-as-banner">You are viewing this account as the advertiser sees it. Nothing here can be changed, and this view is logged. <Link href="/staff/advertisers" className="underline">Back to advertisers</Link></p>
+      <Title sub={`${a.name ?? ''}${a.email ? `, ${a.email}` : ''}${a.phone ? `, ${a.phone}` : ''}${a.postal_code ? `, ${a.postal_code}` : ''}`}>{a.business_name ?? a.name ?? 'Advertiser'}</Title>
+      <div className="space-y-5">
+        {a.checks.length > 0 && <Panel title="Details to fix"><ul className="text-sm">{a.checks.map((c) => <li key={c.code}>{c.title}{c.level === 'blocking' ? ' (blocking)' : ''}</li>)}</ul></Panel>}
+        <Panel title="Slot requests">
+          {a.bookings.length === 0 ? <Empty>No slot requests.</Empty> : (
+            <Table head={['Request', 'Status', 'Area and run', 'Slot', 'Price', 'Paid']}>
+              {a.bookings.map((b) => (
+                <tr key={b.id}><td className={td}><Link className="font-semibold underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link><span className="block text-xs text-mid">{when(b.created_at)}</span></td><td className={td}><Badge status={b.status} /></td>
+                  <td className={td}>{b.area}<span className="block text-xs text-mid">{b.run_date}</span></td><td className={td}>{b.slot_type}{b.quantity ? `, ${b.quantity}` : ''}</td>
+                  <td className={td}>{b.quote_cents ? dollarsCents(b.quote_cents + (b.tax_cents ?? 0)) : ''}</td><td className={td}>{dollarsCents(b.paid_cents)}</td></tr>))}
+            </Table>)}
+        </Panel>
+        <Panel title="Updates they received"><ul className="space-y-1 text-sm">{a.notices.length === 0 ? <li className="text-mid">None.</li> : a.notices.map((n, i) => <li key={i}>{(isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update'}{n.number ? `, ${n.number}` : ''} <span className="text-mid">{when(n.at)}</span></li>)}</ul></Panel>
+        <Panel title="Documents and discounts">
+          <ul className="space-y-1 text-sm">{a.documents.map((d) => <li key={d.id}><a className="underline" href={`/api/documents/${d.id}`}>{d.kind.includes('advertising_terms') ? `Signed advertising terms, ${d.subject}` : d.subject}</a> <span className="text-mid">{when(d.created_at)}</span></li>)}
+            {a.promos.map((p) => <li key={p.code}><strong>{p.code}</strong>: {p.label}</li>)}{a.documents.length + a.promos.length === 0 && <li className="text-mid">None.</li>}</ul>
+          <p className="mt-2 text-xs text-mid">Terms agreed: {a.terms.length ? a.terms.map((t) => `version ${t.version}`).join(', ') : 'version 1 (the starting terms)'}</p>
+        </Panel>
+        {staff.role === 'admin' && !a.blocked && (
+          <Panel title="Merge a duplicate (Admin)">
+            <p className="mb-2 text-sm text-mid">Paste the id of this business&apos;s other record from its address bar. Its slot requests, payments and documents move here, and the other record is closed.</p>
+            <Act action="advertiser_merge" hidden={{ into: a.id }} label="Merge it into this one" quiet className="flex flex-wrap items-center gap-2"><input name="from" required pattern="[0-9a-f-]{36}" placeholder="Id of the duplicate" aria-label="Id of the duplicate" className={`${sinput} sm:w-96`} /></Act>
+          </Panel>)}
+      </div>
+    </>
+  )
+}

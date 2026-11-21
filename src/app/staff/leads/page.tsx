@@ -5,7 +5,7 @@ import { Badge, Empty, STATUS_WORD, Table, td, Title, when } from '@/features/st
 import { door, requireStaff } from '@/server/staff'
 import { CallButton } from '@/features/staff/CallButton'
 
-interface Lead { id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[] }
+interface Lead { source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[] }
 const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page' }
 
 export default async function Leads() {
@@ -21,7 +21,7 @@ export default async function Leads() {
             <tr key={l.id} data-testid="lead-row">
               <td className={td}>{l.name}<span className="block text-xs text-mid">{l.business_name}</span><span className="block text-xs text-mid">{when(l.created_at)}</span></td>
               <td className={td}>{l.email && <a className="block underline" href={`mailto:${l.email}`}>{l.email}</a>}{l.phone && <span className="block">{l.phone}</span>}{l.phone && l.owner_id && <CallButton kind="lead" id={l.id} className="underline text-brand-dark" />}{l.phone && line && staff.role !== 'finance' && <Link className="block text-brand-dark underline" href={`/staff/phone?to=${encodeURIComponent(l.phone)}`}>Text</Link>}</td>
-              <td className={td}>{KIND[l.kind] ?? l.kind}{l.booking_id && <Link className="block text-brand-dark underline" href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}<span className="block text-xs text-mid">{l.path}</span></td>
+              <td className={td}>{KIND[l.kind] ?? l.kind}{l.booking_id && <Link className="block text-brand-dark underline" href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}<span className="block text-xs text-mid">{l.source_label ?? l.path}</span>{l.repeat_of && <span className="block text-xs font-semibold text-amber-800">Repeat of {l.repeat_of_name ?? 'an open lead'}</span>}{l.repeat_of && <Act action="lead_merge" hidden={{ id: l.id }} label="Merge" quiet />}</td>
               <td className={`${td} max-w-xs whitespace-pre-wrap`}>{l.message}</td>
               <td className={td}>{l.owner ?? <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}</td>
               <td className={td}><Badge status={l.status} /></td>

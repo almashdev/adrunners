@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { addressKey } from '@almash/kit/security';
 import { auth, WORDS } from '@/integrations/auth';
-import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, bearerToken, matchRoute, readPush, readSignIn, type MobileAnswer, type MobileRoute } from '@/features/mobile/contract';
+import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, bearerToken, matchRoute, readChoices, readFix, readPush, readSignIn, type MobileAnswer, type MobileRoute } from '@/features/mobile/contract';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
 import { setting } from '@/lib/site-types';
@@ -114,6 +114,31 @@ async function run(req: Request, route: MobileRoute, id: string | null, authId: 
       await rpc('push_device_remove', { p_auth: authId!, p_token: b?.token ?? null });
       return reply({ ok: true, data: {} });
     }
+    case 'GET /choices': {
+      const { token: _link, ...view } = await rpc<Record<string, unknown>>('advertiser_notify', { p_auth: authId! });
+      return reply({ ok: true, data: view });
+    }
+    case 'POST /choices': {
+      const p = readChoices(await readJson(req));
+      if (!p) return bad('Those choices could not be read.', 'bad_request', 400);
+      await rpc('advertiser_notify', { p_auth: authId!, p });
+      return reply({ ok: true, data: {} });
+    }
+    case 'GET /terms': return reply({ ok: true, data: { pending: await rpc('advertiser_terms', { p_auth: authId! }) } });
+    case 'POST /terms/accept': {
+      const v = Number(((await readJson(req)) ?? {}).version);
+      if (!Number.isInteger(v) || v < 1) return bad('Those terms were not found.', 'bad_request', 400);
+      await rpc('advertiser_terms', { p_auth: authId!, p_accept: { version: v } });
+      return reply({ ok: true, data: {} });
+    }
+    case 'GET /checks': return reply({ ok: true, data: { rows: await rpc('advertiser_data_checks', { p_auth: authId! }) } });
+    case 'POST /checks/fix': {
+      const f = readFix(await readJson(req));
+      if (!f) return bad('That detail could not be read.', 'bad_request', 400);
+      await rpc('advertiser_data_fix', { p_auth: authId!, p: f });
+      return reply({ ok: true, data: {} });
+    }
+    case 'GET /rewards': return reply({ ok: true, data: await rpc('advertiser_rewards', { p_auth: authId! }) });
     default: return bad('That is not available.', 'not_found', 404);
   }
 }

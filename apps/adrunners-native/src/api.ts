@@ -9,6 +9,11 @@ export interface Me { id: string; name: string | null; email: string; business_n
 export interface Booking { number: string; status: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; proof_status: string;
   quote_cents: number | null; tax_cents: number | null; total_cents: number | null; paid: boolean; balance_cents: number; quote_open: boolean; files: number; campaign: string | null; created_at: string; url: string }
 export interface Update { code: string; title: string; number: string | null; at: string }
+export interface ChoiceView { profile: { cadence: 'instant' | 'daily' | 'weekly'; quiet_on: boolean; quiet_from: number; quiet_until: number };
+  topics: Array<{ topic: string; label: string; hint: string; locked: boolean; channels: Array<'email' | 'push' | 'text'>; on: Record<string, boolean> }> }
+export interface TermsPending { audience: string; version: number; summary: string; url: string; published: string }
+export interface Check { code: string; level: 'blocking' | 'warning'; title: string; text: string; field?: string; label?: string; value?: string }
+export interface Rewards { on: boolean; birthday_cents: number; credits: Array<{ code: string; label: string; cents: number; ends_at: string | null; used: boolean }>; birthday: { month: number; day: number } | null }
 export interface Meta { version: number; min_build: number; site: string; help: string; privacy: string; terms: string; delete_account: string }
 
 type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{ status: number; json: () => Promise<unknown> }>;
@@ -38,7 +43,14 @@ export function createApi(base: string, build: number, getToken: () => Promise<s
     booking: (number: string) => call<Booking>('GET', `/bookings/${seg(number)}`),
     updates: () => call<{ rows: Update[] }>('GET', '/updates'),
     pushRegister: (token: string, platform: 'ios' | 'android', device: string) => call<Record<string, never>>('POST', '/push', { token, platform, device }),
-    pushRemove: (token: string | null) => call<Record<string, never>>('POST', '/push/remove', { token })
+    pushRemove: (token: string | null) => call<Record<string, never>>('POST', '/push/remove', { token }),
+    choices: () => call<ChoiceView>('GET', '/choices'),
+    saveChoices: (body: Record<string, boolean | string>) => call<Record<string, never>>('POST', '/choices', body),
+    terms: () => call<{ pending: TermsPending | null }>('GET', '/terms'),
+    acceptTerms: (version: number) => call<Record<string, never>>('POST', '/terms/accept', { version }),
+    checks: () => call<{ rows: Check[] }>('GET', '/checks'),
+    fixCheck: (code: string, value: string, what: 'fix' | 'later' = 'fix') => call<Record<string, never>>('POST', '/checks/fix', { code, value, what }),
+    rewards: () => call<Rewards>('GET', '/rewards')
   };
 }
 export type Api = ReturnType<typeof createApi>;

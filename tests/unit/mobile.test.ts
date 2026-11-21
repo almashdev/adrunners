@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOBILE_ROUTES, bearerToken, matchRoute, readPush, readSignIn } from '@/features/mobile/contract';
+import { MOBILE_ROUTES, bearerToken, matchRoute, readChoices, readFix, readPush, readSignIn } from '@/features/mobile/contract';
 
 describe('native app API contract', () => {
   it('matches a route and its id, and nothing else', () => {
@@ -33,5 +33,21 @@ describe('native app API contract', () => {
     expect(readPush({ token: 'x'.repeat(30), platform: 'ios', device: 'Phone' })?.platform).toBe('ios');
     expect(readPush({ token: 'short' })).toBeNull();
     expect(readPush({ token: 'a b '.repeat(10) })).toBeNull();
+  });
+  it('has the R48b routes, all for a signed-in member', () => {
+    for (const [m, p] of [['GET', '/choices'], ['POST', '/choices'], ['GET', '/terms'], ['POST', '/terms/accept'], ['GET', '/checks'], ['POST', '/checks/fix'], ['GET', '/rewards']] as const) expect(matchRoute(m, p)?.route.auth).toBe('member');
+  });
+  it('the choices body keeps only known switches, the pace and the quiet hours', () => {
+    expect(readChoices({ t_quotes_email: true, t_proofs_push: false, cadence: 'daily', quiet_on: true, quiet_from: '21:00', quiet_until: '08:00' })).toEqual({ t_quotes_email: 'on', cadence: 'daily', quiet_on: 'on', quiet_from: '21:00', quiet_until: '08:00' });
+    expect(readChoices({ cadence: 'hourly' })).toBeNull();
+    expect(readChoices({ admin: true })).toBeNull();
+    expect(readChoices({ quiet_from: '25:00' })).toBeNull();
+    expect(readChoices({ t_quotes_fax: true })).toBeNull();
+  });
+  it('a detail to fix names an advertiser check and caps its value', () => {
+    expect(readFix({ code: 'advertiser_phone', value: ` ${'9'.repeat(300)} ` })?.value).toHaveLength(200);
+    expect(readFix({ code: 'advertiser_name', what: 'later' })?.what).toBe('later');
+    expect(readFix({ code: 'staff_name' })).toBeNull();
+    expect(readFix({})).toBeNull();
   });
 });
