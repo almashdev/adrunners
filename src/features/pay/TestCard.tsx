@@ -10,7 +10,7 @@ export function TestCard({ link, total }: { link: string; total: string }) {
     <form action={run} className="space-y-3" data-testid="pay-form">
       <input type="hidden" name="link" value={link} />
       <label className="block text-sm font-semibold text-black" htmlFor="test-card">Test card</label>
-      <select id="test-card" name="card" defaultValue="4242424242424242" className="min-h-[48px] w-full rounded-xl border border-border bg-white px-3 text-sm">
+      <select id="test-card" name="card" defaultValue="4242424242424242" className="min-h-[48px] w-full rounded-xl border border-border bg-white px-3 text-base">
         <option value="4242424242424242">Visa, approved</option><option value="4000000000000002">Declined</option><option value="4000000000009995">Not enough funds</option>
       </select>
       <p className="text-xs text-mid">Test mode: no real card is charged.</p>

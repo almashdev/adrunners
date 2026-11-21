@@ -30,7 +30,7 @@
 ## Reels 3 + 4 (bendoescareer, charles.unemployed): UX and animation principles
 - Exaggerated feedback on key moments (success, book, pay).
 - Origin awareness: menus, sheets and popovers grow from the tapped element (transform-origin at the trigger), not from the centre.
-- Staggering: list and card entrances one after another (30–50ms apart).
+- Staggering: list and card entrances one after another (30 to 50ms apart).
 - Squash and stretch: a subtle press squash on buttons, a stretch on drag.
 - Rubber banding: overscroll and drag past the end springs back.
 - Doherty threshold: visible response in under 400ms (optimistic UI, instant pressed state).
@@ -41,7 +41,7 @@
 - Follow-through: details settle a beat after the main motion stops.
 - Arcs: moving elements travel in slight arcs, not dead-straight lines.
 - Von Restorff effect: the primary CTA is visually distinct and alone.
-- Timing: UI animations under 300ms (micro-interactions 120–250ms).
+- Timing: UI animations under 300ms (micro-interactions 120 to 250ms).
 - Interruptible motion: animations can be reversed or cancelled mid-way (CSS transitions or springs, not locked keyframes).
 - Secondary action: a small flourish backs up the main one (e.g. a heart burst; a confetti tick on booking confirmed).
 - Solid drawing / 3D: give flat surfaces depth with shading and layering.

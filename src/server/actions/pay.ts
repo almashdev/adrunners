@@ -1,5 +1,6 @@
 'use server';
 
+import { clientIp } from '@/lib/identity';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { addressKey } from '@almash/kit/security';
@@ -19,7 +20,7 @@ const TOKEN = /^[0-9a-f]{64}$/;
 
 async function busy(scope: string, max: number): Promise<boolean> {
   const h = await headers();
-  const ip = h.get('cf-connecting-ip') ?? h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  const ip = clientIp(h);
   const key = await addressKey(ip, env.visitorSalt);
   return !!key && (await rpc<boolean>('rate_check', { p_key: `${scope}:${key}`, p_max: max, p_window: '1 hour' }).catch(() => false)) === false;
 }
@@ -30,7 +31,7 @@ interface Begin { payreq_id: string; reference: string; amount_cents: number; cu
 const esign: EsignDb = { rpc: <T>(fn: string, args?: Record<string, unknown>) => rpc<T>(fn as FnName, args ?? {}) };
 async function who(): Promise<{ ip: string | null; ua: string | null }> {
   const h = await headers();
-  return { ip: h.get('cf-connecting-ip') ?? h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null, ua: h.get('user-agent')?.slice(0, 400) ?? null };
+  return { ip: clientIp(h) === 'unknown' ? null : clientIp(h), ua: h.get('user-agent')?.slice(0, 400) ?? null };
 }
 
 /** Sign the advertising terms for this slot (typed name, consent), on the same page as paying. Returns the request id. */

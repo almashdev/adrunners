@@ -4,7 +4,7 @@
 -- AdRunners' own part: the host helpers the package expects, the settings, the chart additions (printing revenue), the
 -- rule that says what a payment pays for (ledger_parts: printing, distribution, HST), row security, and the door entries
 -- for Finance and Admin. Every payment, refund, manual payment, chargeback and distributor payout posts once.
--- New build: no CarmaCars row covers it; see docs/changes/r48-port.md.
+-- New build: no reference platform row covers it; see docs/changes/r48-port.md.
 
 -- ------------------------------------------------------------------ host contract of the package
 -- who is acting (the staff id the door set for this call), the role check, and the addresses of a role

@@ -8,3 +8,4 @@ next-env.d.ts
 .dbtest.err
 test-results/
 playwright-report/
+apps/*/node_modules

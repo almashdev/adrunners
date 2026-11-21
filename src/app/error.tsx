@@ -13,13 +13,13 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       body: JSON.stringify({ message: error.message || 'Page error', digest: error.digest, path: window.location.pathname }) }).catch(() => undefined)
   }, [error, reloading])
   if (reloading) return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-16" role="status">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-16" role="status">
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-black">Loading the latest version</h1>
       <p className="mt-4 text-mid">One moment, the page reloads by itself.</p>
     </main>
   )
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-16">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-16">
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-black">Something went wrong on our side</h1>
       <p className="mt-4 text-mid">This is our problem, not yours. Nothing you typed was lost on other pages. Try again, and if it keeps happening, email us.</p>
       <div className="mt-6 flex flex-wrap gap-3">
