@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, type ReactNode } from 'react'
+import { startTransition, useActionState, type FormEvent, type ReactNode } from 'react'
 import { act, type ActState } from '@/server/actions/staff'
 
 const start: ActState = { ok: true, message: '' }
@@ -12,7 +12,8 @@ export const sinput = 'min-h-[40px] w-full rounded-lg border border-border bg-wh
 export function Act({ action, hidden = {}, children, label, quiet = false, className = '' }: { action: string; hidden?: Record<string, string>; children?: ReactNode; label: string; quiet?: boolean; className?: string }) {
   const [state, run, pending] = useActionState(act, start)
   return (
-    <form action={run} className={className}>
+    // sent from onSubmit so React does not clear the form after a reply: a refused entry keeps what was typed
+    <form action={run} onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const data = new FormData(e.currentTarget); startTransition(() => run(data)) }} className={className}>
       <input type="hidden" name="_action" value={action} />
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
