@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const site = await siteData()
   return (
-    <SiteProvider site={site} turnstileKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''}>
+    <SiteProvider site={site}>
       <SiteJsonLd site={site} />
       {children}
       <Beacon />

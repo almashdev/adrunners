@@ -1,3 +1,4 @@
+import { publicEnv } from '@/lib/public-env'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -32,7 +33,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const total = dollarsCents(v.total_cents)
   const intent = setup && f.status === 'open' && f.intent_id ? await setup.adapter.retrieveIntent(f.intent_id).catch(() => null) : null
   const nonce = (await headers()).get('x-nonce') ?? undefined
-  const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''
+  const pk = publicEnv().stripePublishableKey
   const rows: Array<[string, string | null]> = [['Request', v.number], ['Area', v.area], ['Run date', v.run_date ? runDate(v.run_date) : null], ['Slot', v.slot_type],
     ['Doors', v.quantity ? v.quantity.toLocaleString('en-CA') : null], ['Price', dollarsCents(v.quote_cents)], ['HST', dollarsCents(v.tax_cents)], ['Total', total]]
   return (

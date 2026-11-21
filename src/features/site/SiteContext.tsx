@@ -6,10 +6,10 @@ import type { SiteData } from '@/lib/site-types'
 
 // The public site's data (areas, runs, rate card, public settings), read once on the server and shared with the
 // client components that need it.
-const Ctx = createContext<{ site: SiteData; card: RateCard; turnstileKey: string } | null>(null)
+const Ctx = createContext<{ site: SiteData; card: RateCard } | null>(null)
 
-export function SiteProvider({ site, turnstileKey, children }: { site: SiteData; turnstileKey: string; children: ReactNode }) {
-  const value = useMemo(() => ({ site, card: rateCard(site), turnstileKey }), [site, turnstileKey])
+export function SiteProvider({ site, children }: { site: SiteData; children: ReactNode }) {
+  const value = useMemo(() => ({ site, card: rateCard(site) }), [site])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 export function useSite() {
