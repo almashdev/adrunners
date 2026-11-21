@@ -313,6 +313,15 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `${req(v, 'count')} slot request${req(v, 'count') === '1' ? '' : 's'} waiting for a reply`, preheader: `The oldest has waited ${req(v, 'oldest')}.`, heading: 'Slot requests are waiting',
       blocks: [rows([['Waiting', v.count], ['Oldest', v.oldest]]), { button: { label: 'Open slot requests', url: req(v, 'url') } }] })
   },
+  staff_ledger_statement: {
+    trigger: 'The 1st of the month, for Finance (the ledger sweep on the minute tick)', to: 'staff', category: 'staff',
+    sample: { month: 'October 2026', revenue: '$18,400.00', expense: '$1,120.50', net: '$17,279.50', owed: '$0.00', tax: 'Line 103 collected|$2,392.00', url: 'https://adrunners.ca/staff/accounting?view=pl' },
+    build: (v) => ({ subject: `AdRunners books for ${req(v, 'month')}`, preheader: `Net income ${req(v, 'net')}.`, heading: `The books for ${req(v, 'month')}`,
+      blocks: [{ p: 'Last month from the AdRunners ledger. Check it against the bank and Stripe statements, then close the month on the Accounting page.' },
+        { rows: [['Revenue', req(v, 'revenue')], ['Expenses', req(v, 'expense')], ['Net income', req(v, 'net')], ['Owed to distributors now', req(v, 'owed')],
+          ...req(v, 'tax').split('\n').filter(Boolean).map((l) => l.split('|') as [string, string])] },
+        { button: { label: 'Open Accounting', url: req(v, 'url') } }] })
+  },
   staff_site_alert: {
     trigger: 'The site check fails', to: 'staff', category: 'staff',
     sample: { what: 'The database did not answer', when: 'November 13, 2026 at 2:10 PM' },

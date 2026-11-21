@@ -38,6 +38,8 @@ const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbe
   bug_close: { call: 'admin_do', fields: ['id', 'to'] },
   gsc_disconnect: { call: 'admin_do', fields: [] },
   advertiser_block: { call: 'admin_do', fields: ['id', 'blocked'] },
+  ledger_entry: { call: 'staff_do', fields: ['posted_on', 'memo', 'ref', 'action', 'id', ...[1, 2, 3, 4].flatMap((i) => [`account_${i}`, `debit_${i}`, `credit_${i}`])] },
+  ledger_period: { call: 'staff_do', fields: ['month', 'action'] },
   place_set: { call: 'admin_do', fields: ['slug', 'area_id', 'population', 'lat', 'lng', 'facts_source'] }
 };
 
