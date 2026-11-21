@@ -4,7 +4,7 @@ import 'server-only';
 // signed terms copy has its own stored PDF). pdf-lib is loaded only when a PDF is asked for. Text is plain Helvetica, so
 // anything outside Latin-1 is replaced before it is drawn.
 
-const clean = (v: unknown): string => String(v ?? '').replace(/[–—]/g, '-').replace(/[^\x20-\x7e -ÿ]/g, '?');
+const clean = (v: unknown): string => String(v ?? '').replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7e -ÿ]/g, '?');
 const money = (c: unknown): string => (typeof c === 'number' ? `$${(c / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '');
 const when = (v: unknown): string => (typeof v === 'string' && v ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T12:00:00Z` : v).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : 'America/Toronto' }) : '');
 

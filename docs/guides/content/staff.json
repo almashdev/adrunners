@@ -72,6 +72,38 @@
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">At 7:40 each morning you get one email with what waits for your role: requests to quote, payments, changes, artwork, proofs, runs or refunds.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">A day with nothing waiting sends nothing. Admins also get a summary of the day at 5:40 PM on weekdays.</div></li></ol></div>"
     },
     {
+      "slug": "evidence",
+      "kind": "chapter",
+      "title": "Fee evidence and card disputes (Finance and Admin)",
+      "blurb": "Proof for every fee, and the dispute kit for a chargeback.",
+      "body_md": "1. Open **Fee evidence**. Every late-booking fee and every part kept on a cancellation is listed with its proof: the signed terms, the quote or the change request, the payment, the proof and the artwork. Most are added by themselves.\n2. A fee marked **Waiting for evidence** also opens a To-do for Finance. Add a **note** that says what the evidence is, then press **Check again**.\n3. An Admin can press **Let it through** and give a reason when the advertiser agreed in another way.\n4. Open **Card disputes** (link on the Fee evidence page). A dispute that needs an answer gets a To-do 7, 3 and 1 day before it is due.\n5. Press **Download the kit (PDF)**: the order, the signed terms with their fingerprints, the artwork, every step, the messages sent, the fees with their proof and the payments, in one file. Send it to the card provider.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Fee evidence</b>. Every late-booking fee and every part kept on a cancellation is listed with its proof: the signed terms, the quote or the change request, the payment, the proof and the artwork. Most are added by themselves.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">A fee marked <b class=\"gd-ui\">Waiting for evidence</b> also opens a To-do for Finance. Add a <b class=\"gd-ui\">note</b> that says what the evidence is, then press <b class=\"gd-ui\">Check again</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">An Admin can press <b class=\"gd-ui\">Let it through</b> and give a reason when the advertiser agreed in another way.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Card disputes</b> (link on the Fee evidence page). A dispute that needs an answer gets a To-do 7, 3 and 1 day before it is due.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">5</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Download the kit (PDF)</b>: the order, the signed terms with their fingerprints, the artwork, every step, the messages sent, the fees with their proof and the payments, in one file. Send it to the card provider.</div></li></ol></div>"
+    },
+    {
+      "slug": "social",
+      "kind": "chapter",
+      "title": "Content calendar (Sales and Admin)",
+      "blurb": "Approve the month's posts. Nothing goes out unapproved.",
+      "body_md": "1. On the 20th a plan for the next month is written for each channel and you get an alert. Open **Content**.\n2. Read each post. Change the words if you like, then press **Approve**, or **Reject** with a reason so the next plan is better.\n3. Post an approved one yourself on its day, then press **Mark as posted**. A post that is not approved cannot be marked posted.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">On the 20th a plan for the next month is written for each channel and you get an alert. Open <b class=\"gd-ui\">Content</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Read each post. Change the words if you like, then press <b class=\"gd-ui\">Approve</b>, or <b class=\"gd-ui\">Reject</b> with a reason so the next plan is better.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Post an approved one yourself on its day, then press <b class=\"gd-ui\">Mark as posted</b>. A post that is not approved cannot be marked posted.</div></li></ol></div>"
+    },
+    {
+      "slug": "advertisers",
+      "kind": "chapter",
+      "title": "Details to fix, advertisers and merging",
+      "blurb": "Find an advertiser, see their account, fix a duplicate.",
+      "body_md": "1. **Details to fix** lists advertisers with a missing name or phone, a postal code outside the areas we serve, or a name that does not match what they signed. Press **Email a reminder** (once a day at most).\n2. Open **Advertisers** and search by business, name or email. Opening one shows their account the way they see it. It is read only and every view is logged.\n3. An Admin who finds the same business twice opens the one to keep, pastes the id of the other under **Merge a duplicate** and presses **Merge it into this one**. Slot requests, payments and documents move over and the other record is closed.\n4. A lead marked \"Repeat of\" someone already open has a **Merge** button that moves its details onto the first lead.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\"><b class=\"gd-ui\">Details to fix</b> lists advertisers with a missing name or phone, a postal code outside the areas we serve, or a name that does not match what they signed. Press <b class=\"gd-ui\">Email a reminder</b> (once a day at most).</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Advertisers</b> and search by business, name or email. Opening one shows their account the way they see it. It is read only and every view is logged.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">An Admin who finds the same business twice opens the one to keep, pastes the id of the other under <b class=\"gd-ui\">Merge a duplicate</b> and presses <b class=\"gd-ui\">Merge it into this one</b>. Slot requests, payments and documents move over and the other record is closed.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">A lead marked &quot;Repeat of&quot; someone already open has a <b class=\"gd-ui\">Merge</b> button that moves its details onto the first lead.</div></li></ol></div>"
+    },
+    {
+      "slug": "choices",
+      "kind": "chapter",
+      "title": "Your email choices",
+      "blurb": "Choose which of your emails you get, and how often.",
+      "body_md": "1. Open **Email choices**. Access, site health and money emails always come. The daily digests and the content plan are yours to switch off.\n2. Choose **At once**, **One email a day** or **One email a week** and press **Save my choices**.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Email choices</b>. Access, site health and money emails always come. The daily digests and the content plan are yours to switch off.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Choose <b class=\"gd-ui\">At once</b>, <b class=\"gd-ui\">One email a day</b> or <b class=\"gd-ui\">One email a week</b> and press <b class=\"gd-ui\">Save my choices</b>.</div></li></ol></div>"
+    },
+    {
       "slug": "leads",
       "kind": "chapter",
       "title": "Work your leads",

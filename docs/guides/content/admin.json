@@ -64,6 +64,14 @@
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\"><b class=\"gd-ui\">Promo codes</b>: type the code, what it gives, a percent or dollars off, the last day and the most uses, then <b class=\"gd-ui\">Make the code</b>. <b class=\"gd-ui\">Switch off</b> stops a code at once; paid slots keep their discount.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The advertising terms advertisers sign are a published version that never changes. A new version needs the lawyer&#39;s text: ask Claude to publish it and to change the terms version in Settings. Signed copies stay with the version signed.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Payment limits: Finance can record up to $5,000 per payment made another way and an Admin up to $20,000. Owners have no limit.</div></li></ol></div>"
     },
     {
+      "slug": "terms",
+      "kind": "chapter",
+      "title": "Publish updated terms",
+      "blurb": "One click for every advertiser or every staff member, logged.",
+      "body_md": "1. Change the words on the **Terms** page first.\n2. Open **Updated terms**, choose who it is for, say in a sentence or two what changed and press **Publish and email everyone**.\n3. Each person gets one email and a box in their account or portal until they press **I agree**. The table shows how many have agreed to each version.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Change the words on the <b class=\"gd-ui\">Terms</b> page first.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Updated terms</b>, choose who it is for, say in a sentence or two what changed and press <b class=\"gd-ui\">Publish and email everyone</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Each person gets one email and a box in their account or portal until they press <b class=\"gd-ui\">I agree</b>. The table shows how many have agreed to each version.</div></li></ol></div>"
+    },
+    {
       "slug": "trouble",
       "kind": "reference",
       "title": "If something goes wrong",

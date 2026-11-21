@@ -1,5 +1,19 @@
 [
   {
+    "id": "r48b",
+    "title": "Release R48b: the every-brand list that applies to AdRunners",
+    "date": null,
+    "summary": "Advertisers - Email choices: each topic by email, phone alert and text, at once or a daily or weekly digest, and quiet hours. Also from the link at the foot of every email (no sign-in) and in the app. Security, terms, money and booking confirmations stay on. - A \"We have updated our terms\" pop-up with one button, logged. - A pop-up for details to fix (name, phone, postal code, a name that does...",
+    "points": [
+      "Email choices: each topic by email, phone alert and text, at once or a daily or weekly digest, and quiet hours. Also from the link at the foot of every email (no sign-in) and in the app. Security,...",
+      "A \"We have updated our terms\" pop-up with one button, logged.",
+      "A pop-up for details to fix (name, phone, postal code, a name that does not match the signed terms), fixed in place.",
+      "A $25 birthday credit as a one-use code, with a button that starts a slot request with it.",
+      "Receipts and invoices as PDF, and a download of everything we hold on the account.",
+      "Fee evidence for every fee, the dispute kit PDF and deadline To-dos for card disputes (Finance and Admin)."
+    ]
+  },
+  {
     "id": "r48-port",
     "title": "R48 port: ledger, run-time keys, native app, design rules, sturdier sign-in",
     "date": "2026-11-20",
