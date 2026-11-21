@@ -25,7 +25,7 @@ describe('native app API contract', () => {
   it('the sign-in body is folded and capped before anything reads it', () => {
     const ok = readSignIn({ email: ' ＡＤＡ@Example.test ', password: 'pw', device: "Ada's <phone>", platform: 'android' });
     expect(ok.ok && ok.v.email).toBe('ada@example.test');
-    expect(ok.ok && ok.v.device).toBe("Adas phone");
+    expect(ok.ok && ok.v.device).toBe("Ada's phone");
     expect(readSignIn({ email: 'a@example.test', password: 'x'.repeat(201) }).ok).toBe(false);
     expect(readSignIn({}).ok).toBe(false);
   });
