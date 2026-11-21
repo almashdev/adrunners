@@ -19,7 +19,7 @@ export type Block =
 export interface EmailInput {
   /** the line shown in the inbox list after the subject */ preheader: string;
   heading: string; blocks: Block[];
-  site: { origin: string; supportEmail: string; phone?: string };
+  site: { origin: string; supportEmail: string; phone?: string; /** the person's own link to their email choices */ prefsUrl?: string };
   /** marketing emails must carry it; transactional ones never do */ unsubscribeUrl?: string;
   /** staff emails are plain: no hero, no marketing footer */ staff?: boolean;
 }
@@ -56,8 +56,8 @@ export function renderEmail(e: EmailInput): Rendered {
 ${e.blocks.map(blockHtml).join('\n')}</td></tr>
 <tr><td style="padding:18px 28px 24px;background:${BRAND.blueLight}">
 ${footer.map((f) => `<p style="margin:0 0 6px;font:400 12px/1.5 ${FONT};color:${BRAND.mid}">${esc(f)}</p>`).join('')}
-<p style="margin:0;font:400 12px/1.5 ${FONT};color:${BRAND.mid}"><a href="${safeUrl(origin)}" style="color:${BRAND.blueDark}">${esc(origin.replace(/^https?:\/\//, ''))}</a>${e.unsubscribeUrl ? ` &middot; <a href="${safeUrl(e.unsubscribeUrl)}" style="color:${BRAND.blueDark}">Unsubscribe</a>` : ''}</p>
+<p style="margin:0;font:400 12px/1.5 ${FONT};color:${BRAND.mid}"><a href="${safeUrl(origin)}" style="color:${BRAND.blueDark}">${esc(origin.replace(/^https?:\/\//, ''))}</a>${e.unsubscribeUrl ? ` &middot; <a href="${safeUrl(e.unsubscribeUrl)}" style="color:${BRAND.blueDark}">Unsubscribe</a>` : ''}${e.site.prefsUrl && !e.staff ? ` &middot; <a href="${safeUrl(e.site.prefsUrl)}" style="color:${BRAND.blueDark}">Email choices</a>` : ''}</p>
 </td></tr></table></td></tr></table></body></html>`;
-  const text = [e.heading, '', ...e.blocks.map(blockText).flatMap((t) => [t, '']), '--', ...footer, origin, ...(e.unsubscribeUrl ? [`Unsubscribe: ${e.unsubscribeUrl}`] : [])].join('\n');
+  const text = [e.heading, '', ...e.blocks.map(blockText).flatMap((t) => [t, '']), '--', ...footer, origin, ...(e.unsubscribeUrl ? [`Unsubscribe: ${e.unsubscribeUrl}`] : []), ...(e.site.prefsUrl && !e.staff ? [`Email choices: ${e.site.prefsUrl}`] : [])].join('\n');
   return { html, text };
 }

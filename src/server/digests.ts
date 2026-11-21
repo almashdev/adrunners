@@ -18,6 +18,8 @@ export async function sendDigests(kind: 'morning' | 'eod', now: Date): Promise<{
   let sent = 0;
   for (const d of due) {
     if (!d.lines?.length) continue;
+    // the staff member's own choice (Settings > Email choices): the digest is theirs to switch off
+    if (!(await rpc<boolean>('notify_allows', { p_audience: 'staff', p_code: kind === 'morning' ? 'staff_digest_morning' : 'staff_digest_eod_admin', p_to: d.email, p_channel: 'email' }))) continue;
     const code = kind === 'morning' ? 'staff_digest_morning' : 'staff_digest_eod_admin';
     const mail = buildEmail(code, { name: d.name ?? '', role: ROLE[d.role] ?? d.role, lines: d.lines.map((l) => `${l.label}|${l.count}`).join('\n'), url: `${origin}/staff` },
       { origin, supportEmail: setting(site, 'support_email') });

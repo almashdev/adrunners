@@ -1,0 +1,114 @@
+import 'server-only';
+
+// Receipts, invoices and the card dispute kit as PDF, made on request from one database read (no file is stored: the
+// signed terms copy has its own stored PDF). pdf-lib is loaded only when a PDF is asked for. Text is plain Helvetica, so
+// anything outside Latin-1 is replaced before it is drawn.
+
+const clean = (v: unknown): string => String(v ?? '').replace(/[–—]/g, '-').replace(/[^\x20-\x7e -ÿ]/g, '?');
+const money = (c: unknown): string => (typeof c === 'number' ? `$${(c / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '');
+const when = (v: unknown): string => (typeof v === 'string' && v ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T12:00:00Z` : v).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : 'America/Toronto' }) : '');
+
+type Row = [string, string];
+interface Section { title: string; rows?: Row[]; lines?: string[] }
+
+/** A small document writer: a title block, then sections of label and value rows or plain lines, flowing over pages. */
+async function write(title: string, sub: string, sections: Section[], foot: string): Promise<Uint8Array> {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const W = 612, H = 792, M = 54, LH = 15;
+  let page = doc.addPage([W, H]), y = H - M;
+  const ink = rgb(0.07, 0.07, 0.07), mid = rgb(0.4, 0.4, 0.4);
+  const room = (n: number) => { if (y - n < M + 20) { page = doc.addPage([W, H]); y = H - M; } };
+  const text = (t: string, x: number, size: number, f = font, color = ink) => page.drawText(clean(t), { x, y, size, font: f, color });
+  const wrap = (t: string, width: number, size: number): string[] => {
+    const out: string[] = []; let line = '';
+    for (const w of clean(t).split(/\s+/)) {
+      const next = line ? `${line} ${w}` : w;
+      if (font.widthOfTextAtSize(next, size) > width && line) { out.push(line); line = w; } else line = next;
+    }
+    if (line) out.push(line);
+    return out.length ? out : [''];
+  };
+  text(title, M, 20, bold); y -= 24;
+  text(sub, M, 10, font, mid); y -= 26;
+  for (const s of sections) {
+    room(40);
+    text(s.title, M, 12, bold); y -= 6;
+    page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6, color: rgb(0.8, 0.8, 0.8) }); y -= LH;
+    for (const [k, v] of s.rows ?? []) {
+      const parts = wrap(v, W - M * 2 - 170, 10);
+      room(LH * parts.length);
+      text(k, M, 10, font, mid);
+      parts.forEach((p, i) => { page.drawText(clean(p), { x: M + 170, y: y - i * LH, size: 10, font: bold, color: ink }); });
+      y -= LH * parts.length;
+    }
+    for (const l of s.lines ?? []) { for (const p of wrap(l, W - M * 2, 10)) { room(LH); text(p, M, 10); y -= LH; } }
+    y -= 12;
+  }
+  for (const p of doc.getPages()) p.drawText(clean(foot), { x: M, y: 30, size: 8, font, color: mid });
+  return doc.save();
+}
+
+interface Receipt {
+  business: { name: string; origin: string; support_email: string; hst_number: string | null }; number: string; issued: string; status: 'paid' | 'due';
+  to: { business: string | null; name: string | null; email: string | null }; area: string | null; run_date: string | null; slot_type: string | null; quantity: number | null;
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; quote_cents: number; tax_cents: number; total_cents: number; paid_cents: number; balance_cents: number;
+  payments: Array<{ at: string; method: string; cents: number }>; refunded_cents: number;
+}
+const METHOD: Record<string, string> = { card: 'Card', etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Other' };
+
+export function receiptPdf(r: Receipt): Promise<Uint8Array> {
+  const lines: Row[] = [['Slot', [r.slot_type, r.quantity ? `${r.quantity.toLocaleString('en-CA')} pieces` : ''].filter(Boolean).join(', ')], ['Area', r.area ?? ''], ['Run date', when(r.run_date)]];
+  const price: Row[] = [];
+  if (r.base_cents) price.push(['Slot price', money(r.base_cents)]);
+  if (r.bundle_cents) price.push(['Bundle saving', `-${money(r.bundle_cents)}`]);
+  if (r.late_cents) price.push(['Late-booking fee', money(r.late_cents)]);
+  if (r.promo_cents) price.push(['Discount code', `-${money(r.promo_cents)}`]);
+  price.push(['Subtotal', money(r.quote_cents)], ['HST', money(r.tax_cents)], ['Total', money(r.total_cents)]);
+  const paid: Row[] = r.payments.map((p) => [`${when(p.at)}, ${METHOD[p.method] ?? p.method}`, money(p.cents)]);
+  if (r.refunded_cents) paid.push(['Refunded', money(r.refunded_cents)]);
+  paid.push([r.status === 'paid' ? 'Balance' : 'Balance due', money(r.balance_cents)]);
+  return write(r.status === 'paid' ? `Receipt ${r.number}` : `Invoice ${r.number}`, `${r.business.name}, ${r.business.origin.replace(/^https?:\/\//, '')}${r.business.hst_number ? `, HST ${r.business.hst_number}` : ''}`, [
+    { title: 'Billed to', rows: [['Business', r.to.business ?? ''], ['Contact', r.to.name ?? ''], ['Email', r.to.email ?? ''], ['Issued', when(r.issued)]] },
+    { title: 'Your slot', rows: lines }, { title: 'Price', rows: price }, { title: r.status === 'paid' ? 'Paid' : 'Payments', rows: paid }
+  ], `${r.business.name}. Questions? ${r.business.support_email}`);
+}
+
+export interface Kit {
+  dispute: { id: string; status: string; amount_cents: number | null; reason: string | null; evidence_due_at: string | null };
+  business: { name: string; origin: string; support_email: string };
+  booking: null | { number: string; placed_at: string; status: string; paid_at: string | null; quote_cents: number | null; tax_cents: number | null; late_cents: number; paid_cents: number; quantity: number | null; area: string | null; run_date: string | null; slot_type: string | null;
+    terms_version: string | null; terms_accepted_at: string | null; proof_status: string; artwork_status: string; advertiser_name: string | null; advertiser_email: string | null; advertiser_phone: string | null; business_name: string | null };
+  signature: null | { signer_name: string; signed_at: string; method: string; ip: string | null; content_sha256: string; evidence_sha256: string; document_id: string | null };
+  timeline: Array<{ at: string; from: string | null; to: string }>; artwork: Array<{ label: string | null; content_type: string; bytes: number; sha256: string; at: string; by: string }>;
+  notices: Array<{ code: string; at: string; sent_at: string | null; texted: boolean }>; changes: Array<{ kind: string; status: string; refund_cents: number | null; at: string }>;
+  fees: Array<{ kind: string; amount_cents: number; evidence_state: string; override_reason: string | null; evidence: Array<{ kind: string; note: string | null; at: string }> }>;
+  payments: Array<{ kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; at: string }>;
+}
+
+/** The dispute kit: the booking, what the advertiser signed (with its hashes), the artwork they sent, the proof and every step
+ *  of the order, the notices sent, the fees with their evidence and the payments, in one file for the card provider. */
+export function disputeKitPdf(k: Kit): Promise<Uint8Array> {
+  const b = k.booking;
+  const sections: Section[] = [
+    { title: 'The dispute', rows: [['Dispute', k.dispute.id], ['Status', k.dispute.status], ['Amount', money(k.dispute.amount_cents)], ['Reason', k.dispute.reason ?? ''], ['Answer due', when(k.dispute.evidence_due_at)]] }
+  ];
+  if (b) {
+    sections.push({ title: 'The order', rows: [['Slot request', b.number], ['Placed', when(b.placed_at)], ['Paid', when(b.paid_at)], ['Slot', [b.slot_type, b.area, b.quantity ? `${b.quantity} pieces` : ''].filter(Boolean).join(', ')], ['Run date', when(b.run_date)],
+      ['Quote with HST', money((b.quote_cents ?? 0) + (b.tax_cents ?? 0))], ['Late-booking fee', b.late_cents ? money(b.late_cents) : 'None'], ['Taken', money(b.paid_cents)], ['Status now', b.status], ['Proof', b.proof_status], ['Artwork', b.artwork_status]] });
+    sections.push({ title: 'The advertiser', rows: [['Business', b.business_name ?? ''], ['Name', b.advertiser_name ?? ''], ['Email', b.advertiser_email ?? ''], ['Phone', b.advertiser_phone ?? '']] });
+    const sig = k.signature;
+    const agreed: Row[] = [['Terms version', b.terms_version ?? ''], ['Accepted', when(b.terms_accepted_at)]];
+    if (sig) agreed.push(['Signed by', sig.signer_name], ['Signed', `${when(sig.signed_at)} (${sig.method})`], ['From address', sig.ip ?? ''], ['Text fingerprint (SHA-256)', sig.content_sha256], ['Signature record (SHA-256)', sig.evidence_sha256],
+      ['Signed copy', sig.document_id ? 'Stored in the document store, same fingerprint' : 'Being filed']);
+    sections.push({ title: 'The terms they agreed to', rows: agreed });
+  }
+  sections.push({ title: 'Artwork sent', lines: k.artwork.length ? k.artwork.map((a) => `${when(a.at)}: ${a.label ?? 'Artwork'} (${a.content_type}, ${Math.round(a.bytes / 1024)} KB, sent by the ${a.by}), SHA-256 ${a.sha256}`) : ['None on file.'] });
+  sections.push({ title: 'What happened, in order', lines: k.timeline.length ? k.timeline.map((t) => `${when(t.at)}: ${t.from ? `${t.from} to ` : ''}${t.to}`) : ['No status changes.'] });
+  sections.push({ title: 'Messages sent to the advertiser', lines: k.notices.length ? k.notices.map((n) => `${when(n.at)}: ${n.code.replace(/_/g, ' ')}${n.sent_at ? ', emailed' : ''}${n.texted ? ', texted' : ''}`) : ['None.'] });
+  if (k.changes.length) sections.push({ title: 'Changes the advertiser asked for', lines: k.changes.map((c) => `${when(c.at)}: ${c.kind.replace(/_/g, ' ')}, ${c.status}${c.refund_cents ? `, refund ${money(c.refund_cents)}` : ''}`) });
+  if (k.fees.length) sections.push({ title: 'Fees and their evidence', lines: k.fees.flatMap((f) => [`${f.kind.replace(/_/g, ' ')} ${money(f.amount_cents)}: evidence ${f.evidence_state}${f.override_reason ? ` (${f.override_reason})` : ''}`, ...f.evidence.map((e) => `   ${e.kind}${e.note ? `: ${e.note}` : ''}`)]) });
+  sections.push({ title: 'Payments', lines: k.payments.length ? k.payments.map((p) => `${when(p.at)}: ${p.kind} by ${p.method}, ${p.status}, ${money(p.captured_cents || p.amount_cents)}${p.refunded_cents ? `, refunded ${money(p.refunded_cents)}` : ''}`) : ['None.'] });
+  return write(`Dispute kit ${k.dispute.id}`, `${k.business.name}, ${k.business.origin.replace(/^https?:\/\//, '')}. Made ${when(new Date().toISOString())}.`, sections, `${k.business.name}. Contact ${k.business.support_email}`);
+}

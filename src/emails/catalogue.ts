@@ -2,7 +2,7 @@ import { renderEmail, type Block, type Rendered } from './theme';
 
 // The email catalogue: one entry per moment, each with its trigger, who gets it and its category.
 // Codes follow the platform's shared catalogue naming, with AdRunners nouns (advertiser_*, staff_*, account_*).
-export interface Site { origin: string; supportEmail: string; phone?: string }
+export interface Site { origin: string; supportEmail: string; phone?: string; prefsUrl?: string }
 export type Category = 'transactional' | 'marketing' | 'staff';
 export interface Built extends Rendered { subject: string; category: Category }
 type Vars = Record<string, string | undefined>;
@@ -322,6 +322,39 @@ export const CATALOGUE = {
           ...req(v, 'tax').split('\n').filter(Boolean).map((l) => l.split('|') as [string, string])] },
         { button: { label: 'Open Accounting', url: req(v, 'url') } }] })
   },
+  advertiser_terms_updated: {
+    trigger: 'An Admin publishes new terms for advertisers (one email each, with the pop-up in the account)', to: 'account', category: 'transactional',
+    sample: { summary: 'Fees for late bookings are now shown on your quote before you pay.', url: 'https://adrunners.ca/terms' },
+    build: (v) => ({ subject: 'We have updated our terms', preheader: 'One click in your account says you have read them.', heading: 'We have updated our terms',
+      blocks: [{ p: req(v, 'summary') }, { button: { label: 'Read the terms', url: req(v, 'url') } }, { note: 'The next time you open your account, one button confirms you have read them.' }] })
+  },
+  advertiser_birthday_credit: {
+    trigger: 'An advertiser who gave their birthday has it today (daily job, once a year)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', code: 'BDAY-4F2A9C', credit: '$25.00', ends: 'December 20, 2026', url: 'https://adrunners.ca/account#rewards' },
+    build: (v) => ({ subject: `A birthday credit from AdRunners: ${req(v, 'credit')}`, preheader: `Use ${req(v, 'code')} by ${req(v, 'ends')}.`, heading: `Happy birthday, ${first(v)}`,
+      blocks: [{ p: `Here is ${req(v, 'credit')} off your next run, from all of us at AdRunners.` }, rows([['Your code', v.code], ['It gives', v.credit], ['Use it by', v.ends]]),
+        { button: { label: 'Use my credit', url: req(v, 'url') } }, { note: 'The code works once, on a slot request or on your quote before you pay.' }] })
+  },
+  advertiser_digest: {
+    trigger: 'An advertiser chose a daily or weekly digest: what was held, in one email (minute tick, from 8 AM, weekly on Monday)', to: 'advertiser', category: 'transactional',
+    sample: { cadence: 'daily', lines: 'Your proof is ready to check|AR-10001\nDelivered|AR-10001', url: 'https://adrunners.ca/account' },
+    build: (v) => ({ subject: `Your AdRunners ${req(v, 'cadence') === 'weekly' ? 'week' : 'day'} in one email`, preheader: 'Everything we held for you, in one place.', heading: req(v, 'cadence') === 'weekly' ? 'Your week with AdRunners' : 'Your day with AdRunners',
+      blocks: [{ rows: req(v, 'lines').split('\n').filter(Boolean).map((l) => l.split('|') as [string, string]) }, { button: { label: 'Open your account', url: req(v, 'url') } },
+        { note: 'Receipts, security notices and anything urgent still reach you at once. Change how often we write in your email choices.' }] })
+  },
+  advertiser_data_check: {
+    trigger: 'Staff send a reminder naming what to fix on an advertiser account (once a day at most)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', items: 'Add a phone number\nCheck your postal code', url: 'https://adrunners.ca/account' },
+    build: (v) => ({ subject: 'A few details to check on your AdRunners account', preheader: 'It takes a minute and keeps your run on track.', heading: `A few details, ${first(v)}`,
+      blocks: [{ p: 'These details help us deliver your run and reach you when something needs a quick answer:' }, { rows: req(v, 'items').split('\n').filter(Boolean).map((l) => [l, 'To check'] as [string, string]) },
+        { button: { label: 'Fix them in your account', url: req(v, 'url') } }] })
+  },
+  staff_terms_updated: {
+    trigger: 'An Admin publishes new staff rules (one email each, with the pop-up in the portal)', to: 'staff', category: 'staff',
+    sample: { summary: 'Staff must close their To-dos before the end of the week.', url: 'https://adrunners.ca/terms' },
+    build: (v) => ({ subject: 'We have updated the staff rules', preheader: 'One click in the portal confirms you have read them.', heading: 'We have updated the staff rules',
+      blocks: [{ p: req(v, 'summary') }, { button: { label: 'Read them', url: req(v, 'url') } }] })
+  },
   staff_site_alert: {
     trigger: 'The site check fails', to: 'staff', category: 'staff',
     sample: { what: 'The database did not answer', when: 'November 13, 2026 at 2:10 PM' },
@@ -357,7 +390,7 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_payment_received: 'Payment received', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
   advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
-  advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code'
+  advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit'
 };
 export const isEmailCode = (c: string): c is EmailCode => c in CATALOGUE;
 export function buildEmail(code: EmailCode, vars: Vars, site: Site): Built {
