@@ -46,7 +46,9 @@ try {
   ok('home keeps the original sections and anchors', ['id="how-it-works"', 'id="why-adrunners"', 'id="areas"', 'id="calculator"', 'id="contact"'].every((a) => home.includes(a)));
   ok('home shows no hard-coded phone number while the shared line is not set', !/\(?647\)?[ .-]?\d{3}[ .-]?\d{4}/.test(home));
   ok('area page shows open runs from the database', /slots open/.test(await (await get('/areas/oakville')).text()));
-  for (const p of ['/nope', '/areas/atlantis', '/blog/..%2F..%2Fstaff', '/blog/no-such-post', '/distribution/menu-drops/oakville', '/distribution/door-hangers/atlantis', '/my-request/abc']) ok(`${p} answers 404`, (await get(p)).status === 404, String((await get(p)).status));
+  for (const p of ['/nope', '/areas/atlantis', '/blog/..%2F..%2Fstaff', '/blog/no-such-post', '/distribution/menu-drops/oakville', '/distribution/door-hangers/atlantis', '/my-request/abc',
+    // well-formed links that match nothing: a real 404, never a streamed 200 (docs/almash-port/design-rules-reels.md, HTTP status)
+    '/my-request/' + 'a'.repeat(64), '/pay/' + 'b'.repeat(40)]) ok(`${p} answers 404`, (await get(p)).status === 404, String((await get(p)).status));
 
   // ---- R2 part 2: bundles from the settings, the game and documents behind their checks
   const bund = await (await get('/bundles')).text();
