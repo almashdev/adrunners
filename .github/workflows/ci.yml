@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
+      - name: Guides and academy match the screens (the accuracy gate)
+        run: npm run learn:check
       - run: npm run lint
       - run: npm run typecheck
       - name: Migration guard and schema marker

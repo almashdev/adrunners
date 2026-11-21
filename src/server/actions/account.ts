@@ -5,7 +5,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { addressKey, safeNext, verifyTurnstile } from '@almash/kit/security';
-import { clientIp, foldIdentity } from '@/lib/identity';
+import { clientIp, foldIdentity, signupEmailProblem } from '@/lib/identity';
 import { auth, WORDS } from '@/integrations/auth';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
@@ -51,6 +51,9 @@ export async function signUp(_p: FormState, f: FormData): Promise<FormState> {
   const fields = { email, name };
   const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address', password.length < 10 && 'a password of at least 10 characters'].filter(Boolean);
   if (missing.length) return { ok: false, message: `Still needed: ${missing.join(', ')}.`, fields };
+  // look-alike letters from other scripts cannot register a second address that reads the same as someone else's
+  const lookalike = signupEmailProblem(email);
+  if (lookalike) return { ok: false, message: lookalike, fields };
   if (text(f, 'website', 200)) return { ok: true, message: 'Check your email for the link that confirms your address.' };
   const a = await auth();
   if (!a || !(await methodOn('signin_password'))) return { ok: false, message: WORDS.down, fields };
