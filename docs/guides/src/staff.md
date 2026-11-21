@@ -131,7 +131,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 1. **Details to fix** lists advertisers with a missing name or phone, a postal code outside the areas we serve, or a name that does not match what they signed. Press **Email a reminder** (once a day at most).
 2. Open **Advertisers** and search by business, name or email. Opening one shows their account the way they see it. It is read only and every view is logged.
 3. An Admin who finds the same business twice opens the one to keep, pastes the id of the other under **Merge a duplicate** and presses **Merge it into this one**. Slot requests, payments and documents move over and the other record is closed.
-4. A lead marked **Repeat of** someone already open has a **Merge** button that moves its details onto the first lead.
+4. A lead marked "Repeat of" someone already open has a **Merge** button that moves its details onto the first lead.
 
 ## Your email choices {#choices}
 > blurb: Choose which of your emails you get, and how often.
