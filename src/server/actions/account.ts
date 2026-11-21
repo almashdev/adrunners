@@ -5,7 +5,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { addressKey, safeNext, verifyTurnstile } from '@almash/kit/security';
-import { clientIp, foldIdentity, signupEmailProblem } from '@/lib/identity';
+import { clientIp, foldIdentity, passwordTooLong, signupEmailProblem } from '@/lib/identity';
 import { auth, WORDS } from '@/integrations/auth';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
@@ -20,6 +20,7 @@ export interface FormState { ok: boolean; message: string; fields?: Record<strin
 const EMAIL = /^[^@\s,;<>()]+@[^@\s,;<>()]+\.[^@\s,;<>()]{2,}$/;
 const text = (f: FormData, k: string, max: number) => String(f.get(k) ?? '').trim().slice(0, max);
 const SENT = 'If that address can sign in, a link is on its way. Check your email.';
+const RESET_SENT = 'If that address has an account, a link to choose a new password is on its way.';
 
 async function limited(scope: string, email: string, max = 8): Promise<boolean> {
   const h = await headers();
@@ -30,6 +31,13 @@ async function limited(scope: string, email: string, max = 8): Promise<boolean> 
   return false;
 }
 const BUSY = 'That is a lot of tries in a short time. Wait a few minutes and try again.';
+const NOT_PERSON = 'We could not confirm you are a person. Tick the check again and send once more.';
+/** The bot check on every public sign-in form (password, link, sign-up, reset). Open outside production without a secret. */
+async function person(f: FormData): Promise<boolean> {
+  const ip = clientIp(await headers());
+  return verifyTurnstile({ secret: env.turnstileSecret, token: text(f, 'cf-turnstile-response', 2048) || undefined, ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction });
+}
+const TOO_LONG = 'Choose a password of 72 characters or fewer (fewer when it uses accents or symbols).';
 const origin = async () => setting(await siteData(), 'site_origin');
 const methodOn = async (key: string) => (await siteData()).settings[key] !== false;
 
@@ -39,6 +47,8 @@ export async function signIn(_p: FormState, f: FormData): Promise<FormState> {
   if (!EMAIL.test(email) || !password) return { ok: false, message: 'Add your email address and your password.', fields };
   const a = await auth();
   if (!a || !(await methodOn('signin_password'))) return { ok: false, message: WORDS.down, fields };
+  if (text(f, 'website', 200)) return { ok: false, message: WORDS.invalid, fields };
+  if (!(await person(f))) return { ok: false, message: NOT_PERSON, fields };
   if (await limited('in', email)) return { ok: false, message: BUSY, fields };
   const r = await a.password(email, password);
   if (!r.ok) return { ok: false, message: r.message, fields };
@@ -51,15 +61,14 @@ export async function signUp(_p: FormState, f: FormData): Promise<FormState> {
   const fields = { email, name };
   const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address', password.length < 10 && 'a password of at least 10 characters'].filter(Boolean);
   if (missing.length) return { ok: false, message: `Still needed: ${missing.join(', ')}.`, fields };
+  if (passwordTooLong(password)) return { ok: false, message: TOO_LONG, fields };
   // look-alike letters from other scripts cannot register a second address that reads the same as someone else's
   const lookalike = signupEmailProblem(email);
   if (lookalike) return { ok: false, message: lookalike, fields };
   if (text(f, 'website', 200)) return { ok: true, message: 'Check your email for the link that confirms your address.' };
   const a = await auth();
   if (!a || !(await methodOn('signin_password'))) return { ok: false, message: WORDS.down, fields };
-  if (!(await verifyTurnstile({ secret: env.turnstileSecret, token: text(f, 'cf-turnstile-response', 2048) || undefined, ip: null, allowMissingSecret: !env.isProduction }))) {
-    return { ok: false, message: 'We could not confirm you are a person. Tick the check again and send once more.', fields };
-  }
+  if (!(await person(f))) return { ok: false, message: NOT_PERSON, fields };
   if (await limited('up', email, 5)) return { ok: false, message: BUSY, fields };
   const r = await a.signUp(email, password, name);
   if (!r.ok && r.reason !== 'exists') return { ok: false, message: r.message, fields };
@@ -75,6 +84,8 @@ export async function emailLink(_p: FormState, f: FormData): Promise<FormState> 
   if (!EMAIL.test(email)) return { ok: false, message: 'Add a valid email address.', fields: { email } };
   const a = await auth();
   if (!a || !(await methodOn('signin_email_link'))) return { ok: false, message: WORDS.down, fields: { email } };
+  if (text(f, 'website', 200)) return { ok: true, message: SENT };
+  if (!(await person(f))) return { ok: false, message: NOT_PERSON, fields: { email } };
   if (await limited('link', email, 5)) return { ok: false, message: BUSY, fields: { email } };
   const r = await a.magicLink(email);
   if (!r.ok && r.reason === 'down') return { ok: false, message: r.message, fields: { email } };
@@ -87,21 +98,26 @@ export async function resetPassword(_p: FormState, f: FormData): Promise<FormSta
   if (!EMAIL.test(email)) return { ok: false, message: 'Add a valid email address.', fields: { email } };
   const a = await auth();
   if (!a) return { ok: false, message: WORDS.down, fields: { email } };
+  if (text(f, 'website', 200)) return { ok: true, message: RESET_SENT };
+  if (!(await person(f))) return { ok: false, message: NOT_PERSON, fields: { email } };
   if (await limited('reset', email, 5)) return { ok: false, message: BUSY, fields: { email } };
   const r = await a.recovery(email);
   if (!r.ok) return { ok: false, message: r.message, fields: { email } };
   if (r.value) await queueAccountEmail('account_password_reset', email, { url: `${await origin()}/auth/confirm?t=${r.value.tokenHash}&k=recovery`, minutes: '60' }, `reset:${r.value.tokenHash.slice(0, 24)}`);
-  return { ok: true, message: 'If that address has an account, a link to choose a new password is on its way.' };
+  return { ok: true, message: RESET_SENT };
 }
 
 export async function newPassword(_p: FormState, f: FormData): Promise<FormState> {
   const password = String(f.get('password') ?? '').slice(0, 200);
   if (password.length < 10) return { ok: false, message: WORDS.weak };
+  if (passwordTooLong(password)) return { ok: false, message: TOO_LONG };
   const a = await auth(), account = await currentAccount(), token = await takeStep('pw', true);
   if (!a || !account || !token) return { ok: false, message: WORDS.expired };
   const r = await a.setPassword(token, password);
   if (!r.ok) return { ok: false, message: r.message };
   await takeStep('pw');
+  // a new password ends every phone session of this person (a stolen phone token stops working)
+  await rpc('mobile_sessions_end_all', { p_auth: account.authId });
   await queueAccountEmail('account_security_notice', account.email, { what: 'Your password was changed',
     when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${account.id}:${Math.floor(Date.now() / 60_000)}`);
   redirect('/account?saved=password');

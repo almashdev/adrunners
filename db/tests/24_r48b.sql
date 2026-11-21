@@ -139,7 +139,8 @@ select test.eq('a switched-off plan makes nothing', app.social_job((date_trunc('
 update app.setting set value = jsonb_set(value, '{enabled}', 'true') where key = 'social';
 
 -- ---------------------------------------------------------------- 7. the birthday credit
-update app.advertiser set birth_month = extract(month from current_date), birth_day = extract(day from current_date) where email = 'pat24@example.test';
+-- the job's day is Toronto's, so the birthday is too (current_date is the server's day, a different day each evening in UTC)
+update app.advertiser set birth_month = extract(month from (now() at time zone 'America/Toronto')::date), birth_day = extract(day from (now() at time zone 'America/Toronto')::date) where email = 'pat24@example.test';
 select test.eq('a birthday gives one credit', (app.rewards_job() ->> 'credits')::integer, 1);
 select test.eq('the credit is $25 for one use', (select amount_cents || ':' || max_uses from app.promo_code where source = 'birthday' and advertiser_id = pg_temp.adv('pat24@example.test')), '2500:1');
 select test.eq('and tells the advertiser', (select count(*) from app.notice where code = 'advertiser_birthday_credit' and advertiser_id = pg_temp.adv('pat24@example.test')), 1::bigint);
