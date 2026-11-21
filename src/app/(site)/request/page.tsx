@@ -15,7 +15,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
   return (
     <Page tag="Slot request" title="Request your slot on a run" trail={[['Home', '/'], ['Request a slot']]} path={PATH}
       lead={`One business per industry on each run. Sending a request is free and books nothing. ${setting(site, 'reply_promise')}`}>
-      <SiteProvider site={site} turnstileKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''}>
+      <SiteProvider site={site}>
         <RequestForm initialArea={q.area ?? ''} initialRun={q.run ?? ''} initialPromo={/^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo : ''} />
       </SiteProvider>
     </Page>

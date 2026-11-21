@@ -1,16 +1,20 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { emitTrack } from '@almash/kit/track/emit'
-import { useSite } from './SiteContext'
 
 // What every public form shares: the bot check, the hidden trap field, the consent line, and one way to send.
 
 declare global { interface Window { turnstile?: { render(el: HTMLElement, o: Record<string, unknown>): string; reset(id?: string): void } } }
 
+let keyRequest: Promise<string> | null = null
+/** The site key is asked of the server when a form opens (GET /api/public-config), never built into the page. */
+const siteKey = (): Promise<string> => (keyRequest ??= fetch('/api/public-config').then((r) => (r.ok ? r.json() : { turnstileSiteKey: '' })).then((j: { turnstileSiteKey?: string }) => j.turnstileSiteKey ?? '').catch(() => { keyRequest = null; return '' }))
+
 /** Cloudflare Turnstile. Renders nothing when no site key is set (local and tests). */
 export function Turnstile({ onToken }: { onToken: (t: string) => void }) {
-  const { turnstileKey } = useSite()
+  const [turnstileKey, setKey] = useState('')
+  useEffect(() => { let live = true; void siteKey().then((k) => { if (live) setKey(k) }); return () => { live = false } }, [])
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!turnstileKey || !ref.current) return

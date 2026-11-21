@@ -11,6 +11,7 @@ import { runDocumentJobs } from './documents';
 import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
 import { setting } from '@/lib/site-types';
+import { sendLedgerNotices } from './ledger';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
 // Times are Toronto time (offset from the server's clock).
@@ -25,6 +26,7 @@ const torontoOffset = (now: Date): number => {
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   { name: 'outbox', every: 1, run: () => sendDue() },
+  { name: 'ledger', every: 1, run: () => sendLedgerNotices() },
   { name: 'texts', every: 1, run: () => sendTexts() },
   { name: 'hub_line', every: 15, run: () => syncLine() },
   { name: 'gsc', every: 30, run: () => syncSearchConsole() },

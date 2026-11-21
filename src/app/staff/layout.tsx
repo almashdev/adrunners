@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'AdRunners staff', robots: { index: f
 // One staff portal; the pages a person sees depend on the role, and the database enforces it (app.door).
 const NAV: Array<{ href: string; label: string; admin?: boolean }> = [
   { href: '/staff', label: 'Overview' }, { href: '/staff/bookings', label: 'Slot requests' }, { href: '/staff/leads', label: 'Leads' },
-  { href: '/staff/todos', label: 'To do' }, { href: '/staff/approvals', label: 'Approvals' }, { href: '/staff/promos', label: 'Promo codes' }, { href: '/staff/runs', label: 'Runs' }, { href: '/staff/phone', label: 'Texts and calls' }, { href: '/staff/visitors', label: 'Visitors' },
+  { href: '/staff/todos', label: 'To do' }, { href: '/staff/approvals', label: 'Approvals' }, { href: '/staff/promos', label: 'Promo codes' }, { href: '/staff/accounting', label: 'Accounting' }, { href: '/staff/runs', label: 'Runs' }, { href: '/staff/phone', label: 'Texts and calls' }, { href: '/staff/visitors', label: 'Visitors' },
   { href: '/staff/alerts', label: 'Alerts' }, { href: '/staff/seo', label: 'SEO' }, { href: '/staff/logs', label: 'Logs' }, { href: '/staff/guide', label: 'Guide' }, { href: '/staff/academy', label: 'Academy' },
   { href: '/staff/settings', label: 'Settings', admin: true }, { href: '/staff/academy-setup', label: 'Academy setup', admin: true }, { href: '/staff/deck', label: 'Investor deck', admin: true }
 ]
@@ -39,7 +39,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
         </div>
         <nav aria-label="Staff" className="staff-nav mx-auto max-w-7xl px-4">
           <ul className="flex flex-wrap gap-1 pb-2 text-sm font-semibold">
-            {NAV.filter((n) => !n.admin || staff.role === 'admin').map((n) => (
+            {NAV.filter((n) => (!n.admin || staff.role === 'admin') && (n.href !== '/staff/accounting' || staff.role === 'admin' || staff.role === 'finance')).map((n) => (
               <li key={n.href}><Link href={n.href} className="inline-flex min-h-[40px] items-center justify-center text-center whitespace-normal sm:whitespace-nowrap rounded-lg px-3 text-white/80 hover:bg-white/10 hover:text-white">{n.label}{n.href === '/staff/alerts' && unread > 0 ? <span className="ml-1.5 rounded-full bg-brand-dark px-1.5 text-xs text-white">{unread}</span> : null}</Link></li>
             ))}
           </ul>
