@@ -40,6 +40,7 @@ const jobs: Job[] = [
   { name: 'digest_eod', dailyAt: '17:40', weekdays: [1, 2, 3, 4, 5], run: (now) => sendDigests('eod', now) },
   { name: 'rate_limit_purge', dailyAt: '03:20', run: () => rpc('rate_limit_purge') },
   { name: 'visitor_purge', dailyAt: '03:30', run: () => rpc('job_visitor_purge') },
+  { name: 'mobile_purge', dailyAt: '03:40', run: () => rpc('mobile_purge') },
   { name: 'requests_waiting', dailyAt: '09:00', weekdays: [1, 2, 3, 4, 5], run: async (now) => {
     const w = await rpc<{ count: number; oldest_hours: number; to: string | null }>('requests_waiting', { p_hours: 3 });
     if (!w.count || !w.to) return;

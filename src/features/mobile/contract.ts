@@ -1,0 +1,78 @@
+// The native app's API, version 1 (/api/m/v1). One list of routes, shared by the route handler, the contract test and the
+// app (apps/adrunners-native/src/api.ts mirrors these names). Pure code: no server or database import.
+//
+// Auth: an opaque bearer token (32 random bytes, base64url) minted at sign-in. Only its SHA-256 lives in the database
+// (app.mobile_session), so ending a session or closing the account ends the token at once. There is no JWT, so there is no
+// algorithm to confuse (security checklist 8). Cookies are never read on these routes, so a page on another site cannot
+// ride an advertiser's browser session into them.
+import { foldIdentity } from '../../lib/identity.ts';
+
+export const MOBILE_API_VERSION = 1;
+/** The oldest app build this server still serves; an older app shows "Update AdRunners" (the store link). */
+export const MOBILE_MIN_BUILD = 1;
+
+export type Method = 'GET' | 'POST';
+export interface MobileRoute { method: Method; path: string; auth: 'member' | 'public'; perMinute: number; what: string }
+
+export const MOBILE_ROUTES: readonly MobileRoute[] = [
+  { method: 'GET', path: '/meta', auth: 'public', perMinute: 60, what: 'API version, oldest supported build, support links' },
+  { method: 'POST', path: '/auth/sign-in', auth: 'public', perMinute: 10, what: 'Email and password to a token' },
+  { method: 'POST', path: '/auth/sign-out', auth: 'member', perMinute: 30, what: 'Ends this token' },
+  { method: 'GET', path: '/me', auth: 'member', perMinute: 120, what: 'The advertiser and what needs attention' },
+  { method: 'GET', path: '/bookings', auth: 'member', perMinute: 120, what: 'My slot bookings, newest first' },
+  { method: 'GET', path: '/bookings/:id', auth: 'member', perMinute: 120, what: 'One slot booking by its number' },
+  { method: 'GET', path: '/updates', auth: 'member', perMinute: 120, what: 'Account updates, newest first' },
+  { method: 'POST', path: '/push', auth: 'member', perMinute: 20, what: 'Register this phone for alerts' },
+  { method: 'POST', path: '/push/remove', auth: 'member', perMinute: 20, what: 'Stop alerts on this phone' }
+] as const;
+
+/** A slot booking number (AR-10001) or a uuid: letters, digits and dashes, at most 40 characters. One class, one bound: no backtracking. */
+const ID = /^[A-Za-z0-9-]{1,40}$/;
+
+/** The route for a method and a path under /api/m/v1, and the :id it carried. */
+export function matchRoute(method: string, path: string): { route: MobileRoute; id: string | null } | null {
+  const segs = path.replace(/\/+$/, '').split('/').filter(Boolean);
+  if (segs.length === 0 || segs.length > 4) return null;
+  for (const r of MOBILE_ROUTES) {
+    if (r.method !== method.toUpperCase()) continue;
+    const want = r.path.split('/').filter(Boolean);
+    if (want.length !== segs.length) continue;
+    let id: string | null = null, ok = true;
+    for (let i = 0; i < want.length; i++) {
+      if (want[i] === ':id') { if (!ID.test(segs[i]!)) { ok = false; break; } id = segs[i]!; }
+      else if (want[i] !== segs[i]) { ok = false; break; }
+    }
+    if (ok) return { route: r, id };
+  }
+  return null;
+}
+
+/** The token from an Authorization header: exactly 43 base64url characters (32 bytes), else null. */
+export function bearerToken(h: string | null | undefined): string | null {
+  const m = /^Bearer ([A-Za-z0-9_-]{43})$/.exec((h ?? '').slice(0, 60));
+  return m ? m[1]! : null;
+}
+
+export interface SignInBody { email: string; password: string; device: string; platform: 'ios' | 'android' }
+/** The sign-in body, or the words to show. Lengths are capped before anything else reads them (checklist 2). */
+export function readSignIn(b: unknown): { ok: true; v: SignInBody } | { ok: false; message: string } {
+  const o = (b && typeof b === 'object' ? b : {}) as Record<string, unknown>;
+  const email = foldIdentity(o.email).slice(0, 254);
+  const password = typeof o.password === 'string' ? o.password : '';
+  if (!email || !password) return { ok: false, message: 'Enter your email address and password.' };
+  if (password.length > 200) return { ok: false, message: 'That email and password do not match. Try again, or reset your password.' };
+  const platform = o.platform === 'android' ? 'android' : 'ios';
+  const device = typeof o.device === 'string' ? o.device.replace(/[^\p{L}\p{N} ._'-]/gu, '').slice(0, 80) : '';
+  return { ok: true, v: { email, password, device: device || 'Phone', platform } };
+}
+
+export interface PushBody { token: string; platform: 'ios' | 'android'; device: string }
+export function readPush(b: unknown): PushBody | null {
+  const o = (b && typeof b === 'object' ? b : {}) as Record<string, unknown>;
+  const token = typeof o.token === 'string' ? o.token.trim() : '';
+  if (token.length < 20 || token.length > 4096 || !/^[A-Za-z0-9:_\-.\[\]]+$/.test(token)) return null;
+  return { token, platform: o.platform === 'android' ? 'android' : 'ios', device: typeof o.device === 'string' ? o.device.replace(/[^\p{L}\p{N} ._'-]/gu, '').slice(0, 80) || 'Phone' : 'Phone' };
+}
+
+/** Every answer is JSON with this shape: ok, then data or the words to show. */
+export type MobileAnswer<T> = { ok: true; data: T } | { ok: false; error: string; code: 'auth' | 'not_found' | 'refused' | 'rate' | 'bad_request' | 'update_app' };

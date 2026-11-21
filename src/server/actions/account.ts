@@ -5,6 +5,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { addressKey, safeNext, verifyTurnstile } from '@almash/kit/security';
+import { clientIp, foldIdentity } from '@/lib/identity';
 import { auth, WORDS } from '@/integrations/auth';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
@@ -22,7 +23,7 @@ const SENT = 'If that address can sign in, a link is on its way. Check your emai
 
 async function limited(scope: string, email: string, max = 8): Promise<boolean> {
   const h = await headers();
-  const ip = h.get('cf-connecting-ip') ?? h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  const ip = clientIp(h);
   const key = await addressKey(ip, env.visitorSalt);
   const checks = [key ? `auth:${scope}:${key}` : null, email ? `auth:${scope}:e:${createHash('sha256').update(email).digest('hex').slice(0, 24)}` : null].filter((k): k is string => !!k);
   for (const k of checks) if ((await rpc<boolean>('rate_check', { p_key: k, p_max: max, p_window: '15 minutes' }).catch(() => false)) === false) return true;
@@ -33,7 +34,7 @@ const origin = async () => setting(await siteData(), 'site_origin');
 const methodOn = async (key: string) => (await siteData()).settings[key] !== false;
 
 export async function signIn(_p: FormState, f: FormData): Promise<FormState> {
-  const email = text(f, 'email', 254).toLowerCase(), password = String(f.get('password') ?? '').slice(0, 200), next = safeNext(text(f, 'next', 300), '/account');
+  const email = foldIdentity(text(f, 'email', 254)), password = String(f.get('password') ?? '').slice(0, 200), next = safeNext(text(f, 'next', 300), '/account');
   const fields = { email };
   if (!EMAIL.test(email) || !password) return { ok: false, message: 'Add your email address and your password.', fields };
   const a = await auth();
@@ -46,7 +47,7 @@ export async function signIn(_p: FormState, f: FormData): Promise<FormState> {
 }
 
 export async function signUp(_p: FormState, f: FormData): Promise<FormState> {
-  const email = text(f, 'email', 254).toLowerCase(), name = text(f, 'name', 120), password = String(f.get('password') ?? '').slice(0, 200);
+  const email = foldIdentity(text(f, 'email', 254)), name = text(f, 'name', 120), password = String(f.get('password') ?? '').slice(0, 200);
   const fields = { email, name };
   const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address', password.length < 10 && 'a password of at least 10 characters'].filter(Boolean);
   if (missing.length) return { ok: false, message: `Still needed: ${missing.join(', ')}.`, fields };
@@ -67,7 +68,7 @@ export async function signUp(_p: FormState, f: FormData): Promise<FormState> {
 }
 
 export async function emailLink(_p: FormState, f: FormData): Promise<FormState> {
-  const email = text(f, 'email', 254).toLowerCase();
+  const email = foldIdentity(text(f, 'email', 254));
   if (!EMAIL.test(email)) return { ok: false, message: 'Add a valid email address.', fields: { email } };
   const a = await auth();
   if (!a || !(await methodOn('signin_email_link'))) return { ok: false, message: WORDS.down, fields: { email } };
@@ -79,7 +80,7 @@ export async function emailLink(_p: FormState, f: FormData): Promise<FormState> 
 }
 
 export async function resetPassword(_p: FormState, f: FormData): Promise<FormState> {
-  const email = text(f, 'email', 254).toLowerCase();
+  const email = foldIdentity(text(f, 'email', 254));
   if (!EMAIL.test(email)) return { ok: false, message: 'Add a valid email address.', fields: { email } };
   const a = await auth();
   if (!a) return { ok: false, message: WORDS.down, fields: { email } };

@@ -50,7 +50,7 @@ export function AreaHero({ area }: AreaHeroProps) {
           style={{
             opacity: visible ? 1 : 0,
             transform: visible ? 'translateY(0)' : 'translateY(20px)',
-            transition: 'opacity 0.7s ease, transform 0.75s cubic-bezier(0.22,1,0.36,1)',
+            transition: 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1)',
           }}
         >
           <div className="mb-4 flex items-center gap-3">

@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { MotionToggle } from './MotionToggle'
 import { setting } from '@/lib/site-types'
 import { useSite } from './SiteContext'
 
@@ -68,6 +69,7 @@ export function Footer() {
             <p className="text-sm text-white/55">
               © {year} AdRunners. All rights reserved.
             </p>
+            <div className="text-white/70"><MotionToggle /></div>
           </div>
         </div>
       </div>
