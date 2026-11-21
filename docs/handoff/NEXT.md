@@ -4,7 +4,7 @@ Written 2026-11-20 at the end of the R48 port session. Fresh session per release
 
 ## Pending, in this order
 
-1. **Opus security audit (still pending).** Audit the whole build, the site, the portals, the database and the native app, against all 20 items of `docs/almash-port/security-checklist-reel.md`. Fix each with a test or write down why it does not apply. Use Opus; Fable is never used. Nothing goes live before this is done. A first pass is in `GO_LIVE.md`, "Security audit".
+1. **Security audit: done** (`docs/security/audit-2026-11.md`, migration 0037). Two lows are open there: web sessions survive a password change (a session counter, next release) and the app's offline sign-out.
 2. **The CI run on the draft pull request** (`almash-rebuild` to `main`): fix anything it finds in one combined change, then repeat once.
 3. **The rest of R2, what is left:** web push (needs the push keys and the `web-push` package; the table, the choices and the "alerts stopped" notice come with it). Done in R48b: view as an advertiser, account merge, data exports, PDF invoices and receipts. Native app screens for each are in the app except view as and merge (staff only).
 4. **R48b is built** (`docs/releases/r48b.md`): notification choices, the terms pop-up, data checks, fee evidence and the dispute kit, the content calendar, the birthday credit, lead sources and merge. Still open from the R48b list:
