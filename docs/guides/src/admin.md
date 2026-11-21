@@ -61,6 +61,13 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 2. The advertising terms advertisers sign are a published version that never changes. A new version needs the lawyer's text: ask Claude to publish it and to change the terms version in Settings. Signed copies stay with the version signed.
 3. Payment limits: Finance can record up to $5,000 per payment made another way and an Admin up to $20,000. Owners have no limit.
 
+## Publish updated terms {#terms}
+> blurb: One click for every advertiser or every staff member, logged.
+
+1. Change the words on the **Terms** page first.
+2. Open **Updated terms**, choose who it is for, say in a sentence or two what changed and press **Publish and email everyone**.
+3. Each person gets one email and a box in their account or portal until they press **I agree**. The table shows how many have agreed to each version.
+
 ## If something goes wrong {#trouble}
 > kind: reference
 

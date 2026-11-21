@@ -23,7 +23,14 @@ export const MOBILE_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/bookings/:id', auth: 'member', perMinute: 120, what: 'One slot booking by its number' },
   { method: 'GET', path: '/updates', auth: 'member', perMinute: 120, what: 'Account updates, newest first' },
   { method: 'POST', path: '/push', auth: 'member', perMinute: 20, what: 'Register this phone for alerts' },
-  { method: 'POST', path: '/push/remove', auth: 'member', perMinute: 20, what: 'Stop alerts on this phone' }
+  { method: 'POST', path: '/push/remove', auth: 'member', perMinute: 20, what: 'Stop alerts on this phone' },
+  { method: 'GET', path: '/choices', auth: 'member', perMinute: 60, what: 'Email, alert and text choices' },
+  { method: 'POST', path: '/choices', auth: 'member', perMinute: 20, what: 'Save the choices' },
+  { method: 'GET', path: '/terms', auth: 'member', perMinute: 60, what: 'Updated terms waiting for one tap, or none' },
+  { method: 'POST', path: '/terms/accept', auth: 'member', perMinute: 20, what: 'Agree to the updated terms' },
+  { method: 'GET', path: '/checks', auth: 'member', perMinute: 60, what: 'Details to fix on the account' },
+  { method: 'POST', path: '/checks/fix', auth: 'member', perMinute: 20, what: 'Fix a detail, or set a warning aside for 30 days' },
+  { method: 'GET', path: '/rewards', auth: 'member', perMinute: 60, what: 'Rewards: the birthday credit and its code' }
 ] as const;
 
 /** A slot booking number (AR-10001) or a uuid: letters, digits and dashes, at most 40 characters. One class, one bound: no backtracking. */
@@ -72,6 +79,26 @@ export function readPush(b: unknown): PushBody | null {
   const token = typeof o.token === 'string' ? o.token.trim() : '';
   if (token.length < 20 || token.length > 4096 || !/^[A-Za-z0-9:_\-.\[\]]+$/.test(token)) return null;
   return { token, platform: o.platform === 'android' ? 'android' : 'ios', device: typeof o.device === 'string' ? o.device.replace(/[^\p{L}\p{N} ._'-]/gu, '').slice(0, 80) || 'Phone' : 'Phone' };
+}
+
+/** The choices a person saved on the phone: topic and channel switches (t_<topic>_<channel>), the pace and the quiet hours. Anything else is dropped. */
+export function readChoices(b: unknown): Record<string, string> | null {
+  const o = (b && typeof b === 'object' ? b : {}) as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(o)) {
+    if (/^t_[a-z_]{3,20}_(email|push|text)$/.test(k) && typeof v === 'boolean') { if (v) out[k] = 'on'; }
+    else if (k === 'quiet_on' && typeof v === 'boolean') { if (v) out[k] = 'on'; }
+    else if (k === 'cadence' && (v === 'instant' || v === 'daily' || v === 'weekly')) out[k] = v;
+    else if ((k === 'quiet_from' || k === 'quiet_until') && typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) out[k] = v;
+    else return null;
+  }
+  return out;
+}
+/** Fixing a detail: its code, the new value (up to 200 characters) and whether it is only set aside. */
+export function readFix(b: unknown): { code: string; value: string; what: string } | null {
+  const o = (b && typeof b === 'object' ? b : {}) as Record<string, unknown>;
+  if (typeof o.code !== 'string' || !/^advertiser_[a-z_]{3,30}$/.test(o.code)) return null;
+  return { code: o.code, value: typeof o.value === 'string' ? o.value.trim().slice(0, 200) : '', what: o.what === 'later' ? 'later' : 'fix' };
 }
 
 /** Every answer is JSON with this shape: ok, then data or the words to show. */
