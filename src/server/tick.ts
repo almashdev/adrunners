@@ -12,6 +12,7 @@ import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
 import { setting } from '@/lib/site-types';
 import { sendLedgerNotices } from './ledger';
+import { sendNotifyDigests } from './choices';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
 // Times are Toronto time (offset from the server's clock).
@@ -35,6 +36,10 @@ const jobs: Job[] = [
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },
+  { name: 'notify_digests', every: 10, run: (now) => sendNotifyDigests(now) },
+  { name: 'rewards', dailyAt: '08:10', run: () => rpc('rewards_job') },
+  { name: 'disputes', dailyAt: '08:15', run: () => rpc('disputes_tick') },
+  { name: 'social_plan', dailyAt: '10:00', run: () => rpc('social_job') },
   { name: 'documents', every: 1, run: async () => runDocumentJobs(setting(await siteData(), 'site_origin')) },
   { name: 'digest_morning', dailyAt: '07:40', run: (now) => sendDigests('morning', now) },
   { name: 'digest_eod', dailyAt: '17:40', weekdays: [1, 2, 3, 4, 5], run: (now) => sendDigests('eod', now) },

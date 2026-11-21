@@ -13,6 +13,7 @@ import { requireAccount } from '@/server/account'
 import { forgetCard, signOut } from '@/server/actions/account'
 import { DeleteAccount } from '@/features/account/DeleteAccount'
 import { siteData } from '@/server/site'
+import { AccountMore, AccountTop } from '@/features/choices/AccountSections'
 
 export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Your AdRunners Account', description: 'Your AdRunners account: every slot request with its status and run date, your artwork, signed documents, discounts, saved card and details.', path: '/account', noindex: true })
@@ -25,6 +26,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const maxMb = Math.min(Number(site.settings.artwork_max_mb) || 25, 25)
   return (
     <Page tag="Your account" title={account.name ? `Hello, ${account.name.split(' ')[0]}` : 'Your account'} trail={[['Home', '/'], ['Your account']]} path="/account">
+      <AccountTop />
       {q.saved === 'password' && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">Your new password is saved.</p>}
       <h2 className={h2}>Your slot requests</h2>
       {account.bookings.length === 0 ? (
@@ -48,7 +50,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               {b.files.length > 0 && (
                 <ul className="mt-3 space-y-1 text-sm">{b.files.map((f) => <li key={f.id}><a href={`/api/artwork/${f.id}`} className="font-medium text-brand-dark underline underline-offset-2">{f.label || 'Artwork file'}</a> <span className="text-mid">({fileSize(f.bytes)})</span></li>)}</ul>)}
               {!['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={maxMb} /></div>}
-              <p className="mt-3 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2">Open request {b.number}</Link></p>
+              <p className="mt-3 flex flex-wrap gap-x-4 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2">Open request {b.number}</Link>{b.quote_cents ? <a href={`/api/receipt?n=${b.number}`} className="text-brand-dark underline underline-offset-2">{b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'}</a> : null}</p>
             </li>))}
         </ul>)}
       {account.notices.length > 0 && (<>
@@ -74,6 +76,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <form action={forgetCard}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Remove my saved card</button></form></div>)
           : <p className="text-sm text-mid">No card is kept. When you pay a quote, you can choose to keep your card for your next campaign.</p>}
       </div>
+      <AccountMore />
       <h2 className={`${h2} mt-12`}>Your details</h2>
       <div className={`${card} mt-4`}>
         <p className="mb-4 text-sm text-mid">Signed in as {account.email}.</p>

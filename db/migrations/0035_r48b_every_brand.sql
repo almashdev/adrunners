@@ -941,7 +941,7 @@ begin
   end loop;
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'app' and p.prokind = 'f' and p.oid not in (select oid from before_fns) loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.proname not in ('lead_source_fill', 'booking_fee_sync', 'change_ask_fee', 'fee_evidence_refresh', 'nwho', 'notify_class', 'notify_allows', 'quiet_end', 'notify_view_who', 'notify_save_who',
+    if f.proname not in ('lead_source_fill', 'booking_fee_sync', 'change_ask_fee', 'fee_evidence_refresh', 'nwho', 'notify_class', 'quiet_end', 'notify_view_who', 'notify_save_who',
         'terms_pending', 'terms_accept', 'advertiser_checks', 'postal_province', 'source_label', 'dispute_booking', 'social_plan_make', 'lead_merge', 'staff_notify', 'staff_terms', 'terms_publish', 'terms_admin',
         'data_checks_view', 'data_check_remind', 'fee_evidence_view', 'fee_evidence_act', 'disputes_view', 'dispute_kit', 'social_view', 'social_act', 'staff_advertisers', 'staff_advertiser', 'advertiser_merge', 'export_rows') then
       execute format('grant execute on function %s to service_role', f.sig);
