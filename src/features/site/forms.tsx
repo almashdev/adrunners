@@ -11,11 +11,20 @@ let keyRequest: Promise<string> | null = null
 /** The site key is asked of the server when a form opens (GET /api/public-config), never built into the page. */
 const siteKey = (): Promise<string> => (keyRequest ??= fetch('/api/public-config').then((r) => (r.ok ? r.json() : { turnstileSiteKey: '' })).then((j: { turnstileSiteKey?: string }) => j.turnstileSiteKey ?? '').catch(() => { keyRequest = null; return '' }))
 
+/** An answer works once. After every send (done or refused) the widget asks for a fresh one, and the form's stored answer
+ *  is cleared until it arrives, so a second try never sends a spent answer. */
+export function resetBotCheck(): void {
+  if (typeof window === 'undefined') return
+  try { window.turnstile?.reset() } catch { /* no widget drawn */ }
+  window.dispatchEvent(new Event('adr-bot-reset'))
+}
+
 /** Cloudflare Turnstile. Renders nothing when no site key is set (local and tests). */
 export function Turnstile({ onToken }: { onToken: (t: string) => void }) {
   const [turnstileKey, setKey] = useState('')
   useEffect(() => { let live = true; void siteKey().then((k) => { if (live) setKey(k) }); return () => { live = false } }, [])
   const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => { const clear = () => onToken(''); window.addEventListener('adr-bot-reset', clear); return () => window.removeEventListener('adr-bot-reset', clear) }, [onToken])
   useEffect(() => {
     if (!turnstileKey || !ref.current) return
     const el = ref.current
@@ -56,9 +65,11 @@ export async function sendLead(body: Record<string, unknown>): Promise<SendResul
   try {
     const res = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, path: window.location.pathname }) })
     const data = (await res.json().catch(() => null)) as SendResult | null
+    resetBotCheck()
     if (res.ok && data?.ok) { emitTrack({ k: 'form_sent', d: { kind: String(body.kind) } }); return data }
     return { ok: false, message: data?.message ?? 'We could not send that just now. Try again in a moment, or email us.' }
   } catch {
+    resetBotCheck()
     return { ok: false, message: 'We could not reach the site. Check your connection and try again.' }
   }
 }
