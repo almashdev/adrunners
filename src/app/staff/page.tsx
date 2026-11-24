@@ -18,7 +18,7 @@ export default async function StaffHome() {
       <Live topics={['bookings', 'leads', 'todos', 'runs']} />
       <Title sub="What needs a person right now.">Overview</Title>
       {got ? null : <p role="status" className="mb-4 rounded-xl bg-brand-light px-4 py-2 text-sm text-black">The counts did not load this time. The page tries again in a moment.</p>}
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <ul className="grid grid-cols-2 max-[22.5rem]:grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {tiles.map(([label, n, href]) => (
           <li key={label}><Link href={href} className="block rounded-xl border border-border bg-white p-4 hover:border-brand"><span className="block font-display text-3xl font-extrabold text-black">{n}</span><span className="text-sm text-mid">{label}</span></Link></li>
         ))}

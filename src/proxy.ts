@@ -7,7 +7,8 @@ import { createShield, crossSiteWriteRefused, shieldResponse, unusedFrameworkPat
 const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay'] });
 const TURNSTILE = 'https://challenges.cloudflare.com';
 // The card page loads the payment provider's own card frame; no other page may.
-const STRIPE = { script: 'https://js.stripe.com', frames: 'https://js.stripe.com https://hooks.stripe.com', api: 'https://api.stripe.com' };
+// hotfix 3420 (reference platform, Nov 23): Stripe.js starts its Payment Element frames on *.js.stripe.com and Link's come from link.com
+const STRIPE = { script: 'https://js.stripe.com https://*.js.stripe.com', frames: 'https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://link.com https://*.link.com', api: 'https://api.stripe.com https://link.com https://*.link.com' };
 
 export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
