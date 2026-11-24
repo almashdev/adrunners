@@ -1,5 +1,5 @@
 import 'server-only';
-import { ApiFailure, createInternalHandler, healthPayload, MAX_NOTE_CHARS, MemoryIdempotency, once, REQUIRED_ACTIONS, type Route, type RouteContext } from '@almash/kit/internal';
+import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, createInternalHandler, parseApprovalAction, parseDoorCall, healthPayload, MAX_NOTE_CHARS, MemoryIdempotency, once, REQUIRED_ACTIONS, type Route, type RouteContext } from '@almash/kit/internal';
 import { env, SLUG } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
 import { rpc, Refusal } from './db';
@@ -33,18 +33,19 @@ const routes: Record<string, Route> = {
       roles: ROLES.map((r) => ({ role: r, label: ROLE_LABEL[r], description: `${ROLE_LABEL[r]} staff`, is_admin: r === 'admin', functions: [r] })),
       order_kinds: ['slot_booking'], lead_statuses: ['new', 'contacted', 'won', 'lost', 'spam'],
       order_statuses: ['requested', 'quoted', 'booked', 'artwork_ok', 'printed', 'delivered', 'cancelled'],
-      actions: REQUIRED_ACTIONS.map((a) => ({ action: a, target_kind: a.split('.')[0] === 'order' ? 'order' : a.split('.')[0], roles: ['admin', 'sales', 'ops'], money: false })),
+      actions: [...REQUIRED_ACTIONS, ...APPROVAL_ACTIONS].map((a) => ({ action: a, target_kind: a.split('.')[0] === 'order' ? 'order' : a.split('.')[0], roles: ['admin', 'sales', 'ops'], money: false })),
       metrics: ['leads_new', 'todos_open', 'alerts_open', 'slot_requests_open', 'slots_sold', 'runs_due']
     } };
   } },
   'GET /changes': { async handle() {
-    const [todos, alerts, activity, counts] = await Promise.all([
+    const [todos, alerts, activity, counts, approvals] = await Promise.all([
       rpc<{ rows: unknown[] }>('internal_list', { p_view: 'todos', p_limit: 50, p_offset: 0, p: { status: 'open' } }),
       rpc<{ rows: unknown[] }>('internal_list', { p_view: 'alerts', p_limit: 50, p_offset: 0, p: { open: '1' } }),
       rpc<{ rows: unknown[] }>('internal_list', { p_view: 'activity', p_limit: 50, p_offset: 0, p: {} }),
-      rpc<Record<string, number>>('internal_counts')
+      rpc<Record<string, number>>('internal_counts'),
+      rpc<unknown[]>('internal_approvals')
     ]);
-    return { data: { todos: todos.rows.slice(0, 50), alerts: alerts.rows.slice(0, 50), activity: activity.rows.slice(0, 50), counts } };
+    return { data: { todos: todos.rows.slice(0, 50), alerts: alerts.rows.slice(0, 50), activity: activity.rows.slice(0, 50), counts, approvals } };
   } },
   'GET /todos': list('todos', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
   'GET /alerts': list('alerts', (c) => ({ open: c.url.searchParams.get('open') ?? undefined })),
@@ -85,8 +86,26 @@ const routes: Record<string, Route> = {
     await rpc('session_revoke', { p_sid: sid, p_reason: 'hub' });
     return { data: { ok: true } };
   } },
+  // the hub's admin bridge (kit internal/bridge.ts): approvals, and this business's own door for the names it lists
+  'GET /approvals': { actor: true, async handle() { return { data: await rpc<unknown[]>('internal_approvals') }; } },
+  'GET /door/catalog': { actor: true, async handle() { return { data: await rpc<unknown[]>('hub_catalog') }; } },
+  'POST /door': { actor: true, async handle(ctx) {
+    const d = parseDoorCall(ctx.body);
+    const run = async () => {
+      try { return await rpc('hub_door', { p_staff: ctx.actor!.staff_id, p_call: d.call, p_name: d.name, p: d.params, p_request: ctx.requestId }); }
+      catch (e) { if (e instanceof Refusal) throw bridgeFailure(undefined, e.message); throw e; }
+    };
+    return { data: d.call.endsWith('_do') ? await once(idempotency, ctx.idempotencyKey, run) : await run() };
+  } },
   'POST /actions': { actor: true, roles: ['admin', 'sales', 'ops'], async handle(ctx) {
     const b = ctx.body as { action?: string; target?: { id?: string }; params?: Record<string, unknown> } | null;
+    const ap = parseApprovalAction(b);
+    if (ap) {
+      return { data: await once(idempotency, ctx.idempotencyKey, async () => {
+        try { return await rpc('internal_approval_decide', { p_staff: ctx.actor!.staff_id, p_id: ap.id, p_approve: ap.approve, p_reason: ap.reason, p_request: ctx.requestId }); }
+        catch (e) { if (e instanceof Refusal) throw bridgeFailure(undefined, e.message); throw e; }
+      }) };
+    }
     const data = await once(idempotency, ctx.idempotencyKey, async () => {
       if (!b?.action || !(REQUIRED_ACTIONS as readonly string[]).includes(b.action) || typeof b.target?.id !== 'string') throw new ApiFailure(400, 'bad_request', 'Unknown action or target.');
       if (typeof b.params?.note === 'string' && b.params.note.length > MAX_NOTE_CHARS) throw new ApiFailure(422, 'too_long', 'The note is too long.');

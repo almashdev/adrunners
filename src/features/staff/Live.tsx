@@ -17,7 +17,7 @@ export function Live({ topics }: { topics: string[] }) {
       if (document.visibilityState === 'visible') {
         try {
           const r = await fetch('/api/staff/live', { cache: 'no-store' })
-          if (r.status === 401) { window.location.assign(`/sso/start?next=${encodeURIComponent(window.location.pathname)}`); return }
+          if (r.status === 401) { window.location.replace(new URL(`/sso/start?next=${encodeURIComponent(window.location.pathname)}`, window.location.origin)); return }
           const { versions } = (await r.json()) as { versions: Record<string, number> }
           const mine = Object.fromEntries(key.split(',').map((t) => [t, versions[t] ?? 0]))
           if (seen.current && Object.keys(mine).some((t) => mine[t] !== seen.current![t])) router.refresh()
