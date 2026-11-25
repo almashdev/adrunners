@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { isLinkToken, linkTokenHash, payLinkFacts } from '@almash/kit/payments'
 import { runDate } from '@/features/request/OpenRuns'
 import { StripeCard } from '@/features/pay/StripeCard'
+import { ETransferPay } from '@/features/pay/ETransferPay'
 import { TestCard } from '@/features/pay/TestCard'
 import { card, Page } from '@/features/site/Page'
 import { payDb, payments } from '@/integrations/payments'
@@ -56,8 +57,10 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             <h2 className="font-display text-xl font-bold text-black">Card</h2>
             <div className="mt-4">
               {setup?.mode === 'fake' ? <TestCard link={token} total={total} />
-                : pk && intent?.clientSecret ? <StripeCard publishableKey={pk} clientSecret={intent.clientSecret} link={token} total={total} nonce={nonce} />
-                : <p role="alert" className="text-sm font-semibold text-red-700">Card payments are not switched on yet. Reply to your quote email and we send you another way to pay.</p>}
+                : setup?.provider === 'helcim' && intent?.clientSecret ? <StripeCard provider="helcim" publishableKey="" clientSecret={intent.clientSecret} link={token} total={total} />
+                : setup?.provider === 'stripe' && pk && intent?.clientSecret ? <StripeCard publishableKey={pk} clientSecret={intent.clientSecret} link={token} total={total} nonce={nonce} />
+                : !setup || setup.provider === 'off' ? <ETransferPay reference={v.number} amountCents={v.total_cents} />
+                : <p role="alert" className="text-sm font-semibold text-red-700">The card form could not be shown. Reload the page in a moment.</p>}
             </div>
             <p className="mt-4 text-xs text-mid">Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</p>
           </div>
