@@ -22,7 +22,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
         <Table head={['Request', 'Business', 'Area and run', 'Slot', 'Estimate', 'Artwork', 'Status', 'Sent']}>
           {rows.map((r) => (
             <tr key={r.id} data-testid="booking-row">
-              <td className={td}><Link href={`/staff/bookings/${r.id}`} className="font-semibold text-brand-dark underline underline-offset-2">{r.number}</Link></td>
+              <td className={td}><Link href={`/staff/bookings/${r.id}`} className="font-semibold text-brand-dark underline underline-offset-2" data-guide="booking-open">{r.number}</Link></td>
               <td className={td}>{r.business_name ?? r.contact_name}<span className="block text-xs text-mid">{r.industry}</span></td>
               <td className={td}>{r.area ?? 'To confirm'}<span className="block text-xs text-mid">{r.run_date ? day(r.run_date) : 'No run yet'}</span></td>
               <td className={td}>{r.slot_type}<span className="block text-xs text-mid">{r.quantity ? `${r.quantity.toLocaleString('en-CA')} doors` : ''}</span></td>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BugButton } from '@/features/staff/Bug'
+import { StaffGuide } from '@/features/guide-me/Help'
 import { CallerPopup } from '@/features/staff/Phone'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -37,6 +38,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/staff" className="font-display text-lg font-extrabold">Ad<span className="text-brand">Runners</span> <span className="text-sm font-semibold text-white/60">staff</span></Link>
           <div className="flex items-center gap-3 text-sm">
+            <StaffGuide role={staff.role} />
             <span className="text-white/70">{ROLE_LABEL[staff.role]}</span>
             <form action="/sso/logout" method="post"><button className="min-h-[36px] rounded-lg border border-white/25 px-3 font-semibold">Sign out</button></form>
           </div>

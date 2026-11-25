@@ -52,7 +52,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {b.message && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{b.message}</p>}
           </Panel>
           <Panel title="Notes">
-            <Act action="booking_note" hidden={{ id: b.id }} label="Add note" className="space-y-2"><label className="sr-only" htmlFor="note">Note</label><textarea id="note" name="note" rows={2} maxLength={2000} className={`${sinput} py-2`} placeholder="What was said, what is next" /></Act>
+            <Act action="booking_note" guide="booking-note-add" hidden={{ id: b.id }} label="Add note" className="space-y-2"><label className="sr-only" htmlFor="note">Note</label><textarea id="note" name="note" data-guide="booking-note" rows={2} maxLength={2000} className={`${sinput} py-2`} placeholder="What was said, what is next" /></Act>
             <ul className="mt-4 divide-y divide-border">{b.notes.map((n, i) => <li key={i} className="py-2 text-sm"><p className="whitespace-pre-wrap text-black">{n.body}</p><p className="text-xs text-mid">{n.by ?? 'Staff'}, {when(n.at)}</p></li>)}</ul>
           </Panel>
           <Panel title="History">
@@ -65,13 +65,13 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         <div className="space-y-5">
           <Panel title="Next step">
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
-              <div className="flex flex-col gap-2">{b.next.map((to) => <Act key={to} action="booking_move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet={to === 'cancelled'} />)}</div>)}
+              <div className="flex flex-col gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet={to === 'cancelled'} />)}</div>)}
           </Panel>
           {['requested', 'quoted'].includes(b.status) && staff.role !== 'finance' && (
             <Panel title="Quote">
               {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(b.money.quote_expires_at.slice(0, 10))}` : ''}.
                 {b.money.base_cents && b.money.base_cents !== b.money.quote_cents ? ` Your price ${dollarsCents(b.money.base_cents)}${b.money.bundle_cents ? `, bundle saving ${dollarsCents(b.money.bundle_cents)}` : ''}${b.money.late_cents ? `, late booking ${dollarsCents(b.money.late_cents)}` : ''}${b.money.promo_cents ? `, code ${b.money.promo_code} ${dollarsCents(b.money.promo_cents)}` : ''}.` : ''}</p> : null}
-              <Act action="booking_quote" hidden={{ id: b.id }} label={b.money.quote_cents ? 'Send a new quote' : 'Send the quote'} className="space-y-3">
+              <Act action="booking_quote" guide="booking-quote" hidden={{ id: b.id }} label={b.money.quote_cents ? 'Send a new quote' : 'Send the quote'} className="space-y-3">
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_amount">Price before HST, dollars</label>
                   <input id="quote_amount" name="amount" inputMode="decimal" required defaultValue={b.money.quote_cents ? String(b.money.quote_cents / 100) : b.estimate_cents ? String(b.estimate_cents / 100) : ''} className={sinput} /></div>
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_note">Note for the advertiser</label>
