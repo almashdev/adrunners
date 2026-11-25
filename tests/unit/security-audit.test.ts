@@ -16,7 +16,7 @@ vi.mock('@/server/db', () => ({
     return fn === 'payment_event_claim' ? claim : null;
   })
 }));
-vi.mock('@/integrations/payments', () => ({ payments: () => ({ webhookSecret: 'whsec_test', adapter: {} }), payDb: { rpc: async () => null } }));
+vi.mock('@/integrations/payments', () => ({ payments: () => ({ webhookSecret: 'whsec_test', provider: 'fake', adapter: {} }), payDb: { rpc: async () => null } }));
 vi.mock('@almash/kit/payments', () => ({
   readWebhook: (_c: unknown, raw: string, sig: string | null) => (sig === 'good' ? { ok: true, event: JSON.parse(raw) as unknown } : { ok: false }),
   paymentEventCalls: () => [{ fn: 'payment_intent_event', args: { p: {} } }],
