@@ -58,7 +58,7 @@ export function SignInForm({ next, password, link }: { next: string; password: b
           <Password id="si-password" autoComplete="current-password" text="Password" />
           <BotFields state={state} />
           <Note state={state} />
-          <button type="submit" disabled={pending} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Signing in' : 'Sign in'}</button>
+          <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Signing in' : 'Sign in'}</button>
           <p className="text-sm text-mid"><Link href="/reset-password" className="font-semibold text-brand-dark underline underline-offset-2">Forgot your password</Link></p>
         </form>
       ) : (
@@ -67,7 +67,7 @@ export function SignInForm({ next, password, link }: { next: string; password: b
           <Email id="sl-email" value={linkState.fields?.email} />
           <BotFields state={linkState} />
           <Note state={linkState} />
-          <button type="submit" disabled={linkPending} className={`${btn} w-full disabled:opacity-60`}>{linkPending ? 'Sending' : 'Email me a sign-in link'}</button>
+          <button type="submit" disabled={linkPending} title={linkPending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{linkPending ? 'Sending' : 'Email me a sign-in link'}</button>
         </form>)}
     </div>
   )
@@ -83,7 +83,7 @@ export function SignUpForm() {
       <Password id="su-password" autoComplete="new-password" text="Password (10 characters or more)" />
       <BotFields state={state} />
       <Note state={state} />
-      <button type="submit" disabled={pending} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Creating your account' : 'Create my account'}</button>
+      <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Creating your account' : 'Create my account'}</button>
       <p className="text-sm text-mid">By creating an account you agree to our <Link href="/terms" className="underline">terms</Link> and <Link href="/privacy" className="underline">privacy policy</Link>.</p>
     </form>
   )
@@ -96,7 +96,7 @@ export function ResetForm() {
       <Email id="rp-email" value={state.fields?.email} />
       <BotFields state={state} />
       <Note state={state} />
-      <button type="submit" disabled={pending} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Sending' : 'Email me a link'}</button>
+      <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Sending' : 'Email me a link'}</button>
     </form>
   )
 }
@@ -107,7 +107,7 @@ export function NewPasswordForm() {
     <form action={run} className="space-y-4">
       <Password id="np-password" autoComplete="new-password" text="New password (10 characters or more)" />
       <Note state={state} />
-      <button type="submit" disabled={pending} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Saving' : 'Save my new password'}</button>
+      <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Saving' : 'Save my new password'}</button>
     </form>
   )
 }
@@ -119,7 +119,7 @@ export function ProfileForm({ name, business, phone, children }: { name: string;
       <div><label htmlFor="pf-name" className={label}>Your name</label><input id="pf-name" name="name" autoComplete="name" required maxLength={120} defaultValue={name} className={field} /></div>
       <div><label htmlFor="pf-business" className={label}>Business name</label><input id="pf-business" name="business_name" autoComplete="organization" maxLength={160} defaultValue={business} className={field} /></div>
       <div><label htmlFor="pf-phone" className={label}>Phone</label><input id="pf-phone" name="phone" type="tel" autoComplete="tel" maxLength={32} defaultValue={phone} className={field} /></div>
-      <div className="flex flex-col justify-end gap-2">{children}<Note state={state} /><button type="submit" disabled={pending} className={`${btn} disabled:opacity-60`}>{pending ? 'Saving' : 'Save my details'}</button></div>
+      <div className="flex flex-col justify-end gap-2">{children}<Note state={state} /><button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} disabled:opacity-60`}>{pending ? 'Saving' : 'Save my details'}</button></div>
     </form>
   )
 }

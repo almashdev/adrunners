@@ -47,7 +47,7 @@ export function AreaMapUpload({ areaId, slug, name, hasMap, label }: { areaId: s
         <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={id}>File</label>
           <input ref={input} id={id} type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" aria-describedby={`${id}-hint`} disabled={state.busy}
             onChange={(e) => send(e.target.files?.[0])} className="mt-1 block w-full text-sm text-black file:mr-3 file:min-h-[44px] file:rounded-lg file:border-0 file:bg-brand-dark file:px-4 file:font-semibold file:text-white" /></div>
-        {hasMap && <button type="button" onClick={remove} disabled={state.busy} className="min-h-[44px] rounded-lg border border-border px-4 text-sm font-semibold text-black hover:bg-cream">Take off</button>}
+        {hasMap && <button type="button" onClick={remove} disabled={state.busy} title={state.busy ? 'One moment: this is still working.' : undefined} className="min-h-[44px] rounded-lg border border-border px-4 text-sm font-semibold text-black hover:bg-cream">Take off</button>}
       </div>
       {state.busy && <p role="status" className="mt-2 text-sm text-mid">Saving</p>}
       {state.message && <p role={state.ok ? 'status' : 'alert'} className={`mt-2 text-sm ${state.ok ? 'font-medium text-emerald-800' : 'font-semibold text-red-700'}`}>{state.message}</p>}
