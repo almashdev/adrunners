@@ -8,7 +8,7 @@ export function CallButton({ kind, id, className }: { kind: 'lead' | 'booking'; 
   return (
     <form action={run} className="inline-flex flex-wrap items-center gap-2" data-testid="call-shared-line">
       <input type="hidden" name="kind" value={kind} /><input type="hidden" name="id" value={id} />
-      <button className={className} disabled={pending}>{pending ? 'Opening' : 'Call'}</button>
+      <button className={className} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Opening' : 'Call'}</button>
       {state.message && <span role="alert" className="text-sm text-red-700">{state.message}</span>}
     </form>
   )
