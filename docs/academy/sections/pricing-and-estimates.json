@@ -22,68 +22,125 @@
           "caption": "An estimate is approximate; the final price is confirmed after the consultation and saved on the booking."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "From estimate to confirmed price.",
+          "visual": {
+            "kind": "flow",
+            "heading": "A price, step by step",
+            "alt": "Three steps: the site gives an estimate, the consultation confirms it, the price is saved on the booking",
+            "steps": [
+              {
+                "icon": "money",
+                "label": "Estimate on the site"
+              },
+              {
+                "icon": "chat",
+                "label": "Consultation"
+              },
+              {
+                "icon": "check",
+                "label": "Saved on the booking"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Talking about price.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Estimates",
+            "alt": "Do say the estimate is approximate; do not promise it as final",
+            "pairs": [
+              {
+                "do": "Say the estimate is confirmed after the consultation",
+                "dont": "Promise the estimate as the final price"
+              },
+              {
+                "do": "Change prices only in Settings, as an Admin",
+                "dont": "Quote a price that is not on the rate card"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "What makes up a price.",
+          "visual": {
+            "kind": "icons",
+            "heading": "The rate card",
+            "alt": "Print price per piece, its multipliers and the distribution price per door",
+            "items": [
+              {
+                "icon": "doc",
+                "text": "Print price per piece"
+              },
+              {
+                "icon": "tag",
+                "text": "Multipliers"
+              },
+              {
+                "icon": "home",
+                "text": "Distribution price per door"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
     {
       "prompt": "Where do prices come from?",
       "options": [
-        "Ask the office plant",
         "Settings, the rate card",
         "Each staff member's notes",
         "Last year's invoices"
       ],
-      "answer": 1,
-      "explain": "Prices are settings, never constants in code.",
-      "joke": 0
+      "answer": 0,
+      "explain": "Prices are settings, never constants in code."
     },
     {
       "prompt": "Is the estimate on the site the final price?",
       "options": [
-        "Wish on a birthday candle",
         "Yes, always",
         "No, it is confirmed after the consultation",
         "Only for bundles"
       ],
-      "answer": 2,
-      "explain": "Every estimate carries that note.",
-      "joke": 0
+      "answer": 1,
+      "explain": "Every estimate carries that note."
     },
     {
       "prompt": "Where is the confirmed price for a slot written?",
       "options": [
-        "Let the office cat decide",
         "In an email only",
         "Nowhere",
         "On the booking, with Save run and industry"
       ],
-      "answer": 3,
-      "explain": "The booking holds the confirmed price.",
-      "joke": 0
+      "answer": 2,
+      "explain": "The booking holds the confirmed price."
     },
     {
       "prompt": "Who may change the rate card?",
       "options": [
         "An Admin",
-        "Whisper it to a houseplant",
         "Anyone",
         "Advertisers"
       ],
       "answer": 0,
-      "explain": "Settings are Admin only and audited.",
-      "joke": 1
+      "explain": "Settings are Admin only and audited."
     },
     {
       "prompt": "Where do you see who changed a price?",
       "options": [
         "Visitors",
         "The audit log on Settings",
-        "Alerts",
-        "Check under the couch cushions"
+        "Alerts"
       ],
       "answer": 1,
-      "explain": "Every change is in the audit log.",
-      "joke": 3
+      "explain": "Every change is in the audit log."
     }
   ]
 }

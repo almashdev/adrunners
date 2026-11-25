@@ -25,6 +25,77 @@
           "caption": "Texts are signed with your first name. A missed call opens a Call back To-do that closes when you reach them."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "A missed call, start to finish.",
+          "visual": {
+            "kind": "flow",
+            "heading": "A missed call",
+            "alt": "Three steps: a known number calls, nobody answers, a Call back To-do opens and closes when you reach them",
+            "steps": [
+              {
+                "icon": "phone",
+                "label": "A known number calls"
+              },
+              {
+                "icon": "bell",
+                "label": "Call back To-do opens"
+              },
+              {
+                "icon": "check",
+                "label": "Closes when you reach them"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "On the shared line.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Greeting a caller",
+            "alt": "Do greet with your own name; do not name a business",
+            "pairs": [
+              {
+                "do": "Say \"Hi, this is Sam\"",
+                "dont": "Say a business name"
+              },
+              {
+                "do": "Sign texts with your first name",
+                "dont": "Send a text with no name"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Where leads come from.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Every form is a lead",
+            "alt": "Contact forms, estimates, slot requests and search pages all land in Leads",
+            "items": [
+              {
+                "icon": "mail",
+                "text": "Contact forms"
+              },
+              {
+                "icon": "money",
+                "text": "Estimates"
+              },
+              {
+                "icon": "calendar",
+                "text": "Slot requests"
+              },
+              {
+                "icon": "search",
+                "text": "Search pages"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -32,61 +103,55 @@
       "prompt": "How do you greet a caller?",
       "options": [
         "\"Hi, this is Sam\"",
+        "\"Good morning, you've reached a very busy dolphin\"",
         "\"AdRunners, good morning\"",
-        "Hum loudly until someone else does it",
         "\"Almash head office\""
       ],
       "answer": 0,
       "explain": "Staff greet with their own name only.",
-      "joke": 2
+      "joke": 1
     },
     {
       "prompt": "A lead has no owner. Who may take it?",
       "options": [
-        "Wish on a birthday candle",
         "Only the owner",
         "Anyone in Sales",
         "Only Finance"
       ],
-      "answer": 2,
-      "explain": "Press Take it to make it yours.",
-      "joke": 0
+      "answer": 1,
+      "explain": "Press Take it to make it yours."
     },
     {
       "prompt": "What is added to the end of every text you send?",
       "options": [
         "The business name",
+        "A tiny drawing of a mailbox",
         "Nothing",
-        "Draw it in the sand at the beach",
         "Your first name"
       ],
       "answer": 3,
       "explain": "Texts are signed with the person's name.",
-      "joke": 2
+      "joke": 1
     },
     {
       "prompt": "A known number calls and nobody answers. What happens?",
       "options": [
         "A Call back To-do opens",
         "Nothing",
-        "An email to the owner",
-        "Flip a coin and hope for the best"
+        "An email to the owner"
       ],
       "answer": 0,
-      "explain": "It closes itself when you text or reach them.",
-      "joke": 3
+      "explain": "It closes itself when you text or reach them."
     },
     {
       "prompt": "Someone texted STOP. May you answer their question about their request?",
       "options": [
         "No, never",
         "Yes",
-        "Only by email",
-        "Blame the printer"
+        "Only by email"
       ],
       "answer": 1,
-      "explain": "STOP ends marketing texts; answering their own request is still fine.",
-      "joke": 3
+      "explain": "STOP ends marketing texts; answering their own request is still fine."
     }
   ]
 }
