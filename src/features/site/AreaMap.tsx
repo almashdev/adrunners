@@ -15,7 +15,7 @@ export function AreaMap({ slug, name, map }: { slug: string; name: string; map: 
       ) : (
         <a href={src} target="_blank" rel="noopener" className="mt-3 block overflow-hidden rounded-2xl border border-border bg-cream">
           {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route, the optimizer path stays closed */}
-          <img src={src} alt={`${name} coverage map: ${caption}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-contain transition-transform duration-500 hover:scale-[1.02]" />
+          <img src={src} alt={`${name} coverage map: ${caption}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-contain transition-transform duration-300 hover:scale-[1.02]" />
         </a>
       )}
       <figcaption className="mt-2 text-sm text-mid">{caption}</figcaption>
