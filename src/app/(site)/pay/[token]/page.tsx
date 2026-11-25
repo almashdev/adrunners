@@ -1,10 +1,8 @@
-import { publicEnv } from '@/lib/public-env'
 import Link from 'next/link'
-import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { isLinkToken, linkTokenHash, payLinkFacts } from '@almash/kit/payments'
 import { runDate } from '@/features/request/OpenRuns'
-import { StripeCard } from '@/features/pay/StripeCard'
+import { HelcimCard } from '@/features/pay/HelcimCard'
 import { ETransferPay } from '@/features/pay/ETransferPay'
 import { TestCard } from '@/features/pay/TestCard'
 import { card, Page } from '@/features/site/Page'
@@ -33,8 +31,6 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   try { setup = payments() } catch { setup = null }
   const total = dollarsCents(v.total_cents)
   const intent = setup && f.status === 'open' && f.intent_id ? await setup.adapter.retrieveIntent(f.intent_id).catch(() => null) : null
-  const nonce = (await headers()).get('x-nonce') ?? undefined
-  const pk = publicEnv().stripePublishableKey
   const rows: Array<[string, string | null]> = [['Request', v.number], ['Area', v.area], ['Run date', v.run_date ? runDate(v.run_date) : null], ['Slot', v.slot_type],
     ['Doors', v.quantity ? v.quantity.toLocaleString('en-CA') : null], ['Price', dollarsCents(v.quote_cents)], ['HST', dollarsCents(v.tax_cents)], ['Total', total]]
   return (
@@ -57,8 +53,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             <h2 className="font-display text-xl font-bold text-black">Card</h2>
             <div className="mt-4">
               {setup?.mode === 'fake' ? <TestCard link={token} total={total} />
-                : setup?.provider === 'helcim' && intent?.clientSecret ? <StripeCard provider="helcim" publishableKey="" clientSecret={intent.clientSecret} link={token} total={total} />
-                : setup?.provider === 'stripe' && pk && intent?.clientSecret ? <StripeCard publishableKey={pk} clientSecret={intent.clientSecret} link={token} total={total} nonce={nonce} />
+                : setup?.provider === 'helcim' && intent?.clientSecret ? <HelcimCard checkoutToken={intent.clientSecret} link={token} total={total} />
                 : !setup || setup.provider === 'off' ? <ETransferPay reference={v.number} amountCents={v.total_cents} />
                 : <p role="alert" className="text-sm font-semibold text-red-700">The card form could not be shown. Reload the page in a moment.</p>}
             </div>

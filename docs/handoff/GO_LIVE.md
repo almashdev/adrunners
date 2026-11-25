@@ -1,5 +1,8 @@
 # AdRunners go-live
 
+> **Owner rule 2026-11-24: cards run on Helcim only; nothing runs on Stripe.** Skip every Stripe step below. Instead: in the Helcim account, make an API token (General permissions) and copy the webhook verifier token; put `PAYMENTS_PROVIDER=helcim`, `HELCIM_API_TOKEN`, `HELCIM_VERIFIER_TOKEN` (and `HELCIM_TERMINAL_ID` if there are several) in the server env file and point Helcim's webhook at `/api/webhooks/helcim`. Until then cards are off and every pay page shows the Interac e-Transfer steps. Payouts are sent by e-Transfer from Admin To dos (no payout accounts).
+
+
 What it takes to put adrunners.ca live on the Almash server, in order. Only the clicks a person must make are listed as owner steps (`OWNER_STEPS.md`); everything else Claude does by API once the sign-in exists. Checked 2026-11-20 against branch `almash-rebuild` (schema 0034). Nothing has been deployed and no DNS record was changed.
 
 State today: releases R1, R1.1 to R1.3, R2 (parts 1 and 2) and the R48 port are built (`docs/releases`). The R48 port adds the in-house ledger, the native app and its API, run-time public keys, the design kit and its check, skeleton screens and the sign-in hardening. The production build, the full test suite and the smoke test run in GitHub CI on the draft pull request `almash-rebuild` to `main` (the only place they are run, by the machine rules); the result is on the pull request and is copied into "What passed" below when it is green. No production key exists yet and the server env file has not been written, so every value below is missing today.
