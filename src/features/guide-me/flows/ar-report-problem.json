@@ -1,0 +1,6 @@
+{ "id": "ar-report-problem", "title": "Report a problem with a page", "summary": "Tell the team what went wrong on the page you are on.", "who": ["admin", "sales", "ops", "finance"], "start": "/staff",
+  "steps": [
+    { "id": "open", "target": "problem-open", "text": "Press Report a problem at the bottom of the page.", "done": { "exists": "problem-body" } },
+    { "id": "body", "target": "problem-body", "text": "Say what you did, what you expected and what happened.", "done": { "filled": "problem-body" } },
+    { "id": "send", "target": "problem-send", "text": "Press Send report. An Admin looks at it.", "done": { "clicked": "problem-send" } }
+  ] }
