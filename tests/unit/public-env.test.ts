@@ -13,8 +13,6 @@ describe('public keys are read at run time', () => {
     expect(publicEnv().turnstileSiteKey).toBe('');
     vi.stubEnv('TURNSTILE_SITE_KEY', '0x4AAAAAAA_test_key');
     expect(publicEnv().turnstileSiteKey).toBe('0x4AAAAAAA_test_key');
-    vi.stubEnv('STRIPE_PUBLISHABLE_KEY', 'pk_test_example');
-    expect(publicEnv().stripePublishableKey).toBe('pk_test_example');
   });
   it('the older NEXT_PUBLIC_ name still works, the plain name wins', async () => {
     const { publicEnv } = await import('@/lib/public-env');

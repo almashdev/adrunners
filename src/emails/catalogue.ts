@@ -317,7 +317,7 @@ export const CATALOGUE = {
     trigger: 'The 1st of the month, for Finance (the ledger sweep on the minute tick)', to: 'staff', category: 'staff',
     sample: { month: 'October 2026', revenue: '$18,400.00', expense: '$1,120.50', net: '$17,279.50', owed: '$0.00', tax: 'Line 103 collected|$2,392.00', url: 'https://adrunners.ca/staff/accounting?view=pl' },
     build: (v) => ({ subject: `AdRunners books for ${req(v, 'month')}`, preheader: `Net income ${req(v, 'net')}.`, heading: `The books for ${req(v, 'month')}`,
-      blocks: [{ p: 'Last month from the AdRunners ledger. Check it against the bank and Stripe statements, then close the month on the Accounting page.' },
+      blocks: [{ p: 'Last month from the AdRunners ledger. Check it against the bank and Helcim statements, then close the month on the Accounting page.' },
         { rows: [['Revenue', req(v, 'revenue')], ['Expenses', req(v, 'expense')], ['Net income', req(v, 'net')], ['Owed to distributors now', req(v, 'owed')],
           ...req(v, 'tax').split('\n').filter(Boolean).map((l) => l.split('|') as [string, string])] },
         { button: { label: 'Open Accounting', url: req(v, 'url') } }] })

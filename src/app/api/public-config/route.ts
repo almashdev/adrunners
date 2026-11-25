@@ -7,6 +7,6 @@ export const dynamic = 'force-dynamic';
 
 export function GET() {
   const e = publicEnv();
-  return NextResponse.json({ turnstileSiteKey: e.turnstileSiteKey, stripePublishableKey: e.stripePublishableKey },
+  return NextResponse.json({ turnstileSiteKey: e.turnstileSiteKey },
     { headers: { 'cache-control': 'public, max-age=60, stale-while-revalidate=300', 'x-robots-tag': 'noindex' } });
 }

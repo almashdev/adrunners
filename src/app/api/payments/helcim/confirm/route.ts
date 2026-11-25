@@ -6,7 +6,7 @@ import { env } from '@/lib/env';
 import { helcimOnly } from '@/integrations/payments';
 import { rpc } from '@/server/db';
 
-// What the HelcimPay.js card window reported in the browser (features/pay/StripeCard.tsx), for the payment of its
+// What the HelcimPay.js card window reported in the browser (features/pay/HelcimCard.tsx), for the payment of its
 // checkout session. The kit checks the answer's hash with the session's secret (kept on this server) and reads the
 // transaction again from Helcim before the payment is held or paid; the card form then settles the pay link as with
 // Stripe. Cross-site posts are refused by the proxy before this runs.
