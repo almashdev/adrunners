@@ -33,50 +33,60 @@
       "options": [
         "Any file",
         "PNG, JPEG or PDF",
-        "Only Word documents"
+        "Only Word documents",
+        "Turn the screen upside down"
       ],
       "answer": 1,
-      "explain": "Other types are refused at upload."
+      "explain": "Other types are refused at upload.",
+      "joke": 3
     },
     {
       "prompt": "What is the largest file you can upload on a booking?",
       "options": [
         "2 MB",
         "No limit",
-        "25 MB"
+        "25 MB",
+        "Ask the coffee machine for advice"
       ],
       "answer": 2,
-      "explain": "The booking page takes files up to 25 MB."
+      "explain": "The booking page takes files up to 25 MB.",
+      "joke": 3
     },
     {
       "prompt": "The advertiser emailed the file. What do you press?",
       "options": [
         "Mark artwork as received, with where the file is",
         "Approve artwork straight away",
+        "Close your eyes and click anywhere",
         "Nothing"
       ],
       "answer": 0,
-      "explain": "Write where the file is so anyone can find it."
+      "explain": "Write where the file is so anyone can find it.",
+      "joke": 2
     },
     {
       "prompt": "When does the Artwork missing To-do close?",
       "options": [
         "When the run is printed",
+        "Write a sad poem about it",
         "When the first file is received",
         "Never"
       ],
-      "answer": 1,
-      "explain": "The first file marks the artwork as received."
+      "answer": 2,
+      "explain": "The first file marks the artwork as received.",
+      "joke": 1
     },
     {
       "prompt": "May unapproved artwork go to print?",
       "options": [
+        "Restart the whole internet",
         "Yes",
         "Only if the run is late",
         "No"
       ],
-      "answer": 2,
-      "explain": "Approve artwork comes before Mark as printed."
+      "answer": 3,
+      "explain": "Approve artwork comes before Mark as printed.",
+      "joke": 0
     }
   ]
 }

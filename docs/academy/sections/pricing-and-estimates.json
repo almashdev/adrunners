@@ -28,52 +28,62 @@
     {
       "prompt": "Where do prices come from?",
       "options": [
+        "Ask the office plant",
         "Settings, the rate card",
         "Each staff member's notes",
         "Last year's invoices"
       ],
-      "answer": 0,
-      "explain": "Prices are settings, never constants in code."
+      "answer": 1,
+      "explain": "Prices are settings, never constants in code.",
+      "joke": 0
     },
     {
       "prompt": "Is the estimate on the site the final price?",
       "options": [
+        "Wish on a birthday candle",
         "Yes, always",
         "No, it is confirmed after the consultation",
         "Only for bundles"
       ],
-      "answer": 1,
-      "explain": "Every estimate carries that note."
+      "answer": 2,
+      "explain": "Every estimate carries that note.",
+      "joke": 0
     },
     {
       "prompt": "Where is the confirmed price for a slot written?",
       "options": [
+        "Let the office cat decide",
         "In an email only",
         "Nowhere",
         "On the booking, with Save run and industry"
       ],
-      "answer": 2,
-      "explain": "The booking holds the confirmed price."
+      "answer": 3,
+      "explain": "The booking holds the confirmed price.",
+      "joke": 0
     },
     {
       "prompt": "Who may change the rate card?",
       "options": [
         "An Admin",
+        "Whisper it to a houseplant",
         "Anyone",
         "Advertisers"
       ],
       "answer": 0,
-      "explain": "Settings are Admin only and audited."
+      "explain": "Settings are Admin only and audited.",
+      "joke": 1
     },
     {
       "prompt": "Where do you see who changed a price?",
       "options": [
         "Visitors",
         "The audit log on Settings",
-        "Alerts"
+        "Alerts",
+        "Check under the couch cushions"
       ],
       "answer": 1,
-      "explain": "Every change is in the audit log."
+      "explain": "Every change is in the audit log.",
+      "joke": 3
     }
   ]
 }

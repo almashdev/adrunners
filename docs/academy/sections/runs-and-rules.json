@@ -35,51 +35,61 @@
       "prompt": "How many runs does an area have each month?",
       "options": [
         "One per advertiser",
+        "Shake the magic 8 ball",
         "As many as are sold",
         "One shared run"
       ],
-      "answer": 2,
-      "explain": "One shared run per area per month."
+      "answer": 3,
+      "explain": "One shared run per area per month.",
+      "joke": 1
     },
     {
       "prompt": "Two plumbers want the same run. What happens?",
       "options": [
+        "Hum loudly until someone else does it",
         "Only one gets it; offer the other another date",
         "Both go on it",
         "The run is cancelled"
       ],
-      "answer": 0,
-      "explain": "One business per industry on each run."
+      "answer": 1,
+      "explain": "One business per industry on each run.",
+      "joke": 0
     },
     {
       "prompt": "The run is full. What do you tell the advertiser?",
       "options": [
         "Add a slot anyway",
+        "Check under the couch cushions",
         "Offer the next run date",
         "Cancel someone else"
       ],
-      "answer": 1,
-      "explain": "The portal refuses a booking on a full run."
+      "answer": 2,
+      "explain": "The portal refuses a booking on a full run.",
+      "joke": 1
     },
     {
       "prompt": "Who can change how many slots a run has?",
       "options": [
         "Any advertiser",
         "Finance",
-        "Operations or an Admin, on Runs"
+        "Operations or an Admin, on Runs",
+        "Read the manual for a toaster"
       ],
       "answer": 2,
-      "explain": "Save slots on Runs is for operations staff."
+      "explain": "Save slots on Runs is for operations staff.",
+      "joke": 3
     },
     {
       "prompt": "Where is the day of the month a run goes out set?",
       "options": [
         "Settings, by an Admin",
+        "Blame the printer",
         "On each booking",
         "In the guide"
       ],
       "answer": 0,
-      "explain": "Run timing is a setting, never fixed in code."
+      "explain": "Run timing is a setting, never fixed in code.",
+      "joke": 1
     }
   ]
 }
