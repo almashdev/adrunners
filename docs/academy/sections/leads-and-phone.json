@@ -33,50 +33,60 @@
       "options": [
         "\"Hi, this is Sam\"",
         "\"AdRunners, good morning\"",
+        "Hum loudly until someone else does it",
         "\"Almash head office\""
       ],
       "answer": 0,
-      "explain": "Staff greet with their own name only."
+      "explain": "Staff greet with their own name only.",
+      "joke": 2
     },
     {
       "prompt": "A lead has no owner. Who may take it?",
       "options": [
+        "Wish on a birthday candle",
         "Only the owner",
         "Anyone in Sales",
         "Only Finance"
       ],
-      "answer": 1,
-      "explain": "Press Take it to make it yours."
+      "answer": 2,
+      "explain": "Press Take it to make it yours.",
+      "joke": 0
     },
     {
       "prompt": "What is added to the end of every text you send?",
       "options": [
         "The business name",
         "Nothing",
+        "Draw it in the sand at the beach",
         "Your first name"
       ],
-      "answer": 2,
-      "explain": "Texts are signed with the person's name."
+      "answer": 3,
+      "explain": "Texts are signed with the person's name.",
+      "joke": 2
     },
     {
       "prompt": "A known number calls and nobody answers. What happens?",
       "options": [
         "A Call back To-do opens",
         "Nothing",
-        "An email to the owner"
+        "An email to the owner",
+        "Flip a coin and hope for the best"
       ],
       "answer": 0,
-      "explain": "It closes itself when you text or reach them."
+      "explain": "It closes itself when you text or reach them.",
+      "joke": 3
     },
     {
       "prompt": "Someone texted STOP. May you answer their question about their request?",
       "options": [
         "No, never",
         "Yes",
-        "Only by email"
+        "Only by email",
+        "Blame the printer"
       ],
       "answer": 1,
-      "explain": "STOP ends marketing texts; answering their own request is still fine."
+      "explain": "STOP ends marketing texts; answering their own request is still fine.",
+      "joke": 3
     }
   ]
 }

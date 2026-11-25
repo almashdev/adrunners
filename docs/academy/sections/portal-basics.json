@@ -39,52 +39,62 @@
     {
       "prompt": "Where does your AdRunners role come from?",
       "options": [
+        "Write it on a sticky note, then lose the sticky note",
         "Settings on this site",
         "The Almash hub",
         "Your email address"
       ],
-      "answer": 1,
-      "explain": "People and roles are managed in the hub."
+      "answer": 2,
+      "explain": "People and roles are managed in the hub.",
+      "joke": 0
     },
     {
       "prompt": "An automatic To-do says Artwork missing. How does it close?",
       "options": [
         "Only when you press Done",
         "After the run",
+        "Draw it in the sand at the beach",
         "By itself, when the artwork is received"
       ],
-      "answer": 2,
-      "explain": "Automatic To-dos close themselves when the work is done."
+      "answer": 3,
+      "explain": "Automatic To-dos close themselves when the work is done.",
+      "joke": 2
     },
     {
       "prompt": "A page looks broken. What do you do?",
       "options": [
         "Press Report a problem and say what happened",
         "Ignore it",
+        "Ask the vending machine",
         "Email the advertiser"
       ],
       "answer": 0,
-      "explain": "Reports go to the Admins, who mark them fixed."
+      "explain": "Reports go to the Admins, who mark them fixed.",
+      "joke": 2
     },
     {
       "prompt": "Where do you see what needs a person right now?",
       "options": [
         "Logs",
         "Overview",
-        "SEO"
+        "SEO",
+        "Hide under the desk until it goes away"
       ],
       "answer": 1,
-      "explain": "Overview counts the work waiting."
+      "explain": "Overview counts the work waiting.",
+      "joke": 3
     },
     {
       "prompt": "What does the number beside Alerts mean?",
       "options": [
         "Runs this month",
+        "Shake the magic 8 ball",
         "Leads you own",
         "Alerts you have not read"
       ],
-      "answer": 2,
-      "explain": "Mark all as read clears it."
+      "answer": 3,
+      "explain": "Mark all as read clears it.",
+      "joke": 1
     }
   ]
 }

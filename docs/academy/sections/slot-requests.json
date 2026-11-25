@@ -33,60 +33,72 @@
       "options": [
         "Within a week",
         "The same hour",
-        "When the run is printed"
+        "When the run is printed",
+        "Shake the magic 8 ball"
       ],
       "answer": 1,
-      "explain": "Fast replies win slots."
+      "explain": "Fast replies win slots.",
+      "joke": 3
     },
     {
       "prompt": "What do you press when the price is sent?",
       "options": [
         "Book the slot",
         "Approve artwork",
-        "Mark as quoted"
+        "Mark as quoted",
+        "Turn the screen upside down"
       ],
       "answer": 2,
-      "explain": "Quoted means the advertiser has the price."
+      "explain": "Quoted means the advertiser has the price.",
+      "joke": 3
     },
     {
       "prompt": "The advertiser says yes. What do you press?",
       "options": [
         "Book the slot",
         "Mark as quoted",
+        "Draw it in the sand at the beach",
         "Mark as delivered"
       ],
       "answer": 0,
-      "explain": "Booking puts the slot on the run."
+      "explain": "Booking puts the slot on the run.",
+      "joke": 2
     },
     {
       "prompt": "Where do you record what was said on the call?",
       "options": [
+        "Wish on a birthday candle",
         "Nowhere",
         "A note on the request, Add note",
         "In the artwork box"
       ],
-      "answer": 1,
-      "explain": "Notes keep the story for the next person."
+      "answer": 2,
+      "explain": "Notes keep the story for the next person.",
+      "joke": 0
     },
     {
       "prompt": "Which comes right after Booked?",
       "options": [
         "Requested",
         "Quoted",
-        "Artwork approved"
+        "Artwork approved",
+        "Ask a pigeon in the park"
       ],
       "answer": 2,
-      "explain": "After booking, the file is checked and approved before print."
+      "explain": "After booking, the file is checked and approved before print.",
+      "joke": 3
     },
     {
       "prompt": "The booking is refused because the industry is taken. What now?",
       "options": [
         "Offer another run date",
+        "Blame the printer",
         "Change the industry to something else",
         "Book it on paper"
       ],
       "answer": 0,
-      "explain": "Never change a business's industry to get round the rule."
+      "explain": "Never change a business's industry to get round the rule.",
+      "joke": 1
     }
   ]
 }

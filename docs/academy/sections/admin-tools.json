@@ -31,51 +31,61 @@
       "prompt": "An area's households come with no source. What do you do?",
       "options": [
         "Guess",
+        "Turn the screen upside down",
         "Copy another area",
         "Leave them out until there is a source"
       ],
-      "answer": 2,
-      "explain": "Never a number without its source."
+      "answer": 3,
+      "explain": "Never a number without its source.",
+      "joke": 1
     },
     {
       "prompt": "A person left the team. What is the fastest way to end their access here?",
       "options": [
         "Switch off under Staff",
         "Change their email",
+        "Put it in a time capsule for next year",
         "Delete their leads"
       ],
       "answer": 0,
-      "explain": "Their session ends at once."
+      "explain": "Their session ends at once.",
+      "joke": 2
     },
     {
       "prompt": "A place page is not shown to search engines. Why might that be?",
       "options": [
+        "Write a sad poem about it",
         "It is too short a name",
         "It lacks a delivery area or sourced figures",
         "It is new"
       ],
-      "answer": 1,
-      "explain": "The quality gate needs real data."
+      "answer": 2,
+      "explain": "The quality gate needs real data.",
+      "joke": 0
     },
     {
       "prompt": "What is the default academy pass mark?",
       "options": [
         "70%",
+        "Blame the printer",
         "90%",
         "80%"
       ],
-      "answer": 2,
-      "explain": "An Admin may set 50% to 100%."
+      "answer": 3,
+      "explain": "An Admin may set 50% to 100%.",
+      "joke": 1
     },
     {
       "prompt": "Where do you close a problem report?",
       "options": [
         "Logs, Mark fixed",
         "Settings",
-        "SEO"
+        "SEO",
+        "Ask a pigeon in the park"
       ],
       "answer": 0,
-      "explain": "Admins mark reports fixed in Logs."
+      "explain": "Admins mark reports fixed in Logs.",
+      "joke": 3
     }
   ]
 }
