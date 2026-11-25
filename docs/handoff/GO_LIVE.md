@@ -76,3 +76,7 @@ The audit against `docs/almash-port/security-checklist-reel.md` is **done**: `do
 - Tips and staff rewards need distributors, which ship in release R3.
 - Phone alerts from the app wait for the Firebase project (step 7); the app registers the phone and the site stores it, nothing is sent until the key exists.
 - The app's per-type notification screens: until they ship, the site holds those choices.
+
+## Round 4 (2026-11-25)
+
+No new owner step for this build. The weekly staff meeting invites reach this build's staff from the hub once the hub sends email; in-site calls need the shared LiveKit (almash `docs/handoff/GO_LIVE.md`, round 4).

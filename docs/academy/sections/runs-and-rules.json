@@ -28,6 +28,69 @@
           ]
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "How a run fills.",
+          "visual": {
+            "kind": "flow",
+            "heading": "Filling a run",
+            "alt": "Three steps: an area has one run a month, advertisers buy slots, the run is full when all slots are taken",
+            "steps": [
+              {
+                "icon": "calendar",
+                "label": "One run a month"
+              },
+              {
+                "icon": "tag",
+                "label": "Advertisers buy slots"
+              },
+              {
+                "icon": "check",
+                "label": "Full when slots are taken"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "One business per industry.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Competitors",
+            "alt": "Do offer another date when the industry is taken; do not put two competitors on one run",
+            "pairs": [
+              {
+                "do": "Offer the next run date",
+                "dont": "Put two plumbers on one run"
+              },
+              {
+                "do": "Tell a full run's advertiser the next date",
+                "dont": "Squeeze in an extra slot"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Who sets what.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Run settings",
+            "alt": "Operations or an Admin set slots; an Admin sets the day of the month",
+            "items": [
+              {
+                "icon": "users",
+                "text": "Slots: Operations or an Admin"
+              },
+              {
+                "icon": "calendar",
+                "text": "Day of the month: an Admin in Settings"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -35,7 +98,7 @@
       "prompt": "How many runs does an area have each month?",
       "options": [
         "One per advertiser",
-        "Shake the magic 8 ball",
+        "As many as the moon allows",
         "As many as are sold",
         "One shared run"
       ],
@@ -46,26 +109,22 @@
     {
       "prompt": "Two plumbers want the same run. What happens?",
       "options": [
-        "Hum loudly until someone else does it",
         "Only one gets it; offer the other another date",
         "Both go on it",
         "The run is cancelled"
       ],
-      "answer": 1,
-      "explain": "One business per industry on each run.",
-      "joke": 0
+      "answer": 0,
+      "explain": "One business per industry on each run."
     },
     {
       "prompt": "The run is full. What do you tell the advertiser?",
       "options": [
         "Add a slot anyway",
-        "Check under the couch cushions",
         "Offer the next run date",
         "Cancel someone else"
       ],
-      "answer": 2,
-      "explain": "The portal refuses a booking on a full run.",
-      "joke": 1
+      "answer": 1,
+      "explain": "The portal refuses a booking on a full run."
     },
     {
       "prompt": "Who can change how many slots a run has?",
@@ -73,7 +132,7 @@
         "Any advertiser",
         "Finance",
         "Operations or an Admin, on Runs",
-        "Read the manual for a toaster"
+        "Whoever shouts \"slots\" first"
       ],
       "answer": 2,
       "explain": "Save slots on Runs is for operations staff.",
@@ -83,13 +142,11 @@
       "prompt": "Where is the day of the month a run goes out set?",
       "options": [
         "Settings, by an Admin",
-        "Blame the printer",
         "On each booking",
         "In the guide"
       ],
       "answer": 0,
-      "explain": "Run timing is a setting, never fixed in code.",
-      "joke": 1
+      "explain": "Run timing is a setting, never fixed in code."
     }
   ]
 }

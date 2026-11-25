@@ -25,6 +25,81 @@
           ]
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "A slot request, start to finish.",
+          "visual": {
+            "kind": "flow",
+            "heading": "From request to booking",
+            "alt": "Four steps: reply the same hour, save run and industry, Mark as quoted, Book the slot",
+            "steps": [
+              {
+                "icon": "chat",
+                "label": "Reply the same hour"
+              },
+              {
+                "icon": "pen",
+                "label": "Save run and industry"
+              },
+              {
+                "icon": "mail",
+                "label": "Mark as quoted"
+              },
+              {
+                "icon": "check",
+                "label": "Book the slot"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Answering well.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Replies",
+            "alt": "Do reply within the hour and add a note; do not leave a request waiting",
+            "pairs": [
+              {
+                "do": "Reply the same hour and add a note",
+                "dont": "Let a request wait until tomorrow"
+              },
+              {
+                "do": "Offer another date when the industry is taken",
+                "dont": "Book a slot the run cannot take"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "The buttons, in order.",
+          "visual": {
+            "kind": "icons",
+            "heading": "The buttons",
+            "alt": "Save run and industry, Mark as quoted, Book the slot, Add note",
+            "items": [
+              {
+                "icon": "pen",
+                "text": "Save run and industry"
+              },
+              {
+                "icon": "mail",
+                "text": "Mark as quoted"
+              },
+              {
+                "icon": "check",
+                "text": "Book the slot"
+              },
+              {
+                "icon": "doc",
+                "text": "Add note"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -32,73 +107,65 @@
       "prompt": "How soon do you reply to a new slot request?",
       "options": [
         "Within a week",
+        "Next leap year, give or take",
         "The same hour",
-        "When the run is printed",
-        "Shake the magic 8 ball"
+        "When the run is printed"
       ],
-      "answer": 1,
+      "answer": 2,
       "explain": "Fast replies win slots.",
-      "joke": 3
+      "joke": 1
     },
     {
       "prompt": "What do you press when the price is sent?",
       "options": [
         "Book the slot",
         "Approve artwork",
-        "Mark as quoted",
-        "Turn the screen upside down"
+        "Mark as quoted"
       ],
       "answer": 2,
-      "explain": "Quoted means the advertiser has the price.",
-      "joke": 3
+      "explain": "Quoted means the advertiser has the price."
     },
     {
       "prompt": "The advertiser says yes. What do you press?",
       "options": [
         "Book the slot",
         "Mark as quoted",
-        "Draw it in the sand at the beach",
         "Mark as delivered"
       ],
       "answer": 0,
-      "explain": "Booking puts the slot on the run.",
-      "joke": 2
+      "explain": "Booking puts the slot on the run."
     },
     {
       "prompt": "Where do you record what was said on the call?",
       "options": [
-        "Wish on a birthday candle",
         "Nowhere",
         "A note on the request, Add note",
-        "In the artwork box"
+        "In the artwork box",
+        "On a sticky note on your forehead"
       ],
-      "answer": 2,
+      "answer": 1,
       "explain": "Notes keep the story for the next person.",
-      "joke": 0
+      "joke": 3
     },
     {
       "prompt": "Which comes right after Booked?",
       "options": [
         "Requested",
         "Quoted",
-        "Artwork approved",
-        "Ask a pigeon in the park"
+        "Artwork approved"
       ],
       "answer": 2,
-      "explain": "After booking, the file is checked and approved before print.",
-      "joke": 3
+      "explain": "After booking, the file is checked and approved before print."
     },
     {
       "prompt": "The booking is refused because the industry is taken. What now?",
       "options": [
         "Offer another run date",
-        "Blame the printer",
         "Change the industry to something else",
         "Book it on paper"
       ],
       "answer": 0,
-      "explain": "Never change a business's industry to get round the rule.",
-      "joke": 1
+      "explain": "Never change a business's industry to get round the rule."
     }
   ]
 }
