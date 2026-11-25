@@ -32,50 +32,60 @@
       "options": [
         "Mark as done",
         "Out for delivery",
+        "Ask the vending machine",
         "Send to print"
       ],
-      "answer": 2,
-      "explain": "Planned becomes Printing."
+      "answer": 3,
+      "explain": "Planned becomes Printing.",
+      "joke": 2
     },
     {
       "prompt": "What opens the Run due To-do?",
       "options": [
+        "Let the office cat decide",
         "A run that is close and has bookings",
         "A new lead",
         "A missed call"
       ],
-      "answer": 0,
-      "explain": "It reminds you to get the run ready."
+      "answer": 1,
+      "explain": "It reminds you to get the run ready.",
+      "joke": 0
     },
     {
       "prompt": "Which comes after Printing?",
       "options": [
+        "Draw it in the sand at the beach",
         "Planned",
         "Out for delivery",
         "Booked"
       ],
-      "answer": 1,
-      "explain": "Then Done."
+      "answer": 2,
+      "explain": "Then Done.",
+      "joke": 0
     },
     {
       "prompt": "Before a run is printed, what must every slot have?",
       "options": [
+        "Restart the whole internet",
         "A phone call",
         "A second quote",
         "Approved artwork"
       ],
-      "answer": 2,
-      "explain": "Only approved artwork is printed."
+      "answer": 3,
+      "explain": "Only approved artwork is printed.",
+      "joke": 0
     },
     {
       "prompt": "Who may press Save slots on a run?",
       "options": [
         "Operations and Admins",
         "Sales",
-        "Advertisers"
+        "Advertisers",
+        "Read the manual for a toaster"
       ],
       "answer": 0,
-      "explain": "Run changes are for operations staff."
+      "explain": "Run changes are for operations staff.",
+      "joke": 3
     }
   ]
 }
