@@ -105,7 +105,7 @@ export function Hero() {
       {/* Mouse-tracking glow */}
       <div
         ref={glowRef}
-        className="pointer-events-none absolute h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-700 hover:opacity-100"
+        className="pointer-events-none absolute h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-300 hover:opacity-100"
         style={{
           background: 'radial-gradient(circle, rgba(43, 146, 217,0.18) 0%, transparent 65%)',
           top: '30%',

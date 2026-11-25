@@ -525,7 +525,7 @@ dialog, [role='dialog'], .sheet, .popover { overscroll-behavior: contain; }
 /* The logo draws itself once in the hero: an outline runs round each shape, then the fill settles in. */
 .logo-draw path { stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='paused']) .logo-draw path { animation: logo-line 700ms var(--ease-in-out) calc(var(--i, 0) * 40ms) both, logo-fill 250ms var(--ease-out) calc(550ms + var(--i, 0) * 40ms) both; }
+  html:not([data-motion='paused']) .logo-draw path { animation: logo-line 300ms var(--ease-in-out) calc(var(--i, 0) * 40ms) both, logo-fill 250ms var(--ease-out) calc(300ms + var(--i, 0) * 40ms) both; }
 }
 @keyframes logo-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes logo-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
