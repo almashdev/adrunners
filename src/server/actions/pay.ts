@@ -58,9 +58,11 @@ export async function startPayment(_p: PayState, f: FormData): Promise<PayState>
   try {
     const signed = await signTerms(token, signer);
     if (!signed.ok) return { ok: false, message: signed.message };
-    const { adapter } = payments();
+    const { adapter, provider } = payments();
     const link = newLinkToken();
     const b = await rpc<Begin>('pay_begin', { p: { token, token_sha256: await linkTokenHash(link), terms: true, sign_id: signed.id, ...(saved ? {} : { keep_card: f.get('keep_card') === 'on' }) } });
+    // cards off: the link opens with the Interac e-Transfer steps instead of a card (no intent is made)
+    if (provider === 'off') return { ok: true, message: '', go: `/pay/${link}` };
     const customerId = await ensureCustomer(adapter, payDb, b.party, b.customer_id);
     if (saved) {
       if (!b.method_id) return { ok: false, message: 'There is no saved card on your account. Pay by card instead.' };

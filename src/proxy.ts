@@ -28,9 +28,11 @@ export function proxy(req: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
   const pay = path.startsWith('/pay/');
+  // the card processor seam: HelcimPay.js (script, modal and API) on the card page when Helcim is the processor
+  const helcim = pay && process.env.PAYMENTS_PROVIDER === 'helcim' ? ' https://secure.helcim.app' : '';
   const csp = [
-    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}${pay ? ` ${STRIPE.script}` : ''}`, "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https:", "font-src 'self'", `connect-src 'self'${pay ? ` ${STRIPE.api}` : ''}`, `frame-src ${TURNSTILE}${pay ? ` ${STRIPE.frames}` : ''}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
+    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}${pay ? ` ${STRIPE.script}` : ''}${helcim}`, "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https:", "font-src 'self'", `connect-src 'self'${pay ? ` ${STRIPE.api}` : ''}${helcim}`, `frame-src ${TURNSTILE}${pay ? ` ${STRIPE.frames}` : ''}${helcim}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
   ].join('; ');
   const h = new Headers(req.headers);
   h.set('x-nonce', nonce);
