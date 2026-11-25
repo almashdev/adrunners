@@ -12,6 +12,8 @@ run() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 run "$ADMIN" -c "drop database if exists $DB" >/dev/null
 PGADMIN="$ADMIN" "$ROOT/scripts/local-db.sh" "$DB" >/dev/null
 run "$URL" -f "$ROOT/packages/kit/src/sql/test-helpers.sql" >/dev/null
+# tests that switch to a browser or server role call the helpers too (as every other build)
+run "$URL" -c "grant usage on schema test to anon, authenticated, service_role" -c "grant execute on all functions in schema test to anon, authenticated, service_role" >/dev/null
 for f in "$ROOT"/db/tests/[0-9]*.sql; do
   echo "   $(basename "$f")"
   run "$URL" -f "$f" >/dev/null 2>"$ROOT/.dbtest.err" || { cat "$ROOT/.dbtest.err"; rm -f "$ROOT/.dbtest.err"; echo "FAILED: $(basename "$f") stopped with an error"; exit 1; }

@@ -20,12 +20,12 @@ export function BugButton() {
     document.getElementById('bug-body')?.scrollIntoView({ block: 'center' })
   }, [])
   const float = <BugOverPopup trigger="[data-bug-report-link]" label="Report a problem" onOpen={(f) => { setOpen(true); setPopup(f.popup); router.push(`${path}?bug=1`) }} />
-  if (!open) return <>{float}<button type="button" onClick={() => setOpen(true)} className={sbtn2} data-bug-report-link>Report a problem</button></>
+  if (!open) return <>{float}<button type="button" onClick={() => setOpen(true)} className={sbtn2} data-bug-report-link data-guide="problem-open">Report a problem</button></>
   return (
     <section aria-label="Report a problem" className="max-w-xl rounded-xl border border-border bg-white p-4">
-      <Act action="bug_report" hidden={{ page: path }} label="Send report" className="space-y-2">
+      <Act action="bug_report" guide="problem-send" hidden={{ page: path }} label="Send report" className="space-y-2">
         <label htmlFor="bug-body" className="text-sm font-semibold text-black">What went wrong on this page?</label>
-        <textarea id="bug-body" name="body" rows={3} maxLength={4000} required className={`${sinput} py-2`} placeholder="What you did, what you expected, what happened" defaultValue={popup ? `\n\nOpen when it happened: ${popup}` : undefined} />
+        <textarea id="bug-body" name="body" data-guide="problem-body" rows={3} maxLength={4000} required className={`${sinput} py-2`} placeholder="What you did, what you expected, what happened" defaultValue={popup ? `\n\nOpen when it happened: ${popup}` : undefined} />
       </Act>
       <button type="button" onClick={() => setOpen(false)} className="mt-2 text-sm text-mid underline">Close</button>
     </section>

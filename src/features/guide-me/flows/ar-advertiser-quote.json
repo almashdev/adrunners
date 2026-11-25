@@ -1,0 +1,5 @@
+{ "id": "ar-advertiser-quote", "title": "Find your quote and pay", "summary": "Open your slot request to read the quote and pay it online.", "who": ["advertiser"], "start": "/account",
+  "steps": [
+    { "id": "open", "target": "advertiser-request-open", "text": "Press Open request under the slot you asked for.", "on": "/account", "done": { "route": "/my-request/*" } },
+    { "id": "quote", "target": "advertiser-quote", "text": "Read the quote. Pay it here once it is ready.", "on": "/my-request/*" }
+  ] }

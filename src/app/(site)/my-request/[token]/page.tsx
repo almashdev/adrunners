@@ -52,7 +52,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
         </div>
         <div className="space-y-6">
           {r.quote_cents ? (
-            <section className={card} data-testid="quote" aria-labelledby="quote-h">
+            <section className={card} data-testid="quote" data-guide="advertiser-quote" aria-labelledby="quote-h">
               <h2 id="quote-h" className="font-display text-xl font-bold text-black">{r.paid_at ? 'Your receipt' : 'Your quote'}</h2>
               <dl className="mt-3 divide-y divide-border text-sm">
                 {r.base_cents && r.base_cents !== r.quote_cents ? <div className="flex justify-between py-2"><dt className="text-mid">Slot price</dt><dd className="font-medium text-black">{dollarsCents(r.base_cents)}</dd></div> : null}

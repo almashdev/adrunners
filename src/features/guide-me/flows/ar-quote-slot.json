@@ -1,0 +1,7 @@
+{ "id": "ar-quote-slot", "title": "Quote a slot request", "summary": "Open an advertiser's slot request, note what was agreed and send the quote.", "who": ["admin", "sales"], "start": "/staff/bookings",
+  "steps": [
+    { "id": "open-list", "text": "Open Slot requests: the newest are at the top.", "on": "/staff/bookings", "href": "/staff/bookings", "done": { "route": "/staff/bookings/*" }, "skipIfDone": true },
+    { "id": "open", "target": "booking-open", "text": "Press a request number to open it.", "on": "/staff/bookings", "done": { "route": "/staff/bookings/*" } },
+    { "id": "note", "target": "booking-note", "text": "Write what you agreed with the advertiser, then press Add note.", "on": "/staff/bookings/*", "done": { "clicked": "booking-note-add" } },
+    { "id": "quote", "target": "booking-quote", "text": "Check the price lines, then press Send the quote. The advertiser pays online.", "on": "/staff/bookings/*", "done": { "clicked": "booking-quote" } }
+  ] }

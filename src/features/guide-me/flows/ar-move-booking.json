@@ -1,0 +1,5 @@
+{ "id": "ar-move-booking", "title": "Move a booking along", "summary": "Open a paid booking and move it to its next step as the run gets printed and delivered.", "who": ["admin", "ops"], "start": "/staff/bookings",
+  "steps": [
+    { "id": "open", "target": "booking-open", "text": "Press a booking number to open it.", "on": "/staff/bookings", "done": { "route": "/staff/bookings/*" } },
+    { "id": "move", "target": "booking-move", "text": "Press the next step when it is really done. The advertiser is told.", "on": "/staff/bookings/*", "done": { "clicked": "booking-move" } }
+  ] }
