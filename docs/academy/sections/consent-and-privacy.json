@@ -21,6 +21,73 @@
           "caption": "Logs show the template and the outcome of an email, never the address."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "What happens when someone texts STOP.",
+          "visual": {
+            "kind": "flow",
+            "heading": "A STOP text",
+            "alt": "Three steps: someone texts STOP, marketing texts stop for every Almash business, replies about their request still go",
+            "steps": [
+              {
+                "icon": "chat",
+                "label": "They text STOP"
+              },
+              {
+                "icon": "lock",
+                "label": "Marketing texts stop everywhere"
+              },
+              {
+                "icon": "check",
+                "label": "Replies about their request still go"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Sharing details safely.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Keeping details private",
+            "alt": "Do send the link to the request; do not paste a phone number in a chat",
+            "pairs": [
+              {
+                "do": "Send the link to the slot request",
+                "dont": "Paste a phone number in a chat"
+              },
+              {
+                "do": "Use consent given to AdRunners only",
+                "dont": "Market AdRunners on another business's consent"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "What staff never see.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Never shown",
+            "alt": "Passwords, visitor addresses and email addresses in logs are never shown to staff",
+            "items": [
+              {
+                "icon": "lock",
+                "text": "An advertiser's password"
+              },
+              {
+                "icon": "eye",
+                "text": "A visitor's address"
+              },
+              {
+                "icon": "mail",
+                "text": "An email address in the logs"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -28,61 +95,51 @@
       "prompt": "Does a STOP text cover every Almash business?",
       "options": [
         "No, only AdRunners",
-        "Flip a coin and hope for the best",
         "Yes, for marketing texts",
         "Only for a week"
       ],
-      "answer": 2,
-      "explain": "STOP covers marketing from every business.",
-      "joke": 1
+      "answer": 1,
+      "explain": "STOP covers marketing from every business."
     },
     {
       "prompt": "Does Visitors show a visitor's address?",
       "options": [
-        "Bake a cake and see what happens",
         "Yes",
         "Only for leads",
         "No, a visitor is a code that changes every day"
       ],
-      "answer": 3,
-      "explain": "No cookies, no addresses.",
-      "joke": 0
+      "answer": 2,
+      "explain": "No cookies, no addresses."
     },
     {
       "prompt": "Does consent given to another Almash business let us market AdRunners to them?",
       "options": [
         "No",
-        "Read the manual for a toaster",
         "Yes",
         "Only by phone"
       ],
       "answer": 0,
-      "explain": "Consent is per business.",
-      "joke": 1
+      "explain": "Consent is per business."
     },
     {
       "prompt": "Where is an advertiser's password shown to staff?",
       "options": [
-        "Wait until the rubber duck answers",
         "In Settings",
         "Nowhere: staff never see or set it",
         "In Logs"
       ],
-      "answer": 2,
-      "explain": "Advertisers manage their own sign-in.",
-      "joke": 0
+      "answer": 1,
+      "explain": "Advertisers manage their own sign-in."
     },
     {
       "prompt": "A colleague asks for an advertiser's phone in a chat. What do you send?",
       "options": [
         "The number",
-        "Leave it to the office ghost",
         "A screenshot",
         "The link to the slot request"
       ],
-      "answer": 3,
-      "explain": "Personal details stay in the portal.",
-      "joke": 1
+      "answer": 2,
+      "explain": "Personal details stay in the portal."
     }
   ]
 }

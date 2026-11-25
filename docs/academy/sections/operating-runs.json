@@ -24,6 +24,77 @@
           "caption": "Mark each booking printed and delivered as the run goes out, so the advertiser sees where it is."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "The four stages of a run.",
+          "visual": {
+            "kind": "flow",
+            "heading": "A run's stages",
+            "alt": "Four stages: Planned, Printing after Send to print, Out for delivery, Done after Mark as done",
+            "steps": [
+              {
+                "icon": "calendar",
+                "label": "Planned"
+              },
+              {
+                "icon": "doc",
+                "label": "Printing"
+              },
+              {
+                "icon": "truck",
+                "label": "Out for delivery"
+              },
+              {
+                "icon": "check",
+                "label": "Done"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Keeping advertisers in the loop.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Each booking",
+            "alt": "Do mark each booking printed and delivered; do not leave the advertiser guessing",
+            "pairs": [
+              {
+                "do": "Mark each booking printed and delivered",
+                "dont": "Leave every booking on Planned"
+              },
+              {
+                "do": "Check every slot has approved artwork first",
+                "dont": "Send a run with a missing file"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Who does what on a run.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Run roles",
+            "alt": "Operations and Admins save slots, the run due To-do opens when a run is close",
+            "items": [
+              {
+                "icon": "users",
+                "text": "Operations and Admins save slots"
+              },
+              {
+                "icon": "bell",
+                "text": "Run due opens when a run is close"
+              },
+              {
+                "icon": "truck",
+                "text": "Mark delivered as it goes out"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -32,60 +103,54 @@
       "options": [
         "Mark as done",
         "Out for delivery",
-        "Ask the vending machine",
         "Send to print"
       ],
-      "answer": 3,
-      "explain": "Planned becomes Printing.",
-      "joke": 2
+      "answer": 2,
+      "explain": "Planned becomes Printing."
     },
     {
       "prompt": "What opens the Run due To-do?",
       "options": [
-        "Let the office cat decide",
         "A run that is close and has bookings",
         "A new lead",
         "A missed call"
       ],
-      "answer": 1,
-      "explain": "It reminds you to get the run ready.",
-      "joke": 0
+      "answer": 0,
+      "explain": "It reminds you to get the run ready."
     },
     {
       "prompt": "Which comes after Printing?",
       "options": [
-        "Draw it in the sand at the beach",
         "Planned",
+        "A short nap for the delivery van",
         "Out for delivery",
         "Booked"
       ],
       "answer": 2,
       "explain": "Then Done.",
-      "joke": 0
+      "joke": 1
     },
     {
       "prompt": "Before a run is printed, what must every slot have?",
       "options": [
-        "Restart the whole internet",
         "A phone call",
         "A second quote",
         "Approved artwork"
       ],
-      "answer": 3,
-      "explain": "Only approved artwork is printed.",
-      "joke": 0
+      "answer": 2,
+      "explain": "Only approved artwork is printed."
     },
     {
       "prompt": "Who may press Save slots on a run?",
       "options": [
         "Operations and Admins",
+        "The neighbourhood cat, if it asks nicely",
         "Sales",
-        "Advertisers",
-        "Read the manual for a toaster"
+        "Advertisers"
       ],
       "answer": 0,
       "explain": "Run changes are for operations staff.",
-      "joke": 3
+      "joke": 1
     }
   ]
 }
