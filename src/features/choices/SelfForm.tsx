@@ -18,7 +18,7 @@ export function SelfForm({ run, label, children, quiet = false, className = 'spa
       {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} aria-busy={pending} className={quiet ? qbtn : sbtn}>{pending ? 'Saving' : label}</button>
+        <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} aria-busy={pending} className={quiet ? qbtn : sbtn}>{pending ? 'Saving' : label}</button>
         {state.message && <p role={state.ok ? 'status' : 'alert'} className={`text-sm ${state.ok ? 'font-semibold text-emerald-800' : 'font-semibold text-red-700'}`}>{state.message}</p>}
       </div>
     </form>

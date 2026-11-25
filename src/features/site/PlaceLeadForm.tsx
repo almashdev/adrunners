@@ -30,7 +30,7 @@ export function PlaceLeadForm({ place, service }: { place: string; service: stri
       <Trap value={trap} onChange={setTrap} />
       <Turnstile onToken={setToken} />
       {state.message && <p role="alert" className="text-sm font-semibold text-red-700">{state.message}</p>}
-      <button type="submit" disabled={state.busy} className={`${btn} w-full disabled:opacity-60`}>{state.busy ? 'Sending' : `Ask for a run in ${place}`}</button>
+      <button type="submit" disabled={state.busy} title={state.busy ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{state.busy ? 'Sending' : `Ask for a run in ${place}`}</button>
     </form>
   )
 }
