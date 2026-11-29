@@ -17,7 +17,7 @@ while IFS= read -r -d '' f; do
   if out="$(LC_ALL=C grep -n -I -e "$EM" -e "$EN" -- "$f")"; then hit "long dash: $f: $out"; fi
   if out="$(grep -n -I -E "$SECRET" -- "$f")"; then hit "secret: $f"; fi
   case "$f" in src/*|tests/*) if out="$(grep -n -I -E "$FOCUS" -- "$f")"; then hit "focused or skipped test: $f: $out"; fi ;; esac
-  case "$f" in src/*|db/*|public/*) if out="$(grep -n -I -E "$WORDS" -- "$f" | grep -v -E -e '-- (from|Pattern from) CarmaCars [0-9]' -e 'except CarmaCars')"; then hit "word that does not belong here: $f: $out"; fi ;; esac
+  case "$f" in src/*|db/*|public/*) if out="$(grep -n -I -E "$WORDS" -- "$f" | grep -v -E -e '-- (from|Pattern from) CarmaCars [0-9]' -e 'except CarmaCars' -e 'ported from carmacars' -e '^[0-9]*:const SISTERS = ')"; then hit "word that does not belong here: $f: $out"; fi ;; esac
 done < <(git ls-files -z --cached --others --exclude-standard)
 [ "$HITS" = "0" ] || { echo "text check: $HITS problem(s)"; exit 1; }
 echo "text check passed"

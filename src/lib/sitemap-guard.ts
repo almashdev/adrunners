@@ -1,4 +1,4 @@
-// (CarmaCars ee7f4cfc) A sitemap that cannot be made answers 503 with Retry-After, never a 500 (a crawler slows down and
+// A sitemap that cannot be made answers 503 with Retry-After, never a 500 (a crawler slows down and
 // comes back; a 500 counts against the crawl rate), says why in x-adrunners-reason, and logs the reason on the server.
 
 /** Why a sitemap could not be made, in one word: timeout, database or error. */

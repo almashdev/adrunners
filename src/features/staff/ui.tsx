@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { calendarDay, dayClock } from '@/lib/clock'
 
-/** CarmaCars b7ac4b3f (owner: "you can fit more than 2 buttons side by side on the top dash"): a phone shows three Today tiles a row. */
+/** (owner: "you can fit more than 2 buttons side by side on the top dash"): a phone shows three Today tiles a row. */
 export const TILE_GRID = 'grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-6'
 
 export const STATUS_WORD: Record<string, string> = { requested: 'Requested', quoted: 'Quoted', booked: 'Booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled',
