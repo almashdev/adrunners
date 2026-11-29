@@ -8,7 +8,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ADMIN="${PGADMIN:?Set PGADMIN to a superuser connection string}"
 DB=adrunners_test
 URL="${ADMIN%/*}/$DB"
-run() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
+# psql's own error lines can carry table values (DETAIL, literal): the log shows them hidden (scripts/mask-sql-errors.sed).
+run() { psql -X -q -v ON_ERROR_STOP=1 "$@" 2> >(sed -E -f "$ROOT/scripts/mask-sql-errors.sed" >&2); }
 run "$ADMIN" -c "drop database if exists $DB" >/dev/null
 PGADMIN="$ADMIN" "$ROOT/scripts/local-db.sh" "$DB" >/dev/null
 run "$URL" -f "$ROOT/packages/kit/src/sql/test-helpers.sql" >/dev/null

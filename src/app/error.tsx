@@ -19,7 +19,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     </main>
   )
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-16">
+    <main data-testid="error-panel" className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-16">
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-black">Something went wrong on our side</h1>
       <p className="mt-4 text-mid">This is our problem, not yours. Nothing you typed was lost on other pages. Try again, and if it keeps happening, email us.</p>
       <div className="mt-6 flex flex-wrap gap-3">
