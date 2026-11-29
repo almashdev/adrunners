@@ -21,7 +21,7 @@
   - [x] 34c6e64d pg_temp last. Proof: db/tests/26_definer_search_path.sql (every definer function in app and public, names failures) and db/migrations/0037_security_audit.sql. Test: that assertion, passing in the full database run (1170 assertions, 0 failed).
   - [~] 86471cf3 academy quiz: STRUCK. src/app/staff/academy has no per-question no-AI note and no 'tries left' text (grep).
   - [x] 40f1160f process: hotfixes, no new release number. Proof: CLAUDE.md:21 (rule 11). Test: not testable, a written rule.
-  - Found and fixed on the way: src/lib/db/types.ts said schema 0042 while the database is at 0044, so tests/unit/r1b.test.ts and the types check in scripts/test-db.sh failed; regenerated with npm run db:types (only the marker changed).
+  - Found and fixed on the way: scripts/check-text.sh failed on the investor porting notes and brand list (two false hits) and now skips them; src/lib/db/types.ts said schema 0042 while the database is at 0044, so tests/unit/r1b.test.ts and the types check in scripts/test-db.sh failed; regenerated with npm run db:types (only the marker changed).
 - Not applicable here: insurer rentals, referral credits, partner e-sign, car or field-shift items, WhatsApp group names, ads facts, CarmaCars-only branding.
 - Done when: every box above is ticked with a Proof (file and line) and a Test, or struck out with a one-line reason, the change is on the default branch, and CarmaCars items that were still pending (kit guard, usage notices) are re-checked against CarmaCars once they ship.
 
