@@ -1,5 +1,7 @@
 'use client'
 
+import { Honeypot } from '@/components/honeypot'
+import { HONEYPOT_FIELD, honeypotValue } from '@/lib/honeypot'
 import { useState } from 'react'
 import { X } from 'lucide-react'
 
@@ -40,6 +42,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const form = e.currentTarget as HTMLFormElement
     setIsSubmitting(true)
     setError('')
 
@@ -48,6 +51,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          [HONEYPOT_FIELD]: honeypotValue(form),
           form: 'estimate',
           name: formState.name,
           email: formState.email,
@@ -219,7 +223,8 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
               </button>
-            </form>
+            <Honeypot />
+</form>
           </>
         )}
       </div>

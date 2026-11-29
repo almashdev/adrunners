@@ -1,5 +1,7 @@
 'use client'
 
+import { Honeypot } from '@/components/honeypot'
+import { HONEYPOT_FIELD, honeypotValue } from '@/lib/honeypot'
 import { useState } from 'react'
 import { useFadeUp } from '@/hooks/useFadeUp'
 
@@ -43,6 +45,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const form = e.currentTarget as HTMLFormElement
     setIsSubmitting(true)
     setError('')
 
@@ -51,6 +54,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          [HONEYPOT_FIELD]: honeypotValue(form),
           form: 'campaign_inquiry',
           name: formState.name,
           email: formState.email,
@@ -233,7 +237,8 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                   {isSubmitting ? 'Sending...' : 'Request a Campaign'}
                   {!isSubmitting && <span aria-hidden="true">→</span>}
                 </button>
-              </form>
+              <Honeypot />
+</form>
             )}
           </div>
         </div>
