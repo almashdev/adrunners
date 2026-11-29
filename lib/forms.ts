@@ -3,25 +3,31 @@
 // (components/EstimateModal.tsx) post the almash contact payload (name,
 // email, phone, inquiry, form_data) plus `form` to /api/contact.
 import { z } from "zod"
+import { isHoneypotFilled } from "@/lib/honeypot"
 import { saveLead, type ConfirmationWords, type LeadDeps, type LeadResult } from "@/lib/leads"
+import { stripControl } from "@/lib/text"
 
-const optionalText = (max: number) => z.string().trim().max(max).optional().default("")
+/** A single-line field: control characters become spaces before validation. */
+const line = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (typeof v === "string" ? stripControl(v) : v), schema)
+const optionalText = (max: number) => line(z.string().trim().max(max).optional().default(""))
+const multiline = (max: number) => z.string().trim().max(max).optional().default("")
 const amount = z.number().finite().min(0).max(10_000_000)
 const count = z.number().int().min(0).max(10_000_000).optional()
 
 const base = {
-  name: z.string().trim().min(1, "Name is required").max(200),
-  email: z.string().trim().toLowerCase().email("Enter a valid email").max(254),
+  name: line(z.string().trim().min(1, "Name is required").max(200)),
+  email: line(z.string().trim().toLowerCase().email("Enter a valid email").max(254)),
   phone: optionalText(40),
 }
-const businessName = z.string().trim().min(1, "Business name is required").max(200)
+const businessName = line(z.string().trim().min(1, "Business name is required").max(200))
 
 export const contactSchema = z.discriminatedUnion("form", [
   z.object({
     form: z.literal("campaign_inquiry"),
     ...base,
-    inquiry: optionalText(5000),
-    form_data: z.object({ businessName, service: z.string().trim().min(1, "Choose a service").max(100) }),
+    inquiry: multiline(5000),
+    form_data: z.object({ businessName, service: line(z.string().trim().min(1, "Choose a service").max(100)) }),
   }),
   z.object({
     form: z.literal("estimate"),
@@ -29,13 +35,13 @@ export const contactSchema = z.discriminatedUnion("form", [
     inquiry: optionalText(200),
     form_data: z.object({
       businessName,
-      tab: z.string().trim().min(1).max(60),
+      tab: line(z.string().trim().min(1).max(60)),
       size: optionalText(60),
       color: optionalText(60),
       sides: optionalText(60),
       paper: optionalText(60),
       printQuantity: count,
-      areas: z.array(z.string().trim().max(100)).max(200).optional().default([]),
+      areas: z.array(line(z.string().trim().max(100))).max(200).optional().default([]),
       distQuantity: count,
       frequency: optionalText(60),
       printPrice: amount,
@@ -57,6 +63,7 @@ const WORDS: ConfirmationWords = {
 const money = (n: number) => `$${n.toLocaleString("en-CA")}`
 
 export async function submitContact(body: unknown, deps: LeadDeps): Promise<LeadResult> {
+  if (isHoneypotFilled(body)) return { ok: true, id: "", emailed: false }
   const parsed = contactSchema.safeParse(body)
   if (!parsed.success) {
     return { ok: false, status: 400, error: parsed.error.issues[0]?.message ?? "Invalid form" }
