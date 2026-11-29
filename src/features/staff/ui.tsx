@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { calendarDay, dayClock } from '@/lib/clock'
 
+/** CarmaCars b7ac4b3f (owner: "you can fit more than 2 buttons side by side on the top dash"): a phone shows three Today tiles a row. */
+export const TILE_GRID = 'grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-6'
+
 export const STATUS_WORD: Record<string, string> = { requested: 'Requested', quoted: 'Quoted', booked: 'Booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled',
   planned: 'Planned', printing: 'Printing', out: 'Out for delivery', done: 'Done', new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost', spam: 'Spam', missing: 'Missing', received: 'Received', approved: 'Approved' }
 const TONE: Record<string, string> = { requested: 'bg-amber-100 text-amber-900', new: 'bg-amber-100 text-amber-900', missing: 'bg-amber-100 text-amber-900', cancelled: 'bg-neutral-200 text-neutral-700', lost: 'bg-neutral-200 text-neutral-700', spam: 'bg-neutral-200 text-neutral-700',
