@@ -133,9 +133,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): each business has a profile and a weekly check log.
 
 ### REQ-010 Investor portal and self-healing site
-- Status: not started
-- Proof: none yet
-- Test: GAP
+- Status: in progress (self-healing done Dec 4; the investor portal exists since Nov 25, its documents are uploaded by an Admin after deploy)
+- Proof: migration 0045_r50_self_heal.sql, /staff/self-healing, src/server/tick.ts (tickWithHeal); migration 0041_investor_portal.sql
+- Test: db/tests/31_self_heal.sql (a fix runs, is checked, escalates once), 33_self_heal_wiring.sql
 - Asked: Nov 24, Nov 25
 - Owner: every business's investor portal holds its business plan, financial forecast, investor pitch deck, feature decks and a what's new feed (Nov 24) / the site heals itself from a database of fixes, not Claude on a schedule (Nov 25)
 - Rule: AdRunners has an investor portal with its plan, forecast, deck, feature decks and updates feed, and the CarmaCars self-heal (fix database matched to site health, errors and Search Console) is ported.
@@ -242,3 +242,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "for zillions and clean guys and buyback program and ad runners and book you looked at the previous things that were built before building and Token Rocket. Like you looked at the GitHub stuff, right?"
 - Rule: Before rebuilding a brand, read its earlier GitHub build and keep its features.
 - Done when: each repo has an inventory of old features, each marked kept or dropped.
+
+### REQ-021 Port the CarmaCars upgrades now, not later (platform REQ-056)
+- Status: in progress
+- Proof: docs/almash-port/carmacars-port-log.md, 2026-12-04 rounds 5 and 6; kit 0.2.0 (packages/kit/VENDORED_FROM)
+- Test: db/tests/30 to 33, tests/unit (147)
+- Asked: Dec 4 16:14
+- Owner: "there's a lot of stuff to port over to all of the Almash builds, but it doesn't seem like you're working on that either."
+- Rule: The CarmaCars upgrades are ported to this build continuously: kit re-vendored from the platform repo, then each CarmaCars round copied and adapted, each item done or struck with a one-line reason.
+- Done when: the port log reads through the latest CarmaCars release commit, every item done or struck with a reason, and the checks pass.

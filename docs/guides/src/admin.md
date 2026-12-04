@@ -54,6 +54,22 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 2. **Academy setup** sets the pass mark (80% by default) and the gate, shows everyone's **Progress** and lets you edit a lesson or a question (**Save lesson**, **Save question**).
 3. **Investor deck** shows the slides and the **Investor updates** written from each release note.
 
+## Self-healing and emails to you {#self-healing}
+
+### Self-healing
+
+**Self-healing** shows what the site fixed by itself and what it could not. The site checks itself every minute: failed timed jobs, the email queue, error spikes and crashes, and what the server reports.
+
+1. **Needs you** lists each problem no fix cleared, with what was tried. Fix the cause, then press **Resolve** with one line on what fixed it, or **Save as fix** to add the fix to the library so the site runs it next time.
+2. A fix that fails 4 times in a row switches itself off. Switch it on again in **Fix library** once the cause is fixed.
+3. Money is never fixed by itself: a money problem always comes to you.
+
+Each crash of the site makes one To do per error (it counts the pages and times). It closes by itself after 24 hours with no new report.
+
+### Emails to you
+
+Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour). A payment that did not go through, a refund waiting for approval, a site alert and your morning and end of day summaries come at once by default. Set each kind in **Settings**, **Emails to you**: at once, daily email or off. Security codes, legal notices, pay and receipts always come at once.
+
 ## Promo codes and the advertising terms {#promos}
 > blurb: Codes, and the text advertisers sign.
 

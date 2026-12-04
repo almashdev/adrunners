@@ -369,6 +369,18 @@ export const CATALOGUE = {
     trigger: 'A scheduled job fails three runs in a row', to: 'staff', category: 'staff',
     sample: { job: 'outbox', when: 'November 13, 2026 at 2:10 PM' },
     build: (v) => ({ subject: `Scheduled job failed: ${req(v, 'job')}`, preheader: 'It will be tried again on the next run.', heading: 'A scheduled job failed', blocks: [rows([['Job', v.job], ['When', v.when]]), { p: 'It runs again on its next turn. If it keeps failing, check the logs for that job name.' }] })
+  },
+  // The Admin's daily email (0045, kit sql/admin-email-quiet.sql.tmpl): the staff emails held back since the last one,
+  // one line per kind with how many more like it.
+  admin_digest: {
+    trigger: 'From 07:00, when staff emails were held for an Admin since the last summary', to: 'staff', category: 'staff',
+    sample: { name: 'Abe Admin', count: '3', lines: 'New lead: Oakville flyers (and 1 more like it)\nA proof was answered', url: 'https://adrunners.ca/staff/settings' },
+    build: (v) => {
+      const n = Number(req(v, 'count')) || 0, updates = `${n} ${n === 1 ? 'update' : 'updates'}`;
+      return { subject: `Your AdRunners daily summary: ${updates}`, preheader: 'Nothing here needed you at once.', heading: `Good morning, ${first(v)}`,
+        blocks: [{ p: `${updates} since the last summary. Nothing here needed you at once.` }, ...req(v, 'lines').split('\n').filter(Boolean).map((l) => ({ p: l })),
+          { note: 'Choose which emails come at once under Settings, Emails to you.' }, { button: { label: 'Open Settings', url: req(v, 'url') } }] };
+    }
   }
 } satisfies Record<string, Entry>;
 
