@@ -1,2 +1,2 @@
-almash platform repo almashdev/almash main @ bcce2479fed9873eacd6385fed9e14d9189289ca (kit 0.2.0), vendored 2026-12-04. Do not edit here; changes go to the platform repo.
-Replaces kit 0.1.7 and its local patches of 2026-11-24 (rounds 2 to 4): every one of them is in 0.2.0 (Helcim seam, hub bridge, manual payouts, bug report, guide me, photos, investor portal, learn visuals), so no local patch remains.
+almash platform repo almashdev/almash main @ ead64df08df0dcf938abb022bc62588137e60bd9 (kit 0.2.1), vendored 2026-12-04. Do not edit here; changes go to the platform repo.
+Replaces kit 0.2.0 (bcce2479). 0.2.1 adds seo privateName and the SEO audit check that fails a page naming an owner (REQ-026). No local patch.
