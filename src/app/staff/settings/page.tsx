@@ -1,4 +1,8 @@
+import '@almash/kit/learn/learn.css'
+import { AdminEmailRules, type EmailRuleRow } from '@almash/kit/ui'
 import { redirect } from 'next/navigation'
+import { rpc } from '@/server/db'
+import { emailRuleSet } from '@/server/actions/heal'
 import { Act, sinput } from '@/features/staff/Act'
 import { AreaMapUpload } from '@/features/staff/AreaMapUpload'
 import { Panel, Table, td, Title, when } from '@/features/staff/ui'
@@ -13,12 +17,13 @@ const RATE_KIND: Record<string, string> = { print_base: 'Print, dollars per piec
 export default async function SettingsPage() {
   const staff = await requireStaff('/staff/settings')
   if (staff.role !== 'admin') redirect('/staff')
-  const s = await door<Settings>(staff, 'admin_read', 'settings')
+  const [s, emailRules] = await Promise.all([door<Settings>(staff, 'admin_read', 'settings'), rpc<EmailRuleRow[]>('admin_email_rules_read', { p_by: staff.id })])
   const sections = [...new Set(s.settings.map((x) => x.section))]
   return (
     <>
       <Title sub="Admin only. Every change is in the audit log below.">Settings</Title>
       <div className="space-y-5">
+        <AdminEmailRules rows={emailRules} set={emailRuleSet} />
         {sections.map((sec) => (
           <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>
             <ul className="space-y-3">
