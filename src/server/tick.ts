@@ -69,10 +69,12 @@ export async function sendAdminDigests(): Promise<number> {
   const origin = setting(site, 'site_origin');
   for (const d of due) {
     const m = adminDigest(d.lines, `${origin}/staff`);
-    const mail = buildEmail('admin_digest', { name: d.name ?? '', count: String(d.lines.reduce((t, l) => t + (l.times ?? 1), 0)), lines: m.items.map((i) => `${i.line}${i.more ? ` (and ${i.more} more like it)` : ''}`).join('\n'), url: `${origin}/staff/settings` },
-      { origin, supportEmail: setting(site, 'support_email') });
-    await rpc('email_queue', { p_to: d.email, p_code: 'admin_digest', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `admin_digest:${d.staff_id}:${Math.max(...m.ids)}` });
-    await rpc('admin_digest_sent', { p_staff: d.staff_id, p_ids: m.ids });
+    try {
+      const mail = buildEmail('admin_digest', { name: d.name ?? '', count: String(d.lines.reduce((t, l) => t + (l.times ?? 1), 0)), lines: m.items.map((i) => `${i.line}${i.more ? ` (and ${i.more} more like it)` : ''}`).join('\n'), url: `${origin}/staff/settings` },
+        { origin, supportEmail: setting(site, 'support_email') });
+      await rpc('email_queue', { p_to: d.email, p_code: 'admin_digest', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `admin_digest:${d.staff_id}:${Math.max(...m.ids)}` });
+      await rpc('admin_digest_sent', { p_staff: d.staff_id, p_ids: m.ids });
+    } catch (e) { console.error(`admin digest ${d.staff_id} failed: ${e instanceof Error ? e.name : 'error'}`); }
   }
   return due.length;
 }
