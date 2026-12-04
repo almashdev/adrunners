@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
 import { BRAND, esc, renderEmail, safeUrl } from '@/emails/theme';
+import { privateName } from '@almash/kit/seo';
 
 const site = { origin: 'https://adrunners.ca', supportEmail: 'sales@adrunners.ca' };
 const codes = Object.keys(CATALOGUE) as EmailCode[];
@@ -19,6 +20,7 @@ describe('emails: every template in the AdRunners theme', () => {
     expect(m.text).toContain('AdRunners');
     for (const other of ['CarmaCars', 'Almash', 'Zillions', 'CleanGuys', 'renter', 'vehicle', 'rental']) { expect(m.html, other).not.toContain(other); expect(m.text, other).not.toContain(other); }
     expect(m.html + m.text + m.subject).not.toMatch(/[\u2013\u2014]/);
+    expect(privateName(m.html + m.text + m.subject)).toBeNull(); // no owner name in any email (REQ-007)
     expect(m.html + m.text + m.subject).not.toMatch(/undefined|\[object/);
     expect(m.html).not.toMatch(/Unsubscribe/);
   });

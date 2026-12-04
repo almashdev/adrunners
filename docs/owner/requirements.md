@@ -99,8 +99,8 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-007 Own branding everywhere; the owner's name never public
 - Status: in progress
-- Proof: email theme in emails/ (if present); public repo hygiene in CLAUDE.md
-- Test: GAP
+- Proof: email theme in emails/ (if present); public repo hygiene in CLAUDE.md; kit 0.2.1 seo privateName: the SEO audit fails any public page or sitemap that names an owner, and every email template is checked
+- Test: tests/unit/emails.test.ts (privateName on every template); packages/kit/src/seo/seo.test.ts (private names); CI seo job (runAudit). Branding of PDFs and BIMI: GAP
 - Asked: Nov 20, Nov 29 04:11
 - Owner: "It shouldn't be anywhere public at all. That's unacceptable." (owner name, Nov 29) / every email for a business is written in that business's own branding
 - Rule: Every page and every email (transactional, marketing, staff, partner, hiring) is in AdRunners's own branding, logo shown cleanly on every device (BIMI, Apple Branded Mail). The owner's name appears on no public page, structured data, sitemap, PDF or public repo.
@@ -245,7 +245,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-021 Port the CarmaCars upgrades now, not later (platform REQ-056)
 - Status: in progress
-- Proof: docs/almash-port/carmacars-port-log.md, 2026-12-04 rounds 5 and 6; kit 0.2.0 (packages/kit/VENDORED_FROM)
+- Proof: docs/almash-port/carmacars-port-log.md, 2026-12-04 rounds 5 and 6; kit 0.2.1 (packages/kit/VENDORED_FROM)
 - Test: db/tests/30 to 33, tests/unit (147)
 - Asked: Dec 4 16:14
 - Owner: "there's a lot of stuff to port over to all of the Almash builds, but it doesn't seem like you're working on that either."
