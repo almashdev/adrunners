@@ -1,5 +1,7 @@
 import 'server-only';
-import { tick, type Job, type TickResult } from '@almash/kit/platform';
+import { type Job, type TickResult } from '@almash/kit/platform';
+import { tickWithHeal } from '@almash/kit/heal';
+import { adminDigest, type DigestLine } from '@almash/kit/email';
 import { buildEmail } from '@/emails/catalogue';
 import { rpc } from './db';
 import { hubComms } from '@/integrations/hub-comms';
@@ -53,8 +55,27 @@ const jobs: Job[] = [
     const origin = setting(site, 'site_origin');
     const mail = buildEmail('staff_request_waiting', { count: String(w.count), oldest: `${w.oldest_hours} hours`, url: `${origin}/staff/bookings` }, { origin, supportEmail: setting(site, 'support_email') });
     await rpc('email_queue', { p_to: w.to, p_code: 'staff_request_waiting', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `waiting:${now.toISOString().slice(0, 10)}` });
-  } }
+  } },
+  // reference platform release 50 port (0045): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
+  { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
+  { name: 'admin_digest', every: 15, run: () => sendAdminDigests() }
 ];
+
+/** The Admin's daily email (kit sql/admin-email-quiet.sql.tmpl): one per Admin with lines waiting, from 07:00 Toronto. */
+export async function sendAdminDigests(): Promise<number> {
+  const due = await rpc<Array<{ staff_id: string; email: string; name: string | null; lines: DigestLine[] }>>('admin_digest_due');
+  if (!due.length) return 0;
+  const site = await siteData();
+  const origin = setting(site, 'site_origin');
+  for (const d of due) {
+    const m = adminDigest(d.lines, `${origin}/staff`);
+    const mail = buildEmail('admin_digest', { name: d.name ?? '', count: String(d.lines.reduce((t, l) => t + (l.times ?? 1), 0)), lines: m.items.map((i) => `${i.line}${i.more ? ` (and ${i.more} more like it)` : ''}`).join('\n'), url: `${origin}/staff/settings` },
+      { origin, supportEmail: setting(site, 'support_email') });
+    await rpc('email_queue', { p_to: d.email, p_code: 'admin_digest', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `admin_digest:${d.staff_id}:${Math.max(...m.ids)}` });
+    await rpc('admin_digest_sent', { p_staff: d.staff_id, p_ids: m.ids });
+  }
+  return due.length;
+}
 
 /** Texts waiting in the outbox go to the hub's gateway. A text the hub does not take stays queued and is tried again. */
 export async function sendTexts(): Promise<{ sent: number; waiting: number }> {
@@ -93,7 +114,11 @@ export async function sendIndexNow(): Promise<{ sent: number }> {
 }
 
 export async function runTick(now = new Date()): Promise<TickResult[]> {
-  const results = await tick(jobs, now, torontoOffset(now));
+  // self-healing (0045): each result is reported, a job a fix asked for runs again once, then the engine runs
+  const results = await tickWithHeal(jobs, {
+    report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error })) }),
+    heal: () => rpc('job_heal')
+  }, now, torontoOffset(now));
   for (const r of results) if (!r.ok) console.error(`tick job ${r.name} failed: ${r.error ?? 'error'}`);
   return results;
 }
