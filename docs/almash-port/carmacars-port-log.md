@@ -2,7 +2,30 @@
 
 Each time CarmaCars ships, the fixes that belong to the shared platform are ported here and this log says through which CarmaCars commit. Read it first the next time: port only what CarmaCars changed after the commit below.
 
-**Ported through CarmaCars `carmacars/carmacars` origin/r50-int `f363f2ab` and origin/r51-booking `a3aa34c9` (2026-11-24): release 50 (hotfix 3650, 3700 to 3820) and release 51 booking (3900). Not yet: origin/r51-guide (`eb44daf1`, Guide me, 3950).** Before this: `ac859ff3` (hotfix 3420, 3430, release 49), then release 48 (`docs/changes/*r48*`, `docs/almash-port/progress.md`).
+**Read through CarmaCars `carmacars/carmacars` r50-hotfix2 `39201742` (2026-12-04): rounds 5 and 6 below, with the kit items listed there still to come.** Before that: origin/r50-int `f363f2ab` and origin/r51-booking `a3aa34c9` (2026-11-24): release 50 (hotfix 3650, 3700 to 3820) and release 51 booking (3900). Not yet: origin/r51-guide (`eb44daf1`, Guide me, 3950).** Before this: `ac859ff3` (hotfix 3420, 3430, release 49), then release 48 (`docs/changes/*r48*`, `docs/almash-port/progress.md`).
+
+## 2026-12-04 port, rounds 5 and 6 (kit 0.2.0, self-healing, CarmaCars r50-hotfix2 to Dec 4)
+
+**Rounds 5 and 6 read CarmaCars `r50-hotfix2` through `39201742` (2026-12-04), using the reference brand's round 5 (`ee0a62f9`).** Kit 0.2.0 vendored from almashdev/almash main `bcce2479` (`packages/kit/VENDORED_FROM`), replacing 0.1.7 and its local patches (all of them are in 0.2.0).
+
+| Item | Here |
+|---|---|
+| Site errors: server errors and real browser crashes, one crash To do per error, closed after 24 quiet hours (4701, 5052) | done: migration `0045_r50_self_heal.sql`, `src/instrumentation.ts`, `/api/client-error` passes real crashes on (the Logs list of browser errors is unchanged) |
+| Self-healing: fix library, engine every minute, escalation once, breaker, money never (4800, 4801) | done: same migration, the tick through kit `tickWithHeal`, `/staff/self-healing` in the Admin menu; the server side is `almash heal` |
+| The Admin's quiet inbox: 3 an hour at once, the rest in one 07:00 email (5051, 5063) | done: same migration; `app.email_queue` stores the code as the template; the existing morning and end of day summaries stay at once; `admin_digest` email; Settings, Emails to you |
+| Connector tools site_errors, site_health, search_console_issues, heal_status | n/a: no Admin connector in this build |
+| REQ-180 no mail to test or suppressed addresses | not needed: the kit 0.1.2 outbox guard suppresses on insert |
+| REQ-181, REQ-182 owner names never public (build check) | waits for kit 0.2.1 (almash PR 22) |
+| REQ-178 one-tap new terms at sign-in, every account type | done before: `TermsPopup` (one button, I agree) for staff and advertisers (`src/features/choices/Popups.tsx`); the owner exit terms are car rental only |
+| REQ-166 one Not opened alert and one Passed to you per request | n/a: this build sends no Not opened or Passed to you alerts |
+| REQ-148, REQ-167 sitemaps read stored rows, list live pages only, name the failing file | done before: programmatic pages only when they pass the gate (`seoIndexable`), hubs only with a gated page, `guarded()` keeps the last good copy and names `/sitemap.xml` |
+| REQ-151, REQ-152 design kit guard; REQ-541 Admin alerts at deploy; REQ-154 narrated videos; REQ-707 late Quo delivery | kit items, kept by the almash kit thread; they arrive with the next re-vendor |
+| REQ-542 Visitors read failures in site errors | done: a failed read throws to the error page and `onRequestError` keeps it; the area map is an upload, not a live map |
+| REQ-165 refused Google sign-ins in site errors | done: `/auth/callback` keeps Google's or the auth server's reason (no address, no token: `src/lib/client-error/refusal.ts`, `tests/unit/refusal.test.ts`) |
+| REQ-667, REQ-612, REQ-680 crawlers never get the Busy 503; off-market pages 410 | n/a: no Busy 503 gate in this build (public reads serve a last good copy); no off-market pages |
+| REQ-186, REQ-118, REQ-671 drawn e-signatures, signed PDFs | n/a: the status file assigns it to the brands with rental or job agreements |
+| Insurer rentals, car photos, deposits, e-Transfer matching, exit terms, fleet, tolls, dispute pack, staff extensions, VPS pool split | n/a: car rental only |
+| Checks | DB suite 1286 assertions, 0 failed, types current; unit 147 passed; tsc, eslint, text, design, learn and migration checks passed |
 
 ## 2026-11-25 port, round 4 (academy visuals and jokes, calendar invites, calls, townhall slides)
 

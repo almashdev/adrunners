@@ -9,7 +9,7 @@ test.describe('staff portal', () => {
   for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {
     test(`every page as ${role}: renders, fits the screen, passes axe`, async ({ page }) => {
       await staffSignIn(page, role);
-      for (const path of [...PAGES, ...(role === 'admin' ? ['/staff/settings'] : [])]) {
+      for (const path of [...PAGES, ...(role === 'admin' ? ['/staff/settings', '/staff/self-healing'] : [])]) {
         const res = await page.goto(path);
         expect(res?.status(), `${path} as ${role}`).toBe(200);
         await shape(page, `${path} as ${role}`);

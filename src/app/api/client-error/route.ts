@@ -1,3 +1,4 @@
+import { clientErrorKind } from '@almash/kit/client-error';
 import { addressKey } from '@almash/kit/security';
 import { env } from '@/lib/env';
 import { rpc } from '@/server/db';
@@ -13,6 +14,9 @@ export async function POST(req: Request) {
   if ((await rpc<boolean>('rate_check', { p_key: `cerr:${key ?? 'x'}`, p_max: 10, p_window: '1 hour' }).catch(() => false)) === false) return json({ ok: true });
   // an email address or a long number in the message is cut out before it is stored
   const clean = (v: unknown, n: number) => String(v ?? '').replace(/[^\s@]+@[^\s@]+/g, '[email]').replace(/\d{7,}/g, '[number]').slice(0, n);
-  await rpc('client_error_add', { p: { message: clean(body.message, 500), path: clean(body.path, 300), digest: clean(body.digest, 80) } }).catch(() => undefined);
+  const row = { message: clean(body.message, 500), path: clean(body.path, 300).split(/[?#]/)[0] || '/', digest: clean(body.digest, 80) };
+  await rpc('client_error_add', { p: row }).catch(() => undefined);
+  // a real crash of the site's own code (kit clientErrorKind) adds to the open To do of its error (0045)
+  if (row.message && clientErrorKind({ message: row.message, origin: new URL(req.url).origin }) === 'crash') await rpc('site_error_log', { p: { kind: 'crash', ...row, digest: row.digest || undefined } }).catch(() => undefined);
   return json({ ok: true });
 }
