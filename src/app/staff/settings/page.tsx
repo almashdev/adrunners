@@ -23,7 +23,7 @@ export default async function SettingsPage() {
     <>
       <Title sub="Admin only. Every change is in the audit log below.">Settings</Title>
       <div className="space-y-5">
-        <AdminEmailRules rows={emailRules} set={emailRuleSet} />
+        <div className="lr"><AdminEmailRules rows={emailRules} set={emailRuleSet} /></div>
         {sections.map((sec) => (
           <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>
             <ul className="space-y-3">
