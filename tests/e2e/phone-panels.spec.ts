@@ -15,7 +15,7 @@ for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {
     await staffSignIn(page, role);
     for (const width of [375, 320]) {
       await page.setViewportSize({ width, height: 740 });
-      for (const path of [...PAGES, ...(role === 'admin' ? ['/staff/settings', '/staff/academy-setup', '/staff/deck'] : [])]) {
+      for (const path of [...PAGES, ...(role === 'admin' ? ['/staff/settings', '/staff/self-healing', '/staff/academy-setup', '/staff/deck'] : [])]) {
         await page.goto(path);
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(over, `sideways scroll on ${path} at ${width} as ${role}`).toBeLessThanOrEqual(1);
