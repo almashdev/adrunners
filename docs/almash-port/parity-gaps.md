@@ -18,7 +18,7 @@ Rows are checked by opening the page or the code. Status: done, exists, waits fo
 | Live chat AI with hand-back | chat | 0052, `/api/chat`, `/staff/chat`, widget on every public page, waiting chats in Unanswered (0053) | kit chat 0.4.2 on the server model (LLM_URL); price answers point to the calculator | done |
 | Visitor map and pulse, sounds, what's new | kit modules | none | wire when the parity-kit tags land | waits for kit |
 | App shell and push | Capacitor app | none (CLAUDE.md requires it in R2a) | copy `apps/carmacars`, `web/src/features/app-shell`, mig 0390 | open |
-| Money, payouts, reconciliation desks | /admin/money, payouts, reconciliation | `/staff/accounting` ledger only | payout desk for distributors and a payment reconciliation view | open |
-| Referral partners | referral desk | none | referral codes and desk | open |
+| Money, payouts, reconciliation desks | /admin/money, payouts, reconciliation | `/staff/accounting` ledger only | `/staff/distributors` (0055): drops with proof, confirmed by a second person, payouts prepared as an Admin To-do, statement page `/my-statement/<token>`. `/staff/reconciliation` (0056): pasted bank lines matched to payments, refunds and payouts, plus owing, overpaid and books exceptions | done |
+| Referral partners | referral desk | none | 0054: `/partners` page and signup, `/r/<code>` links, code on the request form, QR flyer PDF, `/staff/referral-partners` desk, fees earned on delivered and paid slots, taken back on refund, payouts prepared as an Admin To-do, partner page `/my-partner/<token>` | done |
 | Incidents | incidents | none | `/staff/incidents` (0049): record, alert, settle with a note | done |
 | Check-ins | handover | `/staff/evidence` (proof of delivery) | none | exists |

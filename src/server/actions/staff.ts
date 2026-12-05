@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { env } from '@/lib/env';
 import { payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
+import { sendMail } from '../mail';
 import { currentStaff, door, type DoorCall } from '../staff';
 
 // Every staff write goes through one action and then through the door. The action names here are the only ones a
@@ -47,7 +48,23 @@ const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbe
   fee_evidence_act: { call: 'staff_do', fields: ['what', 'id', 'note'] },
   lead_merge: { call: 'staff_do', fields: ['id', 'into'] },
   advertiser_merge: { call: 'admin_do', fields: ['from', 'into'] },
-  place_set: { call: 'admin_do', fields: ['slug', 'area_id', 'population', 'lat', 'lng', 'facts_source'] }
+  place_set: { call: 'admin_do', fields: ['slug', 'area_id', 'population', 'lat', 'lng', 'facts_source'] },
+  referral_partner_save: { call: 'staff_do', fields: ['id', 'kind', 'business_name', 'contact_name', 'email', 'phone', 'city', 'payout_method', 'payout_email', 'rate_kind', 'flat', 'percent', 'staff_note'] },
+  referral_partner_decide: { call: 'admin_do', fields: ['id', 'to', 'reason'] },
+  referral_partner_link: { call: 'admin_do', fields: ['id'] },
+  referral_booking_credit: { call: 'staff_do', fields: ['id', 'number', 'code'] },
+  referral_earning_act: { call: 'staff_do', fields: ['id', 'what', 'reason'] },
+  referral_payout_prepare: { call: 'staff_do', fields: ['id', 'note'] },
+  referral_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
+  referral_payout_cancel: { call: 'staff_do', fields: ['id', 'note'] },
+  distributor_save: { call: 'ops_do', fields: ['id', 'name', 'email', 'phone', 'status', 'rate', 'payout_method', 'payout_email', 'note'] },
+  distributor_link: { call: 'admin_do', fields: ['id'] },
+  distributor_drop_add: { call: 'ops_do', fields: ['distributor_id', 'run_id', 'drop_on', 'doors', 'proof'] },
+  distributor_drop_act: { call: 'ops_do', fields: ['id', 'what', 'reason'] },
+  distributor_payout_prepare: { call: 'staff_do', fields: ['id', 'note'] },
+  distributor_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
+  distributor_payout_cancel: { call: 'staff_do', fields: ['id', 'note'] },
+  bank_line_act: { call: 'staff_do', fields: ['id', 'what', 'pick', 'note'] }
 };
 
 export interface ActState { ok: boolean; message: string }
@@ -77,8 +94,10 @@ export async function act(_prev: ActState, form: FormData): Promise<ActState> {
     if (kind === 'number' && !Number.isFinite(p.value as number)) return { ok: false, message: 'That setting needs a number.' };
   }
   try {
-    await door(staff, spec.call, name, p);
+    const out = await door<{ mail?: unknown } | null>(staff, spec.call, name, p);
     revalidatePath('/staff', 'layout');
+    // a partner or distributor email the write asked for (0054, 0055); the write stands even when queueing fails
+    if (out && typeof out === 'object' && 'mail' in out && !(await sendMail(out.mail))) return { ok: true, message: 'Saved. The email did not queue: send a new link from this page.' };
     return { ok: true, message: 'Saved.' };
   } catch (e) {
     return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' };
