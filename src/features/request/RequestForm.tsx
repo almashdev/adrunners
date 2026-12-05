@@ -47,6 +47,13 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { in
   const saving = tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100
   const delivery = area && Number.isFinite(qty) && qty > 0 ? calcDistPrice(card, qty, [area.name], Object.keys(card.freq_mult)[0] ?? '') : null
 
+  // Once the address is typed, remember it with the area and run so one reminder can bring the person back (REQ-022).
+  function saveDraft() {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim())) return
+    void fetch('/api/request-draft', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ email: f.email.trim(), name: f.name.trim() || undefined, area: f.area || undefined, run_id: f.run || undefined, promo: f.promo.trim() || undefined, website: trap }) }).catch(() => undefined)
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setTried(true); setError('')
@@ -125,7 +132,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { in
       </fieldset>
       <div><label className={label} htmlFor="rq-name">Your name</label><input id="rq-name" className={input} autoComplete="name" value={f.name} onChange={set('name')} /></div>
       <div><label className={label} htmlFor="rq-business">Business name</label><input id="rq-business" className={input} autoComplete="organization" value={f.business} onChange={set('business')} /></div>
-      <div><label className={label} htmlFor="rq-email">Email</label><input id="rq-email" className={input} type="email" autoComplete="email" value={f.email} onChange={set('email')} /></div>
+      <div><label className={label} htmlFor="rq-email">Email</label><input id="rq-email" className={input} type="email" autoComplete="email" value={f.email} onChange={set('email')} onBlur={saveDraft} /><p className="mt-1 text-xs text-black/70">If you do not finish, we send one reminder email with a link back.</p></div>
       <div><label className={label} htmlFor="rq-phone">Phone (optional)</label><input id="rq-phone" className={input} type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>
       <div className="md:col-span-2"><label className={label} htmlFor="rq-message">Anything we should know (optional)</label><textarea id="rq-message" className={input} rows={3} value={f.message} onChange={set('message')} /></div>
       <label className="flex items-start gap-3 text-sm text-mid md:col-span-2">
