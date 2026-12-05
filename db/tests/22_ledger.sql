@@ -17,6 +17,7 @@ create function pg_temp.d2(p_code text) returns bigint language sql as $$ select
 
 -- a quoted slot: $400.00 before HST, $52.00 HST (13 percent); the print share is the default 50 percent
 insert into app.advertiser (business_name, contact_name, email) values ('Ledger Plumbing', 'Lee Ledger', 'lee.ledger@example.test');
+delete from app.run where status <> 'planned' and run_date = current_date + 90 and area_id in (select id from app.area where slug = 'oakville'); -- a seeded run on the same date would block this one
 insert into app.run (area_id, run_date, capacity) select id, current_date + 90, 10 from app.area where slug = 'oakville' on conflict do nothing;
 insert into app.slot_booking (number, advertiser_id, area_id, slot_type_id, status, quote_cents, tax_cents)
   select 'AR-90001', (select id from app.advertiser where email = 'lee.ledger@example.test'), (select id from app.area where slug = 'oakville'), 'door_hanger', 'booked', 40000, 5200;
