@@ -18,4 +18,5 @@ Rows are checked by opening the page or the code. Status: done, exists, waits fo
 | App shell and push | Capacitor app | none (CLAUDE.md requires it in R2a) | copy `apps/carmacars`, `web/src/features/app-shell`, mig 0390 | open |
 | Money, payouts, reconciliation desks | /admin/money, payouts, reconciliation | `/staff/accounting` ledger only | payout desk for distributors and a payment reconciliation view | open |
 | Referral partners | referral desk | none | referral codes and desk | open |
-| Check-ins and incidents | handover, incidents | `/staff/evidence` (proof of delivery) | add incident log per run | open |
+| Incidents | incidents | none | `/staff/incidents` (0049): record, alert, settle with a note | done |
+| Check-ins | handover | `/staff/evidence` (proof of delivery) | none | exists |

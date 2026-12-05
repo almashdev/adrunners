@@ -623,6 +623,7 @@ export interface Tables {
   helcim_call: { key: string; result: Json; created_at: string };
   helcim_intent: { id: string; key: string; checkout_token: string | null; transaction_id: number | null; capture_transaction_id: number | null; customer_code: string | null; amount_cents: number; status: string; created_ms: number; row: Json; updated_at: string };
   hub_door_allow: { call: string; name: string; area: string; label: string; path: string | null };
+  incident: { id: string; created_at: string; kind: string; body: string; run_id: string | null; booking_id: string | null; reporter_id: string | null; status: string; resolution: string | null; resolved_at: string | null; resolved_by: string | null };
   indexnow_run: { id: number; at: string; urls: number; ok: boolean; status: number | null; note: string | null };
   indexnow_url: { path: string; lastmod: string | null; sent_at: string; sends: number };
   industry: { id: string; name: string; active: boolean };
