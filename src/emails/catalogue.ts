@@ -157,11 +157,11 @@ export const CATALOGUE = {
       blocks: [{ p: `Our runners are out in ${req(v, 'area')} delivering request ${req(v, 'number')}. Get ready for calls and visits.` }, { note: 'Tip: tell your team about your offer so every caller hears the same deal.' }] })
   },
   advertiser_run_done: {
-    trigger: 'Staff mark a slot as delivered (with the review ask when a review link is set)', to: 'advertiser', category: 'transactional',
+    trigger: 'Staff mark a slot as delivered (with a link to the review page /review/<token>)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', review_url: 'https://example.test/review', url: 'https://adrunners.ca/request' },
     build: (v) => ({ subject: `Delivered: ${req(v, 'number')}`, preheader: 'Your ads reached the doors. Book your next run.', heading: 'Your ads are delivered',
       blocks: [{ p: `Request ${req(v, 'number')} is delivered in ${req(v, 'area')}. Thank you for running with us.` },
-        ...(v.review_url ? [{ p: 'How did it go? A short review helps other local businesses find us.' } as Block, { button: { label: 'Leave a review', url: req(v, 'review_url') } } as Block] : []),
+        ...(v.review_url ? [{ p: 'How did it go? One tap tells us, and helps other local businesses find us.' } as Block, { button: { label: 'Rate your delivery', url: req(v, 'review_url') } } as Block] : []),
         { button: { label: 'Book your next run', url: req(v, 'url') } }] })
   },
   advertiser_payment_received: {
