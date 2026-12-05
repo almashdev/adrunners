@@ -22,6 +22,7 @@ const footerLinks = [
   { href: '/guide', label: 'Advertiser Guide' },
   { href: '/sign-in', label: 'Your Account' },
   { href: '/careers', label: 'Careers' },
+  { href: '/partners', label: 'Referral Program' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
 ]

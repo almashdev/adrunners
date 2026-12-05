@@ -136,11 +136,11 @@ describe('search services with fake adapters', () => {
   });
 });
 
-describe('places (kit 0.1.3)', () => {
-  it('has the 444 Ontario municipalities and no figure that nobody sourced', () => {
+describe('places (kit 0.3.1)', () => {
+  it('has the 444 Ontario municipalities and only figures from a named source (kit facts.ts)', () => {
     expect(places.all()).toHaveLength(444);
     expect(places.bySlug('oakville')).toMatchObject({ name: 'Oakville', parent: 'halton' });
-    expect(places.all().every((p) => p.population === null && p.lat === null && p.lng === null)).toBe(true);
-    expect(places.hasFacts('oakville')).toBe(false);
+    expect(places.hasFacts('oakville')).toBe(true);
+    expect(places.all().filter((p) => p.tier === 'upper').every((p) => p.population === null && p.lat === null)).toBe(true);
   });
 });
