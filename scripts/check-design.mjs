@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const AMBIENT = new Set(['marquee', 'pulse-dot', 'float-badge', 'glow-pulse', 'border-glow', 'spin-slow', 'skeleton-sweep', 'logo-line', 'logo-fill', 'shimmer']);
+const AMBIENT = new Set(['marquee', 'pulse-dot', 'float-badge', 'glow-pulse', 'border-glow', 'spin-slow', 'skeleton-sweep', 'logo-line', 'logo-fill', 'shimmer', 'street-drop', 'street-sway', 'street-reset']);
 const root = new URL('..', import.meta.url).pathname;
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(tsx|ts|css)$/.test(f) ? [p] : []; });
 const bad = [];
