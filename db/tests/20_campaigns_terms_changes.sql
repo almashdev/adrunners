@@ -21,6 +21,7 @@ begin
   return v_req;
 end $$;
 -- runs: one far away (no late extra), one in 5 days (late), and one per month for the next four months
+delete from app.run where status <> 'planned' and run_date = current_date + 5 and area_id in (select id from app.area where slug = 'oakville'); -- a seeded run on the same date would block this one
 insert into app.run (area_id, run_date, capacity) select id, current_date + 5, 10 from app.area where slug = 'oakville' on conflict do nothing;
 insert into app.run (area_id, run_date, capacity) select a.id, (date_trunc('month', current_date) + make_interval(months => m) + interval '18 days')::date, 10
   from app.area a, generate_series(2, 6) m where a.slug = 'oakville' on conflict do nothing;
