@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@import '../../packages/kit/src/fx/motion.css';
+@import '../../packages/kit/src/search/search.css';
+@import '../../packages/kit/src/chat/chat.css';
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
@@ -537,3 +540,44 @@ dialog, [role='dialog'], .sheet, .popover { overscroll-behavior: contain; }
 /* The "Pause animations" control in the footer (and reduced motion) stops every transition and animation. */
 html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-motion='paused'] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html[data-motion='paused'] .fade-up, html[data-motion='paused'] .fade-left, html[data-motion='paused'] .fade-right, html[data-motion='paused'] .scale-in { opacity: 1 !important; transform: none !important; }
+
+
+/* Home hero street (REQ-069): six doors, a door hanger drops onto each knob in turn. Ambient brand motion. */
+.hs { display: none; position: relative; }
+@media (min-width: 1024px) { .hs { display: block; } }
+.hs__houses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem 1rem; }
+.hs__house { position: relative; display: grid; justify-items: center; }
+.hs__roof { width: 100%; height: 1.6rem; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: rgb(255 255 255 / 0.1); }
+.hs__door { position: relative; width: 68%; aspect-ratio: 3 / 5; border-radius: 0.5rem 0.5rem 0 0; background: linear-gradient(180deg, #17222c, #101820); border: 1px solid rgb(255 255 255 / 0.12); }
+.hs__knob { position: absolute; right: 14%; top: 52%; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: rgb(255 255 255 / 0.55); }
+.hs__hanger { position: absolute; right: 6%; top: 52%; width: 0.9rem; height: 2.1rem; margin-top: 0.1rem; border-radius: 0.2rem 0.2rem 0.35rem 0.35rem; background: var(--color-brand, #2b92d9); transform-origin: 50% 0; box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.7); opacity: 0; }
+.hs__hanger u { position: absolute; left: 50%; top: 0.25rem; width: 0.28rem; height: 0.28rem; margin-left: -0.14rem; border-radius: 50%; background: #0d0d0d; }
+.hs__tag { position: absolute; left: 50%; bottom: -2.6rem; transform: translateX(-50%); margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.15); color: #fff; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.hs__tag span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-brand, #2b92d9); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .hs__hanger { animation: street-drop 9s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; animation-delay: calc(var(--k) * 0.7s); }
+  @keyframes street-drop { 0% { opacity: 0; transform: translate3d(0, -60px, 0) rotate(0); } 6% { opacity: 1; transform: translate3d(0, 0, 0) rotate(14deg); } 10% { transform: rotate(-9deg); } 14%, 80% { opacity: 1; transform: rotate(0); } 90%, 100% { opacity: 0; transform: translate3d(0, 10px, 0); } }
+}
+html[data-motion="reduced"] .hs__hanger, .hs__hanger { }
+@media (prefers-reduced-motion: reduce) { .hs__hanger { opacity: 1; } }
+html[data-motion="reduced"] .hs__hanger { opacity: 1; }
+
+
+/* The discount game's cards: a card turns over when picked (REQ-069). Transform only; plain with reduced motion. */
+.adc { position: relative; aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; cursor: pointer; perspective: 700px; border-radius: 0.75rem; }
+.adc__in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.adc__face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 0.75rem; backface-visibility: hidden; font-family: var(--font-display, inherit); font-size: 2rem; font-weight: 800; box-shadow: 0 4px 10px rgb(0 0 0 / 0.18); }
+.adc__front { background: var(--color-brand-dark, #1a6fb0); color: #fff; }
+.adc__back { background: #fff; border: 2px solid var(--color-brand, #2b92d9); transform: rotateY(180deg); }
+.adc__back i { width: 1.1rem; height: 2.6rem; border-radius: 0.25rem 0.25rem 0.4rem 0.4rem; background: var(--color-brand, #2b92d9); display: block; }
+.adc[data-flip="true"] .adc__in { transform: rotateY(180deg); }
+.adc:disabled:not([data-flip]) { opacity: 0.5; }
+@media (hover: hover) { .adc:not(:disabled):hover .adc__in { transform: translate3d(0, -4px, 0); } }
+@media (prefers-reduced-motion: reduce) { .adc__in { transition: none; } }
+html[data-motion="reduced"] .adc__in { transition: none; }
+
+/* Search dialog footer: kit default muted is cream here, use a readable grey. */
+.aksr{--muted:#6b6660}
+
+/* Live chat: the kit reads these tokens; the brand blue is too light for white text, so the deep blue is used. */
+.akch,.akch-inbox{--brand:var(--brand-deep);--on-brand:#fff;--text:var(--black);--surface:#fff;--soft:var(--cream);--muted:var(--mid);--focus:var(--brand-dark)}

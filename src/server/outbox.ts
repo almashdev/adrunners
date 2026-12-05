@@ -1,11 +1,10 @@
 import 'server-only';
-import { FakeSender, resendSender, runOutbox, sesConfig, sesSender, type MailSender, type Outcome, type OutboxRow } from '@almash/kit/email';
+import { FakeSender, runOutbox, sesConfig, sesSender, type MailSender, type Outcome, type OutboxRow } from '@almash/kit/email';
 import { env } from '@/lib/env';
 import { rpc } from './db';
 
-// The minute tick sends what is due (kit runOutbox, kit 0.1.2): email is routed by category. Transactional and staff
-// mail goes through Amazon SES; marketing goes through Resend only (and waits when no Resend key is set); daily caps,
-// the suppression list, retries with backoff. An unsubscribed address still gets transactional mail.
+// The minute tick sends what is due (kit runOutbox, kit 0.3.0): every category goes through Amazon SES; daily caps,
+// the suppression list, quiet hours for marketing, retries with backoff. An unsubscribed address still gets transactional mail.
 // EMAIL_PROVIDER=log (never in production) marks mail as sent without sending, for the local stack and the smoke test.
 
 interface Due { rows: OutboxRow[]; suppressed: string[]; unsubscribed: string[]; sent_today: Record<string, number>; from: string; daily_cap: number }
@@ -18,9 +17,9 @@ export async function sendDue(now = Date.now()): Promise<{ sent: number; held: n
   const fake = log ? new FakeSender() : undefined;
   const primary: MailSender | undefined = fake ?? (ses ? sesSender(ses) : undefined);
   const used = Number(due.sent_today.ses ?? 0);
-  const outcomes: Outcome[] = await runOutbox(due.rows, due.from, { ses: primary, resend: fake ?? (env.resendKey ? resendSender(env.resendKey) : undefined) }, {
+  const outcomes: Outcome[] = await runOutbox(due.rows, due.from, { ses: primary }, {
     now, suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: used, sesDailyCap: due.daily_cap, sesEnabled: !!primary,
-    resendUsedToday: Number(due.sent_today.resend ?? 0), resendDailyCap: 100, quiet: { from: 21, until: 8, offsetMinutes: -300 }
+    quiet: { from: 21, until: 8, offsetMinutes: -300 }
   });
   await rpc('outbox_result', { p: outcomes.filter((o) => o.status !== 'held').map((o) => ({
     id: o.id, status: o.status, ...(o.status === 'sent' ? { provider: o.provider, message_id: o.messageId } : {}),

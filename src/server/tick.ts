@@ -1,3 +1,4 @@
+import { runPush } from './push';
 import 'server-only';
 import { type Job, type TickResult } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
@@ -15,6 +16,7 @@ import { sitemapUrls } from './sitemap';
 import { setting } from '@/lib/site-types';
 import { sendLedgerNotices } from './ledger';
 import { sendNotifyDigests } from './choices';
+import { sendDraftReminders } from './request-draft';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
 // Times are Toronto time (offset from the server's clock).
@@ -29,12 +31,15 @@ const torontoOffset = (now: Date): number => {
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   { name: 'outbox', every: 1, run: () => sendDue() },
+  { name: 'push', every: 1, run: () => runPush() },
+  { name: 'request_drafts', every: 5, run: () => sendDraftReminders() },
   { name: 'ledger', every: 1, run: () => sendLedgerNotices() },
   { name: 'texts', every: 1, run: () => sendTexts() },
   { name: 'hub_line', every: 15, run: () => syncLine() },
   { name: 'gsc', every: 30, run: () => syncSearchConsole() },
   { name: 'indexnow', every: 60, run: () => sendIndexNow() },
   { name: 'indexnow_grid', dailyAt: '04:10', run: () => sendIndexNowGrid() },
+  { name: 'chat_auto_close', every: 5, run: () => rpc('job_chat_auto_close') },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
