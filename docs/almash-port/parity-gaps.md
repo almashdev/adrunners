@@ -1,0 +1,21 @@
+# Parity gaps vs CarmaCars (REQ-068), AdRunners
+
+Owner, Dec 5: "Make sure every Almash build is just as nice if not nicer than the CarmaCars build ..." and "There's a lot of gaps, not just that. Fill them".
+Rows are checked by opening the page or the code. Status: done, exists, waits for kit, open (with the plan), not applicable.
+
+| Area | CarmaCars | AdRunners (checked Dec 5) | Fix | Status |
+|---|---|---|---|---|
+| Unanswered desk | /staff/unanswered | none | `/staff/unanswered` (0047): leads, texts, missed calls, late marked | done |
+| Reviews desk and review page | /review, /admin/reviews | only an external review link in the delivered email | `/review/<token>`, `/staff/reviews`, alert for low ratings, email button (0048) | done |
+| Tasks | /admin/tasks | `/staff/todos` | none | exists |
+| Messages | /admin/messages | `/staff/phone` (texts and calls) | none | exists |
+| Logs, audit, bug reports | audit, bug-reports | `/staff/logs` (activity, bugs, errors, emails) | none | exists |
+| Account details | profile | "Your details", saved card, documents, updates, discounts on `/account` | none | exists |
+| Account notifications | notifications | `/account/notifications` | none | exists |
+| Visitors | live | `/staff/visitors` | live map waits for kit | waits for kit |
+| Gift cards | gift cards | none | not applicable yet: ad slots are booked against a run date, no stored value sold | not applicable |
+| Live chat AI, on-site search, visitor map and pulse, sounds, what's new | kit modules | none | wire when the parity-kit tags land | waits for kit |
+| App shell and push | Capacitor app | none (CLAUDE.md requires it in R2a) | copy `apps/carmacars`, `web/src/features/app-shell`, mig 0390 | open |
+| Money, payouts, reconciliation desks | /admin/money, payouts, reconciliation | `/staff/accounting` ledger only | payout desk for distributors and a payment reconciliation view | open |
+| Referral partners | referral desk | none | referral codes and desk | open |
+| Check-ins and incidents | handover, incidents | `/staff/evidence` (proof of delivery) | add incident log per run | open |

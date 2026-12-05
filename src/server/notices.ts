@@ -28,7 +28,7 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
     name: str(v.name), number: str(v.number), area: str(v.area), slot_type: str(v.slot_type), run_date: longDate(v.run_date), artwork_due: longDate(v.artwork_due),
     quote: money(v.quote_cents), tax: money(v.tax_cents), total: money(v.total_cents), expires: longDate(v.quote_expires_at), note: n.code === 'advertiser_quote_ready' ? str(v.quote_note) : n.code === 'advertiser_proof_ready' ? str(v.proof_note) : str(v.note),
     paid: n.audience === 'staff' || 'paid_cents' in v ? (money(v.paid_cents) ?? str(v.paid)) : str(v.paid), refund: money(v.refund_cents), card: str(v.card_last4),
-    error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: str(v.review_url),
+    error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/review/${str(v.token)}` : str(v.review_url),
     what: str(v.what), new_run_date: longDate(v.new_run_date), answer: str(v.answer), balance: money(v.balance_cents), method: METHOD[str(v.method) ?? ''] ?? str(v.method),
     code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents),
     url: n.audience === 'staff' ? `${origin}/staff/bookings/${str(v.booking_id) ?? ''}`
