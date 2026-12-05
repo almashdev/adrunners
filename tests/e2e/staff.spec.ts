@@ -80,6 +80,21 @@ test.describe('staff portal', () => {
     await expect(page.getByTestId('indexnow')).toContainText(/pages sent so far/);
   });
 
+  test("What's new opens once after a release, then stays closed", async ({ page }) => {
+    sql(`delete from app.staff_release_seen`);
+    await staffSignIn(page, 'sales', { showNews: true });
+    const popup = page.getByTestId('whats-new');
+    await expect(popup).toBeVisible();
+    await axe(page, "/staff with What's new open");
+    await page.getByTestId('whats-new-dismiss').click();
+    await expect(popup).toBeHidden();
+    await page.goto('/staff/runs');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(popup).toBeHidden();
+    await page.getByTestId('whats-new-link').click();
+    await expect(popup).toBeVisible();
+  });
+
   test('a problem report reaches the Logs page', async ({ page }) => {
     const words = `The runs list looks wrong ${unique('bug')}`;
     await staffSignIn(page, 'finance');
