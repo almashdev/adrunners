@@ -15,7 +15,7 @@ Rows are checked by opening the page or the code. Status: done, exists, waits fo
 | Visitors | live | `/staff/visitors` | live map waits for kit | waits for kit |
 | Gift cards | gift cards | none | not applicable yet: ad slots are booked against a run date, no stored value sold | not applicable |
 | On-site search | search | none | kit search wired: `/api/search/index`, button in the header, `/` and Ctrl+K (0.4.2). Axe on the open dialog is clean (kit 556ae1b), checked in `tests/e2e/search.spec.ts` | done |
-| Live chat AI with hand-back | chat | none | wire kit chat (0.4.0) | open |
+| Live chat AI with hand-back | chat | 0052, `/api/chat`, `/staff/chat`, widget on every public page, waiting chats in Unanswered (0053) | kit chat 0.4.2 on the server model (LLM_URL); price answers point to the calculator | done |
 | Visitor map and pulse, sounds, what's new | kit modules | none | wire when the parity-kit tags land | waits for kit |
 | App shell and push | Capacitor app | none (CLAUDE.md requires it in R2a) | copy `apps/carmacars`, `web/src/features/app-shell`, mig 0390 | open |
 | Money, payouts, reconciliation desks | /admin/money, payouts, reconciliation | `/staff/accounting` ledger only | payout desk for distributors and a payment reconciliation view | open |

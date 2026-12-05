@@ -71,6 +71,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 
 - Fixed Dec 5 (0050): unfinished slot request capture and one reminder per address every 14 days.
 - Review request after a run is done: built (0048), the delivered email links to /review/<token>; a 3 star or lower review raises the staff alert `review_low`.
+- Live chat (0052): a chat waiting for a person raises the urgent staff alert `chat_waiting` (Admin and Sales) and shows in the Unanswered desk (0053).
 - Candidate: contact-form acknowledgement if the contact page does not use advertiser_enquiry_received
 - Verified: Every brand vendors kit 0.2.1 (cleanguys 0.1.7). Kit 0.3.0 (almash packages/kit, SES for every category, no Resend) is not in any brand. PiggyBank still sends marketing through Resend only (piggybank/src/integrations/mail/index.ts:17). Fix: re-vendor 0.3.0 and apply sql/upgrade-email-ses-only.sql.tmpl per brand.
 - Verified: Texts leave through the hub gateway on the shared line in six brands (AdRunners, BuyBack, CleanGuys, Boook, Ajar, Zillions). TokenRocket and PiggyBank have no text queue. The shared Quo/Twilio line itself is REQ-065, not started: it needs the Quo key and a Twilio account from Abbas, so texts cannot reach phones yet.

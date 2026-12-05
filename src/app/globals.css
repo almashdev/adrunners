@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '../../packages/kit/src/fx/motion.css';
 @import '../../packages/kit/src/search/search.css';
+@import '../../packages/kit/src/chat/chat.css';
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
@@ -577,3 +578,6 @@ html[data-motion="reduced"] .adc__in { transition: none; }
 
 /* Search dialog footer: kit default muted is cream here, use a readable grey. */
 .aksr{--muted:#6b6660}
+
+/* Live chat: the kit reads these tokens; the brand blue is too light for white text, so the deep blue is used. */
+.akch,.akch-inbox{--brand:var(--brand-deep);--on-brand:#fff;--text:var(--black);--surface:#fff;--soft:var(--cream);--muted:var(--mid);--focus:var(--brand-dark)}
