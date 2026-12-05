@@ -5,7 +5,7 @@ import { setting } from '@/lib/site-types';
 import { longDate, queue } from './capture';
 import { siteData } from './site';
 
-// Emails a staff action asks for (0054, 0055): the database returns the facts and a dedupe key, never the words; they
+// Emails a staff action asks for (0055, 0056): the database returns the facts and a dedupe key, never the words; they
 // are written here in AdRunners' look and queued in the outbox. A private link token arrives only in this reply (the
 // database keeps its hash) and becomes the link in the email.
 export interface Mail { code: string; to: string; dedupe: string; vars: Record<string, unknown> }

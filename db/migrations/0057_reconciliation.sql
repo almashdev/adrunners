@@ -1,5 +1,5 @@
 -- from CarmaCars 0020 (job_reconcile).
--- 0056 Payment reconciliation (REQ-068 parity). From the source's reconciliation (job_reconcile and
+-- 0057 Payment reconciliation (REQ-068 parity). From the source's reconciliation (job_reconcile and
 -- match_processor_payout, /staff/reconciliation): Finance pastes the bank statement lines, each line is matched to what
 -- the platform recorded (a payment taken by hand, a refund of one, a distributor or referral payout), and the desk lists
 -- every money exception in one place: slots that still owe, slots paid more than their price, cancelled slots that kept
@@ -38,7 +38,7 @@ create index bank_line_added_by on app.bank_line (added_by);
 create index bank_line_matched_by on app.bank_line (matched_by);
 alter table app.bank_line enable row level security;
 revoke all on app.bank_line from public, anon, authenticated;
-comment on table app.bank_line is 'A line of the bank statement pasted by Finance (0056), matched to what the platform recorded or marked as a card deposit or other with a note';
+comment on table app.bank_line is 'A line of the bank statement pasted by Finance (0057), matched to what the platform recorded or marked as a card deposit or other with a note';
 
 -- What a bank line may be: money in is a payment taken by hand; money out is a refund of one or a payout. Same amount,
 -- within 10 days, not matched to another line yet.
@@ -180,4 +180,4 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
       if v_role not in ('admin', 'finance') and not v_owner then raise exception 'This is for Finance and administrators.' using errcode = '42501'; end if;
       return case p_name when 'reconciliation' then app.recon_view() when 'bank_lines_add' then app.bank_lines_add(p, p_staff) else app.bank_line_act(p, p_staff) end;$n$);
 
-update app.schema_marker set version = 56, applied_at = now();
+update app.schema_marker set version = 57, applied_at = now();

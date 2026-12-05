@@ -1,4 +1,4 @@
-// Bank statement lines pasted by Finance (0056): one line per row, as a bank's CSV export or typed by hand.
+// Bank statement lines pasted by Finance (0057): one line per row, as a bank's CSV export or typed by hand.
 // Accepted: "2026-11-04, INTERAC E-TRF, 113.00", tabs instead of commas, dates as YYYY-MM-DD or MM/DD/YYYY, amounts
 // with $ and thousands commas inside quotes, (12.34) or -12.34 for money out, and a debit and a credit column (the
 // last two fields, one of them empty). A header row and blank rows are skipped. Anything else is reported by row,

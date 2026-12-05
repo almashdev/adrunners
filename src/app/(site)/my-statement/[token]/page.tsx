@@ -13,7 +13,7 @@ interface Portal { name: string; rate_per_1000_cents: number; waiting_cents: num
 const WORD: Record<string, string> = { recorded: 'Being checked', confirmed: 'Confirmed, to be paid', paid: 'Paid' }
 const METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' }
 
-// A distributor's statement (0055), opened by the link in their email only: each drop is its doors times the rate kept
+// A distributor's statement (0056), opened by the link in their email only: each drop is its doors times the rate kept
 // on it, to the cent, and each payment lists the drops it covered.
 export default async function DistributorStatement({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params

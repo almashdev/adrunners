@@ -11,7 +11,7 @@ const PATH = '/partners'
 export const metadata = meta({ title: 'Referral Partner Program for Local Businesses', path: PATH,
   description: 'Print shops, agencies and local businesses earn a fee for every advertiser they send to AdRunners whose door hanger slot runs and is paid in full.' })
 
-// The referral program (0054, ported from carmacars /partners/body-shops): what it pays, how a slot is tied to a partner, when
+// The referral program (0055, ported from carmacars /partners/body-shops): what it pays, how a slot is tied to a partner, when
 // it is paid, and the sign-up. Nothing here promises an advertiser a price or a result.
 export default async function PartnersPage() {
   const site = await siteData()

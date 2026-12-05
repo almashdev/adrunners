@@ -102,7 +102,7 @@ export async function captureForm(req: Request): Promise<Response> {
   }
 }
 
-/** The referral program's sign-up (/partners, 0054): a pending partner and a To-do; nothing earns until an Admin approves. */
+/** The referral program's sign-up (/partners, 0055): a pending partner and a To-do; nothing earns until an Admin approves. */
 async function partnerSignup(body: Record<string, unknown>, name: string, email: string | null | undefined, phone: string | null | undefined, site: SiteData): Promise<Response> {
   const business = s(body.business_name, 120);
   if (!business) return json({ ok: false, field: 'business_name', message: 'Add your business name.' }, 422);

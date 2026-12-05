@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { sendLead, Trap, Turnstile } from '@/features/site/forms'
 import { PARTNER_KINDS } from './model'
 
-// The referral program's sign-up (0054): a pending partner for an Admin to approve. What is missing is listed beside
+// The referral program's sign-up (0055): a pending partner for an Admin to approve. What is missing is listed beside
 // the send button and nothing typed is lost.
 const input = 'w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-base font-medium text-black placeholder:text-mid/70 transition-colors duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15'
 const label = 'mb-1.5 block text-sm font-semibold text-black'

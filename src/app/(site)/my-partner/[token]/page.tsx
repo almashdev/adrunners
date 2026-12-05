@@ -12,7 +12,7 @@ interface Portal { business_name: string; status: string; code: string; rate_tex
 const WORD: Record<string, string> = { requested: 'Request sent', accruing: 'Not run or not paid yet', pending_approval: 'Waiting for our approval', approved: 'Approved', paid: 'Paid', reversed: 'Not due', void: 'Not due', taken_back: 'Taken back' }
 const METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' }
 
-// A referral partner's own page (0054), opened by the link in their email only. It shows the first word of each
+// A referral partner's own page (0055), opened by the link in their email only. It shows the first word of each
 // referred business and the month, never more.
 export default async function PartnerPortal({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params

@@ -12,7 +12,7 @@ interface List { pending: number; to_approve_cents: number; owed_cents: number; 
 export const dynamic = 'force-dynamic'
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 
-// Referral partners (0054): businesses that send us advertisers. Sales adds and checks them, an Admin approves them and
+// Referral partners (0055): businesses that send us advertisers. Sales adds and checks them, an Admin approves them and
 // sets the rate, Finance approves the fees and prepares payouts, and an Admin records each payout sent by hand.
 export default async function ReferralPartners() {
   const staff = await requireStaff('/staff/referral-partners')

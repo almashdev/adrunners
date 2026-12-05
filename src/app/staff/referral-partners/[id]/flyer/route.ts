@@ -3,7 +3,7 @@ import { Refusal } from '@/server/db'
 import { ORIGIN } from '@/lib/seo'
 import { currentStaff, door } from '@/server/staff'
 
-// The partner's QR flyer as a PDF (0054). The database checks the role through the same read as the partner page.
+// The partner's QR flyer as a PDF (0055). The database checks the role through the same read as the partner page.
 export const dynamic = 'force-dynamic'
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {

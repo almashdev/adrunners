@@ -1,5 +1,5 @@
 -- from CarmaCars 0164_referral_partners (with 2361 and 5014).
--- 0054 Referral partners (REQ-068 parity): a business that
+-- 0055 Referral partners (REQ-068 parity): a business that
 -- sends us advertisers (a print shop, a marketing agency, a business association, another local business) signs up on
 -- /partners or is added by staff, and an Admin approves it. Each partner has a short code (adrunners.ca/r/<CODE>, a QR
 -- code on a printable flyer, or typed in the slot request form). A slot request with the code is tied to the partner
@@ -10,7 +10,7 @@
 -- from the next payout. The partner has no sign-in: a link only they hold (a random token; only its hash is stored)
 -- shows their referrals (business first word and month only) and their fees.
 -- Changed for AdRunners: nouns (customer to advertiser, booking to slot), partner kinds, no owner split, fees post to the
--- books when paid (5120 against the bank, 0055 posts them), the door instead of the source's admin_read/admin_do.
+-- books when paid (5120 against the bank, 0056 posts them), the door instead of the source's admin_read/admin_do.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -54,11 +54,11 @@ create table app.referral_partner (
 create index referral_partner_status on app.referral_partner (status, created_at desc);
 create index referral_partner_decided_by on app.referral_partner (decided_by);
 create index referral_partner_created_by on app.referral_partner (created_by);
-comment on table app.referral_partner is 'A business that sends us advertisers and earns a fee per delivered and paid slot (0054). The code is the link (/r/<CODE>) and the code field. Only the hash of the private page link is kept';
+comment on table app.referral_partner is 'A business that sends us advertisers and earns a fee per delivered and paid slot (0055). The code is the link (/r/<CODE>) and the code field. Only the hash of the private page link is kept';
 
 alter table app.slot_booking add column referral_partner_id uuid references app.referral_partner (id);
 create index slot_booking_referral_partner on app.slot_booking (referral_partner_id) where referral_partner_id is not null;
-comment on column app.slot_booking.referral_partner_id is 'The referral partner whose code is on the slot request (0054): earns its fee once the slot is delivered and paid in full';
+comment on column app.slot_booking.referral_partner_id is 'The referral partner whose code is on the slot request (0055): earns its fee once the slot is delivered and paid in full';
 
 create table app.referral_payout (
   id           uuid primary key default gen_random_uuid(),
@@ -80,7 +80,7 @@ create index referral_payout_partner on app.referral_payout (partner_id, created
 create unique index referral_payout_one_open on app.referral_payout (partner_id) where status = 'prepared';
 create index referral_payout_prepared_by on app.referral_payout (prepared_by);
 create index referral_payout_paid_by on app.referral_payout (paid_by);
-comment on table app.referral_payout is 'A payment of approved referral fees (0054): prepared by Finance or an Admin as an Admin To-do, sent by hand by an Admin and recorded here. Never sent by the platform';
+comment on table app.referral_payout is 'A payment of approved referral fees (0055): prepared by Finance or an Admin as an Admin To-do, sent by hand by an Admin and recorded here. Never sent by the platform';
 
 create table app.referral_earning (
   id           uuid primary key default gen_random_uuid(),
@@ -115,7 +115,7 @@ create index referral_earning_partner on app.referral_earning (partner_id, statu
 create index referral_earning_booking on app.referral_earning (booking_id);
 create index referral_earning_payout on app.referral_earning (payout_id);
 create index referral_earning_approved_by on app.referral_earning (approved_by);
-comment on table app.referral_earning is 'Referral fees (0054): one per referred slot and partner, accruing until the slot is delivered and paid in full, then waiting for approval, approved, paid; reversed or void when not due. A clawback (negative, approved) takes a paid fee back from the next payout';
+comment on table app.referral_earning is 'Referral fees (0055): one per referred slot and partner, accruing until the slot is delivered and paid in full, then waiting for approval, approved, paid; reversed or void when not due. A clawback (negative, approved) takes a paid fee back from the next payout';
 
 do $$
 declare t text;
@@ -606,4 +606,4 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
       return case p_name when 'referral_payout_prepare' then app.referral_payout_prepare(p, p_staff) else app.referral_payout_cancel(p) end;
     when 'admin_do:referral_payout_paid' then return app.referral_payout_paid(p, p_staff);$n$);
 
-update app.schema_marker set version = 54, applied_at = now();
+update app.schema_marker set version = 55, applied_at = now();

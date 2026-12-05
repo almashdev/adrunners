@@ -3,7 +3,7 @@ import { rpc } from '@/server/db';
 
 export const dynamic = 'force-dynamic';
 
-// A referral partner's link (0054): adrunners.ca/r/<CODE>, also the QR code on their flyer. The code is kept in the
+// A referral partner's link (0055): adrunners.ca/r/<CODE>, also the QR code on their flyer. The code is kept in the
 // visitor's browser for the days in Settings and goes with their slot request; the database ties it only to an active
 // partner. The visitor lands on the slot request form with the code filled in.
 export async function GET(req: Request, { params }: { params: Promise<{ code: string }> }) {
