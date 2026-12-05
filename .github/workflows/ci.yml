@@ -87,6 +87,9 @@ jobs:
         run: npx tsc --noEmit
       - name: API client tests
         run: npm test
+      - name: Phone app contract (docs/apps/publish.md)
+        working-directory: .
+        run: node scripts/check-native-app.mjs
   # The Almash server's one deploy (almashdev/almash .github/workflows/deploy-brand.yml, docs/server/RUNBOOK.md): the image
   # is built on the runner, sent with the migrations and site file as deploy-adrunners (forced command: the server's gate),
   # then dump, drift check, migrate, blue/green switch, verify; a failed check rolls back. Settings in environment
