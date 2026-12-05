@@ -35,6 +35,7 @@ const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbe
   thread_read: { call: 'staff_do', fields: ['id'] },
   phone_note: { call: 'staff_do', fields: ['thread', 'body', 'call'] },
   bug_report: { call: 'staff_do', fields: ['page', 'body'] },
+  review_set: { call: 'admin_do', fields: ['id', 'status'] },
   bug_close: { call: 'admin_do', fields: ['id', 'to'] },
   gsc_disconnect: { call: 'admin_do', fields: [] },
   advertiser_block: { call: 'admin_do', fields: ['id', 'blocked'] },
