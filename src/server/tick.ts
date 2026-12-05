@@ -38,6 +38,7 @@ const jobs: Job[] = [
   { name: 'hub_line', every: 15, run: () => syncLine() },
   { name: 'gsc', every: 30, run: () => syncSearchConsole() },
   { name: 'indexnow', every: 60, run: () => sendIndexNow() },
+  { name: 'indexnow_grid', dailyAt: '04:10', run: () => sendIndexNowGrid() },
   { name: 'chat_auto_close', every: 5, run: () => rpc('job_chat_auto_close') },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
@@ -118,6 +119,17 @@ export async function sendIndexNow(): Promise<{ sent: number }> {
   const r = await indexNow(due.origin, due.key, due.urls.map((u) => u.path));
   await rpc('indexnow_done', { p: { urls: due.urls, ok: r.ok, status: r.status, note: r.note ?? null } });
   return { sent: r.ok ? due.urls.length : 0 };
+}
+
+/** The SEO grid is too large for the IndexNow queue: once a day a window of its core addresses is sent (src/lib/seo-grid). Off while the key is blank. */
+export async function sendIndexNowGrid(now = new Date()): Promise<{ sent: number }> {
+  const due = await rpc<{ on: boolean; key: string; origin: string }>('indexnow_due', { p: [] });
+  if (!due.on || !due.key || !due.origin.startsWith('https://')) return { sent: 0 };
+  const { indexNowWindow } = await import('@/lib/seo-grid/engine');
+  const { ADRUNNERS } = await import('@/lib/seo-grid/defs');
+  const urls = indexNowWindow(ADRUNNERS, Math.floor(now.getTime() / 86_400_000));
+  const r = await indexNow(due.origin, due.key, urls);
+  return { sent: r.ok ? urls.length : 0 };
 }
 
 export async function runTick(now = new Date()): Promise<TickResult[]> {

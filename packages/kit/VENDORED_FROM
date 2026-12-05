@@ -1,2 +1,3 @@
 almash platform repo almashdev/almash main @ 556ae1b (kit 0.4.2), vendored 2026-12-05. Do not edit here; changes go to the platform repo.
 Replaces kit 0.2.1 (ead64df) plus the local fx copy (the same files are in the master). Adds 0.3.0 (SES only email), 0.4.0 (AI live chat), 0.4.1 (on-site search), 0.4.2 (fx, chat focus fix). No local patch.
+Local patch 2026-12-05 (almash REQ-071): world-places/ (src and data/world-places/*.tsv.gz) from almash main @ 26e44f8 (kit 0.4.8, 5,772 Canadian neighbourhoods, 1,475 with a 2021 census population). Same files as the master copy; the next re-vendor keeps them.
