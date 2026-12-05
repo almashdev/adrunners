@@ -3,7 +3,7 @@ import { clearVisitorLimit, axe, PNG, shape, sql, staffSignIn, unique } from './
 
 test.beforeEach(clearVisitorLimit);
 
-const PAGES = ['/staff', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/runs', '/staff/phone', '/staff/visitors', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
+const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/runs', '/staff/phone', '/staff/visitors', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
 
 test.describe('staff portal', () => {
   for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {
