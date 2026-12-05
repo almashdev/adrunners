@@ -1,0 +1,34 @@
+import Link from 'next/link'
+import { Live } from '@/features/staff/Live'
+import { Empty, Panel, Table, td, Title } from '@/features/staff/ui'
+import { sortUnanswered, waitWords } from '@/features/unanswered/model'
+import { door, requireStaff } from '@/server/staff'
+
+interface Row { kind: 'lead' | 'text' | 'missed_call'; id: string; name: string; preview: string | null; waiting_since: string; minutes: number; late: boolean; url: string }
+const WHAT: Record<Row['kind'], string> = { lead: 'Lead', text: 'Text', missed_call: 'Missed call' }
+export const dynamic = 'force-dynamic'
+
+// Every lead with no contact yet, every text with no reply and every missed call not called back, longest wait first.
+export default async function Unanswered() {
+  const staff = await requireStaff('/staff/unanswered')
+  const d = await door<{ rows: Row[]; late_after_minutes: number }>(staff, 'staff_read', 'unanswered')
+  const rows = sortUnanswered(d.rows)
+  const late = rows.filter((r) => r.late).length
+  return (
+    <>
+      <Live topics={['leads', 'texts', 'calls']} />
+      <Title sub={`A text or call is late after ${d.late_after_minutes} minutes. Missed calls come first.`}>Unanswered</Title>
+      <Panel title={`${rows.length} waiting${late ? `, ${late} late` : ''}`}>
+        {rows.length === 0 ? <Empty>Everyone has an answer.</Empty> : (
+          <Table head={['Who', 'What', 'Said', 'Waiting', '']} label="Unanswered">
+            {rows.map((r) => (
+              <tr key={`${r.kind}-${r.id}`} data-testid="unanswered-row" className="border-t border-border">
+                <td className={td}>{r.name}</td><td className={td}>{WHAT[r.kind]}</td><td className={td}>{r.preview ?? ''}</td>
+                <td className={`${td} ${r.late ? 'font-semibold text-red-700' : ''}`}>{waitWords(r.minutes)}</td>
+                <td className={td}><Link className="underline underline-offset-2" href={r.url}>{r.kind === 'lead' ? 'Open' : r.kind === 'text' ? 'Reply' : 'Call back'}</Link></td>
+              </tr>))}
+          </Table>)}
+      </Panel>
+    </>
+  )
+}

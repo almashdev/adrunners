@@ -1,4 +1,4 @@
--- 0047 (REQ-022, notification map Dec 5): an unfinished slot request is remembered by email, and one reminder with a
+-- 0049 (REQ-022, notification map Dec 5): an unfinished slot request is remembered by email, and one reminder with a
 -- link back goes out after 30 minutes (advertiser_continue_request, catalogued but never sent before). One draft per
 -- address; one reminder per address every 14 days; a draft is dropped once a lead from that address arrives, or after 30 days.
 create table app.request_draft (
@@ -53,4 +53,4 @@ begin
   end loop;
 end $$;
 
-update app.schema_marker set version = 47, applied_at = now();
+update app.schema_marker set version = 49, applied_at = now();

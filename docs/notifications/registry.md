@@ -13,7 +13,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | --- | --- | --- | --- | --- |
 | `advertiser_request_received` | advertiser | transactional | A slot request or an estimate is sent from the site | yes |
 | `advertiser_enquiry_received` | advertiser | transactional | The contact form is sent | yes |
-| `advertiser_continue_request` | advertiser | transactional | A slot request form is left unfinished for 30 minutes after the email was typed (0047, src/server/request-draft.ts, tick job request_drafts) | yes |
+| `advertiser_continue_request` | advertiser | transactional | A slot request form is left unfinished for 30 minutes after the email was typed (0049, src/server/request-draft.ts, tick job request_drafts) | yes |
 | `advertiser_account_created` | account | transactional | An advertiser account is made  | yes |
 | `account_confirm_email` | account | transactional | An advertiser signs up with an email address and a password (one email per sign-up) | yes |
 | `account_password_reset` | account | transactional | A password reset is asked for  | yes |
@@ -31,7 +31,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_proof_ready` | advertiser | transactional | Staff send the proof of the artwork for approval | yes |
 | `advertiser_artwork_reminder` | advertiser | transactional | A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text) | yes |
 | `advertiser_run_started` | advertiser | transactional | Operations mark the run as out for delivery | yes |
-| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with the review ask when a review link is set) | yes |
+| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with a link to the review page /review/<token>) | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
 | `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |
@@ -69,8 +69,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 
 ## Gaps against the CarmaCars standard
 
-- Fixed Dec 5 (0047): unfinished slot request capture and one reminder per address every 14 days.
-- Candidate: review or feedback request after a run is done (advertiser_run_done has no follow-up)
+- Fixed Dec 5 (0049): unfinished slot request capture and one reminder per address every 14 days.
+- Review request after a run is done: built (0048), the delivered email links to /review/<token>; a 3 star or lower review raises the staff alert `review_low`.
 - Candidate: contact-form acknowledgement if the contact page does not use advertiser_enquiry_received
 - Verified: Every brand vendors kit 0.2.1 (cleanguys 0.1.7). Kit 0.3.0 (almash packages/kit, SES for every category, no Resend) is not in any brand. PiggyBank still sends marketing through Resend only (piggybank/src/integrations/mail/index.ts:17). Fix: re-vendor 0.3.0 and apply sql/upgrade-email-ses-only.sql.tmpl per brand.
 - Verified: Texts leave through the hub gateway on the shared line in six brands (AdRunners, BuyBack, CleanGuys, Boook, Ajar, Zillions). TokenRocket and PiggyBank have no text queue. The shared Quo/Twilio line itself is REQ-065, not started: it needs the Quo key and a Twilio account from the owner, so texts cannot reach phones yet.

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { LogoDraw } from './LogoDraw'
+import { HeroStreet } from './HeroStreet'
 import Link from 'next/link'
 
 const stats = [
@@ -122,6 +123,8 @@ export function Hero() {
       />
 
       <div className="relative mx-auto max-w-7xl px-4 pt-14 pb-14 sm:px-6 lg:px-8 lg:pt-20">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center lg:gap-10">
+        <div>
         {/* Logo */}
         <div
           className="mb-8 flex justify-center lg:justify-start"
@@ -204,6 +207,10 @@ export function Hero() {
               <span className="ml-2 inline-block opacity-60 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-1" aria-hidden="true">↓</span>
             </Link>
           </div>
+        </div>
+
+        </div>
+        <HeroStreet />
         </div>
 
         {/* Stats row */}
