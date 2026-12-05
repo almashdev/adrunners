@@ -581,3 +581,6 @@ html[data-motion="reduced"] .adc__in { transition: none; }
 
 /* Live chat: the kit reads these tokens; the brand blue is too light for white text, so the deep blue is used. */
 .akch,.akch-inbox{--brand:var(--brand-deep);--on-brand:#fff;--text:var(--black);--surface:#fff;--soft:var(--cream);--muted:var(--mid);--focus:var(--brand-dark)}
+
+/* The kit What's new pop-up: its button uses --accent with white text; the bright brand blue fails contrast, so use the deep one. */
+.aknew{--accent:var(--brand-deep);--on-brand:#fff}
