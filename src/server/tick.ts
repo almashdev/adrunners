@@ -1,3 +1,4 @@
+import { runPush } from './push';
 import 'server-only';
 import { type Job, type TickResult } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
@@ -30,6 +31,7 @@ const torontoOffset = (now: Date): number => {
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   { name: 'outbox', every: 1, run: () => sendDue() },
+  { name: 'push', every: 1, run: () => runPush() },
   { name: 'request_drafts', every: 5, run: () => sendDraftReminders() },
   { name: 'ledger', every: 1, run: () => sendLedgerNotices() },
   { name: 'texts', every: 1, run: () => sendTexts() },

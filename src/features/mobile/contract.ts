@@ -23,6 +23,7 @@ export const MOBILE_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/bookings/:id', auth: 'member', perMinute: 120, what: 'One slot booking by its number' },
   { method: 'GET', path: '/updates', auth: 'member', perMinute: 120, what: 'Account updates, newest first' },
   { method: 'POST', path: '/push', auth: 'member', perMinute: 20, what: 'Register this phone for alerts' },
+  { method: 'POST', path: '/push/test', auth: 'member', perMinute: 5, what: 'Send a test alert to this account\'s phones' },
   { method: 'POST', path: '/push/remove', auth: 'member', perMinute: 20, what: 'Stop alerts on this phone' },
   { method: 'GET', path: '/choices', auth: 'member', perMinute: 60, what: 'Email, alert and text choices' },
   { method: 'POST', path: '/choices', auth: 'member', perMinute: 20, what: 'Save the choices' },

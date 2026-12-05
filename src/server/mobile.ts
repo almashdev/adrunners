@@ -109,6 +109,10 @@ async function run(req: Request, route: MobileRoute, id: string | null, authId: 
       await rpc('push_device_save', { p_auth: authId!, p_token: b.token, p_platform: b.platform, p_device: b.device });
       return reply({ ok: true, data: {} });
     }
+    case 'POST /push/test': {
+      const n = await rpc<number>('push_test', { p_auth: authId! });
+      return n > 0 ? reply({ ok: true, data: {} }) : bad('Turn alerts on for this phone first.', 'bad_request', 400);
+    }
     case 'POST /push/remove': {
       const b = readPush(await readJson(req));
       await rpc('push_device_remove', { p_auth: authId!, p_token: b?.token ?? null });

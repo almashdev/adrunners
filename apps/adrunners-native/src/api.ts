@@ -43,6 +43,7 @@ export function createApi(base: string, build: number, getToken: () => Promise<s
     booking: (number: string) => call<Booking>('GET', `/bookings/${seg(number)}`),
     updates: () => call<{ rows: Update[] }>('GET', '/updates'),
     pushRegister: (token: string, platform: 'ios' | 'android', device: string) => call<Record<string, never>>('POST', '/push', { token, platform, device }),
+    pushTest: () => call<Record<string, never>>('POST', '/push/test', {}),
     pushRemove: (token: string | null) => call<Record<string, never>>('POST', '/push/remove', { token }),
     choices: () => call<ChoiceView>('GET', '/choices'),
     saveChoices: (body: Record<string, boolean | string>) => call<Record<string, never>>('POST', '/choices', body),

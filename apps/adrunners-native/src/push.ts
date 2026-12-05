@@ -13,7 +13,9 @@ export async function turnOnAlerts(): Promise<{ ok: boolean; message: string }> 
   if (!p.granted) return { ok: false, message: 'Alerts are off for AdRunners in your phone settings. Turn them on there, then try again.' };
   const t = await Notifications.getDevicePushTokenAsync();
   const r = await api.pushRegister(String(t.data), platform, Device.modelName ?? 'Phone');
-  return r.ok ? { ok: true, message: 'Alerts are on for this phone.' } : { ok: false, message: r.error };
+  if (!r.ok) return { ok: false, message: r.error };
+  await api.pushTest();   // the first alert proves the road works end to end
+  return { ok: true, message: 'Alerts are on for this phone. A test alert is on its way.' };
 }
 /** Re-register on every start: a token the phone rotated is sent again, so alerts never stop silently. */
 export async function refreshAlerts(): Promise<void> {
