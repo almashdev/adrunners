@@ -13,11 +13,11 @@ import { runDate } from './OpenRuns'
 const input = 'w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60'
 const label = 'mb-1.5 block text-sm font-semibold text-black'
 
-export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { initialArea: string; initialRun: string; initialPromo?: string }) {
+export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '' }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string }) {
   const { site, card } = useSite()
   const router = useRouter()
   const [f, setF] = useState({ area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: site.slot_types[0]?.id ?? '', industry: '',
-    quantity: '2500', artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), landing: false, name: '', business: '', email: '', phone: '', message: '' })
+    quantity: '2500', artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '' })
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
   const [token, setToken] = useState('')
@@ -62,7 +62,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { in
     const sent = await sendLead({
       kind: 'slot_request', area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
       config: { tab: 'Distribution', areas: area ? [area.name] : [], distQuantity: qty, frequency: Object.keys(card.freq_mult)[0] },
-      landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
+      landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, referral: f.referral.trim().toUpperCase() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
       message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
       service: site.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent, website: trap, turnstile: token,
     })
@@ -119,6 +119,11 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { in
       <div>
         <label className={label} htmlFor="rq-promo">Promo code (optional)</label>
         <input id="rq-promo" className={`${input} uppercase`} maxLength={24} value={f.promo} onChange={set('promo')} />
+      </div>
+      <div>
+        <label className={label} htmlFor="rq-referral">Referral code (optional)</label>
+        <input id="rq-referral" className={`${input} uppercase`} maxLength={12} value={f.referral} onChange={set('referral')} data-testid="rq-referral" />
+        <p className="mt-1.5 text-sm text-mid">A business that sent you to us gave you a code. <a href="/partners" className="underline">Our referral program</a></p>
       </div>
       <fieldset>
         <legend className={label}>Artwork</legend>
