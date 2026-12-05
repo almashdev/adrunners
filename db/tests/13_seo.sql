@@ -12,6 +12,8 @@ select test.eq('nothing is in the sitemap list yet', jsonb_array_length(app.seo_
 update app.area set households = 70000, dwellings_houses = 52000, data_source = 'test figures' where slug = 'oakville';
 insert into app.area_fsa select id, f from app.area, unnest(array['L6H', 'L6J']) f where slug = 'oakville';
 update app.setting set value = '5' where key = 'seo_min_facts';
+-- migration 0059 loads the census facts; take Oakville's away to show the gate waits for them
+update app.place set population = null, lat = null, lng = null, facts_source = null where slug = 'oakville';
 select test.eq('a place page still waits for sourced place facts', (app.seo_page('AR1', 'door-hangers', 'oakville') ->> 'indexable')::boolean, false);
 update app.place set population = 1, lat = 43.45, lng = -79.68, facts_source = 'Test fixture, not a real figure' where slug = 'oakville';
 select test.eq('with real data and a run the page passes the gate', (app.seo_page('AR1', 'door-hangers', 'oakville') ->> 'indexable')::boolean, true);
@@ -24,7 +26,7 @@ select test.ok('site data shows no private setting', not (app.site_data() -> 'se
 -- Places (kit 0.1.3): the page address is a municipality; scope, service and the gate decide what it is.
 select test.eq('the kit seeds 444 Ontario municipalities', (select count(*) from app.place), 444::bigint);
 select test.ok('no place has a population or coordinates without a named source', (select bool_and((population is null and lat is null and lng is null) or facts_source is not null) from app.place));
-select test.eq('only the test fixture has figures: the seed has none', (select count(*) from app.place where population is not null or lat is not null), 1::bigint);
+select test.ok('the census facts are loaded for most places, none for upper tier', (select count(*) from app.place where population is not null and lat is not null) >= 400 and (select count(*) from app.place where tier = 'upper' and population is not null) = 0);
 select test.eq('the four delivery areas that are municipalities are linked', (select count(*) from app.place_area), 4::bigint);
 select test.ok('a served place page carries the place and is served', (select (d ->> 'served')::boolean and d -> 'place' ->> 'official_name' = 'Oakville, Town of' from (select app.seo_page('AR1', 'door-hangers', 'oakville') d) q));
 select test.ok('a delivery area that is not a municipality keeps its page', (app.seo_page('AR1', 'door-hangers', 'etobicoke') ->> 'served')::boolean);
@@ -38,6 +40,7 @@ select test.eq('a synonym redirects on a place too', app.seo_page('AR1', 'flyer-
 -- the gate: open it fully for the area, and the page still waits for sourced place facts
 update app.setting set value = '0' where key = 'seo_min_facts';
 select test.ok('a delivery-area page with a run passes the gate', (app.seo_page('AR1', 'door-hangers', 'etobicoke') ->> 'indexable')::boolean);
+update app.place set population = null, lat = null, lng = null, facts_source = null where slug = 'burlington';   -- migration 0059 loaded it; take it away for the gate test
 select test.ok('a place page without sourced facts stays out of the index', not (app.seo_page('AR1', 'door-hangers', 'burlington') ->> 'indexable')::boolean);
 select test.ok('and out of the sitemap', not exists (select 1 from app.seo_indexable() where path like '%/burlington'));
 select test.throws('figures need a named source', $$select app.door('00000000-0000-0000-0000-0000000000b1', 'aal2', 'admin_do', 'place_set', '{"slug":"burlington","population":"1","lat":"43.7","lng":"-79.76","facts_source":""}')$$, 'Name the source');
