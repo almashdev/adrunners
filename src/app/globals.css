@@ -574,3 +574,6 @@ html[data-motion="reduced"] .hs__hanger { opacity: 1; }
 @media (hover: hover) { .adc:not(:disabled):hover .adc__in { transform: translate3d(0, -4px, 0); } }
 @media (prefers-reduced-motion: reduce) { .adc__in { transition: none; } }
 html[data-motion="reduced"] .adc__in { transition: none; }
+
+/* Search dialog footer: kit default muted is cream here, use a readable grey. */
+.aksr{--muted:#6b6660}
