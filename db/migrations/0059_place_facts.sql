@@ -1,4 +1,4 @@
--- 0047 Place facts: 2021 census population and a position for the Ontario places (kit sql/place-facts.sql.tmpl; almash REQ-068).
+-- 0059 Place facts: 2021 census population and a position for the Ontario places (kit sql/place-facts.sql.tmpl; almash REQ-068).
 -- Only nulls are filled. A place page still needs the rest of its quality gate.
 set local check_function_bodies = off;
 
@@ -416,4 +416,4 @@ update app.place p
   ) as v (slug, population, lat, lng)
  where p.slug = v.slug;
 
-update app.schema_marker set version = 47, applied_at = now();
+update app.schema_marker set version = 59, applied_at = now();

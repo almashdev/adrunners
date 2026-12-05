@@ -12,7 +12,7 @@ select test.eq('nothing is in the sitemap list yet', jsonb_array_length(app.seo_
 update app.area set households = 70000, dwellings_houses = 52000, data_source = 'test figures' where slug = 'oakville';
 insert into app.area_fsa select id, f from app.area, unnest(array['L6H', 'L6J']) f where slug = 'oakville';
 update app.setting set value = '5' where key = 'seo_min_facts';
--- migration 0047 loads the census facts; take Oakville's away to show the gate waits for them
+-- migration 0059 loads the census facts; take Oakville's away to show the gate waits for them
 update app.place set population = null, lat = null, lng = null, facts_source = null where slug = 'oakville';
 select test.eq('a place page still waits for sourced place facts', (app.seo_page('AR1', 'door-hangers', 'oakville') ->> 'indexable')::boolean, false);
 update app.place set population = 1, lat = 43.45, lng = -79.68, facts_source = 'Test fixture, not a real figure' where slug = 'oakville';
@@ -40,7 +40,7 @@ select test.eq('a synonym redirects on a place too', app.seo_page('AR1', 'flyer-
 -- the gate: open it fully for the area, and the page still waits for sourced place facts
 update app.setting set value = '0' where key = 'seo_min_facts';
 select test.ok('a delivery-area page with a run passes the gate', (app.seo_page('AR1', 'door-hangers', 'etobicoke') ->> 'indexable')::boolean);
-update app.place set population = null, lat = null, lng = null, facts_source = null where slug = 'burlington';   -- migration 0047 loaded it; take it away for the gate test
+update app.place set population = null, lat = null, lng = null, facts_source = null where slug = 'burlington';   -- migration 0059 loaded it; take it away for the gate test
 select test.ok('a place page without sourced facts stays out of the index', not (app.seo_page('AR1', 'door-hangers', 'burlington') ->> 'indexable')::boolean);
 select test.ok('and out of the sitemap', not exists (select 1 from app.seo_indexable() where path like '%/burlington'));
 select test.throws('figures need a named source', $$select app.door('00000000-0000-0000-0000-0000000000b1', 'aal2', 'admin_do', 'place_set', '{"slug":"burlington","population":"1","lat":"43.7","lng":"-79.76","facts_source":""}')$$, 'Name the source');

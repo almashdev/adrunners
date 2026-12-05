@@ -91,6 +91,19 @@ try {
   sql(`update app.area set households = 71000, dwellings_houses = 52000, data_source = 'smoke test figures' where slug = 'oakville'; insert into app.area_fsa select id, f from app.area, unnest(array['L6H','L6J','L6K']) f where slug = 'oakville'; update app.setting set value = '6' where key = 'seo_min_facts'; update app.place set population = 1, lat = 43.45, lng = -79.68, facts_source = 'smoke test fixture, not a real figure' where slug = 'oakville';`);
   const gated = await (await get('/distribution/door-hangers/oakville')).text();
   ok('with real data the page passes the gate: indexable with a canonical', !/noindex/.test(gated) && gated.includes(`rel="canonical" href="${BASE}/distribution/door-hangers/oakville"`));
+  // ---- the SEO grid (REQ-024): built on demand from the tables and the world place files in the standalone build
+  const gridBase = await get('/advertise/door-hangers/4x9/heavy-stock-16pt/1000'); const gridBaseHtml = await gridBase.text();
+  ok('grid: a base page is 200, indexable, with its canonical', gridBase.status === 200 && !/noindex/.test(gridBaseHtml) && gridBaseHtml.includes(`rel="canonical" href="${BASE}/advertise/door-hangers/4x9/heavy-stock-16pt/1000"`));
+  const gridTo = await get('/advertise/flyers/in/canada-ontario-toronto'); const gridToHtml = await gridTo.text();
+  ok('grid: a base page in Toronto is indexable and names the Greater Toronto Area', gridTo.status === 200 && !/noindex/.test(gridToHtml) && gridToHtml.includes('Greater Toronto Area'));
+  const gridFar = await get('/advertise/flyers/for/restaurants/in/canada-ontario-ottawa'); const gridFarHtml = await gridFar.text();
+  ok('grid: a use case in a place not yet served is 200, noindex, coming soon', gridFar.status === 200 && /noindex, follow/.test(gridFarHtml) && gridFarHtml.includes('coming soon'));
+  ok('grid: an unknown combination is 404', (await get('/advertise/flyers/nope')).status === 404 && (await get('/advertise/flyers/in/nowhere-land')).status === 404);
+  const gridIdx = await (await get('/sitemap-grid.xml')).text();
+  ok('grid: the sitemap index lists its hubs and 50,000-address files', gridIdx.includes('/sitemaps/hubs.xml') && gridIdx.includes('/sitemaps/core-1.xml') && gridIdx.includes('/sitemaps/core-30.xml'));
+  const gridFile = await (await get('/sitemaps/core-1.xml')).text();
+  ok('grid: a sitemap file holds 50,000 addresses', (gridFile.match(/<loc>/g) ?? []).length === 50_000);
+  ok('grid: a file past the end is 404 and robots lists the grid sitemap', (await get('/sitemaps/core-99999.xml')).status === 404 && (await (await get('/robots.txt')).text()).includes('sitemap-grid.xml'));
 
   // ---- forms: guards
   const lead = (body: Record<string, unknown>, headers: Record<string, string> = {}) => fetch(`${BASE}/api/lead`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, ...headers }, body: JSON.stringify(body) });
