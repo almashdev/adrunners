@@ -23,7 +23,6 @@ export const env = {
   get tickSecret() { return v('TICK_SECRET'); },
   get visitorSalt() { return v('VISITOR_SALT') || v('SESSION_SECRET'); },
   get linkSecret() { return v('LINK_SECRET') || v('SESSION_SECRET'); },
-  get resendKey() { return v('RESEND_API_KEY'); },
   get snsTopicArn() { return v('AWS_SES_SNS_TOPIC_ARN') || undefined; },
   raw: v
 };
