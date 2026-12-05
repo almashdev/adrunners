@@ -11,3 +11,7 @@ test('missed calls come first, then texts, then leads, longest wait first', () =
   const rows = [{ kind: 'lead', waiting_since: '2026-12-01T08:00:00Z' }, { kind: 'text', waiting_since: '2026-12-01T09:00:00Z' }, { kind: 'missed_call', waiting_since: '2026-12-01T11:00:00Z' }, { kind: 'missed_call', waiting_since: '2026-12-01T10:00:00Z' }]
   expect(sortUnanswered(rows).map((r) => r.waiting_since)).toEqual(['2026-12-01T10:00:00Z', '2026-12-01T11:00:00Z', '2026-12-01T09:00:00Z', '2026-12-01T08:00:00Z'])
 })
+test('a waiting chat comes before a missed call', () => {
+  const rows = [{ kind: 'missed_call', waiting_since: '2026-12-01T08:00:00Z' }, { kind: 'chat', waiting_since: '2026-12-01T12:00:00Z' }]
+  expect(sortUnanswered(rows).map((r) => r.kind)).toEqual(['chat', 'missed_call'])
+})

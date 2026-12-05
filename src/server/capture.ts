@@ -17,7 +17,7 @@ const KINDS = new Set(['contact', 'estimate', 'slot_request', 'place_lead']);
 const TABS = new Set<EstimateTab>(['Printing', 'Distribution', 'Bundle Both']);
 const s = (v: unknown, max: number): string | undefined => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
 const money = (dollars: number) => `$${dollars.toLocaleString('en-CA')}`;
-const longDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+export const longDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 /** The estimate configuration as the server accepts it: known keys, known choices, nothing else. */
 export function cleanConfig(raw: unknown, site: SiteData): EstimateConfig | null {
@@ -34,7 +34,7 @@ export function cleanConfig(raw: unknown, site: SiteData): EstimateConfig | null
   };
 }
 
-async function queue(code: EmailCode, to: string, vars: Record<string, string | undefined>, site: SiteData, dedupe: string) {
+export async function queue(code: EmailCode, to: string, vars: Record<string, string | undefined>, site: SiteData, dedupe: string) {
   const mail = buildEmail(code, vars, { origin: setting(site, 'site_origin'), supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
   await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
 }

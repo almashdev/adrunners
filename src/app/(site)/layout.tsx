@@ -1,3 +1,4 @@
+import { ChatWidget } from '@almash/kit/chat/widget'
 import { Beacon } from '@/features/site/Beacon'
 import { GamePopup } from '@/features/games/GamePopup'
 import { SiteJsonLd } from '@/features/site/JsonLd'
@@ -16,6 +17,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       {children}
       <Beacon />
       <GamePopup />
+      <ChatWidget brand="AdRunners" endpoint="/api/chat" storageKey="adr_chat" placeholder="Write a message" />
     </SiteProvider>
   )
 }
