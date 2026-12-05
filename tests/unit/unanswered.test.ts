@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { sortUnanswered, waitWords } from './model'
+import { sortUnanswered, waitWords } from '@/features/unanswered/model'
 
 test('waiting time reads in words', () => {
   expect(waitWords(5)).toBe('5 min')

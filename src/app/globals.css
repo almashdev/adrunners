@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../../packages/kit/src/fx/motion.css';
+@import '../../packages/kit/src/search/search.css';
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
