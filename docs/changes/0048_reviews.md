@@ -1,0 +1,3 @@
+# 0048 Reviews (REQ-068)
+
+New table `app.review` (one per delivered slot, admin-only RLS). `/review/<token>` (noindex, closed in robots.txt) shows a star and comment form once the slot is delivered; the token is the 64 character request token already in the delivered email, whose button now says "Rate your delivery" and always points here. 4 or 5 stars publish and offer the public review link (setting `review_url`, optional); 3 or less stay private and raise the alert `review_low` for Admin and Sales. Staff read `/staff/reviews` (Admin, Sales, Operations); Admin hides or publishes (`admin_do:review_set`). Public calls: `review_get`, `review_submit` (on the pinned list in `db/tests/02_security.sql`, rate limited 10 an hour per address). Tests: `db/tests/35_reviews.sql`.
