@@ -13,7 +13,8 @@ import { siteDataFresh } from './site';
 // check, size cap, honeypot, bot check, rate limit, clean the input, price it again on the server, then one database
 // call that holds the rules (app.capture). The emails are queued in the outbox in AdRunners' own branding.
 
-const KINDS = new Set(['contact', 'estimate', 'slot_request', 'place_lead']);
+const KINDS = new Set(['contact', 'estimate', 'slot_request', 'place_lead', 'partner_signup']);
+const PARTNER_KINDS = new Set(['print_shop', 'agency', 'association', 'business', 'other']);
 const TABS = new Set<EstimateTab>(['Printing', 'Distribution', 'Bundle Both']);
 const s = (v: unknown, max: number): string | undefined => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
 const money = (dollars: number) => `$${dollars.toLocaleString('en-CA')}`;
@@ -63,6 +64,7 @@ export async function captureForm(req: Request): Promise<Response> {
 
   const site = await siteDataFresh();
   const kind = String(body.kind);
+  if (kind === 'partner_signup') return partnerSignup(body, name, lead.lead.email, lead.lead.phone, site);
   const config = cleanConfig(body.config, site);
   const est = config ? estimate(rateCard(site), config) : null;
   const areaSlug = s(body.area, 60) ?? (config?.areas?.length === 1 ? site.areas.find((a) => a.name === config.areas![0])?.slug : undefined);
@@ -72,7 +74,7 @@ export async function captureForm(req: Request): Promise<Response> {
       kind, name, business_name: s(body.business_name, 160), email: lead.lead.email, phone: lead.lead.phone, message: lead.lead.message,
       service: s(body.service, 120) ?? (config ? config.tab : undefined), area: areaSlug, slot_type: s(body.slot_type, 30), industry: s(body.industry, 40), run_id: s(body.run_id, 36),
       quantity: quantity ? String(Math.round(quantity)) : undefined, config: config ? { ...config, ...est } : {}, estimate_cents: est ? String(est.total * 100) : undefined,
-      months: s(body.months, 2), promo: s(body.promo, 24), landing_page: body.landing_page === true, consent_marketing: lead.lead.consent_marketing, path: s(body.path, 500), visitor: key ?? undefined, source: 'website',
+      months: s(body.months, 2), promo: s(body.promo, 24), referral: s(body.referral, 12), landing_page: body.landing_page === true, consent_marketing: lead.lead.consent_marketing, path: s(body.path, 500), visitor: key ?? undefined, source: 'website',
       form_data: { service: s(body.service, 120), areas: config?.areas }
     } });
     if (!out.repeat) {
@@ -94,6 +96,28 @@ export async function captureForm(req: Request): Promise<Response> {
       }
     }
     return json({ ok: true, number: out.number, token: out.token });
+  } catch (e) {
+    if (e instanceof Refusal) return json({ ok: false, message: e.message }, 409);
+    return json({ ok: false, message: 'We could not save that just now. Try again in a moment, or email us.' }, 503);
+  }
+}
+
+/** The referral program's sign-up (/partners, 0054): a pending partner and a To-do; nothing earns until an Admin approves. */
+async function partnerSignup(body: Record<string, unknown>, name: string, email: string | null | undefined, phone: string | null | undefined, site: SiteData): Promise<Response> {
+  const business = s(body.business_name, 120);
+  if (!business) return json({ ok: false, field: 'business_name', message: 'Add your business name.' }, 422);
+  if (!email) return json({ ok: false, field: 'email', message: 'Add your email, so we can send your link.' }, 422);
+  const kind = s(body.partner_kind, 20);
+  if (!kind || !PARTNER_KINDS.has(kind)) return json({ ok: false, field: 'partner_kind', message: 'Pick what kind of business you are.' }, 422);
+  try {
+    const out = await rpc<{ repeat: boolean; id?: string }>('referral_partner_signup', { p: { kind, business_name: business, contact_name: name, email, phone, city: s(body.city, 80), note: s(body.message, 1000) } });
+    if (!out.repeat && out.id) {
+      const origin = setting(site, 'site_origin');
+      await queue('partner_signup_received', email, { name, business }, site, `refsign:${out.id}`);
+      const staffTo = await rpc<string>('setting_text', { p_key: 'staff_alert_email' });
+      if (staffTo) await queue('staff_partner_signup', staffTo, { business, url: `${origin}/staff/referral-partners/${out.id}` }, site, `staffrefsign:${out.id}`);
+    }
+    return json({ ok: true });
   } catch (e) {
     if (e instanceof Refusal) return json({ ok: false, message: e.message }, 409);
     return json({ ok: false, message: 'We could not save that just now. Try again in a moment, or email us.' }, 503);

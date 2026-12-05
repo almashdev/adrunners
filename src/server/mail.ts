@@ -1,0 +1,40 @@
+import 'server-only';
+import { isEmailCode } from '@/emails/catalogue';
+import { dollarsCents } from '@/lib/money';
+import { setting } from '@/lib/site-types';
+import { longDate, queue } from './capture';
+import { siteData } from './site';
+
+// Emails a staff action asks for (0054, 0055): the database returns the facts and a dedupe key, never the words; they
+// are written here in AdRunners' look and queued in the outbox. A private link token arrives only in this reply (the
+// database keeps its hash) and becomes the link in the email.
+export interface Mail { code: string; to: string; dedupe: string; vars: Record<string, unknown> }
+const METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' };
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : undefined);
+const isMail = (m: unknown): m is Mail => !!m && typeof m === 'object' && typeof (m as Mail).code === 'string' && typeof (m as Mail).to === 'string' && typeof (m as Mail).dedupe === 'string';
+
+/** The words the partner and distributor templates read, from the facts the database gave. */
+export function mailVars(m: Pick<Mail, 'code' | 'vars'>, origin: string): Record<string, string | undefined> {
+  const v = m.vars, token = str(v.token), code = str(v.code), day = (k: string) => (str(v[k]) && /^\d{4}-\d{2}-\d{2}$/.test(String(v[k])) ? longDate(String(v[k])) : undefined);
+  const page = token ? `${origin}${m.code.startsWith('distributor_') ? '/my-statement/' : '/my-partner/'}${token}` : undefined;
+  return {
+    name: str(v.name), business: str(v.business), code, rate: str(v.rate), reason: str(v.reason),
+    amount: typeof v.amount_cents === 'number' ? dollarsCents(v.amount_cents) : undefined, paid_on: day('paid_on'), method: METHOD[str(v.method) ?? ''],
+    first_drop_on: day('first_drop_on'), last_drop_on: day('last_drop_on'), drops: str(v.drops), doors: typeof v.doors === 'number' ? v.doors.toLocaleString('en-CA') : str(v.doors),
+    link: code ? `${origin}/r/${code}` : undefined, url: page ?? `${origin}/partners`
+  };
+}
+
+/** Queues each email a write returned. A failure is logged by code and reported, never thrown: the write stands. */
+export async function sendMail(list: unknown): Promise<boolean> {
+  if (!Array.isArray(list) || !list.length) return true;
+  try {
+    const site = await siteData();
+    const origin = setting(site, 'site_origin');
+    for (const m of list) if (isMail(m) && isEmailCode(m.code)) await queue(m.code, m.to, mailVars(m, origin), site, m.dedupe);
+    return true;
+  } catch (e) {
+    console.error(`mail queue failed: ${(e as Error).name}`);
+    return false;
+  }
+}
