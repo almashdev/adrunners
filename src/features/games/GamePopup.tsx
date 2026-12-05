@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { MuteButton, buzz, confetti, play as sfx } from '@almash/kit/fx'
 import { useSite } from '@/features/site/SiteContext'
 import { Consent, resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
 
@@ -23,6 +24,8 @@ export function GamePopup() {
   const path = usePathname() ?? '/'
   const [open, setOpen] = useState(false)
   const [card, setCard] = useState<number | null>(null)
+  // the card just picked turns over (a short flip) before the form opens; with reduced motion the form opens at once
+  const [flip, setFlip] = useState<number | null>(null)
   const [form, setForm] = useState({ email: '', name: '', phone: '', remind: true, consent: false, website: '', turnstile: '' })
   const [state, setState] = useState<{ busy: boolean; error?: string; won?: { code: string; prize: string; ends_at: string } }>({ busy: false })
   const box = useRef<HTMLDivElement>(null)
@@ -50,6 +53,15 @@ export function GamePopup() {
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   })
+  function pick(i: number) {
+    sfx('whoosh'); buzz(10)
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || ['reduced', 'off'].includes(document.documentElement.dataset.motion ?? '')
+    if (calm) { setCard(i); return }
+    setFlip(i)
+    window.setTimeout(() => { sfx('reveal'); setCard(i) }, 650)
+  }
+  // the win: a sound, a short buzz and a burst of confetti (kit fx: muted with the sound switch, none with reduced motion)
+  useEffect(() => { if (state.won) { sfx('win'); buzz(24); confetti({ colors: ['#2b92d9', '#ffffff', '#0d0d0d', '#8fd0f7'], count: 90, y: 0.55 }) } }, [state.won])
   function close() { setOpen(false); if (!state.won) write(String(Date.now() + 7 * 86_400_000)) }
   const onToken = useCallback((t: string) => setForm((f) => ({ ...f, turnstile: t })), [])
 
@@ -73,7 +85,8 @@ export function GamePopup() {
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="game-h" data-testid="game" className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <h2 id="game-h" className="font-display text-2xl font-extrabold text-black">{state.won ? 'You won' : 'Pick a card, win a discount'}</h2>
-          <button type="button" onClick={close} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-2xl leading-none text-mid hover:text-black" aria-label="Close the game">×</button>
+          <span className="inline-flex items-center gap-1"><MuteButton />
+          <button type="button" onClick={close} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-2xl leading-none text-mid hover:text-black" aria-label="Close the game">×</button></span>
         </div>
         {state.won ? (
           <div className="mt-4 space-y-3" data-testid="game-won">
@@ -85,9 +98,10 @@ export function GamePopup() {
         ) : card === null ? (
           <>
             <p className="mt-2 text-sm text-mid">One card hides a discount on your first run with us. Every card wins something.</p>
-            <div className="mt-5 grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => (
-              <button key={i} type="button" onClick={() => setCard(i)} aria-label={`Pick card ${i + 1}`}
-                className="flex aspect-[3/4] items-center justify-center rounded-xl bg-brand-dark font-display text-3xl font-extrabold text-white shadow transition-transform hover:-translate-y-1 hover:bg-brand-deep">?</button>))}</div>
+            <div className="mt-5 grid grid-cols-3 gap-3 adc-row">{[0, 1, 2].map((i) => (
+              <button key={i} type="button" onClick={() => pick(i)} disabled={flip !== null} aria-label={`Pick card ${i + 1}`} data-flip={flip === i ? 'true' : undefined} className="adc">
+                <span className="adc__in"><span className="adc__face adc__front">?</span><span className="adc__face adc__back" aria-hidden="true"><i /></span></span>
+              </button>))}</div>
           </>
         ) : (
           <form onSubmit={play} className="mt-3 space-y-3">
