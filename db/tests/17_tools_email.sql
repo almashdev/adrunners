@@ -26,4 +26,6 @@ select test.eq('a receipt still goes to an unsubscribed address', (select status
 select test.ok('the sender gets the unsubscribed list apart from bounces', (select d -> 'unsubscribed' ? 'routed@example.test' and not d -> 'suppressed' ? 'routed@example.test' from (select app.outbox_due(50) d) q));
 select app.email_suppress('routed@example.test', 'bounce');
 select test.eq('after a bounce nothing is sent to the address', (select status from app.notification_outbox where dedupe_key = 'route:1'), 'suppressed');
-select test.throws('a marketing row can never be marked as sent by SES', $$update app.notification_outbox set provider = 'ses' where dedupe_key = 'route:4'$$, null);
+-- kit 0.3.0 (0051): every email goes through SES, so a marketing row may be recorded as sent by SES
+update app.notification_outbox set provider = 'ses' where dedupe_key = 'route:4';
+select test.eq('a marketing row can be marked as sent by SES', (select provider from app.notification_outbox where dedupe_key = 'route:4'), 'ses');
