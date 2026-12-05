@@ -6,8 +6,8 @@ export function waitWords(min: number): string {
   return `${Math.floor(m / 1440)} d ${Math.floor((m % 1440) / 60)} h`;
 }
 
-/** Missed calls first, then texts, then leads; inside each, the one waiting longest first. */
-const RANK = (k: string) => (k === 'missed_call' ? 0 : k === 'text' ? 1 : 2)
+/** Chats first, then missed calls, then texts, then leads; inside each, the one waiting longest first. */
+const RANK = (k: string) => (k === 'chat' ? 0 : k === 'missed_call' ? 1 : k === 'text' ? 2 : 3)
 export function sortUnanswered<T extends { kind: string; waiting_since: string }>(rows: T[]): T[] {
   return [...rows].sort((a, b) => (RANK(a.kind) - RANK(b.kind)) || Date.parse(a.waiting_since) - Date.parse(b.waiting_since));
 }

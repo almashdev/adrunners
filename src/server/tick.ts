@@ -36,6 +36,7 @@ const jobs: Job[] = [
   { name: 'hub_line', every: 15, run: () => syncLine() },
   { name: 'gsc', every: 30, run: () => syncSearchConsole() },
   { name: 'indexnow', every: 60, run: () => sendIndexNow() },
+  { name: 'chat_auto_close', every: 5, run: () => rpc('job_chat_auto_close') },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },

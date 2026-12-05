@@ -1,0 +1,105 @@
+import 'server-only';
+import { localModel, runAgent, STEP_SCHEMA, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
+import { cleanLead } from '@almash/kit/track';
+import { env } from '@/lib/env';
+import { setting } from '@/lib/site-types';
+import { longDate, queue } from './capture';
+import { rpc } from './db';
+import { siteData } from './site';
+
+// Live chat on adrunners.ca (kit chat, migration 0052). The assistant is the server's own model (LLM_URL). It answers
+// from the facts below and the open runs the site shows, never states a price (the calculator and the pricing page do),
+// and hands over to a person for anything else. A chat that leaves contact details becomes a lead, the same way the
+// contact form does.
+type J = Record<string, unknown>;
+
+export const chatDb = {
+  open: (p: J) => rpc<J>('chat_open', { p }),
+  poll: (token: string, after: number) => rpc<J>('chat_poll', { p_token: token, p_after: after }),
+  typing: (token: string) => rpc<boolean>('chat_typing', { p_token: token }),
+  visitorMessage: (token: string, body: string) => rpc<J>('chat_visitor_message', { p_token: token, p_body: body }),
+  aiReply: (token: string, p: J) => rpc<J>('chat_ai_reply', { p_token: token, p }),
+  handoff: (token: string, reason: string, message?: string) => rpc<J>('chat_handoff', { p_token: token, p_reason: reason, p_message: message }),
+  contact: (token: string, p: J) => rpc<J>('chat_contact', { p_token: token, p }),
+  staffNote: (token: string, note: string) => rpc<J>('chat_staff_note', { p_token: token, p_note: note })
+};
+export const staffDb: StaffDb = {
+  inbox: (by, p) => rpc<J>('chat_inbox', { p_by: by, p }),
+  counts: (by) => rpc<J>('chat_counts', { p_by: by }),
+  thread: (by, p) => rpc<J>('chat_thread', { p_by: by, p }),
+  act: (by, action, p) => rpc<J>('chat_staff_do', { p_by: by, p_action: action, p })
+};
+
+const runs: ChatTool = {
+  description: 'Lists the areas with open run dates and how many slots are open on each. No args.',
+  async run() {
+    const site = await siteData();
+    const list = site.areas.map((a) => {
+      const open = a.runs.filter((r) => r.open_slots > 0).slice(0, 3);
+      return open.length ? `${a.name}: ${open.map((r) => `${longDate(r.run_date)} (${r.open_slots} open)`).join(', ')}` : `${a.name}: no open run date yet`;
+    });
+    return { ok: true, note: list.join('; ') || 'No areas are listed yet.' };
+  }
+};
+
+export async function adrunnersChat(): Promise<BrandChat> {
+  const site = await siteData();
+  const areas = site.areas.map((a) => a.name);
+  const types = site.slot_types.map((t) => t.name);
+  const phone = setting(site, 'phone');
+  return {
+    brand: 'AdRunners',
+    about: 'the assistant in the live chat of adrunners.ca, which sells door hanger and flyer ad slots to local businesses and prints and delivers them by area.',
+    facts: () => [
+      `Areas we deliver to: ${areas.join(', ') || 'listed on the Areas page (/areas)'}.`,
+      `Slot types: ${types.join(', ') || 'door hangers and flyers'}.`,
+      'Prices: never state a price. The calculator on the home page and the Pricing page (/pricing) give the price for an area, a slot and a quantity.',
+      'How it works: pick an area and a run date, send the artwork, approve the proof, pay, and we print and deliver. The steps are on /how-it-works.',
+      'A slot request is sent from the Request page (/request); the team replies with a quote.',
+      phone ? `A person can also be reached on the shared phone line, ${phone}.` : 'A person replies in the chat or by email.'
+    ].join('\n'),
+    allowed: () => ({ cents: [], percents: [] }),
+    neverSay: ['guarantee', 'discount', 'free'],
+    tools: { runs },
+    faqs: [
+      { topic: 'pricing', test: /\b(price|prices|pricing|cost|how much|rates?|quote)\b/, reply: () => 'The calculator on our home page and the Pricing page, at /pricing, give the price for your area, slot and quantity. Send a slot request at /request and the team replies with a quote.' },
+      { topic: 'areas', test: /\b(areas?|where do you deliver|neighbourhoods?|cities|city|postal)\b/, reply: () => `We deliver to ${areas.join(', ') || 'the areas listed on /areas'}. Each area page shows the next open run dates.` },
+      { topic: 'how', test: /\bhow (does it|do you) work\b/, reply: () => 'You pick an area and a run date, send your artwork, approve the proof and pay. We print and deliver, then send photo proof. The steps are on /how-it-works.' }
+    ],
+    // the same capture the contact form uses, so the team sees the chat lead in Leads and the hub (one implementation)
+    async lead(a) {
+      const name = typeof a.name === 'string' ? a.name.trim() : '';
+      if (!a.email && !a.phone) return { ok: false, missing: 'an email address or a phone number' };
+      if (!name) return { ok: false, missing: 'a name' };
+      const lead = cleanLead({ name, email: a.email, phone: a.phone, message: a.note ?? 'Started in live chat.', consent_marketing: false });
+      if (!lead.ok) return { ok: false, missing: 'a valid email address or phone number' };
+      try {
+        const out = await rpc<{ lead_id: string; number: string | null; repeat: boolean }>('capture', { p: { kind: 'contact', name, email: lead.lead.email, phone: lead.lead.phone, message: lead.lead.message, source: 'chat', path: '/' } });
+        if (!out.repeat) {
+          const s = await siteData();
+          const staffTo = await rpc<string>('setting_text', { p_key: 'staff_alert_email' });
+          if (lead.lead.email) await queue('advertiser_enquiry_received', lead.lead.email, { name, reply_promise: setting(s, 'reply_promise') }, s, `enq:${out.lead_id}`);
+          if (staffTo) await queue('staff_lead_new', staffTo, { url: `${setting(s, 'site_origin')}/staff/leads` }, s, `stafflead:${out.lead_id}`);
+        }
+        return { ok: true, reference: out.lead_id.slice(0, 8) };
+      } catch { return { ok: false, missing: 'a valid email address or phone number' }; }
+    },
+    leadThanks: (name, ref) => `Thanks${name ? `, ${name}` : ''}. Your message is with our team (reference ${ref}). They will reply by email or phone.`
+  };
+}
+
+/** The visitor route's dependencies: the assistant runs on the server's own model (LLM_URL, LLM_MODEL). */
+export async function visitorDeps(): Promise<VisitorDeps> {
+  const brand = await adrunnersChat();
+  const base = env.llmUrl, model = env.llmModel;
+  return {
+    db: chatDb,
+    greeting: () => 'Hi, this is the AdRunners assistant. Ask about areas, run dates or how it works, or ask for a person.',
+    answer: async (st, text) => {
+      // without LLM_URL and LLM_MODEL the common questions (price, areas, how it works) still answer from the facts; anything else goes to a person
+      const ask = base && model ? localModel({ base, model, schema: STEP_SCHEMA })
+        : async () => ({ ok: false as const, reason: 'unavailable' as const, message: 'The local model is not set up (LLM_URL and LLM_MODEL)' });
+      return runAgent(brand, ask, { history: st.history, text, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone });
+    }
+  };
+}

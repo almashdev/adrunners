@@ -16,3 +16,11 @@ select test.eq('the missed call is listed', (select x ->> 'kind' from un, jsonb_
 select test.eq('a missed call that was called back is not listed', (select count(*) from un, jsonb_array_elements(r -> 'rows') x where x ->> 'id' = 'un-c2'), 0::bigint);
 select test.throws('Finance cannot read it', format($$select app.door(%L, 'aal2', 'staff_read', 'unanswered', '{}')$$, test.id('staff:un_fin')), 'Sales, Operations and administrators');
 select test.eq('a browser role cannot run it', has_function_privilege('anon', 'app.unanswered_list()', 'execute') or has_function_privilege('authenticated', 'app.unanswered_list()', 'execute'), false);
+select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000000d1", "page": "/faq"}') ->> 'token' as un_tok \gset
+select app.chat_visitor_message(:'un_tok', 'Can I get a run next week?');
+select app.chat_handoff(:'un_tok', 'asked for a person');
+create temp table un2 as select app.door(test.id('staff:un_sal'), 'aal2', 'staff_read', 'unanswered', '{}') r;
+select test.eq('a chat waiting for a person is listed with what the visitor said', (select x ->> 'preview' from un2, jsonb_array_elements(r -> 'rows') x where x ->> 'kind' = 'chat' and x ->> 'preview' = 'Can I get a run next week?'), 'Can I get a run next week?');
+select test.eq('and it opens the live chat page', (select x ->> 'url' from un2, jsonb_array_elements(r -> 'rows') x where x ->> 'kind' = 'chat' limit 1), '/staff/chat');
+-- leave the chat tables empty for the next file
+delete from app.chat_conversation where visitor_id = '00000000-0000-4000-8000-0000000000d1';
