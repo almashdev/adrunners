@@ -63,6 +63,14 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_site_recovered` | staff | staff | The site check passes again | yes |
 | `staff_job_failed` | staff | staff | A scheduled job fails three runs in a row | yes |
 | `admin_digest` | staff | staff | From 07:00, when staff emails were held for an Admin since the last summary | yes |
+| `partner_signup_received` | partner | transactional | A business sends the sign-up on /partners (0055) | yes |
+| `staff_partner_signup` | staff | staff | A business sends the referral partner sign-up (0055) | yes |
+| `partner_approved` | partner | transactional | An Admin approves a referral partner, or adds one as active (0055) | yes |
+| `partner_declined` | partner | transactional | An Admin declines a referral partner sign-up (0055) | yes |
+| `partner_link` | partner | transactional | An Admin sends a referral partner a new private page link (0055) | yes |
+| `partner_payout_sent` | partner | transactional | An Admin records a referral payout as sent (0055) | yes |
+| `distributor_statement_link` | distributor | transactional | An Admin sends a distributor the link to their statement (0056) | yes |
+| `distributor_payout_sent` | distributor | transactional | An Admin records a distributor payout as sent (0056) | yes |
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |
@@ -72,7 +80,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 - Fixed Dec 5 (0050): unfinished slot request capture and one reminder per address every 14 days.
 - Review request after a run is done: built (0048), the delivered email links to /review/<token>; a 3 star or lower review raises the staff alert `review_low`.
 - Live chat (0052): a chat waiting for a person raises the urgent staff alert `chat_waiting` (Admin and Sales) and shows in the Unanswered desk (0053).
-- Candidate: contact-form acknowledgement if the contact page does not use advertiser_enquiry_received
+- Verified Dec 5: the contact form and the chat both queue advertiser_enquiry_received (src/server/capture.ts:94, src/server/chat.ts:81). Not a gap.
+- Guarded: tests/unit/notification-registry.test.ts fails the build when a catalogue email has no registry row, a row has no template, or nothing queues a template (REQ-030).
 - Verified: Every brand vendors kit 0.2.1 (cleanguys 0.1.7). Kit 0.3.0 (almash packages/kit, SES for every category, no Resend) is not in any brand. PiggyBank still sends marketing through Resend only (piggybank/src/integrations/mail/index.ts:17). Fix: re-vendor 0.3.0 and apply sql/upgrade-email-ses-only.sql.tmpl per brand.
 - Verified: Texts leave through the hub gateway on the shared line in six brands (AdRunners, BuyBack, CleanGuys, Boook, Ajar, Zillions). TokenRocket and PiggyBank have no text queue. The shared Quo/Twilio line itself is REQ-065, not started: it needs the Quo key and a Twilio account from the owner, so texts cannot reach phones yet.
 - Verified: No brand has the CarmaCars staff alert rule table (who, tier, topic, enabled) or per-role routing; staff mail goes to a generic staff list.
