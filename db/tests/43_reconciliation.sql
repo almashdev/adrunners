@@ -1,4 +1,4 @@
--- 0056: payment reconciliation. Bank lines pasted once, matched to a payment taken by hand or a payout (at once when
+-- 0057: payment reconciliation. Bank lines pasted once, matched to a payment taken by hand or a payout (at once when
 -- there is exactly one match), settled by hand with a note otherwise, and the money exceptions listed.
 select test.suite('43 reconciliation');
 select test.mk_staff('rc_adm', 'admin'), test.mk_staff('rc_fin', 'finance'), test.mk_staff('rc_sal', 'sales');

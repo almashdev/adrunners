@@ -1,4 +1,4 @@
--- 0054: referral partners. Sign-up, approval and the private link, attribution by code (once per slot), the fee from
+-- 0055: referral partners. Sign-up, approval and the private link, attribution by code (once per slot), the fee from
 -- accruing to paid at the partner's rate, refunds taking it back, payouts only as an Admin To-do recorded by an Admin.
 select test.suite('41 referral partners');
 select test.mk_staff('rp_adm', 'admin'), test.mk_staff('rp_sal', 'sales'), test.mk_staff('rp_fin', 'finance'), test.mk_staff('rp_ops', 'ops');

@@ -6,7 +6,7 @@ The store app for iOS and Android, bundle and package id `ca.adrunners.app`, one
 |---|---|
 | Your slots (status, run date, what needs doing next), one slot | `src/screens/Bookings.tsx`, `Booking.tsx` |
 | Updates (quotes, payments, proofs, run news), newest first | `src/screens/Updates.tsx` |
-| Phone alerts on and off, Face ID or fingerprint unlock, help, privacy, terms, delete my account, staff portal sign-in, sign out | `src/screens/Settings.tsx`, `src/push.ts`, `src/session.ts` |
+| Phone alerts on and off (the server side is migration 0054 and `src/server/push.ts`; steps in `docs/apps/publish.md`), Face ID or fingerprint unlock, help, privacy, terms, delete my account, staff portal sign-in, sign out | `src/screens/Settings.tsx`, `src/push.ts`, `src/session.ts` |
 | Universal links and app links for `adrunners.ca` (emails and texts open the right screen) | `App.tsx`, `app.json` |
 | Token in the Keychain or Keystore only, this device only, 90 days, five phones per account | `src/session.ts`, migration 0033 |
 | Design kit: AdRunners tokens, press squash, busy and success states, skeletons, staggered rows, reduced motion respected, 44 pt targets, inputs at 16 | `src/theme.ts`, `src/ui.tsx` |

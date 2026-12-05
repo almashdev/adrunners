@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const DROP: Record<string, string> = { recorded: 'To confirm', confirmed: 'Confirmed', paid: 'Paid', void: 'Void' }
 
-// One distributor (0055): drops from recorded to paid, the payouts, and the private statement link.
+// One distributor (0056): drops from recorded to paid, the payouts, and the private statement link.
 export default async function DistributorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const staff = await requireStaff(`/staff/distributors/${id}`)

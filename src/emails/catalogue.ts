@@ -384,7 +384,7 @@ export const CATALOGUE = {
     }
   },
   partner_signup_received: {
-    trigger: 'A business sends the sign-up on /partners (0054)', to: 'partner', category: 'transactional',
+    trigger: 'A business sends the sign-up on /partners (0055)', to: 'partner', category: 'transactional',
     sample: { name: 'Sam Sample', business: 'Sample Print Shop' },
     build: (v) => ({ subject: 'We got your referral partner sign-up', preheader: 'A person on our team checks every sign-up and writes back.', heading: `Thanks, ${first(v)}. We have your details.`,
       blocks: [{ p: `We got the sign-up for ${req(v, 'business')}. A person on our team checks it and writes back by email.` },
@@ -392,13 +392,13 @@ export const CATALOGUE = {
         { note: 'Signing up is free. Nothing is earned until we approve your business.' }] })
   },
   staff_partner_signup: {
-    trigger: 'A business sends the referral partner sign-up (0054)', to: 'staff', category: 'staff',
+    trigger: 'A business sends the referral partner sign-up (0055)', to: 'staff', category: 'staff',
     sample: { business: 'Sample Print Shop', url: 'https://adrunners.ca/staff/referral-partners/sample' },
     build: (v) => ({ subject: 'New referral partner sign-up', preheader: `${req(v, 'business')} wants to send us advertisers.`, heading: 'New referral partner sign-up',
       blocks: [{ p: `${req(v, 'business')} signed up as a referral partner. Check the business, then approve or decline it.` }, { button: { label: 'Open the partner', url: req(v, 'url') } }] })
   },
   partner_approved: {
-    trigger: 'An Admin approves a referral partner, or adds one as active (0054)', to: 'partner', category: 'transactional',
+    trigger: 'An Admin approves a referral partner, or adds one as active (0055)', to: 'partner', category: 'transactional',
     sample: { name: 'Sam Sample', business: 'Sample Print Shop', code: 'K7QX2M', rate: '$25.00 per slot', link: 'https://adrunners.ca/r/K7QX2M', url: 'https://adrunners.ca/my-partner/sample' },
     build: (v) => ({ subject: 'You are an AdRunners referral partner', preheader: `Your code is ${req(v, 'code')}. Share your link and earn on every slot.`, heading: `Welcome, ${first(v)}`,
       blocks: [{ p: `${req(v, 'business')} is now an AdRunners referral partner. Send local businesses to us and earn on every slot that runs and is paid in full.` },
@@ -407,35 +407,35 @@ export const CATALOGUE = {
         { button: { label: 'Open your private page', url: req(v, 'url') } }, { note: 'Keep this email. The page link is yours alone; ask us for a new one if it is shared by mistake.' }] })
   },
   partner_declined: {
-    trigger: 'An Admin declines a referral partner sign-up (0054)', to: 'partner', category: 'transactional',
+    trigger: 'An Admin declines a referral partner sign-up (0055)', to: 'partner', category: 'transactional',
     sample: { name: 'Sam Sample', business: 'Sample Print Shop', reason: 'We work only with businesses in our delivery areas for now.' },
     build: (v) => ({ subject: 'About your AdRunners referral partner sign-up', preheader: 'Thank you for your interest.', heading: `Thank you, ${first(v)}`,
       blocks: [{ p: `We cannot add ${req(v, 'business')} to the referral program right now.` }, ...(v.reason ? [{ p: req(v, 'reason') }] : []),
         { p: 'Reply to this email if your situation changes. We are glad to look again.' }] })
   },
   partner_link: {
-    trigger: 'An Admin sends a referral partner a new private page link (0054)', to: 'partner', category: 'transactional',
+    trigger: 'An Admin sends a referral partner a new private page link (0055)', to: 'partner', category: 'transactional',
     sample: { name: 'Sam Sample', code: 'K7QX2M', url: 'https://adrunners.ca/my-partner/sample' },
     build: (v) => ({ subject: 'Your new AdRunners partner page link', preheader: 'The earlier link no longer opens your page.', heading: 'Your new private page link',
       blocks: [{ p: `Hi ${first(v)}, here is your new link. The earlier link no longer opens your page. Your code ${req(v, 'code')} stays the same.` },
         { button: { label: 'Open your private page', url: req(v, 'url') } }] })
   },
   partner_payout_sent: {
-    trigger: 'An Admin records a referral payout as sent (0054)', to: 'partner', category: 'transactional',
+    trigger: 'An Admin records a referral payout as sent (0055)', to: 'partner', category: 'transactional',
     sample: { name: 'Sam Sample', business: 'Sample Print Shop', amount: '$75.00', paid_on: 'December 5, 2026', method: 'e-Transfer' },
     build: (v) => ({ subject: `Your AdRunners referral fees: ${req(v, 'amount')} sent`, preheader: `${req(v, 'amount')} sent by ${req(v, 'method')}.`, heading: `${req(v, 'amount')} is on its way`,
       blocks: [{ p: `Hi ${first(v)}, we sent the referral fees for ${req(v, 'business')}.` }, rows([['Amount', v.amount], ['Sent on', v.paid_on], ['How', v.method]]),
         { p: 'Your private page lists every referral and fee. Thank you for sending businesses our way.' }] })
   },
   distributor_statement_link: {
-    trigger: 'An Admin sends a distributor the link to their statement (0055)', to: 'distributor', category: 'transactional',
+    trigger: 'An Admin sends a distributor the link to their statement (0056)', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', url: 'https://adrunners.ca/my-statement/sample' },
     build: (v) => ({ subject: 'Your AdRunners distributor statement', preheader: 'Every drop, its rate and what was paid, on one page.', heading: `Hi ${first(v)}, here is your statement`,
       blocks: [{ p: 'Your statement lists every drop we confirmed, the doors, the rate, the amount and each payment. It updates as we confirm new drops.' },
         { button: { label: 'Open your statement', url: req(v, 'url') } }, { note: 'The link is yours alone. An earlier link no longer opens the page.' }] })
   },
   distributor_payout_sent: {
-    trigger: 'An Admin records a distributor payout as sent (0055)', to: 'distributor', category: 'transactional',
+    trigger: 'An Admin records a distributor payout as sent (0056)', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', amount: '$306.97', paid_on: 'December 5, 2026', method: 'e-Transfer', drops: '3', doors: '4,234', first_drop_on: 'December 1, 2026', last_drop_on: 'December 3, 2026', url: 'https://adrunners.ca/my-statement/sample' },
     build: (v) => ({ subject: `Your AdRunners pay: ${req(v, 'amount')} sent`, preheader: `${req(v, 'amount')} for ${req(v, 'drops')} drops, sent by ${req(v, 'method')}.`, heading: `${req(v, 'amount')} is on its way`,
       blocks: [{ p: `Hi ${first(v)}, we sent your pay for the drops below.` },

@@ -12,7 +12,7 @@ interface List { to_confirm: number; owed_cents: number; prepared_cents: number;
 export const dynamic = 'force-dynamic'
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 
-// Distributors (0055): the people who deliver the door hangers. Operations records each drop with its proof, someone
+// Distributors (0056): the people who deliver the door hangers. Operations records each drop with its proof, someone
 // else confirms it, Finance prepares the payout and an Admin sends the money by hand and records it.
 export default async function Distributors() {
   const staff = await requireStaff('/staff/distributors')

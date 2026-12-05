@@ -21,7 +21,7 @@ interface View { open_lines: number; bank_to: string | null; lines: Line[]
 export const dynamic = 'force-dynamic'
 const sub = 'text-xs text-mid'
 
-// Reconciliation (0056): the bank lines against the payments and payouts the site recorded, and every place money and
+// Reconciliation (0057): the bank lines against the payments and payouts the site recorded, and every place money and
 // the records disagree. Finance and Admin only. Nothing here moves money.
 export default async function Reconciliation() {
   const staff = await requireStaff('/staff/reconciliation')

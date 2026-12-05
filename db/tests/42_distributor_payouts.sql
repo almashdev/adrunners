@@ -1,4 +1,4 @@
--- 0055: distributor payouts. A statement equals the confirmed drops times their rate to the cent; a drop is confirmed by
+-- 0056: distributor payouts. A statement equals the confirmed drops times their rate to the cent; a drop is confirmed by
 -- someone other than the person who recorded it; a payout is only an Admin To-do until an Admin records it; the books.
 select test.suite('42 distributor payouts');
 select test.mk_staff('dp_adm', 'admin'), test.mk_staff('dp_ops', 'ops'), test.mk_staff('dp_ops2', 'ops'), test.mk_staff('dp_fin', 'finance'), test.mk_staff('dp_sal', 'sales');

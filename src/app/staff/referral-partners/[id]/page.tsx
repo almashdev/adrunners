@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const FEE: Record<string, string> = { accruing: 'Accruing', pending_approval: 'To approve', approved: 'Approved', paid: 'Paid', reversed: 'Not due', void: 'Not due' }
 
-// One referral partner (0054): details, the link, the flyer, every fee from accruing to paid, and the payouts.
+// One referral partner (0055): details, the link, the flyer, every fee from accruing to paid, and the payouts.
 export default async function ReferralPartner({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const staff = await requireStaff(`/staff/referral-partners/${id}`)

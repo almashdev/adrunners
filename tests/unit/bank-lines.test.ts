@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseBankLines } from '@/lib/bank-lines';
 
-describe('bank statement lines (0056)', () => {
+describe('bank statement lines (0057)', () => {
   it('reads date, description and amount, with or without a header', () => {
     const r = parseBankLines('Date,Description,Amount\n2026-11-04, INTERAC E-TRF, 113.00\n11/06/2026,"DEPOSIT, BRANCH","$1,234.50"\n\n2026-11-07\tBANK FEE\t-42');
     expect(r.problems).toEqual([]);

@@ -1,5 +1,5 @@
 -- from CarmaCars 0196 and 0238 (the payouts desk).
--- 0055 Distributor payouts (REQ-068 parity). From the source's payouts desk (/admin/payouts, emails
+-- 0056 Distributor payouts (REQ-068 parity). From the source's payouts desk (/admin/payouts, emails
 -- owner_payout_sent and staff_payouts_due) and its owner statements: here a distributor is a contractor paid per door
 -- delivered (OPEN_QUESTIONS 5). Operations records each drop (the distributor, the run, the doors delivered and where
 -- the proof is). Another person in Operations or an Admin confirms it against the proof; a confirmed drop is owed to
@@ -7,7 +7,7 @@
 -- confirmed drop, which opens an Admin To-do; the Admin sends the money by hand and records it (2000 against the bank).
 -- The platform never sends money. A statement equals the confirmed drops times their rate to the cent, as each drop
 -- keeps its rate and its amount is computed by the database. Each distributor gets a private statement link by email.
--- Also here: the ledger hooks for this migration and 0054 (referral fees post to 5120 against the bank when paid) and
+-- Also here: the ledger hooks for this migration and 0055 (referral fees post to 5120 against the bank when paid) and
 -- the Payouts owed view names distributors and partners.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
@@ -43,7 +43,7 @@ create table app.distributor (
   created_by          uuid references app.staff (id) on delete set null
 );
 create index distributor_created_by on app.distributor (created_by);
-comment on table app.distributor is 'A contractor paid per door delivered (0055). Only the hash of the private statement link is kept';
+comment on table app.distributor is 'A contractor paid per door delivered (0056). Only the hash of the private statement link is kept';
 
 create table app.distributor_payout (
   id             uuid primary key default gen_random_uuid(),
@@ -67,7 +67,7 @@ create index distributor_payout_distributor on app.distributor_payout (distribut
 create unique index distributor_payout_one_open on app.distributor_payout (distributor_id) where status = 'prepared';
 create index distributor_payout_prepared_by on app.distributor_payout (prepared_by);
 create index distributor_payout_paid_by on app.distributor_payout (paid_by);
-comment on table app.distributor_payout is 'A payment of confirmed drops (0055): prepared as an Admin To-do, sent by hand by an Admin and recorded here. Never sent by the platform';
+comment on table app.distributor_payout is 'A payment of confirmed drops (0056): prepared as an Admin To-do, sent by hand by an Admin and recorded here. Never sent by the platform';
 
 create table app.distributor_drop (
   id                  uuid primary key default gen_random_uuid(),
@@ -94,7 +94,7 @@ create index distributor_drop_run on app.distributor_drop (run_id);
 create index distributor_drop_payout on app.distributor_drop (payout_id);
 create index distributor_drop_recorded_by on app.distributor_drop (recorded_by);
 create index distributor_drop_confirmed_by on app.distributor_drop (confirmed_by);
-comment on table app.distributor_drop is 'Doors a distributor delivered on a day (0055): recorded by Operations with where the proof is, confirmed by another person, then owed and paid. The amount is the doors times the rate kept on the drop, computed by the database';
+comment on table app.distributor_drop is 'Doors a distributor delivered on a day (0056): recorded by Operations with where the proof is, confirmed by another person, then owed and paid. The amount is the doors times the rate kept on the drop, computed by the database';
 
 do $$
 declare t text;
@@ -421,4 +421,4 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
       return case p_name when 'distributor_payout_prepare' then app.distributor_payout_prepare(p, p_staff) else app.distributor_payout_cancel(p) end;
     when 'admin_do:distributor_payout_paid' then return app.distributor_payout_paid(p, p_staff);$n$);
 
-update app.schema_marker set version = 55, applied_at = now();
+update app.schema_marker set version = 56, applied_at = now();

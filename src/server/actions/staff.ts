@@ -96,7 +96,7 @@ export async function act(_prev: ActState, form: FormData): Promise<ActState> {
   try {
     const out = await door<{ mail?: unknown } | null>(staff, spec.call, name, p);
     revalidatePath('/staff', 'layout');
-    // a partner or distributor email the write asked for (0054, 0055); the write stands even when queueing fails
+    // a partner or distributor email the write asked for (0055, 0056); the write stands even when queueing fails
     if (out && typeof out === 'object' && 'mail' in out && !(await sendMail(out.mail))) return { ok: true, message: 'Saved. The email did not queue: send a new link from this page.' };
     return { ok: true, message: 'Saved.' };
   } catch (e) {

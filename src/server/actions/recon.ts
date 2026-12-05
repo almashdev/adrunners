@@ -6,7 +6,7 @@ import { Refusal } from '../db';
 import { currentStaff, door } from '../staff';
 import type { ActState } from './staff';
 
-/** Paste bank statement lines (0056): read here, matched by the database. A row that cannot be read stops the paste. */
+/** Paste bank statement lines (0057): read here, matched by the database. A row that cannot be read stops the paste. */
 export async function pasteBankLines(_prev: ActState, form: FormData): Promise<ActState> {
   const staff = await currentStaff();
   if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
