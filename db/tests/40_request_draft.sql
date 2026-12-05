@@ -1,4 +1,4 @@
--- 40: the unfinished slot request reminder (0049).
+-- 40: the unfinished slot request reminder (0050).
 select test.suite('40 request draft');
 select app.request_draft_save('{"email":"Dana@Example.test","name":"Dana","area":"oakville"}');
 select test.eq('a draft is saved by lowercase address', (select count(*) from app.request_draft where email = 'dana@example.test'), 1::bigint);
