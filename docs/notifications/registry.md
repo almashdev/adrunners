@@ -13,7 +13,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | --- | --- | --- | --- | --- |
 | `advertiser_request_received` | advertiser | transactional | A slot request or an estimate is sent from the site | yes |
 | `advertiser_enquiry_received` | advertiser | transactional | The contact form is sent | yes |
-| `advertiser_continue_request` | advertiser | transactional | An advertiser asks for a link back to a request  | NO |
+| `advertiser_continue_request` | advertiser | transactional | A slot request form is left unfinished for 30 minutes after the email was typed (0050, src/server/request-draft.ts, tick job request_drafts) | yes |
 | `advertiser_account_created` | account | transactional | An advertiser account is made  | yes |
 | `account_confirm_email` | account | transactional | An advertiser signs up with an email address and a password (one email per sign-up) | yes |
 | `account_password_reset` | account | transactional | A password reset is asked for  | yes |
@@ -69,7 +69,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 
 ## Gaps against the CarmaCars standard
 
-- Verified: advertiser_continue_request is in the catalogue but no code queues it (grep of src and db/migrations finds only the catalogue)
+- Fixed Dec 5 (0050): unfinished slot request capture and one reminder per address every 14 days.
 - Review request after a run is done: built (0048), the delivered email links to /review/<token>; a 3 star or lower review raises the staff alert `review_low`.
 - Candidate: contact-form acknowledgement if the contact page does not use advertiser_enquiry_received
 - Verified: Every brand vendors kit 0.2.1 (cleanguys 0.1.7). Kit 0.3.0 (almash packages/kit, SES for every category, no Resend) is not in any brand. PiggyBank still sends marketing through Resend only (piggybank/src/integrations/mail/index.ts:17). Fix: re-vendor 0.3.0 and apply sql/upgrade-email-ses-only.sql.tmpl per brand.
