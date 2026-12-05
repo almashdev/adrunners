@@ -19,7 +19,7 @@ Method: copy the CarmaCars system (docs: /mnt/project-files/seo/almash-brand-gap
 - pricing
 - guide
 - blog
-- Place x term pages: service x Ontario place, gated on place facts (done in 0047) (built).
+- Place x term pages: service x Ontario place, gated on place facts (done in 0059) (built).
 - Place facts gate: pages are indexable only when the place has population and coordinates from GeoNames (CC BY 4.0). The place-facts workflow fills them; sandbox cannot reach GeoNames, so it runs on GitHub.
 - Counts: exact page count is read from the production build with the kit SEO audit (`almash-seo-audit`) after each release and written into docs/knowledge-base.md. Formula: terms x places that pass the facts gate, plus entity, guide and hub pages.
 

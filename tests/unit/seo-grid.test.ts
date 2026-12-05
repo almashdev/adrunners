@@ -26,7 +26,7 @@ describe('SEO grid (REQ-071)', () => {
     expect(get('/compare/ad-channels/flyers-vs-direct-mail')).toBeNull(); expect(get('/compare/ad-channels/flyers-vs-door-hangers')).toBeNull();
     expect(get('/compare/ad-channels/direct-mail-vs-door-hangers')).not.toBeNull(); expect(get('/compare/ad-channels/digital-ads-vs-flyers')).not.toBeNull();
     const t = placeBySlug('canada-ontario-toronto')!; const n = placeIndex().nearby(t, 8)[0]!.place;
-    expect(get(`/compare/areas/${t.slug}/vs/${n.slug}`)).not.toBeNull(); expect(get(`/compare/areas/${t.slug}/vs/canada-ontario-sudbury`)).toBeNull();
+    expect(get(`/compare/areas/${t.slug}/vs/${n.slug}`)).not.toBeNull(); expect(get(`/compare/areas/${t.slug}/vs/canada-ontario-ottawa`)).toBeNull();
   });
   it('counts addresses by arithmetic and every sitemap address resolves as indexable', () => {
     const a = addressable(ADRUNNERS); expect(a.total).toBeGreaterThan(1_000_000_000); expect(coreFiles(ADRUNNERS)).toBe(Math.ceil(coreCount(ADRUNNERS) / CORE_FILE));
