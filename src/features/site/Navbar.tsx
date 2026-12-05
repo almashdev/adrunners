@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
+import { SiteSearch } from '@almash/kit/search/widget'
+import { GROUPS } from '@/features/search/items'
 import { useScrollProgress } from '@/features/site/hooks/useScrollProgress'
 
 const navLinks = [
@@ -18,6 +21,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const progress = useScrollProgress()
+  const router = useRouter()
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -85,6 +89,7 @@ export function Navbar() {
             </div>
 
             {/* Mobile Menu Button */}
+            <span className="flex items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
             <button
               onClick={() => setMobileOpen(true)}
               className="flex h-10 w-10 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream md:hidden"
