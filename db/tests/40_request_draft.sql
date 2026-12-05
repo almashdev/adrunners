@@ -1,0 +1,22 @@
+-- 40: the unfinished slot request reminder (0047).
+select test.suite('40 request draft');
+select app.request_draft_save('{"email":"Dana@Example.test","name":"Dana","area":"oakville"}');
+select test.eq('a draft is saved by lowercase address', (select count(*) from app.request_draft where email = 'dana@example.test'), 1::bigint);
+select app.request_draft_save('{"email":"not-an-email"}');
+select test.eq('a bad address is not saved', (select count(*) from app.request_draft), 1::bigint);
+select app.request_draft_save('{"email":"dana@example.test","name":"Dana B"}');
+select test.eq('the same address keeps one draft and its area', (select count(*) || ':' || max(area) from app.request_draft), '1:oakville');
+select test.eq('a fresh draft is not due', jsonb_array_length(app.request_drafts_due()), 0);
+update app.request_draft set updated_at = now() - interval '40 minutes', created_at = now() - interval '45 minutes';
+select test.eq('a draft quiet for 30 minutes is due', app.request_drafts_due() -> 0 ->> 'email', 'dana@example.test');
+select app.request_draft_sent((app.request_drafts_due() -> 0 ->> 'id')::uuid);
+select test.eq('a reminded draft is not due again', jsonb_array_length(app.request_drafts_due()), 0);
+select app.request_draft_save('{"email":"dana@example.test"}');
+select test.eq('saving again within 14 days does not re-arm the reminder', (select (reminded_at is not null) from app.request_draft), true);
+insert into app.request_draft (email, updated_at, created_at) values ('lee@example.test', now() - interval '40 minutes', now() - interval '45 minutes');
+insert into app.lead (name, email, source) values ('Lee', 'Lee@Example.test', 'website');
+select test.eq('a draft is skipped once the same address sent a lead', jsonb_array_length(app.request_drafts_due()), 0);
+insert into app.request_draft (email, updated_at, created_at) values ('old@example.test', now() - interval '31 days', now() - interval '31 days');
+select app.request_drafts_due();
+select test.eq('drafts older than 30 days are deleted', (select count(*) from app.request_draft where email = 'old@example.test'), 0::bigint);
+select test.eq('the browser roles cannot read drafts', (select has_table_privilege('anon', 'app.request_draft', 'select') or has_table_privilege('authenticated', 'app.request_draft', 'select')), false);

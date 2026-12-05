@@ -32,10 +32,11 @@ export const CATALOGUE = {
       blocks: [{ p: `A person on our team will reply to you. ${req(v, 'reply_promise')}` }, { p: 'If it is urgent, reply to this email and it reaches us directly.' }] })
   },
   advertiser_continue_request: {
-    trigger: 'An advertiser asks for a link back to a request ', to: 'advertiser', category: 'transactional',
-    sample: { url: 'https://adrunners.ca/my-request/sample', number: 'AR-10001' },
-    build: (v) => ({ subject: `Your link to request ${req(v, 'number')}`, preheader: 'Open your AdRunners request with one tap.', heading: 'Pick up where you left off',
-      blocks: [{ p: `Here is the link to your request ${req(v, 'number')}.` }, { button: { label: 'Open your request', url: req(v, 'url') } }, { note: 'This link is for you. Do not forward it.' }] })
+    trigger: 'A slot request form was started with an email and left unfinished for 30 minutes (one reminder per address every 14 days)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/request?area=oakville', area: 'Oakville' },
+    build: (v) => ({ subject: 'Finish your AdRunners slot request', preheader: 'Your request is saved up to the point you stopped. One tap to carry on.', heading: 'Pick up where you left off',
+      blocks: [{ p: `Hi ${first(v)}, you started a slot request${v.area ? ` for ${v.area}` : ''} and did not send it.` }, { p: 'Sending a request is free and books nothing. It takes about two minutes.' },
+        { button: { label: 'Finish your request', url: req(v, 'url') } }, { note: 'If this was not you, ignore this email. We send this reminder once and keep your address for 30 days at most.' }] })
   },
   advertiser_account_created: {
     trigger: 'An advertiser account is made ', to: 'account', category: 'transactional',
