@@ -36,6 +36,8 @@ const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbe
   phone_note: { call: 'staff_do', fields: ['thread', 'body', 'call'] },
   bug_report: { call: 'staff_do', fields: ['page', 'body'] },
   review_set: { call: 'admin_do', fields: ['id', 'status'] },
+  incident_add: { call: 'staff_do', fields: ['kind', 'body', 'number'] },
+  incident_resolve: { call: 'staff_do', fields: ['id', 'resolution'] },
   bug_close: { call: 'admin_do', fields: ['id', 'to'] },
   gsc_disconnect: { call: 'admin_do', fields: [] },
   advertiser_block: { call: 'admin_do', fields: ['id', 'blocked'] },
