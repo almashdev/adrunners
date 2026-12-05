@@ -17,7 +17,7 @@ Rows are checked by opening the page or the code. Status: done, exists, waits fo
 | On-site search | search | none | kit search wired: `/api/search/index`, button in the header, `/` and Ctrl+K (0.4.2). Axe on the open dialog is clean (kit 556ae1b), checked in `tests/e2e/search.spec.ts` | done |
 | Live chat AI with hand-back | chat | 0052, `/api/chat`, `/staff/chat`, widget on every public page, waiting chats in Unanswered (0053) | kit chat 0.4.2 on the server model (LLM_URL); price answers point to the calculator | done |
 | Visitor map and pulse, sounds, what's new | kit modules | none | wire when the parity-kit tags land | waits for kit |
-| App shell and push | Capacitor app | none (CLAUDE.md requires it in R2a) | copy `apps/carmacars`, `web/src/features/app-shell`, mig 0390 | open |
+| App shell and push | Capacitor app | Expo native app (`apps/adrunners-native`), mobile API and sessions (0033) | phone alerts (0054, test alert, topic choices honoured), app link files (404 until the Apple and Android keys are set), EAS workflow, publish steps and listing in `docs/apps` | built; waits for the owner store and Firebase accounts |
 | Money, payouts, reconciliation desks | /admin/money, payouts, reconciliation | `/staff/accounting` ledger only | payout desk for distributors and a payment reconciliation view | open |
 | Referral partners | referral desk | none | referral codes and desk | open |
 | Incidents | incidents | none | `/staff/incidents` (0049): record, alert, settle with a note | done |
