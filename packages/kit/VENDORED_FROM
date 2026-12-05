@@ -1,2 +1,2 @@
-almash platform repo almashdev/almash main @ adac05a (kit 0.4.2), vendored 2026-12-05. Do not edit here; changes go to the platform repo.
+almash platform repo almashdev/almash main @ 556ae1b (kit 0.4.2), vendored 2026-12-05. Do not edit here; changes go to the platform repo.
 Replaces kit 0.2.1 (ead64df) plus the local fx copy (the same files are in the master). Adds 0.3.0 (SES only email), 0.4.0 (AI live chat), 0.4.1 (on-site search), 0.4.2 (fx, chat focus fix). No local patch.
