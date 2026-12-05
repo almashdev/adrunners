@@ -13,11 +13,11 @@ import { runDate } from './OpenRuns'
 const input = 'w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60'
 const label = 'mb-1.5 block text-sm font-semibold text-black'
 
-export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { initialArea: string; initialRun: string; initialPromo?: string }) {
+export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '' }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string }) {
   const { site, card } = useSite()
   const router = useRouter()
   const [f, setF] = useState({ area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: site.slot_types[0]?.id ?? '', industry: '',
-    quantity: '2500', artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), landing: false, name: '', business: '', email: '', phone: '', message: '' })
+    quantity: '2500', artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '' })
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
   const [token, setToken] = useState('')
@@ -47,6 +47,13 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { in
   const saving = tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100
   const delivery = area && Number.isFinite(qty) && qty > 0 ? calcDistPrice(card, qty, [area.name], Object.keys(card.freq_mult)[0] ?? '') : null
 
+  // Once the address is typed, remember it with the area and run so one reminder can bring the person back (REQ-022).
+  function saveDraft() {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim())) return
+    void fetch('/api/request-draft', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ email: f.email.trim(), name: f.name.trim() || undefined, area: f.area || undefined, run_id: f.run || undefined, promo: f.promo.trim() || undefined, website: trap }) }).catch(() => undefined)
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setTried(true); setError('')
@@ -55,7 +62,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { in
     const sent = await sendLead({
       kind: 'slot_request', area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
       config: { tab: 'Distribution', areas: area ? [area.name] : [], distQuantity: qty, frequency: Object.keys(card.freq_mult)[0] },
-      landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
+      landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, referral: f.referral.trim().toUpperCase() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
       message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
       service: site.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent, website: trap, turnstile: token,
     })
@@ -113,6 +120,11 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { in
         <label className={label} htmlFor="rq-promo">Promo code (optional)</label>
         <input id="rq-promo" className={`${input} uppercase`} maxLength={24} value={f.promo} onChange={set('promo')} />
       </div>
+      <div>
+        <label className={label} htmlFor="rq-referral">Referral code (optional)</label>
+        <input id="rq-referral" className={`${input} uppercase`} maxLength={12} value={f.referral} onChange={set('referral')} data-testid="rq-referral" />
+        <p className="mt-1.5 text-sm text-mid">A business that sent you to us gave you a code. <a href="/partners" className="underline">Our referral program</a></p>
+      </div>
       <fieldset>
         <legend className={label}>Artwork</legend>
         <div className="flex flex-wrap gap-2">
@@ -125,7 +137,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '' }: { in
       </fieldset>
       <div><label className={label} htmlFor="rq-name">Your name</label><input id="rq-name" className={input} autoComplete="name" value={f.name} onChange={set('name')} /></div>
       <div><label className={label} htmlFor="rq-business">Business name</label><input id="rq-business" className={input} autoComplete="organization" value={f.business} onChange={set('business')} /></div>
-      <div><label className={label} htmlFor="rq-email">Email</label><input id="rq-email" className={input} type="email" autoComplete="email" value={f.email} onChange={set('email')} /></div>
+      <div><label className={label} htmlFor="rq-email">Email</label><input id="rq-email" className={input} type="email" autoComplete="email" value={f.email} onChange={set('email')} onBlur={saveDraft} /><p className="mt-1 text-xs text-black/70">If you do not finish, we send one reminder email with a link back.</p></div>
       <div><label className={label} htmlFor="rq-phone">Phone (optional)</label><input id="rq-phone" className={input} type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>
       <div className="md:col-span-2"><label className={label} htmlFor="rq-message">Anything we should know (optional)</label><textarea id="rq-message" className={input} rows={3} value={f.message} onChange={set('message')} /></div>
       <label className="flex items-start gap-3 text-sm text-mid md:col-span-2">

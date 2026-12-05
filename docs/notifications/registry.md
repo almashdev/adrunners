@@ -1,0 +1,80 @@
+# AdRunners: notification registry (generated Dec 5 2026)
+
+Source: this repo's email catalogue plus the kit investor emails. Reference: the CarmaCars alert matrix. Email goes through the notification outbox (Amazon SES).
+
+- Portals: public site, advertiser account, staff, investor, native app
+- Push: FCM (kit push/fcm.ts, native app push.ts)
+- SMS: text_outbox through the hub gateway (src/integrations/hub-comms; notices_due, staff_calls)
+- In-app: account and staff notifications pages; no rule table
+
+## Emails
+
+| Code | Goes to | Category | Moment | Wired in code |
+| --- | --- | --- | --- | --- |
+| `advertiser_request_received` | advertiser | transactional | A slot request or an estimate is sent from the site | yes |
+| `advertiser_enquiry_received` | advertiser | transactional | The contact form is sent | yes |
+| `advertiser_continue_request` | advertiser | transactional | A slot request form is left unfinished for 30 minutes after the email was typed (0050, src/server/request-draft.ts, tick job request_drafts) | yes |
+| `advertiser_account_created` | account | transactional | An advertiser account is made  | yes |
+| `account_confirm_email` | account | transactional | An advertiser signs up with an email address and a password (one email per sign-up) | yes |
+| `account_password_reset` | account | transactional | A password reset is asked for  | yes |
+| `account_sign_in_link` | account | transactional | A sign-in link is asked for  | yes |
+| `account_security_notice` | account | transactional | A password or sign-in detail changes  | yes |
+| `staff_slot_request_new` | staff | staff | A slot request or an estimate is sent from the site | yes |
+| `staff_lead_new` | staff | staff | The contact form is sent | yes |
+| `advertiser_quote_ready` | advertiser | transactional | Staff send the price of a slot request (R2) | yes |
+| `advertiser_quote_reminder` | advertiser | transactional | A quote is close to its pay-by date and is not paid (daily job, once per quote) | yes |
+| `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
+| `advertiser_booking_confirmed` | advertiser | transactional | An advertiser pays a quote (the pay page or the payment webhook) | yes |
+| `advertiser_payment_failed` | advertiser | transactional | A card payment for a quote does not go through (urgent: also a text) | yes |
+| `advertiser_refund_issued` | advertiser | transactional | Money is given back on a card payment (refund recorded) | yes |
+| `advertiser_booking_cancelled_by_us` | advertiser | transactional | Staff cancel a slot request or a booked slot | yes |
+| `advertiser_proof_ready` | advertiser | transactional | Staff send the proof of the artwork for approval | yes |
+| `advertiser_artwork_reminder` | advertiser | transactional | A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text) | yes |
+| `advertiser_run_started` | advertiser | transactional | Operations mark the run as out for delivery | yes |
+| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with a link to the review page /review/<token>) | yes |
+| `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
+| `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
+| `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |
+| `advertiser_change_request_received` | advertiser | transactional | An advertiser asks to move a slot, add an extra run, cancel, or change something | yes |
+| `advertiser_change_request_approved` | advertiser | transactional | Staff approve a change (a new run date or another change) | yes |
+| `advertiser_change_request_declined` | advertiser | transactional | Staff cannot make a change an advertiser asked for (with the reason) | yes |
+| `advertiser_extension_approved` | advertiser | transactional | Staff approve an extra run: a new slot in the campaign with its own quote | yes |
+| `advertiser_cancellation_confirmed` | advertiser | transactional | A slot is cancelled at the advertiser's request (at once when nothing was paid, or when staff approve it) | yes |
+| `advertiser_game_code` | advertiser | transactional | A visitor wins a code in the discount game on the site | yes |
+| `advertiser_game_code_reminder` | advertiser | transactional | A code won in the game ends in 3 days and is not used (daily job, once, when the player asked for reminders) | yes |
+| `advertiser_promo_last_day` | advertiser | transactional | A code won in the game ends within a day and is not used (daily job, once) | yes |
+| `account_deleted` | account | transactional | An advertiser deletes their own account | yes |
+| `staff_quote_paid` | staff | staff | An advertiser pays a quote | yes |
+| `staff_payment_failed` | staff | staff | A card payment for a quote does not go through | yes |
+| `staff_approval_needed` | staff | staff | A refund above the Finance limit is asked for | yes |
+| `staff_proof_answered` | staff | staff | An advertiser approves a proof or asks for a change | yes |
+| `staff_change_request_received` | staff | staff | An advertiser asks to move a slot, add an extra run or change something | yes |
+| `staff_cancellation_received` | staff | staff | An advertiser asks to cancel a paid slot | yes |
+| `staff_digest_morning` | staff | staff | Every morning at 7:40 for each staff member with something waiting for their role (setting digests_on) | yes |
+| `staff_digest_eod_admin` | staff | staff | Weekdays at 5:40 PM for Admins (setting digests_on) | yes |
+| `staff_request_waiting` | staff | staff | A slot request has no reply after the set time (minute tick) | yes |
+| `staff_ledger_statement` | staff | staff | The 1st of the month, for Finance (the ledger sweep on the minute tick) | yes |
+| `advertiser_terms_updated` | account | transactional | An Admin publishes new terms for advertisers (one email each, with the pop-up in the account) | yes |
+| `advertiser_birthday_credit` | advertiser | transactional | An advertiser who gave their birthday has it today (daily job, once a year) | yes |
+| `advertiser_digest` | advertiser | transactional | An advertiser chose a daily or weekly digest: what was held, in one email (minute tick, from 8 AM, weekly on Monday) | yes |
+| `advertiser_data_check` | advertiser | transactional | Staff send a reminder naming what to fix on an advertiser account (once a day at most) | yes |
+| `staff_terms_updated` | staff | staff | An Admin publishes new staff rules (one email each, with the pop-up in the portal) | yes |
+| `staff_site_alert` | staff | staff | The site check fails | yes |
+| `staff_site_recovered` | staff | staff | The site check passes again | yes |
+| `staff_job_failed` | staff | staff | A scheduled job fails three runs in a row | yes |
+| `admin_digest` | staff | staff | From 07:00, when staff emails were held for an Admin since the last summary | yes |
+| `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
+| `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
+| `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |
+
+## Gaps against the CarmaCars standard
+
+- Fixed Dec 5 (0050): unfinished slot request capture and one reminder per address every 14 days.
+- Review request after a run is done: built (0048), the delivered email links to /review/<token>; a 3 star or lower review raises the staff alert `review_low`.
+- Live chat (0052): a chat waiting for a person raises the urgent staff alert `chat_waiting` (Admin and Sales) and shows in the Unanswered desk (0053).
+- Candidate: contact-form acknowledgement if the contact page does not use advertiser_enquiry_received
+- Verified: Every brand vendors kit 0.2.1 (cleanguys 0.1.7). Kit 0.3.0 (almash packages/kit, SES for every category, no Resend) is not in any brand. PiggyBank still sends marketing through Resend only (piggybank/src/integrations/mail/index.ts:17). Fix: re-vendor 0.3.0 and apply sql/upgrade-email-ses-only.sql.tmpl per brand.
+- Verified: Texts leave through the hub gateway on the shared line in six brands (AdRunners, BuyBack, CleanGuys, Boook, Ajar, Zillions). TokenRocket and PiggyBank have no text queue. The shared Quo/Twilio line itself is REQ-065, not started: it needs the Quo key and a Twilio account from the owner, so texts cannot reach phones yet.
+- Verified: No brand has the CarmaCars staff alert rule table (who, tier, topic, enabled) or per-role routing; staff mail goes to a generic staff list.
+- Verified: Investor portal emails (sign_in, invite, document_updated, kit investor/email.ts) are sent in every brand but are in no brand catalogue, so no registry lists them.
+- Verified: No check fails a build when an event has no registry entry (REQ-030 not started).

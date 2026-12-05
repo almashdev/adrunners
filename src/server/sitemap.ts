@@ -5,7 +5,7 @@ import { seoIndexable } from './seo-pages';
 import { siteData } from './site';
 
 // Every indexable public page with its own content date. Programmatic pages are listed only when they pass the gate.
-export const FIXED_PAGES = ['/', '/areas', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/careers', '/privacy', '/terms'] as const;
+export const FIXED_PAGES = ['/', '/areas', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/careers', '/partners', '/privacy', '/terms'] as const;
 
 export async function sitemapUrls(): Promise<SitemapUrl[]> {
   const [site, gated, posts] = await Promise.all([siteData(), seoIndexable().catch(() => []),

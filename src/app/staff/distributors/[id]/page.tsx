@@ -1,0 +1,117 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Act, sinput } from '@/features/staff/Act'
+import { Live } from '@/features/staff/Live'
+import { PAYOUT_METHOD } from '@/features/partners/model'
+import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
+import { dollarsCents } from '@/lib/money'
+import { Refusal } from '@/server/db'
+import { door, requireStaff } from '@/server/staff'
+
+interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; created_at: string }
+interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
+  run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
+interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
+interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[] }
+export const dynamic = 'force-dynamic'
+const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
+const DROP: Record<string, string> = { recorded: 'To confirm', confirmed: 'Confirmed', paid: 'Paid', void: 'Void' }
+
+// One distributor (0056): drops from recorded to paid, the payouts, and the private statement link.
+export default async function DistributorPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const staff = await requireStaff(`/staff/distributors/${id}`)
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
+  const v = await door<View>(staff, 'staff_read', 'distributor', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
+  if (!v) notFound()
+  const d = v.distributor
+  const admin = staff.role === 'admin', money = admin || staff.role === 'finance', ops = admin || staff.role === 'ops'
+  const prepared = v.payouts.find((o) => o.status === 'prepared')
+  const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0)
+  const facts: Array<[string, string | null]> = [['Email', d.email], ['Phone', d.phone], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`],
+    ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]
+  return (
+    <>
+      <Live topics={['runs', 'money']} />
+      <p className="mb-2 text-sm"><Link href="/staff/distributors" className="text-brand-dark underline underline-offset-2">All distributors</Link></p>
+      <Title sub={<span className="flex items-center gap-2"><Badge status={d.status === 'active' ? 'approved' : d.status} /> {dollarsCents(d.rate_per_1000_cents)} per 1,000 doors</span>}>{d.name}</Title>
+      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-5">
+          <Panel title="Details">
+            <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{facts.filter((f): f is [string, string] => !!f[1]).map(([k, val]) => <div key={k}><dt className={lbl}>{k}</dt><dd className="text-sm text-black break-words">{val}</dd></div>)}</dl>
+            {d.note && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{d.note}</p>}
+          </Panel>
+          <Panel title="Drops">
+            {v.drops.length === 0 ? <Empty>No drops yet. Record one on the Distributors page.</Empty> : (
+              <Table head={['Date', 'Doors', 'Amount', 'State', '']} label="Drops">
+                {v.drops.map((x) => (
+                  <tr key={x.id} data-testid="drop-row" className="border-t border-border">
+                    <td className={td}>{day(x.drop_on)}{x.area ? <span className="block text-xs text-mid">Run {x.run_date}, {x.area}</span> : null}</td>
+                    <td className={td}>{x.doors.toLocaleString('en-CA')}<span className="block text-xs text-mid">{x.proof}</span></td>
+                    <td className={td}>{dollarsCents(x.amount_cents)}<span className="block text-xs text-mid">at {dollarsCents(x.rate_per_1000_cents)} per 1,000</span></td>
+                    <td className={td}>{DROP[x.status] ?? x.status}{x.payout_id && x.status === 'confirmed' ? ' (in the prepared payout)' : ''}
+                      <span className="block text-xs text-mid">{x.recorded_by_name ? `Recorded by ${x.recorded_by_name}` : ''}{x.confirmed_by_name ? `, confirmed by ${x.confirmed_by_name}` : ''}{x.void_reason ? `. ${x.void_reason}` : ''}</span></td>
+                    <td className={td}>
+                      {ops && x.status === 'recorded' && (admin || x.recorded_by !== staff.id) && <Act action="distributor_drop_act" hidden={{ id: x.id, what: 'confirm' }} label="Confirm" quiet />}
+                      {ops && ['recorded', 'confirmed'].includes(x.status) && (
+                        <details className="mt-1"><summary className="cursor-pointer text-xs font-semibold text-mid">Void</summary>
+                          <Act action="distributor_drop_act" hidden={{ id: x.id, what: 'void' }} label="Void the drop" quiet className="mt-1 space-y-1"><label className="sr-only" htmlFor={`void-${x.id}`}>Why</label><input id={`void-${x.id}`} name="reason" maxLength={500} required placeholder="Why it is void" className={sinput} /></Act></details>)}
+                    </td>
+                  </tr>))}
+              </Table>)}
+          </Panel>
+          <Panel title="Payouts">
+            {v.payouts.length === 0 ? <Empty>No payouts yet.</Empty> : (
+              <Table head={['Prepared', 'Amount', 'State', '']} label="Payouts">
+                {v.payouts.map((o) => (
+                  <tr key={o.id} className="border-t border-border">
+                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.drops} drops, {o.doors.toLocaleString('en-CA')} doors, {day(o.first_drop_on)} to {day(o.last_drop_on)}</span></td>
+                    <td className={td}>{dollarsCents(o.amount_cents)}</td>
+                    <td className={td}>{o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}{o.note ? <span className="block text-xs text-mid">{o.note}</span> : null}</td>
+                    <td className={td}>{o.status === 'prepared' && money && <Act action="distributor_payout_cancel" hidden={{ id: o.id }} label="Cancel" quiet />}</td>
+                  </tr>))}
+              </Table>)}
+          </Panel>
+        </div>
+        <div className="space-y-5">
+          {money && (
+            <Panel title="Pay">
+              {prepared ? (
+                <>
+                  <p className="mb-3 text-sm text-black">Prepared: send <b>{dollarsCents(prepared.amount_cents)}</b> by {PAYOUT_METHOD[d.payout_method] ?? d.payout_method}{d.payout_email ? ` to ${d.payout_email}` : ''}. The Admin To-do stays open until it is recorded.</p>
+                  {admin ? (
+                    <Act action="distributor_payout_paid" hidden={{ id: prepared.id }} label="Record it as sent" className="space-y-2">
+                      <div><label className={lbl} htmlFor="pay_method">How it was sent</label><select id="pay_method" name="method" defaultValue={d.payout_method} className={sinput}>{Object.entries(PAYOUT_METHOD).map(([k, val]) => <option key={k} value={k}>{val}</option>)}</select></div>
+                      <div><label className={lbl} htmlFor="pay_ref">Reference</label><input id="pay_ref" name="reference" maxLength={120} className={sinput} /></div>
+                      <div><label className={lbl} htmlFor="pay_on">Date sent</label><input id="pay_on" name="paid_on" type="date" className={sinput} /></div>
+                    </Act>) : <p className="text-sm text-mid">An Admin sends the money by hand and records it here.</p>}
+                </>
+              ) : toPay > 0 ? (
+                <Act action="distributor_payout_prepare" hidden={{ id: d.id }} label={`Prepare a payout of ${dollarsCents(toPay)}`} className="space-y-2"><p className="text-xs text-mid">An Admin gets a To-do to send it. Nothing is sent by the site.</p></Act>
+              ) : <p className="text-sm text-mid">No confirmed drop to pay.</p>}
+            </Panel>)}
+          {admin && ['active', 'paused'].includes(d.status) && (
+            <Panel title="Statement link">
+              <p className="mb-2 text-sm text-mid">The distributor sees every drop, its amount and what was paid on a private page.</p>
+              <Act action="distributor_link" hidden={{ id: d.id }} label="Email a new private link" quiet />
+            </Panel>)}
+          {ops && (
+            <Panel title="Edit">
+              <Act action="distributor_save" hidden={{ id: d.id }} label="Save" quiet className="space-y-2">
+                <div><label className={lbl} htmlFor="e_name">Name</label><input id="e_name" name="name" maxLength={120} defaultValue={d.name} className={sinput} /></div>
+                <div><label className={lbl} htmlFor="e_email">Email</label><input id="e_email" name="email" type="email" maxLength={200} defaultValue={d.email ?? ''} className={sinput} /></div>
+                <div><label className={lbl} htmlFor="e_phone">Phone</label><input id="e_phone" name="phone" type="tel" maxLength={40} defaultValue={d.phone ?? ''} className={sinput} /></div>
+                <div><label className={lbl} htmlFor="e_status">State</label><select id="e_status" name="status" defaultValue={d.status} className={sinput}><option value="active">Active</option><option value="paused">Paused</option><option value="ended">Ended</option></select></div>
+                {admin && <>
+                  <div><label className={lbl} htmlFor="e_method">Paid by</label><select id="e_method" name="payout_method" defaultValue={d.payout_method} className={sinput}>{Object.entries(PAYOUT_METHOD).map(([k, val]) => <option key={k} value={k}>{val}</option>)}</select></div>
+                <div><label className={lbl} htmlFor="e_payemail">e-Transfer email</label><input id="e_payemail" name="payout_email" type="email" maxLength={200} defaultValue={d.payout_email ?? ''} className={sinput} /></div>
+                </>}
+                {admin && <div><label className={lbl} htmlFor="e_rate">Rate per 1,000 doors, dollars</label><input id="e_rate" name="rate" inputMode="decimal" defaultValue={String(d.rate_per_1000_cents / 100)} className={sinput} /><p className="mt-1 text-xs text-mid">A new rate counts for new drops only.</p></div>}
+                <div><label className={lbl} htmlFor="e_note">Staff note</label><textarea id="e_note" name="note" rows={2} maxLength={2000} defaultValue={d.note ?? ''} className={`${sinput} py-2`} /></div>
+              </Act>
+            </Panel>)}
+        </div>
+      </div>
+    </>
+  )
+}

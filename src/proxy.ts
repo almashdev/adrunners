@@ -4,7 +4,7 @@ import { createShield, crossSiteWriteRefused, shieldResponse, unusedFrameworkPat
 // Before every page and route: the bot shield (blocked crawlers, no crawler in the portals), the cross-site write
 // guard, and a per-request nonce for the content security policy. Signed senders (/internal, webhooks, one-click
 // unsubscribe) check their own signatures.
-const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay'] });
+const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'r'] });
 const TURNSTILE = 'https://challenges.cloudflare.com';
 
 export function proxy(req: NextRequest) {
