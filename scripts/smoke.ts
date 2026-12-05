@@ -75,6 +75,7 @@ try {
   // ---- robots, sitemap, llms, programmatic pages
   const robots = await (await get('/robots.txt')).text();
   ok('robots closes the portals and the API', ['/staff', '/sso', '/api', '/internal'].every((p) => robots.includes(`Disallow: ${p}`)) && robots.includes('Sitemap:'));
+  ok('the app link files answer 404 until the Apple and Android keys are set', (await get('/.well-known/apple-app-site-association')).status === 404 && (await get('/.well-known/assetlinks.json')).status === 404);
   const audit = await runAudit({ base: BASE, extraPaths: ['/pricing', '/faq'], noindexPaths: ['/distribution/door-hangers/oakville'], siteTypes: ['Organization', 'WebSite'], mustDisallow: ['/staff', '/api', '/internal'] });
   const auditProblems = audit.problems.filter((p) => !/https/.test(p.message));
   ok('the kit SEO audit passes over the sitemap', auditProblems.length === 0, auditProblems.slice(0, 6).map((p) => `${p.where}: ${p.message}`).join(' | '));
