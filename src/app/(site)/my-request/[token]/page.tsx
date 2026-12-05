@@ -10,6 +10,7 @@ import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
 import { rpc } from '@/server/db'
 import { siteData } from '@/server/site'
+import { walletReady } from '@/server/wallet'
 
 interface Mine { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string
   quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; proof_note: string | null
@@ -116,6 +117,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
         </div>
       </div>
       <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} Upload artwork and see every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={`mailto:${setting(site, 'support_email')}`}>{setting(site, 'support_email')}</a>.</p>
+      {walletReady() && ['booked', 'artwork_ok', 'printed', 'delivered'].includes(r.status) && <a href={`/my-request/${token}/wallet`} className={`${btn} mt-6 mr-3`} data-testid="wallet-add">Add to Apple Wallet</a>}
       <Link href="/" className={`${btn} mt-6`}>Back to the AdRunners home page</Link>
     </Page>
   )

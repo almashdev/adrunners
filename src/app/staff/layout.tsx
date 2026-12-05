@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation'
 import { gateAllows } from '@almash/kit/learn'
 import { learn, LEARN } from '@/features/learn/server'
 import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
+import { WhatsNew } from '@/features/whats-new/WhatsNew'
 import { TermsPopup, type TermsPending } from '@/features/choices/Popups'
 
 export const dynamic = 'force-dynamic'
@@ -40,6 +41,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
           <div className="flex items-center gap-3 text-sm">
             <StaffGuide role={staff.role} />
             <span className="text-white/70">{ROLE_LABEL[staff.role]}</span>
+            <WhatsNew />
             <form action="/sso/logout" method="post"><button className="min-h-[36px] rounded-lg border border-white/25 px-3 font-semibold">Sign out</button></form>
           </div>
         </div>

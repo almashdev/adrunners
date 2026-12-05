@@ -32,3 +32,11 @@ Everything here is under Almash Corp, never another brand's account. Claude neve
 ## Not in version 1
 
 Taking photos in the app, per-topic alert choices inside the app (they are on the site and apply to phones), distributor screens.
+
+## Apple Wallet pass (owner steps)
+
+A paid slot shows "Add to Apple Wallet" on its request page. The pass is signed with a certificate only AdRunners' Apple Developer account can issue, so the button stays hidden until these steps are done. Full steps: almash docs/almash-port/wallet-pass-owner-steps.md.
+
+1. In the Apple Developer account, Identifiers: add a Pass Type ID (for example `pass.ca.adrunners.slot`) and create its certificate.
+2. Export the certificate and key as PEM (key as PKCS#8), and download Apple's WWDR intermediate certificate as PEM.
+3. Put five values in the server env file (the owner pastes them): `WALLET_PASS_CERT`, `WALLET_PASS_KEY`, `WALLET_WWDR_CERT`, `WALLET_PASS_TYPE_ID`, `WALLET_TEAM_ID`. Redeploy.
