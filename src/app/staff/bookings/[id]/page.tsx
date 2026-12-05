@@ -11,7 +11,7 @@ import { Badge, day, dollars, Panel, STATUS_WORD, Title, when } from '@/features
 import { door, requireStaff } from '@/server/staff'
 import { siteData } from '@/server/site'
 
-interface Booking { id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
+interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }> }
@@ -27,6 +27,8 @@ const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' }
 const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' }
 const MOVE_LABEL: Record<string, string> = { quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' }
+
+const FEE_WORD: Record<string, string> = { accruing: 'earned once the slot runs and is paid', pending_approval: 'waiting for approval', approved: 'approved', paid: 'paid', reversed: 'not due', void: 'not due' }
 
 export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -67,6 +69,16 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
               <div className="flex flex-col gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet={to === 'cancelled'} />)}</div>)}
           </Panel>
+          {(b.referral || (staff.role === 'admin' || staff.role === 'sales')) && (
+            <Panel title="Referral partner">
+              {b.referral ? <p className="mb-3 text-sm text-black" data-testid="booking-referral">Credited to {staff.role === 'ops' ? b.referral.business_name : <Link className="underline" href={`/staff/referral-partners/${b.referral.id}`}>{b.referral.business_name}</Link>} ({b.referral.code}){b.referral.fee ? `. Fee ${dollarsCents(b.referral.fee.amount_cents)}, ${FEE_WORD[b.referral.fee.status] ?? b.referral.fee.status}.` : '.'}</p>
+                : <p className="mb-3 text-sm text-mid">No referral partner. Add one when a partner sent this advertiser.</p>}
+              {(staff.role === 'admin' || staff.role === 'sales') && b.status !== 'cancelled' && (
+                <Act action="referral_booking_credit" hidden={{ id: b.id }} label={b.referral ? 'Change the partner' : 'Credit a partner'} quiet className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="ref_code">Partner code (empty takes the credit off)</label>
+                  <input id="ref_code" name="code" maxLength={12} defaultValue={b.referral?.code ?? ''} className={`${sinput} uppercase`} />
+                </Act>)}
+            </Panel>)}
           {['requested', 'quoted'].includes(b.status) && staff.role !== 'finance' && (
             <Panel title="Quote">
               {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(b.money.quote_expires_at.slice(0, 10))}` : ''}.

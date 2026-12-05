@@ -103,6 +103,37 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 > Watch out: Printing and distribution are booked by the share set in Settings (Payments, accounting). Confirm it with your accountant before the first month is closed.
 
+## Referral partners (Sales, Finance and Admin) {#referral-partners}
+> blurb: Businesses that send us advertisers, their fees and payouts.
+
+1. A business signs up on the Referral program page, or Sales adds one under **Referral partners** with **Add the partner**. It waits for an Admin.
+2. An Admin opens the partner and presses **Approve and send their link**. The partner gets their code, their link and their private page by email. **Download the flyer with the QR code (PDF)** gives a flyer for their counter.
+3. An advertiser who uses the link or types the code is tied to the partner. If they forgot, open the slot request and use **Credit a partner** with the code.
+4. The fee is earned once the run is delivered and the slot is paid in full. Finance presses **Approve** on each fee. A slot that is cancelled or refunded takes its fee back by itself.
+5. Finance opens the partner and prepares the payout in **Pay**. An Admin gets a To-do, sends the money by hand and presses **Record it as sent**. The partner gets an email. The site never sends money.
+
+> Note: Only an Admin sets a partner's rate. A new rate counts for new slots only.
+
+## Distributor pay (Operations, Finance and Admin) {#distributors}
+> blurb: Record each drop, confirm it, and pay distributors by the door.
+
+1. After a drop, Operations opens **Distributors**, fills in **Record a drop** (the distributor, the date, the doors and where the proof is) and presses **Record the drop**.
+2. Someone else checks the proof and presses **Confirm**. Only an Admin can confirm a drop they recorded. Only an Admin changes where a distributor or partner is paid. A wrong drop gets **Void the drop** with the reason.
+3. Finance opens the distributor and prepares the payout in **Pay**. It adds up every confirmed drop. An Admin gets a To-do to send the money.
+4. The Admin sends it by hand, then presses **Record it as sent** with the date and reference. The distributor gets an email with their statement link.
+5. **Email a new private link** sends the distributor a page with every drop, its amount and what was paid.
+
+> Watch out: A confirmed drop cannot be changed. Void it and record it again.
+
+## Reconciliation (Finance and Admin) {#reconciliation}
+> blurb: Match the bank lines to payments and payouts, and clear the exceptions.
+
+1. Copy the lines from the bank's statement and paste them into **Paste bank lines**, then press **Add the lines**. A line with one clear match is matched at once.
+2. For each open line, pick the payment, refund or payout and press **Match**. Money that is not ours gets **Not platform money** with a note. A card payout gets **Card deposit**.
+3. **Slots still owing** lists booked slots that are not paid in full.
+4. **Exceptions** lists overpaid slots, money kept on a cancellation, payments that name no slot, payouts not on the bank yet and anything the books missed. Work it down to "No exceptions".
+5. A wrong match gets **Reopen**.
+
 ## Your morning email {#digest}
 > blurb: What waits for your role, every morning.
 
