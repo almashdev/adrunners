@@ -7,7 +7,9 @@ update app.setting set value = 'false' where key = 'terms_esign';
 insert into app.staff (id, email, name, role, owner) values ('00000000-0000-0000-0000-0000000019b9', 'admin2@example.test', 'Ari Admin', 'admin', false);
 create function pg_temp.d(p_staff text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$
   select app.door(('00000000-0000-0000-0000-' || lpad(p_staff, 12, '0'))::uuid, 'aal2', p_call, p_name, p) $$;
+delete from app.run where status <> 'planned' and run_date = current_date + 41 and area_id in (select id from app.area where slug = 'oakville'); -- a seeded run on the same date would block this one
 insert into app.run (area_id, run_date, capacity) select id, current_date + 41, 10 from app.area where slug = 'oakville' on conflict do nothing;
+delete from app.run where status <> 'planned' and run_date = current_date + 71 and area_id in (select id from app.area where slug = 'oakville'); -- a seeded run on the same date would block this one
 insert into app.run (area_id, run_date, capacity) select id, current_date + 71, 10 from app.area where slug = 'oakville' on conflict do nothing;
 create temp table run2 as select r.id from app.run r join app.area a on a.id = r.area_id where a.slug = 'oakville' and r.run_date = current_date + 41;
 create temp table bk as select (app.capture(jsonb_build_object('kind', 'slot_request', 'name', 'Quinn Quote', 'email', 'quinn@example.test', 'phone', '(555) 010-0142',
