@@ -21,6 +21,11 @@ const code = await new Promise<number>((resolve) => {
     env: { ...process.env, E2E_BASE_URL: S.BASE, E2E_DB_ADMIN_URL: S.DB_ADMIN, E2E_CONTROL_URL: `http://127.0.0.1:${(control.address() as AddressInfo).port}` } });
   p.on('exit', (c) => resolve(c ?? 1));
 });
+// No SEO page runs off the side of the screen (REQ-081, kit 0.14.0): same stack, must print 0 problems
+const overflow = code === 0 ? await new Promise<number>((resolve) => {
+  const p = spawn('node', ['node_modules/@almash/kit/bin/seo-overflow.mjs', '--scope', '.vz-faq', '--max-files', '6', '--max-pages', '60'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
+  p.on('exit', (c) => resolve(c ?? 1));
+}) : code;
 control.close();
 await S.stop();
-process.exit(code);
+process.exit(overflow);
