@@ -41,7 +41,7 @@ test.describe('staff portal', () => {
     await staffSignIn(page, 'sales');
     sql(`select app.phone_event('{"type":"call","id":"e2e-${digits}","phone":"${phone}","direction":"in"}')`);
     await page.goto('/staff');
-    // the pop-up holds one card per ringing call (the phone-panels spec leaves its own call ringing): this caller's card
+    // the pop-up holds one card per ringing call: this caller's card
     const popup = page.getByTestId('caller-popup').getByRole('region', { name: 'Call from Casey Caller' });
     await expect(popup).toContainText('Casey Caller', { timeout: 15_000 });
     await expect(popup).toContainText(/Say: .*Sales/);
