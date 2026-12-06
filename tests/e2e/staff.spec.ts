@@ -95,6 +95,21 @@ test.describe('staff portal', () => {
     await expect(popup).toBeVisible();
   });
 
+  test('the staff menu is closed behind a button on a phone and always open on a computer', async ({ page }, info) => {
+    await staffSignIn(page, 'admin');
+    const nav = page.getByRole('navigation', { name: 'Staff' });
+    if (info.project.name.startsWith('phone')) {
+      await expect(nav).toBeHidden();
+      await page.getByText('Menu', { exact: true }).click();
+      await expect(nav).toBeVisible();
+      await nav.getByRole('link', { name: 'Unanswered' }).click();
+      await expect(page).toHaveURL(/\/staff\/unanswered/);
+    } else {
+      await expect(nav).toBeVisible();
+      await expect(page.getByText('Menu', { exact: true })).toBeHidden();
+    }
+  });
+
   test('a problem report reaches the Logs page', async ({ page }) => {
     const words = `The runs list looks wrong ${unique('bug')}`;
     await staffSignIn(page, 'finance');
