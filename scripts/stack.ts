@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { FakeHub, type FakeStaff } from '../packages/kit/src/sso/fake-hub.ts';
+import { FakeHub, type FakeStaff } from '@almash/kit/src/sso/fake-hub.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 export interface Stack {

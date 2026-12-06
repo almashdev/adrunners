@@ -8,9 +8,9 @@
 // internal API contract (kit conformance), and suspension ending access.
 import { startStack } from './stack.ts';
 import { whitePng } from '../tests/fixtures/png.ts';
-import { report, runConformance } from '../packages/kit/src/internal/conformance.ts';
-import { auditPage, titleOf } from '../packages/kit/src/seo/quality.ts';
-import { runAudit } from '../packages/kit/src/seo/audit.ts';
+import { report, runConformance } from '@almash/kit/src/internal/conformance.ts';
+import { auditPage, titleOf } from '@almash/kit/src/seo/quality.ts';
+import { runAudit } from '@almash/kit/src/seo/audit.ts';
 
 const S = await startStack({ port: Number(process.env.SMOKE_PORT ?? 3104), db: 'adrunners_smoke' });
 const { BASE, KEY, TICK, hub, people, sql, become, stop } = S;
@@ -281,7 +281,7 @@ try {
   ok('the hub provides the shared number and the app stores it', (await job('hub_line')).status === 200 && sql(`select value #>> '{}' from app.setting where key = 'phone'`) === '+1 555 0100');
   const contactHtml = await (await get('/contact')).text();
   ok('the public site shows the Call button once the hub provides the number', /href="tel:\+15550100"/.test(contactHtml), (/tel:[^"]*/.exec(contactHtml) ?? ['no tel link'])[0]);
-  const signHub = async (path: string, body: string) => { const { signRequest } = await import('../packages/kit/src/internal/sign.ts'); return { 'content-type': 'application/json', ...signRequest({ keyId: KEY.id, secret: KEY.secret, method: 'POST', pathAndQuery: path, body }) }; };
+  const signHub = async (path: string, body: string) => { const { signRequest } = await import('@almash/kit/src/internal/sign.ts'); return { 'content-type': 'application/json', ...signRequest({ keyId: KEY.id, secret: KEY.secret, method: 'POST', pathAndQuery: path, body }) }; };
   const evBody = JSON.stringify({ events: [{ type: 'call', id: 'smoke-call-1', phone: '+15550100101', direction: 'in', at: new Date().toISOString() }, { type: 'message', id: 'smoke-msg-1', phone: '+15550100101', direction: 'in', body: 'Is my artwork ok?' }, { type: 'call', id: 'bad', phone: 'nope' }] });
   const ev = await fetch(`${BASE}/internal/v1/comms/events`, { method: 'POST', body: evBody, headers: await signHub('/internal/v1/comms/events', evBody) });
   const evJ = await ev.json() as { data?: { taken: number; refused: number } };

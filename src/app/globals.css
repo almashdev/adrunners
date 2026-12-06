@@ -1,7 +1,7 @@
 @import 'tailwindcss';
-@import '../../packages/kit/src/fx/motion.css';
-@import '../../packages/kit/src/search/search.css';
-@import '../../packages/kit/src/chat/chat.css';
+@import '@almash/kit/src/fx/motion.css';
+@import '@almash/kit/src/search/search.css';
+@import '@almash/kit/src/chat/chat.css';
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));

@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation'
 import { isLinkToken, linkTokenHash, payLinkFacts } from '@almash/kit/payments'
 import { runDate } from '@/features/request/OpenRuns'
 import { AirwallexCard } from '@/features/pay/AirwallexCard'
-import { HelcimCard } from '@/features/pay/HelcimCard'
 import { ETransferPay } from '@/features/pay/ETransferPay'
 import { TestCard } from '@/features/pay/TestCard'
 import { card, Page } from '@/features/site/Page'
@@ -55,7 +54,6 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             <div className="mt-4">
               {setup?.mode === 'fake' ? <TestCard link={token} total={total} />
                 : setup?.provider === 'airwallex' && intent?.clientSecret ? <AirwallexCard checkoutToken={intent.clientSecret} link={token} total={total} />
-                : setup?.provider === 'helcim' && intent?.clientSecret ? <HelcimCard checkoutToken={intent.clientSecret} link={token} total={total} />
                 : !setup || setup.provider === 'off' ? <ETransferPay reference={v.number} amountCents={v.total_cents} />
                 : <p role="alert" className="text-sm font-semibold text-red-700">The card form could not be shown. Reload the page in a moment.</p>}
             </div>
