@@ -17,6 +17,7 @@ import { setting } from '@/lib/site-types';
 import { sendLedgerNotices } from './ledger';
 import { sendNotifyDigests } from './choices';
 import { sendDraftReminders } from './request-draft';
+import { runNotes } from './notes';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
 // Times are Toronto time (offset from the server's clock).
@@ -37,6 +38,7 @@ const jobs: Job[] = [
   { name: 'texts', every: 1, run: () => sendTexts() },
   { name: 'hub_line', every: 15, run: () => syncLine() },
   { name: 'gsc', every: 30, run: () => syncSearchConsole() },
+  { name: 'notes', every: 60, run: () => runNotes() },
   { name: 'indexnow', every: 60, run: () => sendIndexNow() },
   { name: 'indexnow_grid', dailyAt: '04:10', run: () => sendIndexNowGrid() },
   { name: 'chat_auto_close', every: 5, run: () => rpc('job_chat_auto_close') },
