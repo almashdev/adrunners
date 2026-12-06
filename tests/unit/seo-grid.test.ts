@@ -30,7 +30,7 @@ describe('SEO grid (REQ-071)', () => {
     expect(get(`/compare/areas/${t.slug}/vs/${n.slug}`)).not.toBeNull(); expect(get(`/compare/areas/${t.slug}/vs/canada-ontario-ottawa`)).toBeNull();
   });
   it('counts addresses by arithmetic and every sitemap address resolves as indexable', () => {
-    const a = addressable(ADRUNNERS); expect(a.total).toBeGreaterThan(100_000_000); expect(a.total).toBeLessThan(1_000_000_000); expect(coreFiles(ADRUNNERS)).toBe(Math.ceil(coreCount(ADRUNNERS) / CORE_FILE));
+    const a = addressable(ADRUNNERS); expect(a.total).toBeGreaterThan(1_000_000_000); expect(a.total).toBeLessThan(5_000_000_000); expect(coreFiles(ADRUNNERS)).toBe(Math.ceil(coreCount(ADRUNNERS) / CORE_FILE));
     for (const i of [0, 1, coreCount(ADRUNNERS) - 1, 123_456]) { const r = get(coreUrl(ADRUNNERS, i)); expect(r, coreUrl(ADRUNNERS, i)).not.toBeNull(); expect(r!.index, coreUrl(ADRUNNERS, i)).toBe(true); }
   });
   it('keeps sampled pages within the SEO rules, positive and free of dashes', () => {
@@ -50,12 +50,12 @@ describe('SEO grid (REQ-071)', () => {
     expect(get('/campaign/pizzeria/doorjamb/distribution-only')?.index).toBe(false);
     const syn = get('/campaign/pizzeria/door-jam/distribution-only'); expect(syn?.index).toBe(false); expect(syn?.page.canonical).toBe('/campaign/restaurants/door-jamb/distribution-only');
     expect(JSON.stringify(syn?.page.sections)).toMatch(/already printed/);
-    expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign')).toBeNull(); expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides')).toBeNull();
+    expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign')).not.toBeNull(); expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides')).toBeNull();
     expect(get('/campaign/roofing/direct-mail/nope')).toBeNull();
     expect(get('/campaign/roofing/flyers/print-only/for/gyms')).toBeNull();
-    // scope and layout are no longer page levels (REQ-084 cap)
+    // scope is a page level again (5B cap); layout stays data
     expect(get(`/campaign/roofing/flyers/print-only/in/canada-ontario-toronto`)?.index).toBe(true);
-    expect(get('/campaign/roofing/flyers/print-only/full-campaign/in/canada-ontario-toronto')).toBeNull();
+    expect(get('/campaign/roofing/flyers/print-only/full-campaign/in/canada-ontario-toronto')).not.toBeNull();
     expect(get("/campaign/roofing/flyers/print-only")?.page.links.flatMap((l) => l.links).some((l) => l.href.includes("/for/"))).toBe(false);
   });
   it('gives every indexed campaign page in one place a different title and description', () => {

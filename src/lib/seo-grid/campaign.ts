@@ -72,8 +72,9 @@ export const LAYOUTS: Item[] = [
 
 export const CAMPAIGN: Family = {
   slug: 'campaign', name: 'Print and distribution campaigns', sitemapDepth: 3, noUseCases: true, deepCanadaOnly: true,
-  // REQ-025 cap (Abbas Dec 6): scope and layout are no longer page levels (SCOPES and LAYOUTS stay as data); they were synthetic stacks, 10.7B of 11B pages.
-  dims: [{ id: 'industry', label: 'Industry', items: INDUSTRIES.map(industry) }, { id: 'format', label: 'Format', items: FORMATS }, { id: 'service', label: 'Service', items: SERVICES }] as Dim[],
+  // REQ-026 (Abbas Dec 6 08:14: "I think 1 billion pages is too little. Let's keep it at 5 billion pages"): scope and layout are page levels again, now over
+  // Canadian places only, so their data is not wasted (1.7B).
+  dims: [{ id: 'industry', label: 'Industry', items: INDUSTRIES.map(industry) }, { id: 'format', label: 'Format', items: FORMATS }, { id: 'service', label: 'Service', items: SERVICES }, { id: 'scope', label: 'Scope', items: SCOPES }] as Dim[],
   phrase: (s) => `${s[0]!.text} ${s[1] ? s[1].text : 'campaigns'}${[s[2], s[3], s[4]].filter(Boolean).map((i) => `, ${i!.text}`).join('')}`,
   cta: { label: 'Get an estimate', href: '/request' }
 };

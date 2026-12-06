@@ -299,11 +299,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Update Dec 6 02:57 Toronto: owner set the ceiling ("billions and hundreds of billions should be fine", trillions questionable) and approved the cut: no use-case multiplier on /campaign, scope and layout in Canada only. Count now 44.7 billion.
 - Update Dec 6 02:57 Toronto (REQ-025, same owner approval): data cards of section C in /mnt/project-files/seo-data-per-brand.md are on every grid page via the kit place-data layer; blocks with no real data stay hidden.
 
-### REQ-026 No business has more than 1 billion SEO pages (platform REQ-084)
+### REQ-026 No business has more than 5 billion SEO pages (platform REQ-084)
 - Status: done in code, deploy follows
 - Proof: src/lib/seo-grid/places.ts (Canada only), src/lib/seo-grid/campaign.ts (three levels), tests/unit/seo-grid.test.ts
 - Test: seo-grid.test.ts asserts the addressable count is under 1 billion
-- Asked: Dec 6 07:48 Toronto (50 billion), 07:54 (1 billion), 07:55 (strategically)
-- Owner: "We need to reduce the SEO pages significantly. I think anything over the 50 billion range is too much. So let's cut it back." Then: "there's no point in having more than 1 billion pages per business". Then: "when you're doing these cuts, do it strategically."
+- Asked: Dec 6 07:48 Toronto (50 billion), 07:54 (1 billion), 07:55 (strategically), 08:14 (5 billion, supersedes 1 billion)
+- Owner: "We need to reduce the SEO pages significantly. I think anything over the 50 billion range is too much. So let's cut it back." Then: "there's no point in having more than 1 billion pages per business". Then: "when you're doing these cuts, do it strategically." Then (08:14): "I think 1 billion pages is too little. Let's keep it at 5 billion pages. And make sure that you're not just wasting all the data that we have collected by having all of these pages. Just merge data, and all of this should actually just result in more thorough SEO pages rather than deleting all of that data and having a ton of thin pages. Compiling all this stuff should result in mega thorough, mega long pages."
+- Rule (5B): the campaign scope level (print only, distribution only, print and distribution, full campaign) is a page level again over the 3,622 Canadian places: 1.36B. The layout level (8 print layouts, 11B with it) stays data: each layout is a section on the campaign page rather than a page of its own. Earlier cut rule follows.
 - Rule: every advertise, schedule and compare page, every industry and synonym, format and service stays (the searches). Cut: foreign places (flyers are delivered in Canada; places are Canada, its provinces, cities and neighbourhoods with data, 3,622) and the campaign scope and layout levels (synthetic stacks, 10.7B of the 11B). Count 44.7B becomes 0.29B. Core sitemap unchanged at 4.16M (it already stopped at three levels), so no sitemap address is lost; the site was never deployed.
-- Done when: the count is under 1B and it is deployed.
+- Done when: the count is under 5B and it is deployed.
