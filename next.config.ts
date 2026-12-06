@@ -4,7 +4,7 @@ import { SCHEMA_MARKER } from './src/lib/schema-marker';
 // Owner rule 2026-11-13: no Vercel and no Cloudflare Workers. One standalone Node server in this business's container on
 // the Almash server, behind Caddy; Cloudflare is DNS and proxy only (docs/hosting/README.md).
 // The SEO grid reads the world place files at run time (src/lib/seo-grid/places.ts), so the standalone build must carry them.
-const PLACES = ['./node_modules/@almash/kit/data/world-places/*'];
+const PLACES = ['./node_modules/@almash/kit/data/world-places/*', './node_modules/@almash/kit/data/place-data/*'];
 const GRID = ['/advertise', '/advertise/[...slug]', '/schedule', '/schedule/[...slug]', '/campaign', '/campaign/[...slug]', '/compare', '/compare/[...slug]', '/for', '/for/[...slug]', '/in', '/in/[...slug]', '/sitemap-grid.xml', '/sitemaps/[file]'];
 
 const config: NextConfig = {

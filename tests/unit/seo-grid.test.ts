@@ -3,6 +3,7 @@ import { negativeHits } from '@almash/kit/seo';
 import { addressable, basePaths, coreCount, coreFiles, coreUrl, resolve, CORE_FILE } from '@/lib/seo-grid/engine';
 import { ADRUNNERS } from '@/lib/seo-grid/defs';
 import { placeBySlug, placeIndex } from '@/lib/seo-grid/places';
+import { boardForPath } from '@/lib/seo-grid/board';
 
 const get = (p: string) => resolve(ADRUNNERS, p);
 describe('SEO grid (REQ-071)', () => {
@@ -70,5 +71,16 @@ describe('SEO grid (REQ-071)', () => {
       }
       expect(n).toBeGreaterThan(600);
     }
+  });
+  it('shows only real data cards on a page (REQ-081/082)', () => {
+    expect(boardForPath('/campaign')).toBeNull();
+    const b = boardForPath('/campaign/restaurants/door-hangers/print-only/in/canada-ontario-toronto')!;
+    const ids = b.sections.map((x) => x.id);
+    expect(ids).toEqual(expect.arrayContaining(['daylight', 'nearby', 'industry', 'services', 'formats', 'papers', 'schedule', 'tracking']));
+    expect(ids).not.toContain('people');
+    expect(b.sources.every((x) => x.name && x.url)).toBe(true);
+    expect(JSON.stringify(b.sections)).not.toMatch(/\$\d/);
+    const noPlace = boardForPath('/advertise/flyers')!; expect(noPlace.sections.map((x) => x.id)).not.toContain('daylight');
+    expect(boardForPath('/campaign/restaurants/flyers')!.sections.find((x) => x.id === 'industry')?.paras.length).toBe(3);
   });
 });
