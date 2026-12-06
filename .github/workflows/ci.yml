@@ -35,8 +35,6 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Text check (dashes, focused tests, secrets, words that do not belong)
         run: bash scripts/check-text.sh
-      - name: Check-in wording (pickup is the check-in, return is the check-out)
-        run: node node_modules/@almash/kit/bin/check-checkin-wording.mjs
       - name: Design rules (100vh, linear easing, hex borders, small inputs, hover outside hover media, motion over 300 ms)
         run: npm run check:design --if-present || node scripts/check-design.mjs
       - uses: gitleaks/gitleaks-action@v2
@@ -44,6 +42,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
+      - name: Check-in wording (pickup is the check-in, return is the check-out)
+        run: node node_modules/@almash/kit/bin/check-checkin-wording.mjs
       - name: Guides and academy match the screens (the accuracy gate)
         run: npm run learn:check
       - run: npm run lint
