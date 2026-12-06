@@ -45,7 +45,10 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             <form action="/sso/logout" method="post"><button className="min-h-[36px] rounded-lg border border-white/25 px-3 font-semibold">Sign out</button></form>
           </div>
         </div>
-        <nav aria-label="Staff" className="staff-nav mx-auto max-w-7xl px-4">
+        {/* on a phone the menu is closed behind a button (CSS only: the checkbox is the state), so the page starts at its content */}
+        <input id="staff-menu" type="checkbox" className="peer sr-only sm:hidden" aria-controls="staff-nav" />
+        <label htmlFor="staff-menu" className="mx-4 mb-2 inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-white/25 px-4 text-sm font-semibold text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-white sm:hidden">Menu</label>
+        <nav id="staff-nav" aria-label="Staff" className="staff-nav mx-auto max-w-7xl px-4 max-sm:hidden peer-checked:max-sm:block">
           <ul className="flex flex-wrap gap-1 pb-2 text-sm font-semibold">
             {NAV.filter((n) => (!n.admin || staff.role === 'admin') && (!n.money || staff.role === 'admin' || staff.role === 'finance') && (!n.sales || staff.role === 'admin' || staff.role === 'sales') && (!n.roles || n.roles.includes(staff.role)) && (n.href !== '/staff/accounting' || staff.role === 'admin' || staff.role === 'finance')).map((n) => (
               <li key={n.href}><Link href={n.href} className="inline-flex min-h-[40px] items-center justify-center text-center whitespace-normal sm:whitespace-nowrap rounded-lg px-3 text-white/80 hover:bg-white/10 hover:text-white">{n.label}{n.href === '/staff/alerts' && unread > 0 ? <span className="ml-1.5 rounded-full bg-brand-dark px-1.5 text-xs text-white">{unread}</span> : null}</Link></li>

@@ -6,8 +6,10 @@ test.beforeEach(clearVisitorLimit);
 const VIEWS = ['tb', 'pl', 'bs', 'gl', 'tax', 'payouts', 'journal'];
 
 test.describe('accounting (the in-house ledger)', () => {
-  test('Finance reads every view, fits the screen, passes axe, and downloads CSV and PDF', async ({ page }) => {
+  test('Finance reads every view, fits the screen, passes axe, and downloads CSV and PDF', async ({ page }, info) => {
     await staffSignIn(page, 'finance');
+    // on a phone the staff menu is closed behind a button
+    if (info.project.name.startsWith('phone')) await page.getByText('Menu', { exact: true }).click();
     await expect(page.getByRole('link', { name: 'Accounting' })).toBeVisible();
     for (const v of VIEWS) {
       const res = await page.goto(`/staff/accounting?view=${v}`);
