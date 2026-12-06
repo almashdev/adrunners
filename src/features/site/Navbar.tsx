@@ -1,21 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
+import { SiteMenu } from '@almash/kit/site-menu'
+import { MENU } from '@/features/site/menu'
 import { SiteSearch } from '@almash/kit/search/widget'
 import { GROUPS } from '@/features/search/items'
 import { useScrollProgress } from '@/features/site/hooks/useScrollProgress'
 
-const navLinks = [
-  { href: '/#how-it-works', label: 'How It Works' },
-  { href: '/#why-adrunners', label: 'Why AdRunners' },
-  { href: '/#areas', label: 'Areas' },
-  { href: '/#calculator', label: 'Get a Quote' },
-  { href: '/contact', label: 'Contact' },
-]
+const menuVars = { "--sm-fg": "rgba(0,0,0,.7)", "--sm-hover": "#000", "--sm-panel-bg": "#fff", "--sm-panel-fg": "#000", "--sm-border": "rgba(0,0,0,.12)", "--sm-gap": "1.5rem", "--sm-size": ".875rem" } as CSSProperties
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -66,18 +62,8 @@ export function Navbar() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden items-center gap-7 md:flex">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="relative text-sm font-medium text-black/65 transition-colors hover:text-black
-                    after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-0 after:bg-brand
-                    after:transition-all after:duration-200 hover:after:w-full"
-                >
-                  {link.label}
-                </Link>
-              ))}
+            <div className="hidden items-center gap-7 lg:flex">
+              <div style={menuVars}><SiteMenu items={MENU} /></div>
               <Link
                 href="/contact"
                 className="btn btn--primary btn--sm btn-shimmer rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white
@@ -92,7 +78,7 @@ export function Navbar() {
             <span className="flex items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -103,7 +89,7 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-0 z-50 md:hidden transition-all duration-300 ${
+        className={`fixed inset-0 z-50 lg:hidden transition-all duration-300 ${
           mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -115,7 +101,7 @@ export function Navbar() {
         />
 
         <div
-          className={`absolute right-0 top-0 bottom-0 w-full max-w-sm bg-white p-6 shadow-2xl
+          className={`absolute right-0 top-0 bottom-0 w-full max-w-sm overflow-y-auto bg-white p-6 shadow-2xl
             transition-transform duration-300 ease-out ${
             mobileOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
@@ -134,17 +120,7 @@ export function Navbar() {
           </div>
 
           <div className="mt-10 flex flex-col gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-4 py-3 font-display text-base font-semibold text-black
-                  transition-colors hover:bg-cream hover:text-brand-dark"
-              >
-                {link.label}
-              </Link>
-            ))}
+            <div style={menuVars}><SiteMenu items={MENU} variant="stack" onNavigate={() => setMobileOpen(false)} /></div>
             <Link
               href="/contact"
               onClick={() => setMobileOpen(false)}
@@ -155,7 +131,7 @@ export function Navbar() {
             </Link>
           </div>
 
-          <p className="absolute bottom-8 left-6 text-xs text-mid">
+          <p className="mt-6 text-xs text-mid">
             adrunners.ca · GTA Door Hangers
           </p>
         </div>
