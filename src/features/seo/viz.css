@@ -1,3 +1,0 @@
-/* REQ-081: AdRunners colours for the kit's SEO board. Tokens only, no blocks. */
-:root { --vz-brand: var(--brand-dark); --vz-text: var(--black); --vz-text-2: var(--mid); }
-.vz { margin-bottom: 3rem; }

@@ -587,3 +587,7 @@ html[data-motion="reduced"] .adc__in { transition: none; }
 
 /* Button motion (kit, REQ-075): the brand's colours for the ledge under a primary button and the pointer glow. */
 :root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-ghost: rgb(24 114 173 / 0.1); --bm-switch-on: #125C8C; --bm-switch-off: #6b7280; --bm-focus: #125C8C; }
+
+/* REQ-081: the SEO data cards use the brand colour */
+:root { --vz-brand: var(--brand-dark); }
+.vz { margin-bottom: 3rem; }

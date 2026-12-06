@@ -1,18 +1,25 @@
 import Link from 'next/link'
 import { faq } from '@almash/kit/seo'
 import { VizBoard, VizFaq } from '@almash/kit/seo-viz'
-import { btn, Page } from '@/features/site/Page'
+import '@almash/kit/seo-viz/viz.css'
+import '@almash/kit/seo-viz/viz-standalone.css'
 import { vizSections } from './viz'
+import { boardForPath } from '@/lib/seo-grid/board'
+import { siteData } from '@/server/site'
+import { btn, Page } from '@/features/site/Page'
 import type { GridPage as GridData } from '@/lib/seo-grid/engine'
 
 // One page of the SEO grid (REQ-071). Every sentence comes from the dimension tables and the place data; see src/lib/seo-grid.
-export function GridView({ page, tag = 'Ads and delivery' }: { page: GridData; tag?: string }) {
+export async function GridView({ page, tag = 'Ads and delivery' }: { page: GridData; tag?: string }) {
+  const site = await siteData().catch(() => null)
+  const board = boardForPath(page.path, site)
   return (
     <Page tag={tag} title={page.h1} lead={page.lead} trail={page.trail} path={page.path} nodes={[page.faqs.length >= 3 ? faq(page.faqs) : null]}>
       <p className="mb-10"><Link href={page.cta.href} className={btn}>{page.cta.label}</Link></p>
-      <VizBoard sections={vizSections(page)} />
+      <VizBoard sections={[...vizSections(page), ...(board?.sections ?? [])]} />
       <VizFaq items={page.faqs} />
       {page.credit && <p className="mt-10 text-xs text-mid">{page.credit}</p>}
+      {board && board.sources.length > 0 && <p className="mt-2 text-xs text-mid">Sources: {board.sources.map((s) => `${s.name}${s.licence ? ` (${s.licence})` : ''}`).join('; ')}.</p>}
     </Page>
   )
 }

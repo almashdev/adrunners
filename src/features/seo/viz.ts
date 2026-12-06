@@ -1,6 +1,3 @@
-import '@almash/kit/seo-viz/viz.css'
-import '@almash/kit/seo-viz/viz-standalone.css'
-import './viz.css'
 import type { VizSection, VizStat } from '@almash/kit/seo-viz'
 import type { GridPage } from '@/lib/seo-grid/engine'
 
