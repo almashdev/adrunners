@@ -70,7 +70,7 @@ export function AreaHero({ area }: AreaHeroProps) {
 
           <Link
             href="/contact"
-            className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-dark px-8 py-4
+            className="btn btn--primary btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-dark px-8 py-4
               font-semibold text-white transition-all duration-200 hover:bg-brand-deep
               hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5 group"
           >

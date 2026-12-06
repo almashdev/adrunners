@@ -189,7 +189,7 @@ export function Hero() {
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
             <Link
               href="/contact"
-              className="btn-shimmer group relative rounded-xl bg-brand-dark px-8 py-4 text-base font-semibold
+              className="btn btn--primary btn-shimmer group relative rounded-xl bg-brand-dark px-8 py-4 text-base font-semibold
                 text-white transition-all duration-200 hover:bg-brand-deep
                 hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5
                 active:translate-y-0 active:shadow-none"

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { ORIGIN } from '@/lib/seo'
 import './globals.css'
+import '@almash/kit/ui/button-motion.css'
+import { ButtonMotion } from '@almash/kit/ui/button-motion'
 import { StaleGuard } from '@/lib/client-error/StaleGuard'
 import { DomGuard } from '@/lib/client-error/DomGuard'
 import { searchVerification } from '@almash/kit/seo'
@@ -23,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-CA">
       <head><DomGuard /></head>
-      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}><StaleGuard />{children}</body>
+      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}><StaleGuard /><ButtonMotion />{children}</body>
     </html>
   )
 }

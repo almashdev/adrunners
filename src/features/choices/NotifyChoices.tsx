@@ -28,7 +28,7 @@ export function NotifyChoices({ view, as, token }: { view: NotifyView; as: 'toke
                   {channels.map((c) => (
                     <td key={c} className="p-3 text-center">
                       {t.channels.includes(c)
-                        ? <label className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"><span className="sr-only">{t.label} by {CH[c]!.toLowerCase()}</span><input type="checkbox" name={`t_${t.topic}_${c}`} defaultChecked={t.locked || t.on[c] !== false} disabled={t.locked} className={tick} /></label>
+                        ? <label className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"><span className="sr-only">{t.label} by {CH[c]!.toLowerCase()}</span><input type="checkbox" role="switch" name={`t_${t.topic}_${c}`} defaultChecked={t.locked || t.on[c] !== false} disabled={t.locked} className="switch" /></label>
                         : <span aria-hidden="true">&middot;</span>}
                     </td>))}
                 </tr>))}
@@ -44,7 +44,7 @@ export function NotifyChoices({ view, as, token }: { view: NotifyView; as: 'toke
         </fieldset>
         <fieldset className="min-w-0"><legend className="mb-2 font-semibold text-black">Quiet hours (Toronto time)</legend>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex min-h-[44px] items-center gap-2"><input type="checkbox" name="quiet_on" defaultChecked={view.profile.quiet_on} className={tick} />No texts or phone alerts</label>
+            <label className="inline-flex min-h-[44px] items-center gap-2"><input type="checkbox" role="switch" name="quiet_on" defaultChecked={view.profile.quiet_on} className="switch" />No texts or phone alerts</label>
             <label className="inline-flex items-center gap-2">from <input type="time" name="quiet_from" defaultValue={hhmm(view.profile.quiet_from)} className={`${field} w-auto`} /></label>
             <label className="inline-flex items-center gap-2">until <input type="time" name="quiet_until" defaultValue={hhmm(view.profile.quiet_until)} className={`${field} w-auto`} /></label>
           </div>
