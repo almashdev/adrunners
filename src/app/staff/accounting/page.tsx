@@ -74,7 +74,7 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
             </Act>
           </Panel>
           <Panel title="Close a month">
-            <p className="mb-3 text-sm text-mid">A closed month takes no manual entries; anything the platform posts for it lands on the first open day after. Close a month once the bank and Helcim statements match.</p>
+            <p className="mb-3 text-sm text-mid">A closed month takes no manual entries; anything the platform posts for it lands on the first open day after. Close a month once the bank and Airwallex statements match.</p>
             <Act action="ledger_period" label="Close the month" className="flex flex-wrap items-end gap-3">
               <div><label className={lbl} htmlFor="c_m">Month (any day in it)</label><input id="c_m" type="date" name="month" required className={sinput} /></div>
             </Act>

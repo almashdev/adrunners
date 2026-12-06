@@ -6,18 +6,18 @@ import { airwallexAdapter, airwallexApi } from '@almash/kit/payments';
 const make = (c: { clientId: string; apiKey: string; env: 'prod' | 'demo' }) => airwallexAdapter(airwallexApi(c), { env: c.env, descriptor: 'ADRUNNERS', brand: 'AdRunners', customerPrefix: 'AR' });
 describe('airwallex card setup', () => {
   it('is off in production until both keys are set, and says why', () => {
-    const s = cardSetupFromEnv({ ALMASH_ENV: 'production' }, undefined, undefined, make);
+    const s = cardSetupFromEnv({ ALMASH_ENV: 'production' }, make);
     expect(s.provider).toBe('off');
     expect(s.reason).toMatch(/AIRWALLEX_CLIENT_ID/);
   });
   it('is on in production with both keys, live mode', () => {
-    const s = cardSetupFromEnv({ ALMASH_ENV: 'production', AIRWALLEX_CLIENT_ID: 'id', AIRWALLEX_API_KEY: 'key', AIRWALLEX_WEBHOOK_SECRET: 'whsec' }, undefined, undefined, make);
+    const s = cardSetupFromEnv({ ALMASH_ENV: 'production', AIRWALLEX_CLIENT_ID: 'id', AIRWALLEX_API_KEY: 'key', AIRWALLEX_WEBHOOK_SECRET: 'whsec' }, make);
     expect(s.provider).toBe('airwallex');
     expect(s.mode).toBe('live');
     expect(s.webhookSecret).toBe('whsec');
   });
   it('uses the sandbox outside production', () => {
-    const s = cardSetupFromEnv({ PAYMENTS_PROVIDER: 'airwallex', AIRWALLEX_CLIENT_ID: 'id', AIRWALLEX_API_KEY: 'key' }, undefined, undefined, make);
+    const s = cardSetupFromEnv({ PAYMENTS_PROVIDER: 'airwallex', AIRWALLEX_CLIENT_ID: 'id', AIRWALLEX_API_KEY: 'key' }, make);
     expect(s.mode).toBe('test');
   });
 });
