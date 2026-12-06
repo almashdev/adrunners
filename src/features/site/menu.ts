@@ -1,0 +1,16 @@
+// REQ-083: the public menu, built by the kit's SiteMenu.
+import type { MenuItem } from '@almash/kit/site-menu';
+
+export const MENU: MenuItem[] = [
+  { label: 'Advertise', href: '/advertise', allLabel: 'Advertise with us', children: [
+    { label: 'Door hanger distribution', href: '/distribution' }, { label: 'Campaigns', href: '/campaign' },
+    { label: 'Pricing', href: '/pricing' }, { label: 'Bundles', href: '/bundles' }, { label: 'Request a campaign', href: '/request' },
+  ] },
+  { label: 'How it works', href: '/how-it-works' },
+  { label: 'Areas', href: '/areas' },
+  { label: 'Resources', href: '/guide', allLabel: 'Advertiser guide', children: [
+    { label: 'Guide', href: '/guide' }, { label: 'Blog', href: '/blog' }, { label: 'Compare', href: '/compare' }, { label: 'FAQ', href: '/faq' },
+  ] },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+];
