@@ -25,6 +25,7 @@ const footerLinks = [
   { href: '/partners', label: 'Referral Program' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
+  { href: '/cancellation', label: 'Cancellation policy' },
 ]
 
 export function Footer() {
