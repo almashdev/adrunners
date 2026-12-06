@@ -591,3 +591,4 @@ html[data-motion="reduced"] .adc__in { transition: none; }
 
 /* REQ-081: the SEO data cards use the brand colour */
 :root { --vz-brand: var(--brand-dark); }
+.vz { margin-bottom: 3rem; }
