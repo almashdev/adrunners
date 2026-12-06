@@ -17,6 +17,7 @@ const PAGES: Item[] = [
   { t: 'Blog', s: 'Advice on local advertising', h: '/blog', g: 'pages', w: 'articles news' },
   { t: 'Careers', s: 'Open roles', h: '/careers', g: 'pages', w: 'jobs work hiring' },
   { t: 'Privacy policy', s: 'What we collect and why', h: '/privacy', g: 'pages' },
+  { t: 'Cancellation and refund policy', s: 'When you can cancel a slot and what you get back', h: '/cancellation', g: 'pages' },
   { t: 'Terms of use', s: 'How quotes, slots and payment work', h: '/terms', g: 'pages' },
   { t: 'Advertiser sign in', s: 'Your requests, proofs, payments and documents', h: '/sign-in', g: 'portals', w: 'login account advertiser' },
   { t: 'Create an account', s: 'Keep your requests and artwork in one place', h: '/sign-up', g: 'portals', w: 'register' }
