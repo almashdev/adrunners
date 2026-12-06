@@ -5,7 +5,7 @@ import { SCHEMA_MARKER } from './src/lib/schema-marker';
 // the Almash server, behind Caddy; Cloudflare is DNS and proxy only (docs/hosting/README.md).
 // The SEO grid reads the world place files at run time (src/lib/seo-grid/places.ts), so the standalone build must carry them.
 const PLACES = ['./node_modules/@almash/kit/data/world-places/*'];
-const GRID = ['/advertise', '/advertise/[...slug]', '/schedule', '/schedule/[...slug]', '/compare', '/compare/[...slug]', '/for', '/for/[...slug]', '/in', '/in/[...slug]', '/sitemap-grid.xml', '/sitemaps/[file]'];
+const GRID = ['/advertise', '/advertise/[...slug]', '/schedule', '/schedule/[...slug]', '/campaign', '/campaign/[...slug]', '/compare', '/compare/[...slug]', '/for', '/for/[...slug]', '/in', '/in/[...slug]', '/sitemap-grid.xml', '/sitemaps/[file]'];
 
 const config: NextConfig = {
   output: 'standalone',

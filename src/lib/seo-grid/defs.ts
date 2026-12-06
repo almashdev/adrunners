@@ -3,6 +3,7 @@
 // the estimate on the request page is the one price. A place AdRunners does not deliver to yet is "coming soon".
 import type { Brand, CompareGroup, Dim, Family, Item, UseCase } from './engine.ts';
 import type { Place } from './places.ts';
+import { CAMPAIGN } from './campaign.ts';
 
 const item = (slug: string, name: string, text: string, blurb: string, facts: Array<[string, string]>, tips: string[], aliases?: string[]): Item => ({ slug, name, text, blurb, facts, tips, aliases });
 const any = (slug: string, name: string): Item => item(slug, name, '', '', [], []);
@@ -77,4 +78,4 @@ export const serve = (p: Place): { served: boolean; line: string } => {
   if (served) return { served, line: `AdRunners delivers across the Greater Toronto Area, which includes ${p.name}. See the areas and the next open run on the distribution page.` };
   return { served, line: `AdRunners delivers across the Greater Toronto Area today. ${p.name} is coming soon, and a request for a run there is read by a person.` };
 };
-export const ADRUNNERS: Brand = { name: 'AdRunners', families: [ADVERTISE, SCHEDULE], useCases: USE_CASES, compare: COMPARE, serve, about: 'AdRunners prints door hangers and flyers and delivers them to households across the Greater Toronto Area.', cta: { label: 'Get an estimate', href: '/request' } };
+export const ADRUNNERS: Brand = { name: 'AdRunners', families: [ADVERTISE, SCHEDULE, CAMPAIGN], useCases: USE_CASES, compare: COMPARE, serve, about: 'AdRunners prints door hangers and flyers and delivers them to households across the Greater Toronto Area.', cta: { label: 'Get an estimate', href: '/request' } };

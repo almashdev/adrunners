@@ -15,7 +15,7 @@ import { placeBySlug, placeIndex, placeLabel, creditFor, type Place } from './pl
 export interface Item { slug: string; name: string; /** how it reads inside a phrase */ text: string; blurb: string; facts: Array<[string, string]>; tips: string[]; aliases?: string[] }
 export interface Dim { id: string; label: string; items: Item[] }
 export interface UseCase { slug: string; name: string; audience: string; blurb: string; tips: string[] }
-export interface Family { slug: string; name: string; dims: Dim[]; /** "2-bedroom condos with parking for monthly stays" */ phrase(sel: Item[]): string; valid?(sel: Item[]): boolean; cta: { label: string; href: string } }
+export interface Family { slug: string; name: string; dims: Dim[]; /** "2-bedroom condos with parking for monthly stays" */ phrase(sel: Item[]): string; valid?(sel: Item[]): boolean; /** Pages deeper than this many items are served noindex and stay out of the sitemaps */ sitemapDepth?: number; cta: { label: string; href: string } }
 export interface CompareGroup { slug: string; name: string; items: Item[]; /** "monthly rental" read in "<a> vs <b>" */ subject: string }
 export interface Serve { served: boolean; line: string }
 export interface Brand { name: string; families: Family[]; useCases: UseCase[]; compare: CompareGroup[]; serve(p: Place): Serve; about: string; cta: { label: string; href: string } }
@@ -189,16 +189,16 @@ export function resolve(brand: Brand, path: string): Resolved | null {
   for (let i = 1; i < canon.length; i++) { const it = fam.dims[i - 1]!.items.find((x) => x.slug === canon[i]); if (!it) return null; sel.push(it); }
   if (fam.valid && !fam.valid(sel)) return null;
   const page = build({ brand, kind: 'family', fam, sel, uc: uc ?? undefined, place: place ?? undefined, basePath: fullBase(), alias });
-  return { page, index: !alias && !uc && (!place || idx.coreSet.has(place.slug)) && page.facts >= 8 };
+  return { page, index: !alias && !uc && (!place || idx.coreSet.has(place.slug)) && page.facts >= 8 && (!fam.sitemapDepth || sel.length <= fam.sitemapDepth) };
 }
 
 // ---- counts and sitemap addresses -------------------------------------------------------------------------------------
 /** Every base page: the family prefixes, the comparisons and the use-case hubs. */
-export function basePaths(brand: Brand): string[] {
+export function basePaths(brand: Brand, core = false): string[] {
   const out: string[] = [];
   for (const f of brand.families) {
     const walk = (prefix: Item[], depth: number): void => {
-      if (depth > f.dims.length) return;
+      if (depth > (core ? (f.sitemapDepth ?? f.dims.length) : f.dims.length)) return;
       for (const it of f.dims[depth - 1]!.items) { const sel = [...prefix, it]; if (f.valid && !f.valid(sel)) continue; out.push(`/${f.slug}/${sel.map((s) => s.slug).join('/')}`); walk(sel, depth + 1); }
     };
     walk([], 1);
@@ -209,12 +209,14 @@ export function basePaths(brand: Brand): string[] {
 }
 const baseCache = new WeakMap<Brand, string[]>();
 export const bases = (brand: Brand): string[] => baseCache.get(brand) ?? (baseCache.set(brand, basePaths(brand)), baseCache.get(brand)!);
+const coreBaseCache = new WeakMap<Brand, string[]>();
+const coreBases = (brand: Brand): string[] => coreBaseCache.get(brand) ?? (coreBaseCache.set(brand, basePaths(brand, true)), coreBaseCache.get(brand)!);
 export const CORE_FILE = 50_000;
 export const corePlaces = (): Place[] => placeIndex().core;
-export const coreCount = (brand: Brand): number => bases(brand).length * corePlaces().length;
+export const coreCount = (brand: Brand): number => coreBases(brand).length * corePlaces().length;
 export const coreFiles = (brand: Brand): number => Math.ceil(coreCount(brand) / CORE_FILE);
 /** The i-th indexed address of the core: every base page in every core place (place-major). */
-export const coreUrl = (brand: Brand, i: number): string => { const b = bases(brand), c = corePlaces(); return `${b[i % b.length]}/in/${c[Math.floor(i / b.length)]!.slug}`; };
+export const coreUrl = (brand: Brand, i: number): string => { const b = coreBases(brand), c = corePlaces(); return `${b[i % b.length]}/in/${c[Math.floor(i / b.length)]!.slug}`; };
 /** How many addresses the grammar can serve: bases x synonyms x use cases x (no place + every place), plus hubs and area pairs. Arithmetic, nothing is stored. */
 export function addressable(brand: Brand): { bases: number; places: number; total: number; core: number } {
   const places = placeIndex().all.length; const al = aliasesOf(brand); const aliasCount = new Map<string, number>();

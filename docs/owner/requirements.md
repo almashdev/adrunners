@@ -287,3 +287,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "How is it that few when I've told you that I want it for every single neighborhood? It doesn't make sense that it's that little. It should be like in the billions, if not trillions of pages." and "follow that same structure for a jar and for the other businesses as well."
 - Rule: every page family multiplied by every neighbourhood and city (Canada and world states, coming soon where not served), by decoration or product dimensions and by use case; rendered on demand, sitemap index by family at 50,000 URLs a file, IndexNow, the long-tail gate (a position and a population). Real data only, no invented facts. No paid AI.
 - Done when: the grid is on the default branch, the audit and tests pass, and the count of addressable and sitemap pages is in docs/seo/grid.md.
+
+### REQ-025 AdRunners SEO grid: industry, format, scope, layout and service (platform REQ-071)
+- Status: in progress
+- Proof: src/lib/seo-grid/campaign.ts (the /campaign family), engine.ts (sitemapDepth), docs/seo/grid.md
+- Test: tests/unit/seo-grid.test.ts
+- Asked: Dec 6 00:50 Toronto
+- Owner: "Ad runners should have way higher numbers because it is flyer distribution multiplied by the use case. So like, for example, like what industry you're in and all of its synonyms, multiplied by it being a door hanger or in the door jam or a flyer or direct mail, multiplied by it being a portion of the campaign or the full campaign, a half page, a half, like just one side instead of the full thing, or the full thing. And there should be details on there about it being print only or distribution as well."
+- Rule: every industry (with its synonyms) x format (door hanger, door jamb, flyer, direct mail) x campaign scope (part or full) x layout (half page one side, or the full thing) x service (print only, distribution only, print and distribution) x every place; each page carries its own print and distribution details, never a swapped title.
+- Done when: the family is on the default branch, the audit and tests pass, and the new addressable and sitemap counts are in docs/seo/grid.md.

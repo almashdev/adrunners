@@ -13,6 +13,7 @@ export const hubGroups = (root: string): Group[] => {
 };
 export const HUBS: Record<string, { h1: string; intro: string; name: string }> = {
   advertise: { h1: 'Door hangers and flyers by size, paper and quantity', name: 'Ads', intro: 'Pick a product, then a size, a paper and a quantity. Each page explains the choice and shows it for any place in Canada, with the places AdRunners delivers to marked clearly.' },
+  campaign: { h1: 'Print and delivery campaigns by industry', name: 'Campaigns', intro: 'Pick your industry, then a format, a service, a campaign size and a layout. Each page says what AdRunners prints, what it delivers and what you do, for any place in Canada.' },
   schedule: { h1: 'Delivery schedules for door hangers and flyers', name: 'Schedules', intro: 'One drop, four drops a month or eight: what each schedule means for door hangers and flyers, and where AdRunners delivers.' },
   compare: { h1: 'Ad channel comparisons', name: 'Compare', intro: 'Flyers, door hangers, direct mail and digital ads side by side, the ways to deliver them, and places compared with their neighbours.' },
   for: { h1: 'AdRunners by advertiser', name: 'Use cases', intro: 'Restaurants, real estate, movers, gyms, contractors, clinics, events and campaigns: what to put on the card and when to deliver.' },
