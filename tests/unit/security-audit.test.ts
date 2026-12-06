@@ -110,6 +110,6 @@ describe('finding 9 and checklist 2', () => {
 
 describe('the kit token check requires iss', () => {
   it('the vendored kit refuses a token with no issuer', () => {
-    expect(readFileSync('packages/kit/src/auth/supabase-jwt.ts', 'utf8')).toContain("typeof c.iss !== 'string' || c.iss !==");
+    expect(readFileSync('node_modules/@almash/kit/src/auth/supabase-jwt.ts', 'utf8')).toContain("typeof c.iss !== 'string' || c.iss !==");
   });
 });
