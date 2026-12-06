@@ -23,7 +23,10 @@ export const creditFor = (p: Place): string => (p.geonameId >= OSM ? 'Place data
 export function placeIndex(): PlaceIndex {
   if (cache) return cache;
   const set = loadWorldPlaces(dir());
-  const rows = set.all();
+  // REQ-025 cap (Abbas Dec 6: "there's no point in having more than 1 billion pages per business", then "do it strategically"): flyers and door hangers are
+  // delivered in Canada, so the places are Canada, its provinces, its cities and the neighbourhoods that have a position and a population (3,621).
+  // Foreign places and neighbourhoods with no data are dropped.
+  const rows = set.all().filter((r) => r.country === 'CA' && (r.feature !== 'neighbourhood' || set.hasFacts(r.slug)));
   const countryName = new Map<string, string>(); const countrySlug = new Map<string, string>(); const regionName = new Map<string, string>(); const regionSlug = new Map<string, string>();
   for (const r of rows) {
     if (r.feature === 'country') { countryName.set(r.country, r.name); countrySlug.set(r.country, r.slug); }

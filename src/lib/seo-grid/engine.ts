@@ -55,7 +55,7 @@ const aliasMap = (brand: Brand): Map<string, Aliased> => {
   return out;
 };
 const aliasCache = new WeakMap<Brand, Map<string, Aliased>>();
-const aliasesOf = (b: Brand) => aliasCache.get(b) ?? (aliasCache.set(b, aliasMap(b)), aliasCache.get(b)!);
+export const aliasesOf = (b: Brand) => aliasCache.get(b) ?? (aliasCache.set(b, aliasMap(b)), aliasCache.get(b)!);
 
 // ---- page building ----------------------------------------------------------------------------------------------------
 interface Ctx { brand: Brand; kind: 'family' | 'compare'; fam?: Family; sel: Item[]; group?: CompareGroup; uc?: UseCase; place?: Place; basePath: string; alias?: Aliased }
