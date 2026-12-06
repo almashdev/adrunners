@@ -35,6 +35,7 @@ describe('SEO grid (REQ-071)', () => {
   it('keeps sampled pages within the SEO rules, positive and free of dashes', () => {
     const bases = basePaths(ADRUNNERS); const places = ['', '/in/canada-ontario-toronto', '/in/canada', '/for/restaurants/in/canada-ontario-mississauga'];
     for (let i = 0; i < bases.length; i += 7) for (const pl of places) {
+      if (pl.startsWith('/for') && bases[i]!.startsWith('/campaign/')) continue;
       const path = pl.startsWith('/for') ? (bases[i]!.startsWith('/for/') ? bases[i]! : `${bases[i]}${pl}`) : `${bases[i]}${pl}`;
       const r = get(path); expect(r, path).not.toBeNull(); const g = r!.page;
       expect(g.title.length, `${path} title`).toBeGreaterThanOrEqual(20); expect(g.title.length, `${path} title`).toBeLessThanOrEqual(52);
@@ -52,6 +53,12 @@ describe('SEO grid (REQ-071)', () => {
     expect(JSON.stringify(deep?.page.sections)).toMatch(/larger than the sizes on the rate card/); expect(deep?.page.title.length).toBeLessThanOrEqual(52);
     expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides/in/canada-ontario-toronto')?.index).toBe(false);
     expect(get('/campaign/roofing/direct-mail/nope')).toBeNull();
+    expect(get('/campaign/roofing/flyers/print-only/for/gyms')).toBeNull();
+    const far = placeIndex().all.find((p) => p.feature === 'city' && p.country === 'FR')!;
+    expect(get(`/campaign/roofing/flyers/print-only/in/${far.slug}`)?.index).toBe(false);
+    expect(get(`/campaign/roofing/flyers/print-only/full-campaign/in/${far.slug}`)).toBeNull();
+    expect(get('/campaign/roofing/flyers/print-only/full-campaign/in/canada-ontario-toronto')?.index).toBe(false);
+    expect(get('/campaign/roofing/flyers/print-only/full-campaign')?.page.links.flatMap((l) => l.links).some((l) => l.href.includes('/for/'))).toBe(false);
   });
   it('gives every indexed campaign page in one place a different title and description', () => {
     const long = placeIndex().core.filter((p) => p.feature === 'city' && p.name.length <= 12).reduce((x, y) => (y.name.length > x.name.length ? y : x));
