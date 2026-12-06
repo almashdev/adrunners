@@ -35,6 +35,8 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Text check (dashes, focused tests, secrets, words that do not belong)
         run: bash scripts/check-text.sh
+      - name: Check-in wording (pickup is the check-in, return is the check-out)
+        run: node packages/kit/bin/check-checkin-wording.mjs
       - name: Design rules (100vh, linear easing, hex borders, small inputs, hover outside hover media, motion over 300 ms)
         run: npm run check:design --if-present || node scripts/check-design.mjs
       - uses: gitleaks/gitleaks-action@v2
