@@ -5,7 +5,7 @@ import { setting } from '@/lib/site-types';
 import { rpc } from './db';
 import { siteData } from './site';
 
-// The ledger sweep (packages/ledger): every money event since the last minute is posted as one balanced entry, each once
+// The ledger sweep (@almash/kit/ledger): every money event since the last minute is posted as one balanced entry, each once
 // whatever runs twice. On the 1st the database returns last month's statement for Finance; it is sent in AdRunners' look.
 interface Notice { code: string; to: string[]; data: Record<string, unknown> }
 

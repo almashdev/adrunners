@@ -1,6 +1,6 @@
 import { currentStaff, door } from '@/server/staff';
 import { Refusal } from '@/server/db';
-import { ledgerPdf } from '@almash/ledger/pdf';
+import { ledgerPdf } from '@almash/kit/ledger/pdf';
 import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/staff/ledger';
 
 // A ledger view for the accountant, as CSV or PDF: the same read and tables as the Accounting page. The database checks
