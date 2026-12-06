@@ -3,5 +3,5 @@ import path from 'node:path';
 
 export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, 'src'), 'server-only': path.resolve(__dirname, 'tests/stubs/server-only.ts') } },
-  test: { include: ['tests/unit/**/*.test.ts'], environment: 'node' }
+  test: { include: ['tests/unit/**/*.test.ts'], environment: 'node', server: { deps: { inline: [/@almash\/kit/] } } }
 });
