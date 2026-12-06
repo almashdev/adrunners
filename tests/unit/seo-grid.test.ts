@@ -20,8 +20,8 @@ describe('SEO grid (REQ-071)', () => {
     expect(get('/advertise/door-hangers/nope')).toBeNull(); expect(get('/advertise/flyers/in/nowhere-land')).toBeNull(); expect(get('/for/political')?.index).toBe(true);
   });
   it('says coming soon for a place outside the service and still serves it', () => {
-    const far = placeIndex().all.find((p) => p.feature === 'city' && p.country === 'FR'); expect(far).toBeTruthy();
-    const f = get(`/advertise/flyers/in/${far!.slug}`); expect(f?.index).toBe(false); expect(f?.page.lead).toMatch(/coming soon/);
+    const far = placeIndex().all.find((p) => p.feature === 'city' && p.admin1 !== '08' && !placeIndex().coreSet.has(p.slug)) ?? placeIndex().all.find((p) => p.feature === 'region' && p.admin1 !== '08'); expect(far).toBeTruthy();
+    const f = get(`/advertise/flyers/in/${far!.slug}`); expect(f?.page.lead).toMatch(/coming soon/); expect(get('/advertise/flyers/in/france-ile-de-france-paris')).toBeNull();
   });
   it('compares channels, methods and neighbouring places', () => {
     expect(get('/compare/ad-channels/flyers-vs-direct-mail')).toBeNull(); expect(get('/compare/ad-channels/flyers-vs-door-hangers')).toBeNull();
@@ -30,7 +30,7 @@ describe('SEO grid (REQ-071)', () => {
     expect(get(`/compare/areas/${t.slug}/vs/${n.slug}`)).not.toBeNull(); expect(get(`/compare/areas/${t.slug}/vs/canada-ontario-ottawa`)).toBeNull();
   });
   it('counts addresses by arithmetic and every sitemap address resolves as indexable', () => {
-    const a = addressable(ADRUNNERS); expect(a.total).toBeGreaterThan(1_000_000_000); expect(coreFiles(ADRUNNERS)).toBe(Math.ceil(coreCount(ADRUNNERS) / CORE_FILE));
+    const a = addressable(ADRUNNERS); expect(a.total).toBeGreaterThan(100_000_000); expect(a.total).toBeLessThan(1_000_000_000); expect(coreFiles(ADRUNNERS)).toBe(Math.ceil(coreCount(ADRUNNERS) / CORE_FILE));
     for (const i of [0, 1, coreCount(ADRUNNERS) - 1, 123_456]) { const r = get(coreUrl(ADRUNNERS, i)); expect(r, coreUrl(ADRUNNERS, i)).not.toBeNull(); expect(r!.index, coreUrl(ADRUNNERS, i)).toBe(true); }
   });
   it('keeps sampled pages within the SEO rules, positive and free of dashes', () => {
@@ -50,16 +50,13 @@ describe('SEO grid (REQ-071)', () => {
     expect(get('/campaign/pizzeria/doorjamb/distribution-only')?.index).toBe(false);
     const syn = get('/campaign/pizzeria/door-jam/distribution-only'); expect(syn?.index).toBe(false); expect(syn?.page.canonical).toBe('/campaign/restaurants/door-jamb/distribution-only');
     expect(JSON.stringify(syn?.page.sections)).toMatch(/already printed/);
-    const deep = get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides'); expect(deep?.index).toBe(false);
-    expect(JSON.stringify(deep?.page.sections)).toMatch(/larger than the sizes on the rate card/); expect(deep?.page.title.length).toBeLessThanOrEqual(52);
-    expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides/in/canada-ontario-toronto')?.index).toBe(false);
+    expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign')).toBeNull(); expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides')).toBeNull();
     expect(get('/campaign/roofing/direct-mail/nope')).toBeNull();
     expect(get('/campaign/roofing/flyers/print-only/for/gyms')).toBeNull();
-    const far = placeIndex().all.find((p) => p.feature === 'city' && p.country === 'FR')!;
-    expect(get(`/campaign/roofing/flyers/print-only/in/${far.slug}`)?.index).toBe(false);
-    expect(get(`/campaign/roofing/flyers/print-only/full-campaign/in/${far.slug}`)).toBeNull();
-    expect(get('/campaign/roofing/flyers/print-only/full-campaign/in/canada-ontario-toronto')?.index).toBe(false);
-    expect(get('/campaign/roofing/flyers/print-only/full-campaign')?.page.links.flatMap((l) => l.links).some((l) => l.href.includes('/for/'))).toBe(false);
+    // scope and layout are no longer page levels (REQ-084 cap)
+    expect(get(`/campaign/roofing/flyers/print-only/in/canada-ontario-toronto`)?.index).toBe(true);
+    expect(get('/campaign/roofing/flyers/print-only/full-campaign/in/canada-ontario-toronto')).toBeNull();
+    expect(get("/campaign/roofing/flyers/print-only")?.page.links.flatMap((l) => l.links).some((l) => l.href.includes("/for/"))).toBe(false);
   });
   it('gives every indexed campaign page in one place a different title and description', () => {
     const long = placeIndex().core.filter((p) => p.feature === 'city' && p.name.length <= 12).reduce((x, y) => (y.name.length > x.name.length ? y : x));
@@ -92,6 +89,5 @@ describe('SEO grid (REQ-071)', () => {
     const h = b.sections.find((x) => x.id === 'holidays')!; expect(h.timeline?.map((e) => `${e.title} ${e.when}`)).toEqual(expect.arrayContaining(['Good Friday April 3', 'Family Day February 16', 'Victoria Day May 18', 'Labour Day September 7', 'Thanksgiving October 12']));
     expect(boardForPath('/campaign/restaurants/flyers', null)!.sections.map((x) => x.id)).not.toContain('prices-print');
     expect(ids).not.toContain('cultural-calendar'); expect(ids).not.toContain('bylaws'); expect(ids).not.toContain('mailboxes');
-    const far = placeIndex().all.find((p) => p.feature === 'city' && p.country === 'FR')!; expect(boardForPath(`/campaign/restaurants/flyers/in/${far.slug}`, site)!.sections.map((x) => x.id)).not.toContain('holidays');
   });
 });
