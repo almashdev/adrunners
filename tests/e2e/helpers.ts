@@ -6,7 +6,7 @@ import { whitePng } from '../fixtures/png';
 /** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. Entrance fades are let finish first: a frame
  * caught half way through a fade is not what a reader sees (endless loops such as the marquee are left running). */
 export async function axe(page: Page, name: string) {
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target.join(' ')})`), `axe on ${name}`).toEqual([]);
 }
