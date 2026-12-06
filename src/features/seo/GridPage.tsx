@@ -4,12 +4,14 @@ import { VizBoard } from '@almash/kit/seo-viz'
 import '@almash/kit/seo-viz/viz.css'
 import '@almash/kit/seo-viz/viz-standalone.css'
 import { boardForPath } from '@/lib/seo-grid/board'
+import { siteData } from '@/server/site'
 import { btn, card, h2, Page } from '@/features/site/Page'
 import type { GridPage as GridData } from '@/lib/seo-grid/engine'
 
 // One page of the SEO grid (REQ-071). Every sentence comes from the dimension tables and the place data; see src/lib/seo-grid.
-export function GridView({ page, tag = 'Ads and delivery' }: { page: GridData; tag?: string }) {
-  const board = boardForPath(page.path)
+export async function GridView({ page, tag = 'Ads and delivery' }: { page: GridData; tag?: string }) {
+  const site = await siteData().catch(() => null)
+  const board = boardForPath(page.path, site)
   return (
     <Page tag={tag} title={page.h1} lead={page.lead} trail={page.trail} path={page.path} nodes={[page.faqs.length >= 3 ? faq(page.faqs) : null]}>
       <p className="mb-10"><Link href={page.cta.href} className={btn}>{page.cta.label}</Link></p>
