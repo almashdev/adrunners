@@ -71,7 +71,7 @@ export const LAYOUTS: Item[] = [
 ];
 
 export const CAMPAIGN: Family = {
-  slug: 'campaign', name: 'Print and distribution campaigns', sitemapDepth: 3,
+  slug: 'campaign', name: 'Print and distribution campaigns', sitemapDepth: 3, noUseCases: true, deepCanadaOnly: true,
   dims: [{ id: 'industry', label: 'Industry', items: INDUSTRIES.map(industry) }, { id: 'format', label: 'Format', items: FORMATS }, { id: 'service', label: 'Service', items: SERVICES }, { id: 'scope', label: 'Scope', items: SCOPES }, { id: 'layout', label: 'Layout', items: LAYOUTS }] as Dim[],
   phrase: (s) => `${s[0]!.text} ${s[1] ? s[1].text : 'campaigns'}${[s[2], s[3], s[4]].filter(Boolean).map((i) => `, ${i!.text}`).join('')}`,
   cta: { label: 'Get an estimate', href: '/request' }
