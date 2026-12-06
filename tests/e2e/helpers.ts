@@ -34,8 +34,10 @@ export async function staffSignIn(page: Page, role: 'admin' | 'sales' | 'operati
   await page.request.post(`${process.env.E2E_CONTROL_URL}/become`, { data: { role } });
   // the "What's new" pop-up opens once for a person who has not seen the release and blocks the page behind it: the tests
   // that are not about it start with every staff row marked as having seen it
-  if (!o.showNews) sql(`insert into app.staff_release_seen (staff_id, release) select id, 'p2026-12-05' from app.staff on conflict do nothing`);
   await page.goto('/staff');
+  // the staff row may only exist after the first visit, so mark it now and load the page again (a pop-up that already
+  // opened has marked itself, the reload then shows none)
+  if (!o.showNews) { sql(`insert into app.staff_release_seen (staff_id, release) select id, 'p2026-12-05' from app.staff on conflict do nothing`); await page.reload(); }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page).toHaveURL(/\/staff/);
 }
