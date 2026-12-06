@@ -3,7 +3,7 @@ import { clearVisitorLimit, axe, shape, sql, unique } from './helpers';
 
 test.beforeEach(clearVisitorLimit);
 
-const PAGES = ['/', '/areas', '/areas/oakville', '/pricing', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/careers', '/privacy', '/terms', '/sign-in', '/sign-up', '/reset-password',
+const PAGES = ['/', '/areas', '/areas/oakville', '/pricing', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/careers', '/privacy', '/terms', '/cancellation', '/sign-in', '/sign-up', '/reset-password',
   '/distribution', '/distribution/door-hangers', '/distribution/door-hangers/oakville', '/distribution/door-hangers/ajax'];
 
 test.describe('public pages', () => {
