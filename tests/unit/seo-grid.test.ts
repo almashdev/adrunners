@@ -42,4 +42,26 @@ describe('SEO grid (REQ-071)', () => {
       expect(negativeHits(JSON.stringify([g.lead, g.sections, g.faqs])), path).toEqual([]); expect(new RegExp(String.fromCharCode(91, 0x2014, 0x2013, 93)).test(JSON.stringify(g)), `${path} dash`).toBe(false);
     }
   });
+  it('builds the campaign family: industry synonyms, services, scope, layout, depth gate (REQ-025)', () => {
+    const a = get('/campaign/restaurants/door-jamb/print-only'); expect(a?.index).toBe(true);
+    expect(a?.page.h1).toMatch(/restaurant door jamb, print only/i); expect(JSON.stringify(a?.page.sections)).toMatch(/hands them back/);
+    expect(get('/campaign/pizzeria/doorjamb/distribution-only')?.index).toBe(false);
+    const syn = get('/campaign/pizzeria/door-jam/distribution-only'); expect(syn?.index).toBe(false); expect(syn?.page.canonical).toBe('/campaign/restaurants/door-jamb/distribution-only');
+    expect(JSON.stringify(syn?.page.sections)).toMatch(/already printed/);
+    const deep = get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides'); expect(deep?.index).toBe(false);
+    expect(JSON.stringify(deep?.page.sections)).toMatch(/larger than the sizes on the rate card/); expect(deep?.page.title.length).toBeLessThanOrEqual(52);
+    expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides/in/canada-ontario-toronto')?.index).toBe(false);
+    expect(get('/campaign/roofing/direct-mail/nope')).toBeNull();
+  });
+  it('gives every indexed campaign page in one place a different title and description', () => {
+    const long = placeIndex().core.filter((p) => p.feature === 'city' && p.name.length <= 12).reduce((x, y) => (y.name.length > x.name.length ? y : x));
+    for (const slug of ['canada-ontario-toronto', long.slug]) {
+      const seen = new Set<string>(); const desc = new Set<string>(); let n = 0;
+      for (const base of basePaths(ADRUNNERS, true)) {
+        if (!base.startsWith('/campaign/')) continue; const u = `${base}/in/${slug}`;
+        const g = get(u)!.page; n++; expect(seen.has(g.title), `${u} title`).toBe(false); expect(desc.has(g.description), `${u} description`).toBe(false); seen.add(g.title); desc.add(g.description);
+      }
+      expect(n).toBeGreaterThan(600);
+    }
+  });
 });
