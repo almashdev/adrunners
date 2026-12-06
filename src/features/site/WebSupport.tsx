@@ -46,7 +46,7 @@ export function WebSupport() {
 
             <Link
               href="/contact"
-              className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl border-2 border-black px-6 py-3
+              className="btn btn--primary btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl border-2 border-black px-6 py-3
                 font-semibold text-black transition-all duration-200 hover:bg-black hover:text-white hover:-translate-y-0.5"
             >
               Ask About This Add-On <span aria-hidden="true">→</span>

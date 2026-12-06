@@ -57,7 +57,7 @@ export function FinalCTA() {
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
             href="/contact"
-            className="btn-shimmer group rounded-xl bg-brand-dark px-8 py-4 font-semibold text-white
+            className="btn btn--primary btn-shimmer group rounded-xl bg-brand-dark px-8 py-4 font-semibold text-white
               transition-all duration-200 hover:bg-brand-deep hover:shadow-xl hover:shadow-brand/30
               hover:-translate-y-0.5"
           >

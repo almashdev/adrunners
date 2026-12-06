@@ -219,7 +219,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting} title={isSubmitting ? 'One moment: this is still working.' : undefined}
-                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-4
+                  className="btn btn--primary btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-4
                     font-semibold text-white transition-all duration-200 hover:bg-brand-deep
                     hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5
                     disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"

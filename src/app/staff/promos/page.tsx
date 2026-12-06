@@ -41,7 +41,7 @@ export default async function Promos() {
                 <div><label className={lbl} htmlFor="p_ends">Last day</label><input id="p_ends" name="ends" type="date" className={sinput} /></div>
                 <div><label className={lbl} htmlFor="p_max">Most uses</label><input id="p_max" name="max_uses" inputMode="numeric" className={sinput} /></div>
               </div>
-              <label className="flex items-center gap-2 text-sm text-black"><input type="checkbox" name="first_run_only" value="true" className="h-5 w-5 accent-brand-dark" /> First run only</label>
+              <label className="flex items-center gap-2 text-sm text-black"><input type="checkbox" role="switch" name="first_run_only" value="true" className="switch" /> First run only</label>
             </Act>
           </Panel>)}
       </div>

@@ -37,6 +37,6 @@ export function Page({ tag, title, lead, trail, path, nodes, children }: { tag: 
   )
 }
 
-export const btn = 'btn-shimmer inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-deep'
+export const btn = 'btn btn--primary btn-shimmer inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-deep'
 export const h2 = 'font-display text-2xl font-extrabold tracking-tight text-black'
 export const card = 'rounded-2xl border border-border bg-cream p-6'
