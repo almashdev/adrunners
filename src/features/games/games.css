@@ -174,5 +174,5 @@
 /* the prize card (modal) and the saved-prize badge */
 /* the game is a card at the bottom left (REQ-091); position comes from @almash/kit/ui/float.css via data-ak-card */
 .adg-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .6rem 1.1rem; border-radius: 12px; border: 2px solid color-mix(in srgb, #0d0d0d 100%, transparent); font-weight: 700; cursor: pointer; background: #fff; color: #0d0d0d; }
-.adg-btn--primary { background: #2b92d9; border-color: #2b92d9; color: #fff; }
+.adg-btn--primary { background: #2b92d9; border-color: #2b92d9; color: #0d0d0d; }
 .adg-btn:disabled { opacity: .6; cursor: default; }
