@@ -4,12 +4,23 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MuteButton, buzz, confetti, play as sfx } from '@almash/kit/fx'
+import dynamic from 'next/dynamic'
 import { useSite } from '@/features/site/SiteContext'
 import { Consent, resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
 
-// The discount game: pick one of three cards to reveal a discount on a first run. It shows once a visit, after the set
+// The discount game (REQ-092: a different game each visit, cycling through the kit's twelve; REQ-091: a card at the bottom left). Pick one of three cards to reveal a discount on a first run. It shows once a visit, after the set
 // seconds or when a visitor on a computer moves to leave, never on pages where someone is paying, signing in or filling
 // the request form, and never again once played or closed (closing waits a week). The prize is drawn on the server.
+const Stage = dynamic(() => import('./GameStage'), { ssr: false })
+// the kit's games; the prize is drawn on the server when the code is claimed, so every game ends on "a discount"
+const KINDS = ['wheel', 'doors', 'scratch', 'blackjack', 'cups', 'plinko', 'pack', 'coin', 'dice', 'slots', 'drop', 'mystery'] as const
+type Kind = (typeof KINDS)[number]
+const LAST = 'adr_game_last'
+/** The next game after the one this browser saw last: the games take turns, never the same one twice in a row. */
+const nextKind = (): Kind => { try { const i = KINDS.indexOf((window.localStorage.getItem(LAST) ?? '') as Kind); const k = KINDS[(i + 1 + Math.floor(Math.random() * 3)) % KINDS.length]; window.localStorage.setItem(LAST, k); return k } catch { return 'wheel' } }
+/** ?game=show&kind=wheel opens that game (the tests need a known one). */
+const forcedKind = (): Kind | null => { const k = new URLSearchParams(window.location.search).get('kind'); return KINDS.find((x) => x === k) ?? null }
+const WIN = { key: 'discount', short: 'WIN', label: 'a discount' }
 const QUIET = /^\/(pay|my-request|account|sign-in|sign-up|reset-password|request|auth|unsubscribe)(\/|$)/
 const KEY = 'adr_game'
 const read = () => { try { return window.localStorage.getItem(KEY) } catch { return 'off' } }
@@ -24,8 +35,8 @@ export function GamePopup() {
   const path = usePathname() ?? '/'
   const [open, setOpen] = useState(false)
   const [card, setCard] = useState<number | null>(null)
-  // the card just picked turns over (a short flip) before the form opens; with reduced motion the form opens at once
-  const [flip, setFlip] = useState<number | null>(null)
+  const [kind, setKind] = useState<Kind>('wheel')
+  const [reduced, setReduced] = useState(false)
   const [form, setForm] = useState({ email: '', name: '', phone: '', remind: true, consent: false, website: '', turnstile: '' })
   const [state, setState] = useState<{ busy: boolean; error?: string; won?: { code: string; prize: string; ends_at: string } }>({ busy: false })
   const box = useRef<HTMLDivElement>(null)
@@ -53,13 +64,8 @@ export function GamePopup() {
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   })
-  function pick(i: number) {
-    sfx('whoosh'); buzz(10)
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || ['reduced', 'off'].includes(document.documentElement.dataset.motion ?? '')
-    if (calm) { setCard(i); return }
-    setFlip(i)
-    window.setTimeout(() => { sfx('reveal'); setCard(i) }, 650)
-  }
+  // each time the card opens, the next game takes its turn
+  useEffect(() => { if (open) { setKind(forcedKind() ?? nextKind()); setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches || ['reduced', 'off'].includes(document.documentElement.dataset.motion ?? '')) } }, [open])
   // the win: a sound, a short buzz and a burst of confetti (kit fx: muted with the sound switch, none with reduced motion)
   useEffect(() => { if (state.won) { sfx('win'); buzz(24); confetti({ colors: ['#2b92d9', '#ffffff', '#0d0d0d', '#8fd0f7'], count: 90, y: 0.55 }) } }, [state.won])
   function close() { setOpen(false); if (!state.won) write(String(Date.now() + 7 * 86_400_000)) }
@@ -81,10 +87,10 @@ export function GamePopup() {
   if (!open) return null
   const input = 'mt-1 min-h-[48px] w-full rounded-xl border border-border bg-white px-3 text-black'
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
-      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="game-h" data-testid="game" className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+    <div data-ak-card="" data-ak-kind="game" className="w-[min(28rem,calc(100vw-2rem))]">
+      <div ref={box} role="dialog" aria-modal="false" aria-labelledby="game-h" data-testid="game" className="max-h-[calc(100dvh-6rem)] w-full overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="game-h" className="font-display text-2xl font-extrabold text-black">{state.won ? 'You won' : 'Pick a card, win a discount'}</h2>
+          <h2 id="game-h" className="font-display text-2xl font-extrabold text-black">{state.won ? 'You won' : card === null ? 'Play, win a discount' : 'You won a discount'}</h2>
           <span className="inline-flex items-center gap-1"><MuteButton />
           <button type="button" onClick={close} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-2xl leading-none text-mid hover:text-black" aria-label="Close the game">×</button></span>
         </div>
@@ -97,15 +103,12 @@ export function GamePopup() {
           </div>
         ) : card === null ? (
           <>
-            <p className="mt-2 text-sm text-mid">One card hides a discount on your first run with us. Every card wins something.</p>
-            <div className="mt-5 grid grid-cols-3 gap-3 adc-row">{[0, 1, 2].map((i) => (
-              <button key={i} type="button" onClick={() => pick(i)} disabled={flip !== null} aria-label={`Pick card ${i + 1}`} data-flip={flip === i ? 'true' : undefined} className="adc">
-                <span className="adc__in"><span className="adc__face adc__front">?</span><span className="adc__face adc__back" aria-hidden="true"><i /></span></span>
-              </button>))}</div>
+            <p className="mt-2 text-sm text-mid">Play for a discount on your first run with us. Every play wins something.</p>
+            <div className="mt-4"><Stage kind={kind} prize={WIN} prizes={[WIN]} reduced={reduced} onReveal={() => setCard(0)} /></div>
           </>
         ) : (
           <form onSubmit={play} className="mt-3 space-y-3">
-            <p className="text-sm text-black">Card {card + 1} it is. Where should we send your code?</p>
+            <p className="text-sm text-black">You won a discount. Where should we send your code?</p>
             <Trap value={form.website} onChange={(v) => setForm({ ...form, website: v })} />
             <div><label htmlFor="game-email" className="block text-sm font-semibold text-black">Email</label><input id="game-email" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={input} /></div>
             <div><label htmlFor="game-name" className="block text-sm font-semibold text-black">Name (optional)</label><input id="game-name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={input} /></div>
@@ -113,7 +116,7 @@ export function GamePopup() {
             <label className="flex items-start gap-3 text-sm text-mid"><input type="checkbox" checked={form.remind} onChange={(e) => setForm({ ...form, remind: e.target.checked })} className="mt-1 h-4 w-4 accent-[var(--brand)]" /><span>Remind me before my code ends.</span></label>
             <Consent id="game-consent" checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} />
             <Turnstile onToken={onToken} />
-            <button type="submit" disabled={state.busy} className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep disabled:opacity-60">{state.busy ? 'Turning your card' : 'Turn my card'}</button>
+            <button type="submit" disabled={state.busy} className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep disabled:opacity-60">{state.busy ? 'Sending your code' : 'Send my code'}</button>
             {state.error && <p role="alert" className="text-sm font-semibold text-red-700">{state.error}</p>}
           </form>
         )}
