@@ -117,13 +117,13 @@ test('the advertiser asks to move a slot; Sales approve it; Finance records an e
 
 test('the discount game gives a code that fills the request form', async ({ page }) => {
   const email = `${unique('game')}@example.test`;
-  await page.goto('/?game=show');
+  await page.goto('/?game=show&kind=wheel');
   const game = page.getByTestId('game');
   await expect(game).toBeVisible();
   await axe(page, 'discount game');
-  await page.getByRole('button', { name: 'Pick card 2' }).click();
+  await game.getByTestId('game-action').click(); // the wheel spins and stops on the win
   await game.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByRole('button', { name: 'Turn my card' }).click();
+  await page.getByRole('button', { name: 'Send my code' }).click();
   await expect(page.getByTestId('game-won')).toContainText(/WIN-[0-9A-F]{6}/);
   await page.getByRole('link', { name: 'Use it on a slot request' }).click();
   await expect(page.getByLabel('Promo code (optional)')).toHaveValue(/^WIN-/);

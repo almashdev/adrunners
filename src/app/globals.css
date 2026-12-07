@@ -566,17 +566,6 @@ html[data-motion="reduced"] .hs__hanger { opacity: 1; }
 
 
 /* The discount game's cards: a card turns over when picked (REQ-069). Transform only; plain with reduced motion. */
-.adc { position: relative; aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; cursor: pointer; perspective: 700px; border-radius: 0.75rem; }
-.adc__in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
-.adc__face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 0.75rem; backface-visibility: hidden; font-family: var(--font-display, inherit); font-size: 2rem; font-weight: 800; box-shadow: 0 4px 10px rgb(0 0 0 / 0.18); }
-.adc__front { background: var(--color-brand-dark, #1a6fb0); color: #fff; }
-.adc__back { background: #fff; border: 2px solid var(--color-brand, #2b92d9); transform: rotateY(180deg); }
-.adc__back i { width: 1.1rem; height: 2.6rem; border-radius: 0.25rem 0.25rem 0.4rem 0.4rem; background: var(--color-brand, #2b92d9); display: block; }
-.adc[data-flip="true"] .adc__in { transform: rotateY(180deg); }
-.adc:disabled:not([data-flip]) { opacity: 0.5; }
-@media (hover: hover) { .adc:not(:disabled):hover .adc__in { transform: translate3d(0, -4px, 0); } }
-@media (prefers-reduced-motion: reduce) { .adc__in { transition: none; } }
-html[data-motion="reduced"] .adc__in { transition: none; }
 
 /* Search dialog footer: kit default muted is cream here, use a readable grey. */
 .aksr{--muted:#6b6660}
