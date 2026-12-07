@@ -1,5 +1,5 @@
 import 'server-only';
-import { localModel, runAgent, STEP_SCHEMA, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
+import { rulesAgent, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
 import { cleanLead } from '@almash/kit/track';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
@@ -7,7 +7,7 @@ import { longDate, queue } from './capture';
 import { rpc } from './db';
 import { siteData } from './site';
 
-// Live chat on adrunners.ca (kit chat, migration 0052). The assistant is the server's own model (LLM_URL). It answers
+// Live chat on adrunners.ca (kit chat, migration 0052). The assistant runs in plain code (kit rulesAgent, REQ-086), no model. It answers
 // from the facts below and the open runs the site shows, never states a price (the calculator and the pricing page do),
 // and hands over to a person for anything else. A chat that leaves contact details becomes a lead, the same way the
 // contact form does.
@@ -88,18 +88,12 @@ export async function adrunnersChat(): Promise<BrandChat> {
   };
 }
 
-/** The visitor route's dependencies: the assistant runs on the server's own model (LLM_URL, LLM_MODEL). */
+/** The visitor route's dependencies: the assistant answers from the facts in plain code (no model). */
 export async function visitorDeps(): Promise<VisitorDeps> {
   const brand = await adrunnersChat();
-  const base = env.llmUrl, model = env.llmModel;
   return {
     db: chatDb,
     greeting: () => 'Hi, this is the AdRunners assistant. Ask about areas, run dates or how it works, or ask for a person.',
-    answer: async (st, text) => {
-      // without LLM_URL and LLM_MODEL the common questions (price, areas, how it works) still answer from the facts; anything else goes to a person
-      const ask = base && model ? localModel({ base, model, schema: STEP_SCHEMA })
-        : async () => ({ ok: false as const, reason: 'unavailable' as const, message: 'The local model is not set up (LLM_URL and LLM_MODEL)' });
-      return runAgent(brand, ask, { history: st.history, text, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone });
-    }
+    answer: async (st, text) => rulesAgent(brand, { history: st.history, text, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone })
   };
 }
