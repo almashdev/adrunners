@@ -2,7 +2,8 @@
 // each block with native components (apps/adrunners-native/src/blocks, which mirrors these kinds). Pure types and checks.
 export type Href = string; // a site path ("/pricing"), "tel:", "mailto:" or an https link to another site
 export interface Cta { label: string; href: Href; kind?: 'primary' | 'quiet' }
-export interface Card { title: string; body?: string; image?: string; href?: Href; badge?: string }
+export interface Card { title: string; body?: string; image?: string; href?: Href; badge?: string; icon?: string; number?: string }
+export type RichPart = string | { href: Href; text: string }
 export type Block =
   | { kind: 'hero'; eyebrow?: string; title: string; lead?: string; image?: string; alt?: string; ctas?: Cta[] }
   | { kind: 'heading'; level: 2 | 3; text: string }
@@ -18,8 +19,16 @@ export type Block =
   | { kind: 'cta'; title: string; body?: string; ctas: Cta[] }
   | { kind: 'links'; title?: string; items: Array<{ label: string; href: Href; detail?: string }> }
   | { kind: 'form'; name: string; props?: Record<string, string | number | boolean | null> }
-  | { kind: 'divider' };
-export const BLOCK_KINDS = ['hero', 'heading', 'text', 'list', 'cards', 'table', 'stats', 'bars', 'faq', 'image', 'notice', 'cta', 'links', 'form', 'divider'] as const;
+  | { kind: 'divider' }
+  // Added by the site area (REQ-094), after the first fifteen: the home page's motion pieces, a paragraph with links, a section
+  // header, a dark or light panel and the footer.
+  | { kind: 'rich'; parts: RichPart[]; quiet?: boolean }
+  | { kind: 'showcase'; badge?: string; title: { before: string; accent: string; after: string }; lead: string; ctas: Cta[]; stats: Array<{ value: string; label: string }>; tag?: string }
+  | { kind: 'marquee'; items: string[] }
+  | { kind: 'section'; tag?: string; title: string; lead?: string; id?: string }
+  | { kind: 'panel'; title: string; accent?: string; body?: string; points?: Array<{ icon?: string; text: string }>; ctas?: Cta[]; dark?: boolean; logo?: boolean; tag?: string; note?: string[] }
+  | { kind: 'footer'; links: Array<{ label: string; href: Href }>; phone?: string; copy: string };
+export const BLOCK_KINDS = ['hero', 'heading', 'text', 'list', 'cards', 'table', 'stats', 'bars', 'faq', 'image', 'notice', 'cta', 'links', 'form', 'divider', 'rich', 'showcase', 'marquee', 'section', 'panel', 'footer'] as const;
 
 export interface PageDoc { path: string; title: string; description?: string; trail?: Array<[string, Href?]>; blocks: Block[] }
 
