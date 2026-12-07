@@ -5,13 +5,13 @@ export interface CardItem { title: string; body?: string; image?: string; href?:
 export type RichPart = string | { href: Href; text: string }
 export type Block =
   | { kind: 'hero'; eyebrow?: string; title: string; lead?: string; image?: string; alt?: string; ctas?: Cta[] }
-  | { kind: 'heading'; level: 2 | 3; text: string }
+  | { kind: 'heading'; level: 2 | 3; text: string; eyebrow?: string }
   | { kind: 'text'; text: string; quiet?: boolean }
   | { kind: 'list'; style: 'bullets' | 'steps' | 'checks'; items: string[] }
   | { kind: 'cards'; items: CardItem[] }
   | { kind: 'table'; head: string[]; rows: string[][] }
-  | { kind: 'stats'; items: Array<{ label: string; value: string }> }
-  | { kind: 'bars'; title?: string; unit?: string; items: Array<{ label: string; value: number }> }
+  | { kind: 'stats'; items: Array<{ label: string; value: string; unit?: string }> }
+  | { kind: 'bars'; title?: string; unit?: string; max?: number; items: Array<{ label: string; value: number; text?: string }> }
   | { kind: 'faq'; items: Array<{ q: string; a: string }> }
   | { kind: 'image'; src: string; alt: string; ratio?: number }
   | { kind: 'notice'; tone: 'ok' | 'warn' | 'bad'; text: string }
@@ -24,5 +24,6 @@ export type Block =
   | { kind: 'marquee'; items: string[] }
   | { kind: 'section'; tag?: string; title: string; lead?: string; id?: string }
   | { kind: 'panel'; title: string; accent?: string; body?: string; points?: Array<{ icon?: string; text: string }>; ctas?: Cta[]; dark?: boolean; logo?: boolean; tag?: string; note?: string[] }
-  | { kind: 'footer'; links: Array<{ label: string; href: Href }>; phone?: string; copy: string };
+  | { kind: 'footer'; links: Array<{ label: string; href: Href }>; phone?: string; copy: string }
+  | { kind: 'timeline'; items: Array<{ when: string; title: string; sub?: string; href?: Href }> };
 export interface PageDoc { path: string; title: string; description?: string; trail?: Array<[string, Href?]>; blocks: Block[] }

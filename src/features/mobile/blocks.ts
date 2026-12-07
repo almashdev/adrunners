@@ -6,13 +6,13 @@ export interface Card { title: string; body?: string; image?: string; href?: Hre
 export type RichPart = string | { href: Href; text: string }
 export type Block =
   | { kind: 'hero'; eyebrow?: string; title: string; lead?: string; image?: string; alt?: string; ctas?: Cta[] }
-  | { kind: 'heading'; level: 2 | 3; text: string }
+  | { kind: 'heading'; level: 2 | 3; text: string; eyebrow?: string }
   | { kind: 'text'; text: string; quiet?: boolean }
   | { kind: 'list'; style: 'bullets' | 'steps' | 'checks'; items: string[] }
   | { kind: 'cards'; items: Card[] }
   | { kind: 'table'; head: string[]; rows: string[][] }
-  | { kind: 'stats'; items: Array<{ label: string; value: string }> }
-  | { kind: 'bars'; title?: string; unit?: string; items: Array<{ label: string; value: number }> }
+  | { kind: 'stats'; items: Array<{ label: string; value: string; unit?: string }> }
+  | { kind: 'bars'; title?: string; unit?: string; max?: number; items: Array<{ label: string; value: number; text?: string }> }
   | { kind: 'faq'; items: Array<{ q: string; a: string }> }
   | { kind: 'image'; src: string; alt: string; ratio?: number }
   | { kind: 'notice'; tone: 'ok' | 'warn' | 'bad'; text: string }
@@ -28,7 +28,7 @@ export type Block =
   | { kind: 'section'; tag?: string; title: string; lead?: string; id?: string }
   | { kind: 'panel'; title: string; accent?: string; body?: string; points?: Array<{ icon?: string; text: string }>; ctas?: Cta[]; dark?: boolean; logo?: boolean; tag?: string; note?: string[] }
   | { kind: 'footer'; links: Array<{ label: string; href: Href }>; phone?: string; copy: string };
-export const BLOCK_KINDS = ['hero', 'heading', 'text', 'list', 'cards', 'table', 'stats', 'bars', 'faq', 'image', 'notice', 'cta', 'links', 'form', 'divider', 'rich', 'showcase', 'marquee', 'section', 'panel', 'footer'] as const;
+export const BLOCK_KINDS = ['hero', 'heading', 'text', 'list', 'cards', 'table', 'stats', 'bars', 'faq', 'image', 'notice', 'cta', 'links', 'form', 'divider', 'timeline', 'rich', 'showcase', 'marquee', 'section', 'panel', 'footer'] as const;
 
 export interface PageDoc { path: string; title: string; description?: string; trail?: Array<[string, Href?]>; blocks: Block[] }
 

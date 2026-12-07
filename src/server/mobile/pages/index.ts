@@ -4,3 +4,4 @@ export * from './registry';
 
 // Areas: add one import line per file here (each file calls registerPage at load).
 import './site';
+import './seo';
