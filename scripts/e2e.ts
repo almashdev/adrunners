@@ -26,6 +26,11 @@ const overflow = code === 0 ? await new Promise<number>((resolve) => {
   const p = spawn('node', ['node_modules/@almash/kit/bin/seo-overflow.mjs', '--scope', '.vz-faq', '--max-files', '6', '--max-pages', '60'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
   p.on('exit', (c) => resolve(c ?? 1));
 }) : code;
+// Floating parts never overlap (REQ-086, kit 0.15.0): the game popup, the chat and the help card, at 375 and 1440
+const floats = overflow === 0 ? await new Promise<number>((resolve) => {
+  const p = spawn('node', ['node_modules/@almash/kit/bin/float-overlap.mjs', '--wait', '4'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
+  p.on('exit', (c) => resolve(c ?? 1));
+}) : overflow;
 control.close();
 await S.stop();
-process.exit(overflow);
+process.exit(floats);
