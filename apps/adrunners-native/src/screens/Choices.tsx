@@ -40,7 +40,7 @@ export function Choices({ back }: { back: () => void }) {
   }
   return (
     <ScrollView>
-      <Screen>
+      <Screen scroll={false}>
         <H1>What we send you</H1>
         {view === null ? <Skeleton rows={5} /> : (
           <>

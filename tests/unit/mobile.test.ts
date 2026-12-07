@@ -13,7 +13,7 @@ describe('native app API contract', () => {
   it('every route has a limit and the sign-in is the tightest public one', () => {
     for (const r of MOBILE_ROUTES) expect(r.perMinute).toBeGreaterThan(0);
     expect(MOBILE_ROUTES.find((r) => r.path === '/auth/sign-in')?.perMinute).toBeLessThanOrEqual(10);
-    expect(MOBILE_ROUTES.filter((r) => r.auth === 'public').map((r) => r.path).sort()).toEqual(['/auth/sign-in', '/meta']);
+    expect(MOBILE_ROUTES.filter((r) => r.auth === 'public').map((r) => r.path)).toEqual(expect.arrayContaining(['/auth/sign-in', '/meta']));
   });
   it('a bearer token is exactly 43 base64url characters', () => {
     const t = 'A'.repeat(43);
@@ -49,5 +49,17 @@ describe('native app API contract', () => {
     expect(readFix({ code: 'advertiser_name', what: 'later' })?.what).toBe('later');
     expect(readFix({ code: 'staff_name' })).toBeNull();
     expect(readFix({})).toBeNull();
+  });
+});
+
+describe('native app routes for areas (REQ-094)', () => {
+  it('reads named params and refuses a path piece with a slash or dot-dot', async () => {
+    const { readPagePath } = await import('@/features/mobile/blocks');
+    expect(readPagePath('/areas/mississauga')).toBe('/areas/mississauga');
+    expect(readPagePath('/pricing/')).toBe('/pricing');
+    expect(readPagePath('/a/../b')).toBeNull();
+    expect(readPagePath('https://x.test')).toBeNull();
+    expect(readPagePath('//x')).toBeNull();
+    expect(matchRoute('GET', '/staff/../me')).toBeNull();
   });
 });

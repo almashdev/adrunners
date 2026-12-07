@@ -14,7 +14,7 @@ export function Booking({ number }: { number: string }) {
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   return (
     <ScrollView refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
-      <Screen>
+      <Screen scroll={false}>
         {err ? <Note kind="bad">{err}</Note> : null}
         {!b ? (err ? null : <Skeleton rows={3} />) : (<>
           <H1>{b.slot_type}{b.area ? `, ${b.area}` : ''}</H1>

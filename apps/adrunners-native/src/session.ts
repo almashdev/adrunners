@@ -3,6 +3,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { createApi } from './api';
+import { BRAND } from './brand';
 
 // The token lives in the Keychain or Keystore only (never AsyncStorage), readable only while the phone is unlocked.
 const KEY = 'adrunners.token';
@@ -13,7 +14,7 @@ export async function getToken(): Promise<string | null> { if (cached === undefi
 export async function setToken(t: string | null): Promise<void> { cached = t; if (t) await SecureStore.setItemAsync(KEY, t, opts); else await SecureStore.deleteItemAsync(KEY, opts); }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
-export const api = createApi(extra.apiBase ?? 'https://adrunners.ca/api/m/v1', extra.build ?? 1, getToken);
+export const api = createApi(extra.apiBase ?? `${BRAND.site}/api/m/v1`, extra.build ?? 1, getToken, undefined, BRAND.buildHeader);
 export const platform: 'ios' | 'android' = Platform.OS === 'android' ? 'android' : 'ios';
 
 /** Face ID or fingerprint unlock, when the member turned it on in Settings. */

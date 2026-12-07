@@ -1,0 +1,74 @@
+import { Fragment } from 'react';
+import { Text, View } from 'react-native';
+import { Badge, Button, Card, H2, Note, P, Photo, Pressy, Reveal, Row, useTheme } from '../ui';
+import { HIT, radius, space, type } from '../theme';
+import { go } from '../nav';
+import { FORMS } from '../forms/registry';
+import type { Block, Cta } from './types';
+
+// The page blocks (src/features/mobile/blocks.ts on the site), drawn with the kit's components. Text, images and links come from
+// the server, so the app says what the website says. Each block fades in with the kit stagger (reduced motion respected).
+const Ctas = ({ ctas }: { ctas?: Cta[] }) => (ctas?.length ? <View style={{ gap: space.s }}>{ctas.map((c) => <Button key={c.href + c.label} title={c.label} kind={c.kind === 'quiet' ? 'quiet' : 'primary'} onPress={() => go(c.href)} />)}</View> : null);
+
+function One({ b }: { b: Block }) {
+  const { c } = useTheme();
+  switch (b.kind) {
+    case 'hero': return (
+      <View style={{ gap: space.m }}>
+        {b.eyebrow ? <Text style={{ color: c.ink, fontSize: type.small, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' }}>{b.eyebrow}</Text> : null}
+        <Text accessibilityRole="header" style={{ color: c.text, fontSize: type.display, fontWeight: '800', lineHeight: 40 }}>{b.title}</Text>
+        {b.lead ? <P quiet>{b.lead}</P> : null}
+        {b.image ? <Photo uri={b.image} alt={b.alt ?? ''} ratio={16 / 10} /> : null}
+        <Ctas ctas={b.ctas} />
+      </View>);
+    case 'heading': return <H2>{b.text}</H2>;
+    case 'text': return <P quiet={b.quiet}>{b.text}</P>;
+    case 'list': return (
+      <View style={{ gap: space.s }}>{b.items.map((t, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: space.m }}>
+          <Text style={{ color: c.ink, fontWeight: '700', fontSize: type.body, minWidth: 22 }}>{b.style === 'steps' ? `${i + 1}.` : b.style === 'checks' ? '✓' : '•'}</Text>
+          <Text style={{ flex: 1, color: c.text, fontSize: type.body, lineHeight: 22 }}>{t}</Text>
+        </View>))}</View>);
+    case 'cards': return (
+      <View style={{ gap: space.m }}>{b.items.map((it) => {
+        const inner = (
+          <Card>
+            {it.image ? <Photo uri={it.image} alt="" ratio={16 / 9} /> : null}
+            {it.badge ? <Badge>{it.badge}</Badge> : null}
+            <Text style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>{it.title}</Text>
+            {it.body ? <P quiet>{it.body}</P> : null}
+          </Card>);
+        return it.href ? <Pressy key={it.title + it.href} role="link" label={it.title} onPress={() => go(it.href!)} style={{ minHeight: HIT }}>{inner}</Pressy> : <Fragment key={it.title}>{inner}</Fragment>;
+      })}</View>);
+    case 'table': return (
+      <Card>{[b.head, ...b.rows].map((r, ri) => (
+        <View key={ri} style={{ flexDirection: 'row', gap: space.s, paddingVertical: space.s, borderTopWidth: ri ? 1 : 0, borderColor: c.line }}>
+          {r.map((cell, ci) => <Text key={ci} style={{ flex: 1, color: ri === 0 ? c.text2 : c.text, fontWeight: ri === 0 ? '700' : '400', fontSize: type.small + 1 }}>{cell}</Text>)}
+        </View>))}</Card>);
+    case 'stats': return (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.m }}>{b.items.map((s) => (
+        <View key={s.label} style={{ flexGrow: 1, flexBasis: '40%', backgroundColor: c.surface, borderRadius: radius.outer, padding: space.l }}>
+          <Text style={{ color: c.ink, fontSize: type.h1, fontWeight: '800' }}>{s.value}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{s.label}</Text>
+        </View>))}</View>);
+    case 'bars': { const max = Math.max(1, ...b.items.map((i) => i.value)); return (
+      <Card>{b.title ? <Text style={{ color: c.text, fontWeight: '700', fontSize: type.body }}>{b.title}</Text> : null}
+        {b.items.map((i) => (
+          <View key={i.label} style={{ gap: 4 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: c.text, fontSize: type.small + 1 }}>{i.label}</Text><Text style={{ color: c.text2, fontSize: type.small + 1 }}>{i.value.toLocaleString('en-CA')}{b.unit ? ` ${b.unit}` : ''}</Text></View>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: c.surface }}><View style={{ height: 8, borderRadius: 4, width: `${Math.max(2, (i.value / max) * 100)}%`, backgroundColor: c.ink }} /></View>
+          </View>))}</Card>); }
+    case 'faq': return <View style={{ gap: space.m }}>{b.items.map((f) => <Card key={f.q}><Text style={{ color: c.text, fontWeight: '700', fontSize: type.body }}>{f.q}</Text><P quiet>{f.a}</P></Card>)}</View>;
+    case 'image': return <Photo uri={b.src} alt={b.alt} ratio={b.ratio ?? 16 / 9} />;
+    case 'notice': return <Note kind={b.tone}>{b.text}</Note>;
+    case 'cta': return (
+      <Card><H2>{b.title}</H2>{b.body ? <P quiet>{b.body}</P> : null}<Ctas ctas={b.ctas} /></Card>);
+    case 'links': return (
+      <View>{b.title ? <H2>{b.title}</H2> : null}{b.items.map((l) => <Row key={l.href + l.label} title={l.label} detail={l.detail} onPress={() => go(l.href)} />)}</View>);
+    case 'form': { const F = FORMS[b.name]; return F ? <F props={b.props} /> : <Note kind="warn">This form opens from the Request tab.</Note>; }
+    case 'divider': return <View style={{ height: 1, backgroundColor: c.line }} />;
+  }
+}
+
+export function Blocks({ blocks }: { blocks: Block[] }) {
+  return <View style={{ gap: space.l }}>{blocks.map((b, i) => <Reveal key={i} i={Math.min(i, 8)}><One b={b} /></Reveal>)}</View>;
+}

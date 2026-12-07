@@ -10,6 +10,9 @@ import type { Account, AccountBooking } from './account';
 import { Refusal, rpc } from './db';
 import { readJson } from './request';
 import { siteData } from './site';
+import { MODULES } from './mobile/registry';
+import { resolveStaffToken } from './mobile/staff-auth';
+import type { MobileCtx } from './mobile/ctx';
 
 // The native app's API handler (contract: src/features/mobile/contract.ts). Bearer tokens only; no cookie is read. Every
 // route has its own limit per minute, per address (public routes) or per token (member routes), and a limit that cannot be
@@ -39,23 +42,28 @@ async function account(authId: string): Promise<Account | null> {
 export async function handleMobile(req: Request, path: string[]): Promise<Response> {
   const hit = matchRoute(req.method, `/${path.join('/')}`);
   if (!hit) return bad('That is not available.', 'not_found', 404);
-  const { route, id } = hit;
+  const { route, id, params } = hit;
   const build = Number(req.headers.get('x-adrunners-build') ?? '0');
   if (route.path !== '/meta' && Number.isFinite(build) && build > 0 && build < MOBILE_MIN_BUILD) return bad('Update AdRunners to keep using the app.', 'update_app', 426);
   const ip = await addressKey(clientIp(req.headers), env.visitorSalt);
-  let authId: string | null = null, token: string | null = null;
+  let authId: string | null = null, token: string | null = null, staff: MobileCtx['staff'] = null;
+  if (route.auth === 'staff') {
+    token = bearerToken(req.headers.get('authorization'));
+    staff = token ? await resolveStaffToken(token).catch(() => null) : null;
+    if (!staff) return bad('Sign in to continue.', 'auth', 401);
+  }
   if (route.auth === 'member') {
     token = bearerToken(req.headers.get('authorization'));
     if (!token) return bad('Sign in to continue.', 'auth', 401);
     authId = await rpc<string | null>('mobile_session_auth', { p_hash: sha(token) }).catch(() => null);
     if (!authId) return bad('Your session ended. Sign in again.', 'auth', 401);
   }
-  if (!(await allowed(`m:${route.method}${route.path}:${authId ?? ip ?? 'none'}`, route.perMinute))) return bad('That is a lot of tries in a short time. Wait a moment and try again.', 'rate', 429);
-  try { return await run(req, route, id, authId, token); }
+  if (!(await allowed(`m:${route.method}${route.path}:${authId ?? staff?.id ?? ip ?? 'none'}`, route.perMinute))) return bad('That is a lot of tries in a short time. Wait a moment and try again.', 'rate', 429);
+  try { return await run(req, route, id, authId, token, { params, staff }); }
   catch (e) { return e instanceof Refusal ? bad(e.message, 'refused', 422) : bad('Something went wrong on our side. Try again in a moment.', 'refused', 500); }
 }
 
-async function run(req: Request, route: MobileRoute, id: string | null, authId: string | null, token: string | null): Promise<Response> {
+async function run(req: Request, route: MobileRoute, id: string | null, authId: string | null, token: string | null, more: { params: Record<string, string>; staff: MobileCtx['staff'] }): Promise<Response> {
   const site = await siteData();
   const origin = setting(site, 'site_origin');
   switch (`${route.method} ${route.path}`) {
@@ -143,6 +151,11 @@ async function run(req: Request, route: MobileRoute, id: string | null, authId: 
       return reply({ ok: true, data: {} });
     }
     case 'GET /rewards': return reply({ ok: true, data: await rpc('advertiser_rewards', { p_auth: authId! }) });
-    default: return bad('That is not available.', 'not_found', 404);
+    default: {
+      const ctx: MobileCtx = { req, url: new URL(req.url), route, id, params: more.params, authId, token, staff: more.staff, origin,
+        ok: (data) => reply({ ok: true, data }), fail: (error, code, status) => bad(error, code, status) };
+      for (const m of MODULES) { const r = await m(ctx); if (r) return r; }
+      return bad('That is not available.', 'not_found', 404);
+    }
   }
 }

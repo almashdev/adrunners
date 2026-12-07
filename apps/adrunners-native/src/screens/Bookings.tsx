@@ -27,7 +27,7 @@ export function Bookings({ open }: { open: (number: string) => void }) {
   }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   return (
-    <Screen>
+    <Screen scroll={false}>
       <H1>{me?.name ? `Hi, ${me.name.split(' ')[0]}` : 'Your slots'}</H1>
       {err ? <Note kind="bad">{err}</Note> : null}
       {me && (me.quotes_open > 0 || me.artwork_missing > 0) ? <Note kind="warn">{[me.quotes_open ? `${me.quotes_open} quote${me.quotes_open === 1 ? '' : 's'} waiting for payment` : '', me.artwork_missing ? `${me.artwork_missing} slot${me.artwork_missing === 1 ? '' : 's'} need artwork` : ''].filter(Boolean).join(', ')}</Note> : null}

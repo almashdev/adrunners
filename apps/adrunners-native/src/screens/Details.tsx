@@ -24,7 +24,7 @@ export function Details({ back }: { back: () => void }) {
   }
   return (
     <ScrollView>
-      <Screen>
+      <Screen scroll={false}>
         <H1>Details and rewards</H1>
         {checks === null ? <Skeleton rows={3} /> : checks.length === 0 ? <Card><P>Nothing to fix. We have the details we need.</P></Card> : checks.map((k) => (
           <Card key={k.code}>
