@@ -5,6 +5,8 @@ import { tickWithHeal } from '@almash/kit/heal';
 import { adminDigest, type DigestLine } from '@almash/kit/email';
 import { buildEmail } from '@/emails/catalogue';
 import { rpc } from './db';
+import { sendMail } from './mail';
+import { sendAirwallexPayouts } from '@/integrations/payments';
 import { hubComms } from '@/integrations/hub-comms';
 import { gscSync, indexNow } from '@/integrations/search';
 import { sendDue } from './outbox';
@@ -42,6 +44,7 @@ const jobs: Job[] = [
   { name: 'indexnow', every: 60, run: () => sendIndexNow() },
   { name: 'indexnow_grid', dailyAt: '04:10', run: () => sendIndexNowGrid() },
   { name: 'chat_auto_close', every: 5, run: () => rpc('job_chat_auto_close') },
+  { name: 'payouts', every: 5, run: () => sendAirwallexPayouts(sendMail) },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },

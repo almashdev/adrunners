@@ -63,6 +63,9 @@ const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbe
   distributor_drop_act: { call: 'ops_do', fields: ['id', 'what', 'reason'] },
   distributor_payout_prepare: { call: 'staff_do', fields: ['id', 'note'] },
   distributor_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
+  distributor_payout_approve: { call: 'admin_do', fields: ['id'] },
+  distributor_bank_verify: { call: 'admin_do', fields: ['id'] },
+  payout_switch: { call: 'admin_do', fields: ['on'] },
   distributor_payout_cancel: { call: 'staff_do', fields: ['id', 'note'] },
   bank_line_act: { call: 'staff_do', fields: ['id', 'what', 'pick', 'note'] }
 };
