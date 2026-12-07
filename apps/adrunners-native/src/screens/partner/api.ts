@@ -1,0 +1,37 @@
+// The partner area's API calls (server: src/server/mobile/partner.ts). Pure TypeScript: the transport is the kit's. The investor
+// session token goes in the bearer header; a referral partner or distributor link goes in the body (never in the address).
+import { createClient, type Answer } from '@almash/kit/native-app/api-core';
+
+export interface DocItem { id: string; title: string; detail: string; file: 'pdf' | 'link' }
+export interface DocSection { key: string; label: string; items: DocItem[] }
+export interface FeedRow { id: string; title: string; when: string; points: string[] }
+export interface InvestorHome { title: string; lead: string; unread: number; sections: DocSection[]; latestLimit: number; feed: FeedRow[]; feedHeading: string }
+export interface InvestorDocs { title: string; lead: string; empty: string; sections: DocSection[] }
+export interface InvestorUpdates { title: string; noticesHeading: string; notices: Array<{ item: string; title: string; when: string; read: boolean }>; feedHeading: string; feedLead: string; empty: string; feed: FeedRow[] }
+export interface Tile { label: string; value: string }
+export interface ReferralPage { kind: 'referral'; tag: string; title: string; lead: string; code: string; link: string; tiles: Tile[]; shareHeading: string; shareText: string;
+  referralsHeading: string; noReferrals: string; head: string[]; rows: Array<{ who: string; month: string; state: string; fee: string }>; paidHeading: string; payouts: string[] }
+export interface DistributorPage { kind: 'distributor'; tag: string; title: string; lead: string; tiles: Tile[]; dropsHeading: string; noDrops: string; head: string[];
+  drops: Array<{ date: string; area: string; doors: string; rate: string; amount: string; state: string }>; paidHeading: string; payouts: string[];
+  bankHeading: string; bankIntro: string; bankHelp: string; bankSaved: string; bankOnFile: string | null; mismatch: string }
+export interface OpenDoc { url: string; pdf: boolean; filename: string | null }
+
+type Fetch = Parameters<typeof createClient>[4];
+export function createPartnerApi(base: string, build: number, buildHeader: string, getInvestorToken: () => Promise<string | null>, f?: Fetch) {
+  const inv = createClient(base, build, buildHeader, getInvestorToken, f);
+  const open = createClient(base, build, buildHeader, async () => null, f);
+  return {
+    investorLink: (email: string): Promise<Answer<{ sent: true }>> => open.post('/investor/link', { email }),
+    investorSession: (link: string): Promise<Answer<{ token: string; expires_in_days: number }>> => open.post('/investor/session', { link }),
+    investorSignOut: () => inv.post<Record<string, never>>('/investor/sign-out', {}),
+    investorHome: () => inv.get<InvestorHome>('/investor/home'),
+    investorDocuments: () => inv.get<InvestorDocs>('/investor/documents'),
+    investorUpdates: () => inv.get<InvestorUpdates>('/investor/updates'),
+    openDocument: (item: string) => inv.post<OpenDoc>('/investor/open', { item }),
+    who: (token: string) => open.post<{ kind: 'referral' | 'distributor' }>('/partner/who', { token }),
+    referral: (token: string) => open.post<ReferralPage>('/partner/referral', { token }),
+    distributor: (token: string) => open.post<DistributorPage>('/partner/distributor', { token }),
+    saveBank: (token: string, b: { holder: string; institution_no: string; transit_no: string; account_no: string }) => open.post<Record<string, never>>('/partner/distributor/bank', { token, ...b })
+  };
+}
+export type PartnerApi = ReturnType<typeof createPartnerApi>;

@@ -1,0 +1,1 @@
+export { InvestorHome } from './Investor';

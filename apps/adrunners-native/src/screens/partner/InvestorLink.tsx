@@ -1,0 +1,1 @@
+export { InvestorLink } from './Investor';

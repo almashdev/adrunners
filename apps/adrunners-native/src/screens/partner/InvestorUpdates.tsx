@@ -1,0 +1,1 @@
+export { InvestorUpdates } from './Investor';
