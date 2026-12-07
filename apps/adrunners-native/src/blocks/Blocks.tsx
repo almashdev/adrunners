@@ -21,7 +21,11 @@ function One({ b }: { b: Block }) {
         {b.image ? <Photo uri={b.image} alt={b.alt ?? ''} ratio={16 / 10} /> : null}
         <Ctas ctas={b.ctas} />
       </View>);
-    case 'heading': return <H2>{b.text}</H2>;
+    case 'heading': return (
+      <View style={{ gap: space.xs }}>
+        {b.eyebrow ? <Text style={{ color: c.ink, fontSize: type.small, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' }}>{b.eyebrow}</Text> : null}
+        {b.level === 3 ? <Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>{b.text}</Text> : <H2>{b.text}</H2>}
+      </View>);
     case 'text': return <P quiet={b.quiet}>{b.text}</P>;
     case 'list': return (
       <View style={{ gap: space.s }}>{b.items.map((t, i) => (
@@ -34,6 +38,7 @@ function One({ b }: { b: Block }) {
         const inner = (
           <Card>
             {it.image ? <Photo uri={it.image} alt="" ratio={16 / 9} /> : null}
+            {it.icon ? <Text style={{ fontSize: 28 }}>{it.icon}</Text> : null}
             {it.badge ? <Badge>{it.badge}</Badge> : null}
             <Text style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>{it.title}</Text>
             {it.body ? <P quiet>{it.body}</P> : null}
@@ -48,13 +53,13 @@ function One({ b }: { b: Block }) {
     case 'stats': return (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.m }}>{b.items.map((s) => (
         <View key={s.label} style={{ flexGrow: 1, flexBasis: '40%', backgroundColor: c.surface, borderRadius: radius.outer, padding: space.l }}>
-          <Text style={{ color: c.ink, fontSize: type.h1, fontWeight: '800' }}>{s.value}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{s.label}</Text>
+          <Text style={{ color: c.ink, fontSize: type.h1, fontWeight: '800' }}>{s.value}{s.unit ? <Text style={{ fontSize: type.small, fontWeight: '600', color: c.text2 }}> {s.unit}</Text> : null}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{s.label}</Text>
         </View>))}</View>);
-    case 'bars': { const max = Math.max(1, ...b.items.map((i) => i.value)); return (
+    case 'bars': { const max = Math.max(1, b.max ?? 0, ...b.items.map((i) => i.value)); return (
       <Card>{b.title ? <Text style={{ color: c.text, fontWeight: '700', fontSize: type.body }}>{b.title}</Text> : null}
         {b.items.map((i) => (
           <View key={i.label} style={{ gap: 4 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: c.text, fontSize: type.small + 1 }}>{i.label}</Text><Text style={{ color: c.text2, fontSize: type.small + 1 }}>{i.value.toLocaleString('en-CA')}{b.unit ? ` ${b.unit}` : ''}</Text></View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: c.text, fontSize: type.small + 1 }}>{i.label}</Text><Text style={{ color: c.text2, fontSize: type.small + 1 }}>{i.text ?? `${i.value.toLocaleString('en-CA')}${b.unit ? ` ${b.unit}` : ''}`}</Text></View>
             <View style={{ height: 8, borderRadius: 4, backgroundColor: c.surface }}><View style={{ height: 8, borderRadius: 4, width: `${Math.max(2, (i.value / max) * 100)}%`, backgroundColor: c.ink }} /></View>
           </View>))}</Card>); }
     case 'faq': return <View style={{ gap: space.m }}>{b.items.map((f) => <Card key={f.q}><Text style={{ color: c.text, fontWeight: '700', fontSize: type.body }}>{f.q}</Text><P quiet>{f.a}</P></Card>)}</View>;
@@ -66,6 +71,15 @@ function One({ b }: { b: Block }) {
       <View>{b.title ? <H2>{b.title}</H2> : null}{b.items.map((l) => <Row key={l.href + l.label} title={l.label} detail={l.detail} onPress={() => go(l.href)} />)}</View>);
     case 'form': { const F = FORMS[b.name]; return F ? <F props={b.props} /> : <Note kind="warn">This form opens from the Request tab.</Note>; }
     case 'divider': return <View style={{ height: 1, backgroundColor: c.line }} />;
+    case 'timeline': return (
+      <Card>{b.items.map((t, i) => {
+        const row = (
+          <View style={{ flexDirection: 'row', gap: space.m, paddingVertical: space.s, borderTopWidth: i ? 1 : 0, borderColor: c.line }}>
+            <Text style={{ width: 96, color: c.ink, fontWeight: '700', fontSize: type.small + 1 }}>{t.when}</Text>
+            <View style={{ flex: 1 }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{t.title}</Text>{t.sub ? <Text style={{ color: c.text2, fontSize: type.small + 1 }}>{t.sub}</Text> : null}</View>
+          </View>);
+        return t.href ? <Pressy key={i} role="link" label={t.title} onPress={() => go(t.href!)} style={{ minHeight: HIT }}>{row}</Pressy> : <Fragment key={i}>{row}</Fragment>;
+      })}</Card>);
   }
 }
 
