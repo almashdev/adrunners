@@ -127,6 +127,7 @@ begin
      where o.status in ('pending', 'failed') and o.eligible_at <= now() and o.transfer_id is null
        and not exists (select 1 from app.todo t where t.source in ('payout:' || o.id::text, 'payout_approve:' || o.id::text))
        and not (o.approved_at is not null and v_awx)
+       and not exists (select 1 from app.distributor_payout dpo where dpo.payout_id = o.id)
        and not exists (select 1 from app.payment s where s.id = o.source_payment and (s.disputed or s.status <> 'succeeded' or s.refunded_cents >= s.captured_cents))
      order by o.eligible_at limit greatest(1, least(coalesce(p_limit, 50), 500))
   loop
@@ -325,8 +326,12 @@ begin
   if not (select on_ from app.payout_switch) then raise exception 'Airwallex payouts are switched off. Pay it by hand, or turn them on first.' using errcode = 'P0001'; end if;
   if app.payout_bank_of(o.distributor_id) is null then raise exception 'The distributor has no verified bank account. Pay it by hand, or verify the account first.' using errcode = 'P0001'; end if;
   if o.amount_cents <> (select coalesce(sum(amount_cents), 0) from app.distributor_drop where payout_id = o.id and status = 'confirmed') then raise exception 'The drops in this payout changed. Cancel it and prepare it again.' using errcode = 'P0001'; end if;
-  if o.payout_id is not null and exists (select 1 from app.payout where id = o.payout_id and status not in ('canceled', 'failed')) then
-    raise exception 'This payout is already on its way through Airwallex.' using errcode = 'P0001';
+  if o.payout_id is not null then
+    perform 1 from app.payout where id = o.payout_id for update;
+    if exists (select 1 from app.payout where id = o.payout_id and (status in ('sending', 'sent') or (status = 'pending' and approved_at is not null))) then
+      raise exception 'This payout is already on its way through Airwallex.' using errcode = 'P0001';
+    end if;
+    update app.payout set status = 'canceled', updated_at = now() where id = o.payout_id and status in ('pending', 'failed', 'held') and transfer_id is null;
   end if;
   insert into app.payout (party_id, reference, amount_cents, currency, eligible_at)
   values (o.distributor_id, 'DP-' || upper(left(replace(o.id::text, '-', ''), 8)) || case when o.payout_id is null then '' else '-' || to_char(now(), 'YYYYMMDDHH24MISS') end, o.amount_cents, 'cad', now())
@@ -343,21 +348,23 @@ end $$;
 select pg_temp.patch_fn('app.distributor_payout_paid(jsonb, uuid)'::regprocedure,
   $old$  update app.distributor_payout set status = 'paid', method = p ->> 'method',$old$,
   $new$  if current_setting('app.awx_settle', true) is distinct from 'on' then
+    perform 1 from app.payout where id = (select payout_id from app.distributor_payout where id = (p ->> 'id')::uuid) for update;
     if exists (select 1 from app.distributor_payout dpo join app.payout y on y.id = dpo.payout_id where dpo.id = (p ->> 'id')::uuid
                 and (y.status in ('sending', 'sent') or (y.status = 'pending' and y.approved_at is not null and (select on_ from app.payout_switch)))) then
       raise exception 'This payout is being sent through Airwallex. Do not pay it by hand.' using errcode = 'P0001';
     end if;
-    update app.payout set status = 'canceled', updated_at = now() where id = (select payout_id from app.distributor_payout where id = (p ->> 'id')::uuid) and status in ('pending', 'failed') and transfer_id is null;
+    update app.payout set status = 'canceled', updated_at = now() where id = (select payout_id from app.distributor_payout where id = (p ->> 'id')::uuid) and status in ('pending', 'failed', 'held') and transfer_id is null;
   end if;
   update app.distributor_payout set status = 'paid', method = p ->> 'method',$new$);
 
 -- Cancelling a prepared payout cancels its Airwallex payout too, unless Airwallex already has it.
 select pg_temp.patch_fn('app.distributor_payout_cancel_(uuid, text)'::regprocedure,
   $old$  update app.distributor_payout set status = 'cancelled',$old$,
-  $new$  if exists (select 1 from app.distributor_payout dpo join app.payout y on y.id = dpo.payout_id where dpo.id = p_payout and y.status in ('sending', 'sent')) then
+  $new$  perform 1 from app.payout where id = (select payout_id from app.distributor_payout where id = p_payout) for update;
+  if exists (select 1 from app.distributor_payout dpo join app.payout y on y.id = dpo.payout_id where dpo.id = p_payout and y.status in ('sending', 'sent')) then
     raise exception 'This payout is already on its way through Airwallex and cannot be cancelled.' using errcode = 'P0001';
   end if;
-  update app.payout set status = 'canceled', updated_at = now() where id = (select payout_id from app.distributor_payout where id = p_payout) and status in ('pending', 'failed') and transfer_id is null;
+  update app.payout set status = 'canceled', updated_at = now() where id = (select payout_id from app.distributor_payout where id = p_payout) and status in ('pending', 'failed', 'held') and transfer_id is null;
   update app.distributor_payout set status = 'cancelled',$new$);
 
 -- The tick, after the Airwallex run: every prepared distributor payout whose Airwallex payout is sent is recorded as paid
@@ -367,9 +374,15 @@ declare r record; v_mail jsonb := '[]'::jsonb; v jsonb;
 begin
   perform set_config('app.awx_settle', 'on', true);
   for r in select o.id, y.transfer_id, y.approved_by from app.distributor_payout o join app.payout y on y.id = o.payout_id
-            where o.status = 'prepared' and y.status = 'sent' and y.transfer_id not like 'manual:%' order by o.created_at loop
-    v := app.distributor_payout_paid(jsonb_build_object('id', r.id, 'method', 'bank', 'reference', left('Airwallex ' || r.transfer_id, 120)), r.approved_by);
-    v_mail := v_mail || coalesce(v -> 'mail', '[]'::jsonb);
+            where o.status = 'prepared' and y.status = 'sent' and y.awx_status = 'PAID' and y.transfer_id not like 'manual:%' order by o.created_at loop
+    begin
+      v := app.distributor_payout_paid(jsonb_build_object('id', r.id, 'method', 'bank', 'reference', left('Airwallex ' || r.transfer_id, 120)), r.approved_by);
+      v_mail := v_mail || coalesce(v -> 'mail', '[]'::jsonb);
+    exception when others then
+      insert into app.todo (title, due, priority, source)
+      values (format('Distributor payout paid through Airwallex (%s) but not recorded: %s. Record it as sent by bank.', r.transfer_id, left(sqlerrm, 200)), current_date, 1, 'payout_settle:' || r.id::text)
+      on conflict do nothing;
+    end;
   end loop;
   perform set_config('app.awx_settle', 'off', true);
   return jsonb_build_object('mail', v_mail);

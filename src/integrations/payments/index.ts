@@ -38,5 +38,5 @@ export async function sendAirwallexPayouts(sendMail: (list: unknown) => Promise<
   if (!gp.__arPayouts) { await rpc('payout_awx_no_key'); return; }
   await runAirwallexPayouts(gp.__arPayouts, payDb, { decrypt: (stored) => decryptField(stored, fieldKeysFromEnv(process.env)) });
   const settled = await rpc<{ mail: unknown }>('distributor_payouts_awx_settle');
-  await sendMail(settled.mail);
+  await sendMail(settled.mail).catch((e) => console.error('distributor payout mail', e instanceof Error ? e.message : e));
 }

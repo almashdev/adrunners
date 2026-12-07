@@ -41,6 +41,8 @@ select test.eq('claimed once with the verified account', app.payout_awx_claim((s
 select test.eq('a second run cannot claim it', app.payout_awx_claim((select id from y1)) ->> 'reason', 'Another run is sending it');
 select test.throws('not cancelled while sending', format($$select pg_temp.d('aw_fin', 'staff_do', 'distributor_payout_cancel', '{"id": "%s"}')$$, (select id from p1)), 'on its way');
 select app.payout_awx_result((select id from y1), '{"transfer_id":"tr_ar_1","status":"PROCESSING"}');
+select test.eq('sent but not yet PAID: not settled', jsonb_array_length(app.distributor_payouts_awx_settle() -> 'mail'), 0);
+select app.payout_awx_result((select id from y1), '{"status":"PAID"}');
 create temp table st as select app.distributor_payouts_awx_settle() r;
 select test.eq('settled: the distributor payout is paid by bank with the transfer id', (select status || ':' || method || ':' || reference from app.distributor_payout where id = (select id from p1)), 'paid:bank:Airwallex tr_ar_1');
 select test.eq('the distributor gets the payout email', (select r -> 'mail' -> 0 ->> 'code' from st), 'distributor_payout_sent');
