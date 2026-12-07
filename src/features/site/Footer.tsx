@@ -5,29 +5,7 @@ import Link from 'next/link'
 import { MotionToggle } from './MotionToggle'
 import { setting } from '@/lib/site-types'
 import { useSite } from './SiteContext'
-
-const footerLinks = [
-  { href: '/how-it-works', label: 'How It Works' },
-  { href: '/#why-adrunners', label: 'Why AdRunners' },
-  { href: '/#areas', label: 'Areas' },
-  { href: '/#calculator', label: 'Calculator' },
-  { href: '/request', label: 'Request a Slot' },
-  { href: '/contact', label: 'Contact' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/areas', label: 'All Areas' },
-  { href: '/pricing', label: 'Pricing Guide' },
-  { href: '/bundles', label: 'Bundles' },
-  { href: '/about', label: 'About' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/guide', label: 'Advertiser Guide' },
-  { href: '/sign-in', label: 'Your Account' },
-  { href: '/careers', label: 'Careers' },
-  { href: '/partners', label: 'Referral Program' },
-  { href: '/privacy', label: 'Privacy' },
-  { href: '/terms', label: 'Terms' },
-  { href: '/notes', label: 'Notes' },
-  { href: '/cancellation', label: 'Cancellation policy' },
-]
+import { FOOTER_LINKS as footerLinks } from './home-copy'
 
 export function Footer() {
   const phone = setting(useSite().site, 'phone')

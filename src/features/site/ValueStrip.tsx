@@ -1,11 +1,4 @@
-const items = [
-  'We Handle Printing',
-  'We Handle Distribution',
-  'Full-Colour, High Quality',
-  'Targeted Neighbourhoods',
-  'Industry Exclusivity',
-  'Done-For-You Execution',
-]
+import { VALUE_ITEMS as items } from './home-copy'
 
 export function ValueStrip() {
   return (

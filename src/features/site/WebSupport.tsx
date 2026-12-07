@@ -2,13 +2,9 @@
 
 import Link from 'next/link'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
+import { WEB_SUPPORT as W } from './home-copy'
 
-const bulletPoints = [
-  'Single-page campaign landing pages',
-  'Contact forms and call tracking',
-  'Mobile-optimized for hanger QR scans',
-  'Fast setup, no long contracts',
-]
+const bulletPoints = W.points
 
 export function WebSupport() {
   const ref = useFadeUp()
@@ -24,14 +20,13 @@ export function WebSupport() {
           {/* Left */}
           <div>
             <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-dark">
-              Add-On
+              {W.tag}
             </span>
             <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
-              Campaign Websites & Landing Pages
+              {W.title}
             </h2>
             <p className="mt-4 leading-relaxed text-mid">
-              Your door hanger campaign drives traffic somewhere. Make sure that
-              somewhere converts.
+              {W.lead}
             </p>
 
             {/* Bullet list */}
@@ -49,22 +44,20 @@ export function WebSupport() {
               className="btn btn--primary btn-shimmer mt-8 inline-flex items-center gap-2 rounded-xl border-2 border-black px-6 py-3
                 font-semibold text-black transition-all duration-200 hover:bg-black hover:text-white hover:-translate-y-0.5"
             >
-              Ask About This Add-On <span aria-hidden="true">→</span>
+              {W.cta} <span aria-hidden="true">→</span>
             </Link>
           </div>
 
           {/* Right */}
           <div className="rounded-xl bg-cream p-8 border border-border/50">
             <p className="font-display font-semibold text-black text-lg">
-              Your door hangers send people somewhere.
+              {W.side[0]}
             </p>
             <p className="mt-3 leading-relaxed text-black/65">
-              A dedicated landing page with a clear offer and contact form turns
-              those visits into actual leads.
+              {W.side[1]}
             </p>
             <p className="mt-4 text-sm text-mid leading-relaxed">
-              This is a secondary service. Our main focus is print and
-              distribution, but if you need the page to go with it, we can help.
+              {W.side[2]}
             </p>
           </div>
         </div>
