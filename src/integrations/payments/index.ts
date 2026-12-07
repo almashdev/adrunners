@@ -1,5 +1,6 @@
 import 'server-only';
-import { airwallexAdapter, airwallexApi, cardSetupFromEnv, type AirwallexAdapter, type CardSetup, type PaymentsDb } from '@almash/kit/payments';
+import { airwallexAdapter, airwallexApi, airwallexPayoutsApi, cardSetupFromEnv, runAirwallexPayouts, type AirwallexAdapter, type AirwallexPayoutsApi, type CardSetup, type PaymentsDb } from '@almash/kit/payments';
+import { decryptField, fieldKeysFromEnv } from '@almash/kit/security';
 import type { FnName } from '@/lib/db/types';
 import { env } from '@/lib/env';
 import { rpc } from '@/server/db';
@@ -24,3 +25,18 @@ export const paymentsReady = (): boolean => { try { return payments().provider !
 export const airwallexOnly = (): AirwallexAdapter | null => { try { const p = payments(); return p.provider === 'airwallex' ? (p.adapter as AirwallexAdapter) : null; } catch { return null; } };
 /** The kit's flows reach the database through the one checked call (src/server/db.ts). */
 export const payDb: PaymentsDb = { rpc: <T>(fn: string, args?: Record<string, unknown>) => rpc<T>(fn as FnName, args ?? {}) };
+
+/** Distributor payouts through Airwallex (REQ-088, kit sql/airwallex-payout.sql.tmpl, migration 0063), only with the Airwallex
+ *  keys: a prepared distributor payout an Admin approved for a verified bank account is sent, then recorded as paid and the
+ *  distributor emailed. With no key the switch goes off and the payout stays a hand payment (its Admin To-do). */
+const gp = globalThis as unknown as { __arPayouts?: AirwallexPayoutsApi | null };
+export async function sendAirwallexPayouts(sendMail: (list: unknown) => Promise<boolean>): Promise<void> {
+  if (gp.__arPayouts === undefined) {
+    const id = env.raw('AIRWALLEX_CLIENT_ID'), key = env.raw('AIRWALLEX_API_KEY');
+    gp.__arPayouts = id && key ? airwallexPayoutsApi({ clientId: id, apiKey: key, env: env.raw('AIRWALLEX_ENV') === 'demo' ? 'demo' : 'prod' }) : null;
+  }
+  if (!gp.__arPayouts) { await rpc('payout_awx_no_key'); return; }
+  await runAirwallexPayouts(gp.__arPayouts, payDb, { decrypt: (stored) => decryptField(stored, fieldKeysFromEnv(process.env)) });
+  const settled = await rpc<{ mail: unknown }>('distributor_payouts_awx_settle');
+  await sendMail(settled.mail).catch((e) => console.error('distributor payout mail', e instanceof Error ? e.message : e));
+}

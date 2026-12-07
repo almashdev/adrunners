@@ -13,6 +13,9 @@ interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
 interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[] }
+interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null
+  airwallex: Record<string, { status: string; approved: boolean; error: string | null }> }
+const AWX: Record<string, string> = { pending: 'Airwallex: approved, sends within minutes', held: 'Airwallex: held', sending: 'Airwallex: sending', sent: 'Airwallex: sent', failed: 'Airwallex: failed, pay it by hand or send again', canceled: 'Airwallex: cancelled', reversed: 'Airwallex: returned by the bank' }
 export const dynamic = 'force-dynamic'
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const DROP: Record<string, string> = { recorded: 'To confirm', confirmed: 'Confirmed', paid: 'Paid', void: 'Void' }
@@ -25,6 +28,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
   const v = await door<View>(staff, 'staff_read', 'distributor', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
   if (!v) notFound()
   const d = v.distributor
+  const bv = await door<BankView>(staff, 'staff_read', 'distributor_bank', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
   const admin = staff.role === 'admin', money = admin || staff.role === 'finance', ops = admin || staff.role === 'ops'
   const prepared = v.payouts.find((o) => o.status === 'prepared')
   const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0)
@@ -67,7 +71,8 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
                   <tr key={o.id} className="border-t border-border">
                     <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.drops} drops, {o.doors.toLocaleString('en-CA')} doors, {day(o.first_drop_on)} to {day(o.last_drop_on)}</span></td>
                     <td className={td}>{dollarsCents(o.amount_cents)}</td>
-                    <td className={td}>{o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}{o.note ? <span className="block text-xs text-mid">{o.note}</span> : null}</td>
+                    <td className={td}>{o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}{o.note ? <span className="block text-xs text-mid">{o.note}</span> : null}
+                      {(() => { const a = bv?.airwallex[o.id]; return a ? <span className="block text-xs text-mid" data-testid="awx-state">{AWX[a.status] ?? `Airwallex: ${a.status}`}{a.error ? `. ${a.error}` : ''}</span> : null })()}</td>
                     <td className={td}>{o.status === 'prepared' && money && <Act action="distributor_payout_cancel" hidden={{ id: o.id }} label="Cancel" quiet />}</td>
                   </tr>))}
               </Table>)}
@@ -79,6 +84,8 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
               {prepared ? (
                 <>
                   <p className="mb-3 text-sm text-black">Prepared: send <b>{dollarsCents(prepared.amount_cents)}</b> by {PAYOUT_METHOD[d.payout_method] ?? d.payout_method}{d.payout_email ? ` to ${d.payout_email}` : ''}. The Admin To-do stays open until it is recorded.</p>
+                  {admin && bv?.on && bv.bank?.verified && ['', 'canceled', 'failed'].includes(bv.airwallex[prepared.id]?.status ?? '') && (
+                    <Act action="distributor_payout_approve" hidden={{ id: prepared.id }} label="Send it through Airwallex" className="mb-4 space-y-2"><p className="text-xs text-mid">Pays {dollarsCents(prepared.amount_cents)} to the verified account ending {bv.bank.last4}. The site records it as paid when Airwallex confirms.</p></Act>)}
                   {admin ? (
                     <Act action="distributor_payout_paid" hidden={{ id: prepared.id }} label="Record it as sent" className="space-y-2">
                       <div><label className={lbl} htmlFor="pay_method">How it was sent</label><select id="pay_method" name="method" defaultValue={d.payout_method} className={sinput}>{Object.entries(PAYOUT_METHOD).map(([k, val]) => <option key={k} value={k}>{val}</option>)}</select></div>
@@ -89,6 +96,17 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
               ) : toPay > 0 ? (
                 <Act action="distributor_payout_prepare" hidden={{ id: d.id }} label={`Prepare a payout of ${dollarsCents(toPay)}`} className="space-y-2"><p className="text-xs text-mid">An Admin gets a To-do to send it. Nothing is sent by the site.</p></Act>
               ) : <p className="text-sm text-mid">No confirmed drop to pay.</p>}
+            </Panel>)}
+          {bv && (
+            <Panel title="Bank account">
+              {bv.bank ? (
+                <>
+                  <p className="text-sm text-black" data-testid="dist-bank">{bv.bank.holder}: institution {bv.bank.institution_no}, transit {bv.bank.transit_no}, account ending {bv.bank.last4}</p>
+                  <p className="mt-1 text-sm text-mid">{bv.bank.verified ? 'Verified with the distributor.' : 'Not verified yet. Call the distributor and read back these numbers before you verify.'}</p>
+                  {admin && !bv.bank.verified && <Act action="distributor_bank_verify" hidden={{ id: bv.bank.id }} label="Verified with the distributor" quiet className="mt-2" />}
+                </>) : <p className="text-sm text-mid">No bank account yet. The distributor adds one on their statement page.</p>}
+              <p className="mt-3 text-sm text-mid">Airwallex payouts are {bv.on ? 'on' : 'off'}.{bv.on ? '' : ' Payouts are sent by hand.'}</p>
+              {admin && <Act action="payout_switch" hidden={{ on: bv.on ? 'false' : 'true' }} label={bv.on ? 'Turn Airwallex payouts off' : 'Turn Airwallex payouts on'} quiet className="mt-2" />}
             </Panel>)}
           {admin && ['active', 'paused'].includes(d.status) && (
             <Panel title="Statement link">

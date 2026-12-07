@@ -84,6 +84,17 @@ Staff emails to an Admin come in one daily email at 07:00, except the kinds set 
 2. Open **Updated terms**, choose who it is for, say in a sentence or two what changed and press **Publish and email everyone**.
 3. Each person gets one email and a box in their account or portal until they press **I agree**. The table shows how many have agreed to each version.
 
+## Payouts to banks {#payouts}
+> blurb: Airwallex sends distributor pay to verified bank accounts once you approve it.
+
+1. Distributors add a bank account on their private statement page. The account number is kept encrypted; staff see only its last four digits.
+2. You get a To-do for each new account. Call the distributor, read back the numbers, then open the distributor and press **Verified with the distributor**.
+3. **Turn Airwallex payouts on** under **Bank account** on any distributor switches it on for everyone. If the server has no Airwallex key, the site switches it off again by itself.
+4. On a prepared payout, press **Send it through Airwallex**. The site sends it within minutes and records it as paid when Airwallex confirms; the distributor gets the usual email.
+5. Hand payment stays the fallback: when it is off, the account is not verified or Airwallex fails, use **Record it as sent** as before.
+
+> Watch out: A distributor who changes their bank account needs a new check before Airwallex pays it.
+
 ## If something goes wrong {#trouble}
 > kind: reference
 

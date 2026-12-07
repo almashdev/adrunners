@@ -121,9 +121,11 @@ A slot booked without artwork opens the To-do "Artwork missing".
 2. Someone else checks the proof and presses **Confirm**. Only an Admin can confirm a drop they recorded. Only an Admin changes where a distributor or partner is paid. A wrong drop gets **Void the drop** with the reason.
 3. Finance opens the distributor and prepares the payout in **Pay**. It adds up every confirmed drop. An Admin gets a To-do to send the money.
 4. The Admin sends it by hand, then presses **Record it as sent** with the date and reference. The distributor gets an email with their statement link.
-5. **Email a new private link** sends the distributor a page with every drop, its amount and what was paid.
+5. Or, when the distributor has a verified bank account and Airwallex payouts are on, the Admin presses **Send it through Airwallex**. The site sends it within minutes and records it as paid (by bank, with the Airwallex reference) when Airwallex confirms. If it fails, pay it by hand as in step 4.
+6. **Email a new private link** sends the distributor a page with every drop, its amount and what was paid. On that page they can add a bank account for payments.
+7. A new bank account gives the Admins a To-do. The Admin calls the distributor, reads back the institution, transit and last four digits, then presses **Verified with the distributor** under **Bank account**.
 
-> Watch out: A confirmed drop cannot be changed. Void it and record it again.
+> Watch out: A confirmed drop cannot be changed. Void it and record it again. A payout Airwallex is sending cannot be recorded by hand or cancelled.
 
 ## Reconciliation (Finance and Admin) {#reconciliation}
 > blurb: Match the bank lines to payments and payouts, and clear the exceptions.
