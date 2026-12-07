@@ -39,7 +39,7 @@ test('a PDF is saved under a safe name', () => {
 });
 
 test('the sign-in words are the website\'s (kit investor ui)', () => {
-  const kit = readFileSync(new URL('../node_modules/@almash/kit/src/investor/ui.tsx', import.meta.url), 'utf8').replace(/&apos;/g, "'");
+  const kit = readFileSync(new URL('../node_modules/@almash/kit/src/investor/ui.tsx', import.meta.url).pathname, 'utf8').replace(/&apos;/g, "'");
   for (const w of [SIGN_IN.sent, SIGN_IN.out, SIGN_IN.linkBad, SIGN_IN.emailBad, SIGN_IN.send, SIGN_IN.note, SIGN_IN.email]) assert.ok(kit.includes(w), w);
   assert.ok(kit.includes('investor portal'));
   assert.equal(SIGN_IN.title('AdRunners'), 'AdRunners investor portal');
