@@ -29,8 +29,6 @@ export const env = {
   get androidCertSha256() { return v('ANDROID_CERT_SHA256') || undefined; },
   /** Apple Wallet pass (the five values come from the Apple Developer account; owner steps in docs/apps/publish.md). */
   get wallet() { return { cert: v('WALLET_PASS_CERT'), key: v('WALLET_PASS_KEY'), wwdr: v('WALLET_WWDR_CERT'), passTypeId: v('WALLET_PASS_TYPE_ID'), teamId: v('WALLET_TEAM_ID') }; },
-  get llmUrl() { return v('LLM_URL') || undefined; },
-  get llmModel() { return v('LLM_MODEL') || undefined; },
   get snsTopicArn() { return v('AWS_SES_SNS_TOPIC_ARN') || undefined; },
   raw: v
 };
