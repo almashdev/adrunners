@@ -44,11 +44,13 @@ export function GamePopup() {
   const delay = Math.max(5, Number(site.settings.game_delay_seconds) || 25) * 1000
   const exit = site.settings.game_exit_intent !== false
 
-  const show = useCallback(() => { if (!seen()) { markSeen(); setOpen(true) } }, [])
+  // each time the card opens, the next game takes its turn
+  const openCard = useCallback(() => { setKind(forcedKind() ?? nextKind()); setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches || ['reduced', 'off'].includes(document.documentElement.dataset.motion ?? '')); setOpen(true) }, [])
+  const show = useCallback(() => { if (!seen()) { markSeen(); openCard() } }, [openCard])
   useEffect(() => {
     if (!on) return
     const forced = new URLSearchParams(window.location.search).get('game') === 'show'
-    if (forced) { const t = window.setTimeout(() => setOpen(true), 0); return () => window.clearTimeout(t) }
+    if (forced) { const t = window.setTimeout(openCard, 0); return () => window.clearTimeout(t) }
     if (QUIET.test(path) || navigator.webdriver || seen()) return
     const v = read()
     if (v === 'done' || v === 'off' || (v && Number(v) > Date.now())) return
@@ -64,8 +66,6 @@ export function GamePopup() {
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   })
-  // each time the card opens, the next game takes its turn
-  useEffect(() => { if (open) { setKind(forcedKind() ?? nextKind()); setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches || ['reduced', 'off'].includes(document.documentElement.dataset.motion ?? '')) } }, [open])
   // the win: a sound, a short buzz and a burst of confetti (kit fx: muted with the sound switch, none with reduced motion)
   useEffect(() => { if (state.won) { sfx('win'); buzz(24); confetti({ colors: ['#2b92d9', '#ffffff', '#0d0d0d', '#8fd0f7'], count: 90, y: 0.55 }) } }, [state.won])
   function close() { setOpen(false); if (!state.won) write(String(Date.now() + 7 * 86_400_000)) }
