@@ -97,7 +97,7 @@ function One({ b }: { b: Block }) {
             <Text style={{ width: 96, color: c.ink, fontWeight: '700', fontSize: type.small + 1 }}>{t.when}</Text>
             <View style={{ flex: 1 }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{t.title}</Text>{t.sub ? <Text style={{ color: c.text2, fontSize: type.small + 1 }}>{t.sub}</Text> : null}</View>
           </View>);
-        return t.href ? <Pressy key={i} role="link" label={t.title} onPress={() => go(t.href!)} style={{ minHeight: HIT }}>{row}</Pressy> : <Fragment key={i}>{row}</Fragment>;
+        return t.href ? <Pressy key={i} role="link" label={t.title} onPress={() => open(t.href!)} style={{ minHeight: HIT }}>{row}</Pressy> : <Fragment key={i}>{row}</Fragment>;
       })}</Card>);
   }
 }
