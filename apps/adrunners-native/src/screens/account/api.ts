@@ -1,0 +1,73 @@
+// REQ-094 account area: typed calls on top of the shared client (`get` and `post` from ../../api). Pure TypeScript (no React
+// Native import), so it runs under node --test. Server routes: src/features/mobile/routes-account.ts on the site.
+import { seg, type Answer } from '@almash/kit/native-app/api-core';
+
+export interface Client { get: <T>(path: string) => Promise<Answer<T>>; post: <T>(path: string, body: unknown) => Promise<Answer<T>> }
+type Msg = { message: string };
+
+export interface AuthOptions { open: boolean; password: boolean; link: boolean; google: boolean }
+export interface AccountFile { id: string; label: string | null; content_type: string; bytes: number; created_at: string }
+export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null;
+  estimate_cents: number | null; artwork_status: string; token: string; files: AccountFile[]; quote_cents: number | null; tax_cents: number | null; total_cents: number | null;
+  quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number }
+export interface AccountView { id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[];
+  notices: Array<{ code: string; at: string; number: string | null; title: string }>; saved_card: { brand: string | null; last4: string | null } | null;
+  documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>; max_mb: number; support_email: string }
+
+export interface RunOpt { id: string; run_date: string; capacity: number; open_slots: number; taken: string[] }
+export interface RateCard { print_base: Record<string, number>; color_mult: Record<string, number>; sides_mult: Record<string, number>; paper_add: Record<string, number>;
+  freq_mult: Record<string, number>; area_mult: Record<string, number>; qty_min: number; qty_max: number; qty_step: number; dist_base: number; bundle_discount: number }
+export interface RequestOptions { areas: Array<{ slug: string; name: string; runs: RunOpt[] }>; slot_types: Array<{ id: string; name: string }>; industries: Array<{ id: string; name: string }>;
+  card: RateCard; bundle_tiers: Array<[number, number]>; months_max: number; reply_promise: string; estimate_note: string; support_email: string; phone: string }
+export interface EstimateConfig { tab: 'Printing' | 'Distribution' | 'Bundle Both'; size?: string; color?: string; sides?: string; paper?: string; printQuantity?: number; areas?: string[]; distQuantity?: number; frequency?: string }
+export interface Estimate { printPrice: number; distPrice: number; bundleDiscount: number; total: number }
+
+export interface MyRequest { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
+  artwork_status: string; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
+  proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
+  campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null;
+  changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>;
+  cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
+  terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
+export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
+export interface PayView { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number; tax_cents: number; total_cents: number;
+  mode: 'paid' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null }
+export interface ReviewView { number: string; area: string | null; run_date: string | null; delivered: boolean; rating: number | null; body: string | null; public_url: string | null }
+export interface NotifyView { profile: { cadence: 'instant' | 'daily' | 'weekly'; quiet_on: boolean; quiet_from: number; quiet_until: number };
+  topics: Array<{ topic: string; label: string; hint: string; locked: boolean; channels: Array<'email' | 'push' | 'text'>; on: Record<string, boolean> }> }
+export interface LeadAnswer { number: string | null; token: string | null }
+
+export function accountApi(c: Client) {
+  const t = (token: string) => seg(token);
+  return {
+    authOptions: () => c.get<AuthOptions>('/auth/options'),
+    signUp: (name: string, email: string, password: string) => c.post<Msg>('/auth/sign-up', { name, email, password, website: '' }),
+    emailLink: (email: string) => c.post<Msg>('/auth/email-link', { email, website: '' }),
+    reset: (email: string) => c.post<Msg>('/auth/reset', { email, website: '' }),
+    confirm: (token: string, kind: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string; reset: string | null }>('/auth/confirm', { t: token, k: kind, platform, device }),
+    account: () => c.get<AccountView>('/account'),
+    saveProfile: (p: { name: string; business_name: string; phone: string }) => c.post<Msg>('/account/profile', p),
+    saveExtras: (b: { postal_code: string; birth_month: string; birth_day: string }) => c.post<Msg>('/account/extras', b),
+    forgetCard: () => c.post<Record<string, never>>('/account/card/forget', {}),
+    deleteAccount: (confirm: string) => c.post<Record<string, never>>('/account/delete', { confirm }),
+    newPassword: (password: string, reset: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string }>('/account/password', { password, reset, platform, device }),
+    requestOptions: () => c.get<RequestOptions>('/request/options'),
+    estimate: (config: EstimateConfig) => c.post<Estimate>('/request/estimate', { config }),
+    draft: (b: { email: string; name?: string; area?: string; run_id?: string; promo?: string }) => c.post<Record<string, never>>('/request/draft', { ...b, website: '' }),
+    lead: (b: Record<string, unknown>) => c.post<LeadAnswer>('/forms/lead', { ...b, website: '' }),
+    myRequest: (token: string) => c.get<MyRequest>(`/my-request/${t(token)}`),
+    startPay: (token: string, b: { signer: string; consent: boolean; saved: boolean; keep_card: boolean }) => c.post<{ message: string; link: string | null }>(`/my-request/${t(token)}/pay`, b),
+    promo: (token: string, code: string, remove: boolean) => c.post<Msg>(`/my-request/${t(token)}/promo`, { code, remove }),
+    change: (token: string, b: { kind: string; run_id: string | null; note: string }) => c.post<Msg>(`/my-request/${t(token)}/change`, b),
+    proof: (token: string, approve: boolean, note: string) => c.post<Msg>(`/my-request/${t(token)}/proof`, { approve, note }),
+    payView: (link: string) => c.get<PayView>(`/pay/${t(link)}`),
+    settle: (link: string) => c.post<Msg>(`/pay/${t(link)}/settle`, {}),
+    review: (token: string) => c.get<ReviewView>(`/review/${t(token)}`),
+    sendReview: (token: string, rating: number, body: string) => c.post<Msg & { public_url: string | null }>(`/review/${t(token)}`, { rating, body }),
+    tokenChoices: (token: string) => c.get<NotifyView>(`/notifications/${t(token)}`),
+    saveTokenChoices: (token: string, b: Record<string, boolean | string>) => c.post<Msg>(`/notifications/${t(token)}`, b),
+    unsubscribe: (e: string, s: string) => c.post<Msg>('/unsubscribe', { e, s })
+  };
+}
+export type AccountApi = ReturnType<typeof accountApi>;

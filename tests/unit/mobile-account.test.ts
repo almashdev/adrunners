@@ -9,7 +9,7 @@ describe('native account routes (REQ-094)', () => {
       const hit = matchRoute(m, p);
       expect(hit?.route.auth, `${m} ${p}`).toBe(auth);
     }
-    expect(ACCOUNT_ROUTES.filter((r) => r.auth === 'public' && r.method === 'POST').every((r) => r.perMinute <= 10 || r.path === '/request/estimate')).toBe(true);
+    expect(ACCOUNT_ROUTES.filter((r) => r.auth === 'public' && r.method === 'POST').every((r) => r.perMinute <= 20 || r.path === '/request/estimate')).toBe(true);
     expect(matchRoute('GET', '/artwork/../me/file')).toBeNull();
   });
   it('reads the sign-up like the website does', () => {

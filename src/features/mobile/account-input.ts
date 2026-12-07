@@ -74,3 +74,9 @@ export const readProof = (b: unknown): { approve: boolean; note: string } => { c
 export const readReview = (b: unknown): { rating: string; body: string } | null => { const o = obj(b); const r = String(o.rating ?? ''); return /^[1-5]$/.test(r) ? { rating: r, body: text(o.body, 2000) } : null; };
 export const readUnsub = (b: unknown): { e: string; s: string } | null => { const o = obj(b); const e = text(o.e, 400), s = text(o.s, 100); return /^[A-Za-z0-9_-]{4,400}$/.test(e) && /^[A-Za-z0-9_-]{8,64}$/.test(s) ? { e, s } : null; };
 export const readEstimate = (b: unknown): unknown => obj(b).config;
+/** The postal code and birthday of the account page, as the website's form posts them (20 characters each, the database checks the rest). */
+export const readExtras = (b: unknown): Record<string, string> => {
+  const o = obj(b), out: Record<string, string> = {};
+  for (const k of ['postal_code', 'birth_month', 'birth_day']) out[k] = typeof o[k] === 'string' || typeof o[k] === 'number' ? String(o[k]).trim().slice(0, 20) : '';
+  return out;
+};

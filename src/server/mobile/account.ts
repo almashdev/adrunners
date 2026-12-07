@@ -9,7 +9,7 @@ import { payDb, payments } from '@/integrations/payments';
 import { env } from '@/lib/env';
 import { estimate, rateCard } from '@/lib/pricing';
 import { setting } from '@/lib/site-types';
-import { PAY_TOKEN, REQUEST_TOKEN, readChange, readConfirm, readDelete, readEmail, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readUnsub } from '@/features/mobile/account-input';
+import { PAY_TOKEN, REQUEST_TOKEN, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork } from '../artwork';
 import { queueAccountEmail, type Account } from '../account';
@@ -155,6 +155,14 @@ export const accountModule: MobileModule = async (ctx) => {
     case 'POST /account/card/forget': {
       await rpc('card_forget', { p_auth: authId! });
       return ctx.ok({});
+    }
+    case 'POST /account/extras': {
+      try { await rpc('account_extras', { p_auth: authId!, p: readExtras(await readJson(req)) }); return ctx.ok({ message: 'Saved.' }); }
+      catch (e) { return ctx.fail(said(e, 'That did not save. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'GET /account/export': {
+      const data = await rpc('advertiser_export', { p_auth: authId! }).catch(() => null);
+      return data ? new Response(JSON.stringify(data, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="adrunners-my-data.json"', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } }) : ctx.fail('That could not be made. Try again.', 'not_found', 404);
     }
     case 'POST /account/delete': {
       // Refused in plain words while a paid run is not delivered; otherwise the details are erased and every phone is signed out.
