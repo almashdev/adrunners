@@ -59,7 +59,7 @@ export const staffModule: MobileModule = async (ctx) => {
       return ctx.ok({ versions: await door<Record<string, number>>(ds, 'staff_read', 'versions') });
     case 'POST /staff/read': {
       const b = readDoorBody(await readJson(ctx.req));
-      const call = b ? STAFF_READS[b.name] : undefined;
+      const call = b && Object.hasOwn(STAFF_READS, b.name) ? STAFF_READS[b.name] : undefined;
       if (!b || !call) return ctx.fail('That is not available.', 'not_found', 404);
       try { return ctx.ok(await door(ds, call, b.name, b.p)); }
       catch (e) { const m = said(e); return m ? ctx.fail(m, 'refused', 403) : ctx.fail('That did not load. Try again in a moment.', 'refused', 500); }
@@ -70,7 +70,8 @@ export const staffModule: MobileModule = async (ctx) => {
       // every string but a bank paste is cut as the site's forms cut it
       const p = b.name === 'bank_lines_add' ? b.p : Object.fromEntries(Object.entries(b.p).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 4000) : v]));
       let r: { ok: boolean; message: string };
-      if (b.name in ACTIONS) r = await runAct(ds, b.name, fields(p));
+      // setting_set: the site's form sends the setting's type as _kind; the app sends it as kind
+      if (Object.hasOwn(ACTIONS, b.name)) r = await runAct(ds, b.name, fields(p, b.name === 'setting_set' ? { _kind: String(p.kind ?? 'string') } : {}));
       else if (b.name === 'refund_ask' || b.name === 'refund_decide') r = await runRefund(ds, fields(p, { _action: b.name }));
       else if (b.name === 'bank_lines_add') r = await runBankPaste(ds, typeof p.lines === 'string' ? p.lines : '');
       else if ((STAFF_EXTRA_WRITES as readonly string[]).includes(b.name)) {

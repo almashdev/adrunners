@@ -55,7 +55,7 @@ export async function finishStaffSignIn(url: string): Promise<boolean> {
   if (!r) return false;
   const saved = await SecureStore.getItemAsync(PKCE, opts);
   await SecureStore.deleteItemAsync(PKCE, opts);
-  if ('error' in r) { tell({ ok: false, message: SSO_DENIED[r.error] ?? SSO_DENIED.token! }); return true; }
+  if ('error' in r) { tell({ ok: false, message: (Object.hasOwn(SSO_DENIED, r.error) ? SSO_DENIED[r.error] : SSO_DENIED.token)! }); return true; }
   let v: { verifier?: string; at?: number } = {};
   try { v = JSON.parse(saved ?? '{}'); } catch { v = {}; }
   if (!v.verifier || typeof v.at !== 'number' || !verifierFresh(v.at)) { tell({ ok: false, message: SSO_DENIED.state! }); return true; }

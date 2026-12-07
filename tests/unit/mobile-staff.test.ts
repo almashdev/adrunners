@@ -68,3 +68,10 @@ describe('native staff API (REQ-094)', () => {
     expect(readFileSync('src/app/staff/layout.tsx', 'utf8')).toContain("from '@/features/staff/nav'");
   });
 });
+
+describe('staff names are own keys only', () => {
+  it('a name like constructor is not a read', () => {
+    expect(readDoorBody({ name: 'constructor' })?.name).toBe('constructor');
+    expect(Object.hasOwn(STAFF_READS, 'constructor')).toBe(false);
+  });
+});

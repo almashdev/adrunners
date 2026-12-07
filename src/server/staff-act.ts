@@ -76,7 +76,8 @@ export type Fields = { has(k: string): boolean; get(k: string): unknown };
 
 /** A form action by name (`_action`), for a staff member who is signed in. */
 export async function runAct(staff: DoorStaff, name: string, form: Fields): Promise<ActState> {
-  const spec = ACTIONS[name];
+  // own keys only: a name such as "constructor" is not an action
+  const spec = Object.hasOwn(ACTIONS, name) ? ACTIONS[name] : undefined;
   if (!spec) return { ok: false, message: 'That action is not available.' };
   const p: Record<string, unknown> = {};
   for (const f of spec.fields) if (form.has(f)) p[f] = String(form.get(f) ?? '').slice(0, 4000);
