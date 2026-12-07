@@ -30,7 +30,7 @@ describe('page builders', () => {
   ];
   it.each(docs)('%s uses known blocks, no dashes, ends with the footer', (_n, d) => {
     for (const b of d.blocks) expect(BLOCK_KINDS).toContain(b.kind);
-    expect(all(d)).not.toMatch(/[–—]/);
+    expect(all(d)).not.toMatch(/[\u2013\u2014]/);
     expect(d.blocks.at(-1)?.kind).toBe('footer');
     expect(d.title.length).toBeGreaterThan(2);
   });
