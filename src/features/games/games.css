@@ -11,14 +11,14 @@
 .adg-wheel svg { width: 100%; height: 100%; display: block; }
 .adg-wheel__disc { transform-origin: 50% 50%; will-change: transform; }
 .adg-wheel__pin { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
-  border-top: 26px solid #2b92d9; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35)); z-index: 1; }
+  border-top: 26px solid color-mix(in srgb, #2b92d9 100%, transparent); filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35)); z-index: 1; }
 
 /* the scratch card */
 .adg-scratch { position: relative; width: min(300px, 100%); aspect-ratio: 2 / 1; border-radius: 14px; overflow: hidden; background: #2b92d9; color: #0d0d0d;
   display: grid; place-items: center; text-align: center; touch-action: none; user-select: none; }
 .adg-scratch__prize { font-family: var(--ff-display); font-size: 2.4rem; font-weight: 800; line-height: 1; }
 .adg-scratch__prize small { display: block; font-size: 0.9rem; font-weight: 600; margin-top: 6px; }
-.adg-scratch canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; transition: opacity 400ms ease; }
+.adg-scratch canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; transition: opacity 300ms ease; }
 .adg-scratch canvas.is-gone { opacity: 0; pointer-events: none; }
 
 /* blackjack */
@@ -35,7 +35,7 @@
 
 /* the cups */
 .adg-cups { position: relative; width: 100%; max-width: 300px; height: 150px; }
-.adg-cup { position: absolute; bottom: 10px; width: 30%; height: 110px; border: 0; padding: 0; background: none; cursor: pointer; transition: transform 380ms cubic-bezier(.5,0,.3,1); }
+.adg-cup { position: absolute; bottom: 10px; width: 30%; height: 110px; border: 0; padding: 0; background: none; cursor: pointer; transition: transform 300ms cubic-bezier(.5,0,.3,1); }
 .adg-cup:disabled { cursor: default; }
 .adg-cup__shape { position: absolute; inset: 0; background: linear-gradient(180deg, #2b92d9, #1a6db0); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); border-radius: 6px;
   transition: transform 300ms ease; box-shadow: inset 0 -10px 0 rgb(0 0 0 / 0.18); }
@@ -70,8 +70,8 @@
 .adg-pcard.is-prize.is-up { z-index: 10; transform: translateY(-14px) scale(1.12); }
 .adg-pcard__back, .adg-pcard__front { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; display: grid; place-items: center; text-align: center;
   box-shadow: 0 6px 14px rgb(0 0 0 / 0.3); }
-.adg-pcard__back { background: repeating-linear-gradient(45deg, #2b92d9 0 8px, #1a6db0 8px 16px); color: #0d0d0d; font-family: var(--ff-display); font-weight: 800; font-size: 1.4rem; border: 3px solid #FFFFFF; }
-.adg-pcard__front { transform: rotateY(180deg); background: #FFFFFF; color: #0d0d0d; border: 3px solid #0d0d0d; align-content: center; gap: 6px; padding: 8px; }
+.adg-pcard__back { background: repeating-linear-gradient(45deg, #2b92d9 0 8px, #1a6db0 8px 16px); color: #0d0d0d; font-family: var(--ff-display); font-weight: 800; font-size: 1.4rem; border: 3px solid color-mix(in srgb, #FFFFFF 100%, transparent); }
+.adg-pcard__front { transform: rotateY(180deg); background: #FFFFFF; color: #0d0d0d; border: 3px solid color-mix(in srgb, #0d0d0d 100%, transparent); align-content: center; gap: 6px; padding: 8px; }
 .adg-pcard.is-up .adg-pcard__back { transform: rotateY(-180deg); }
 .adg-pcard.is-up .adg-pcard__front { transform: rotateY(0deg); }
 .adg-pcard__art { width: 70px; height: 54px; border-radius: 6px; background: linear-gradient(160deg, hsl(var(--h) 70% 55%), hsl(calc(var(--h) + 40) 70% 30%)); position: relative; }
@@ -82,7 +82,7 @@
 .adg-pcard.is-holo .adg-pcard__front, .adg-holo { background: linear-gradient(115deg, #ffd6e8 0%, #c9f1ff 20%, #fff7c2 40%, #d9ffd6 60%, #e5d4ff 80%, #ffd6e8 100%);
   background-size: 300% 300%; border-color: #0d0d0d; }
 @media (prefers-reduced-motion: no-preference) {
-  .adg-pcard, .adg-pcard__back, .adg-pcard__front { transition: transform 420ms cubic-bezier(.2,.8,.2,1); }
+  .adg-pcard, .adg-pcard__back, .adg-pcard__front { transition: transform 300ms cubic-bezier(.2,.8,.2,1); }
   .adg-pack__fan .adg-pcard { animation: adg-fan 380ms cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i) * 40ms); }
   .adg-pcard.is-holo .adg-pcard__front, .adg-holo { animation: adg-shine 2.4s linear infinite; }
 }
@@ -94,15 +94,15 @@
 .adg-confetti i { position: absolute; top: -12px; left: var(--x); width: 8px; height: 12px; background: var(--c); border-radius: 2px; opacity: 0;
   animation: adg-fall 1.8s cubic-bezier(.25,.6,.4,1) var(--d) forwards; }
 @keyframes adg-fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(420px) rotate(var(--rot)); } }
-.adg-prize.adg-holo { padding: 10px 12px; border-radius: 12px; border: 2px solid #0d0d0d; }
+.adg-prize.adg-holo { padding: 10px 12px; border-radius: 12px; border: 2px solid color-mix(in srgb, #0d0d0d 100%, transparent); }
 .adg-rare { margin: 0; font-size: .8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber-ink); }
 
 
 /* the coin flip */
-.adg-coin { position: relative; width: 132px; height: 132px; margin-top: 24px; transform-style: preserve-3d; transition: transform 600ms ease-out; }
+.adg-coin { position: relative; width: 132px; height: 132px; margin-top: 24px; transform-style: preserve-3d; transition: transform 300ms ease-out; }
 .adg-coin.is-tails { transform: rotateY(180deg); }
 .adg-coin__face { position: absolute; inset: 0; border-radius: 50%; display: grid; place-content: center; text-align: center; backface-visibility: hidden;
-  font-family: var(--ff-display); font-weight: 800; font-size: 2.4rem; line-height: 1; border: 6px solid #1a6db0; box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.5), 0 8px 18px rgb(0 0 0 / 0.3); }
+  font-family: var(--ff-display); font-weight: 800; font-size: 2.4rem; line-height: 1; border: 6px solid color-mix(in srgb, #1a6db0 100%, transparent); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.5), 0 8px 18px rgb(0 0 0 / 0.3); }
 .adg-coin__face small { display: block; font-size: 0.8rem; font-weight: 700; margin-top: 4px; letter-spacing: 0.06em; text-transform: uppercase; }
 .adg-coin__heads { background: radial-gradient(circle at 35% 30%, #8fd0f7, #2b92d9 60%, #1a6db0); color: #0d0d0d; }
 .adg-coin__tails { background: radial-gradient(circle at 35% 30%, #4a4a4a, #0d0d0d 70%); color: #FFFFFF; transform: rotateY(180deg); }
@@ -111,7 +111,7 @@
 
 /* the dice */
 .adg-dice { display: flex; gap: 22px; margin-top: 40px; }
-.adg-die { width: 76px; height: 76px; border-radius: 14px; background: #FFFFFF; border: 3px solid #0d0d0d; display: grid; grid-template-columns: repeat(3, 1fr); padding: 9px; gap: 3px;
+.adg-die { width: 76px; height: 76px; border-radius: 14px; background: #FFFFFF; border: 3px solid color-mix(in srgb, #0d0d0d 100%, transparent); display: grid; grid-template-columns: repeat(3, 1fr); padding: 9px; gap: 3px;
   box-shadow: 0 6px 14px rgb(0 0 0 / 0.25); }
 .adg-die i { border-radius: 50%; }
 .adg-die i.is-on { background: #2b92d9; }
@@ -130,21 +130,21 @@
 .adg-reel__strip li[data-long] { font-size: 0.8rem; }
 .adg-pcard__win[data-long] { font-size: 1.05rem; }
 .adg-box.is-open .adg-box__base b[data-long] { font-size: 0.8rem; }
-.adg-slots__line { position: absolute; left: 6px; right: 6px; top: 50%; height: 46px; margin-top: -23px; border: 2px solid #0d0d0d; border-radius: 6px; pointer-events: none; }
+.adg-slots__line { position: absolute; left: 6px; right: 6px; top: 50%; height: 46px; margin-top: -23px; border: 2px solid color-mix(in srgb, #0d0d0d 100%, transparent); border-radius: 6px; pointer-events: none; }
 
 /* the prize drop (a capsule machine) */
 .adg-drop { position: relative; width: 170px; height: 250px; margin-top: 4px; }
 .adg-drop__globe { position: absolute; left: 10px; top: 0; width: 150px; height: 120px; border-radius: 50% 50% 12px 12px; background: rgb(230 240 255 / 0.6);
-  border: 4px solid #0d0d0d; overflow: hidden; }
+  border: 4px solid color-mix(in srgb, #0d0d0d 100%, transparent); overflow: hidden; }
 .adg-drop__globe i { position: absolute; width: 32px; height: 32px; border-radius: 50%; left: calc(8px + var(--k) * 17px); bottom: calc(4px + (var(--k) * 23px) % 40px);
-  background: linear-gradient(180deg, #2b92d9 50%, #FFFFFF 50%); border: 2px solid #0d0d0d; }
-.adg-drop__body { position: absolute; left: 22px; top: 112px; width: 126px; height: 110px; background: #2b92d9; border: 4px solid #0d0d0d; border-radius: 6px 6px 14px 14px; }
-.adg-drop__handle { position: absolute; left: 14px; top: 18px; width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF; border: 4px solid #0d0d0d; transition: transform 800ms ease-in-out; }
+  background: linear-gradient(180deg, #2b92d9 50%, #FFFFFF 50%); border: 2px solid color-mix(in srgb, #0d0d0d 100%, transparent); }
+.adg-drop__body { position: absolute; left: 22px; top: 112px; width: 126px; height: 110px; background: #2b92d9; border: 4px solid color-mix(in srgb, #0d0d0d 100%, transparent); border-radius: 6px 6px 14px 14px; }
+.adg-drop__handle { position: absolute; left: 14px; top: 18px; width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF; border: 4px solid color-mix(in srgb, #0d0d0d 100%, transparent); transition: transform 300ms ease-in-out; }
 .adg-drop__handle::after { content: ''; position: absolute; left: 50%; top: 2px; bottom: 2px; width: 7px; margin-left: -3.5px; background: #0d0d0d; border-radius: 3px; }
 .adg-drop.is-turning .adg-drop__handle, .adg-drop.is-dropped .adg-drop__handle, .adg-drop.is-open .adg-drop__handle { transform: rotate(360deg); }
 .adg-drop__chute { position: absolute; right: 12px; bottom: 10px; width: 46px; height: 42px; background: #0d0d0d; border-radius: 8px; }
 .adg-drop__capsule { position: absolute; left: 50%; top: 150px; width: 56px; height: 56px; margin-left: -28px; opacity: 0; display: grid; place-items: center; }
-.adg-drop__top, .adg-drop__bottom { position: absolute; left: 0; right: 0; height: 28px; border: 3px solid #0d0d0d; transition: transform 500ms ease-out; }
+.adg-drop__top, .adg-drop__bottom { position: absolute; left: 0; right: 0; height: 28px; border: 3px solid color-mix(in srgb, #0d0d0d 100%, transparent); transition: transform 300ms ease-out; }
 .adg-drop__top { top: 0; border-radius: 28px 28px 0 0; background: #2b92d9; }
 .adg-drop__bottom { bottom: 0; border-radius: 0 0 28px 28px; background: #FFFFFF; }
 .adg-drop__prize { position: relative; z-index: 1; font-family: var(--ff-display); font-weight: 800; font-size: 1.05rem; color: var(--amber-ink); background: #FFFFFF; padding: 0 4px; border-radius: 4px; }
@@ -158,13 +158,13 @@
 .adg-boxes { display: flex; gap: 12px; margin-top: 48px; }
 .adg-box { position: relative; width: 88px; height: 96px; border: 0; padding: 0; background: none; cursor: pointer; }
 .adg-box:disabled { cursor: default; }
-.adg-box__base { position: absolute; left: 4px; right: 4px; bottom: 0; height: 66px; display: grid; place-items: center; background: #2b92d9; color: #0d0d0d; border: 3px solid #0d0d0d;
+.adg-box__base { position: absolute; left: 4px; right: 4px; bottom: 0; height: 66px; display: grid; place-items: center; background: #2b92d9; color: #0d0d0d; border: 3px solid color-mix(in srgb, #0d0d0d 100%, transparent);
   border-radius: 4px 4px 8px 8px; font-family: var(--ff-display); font-weight: 800; font-size: 1.6rem;
   background-image: linear-gradient(90deg, transparent 42%, #0d0d0d 42%, #0d0d0d 58%, transparent 58%); }
-.adg-box__lid { position: absolute; left: 0; right: 0; top: 18px; height: 20px; background: #0d0d0d; border-radius: 4px; transition: transform 450ms cubic-bezier(.2,.8,.2,1); }
+.adg-box__lid { position: absolute; left: 0; right: 0; top: 18px; height: 20px; background: #0d0d0d; border-radius: 4px; transition: transform 300ms cubic-bezier(.2,.8,.2,1); }
 .adg-box.is-open .adg-box__lid { transform: translateY(-26px) rotate(-14deg); }
 .adg-box.is-open .adg-box__base { background: #FFFFFF; color: var(--amber-ink); font-size: 1.15rem; }
-.adg-box:not(:disabled):hover .adg-box__lid { transform: translateY(-4px); }
+@media (hover: hover) { .adg-box:not(:disabled):hover .adg-box__lid { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: no-preference) { .adg-box.is-shaking { animation: adg-shake 180ms linear infinite; } }
 @keyframes adg-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 
@@ -173,6 +173,6 @@
 
 /* the prize card (modal) and the saved-prize badge */
 /* the game is a card at the bottom left (REQ-091); position comes from @almash/kit/ui/float.css via data-ak-card */
-.adg-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .6rem 1.1rem; border-radius: 12px; border: 2px solid #0d0d0d; font-weight: 700; cursor: pointer; background: #fff; color: #0d0d0d; }
+.adg-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .6rem 1.1rem; border-radius: 12px; border: 2px solid color-mix(in srgb, #0d0d0d 100%, transparent); font-weight: 700; cursor: pointer; background: #fff; color: #0d0d0d; }
 .adg-btn--primary { background: #2b92d9; border-color: #2b92d9; color: #fff; }
 .adg-btn:disabled { opacity: .6; cursor: default; }
