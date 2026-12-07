@@ -66,9 +66,11 @@ export async function requireStaff(next = '/staff'): Promise<Staff> {
   return staff;
 }
 
+/** What the door needs: the staff id and the session's assurance level (a site session or a native app token). */
+export type DoorStaff = { id: string; session: { aal: string } };
 export type DoorCall = 'admin_read' | 'admin_do' | 'staff_read' | 'staff_do' | 'ops_read' | 'ops_do';
 /** The one way to staff data: app.door decides from the staff row and the session's assurance level. */
-export const door = <T = unknown>(staff: Staff, call: DoorCall, name: string, p: Record<string, unknown> = {}): Promise<T> =>
+export const door = <T = unknown>(staff: DoorStaff, call: DoorCall, name: string, p: Record<string, unknown> = {}): Promise<T> =>
   rpc<T>('door', { p_staff: staff.id, p_aal: staff.session.aal, p_call: call, p_name: name, p });
 
 export const sessionCookie = (value: string) => setCookieHeader(SLUG, value);

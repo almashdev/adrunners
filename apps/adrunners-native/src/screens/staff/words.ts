@@ -1,0 +1,26 @@
+// Staff words and formats, ported from the site (src/features/staff/ui.tsx STATUS_WORD, dollars, day, when, and
+// src/features/staff/sso-words.ts). Pure code; staff.test.ts fails when a copy drifts from the site.
+import { dayClockTo } from '@almash/kit/time';
+
+export const STATUS_WORD: Record<string, string> = { requested: 'Requested', quoted: 'Quoted', booked: 'Booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled',
+  planned: 'Planned', printing: 'Printing', out: 'Out for delivery', done: 'Done', new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost', spam: 'Spam', missing: 'Missing', received: 'Received', approved: 'Approved' };
+/** The site's badge tones as the kit's badge kinds: amber is warn, grey is quiet (bad), green is ok, the rest accent. */
+const TONE: Record<string, 'warn' | 'quiet' | 'ok'> = { requested: 'warn', new: 'warn', missing: 'warn', cancelled: 'quiet', lost: 'quiet', spam: 'quiet', delivered: 'ok', done: 'ok', won: 'ok', approved: 'ok' };
+export const statusWord = (s: string) => STATUS_WORD[s] ?? s;
+export const statusTone = (s: string): 'warn' | 'quiet' | 'ok' | 'accent' => TONE[s] ?? 'accent';
+
+/** "Nov 8, 3:05 p.m." in Toronto time, as the site writes it. */
+export const when = (iso: string | null | undefined) => (iso ? dayClockTo(iso) : '');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** A calendar date ("2026-11-15") as "Nov 15, 2026". */
+export function day(iso: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+  return m ? `${MON[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : '';
+}
+export const dollars = (cents: number | null | undefined) => (cents === null || cents === undefined ? '' : `$${(cents / 100).toLocaleString('en-CA')}`);
+
+export const SSO_DENIED: Record<string, string> = {
+  state: 'The sign-in took too long or was started in another tab. Start again.', hub: 'The sign-in service did not answer. Try again shortly.',
+  second_step: 'Staff sign-in needs your second step. Turn it on in the Almash hub, then sign in again.', role: 'Your account has no role at AdRunners. Ask an Admin to add you.',
+  suspended: 'Your AdRunners access is switched off. Ask an Admin.', token: 'The sign-in could not be verified. Start again.'
+};

@@ -8,7 +8,7 @@
     "ios": "expo run:ios",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types --no-warnings src/*.test.ts",
+    "test": "node --test --experimental-strip-types --no-warnings src/*.test.ts src/screens/*/*.test.ts",
     "parity": "node scripts/merge-parity.mjs"
   },
   "dependencies": {
@@ -21,6 +21,7 @@
     "expo": "54.0.12",
     "expo-build-properties": "1.0.9",
     "expo-constants": "18.0.9",
+    "expo-crypto": "15.0.9",
     "expo-device": "8.0.9",
     "expo-haptics": "15.0.7",
     "expo-linking": "8.0.8",
