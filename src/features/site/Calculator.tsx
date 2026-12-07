@@ -6,6 +6,7 @@ import { emitTrack } from '@almash/kit/track/emit'
 import { estimate, type EstimateTab } from '@/lib/pricing'
 import { useSite } from './SiteContext'
 import { EstimateModal } from './EstimateModal'
+import { CALC_HEADER } from './home-copy'
 
 type Tab = EstimateTab
 
@@ -57,14 +58,13 @@ export function Calculator() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div ref={headerRef} className="fade-up">
-            <span className="section-tag">Pricing Calculator</span>
+            <span className="section-tag">{CALC_HEADER.tag}</span>
             <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-              Get an Instant Estimate
+              {CALC_HEADER.title}
             </h2>
             <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
             <p className="mt-4 max-w-xl text-mid">
-              Configure your campaign below and get a ballpark price. When you&apos;re
-              ready, submit it directly as an inquiry.
+              {CALC_HEADER.lead}
             </p>
           </div>
 

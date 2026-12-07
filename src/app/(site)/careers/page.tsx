@@ -1,5 +1,6 @@
 import { card, btn, Page } from '@/features/site/Page'
 import { meta } from '@/lib/page-meta'
+import { CAREERS as C } from '@/features/site/pages-copy'
 import { CAREERS_HOME, openRoles } from '@/server/careers'
 
 const PATH = '/careers'
@@ -9,13 +10,13 @@ export const metadata = meta({ title: 'Careers and Open Roles', path: PATH,
 export default async function CareersPage() {
   const roles = await openRoles()
   return (
-    <Page tag="Careers" title="Work with AdRunners" trail={[['Home', '/'], ['Careers']]} path={PATH}
-      lead="We print and deliver local advertising across the Greater Toronto Area. These are the roles open right now.">
+    <Page tag={C.tag} title={C.title} trail={[['Home', '/'], ['Careers']]} path={PATH}
+      lead={C.lead}>
       {!roles || roles.length === 0 ? (
         <div className={card}>
-          <p className="font-display text-lg font-bold text-black">{roles ? 'No AdRunners roles are open right now.' : 'The list of open roles could not be loaded just now.'}</p>
-          <p className="mt-2 text-mid">Roles across the Almash group are listed on the central careers page.</p>
-          <a href={CAREERS_HOME} className={`${btn} mt-4`}>See all Almash careers</a>
+          <p className="font-display text-lg font-bold text-black">{roles ? C.none : C.failed}</p>
+          <p className="mt-2 text-mid">{C.noneBody}</p>
+          <a href={CAREERS_HOME} className={`${btn} mt-4`}>{C.allCta}</a>
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">

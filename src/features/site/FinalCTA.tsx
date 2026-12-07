@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
+import { FINAL_CTA as F } from './home-copy'
 
 export function FinalCTA() {
   const contentRef = useFadeUp()
@@ -45,13 +46,12 @@ export function FinalCTA() {
             className="h-10 w-auto object-contain opacity-90"
           />
         </div>
-        <span className="section-tag text-white/40">Ready to grow?</span>
+        <span className="section-tag text-white/40">{F.tag}</span>
         <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-          Get in the Next Door Hanger Campaign
+          {F.title}
         </h2>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/50 font-medium">
-          Reach the right neighbourhoods with a done-for-you print and
-          distribution campaign. Slots are limited per area.
+          {F.lead}
         </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -61,7 +61,7 @@ export function FinalCTA() {
               transition-all duration-200 hover:bg-brand-deep hover:shadow-xl hover:shadow-brand/30
               hover:-translate-y-0.5"
           >
-            Contact AdRunners
+            {F.primary}
             <span className="ml-2 inline-block transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>
           </Link>
           <Link
@@ -69,7 +69,7 @@ export function FinalCTA() {
             className="group rounded-xl border border-white/20 px-8 py-4 font-semibold text-white
               transition-all duration-200 hover:border-white/50 hover:bg-white/8 hover:-translate-y-0.5"
           >
-            Get an Estimate
+            {F.second}
           </Link>
         </div>
       </div>

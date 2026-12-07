@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
 import { useSite } from './SiteContext'
+import { AREAS_HEADER, AREAS_MORE, AREAS_NOTE, AREAS_SUB } from './home-copy'
 
 const staggerMap = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4', 'stagger-5', 'stagger-6']
 
@@ -10,8 +11,8 @@ export function Areas() {
   const headerRef = useFadeUp()
   const { site } = useSite()
   const areasList: Array<{ icon: string; name: string; slug: string | null; sub: string }> = [
-    ...site.areas.map((a) => ({ icon: a.icon ?? '📍', name: a.name, slug: a.slug, sub: 'Active distribution zones' })),
-    { icon: '➕', name: 'More Areas', slug: null, sub: 'Expanding regularly, ask us' },
+    ...site.areas.map((a) => ({ icon: a.icon ?? '📍', name: a.name, slug: a.slug, sub: AREAS_SUB })),
+    { icon: AREAS_MORE.icon, name: AREAS_MORE.name, slug: null, sub: AREAS_MORE.sub },
   ]
 
   return (
@@ -19,9 +20,9 @@ export function Areas() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div ref={headerRef} className="fade-up">
-          <span className="section-tag">Coverage</span>
+          <span className="section-tag">{AREAS_HEADER.tag}</span>
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-            Serving the GTA and Surrounding Areas
+            {AREAS_HEADER.title}
           </h2>
           <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
         </div>
@@ -35,8 +36,7 @@ export function Areas() {
 
         {/* Footer note */}
         <p className="mt-8 text-sm text-mid">
-          Don&apos;t see your area? We&apos;re expanding. Reach out and we&apos;ll let
-          you know when your neighbourhood is available.
+          {AREAS_NOTE}
         </p>
       </div>
     </section>

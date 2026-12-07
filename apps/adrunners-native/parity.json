@@ -1,3 +1,16 @@
 {
-  "/staff": "StaffHome"
+  "/": "PageScreen",
+  "/about": "PageScreen",
+  "/bundles": "PageScreen",
+  "/cancellation": "PageScreen",
+  "/careers": "PageScreen",
+  "/contact": "PageScreen",
+  "/faq": "PageScreen",
+  "/guide": "PageScreen",
+  "/how-it-works": "PageScreen",
+  "/partners": "PageScreen",
+  "/pricing": "PageScreen",
+  "/privacy": "PageScreen",
+  "/staff": "StaffHome",
+  "/terms": "PageScreen"
 }

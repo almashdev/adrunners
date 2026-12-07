@@ -5,6 +5,7 @@ import { useFadeUp } from '@/features/site/hooks/useFadeUp'
 import { phoneDigits, setting } from '@/lib/site-types'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
 import { useSite } from './SiteContext'
+import { CONTACT_COPY as C } from './home-copy'
 
 const serviceOptions = [
   'Door Hanger Printing + Distribution',
@@ -41,7 +42,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
   const contactDetails = [
     ...(digits ? [{ icon: '📞', label: 'Phone', value: phone, href: `tel:${digits}` }] : []),
     { icon: '📧', label: 'Email', value: email, href: `mailto:${email}` },
-    { icon: '📍', label: 'Service Area', value: 'Greater Toronto Area', href: null as string | null },
+    { icon: '📍', label: 'Service Area', value: C.area, href: null as string | null },
   ]
 
   const headerRef = useFadeUp()
@@ -67,28 +68,22 @@ export function ContactForm({ extended = false }: ContactFormProps) {
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
           {/* Left */}
           <div ref={headerRef} className="fade-up">
-            <span className="section-tag">Get In Touch</span>
+            <span className="section-tag">{C.tag}</span>
             <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-              Ready to Run a Campaign?
+              {C.title}
             </h2>
             <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
             <p className="mt-6 leading-relaxed text-mid">
-              Tell us about your business and the neighbourhoods you want to
-              reach. We&apos;ll follow up with availability, campaign options,
-              and pricing.
+              {C.lead}
             </p>
 
             {extended && (
               <div className="mt-8 space-y-3 rounded-2xl border border-border bg-cream p-6">
                 <h3 className="font-display font-bold text-black">
-                  What to expect:
+                  {C.expectTitle}
                 </h3>
                 <ul className="space-y-2.5 text-sm text-mid">
-                  {[
-                    "We'll reply within 1 business day",
-                    "We'll confirm area availability and pricing",
-                    'No commitment required to get a quote',
-                  ].map((item) => (
+                  {C.expect.map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <span className="text-brand font-bold">✓</span>
                       {item}

@@ -1,33 +1,7 @@
 'use client'
 
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
-
-const steps = [
-  {
-    number: '01',
-    icon: '🗺️',
-    title: 'Choose Your Campaign',
-    body: 'Pick target neighbourhoods and campaign size. We lock your industry slot so no competitor appears in the same drop.',
-  },
-  {
-    number: '02',
-    icon: '🎨',
-    title: 'We Print Your Door Hangers',
-    body: 'Full-colour printing on heavy stock. You supply the design or we can help. Fast turnaround, no middleman vendor.',
-  },
-  {
-    number: '03',
-    icon: '🚶',
-    title: 'We Distribute Them',
-    body: "Our team walks targeted streets and places your hanger on every qualifying door. You don't lift a finger.",
-  },
-  {
-    number: '04',
-    icon: '📞',
-    title: 'You Get More Leads',
-    body: 'Your phone rings. Physical advertising reaches households that digital ads miss entirely.',
-  },
-]
+import { HOW_HEADER, HOW_STEPS as steps } from './home-copy'
 
 const staggerClasses = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4']
 
@@ -39,9 +13,9 @@ export function HowItWorks() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div ref={headerRef} className="fade-up">
-          <span className="section-tag">Process</span>
+          <span className="section-tag">{HOW_HEADER.tag}</span>
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-            Simple. Done for you. Start to finish.
+            {HOW_HEADER.title}
           </h2>
           <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
         </div>
