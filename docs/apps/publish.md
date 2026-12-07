@@ -21,12 +21,13 @@ Everything here is under Almash Corp, never another brand's account. Claude neve
 5. **Firebase**: sign in once at console.firebase.google.com, make the project `adrunners` with the Android app `ca.adrunners.app` and the iPhone app `ca.adrunners.app`. Upload the Apple push key (Apple Developer, Keys, Apple Push Notifications) to Firebase, Project settings, Cloud Messaging. Download `google-services.json` and `GoogleService-Info.plist` and the service account JSON (Project settings, Service accounts, Generate new private key).
 6. **Server env** (the Almash server's env file for adrunners; paste these yourself): `FCM_SERVICE_ACCOUNT` (the service account JSON on one line), `APPLE_TEAM_ID` (step 2), `ANDROID_CERT_SHA256` (step 3, comma separated if there are several). The next deploy picks them up.
 7. **GitHub secrets** for the build: the two Firebase files as `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST` (base64 of each file).
+8. **Store keys for submitting** (each store makes the key; paste them yourself as GitHub secrets, base64 of the file): App Store Connect, Users and Access, Integrations, App Store Connect API, make a key with the App Manager role: `APP_STORE_CONNECT_API_KEY` (the .p8 file), `ASC_KEY_ID`, `ASC_ISSUER_ID`. Google Play Console, Setup, API access: make a service account with the Release manager role: `PLAY_SERVICE_ACCOUNT_JSON`. After the App Store Connect record exists, give Claude its numeric app id (`ascAppId` in `eas.json`).
 
 ## Build and submit (Claude, once the steps above are done)
 
 1. Replace `apps/adrunners-native/assets/icon.png`, `icon-foreground.png` and `splash.png` with the final 1024 pixel artwork.
 2. Run the workflow `apps` (Actions, Run workflow, platform `all`). It runs `eas build --profile production`.
-3. Submit: `eas submit` for each store, with the listing from `docs/apps/store-listing.md` and screenshots at 6.7 inch and 5.5 inch iPhone and a 7 inch tablet size for Android. Review notes: "Sign in with a test advertiser account", and give the review team that account (the owner makes it in Admin).
+3. Store pack: the listing text, graphics, review notes and the screenshot list are in `apps/adrunners-native/store` (checked by `node node_modules/@almash/kit/bin/native-store-check.mjs`). Screenshots are taken on a phone from the first test build, as the demo account, into `store/screenshots/<device>/` (the list is in `store/screenshots.json`). Run the workflow again with Submit ticked: it sends the build to App Store Connect (TestFlight) and the Google Play internal track. Moving it to review and production release stays a click in each console. Review notes: give the review team a test account (the owner makes it in Admin).
 4. After approval, check on a real phone: sign in, open a slot, turn alerts on (the test alert arrives), tap a link from an email (opens the app), delete the account from Settings.
 
 ## Not in version 1

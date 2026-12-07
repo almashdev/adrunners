@@ -1,0 +1,5 @@
+AdRunners prints and delivers door hangers and flyers to homes in areas the customer chooses. The app shows the customer's bookings, run dates, proofs and updates. Paying and approving a proof open the same secure pages as the website. The service is a real-world delivery, so in-app purchase does not apply.
+
+Native features to try: Bookings and a booking's page, Updates, phone alerts (Settings, Turn alerts on, Send a test alert), face or fingerprint unlock and account deletion (Settings, Delete my account).
+
+A demo account for the review goes in the stores' sign-in fields at submission. Export compliance: the app uses only standard HTTPS (the build sets ITSAppUsesNonExemptEncryption to false).
