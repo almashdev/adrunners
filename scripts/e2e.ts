@@ -31,6 +31,11 @@ const floats = overflow === 0 ? await new Promise<number>((resolve) => {
   const p = spawn('node', ['node_modules/@almash/kit/bin/float-overlap.mjs', '--wait', '4'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
   p.on('exit', (c) => resolve(c ?? 1));
 }) : overflow;
+// No page scrolls sideways (REQ-089, kit 0.16.2): the home page and what it links to, at 375 and 1440
+const widths = floats === 0 ? await new Promise<number>((resolve) => {
+  const p = spawn('node', ['node_modules/@almash/kit/bin/page-width.mjs', '--max', '40'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
+  p.on('exit', (c) => resolve(c ?? 1));
+}) : floats;
 control.close();
 await S.stop();
-process.exit(floats);
+process.exit(widths);
