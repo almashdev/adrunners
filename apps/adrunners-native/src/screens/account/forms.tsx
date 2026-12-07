@@ -1,0 +1,249 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Text, View } from 'react-native';
+import { go } from '../../nav';
+import { Button, Field, H2, Note, P, success, useTheme } from '../../ui';
+import { space, type } from '../../theme';
+import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
+import type { Estimate, EstimateConfig, RequestOptions } from './api';
+import { dollars, EMAIL, requestMissing } from './util';
+
+type Props = { props?: Record<string, string | number | boolean | null> };
+const MARKETING = 'Send me AdRunners tips and offers by email. You can unsubscribe with one click.';
+const longDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+export const runLabel = (r: { run_date: string; open_slots: number; capacity: number }) => `${longDay(r.run_date)} (${r.open_slots < 1 ? 'full' : `${r.open_slots} of ${r.capacity} slots open`})`;
+
+/** Name, business, email and phone with the website's rules; returns what the form needs to send and show. */
+function useContactFields(withBusiness: boolean) {
+  const [f, setF] = useState({ name: '', business: '', email: '', phone: '' });
+  const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
+  const missing = [!f.name.trim() && 'your name', withBusiness && !f.business.trim() && 'your business name', !EMAIL.test(f.email.trim()) && 'a valid email address'].filter((x): x is string => !!x);
+  const fields = (
+    <>
+      <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
+      <Field label={withBusiness ? 'Business name' : 'Business name (optional)'} value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
+      <Field label="Email address" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
+      <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
+    </>);
+  return { f, fields, missing };
+}
+
+const SERVICES = ['Door Hanger Printing + Distribution', 'Printing Only', 'Distribution Only', 'Campaign Landing Page', 'Not Sure - Need Advice'];
+
+/** The contact form of the home page and /contact. Same fields, same words as the website. */
+export function ContactForm(_: Props) {
+  const { fields, f, missing } = useContactFields(true);
+  const [service, setService] = useState(''); const [message, setMessage] = useState(''); const [consent, setConsent] = useState(false);
+  const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
+  const all = [...missing, ...(service ? [] : ['the service you need'])];
+  const { c } = useTheme();
+  async function send() {
+    setTried(true);
+    if (all.length) return;
+    setBusy(true); setSaid(null);
+    const r = await acct.lead({ kind: 'contact', name: f.name, business_name: f.business, email: f.email, phone: f.phone, service, message, consent_marketing: consent });
+    setBusy(false);
+    if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
+  }
+  if (done) return <Section title="Message Received"><P quiet>We'll be in touch within 1 business day.</P></Section>;
+  return (
+    <Section title="Ready to Run a Campaign?">
+      <P quiet>Tell us about your business and the neighbourhoods you want to reach. We'll follow up with availability, campaign options, and pricing.</P>
+      {fields}
+      <Chips label="Service needed" value={service} onChange={setService} options={SERVICES.map((s) => ({ id: s, label: s }))} />
+      <Field label="Message (optional)" value={message} onChangeText={setMessage} multiline numberOfLines={4} maxLength={2000} style={{ minHeight: 100, textAlignVertical: 'top', color: c.text }} />
+      <Check label={MARKETING} value={consent} onChange={setConsent} />
+      <Missing items={all} tried={tried} />
+      <Says said={said} />
+      <Button title="Send message" onPress={send} busy={busy} />
+    </Section>
+  );
+}
+
+/** The estimate form: sent with the calculator's choices (or none). */
+export function EstimateForm({ config, summary, onDone }: { config: EstimateConfig; summary?: Estimate | null; onDone?: () => void }) {
+  const { fields, f, missing } = useContactFields(true);
+  const [consent, setConsent] = useState(false); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
+  async function send() {
+    setTried(true);
+    if (missing.length) return;
+    setBusy(true); setSaid(null);
+    const r = await acct.lead({ kind: 'estimate', name: f.name, business_name: f.business, email: f.email, phone: f.phone, config, consent_marketing: consent });
+    setBusy(false);
+    if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
+  }
+  if (done) return <Section title="Inquiry Sent!"><P quiet>We've received your estimate and will be in touch within 1 business day with confirmed pricing and availability for your area.</P>{onDone ? <Button kind="quiet" title="Close" onPress={onDone} /> : null}</Section>;
+  return (
+    <Section title="Submit Your Estimate as an Inquiry">
+      <P quiet>We'll review your campaign configuration and follow up with confirmed pricing and availability.</P>
+      <KV k="Service Type" v={config.tab} /><KV k="Size" v={config.size} /><KV k="Colour" v={config.color} /><KV k="Sides" v={config.sides} /><KV k="Paper" v={config.paper} />
+      <KV k="Print Quantity" v={config.printQuantity?.toLocaleString('en-CA')} /><KV k="Areas" v={config.areas?.join(', ')} /><KV k="Door Quantity" v={config.distQuantity?.toLocaleString('en-CA')} /><KV k="Frequency" v={config.frequency} />
+      {summary ? <KV k="Estimated total" v={dollars(summary.total)} strong /> : null}
+      {fields}
+      <Check label={MARKETING} value={consent} onChange={setConsent} />
+      <Missing items={missing} tried={tried} />
+      <Says said={said} />
+      <Button title="Send my estimate" onPress={send} busy={busy} />
+    </Section>
+  );
+}
+
+/** The instant estimate (pricing calculator) of the home page. Prices come from the server, from the same rate card as the website. */
+export function CalculatorForm(_: Props) {
+  const opts = useLoad(() => acct.requestOptions(), []);
+  const o = opts.data;
+  if (!o) return opts.error ? <Note kind="bad">{opts.error}</Note> : <Loading />;
+  return <Calculator o={o} />;
+}
+const pick = (keys: string[], want: string) => (keys.includes(want) ? want : keys[0] ?? '');
+function Calculator({ o }: { o: RequestOptions }) {
+  const keys = (r: Record<string, number>) => Object.keys(r);
+  const sizes = keys(o.card.print_base), colors = keys(o.card.color_mult), sides = keys(o.card.sides_mult), papers = keys(o.card.paper_add), freqs = keys(o.card.freq_mult), areaNames = o.areas.map((a) => a.name);
+  const [tab, setTab] = useState<EstimateConfig['tab']>('Bundle Both');
+  const [size, setSize] = useState(pick(sizes, '4x9')), [color, setColor] = useState(pick(colors, 'Full Colour')), [side, setSide] = useState(pick(sides, 'Double Sided')), [paper, setPaper] = useState(pick(papers, 'Standard'));
+  const [printQty, setPrintQty] = useState('2500'), [distQty, setDistQty] = useState('2500'), [areas, setAreas] = useState<string[]>(areaNames.includes('Mississauga') ? ['Mississauga'] : areaNames.slice(0, 1)), [freq, setFreq] = useState(pick(freqs, 'One-Time'));
+  const [est, setEst] = useState<Estimate | null>(null); const [open, setOpen] = useState(false);
+  const showPrint = tab !== 'Distribution', showDist = tab !== 'Printing';
+  const config: EstimateConfig = useMemo(() => ({ tab, ...(showPrint && { size, color, sides: side, paper, printQuantity: Number(printQty) || 0 }), ...(showDist && { areas, distQuantity: Number(distQty) || 0, frequency: freq }) }), [tab, size, color, side, paper, printQty, distQty, areas, freq, showPrint, showDist]);
+  const seq = useRef(0);
+  useEffect(() => {
+    const n = ++seq.current;
+    const t = setTimeout(() => { acct.estimate(config).then((r) => { if (n === seq.current && r.ok) setEst(r.data); }); }, 350);
+    return () => clearTimeout(t);
+  }, [config]);
+  const opt = (a: string[]) => a.map((x) => ({ id: x, label: x }));
+  return (
+    <Section title="Get an Instant Estimate">
+      <P quiet>Configure your campaign below and get a ballpark price. When you're ready, submit it directly as an inquiry.</P>
+      <Chips label="Service" value={tab} onChange={setTab} options={(['Printing', 'Distribution', 'Bundle Both'] as const).map((t) => ({ id: t, label: t }))} />
+      {showPrint ? (<>
+        <H2>Printing Options</H2>
+        <Chips label="Size" value={size} onChange={setSize} options={opt(sizes)} /><Chips label="Print Colour" value={color} onChange={setColor} options={opt(colors)} />
+        <Chips label="Print Sides" value={side} onChange={setSide} options={opt(sides)} /><Chips label="Paper" value={paper} onChange={setPaper} options={opt(papers)} />
+        <Field label="Print Quantity" value={printQty} onChangeText={(v) => setPrintQty(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
+      </>) : null}
+      {showDist ? (<>
+        <H2>Distribution Options</H2>
+        <MultiChips label="Areas" values={areas} onChange={setAreas} options={opt(areaNames)} />
+        <Field label="Door Quantity" value={distQty} onChangeText={(v) => setDistQty(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
+        <Chips label="Frequency" value={freq} onChange={setFreq} options={opt(freqs)} />
+      </>) : null}
+      <View accessibilityLiveRegion="polite" style={{ gap: space.xs }}>
+        {est ? (<>
+          <KV k="Printing" v={showPrint ? dollars(est.printPrice) : null} /><KV k="Distribution" v={showDist ? dollars(est.distPrice) : null} />
+          <KV k="Bundle discount" v={est.bundleDiscount ? `-${dollars(est.bundleDiscount)}` : null} /><KV k="Estimated total" v={dollars(est.total)} strong />
+        </>) : null}
+      </View>
+      <P quiet>{o.estimate_note}</P>
+      {open ? <EstimateForm config={config} summary={est} onDone={() => setOpen(false)} /> : <Button title="Submit as an inquiry" onPress={() => setOpen(true)} />}
+    </Section>
+  );
+}
+
+/** The short form on a place page without a run: a lead tagged with the place and the service asked for. */
+export function AreaLeadForm({ props }: Props) {
+  const place = String(props?.place ?? ''), service = String(props?.service ?? '');
+  const { f, fields, missing } = useContactFields(false);
+  const [consent, setConsent] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
+  const need = [...missing.filter((m) => m !== 'your business name')];
+  async function send() {
+    if (need.length) return setSaid({ kind: 'bad', text: `Still needed: ${need.join(', ')}.` });
+    setBusy(true); setSaid(null);
+    const r = await acct.lead({ kind: 'place_lead', name: f.name, email: f.email, business_name: f.business, service, message: `Asked for a run in ${place} (${service}).`, consent_marketing: consent });
+    setBusy(false);
+    if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
+  }
+  if (done) return <Note kind="ok">Thanks. We will write to you when a run opens in {place}.</Note>;
+  return (
+    <View style={{ gap: space.m }}>
+      {fields}
+      <Check label={MARKETING} value={consent} onChange={setConsent} />
+      <Says said={said} />
+      <Button title={`Ask for a run in ${place}`} onPress={send} busy={busy} />
+    </View>
+  );
+}
+
+/** The slot request: area, slot type, run date, industry, quantity and who to reply to. What is missing is listed beside the send button and nothing typed is lost. */
+export function RequestForm({ props }: Props) {
+  const opts = useLoad(() => acct.requestOptions(), []);
+  const o = opts.data;
+  if (!o) return opts.error ? <Note kind="bad">{opts.error}</Note> : <Loading />;
+  return <RequestFormBody o={o} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? '') }} />;
+}
+
+export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { area: string; run: string; promo: string; ref: string } }) {
+  const [f, setF] = useState({ area: o.areas.some((a) => a.slug === initial.area) ? initial.area : '', run: initial.run, slot: o.slot_types[0]?.id ?? '', industry: '', quantity: '2500', artwork: 'ready', months: '1',
+    promo: initial.promo.toUpperCase().slice(0, 24), referral: initial.ref.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '' });
+  const [consent, setConsent] = useState(false); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
+  const area = o.areas.find((a) => a.slug === f.area);
+  const run = area?.runs.find((r) => r.id === f.run);
+  const qty = Math.round(Number(f.quantity));
+  const taken = !!(run && f.industry && f.industry !== 'other' && run.taken.includes(f.industry));
+  const missing = requestMissing({ area: f.area, hasRuns: !!area && area.runs.length > 0, run: f.run, runFull: !!run && run.open_slots < 1, industry: f.industry, taken, qty, qtyMin: o.card.qty_min, qtyMax: o.card.qty_max, name: f.name, business: f.business, email: f.email });
+  const saving = o.bundle_tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100;
+  const [delivery, setDelivery] = useState<number | null>(null);
+  useEffect(() => {
+    if (!area || !Number.isFinite(qty) || qty < 1) { setDelivery(null); return; }
+    const t = setTimeout(() => { acct.estimate({ tab: 'Distribution', areas: [area.name], distQuantity: qty, frequency: Object.keys(o.card.freq_mult)[0] }).then((r) => { if (r.ok) setDelivery(r.data.distPrice); }); }, 350);
+    return () => clearTimeout(t);
+  }, [area, qty, o.card.freq_mult]);
+  const saved = useRef('');
+  function saveDraft() {
+    const email = f.email.trim();
+    if (!EMAIL.test(email) || saved.current === email) return;
+    saved.current = email;
+    void acct.draft({ email, name: f.name.trim() || undefined, area: f.area || undefined, run_id: f.run || undefined, promo: f.promo.trim() || undefined });
+  }
+  async function send() {
+    setTried(true); setSaid(null);
+    if (missing.length) return;
+    setBusy(true);
+    const r = await acct.lead({ kind: 'slot_request', area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
+      config: { tab: 'Distribution', areas: area ? [area.name] : [], distQuantity: qty, frequency: Object.keys(o.card.freq_mult)[0] },
+      landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, referral: f.referral.trim().toUpperCase() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
+      message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
+      service: o.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent });
+    setBusy(false);
+    if (r.ok && r.data.token) { success(); go(`/my-request/${r.data.token}?sent=1`); } else setSaid({ kind: 'bad', text: r.ok ? 'We could not send that just now. Try again in a moment.' : r.error });
+  }
+  const months = [1, 2, 3, 6, 12].filter((n) => n <= o.months_max);
+  const { c } = useTheme();
+  return (
+    <View style={{ gap: space.l }}>
+      <Chips label="Area" value={f.area} onChange={(v) => setF((p) => ({ ...p, area: v, run: '' }))} options={o.areas.map((a) => ({ id: a.slug, label: a.name }))} />
+      {area ? <Chips label="Run date" value={f.run} onChange={set('run')} options={area.runs.map((r) => ({ id: r.id, label: runLabel(r), off: r.open_slots < 1 }))} /> : <P quiet>Choose an area first.</P>}
+      {area && area.runs.length === 0 ? <P quiet>No dates yet, we will suggest one.</P> : null}
+      <Chips label="Slot type" value={f.slot} onChange={set('slot')} options={o.slot_types.map((t) => ({ id: t.id, label: t.name }))} />
+      <Chips label="Your industry" value={f.industry} onChange={set('industry')} options={o.industries.map((i) => ({ id: i.id, label: `${i.name}${run && i.id !== 'other' && run.taken.includes(i.id) ? ' (taken on this run)' : ''}`, off: !!run && i.id !== 'other' && run.taken.includes(i.id) }))} />
+      <View style={{ gap: space.xs }}>
+        <Field label="How many doors" value={f.quantity} onChangeText={(v) => set('quantity')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
+        {delivery !== null && area ? <P quiet>Delivery estimate for {area.name}: {dollars(delivery)}. Printing is priced on top.</P> : null}
+      </View>
+      <View style={{ gap: space.xs }}>
+        <Chips label="How many months" value={f.months} onChange={set('months')} options={months.map((n) => ({ id: String(n), label: n === 1 ? 'One run' : `${n} months, one run a month` }))} />
+        <P quiet>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : 'Book two months or more and each slot costs less.'}</P>
+        <Text accessibilityRole="link" onPress={() => go('/bundles')} style={{ color: c.ink, fontWeight: '600', minHeight: 44, paddingVertical: 10 }}>How bundles work</Text>
+      </View>
+      <Field label="Promo code (optional)" value={f.promo} onChangeText={(v) => set('promo')(v.toUpperCase())} autoCapitalize="characters" maxLength={24} />
+      <View>
+        <Field label="Referral code (optional)" value={f.referral} onChangeText={set('referral')} autoCapitalize="characters" maxLength={12} />
+        <Text accessibilityRole="link" onPress={() => go('/partners')} style={{ color: c.ink, fontWeight: '600', minHeight: 44, paddingVertical: 10 }}>Our referral program</Text>
+      </View>
+      <Chips label="Artwork" value={f.artwork} onChange={set('artwork')} options={[{ id: 'ready', label: 'I have print-ready artwork' }, { id: 'help', label: 'I need help with design' }]} />
+      <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
+      <Field label="Business name" value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
+      <View>
+        <Field label="Email" value={f.email} onChangeText={set('email')} onBlur={saveDraft} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
+        <P quiet>If you do not finish, we send one reminder email with a link back to this form.</P>
+      </View>
+      <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
+      <Field label="Anything we should know (optional)" value={f.message} onChangeText={set('message')} multiline numberOfLines={3} maxLength={1500} style={{ minHeight: 88, textAlignVertical: 'top' }} />
+      <Check label="Add a campaign landing page for the QR code on my piece." value={f.landing} onChange={set('landing')} />
+      <Check label={MARKETING} value={consent} onChange={setConsent} />
+      {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">Still needed:</Note>{missing.map((m) => <P key={m} quiet>{`• ${m}`}</P>)}</View> : null}
+      <Says said={said} />
+      <Button title={busy ? 'Sending your request' : 'Send slot request'} onPress={send} busy={busy} />
+    </View>
+  );
+}

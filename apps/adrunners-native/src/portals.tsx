@@ -19,7 +19,7 @@ export function buildPortals(signedOut: () => void, signedInAs: { advertiser: bo
       { id: 'menu', label: 'Menu', render: () => <RouteView path={signedInAs.advertiser ? '/__menu?in=1' : '/__menu'} /> }
     ] },
     { id: 'advertiser', label: 'My slots', role: 'advertiser', tabs: [
-      { id: 'slots', label: 'Your slots', render: () => <Bookings open={(number) => go(`/account/bookings/${number}`)} /> },
+      { id: 'slots', label: 'Your slots', render: () => <Bookings open={(token) => go(`/my-request/${token}`)} /> },
       { id: 'updates', label: 'Updates', render: () => <Updates /> },
       { id: 'settings', label: 'Settings', render: () => <Settings signedOut={signedOut} /> }
     ] },

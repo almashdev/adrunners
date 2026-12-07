@@ -1,0 +1,70 @@
+import 'server-only';
+import { completeSignature, createSignRequest, signPage, type EsignDb } from '@almash/kit/esign';
+import { ensureCustomer, linkTokenHash, newLinkToken, payLinkFacts, settlePayLink } from '@almash/kit/payments';
+import type { FnName } from '@/lib/db/types';
+import { payDb, payments } from '@/integrations/payments';
+import { Refusal, rpc } from './db';
+
+// Signing the advertising terms and paying a quote: the one implementation, used by the site's server actions
+// (src/server/actions/pay.ts) and by the native app's API (src/server/mobile/account.ts). Callers check the rate limit
+// and read their own input; every rule below is the same for both.
+
+export interface PayCore { ok: boolean; message: string; link?: string }
+export interface Who { ip: string | null; ua: string | null }
+export const said = (e: unknown, fallback: string) => (e instanceof Refusal ? e.message : fallback);
+
+interface Begin { payreq_id: string; reference: string; amount_cents: number; currency: string; party: { id: string; email: string; name: string }; customer_id: string | null; keep_card: boolean; method_id: string | null }
+
+const esign: EsignDb = { rpc: <T>(fn: string, args?: Record<string, unknown>) => rpc<T>(fn as FnName, args ?? {}) };
+
+/** Sign the advertising terms for this slot (typed name, consent), on the same page as paying. Returns the request id. */
+async function signTerms(token: string, signer: string, who: Who): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+  const r = await rpc<{ number: string } | null>('my_request', { p_token: token });
+  if (!r) return { ok: false, message: 'That request was not found.' };
+  const req = await createSignRequest(esign, { kind: 'advertising_terms', subject: r.number, signerName: signer, footer: `Advertising terms signed for slot ${r.number}`, expiresIn: '1 hour' });
+  const facts = await signPage(esign, req.token);
+  if (!facts) return { ok: false, message: 'The terms could not be opened for signing. Try again.' };
+  const done = await completeSignature(esign, req.token, facts, { method: 'typed', signedName: signer, consent: true, contentSha256: req.contentSha256, ip: who.ip, userAgent: who.ua });
+  return done.ok ? { ok: true, id: req.id } : { ok: false, message: done.message };
+}
+
+/** Sign the terms and start paying: one pay link for the balance (`link`), or a charge of the saved card. */
+export async function beginPayment(a: { token: string; signer: string; saved: boolean; keepCard: boolean }, who: Who): Promise<PayCore> {
+  const { token, signer, saved } = a;
+  try {
+    const signed = await signTerms(token, signer, who);
+    if (!signed.ok) return { ok: false, message: signed.message };
+    const { adapter, provider } = payments();
+    const link = newLinkToken();
+    const b = await rpc<Begin>('pay_begin', { p: { token, token_sha256: await linkTokenHash(link), terms: true, sign_id: signed.id, ...(saved ? {} : { keep_card: a.keepCard }) } });
+    // cards off: the link opens with the Interac e-Transfer steps instead of a card (no intent is made)
+    if (provider === 'off') return { ok: true, message: '', link };
+    const customerId = await ensureCustomer(adapter, payDb, b.party, b.customer_id);
+    if (saved) {
+      if (!b.method_id) return { ok: false, message: 'There is no saved card on your account. Pay by card instead.' };
+      const intent = await adapter.chargeOffSession({ amountCents: b.amount_cents, currency: b.currency, customerId, paymentMethodId: b.method_id, description: `AdRunners slot ${b.reference}`,
+        metadata: { reference: b.reference, payment_request_id: b.payreq_id, purpose: 'link_charge' }, idempotencyKey: `payreq:${b.payreq_id}:saved` }).catch(() => null);
+      if (!intent) return { ok: false, message: 'Your saved card was declined. Nothing was charged: pay by card instead.' };
+      await rpc('payreq_attach', { p_id: b.payreq_id, p_intent: intent.id });
+      const r = await settlePayLink(adapter, payDb, { id: b.payreq_id, kind: 'charge', intent_id: intent.id });
+      if (!r.ok) return { ok: false, message: intent.status === 'requires_action' ? 'Your bank wants to confirm this payment. Pay by card instead and approve it there.' : r.message };
+      return { ok: true, message: 'Paid with your saved card. Your slot is booked on the run and your receipt is on its way.' };
+    }
+    const intent = await adapter.createIntent({ amountCents: b.amount_cents, currency: b.currency, customerId, capture: 'manual', saveCard: b.keep_card, description: `AdRunners slot ${b.reference}`,
+      metadata: { reference: b.reference, payment_request_id: b.payreq_id, purpose: 'link_charge' }, idempotencyKey: `payreq:${b.payreq_id}` });
+    await rpc('payreq_attach', { p_id: b.payreq_id, p_intent: intent.id });
+    return { ok: true, message: '', link };
+  } catch (e) { return { ok: false, message: said(e, 'Card payments are not available right now. Try again in a moment, or reply to your quote email.') }; }
+}
+
+/** After the card was confirmed in the provider's form (and on the pay page's return): read the payment from the provider and book. */
+export async function settleLink(link: string): Promise<PayCore> {
+  try {
+    const f = await payLinkFacts(payDb, link);
+    if (!f) return { ok: false, message: 'This payment link is not valid.' };
+    if (f.status === 'paid') return { ok: true, message: '' };
+    if (f.status !== 'open') return { ok: false, message: 'This payment link has expired. Start again from your request.' };
+    const r = await settlePayLink(payments().adapter, payDb, f);
+    return r.ok ? { ok: true, message: '' } : { ok: false, message: r.message };
+  } catch (e) { return { ok: false, message: said(e, 'The payment could not be confirmed. Nothing was charged twice: try again.') }; }
+}

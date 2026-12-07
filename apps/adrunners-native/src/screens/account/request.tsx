@@ -1,0 +1,254 @@
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { go } from '../../nav';
+import { money, longDate } from '../../api';
+import { Button, Empty, Field, H1, Note, P, success, useTheme } from '../../ui';
+import { space, type } from '../../theme';
+import type { RouteProps } from '../registry';
+import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
+import { FileButton, ProofAnswer } from './parts';
+import { RequestForm } from './forms';
+import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, STATUS_WORDS } from './util';
+import type { MyRequest } from './api';
+import { payWithCardSheet } from './native';
+
+const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
+const cap = (w: string | null) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Card');
+const NO_LINK = 'This link is not valid any more. Open the link in a newer email from us.';
+
+/** /request: the slot request form (area, run date and promo may come in the link). */
+export function RequestScreen({ path }: RouteProps) {
+  const q = queryOf(path);
+  return (
+    <Page>
+      <H1>Request your slot on a run</H1>
+      <P quiet>One business per industry on each run. Sending a request is free and books nothing.</P>
+      <RequestForm props={{ area: q.area ?? '', run: q.run ?? '', promo: /^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo! : '', ref: q.ref ?? '' }} />
+    </Page>
+  );
+}
+
+function PayQuote({ token, total, r, onPaid }: { token: string; total: string; r: MyRequest; onPaid: () => void }) {
+  const [signer, setSigner] = useState(''); const [consent, setConsent] = useState(false); const [keep, setKeep] = useState(false); const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState<'saved' | 'card' | null>(null); const [said, setSaid] = useState<Said>(null);
+  const saved = r.saved_card?.last4 ? `${cap(r.saved_card.brand)} ending ${r.saved_card.last4}` : null;
+  async function pay(useSaved: boolean) {
+    setSaid(null);
+    if (signer.trim().length < 2) return setSaid({ kind: 'bad', text: 'Type your full name to sign the advertising terms.' });
+    if (!consent) return setSaid({ kind: 'bad', text: 'Tick the box to sign the advertising terms electronically.' });
+    setBusy(useSaved ? 'saved' : 'card');
+    const res = await acct.startPay(token, { signer: signer.trim(), consent, saved: useSaved, keep_card: keep && !useSaved });
+    setBusy(null);
+    if (!res.ok) return setSaid({ kind: 'bad', text: res.error });
+    if (res.data.link) go(`/pay/${res.data.link}`);
+    else { success(); setSaid({ kind: 'ok', text: res.data.message }); onPaid(); }
+  }
+  return (
+    <View style={{ gap: space.m }}>
+      <Button kind="quiet" title={show ? 'Hide the advertising terms' : `Read the advertising terms you sign (version ${r.terms_version})`} onPress={() => setShow(!show)} />
+      {show ? <View style={{ gap: space.s }}>{r.terms.map((t, i) => <Text key={i} style={{ fontWeight: t.t === 'h' ? '700' : '400', paddingLeft: t.t === 'li' ? space.m : 0 }}><P>{t.text}</P></Text>)}</View> : null}
+      <Field label="Your full name, as your signature" value={signer} onChangeText={setSigner} autoComplete="name" maxLength={120} />
+      <Check label="I sign the advertising terms electronically, including the cancellation and refund rules, and my typed name has the same effect as a signature on paper." value={consent} onChange={setConsent} />
+      {!saved ? <Check label="Keep my card for my next campaign (you can remove it from your account at any time)." value={keep} onChange={setKeep} /> : null}
+      {saved ? <Button title={`Sign and pay ${total} with ${saved}`} onPress={() => pay(true)} busy={busy === 'saved'} disabled={busy !== null} /> : null}
+      <Button kind={saved ? 'quiet' : 'primary'} title={saved ? 'Pay with another card' : `Pay ${total} and book`} onPress={() => pay(false)} busy={busy === 'card'} disabled={busy !== null} />
+      <Says said={said} />
+    </View>
+  );
+}
+
+function PromoForm({ token, code, onDone }: { token: string; code: string | null; onDone: () => void }) {
+  const [v, setV] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  async function run(remove: boolean) { setBusy(true); const r = await acct.promo(token, remove ? '' : v, remove); setBusy(false); setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error }); if (r.ok) { success(); onDone(); } }
+  return (
+    <View style={{ gap: space.s }}>
+      {code ? <><P>Code <Text style={{ fontWeight: '700' }}>{code}</Text> is on this quote.</P><Button kind="quiet" title="Take the code off" onPress={() => run(true)} busy={busy} /></> : (<>
+        <Field label="Promo code" value={v} onChangeText={(x) => setV(x.toUpperCase())} autoCapitalize="characters" maxLength={24} />
+        <Button kind="quiet" title="Apply" onPress={() => run(false)} busy={busy} disabled={!v.trim()} /></>)}
+      <Says said={said} />
+    </View>
+  );
+}
+
+function ChangeForm({ token, runs, paid, refund, onDone }: { token: string; runs: Array<{ id: string; label: string }>; paid: boolean; refund: string | null; onDone: () => void }) {
+  const [kind, setKind] = useState('move_run'); const [run, setRun] = useState(''); const [note, setNote] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  if (said?.kind === 'ok') return <Says said={said} />;
+  async function send() {
+    if ((kind === 'move_run' || kind === 'extra_run') && runs.length && !run) return setSaid({ kind: 'bad', text: 'Pick a run date.' });
+    if (kind === 'other' && !note.trim()) return setSaid({ kind: 'bad', text: 'Tell us what to change.' });
+    setBusy(true); setSaid(null);
+    const r = await acct.change(token, { kind, run_id: run || null, note });
+    setBusy(false);
+    setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error });
+    if (r.ok) { success(); onDone(); }
+  }
+  return (
+    <View style={{ gap: space.m }}>
+      <Chips label="What would you like?" value={kind} onChange={setKind} options={CHANGE_KINDS.filter(([k]) => k !== 'extra_run' || paid).map(([id, label]) => ({ id, label }))} />
+      {kind === 'move_run' || kind === 'extra_run' ? (runs.length ? <Chips label="Run date" value={run} onChange={setRun} options={runs.map((x) => ({ id: x.id, label: x.label }))} /> : <P quiet>No other run in your area has room right now. Tell us under Something else and we find a date.</P>) : null}
+      {kind === 'cancel' ? <P>{refund ? `By our cancellation terms, ${refund} comes back to you.` : 'Nothing was paid, so your request is cancelled at once.'}</P> : null}
+      <Field label={kind === 'other' ? 'What should we change?' : 'Anything we should know (optional)'} value={note} onChangeText={setNote} multiline numberOfLines={3} maxLength={1000} style={{ minHeight: 80, textAlignVertical: 'top' }} />
+      <Says said={said} />
+      <Button kind={kind === 'cancel' ? 'quiet' : 'primary'} title={kind === 'cancel' ? 'Cancel this slot' : 'Send my request'} onPress={send} busy={busy} />
+    </View>
+  );
+}
+
+/** One slot request by its long link (works signed out): status, quote, payment, proof, campaign, changes and updates. */
+export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
+  const { c } = useTheme();
+  const m = useLoad(() => acct.myRequest(token), [token]);
+  const r = m.data;
+  if (!r) return <Page>{m.error ? <><Empty title={m.missing ? 'That page was not found' : 'Something went wrong'} body={m.missing ? NO_LINK : m.error} /><Button title="Try again" onPress={m.load} /></> : <Loading />}</Page>;
+  const open = !['cancelled', 'delivered'].includes(r.status);
+  const waiting = r.changes.some((x) => x.status === 'waiting');
+  const quoteOpen = r.quote_open;
+  const total = money(r.balance_cents);
+  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', STATUS_WORDS[r.status] ?? r.status], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
+    ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? money(r.estimate_cents) : null], ['Artwork', ARTWORK_WORDS[r.artwork_status] ?? r.artwork_status],
+    ['Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? longDate(r.artwork_due) : null], ['Proof', r.artwork_status === 'missing' && r.proof_status === 'none' ? null : PROOF_WORDS[r.proof_status] ?? r.proof_status]];
+  return (
+    <Page reload={m.load} busy={m.busy}>
+      <H1>{sent ? 'Your request is in' : `Request ${r.number}`}</H1>
+      {sent ? <Note kind="ok">Thanks. {r.reply_promise} We also sent this page to your email.</Note> : null}
+      <Section>{rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}</Section>
+      {r.quote_cents ? (
+        <Section title={r.paid_at ? 'Your receipt' : 'Your quote'}>
+          {r.base_cents && r.base_cents !== r.quote_cents ? <KV k="Slot price" v={money(r.base_cents)} /> : null}
+          {r.bundle_cents > 0 ? <KV k="Bundle saving" v={`-${money(r.bundle_cents)}`} /> : null}
+          {r.late_cents > 0 ? <KV k="Late booking" v={money(r.late_cents)} /> : null}
+          {r.promo_cents > 0 ? <KV k={`Code ${r.promo_code}`} v={`-${money(r.promo_cents)}`} /> : null}
+          <KV k="Price" v={money(r.quote_cents)} /><KV k="HST" v={money(r.tax_cents ?? 0)} /><KV k="Total" v={money(r.total_cents ?? 0)} strong />
+          {r.paid_at ? <KV k="Paid" v={dayOf(r.paid_at)} /> : r.quote_expires_at ? <KV k="Pay by" v={dayOf(r.quote_expires_at)} /> : null}
+          {!r.paid_at && r.paid_cents > 0 ? <><KV k="Paid so far" v={money(r.paid_cents)} /><KV k="Left to pay" v={money(r.balance_cents)} strong /></> : null}
+          {r.refunded_cents > 0 ? <KV k="Refunded" v={money(r.refunded_cents)} /> : null}
+          {r.quote_note && !r.paid_at ? <P>{r.quote_note}</P> : null}
+          {r.promo_problem ? <Note kind="bad">Your code {r.promo_code}: {r.promo_problem} Take it off to pay the new total.</Note> : null}
+          {quoteOpen ? <PromoForm token={token} code={r.promo_code} onDone={m.load} /> : null}
+          {r.terms_signed && r.paid_at ? <P quiet>You signed the advertising terms. The signed copy is under Documents in your account.</P> : null}
+          {quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} />
+            : r.status === 'requested' && !r.paid_at ? <P quiet>This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</P> : null}
+          <FileButton title={r.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'} path={`/my-request/${token}/receipt`} filename={`${r.number}.pdf`} signedIn={false} />
+        </Section>) : null}
+      {r.proof_status === 'sent' ? (
+        <Section title="Check your proof">
+          <P>Download the proof file from your account (sign in with the email of this request). Check every word, price and phone number: what you approve is what is printed.</P>
+          <Button kind="quiet" title="Open my account" onPress={() => go('/account')} />
+          {r.proof_note ? <P quiet>{r.proof_note}</P> : null}
+          <ProofAnswer token={token} onDone={m.load} />
+        </Section>) : null}
+      {r.proof_status === 'approved' || r.proof_status === 'changes' ? <Section><Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{r.proof_status === 'approved' ? 'Your proof is approved and goes to print.' : 'Thank you. We are making the changes you asked for and send you a new proof.'}</Text></Section> : null}
+      {r.campaign ? (
+        <Section title={`Campaign ${r.campaign.number}`}>
+          <P quiet>Slots booked together share the bundle saving.</P>
+          {r.campaign.slots.map((s) => (
+            <View key={s.number} style={{ paddingVertical: space.xs }}>
+              {s.token === token ? <Text style={{ color: c.text, fontWeight: '700' }}>{s.number} (this slot)</Text> : <Button kind="quiet" title={s.number} onPress={() => go(`/my-request/${s.token}`)} />}
+              <P quiet>{`${s.area ?? ''}${s.run_date ? `, ${longDate(s.run_date)}` : ''}, ${STATUS_WORDS[s.status] ?? s.status}`}</P>
+            </View>))}
+        </Section>) : null}
+      {open || r.changes.length > 0 ? (
+        <Section title="Change, extra run or cancel">
+          {r.changes.map((x) => (
+            <View key={x.id} style={{ gap: 2, paddingVertical: space.xs }}>
+              <KV k={`${x.what}${x.run_date ? `, ${longDate(x.run_date)}` : ''}`} v={CHANGE_WORDS[x.status] ?? x.status} />
+              {x.answer ? <P quiet>{x.answer}</P> : null}
+              {x.new_token ? <Button kind="quiet" title={`Open extra run ${x.new_number}`} onPress={() => go(`/my-request/${x.new_token}`)} /> : null}
+            </View>))}
+          {open && !waiting ? <ChangeForm token={token} paid={!!r.paid_at} refund={r.cancel_refund_cents ? money(r.cancel_refund_cents) : r.paid_cents > 0 ? money(0) : null} runs={r.runs.map((x) => ({ id: x.id, label: longDate(x.run_date) }))} onDone={m.load} /> : null}
+        </Section>) : null}
+      {r.notices.length ? <Section title="Updates">{r.notices.map((n, i) => <KV key={i} k={n.title} v={dayOf(n.at)} />)}</Section> : null}
+      <P quiet>{r.estimate_note} Upload artwork and see every request in your account. Questions? Write to {r.support_email}.</P>
+      <Button kind="quiet" title="Your account" onPress={() => go('/account')} />
+      <Button kind="quiet" title="Back to the AdRunners home page" onPress={() => go('/')} />
+    </Page>
+  );
+}
+export function MyRequestScreen({ path, params }: RouteProps) {
+  return <MyRequest token={params.token ?? ''} sent={queryOf(path).sent === '1'} />;
+}
+
+/** The card page of a pay link. The card is typed into the payment provider's own native sheet: AdRunners never sees it. */
+export function PayScreen({ params }: RouteProps) {
+  const link = params.token ?? '';
+  const v = useLoad(() => acct.payView(link), [link]);
+  const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  const d = v.data;
+  if (!d) return <Page>{v.error ? <><Empty title={v.missing ? 'That page was not found' : 'Something went wrong'} body={v.missing ? NO_LINK : v.error} /><Button title="Try again" onPress={v.load} /></> : <Loading />}</Page>;
+  const total = money(d.total_cents);
+  async function pay() {
+    if (!d?.card) return;
+    setBusy(true); setSaid(null);
+    const r = await payWithCardSheet(d.card, d.total_cents, `Pay ${total}`);
+    if (!r.ok) { setBusy(false); return setSaid({ kind: 'bad', text: r.message ?? 'The card was not accepted. Try another card.' }); }
+    const done = await acct.settle(link);
+    setBusy(false);
+    if (done.ok) { success(); v.load(); } else setSaid({ kind: 'bad', text: done.error });
+  }
+  const rows: Array<[string, string | null]> = [['Request', d.number], ['Area', d.area], ['Run date', d.run_date ? longDate(d.run_date) : null], ['Slot', d.slot_type], ['Doors', d.quantity ? d.quantity.toLocaleString('en-CA') : null],
+    ['Price', money(d.quote_cents)], ['HST', money(d.tax_cents)], ['Total', total]];
+  return (
+    <Page reload={v.load} busy={v.busy}>
+      <H1>{d.mode === 'paid' ? 'You are booked' : 'Pay for your slot'}</H1>
+      <Section>{rows.map(([k, x]) => <KV key={k} k={k} v={x} strong={k === 'Total'} />)}</Section>
+      {d.mode === 'paid' ? (
+        <Section><Note kind="ok">Paid: {total}. Slot {d.number} is booked on the run.</Note><P>Your receipt is on its way by email. Next, upload your artwork and approve the proof.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
+      ) : d.mode === 'closed' ? (
+        <Section><P>This payment link is no longer open. Start again from your request.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
+      ) : (
+        <Section title="Card">
+          {d.mode === 'card' ? <><P quiet>Your card details open in our payment provider's secure form when you press the button.</P><Says said={said} /><Button title={`Pay ${total}`} onPress={pay} busy={busy} /></>
+            : d.mode === 'etransfer' && d.etransfer ? (<>
+              <Note kind="warn">Card payments are paused for a short while. Pay for your slot by Interac e-Transfer instead.</Note>
+              {d.etransfer.steps ? d.etransfer.steps.map((s, i) => <P key={s}>{`${i + 1}. ${s}`}</P>) : <P>Write to {d.etransfer.email} with {d.etransfer.reference} and we will send you a way to pay. Nothing has been charged.</P>}
+            </>) : <Note kind="bad">The card form could not be shown. Pull down to reload in a moment.</Note>}
+          <P quiet>Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</P>
+        </Section>)}
+    </Page>
+  );
+}
+
+/** Rate a delivered slot: opened from the delivered email, the long link is the key. */
+export function ReviewScreen({ params }: RouteProps) {
+  const token = params.token ?? '';
+  const v = useLoad(() => acct.review(token), [token]);
+  const [rating, setRating] = useState(0); const [body, setBody] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [url, setUrl] = useState<string | null>(null);
+  const d = v.data;
+  if (!d) return <Page>{v.error ? <Empty title={v.missing ? 'That page was not found' : 'Something went wrong'} body={v.missing ? NO_LINK : v.error} /> : <Loading />}</Page>;
+  async function send() {
+    if (!rating) return setSaid({ kind: 'bad', text: 'Pick how many stars.' });
+    setBusy(true); setSaid(null);
+    const r = await acct.sendReview(token, rating, body);
+    setBusy(false);
+    if (r.ok) { success(); setSaid({ kind: 'ok', text: r.data.message }); setUrl(r.data.public_url); } else setSaid({ kind: 'bad', text: r.error });
+  }
+  return (
+    <Page>
+      <H1>How did the delivery go?</H1>
+      <Section>
+        <P quiet>Request {d.number}{d.area ? `, ${d.area}` : ''}</P>
+        {d.rating ? <Note kind="ok">You rated this delivery {d.rating} out of 5. Thank you.</Note>
+          : !d.delivered ? <P>Your slot is not delivered yet. We email you the moment it is, with a link to come back here.</P>
+          : said?.kind === 'ok' ? (<><Says said={said} />{url ? <Button kind="quiet" title="Share it publicly too" onPress={() => go(url)} /> : null}</>) : (<>
+            <Chips label="How did the delivery go?" value={rating ? String(rating) : ''} onChange={(x) => setRating(Number(x))} options={[1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: `${n} ${n === 1 ? 'star' : 'stars'}` }))} />
+            <Field label="Anything to add? (optional)" value={body} onChangeText={setBody} multiline numberOfLines={4} maxLength={2000} style={{ minHeight: 100, textAlignVertical: 'top' }} />
+            <Says said={said} />
+            <Button title="Send my review" onPress={send} busy={busy} />
+          </>)}
+      </Section>
+    </Page>
+  );
+}
+
+/** One-tap unsubscribe: the signed values of the email's link (e and s) are sent to the server, as the site's page does on load. */
+export function UnsubscribeScreen({ path }: RouteProps) {
+  const q = queryOf(path);
+  const r = useLoad(() => (q.e && q.s ? acct.unsubscribe(q.e, q.s) : Promise.resolve({ ok: false as const, error: 'The unsubscribe link is incomplete. Open it again from the email, or write to us and we will take you off the list.', code: 'bad_request' })), [q.e, q.s]);
+  return (
+    <Page>
+      <H1>{r.data ? 'You are unsubscribed' : r.busy ? 'One moment' : 'This link did not work'}</H1>
+      {r.busy && !r.data && !r.error ? <Loading /> : <P quiet>{r.data ? r.data.message : r.error}</P>}
+      <Button title="Go to the AdRunners home page" onPress={() => go('/')} />
+    </Page>
+  );
+}

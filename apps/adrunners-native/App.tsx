@@ -23,8 +23,8 @@ const S = createNativeStackNavigator<Stack>();
 // Links from emails, texts and the web (universal links and app links) open the matching native screen for any site path.
 const linking: LinkingOptions<Stack> = {
   prefixes: [BRAND.site, `${BRAND.scheme}://`, Linking.createURL('/')],
-  getStateFromPath: (p) => { const path = p.split(/[?#]/)[0] || '/'; if (path.replace(/^\//, '') === 'staff-sso') return undefined; // the staff sign-in return: src/screens/staff/session.ts
-    return path === '/' ? undefined : ({ routes: [{ name: 'Portal' }, { name: 'Route', params: { path } }] } as never); },
+  getStateFromPath: (p) => { const path = p.split('#')[0] || '/'; if (path.replace(/^\//, '') === 'staff-sso') return undefined; // the staff sign-in return: src/screens/staff/session.ts
+    return path === '/' || path.startsWith('/?') ? undefined : ({ routes: [{ name: 'Portal' }, { name: 'Route', params: { path } }] } as never); },
   getPathFromState: () => '/'
 };
 
