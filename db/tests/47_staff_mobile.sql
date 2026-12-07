@@ -1,4 +1,4 @@
--- Staff sign-in in the native app (migration 0070): a one-time code is used once, within 60 seconds, with the right PKCE
+-- Staff sign-in in the native app (migration 0065): a one-time code is used once, within 60 seconds, with the right PKCE
 -- challenge; a token stops at sign-out, after 12 hours, when the staff row is switched off or the hub session is revoked;
 -- sign-ins and refusals are in the audit log; the web roles reach nothing.
 select test.suite('47_staff_mobile');

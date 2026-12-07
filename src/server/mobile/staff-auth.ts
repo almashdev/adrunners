@@ -4,7 +4,7 @@ import { applyCheck, standing, type CheckReply, type StaffSession } from '@almas
 import { rpc } from '../db';
 import { HUB_ROLE_MAP, hubPost, ROLES, type DoorStaff, type Role } from '../staff';
 
-// Staff tokens for the native app (REQ-094, migration 0070). The hub offers browser sign-in only: the app opens the phone's
+// Staff tokens for the native app (REQ-094, migration 0065). The hub offers browser sign-in only: the app opens the phone's
 // own browser at /sso/start?app=1&challenge=<S256>, the callback makes a one-time code (60 s, used once, only its SHA-256
 // stored) and sends the browser to adrunners://staff-sso?code=..., and the app trades code and verifier for a token here.
 // A token is checked like the site's cookie: the database row (12 hours, not ended, staff row active, hub session not
