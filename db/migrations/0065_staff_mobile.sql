@@ -124,4 +124,4 @@ revoke all on function app.staff_sso_code_create(text, text, uuid, text, text, t
 grant execute on function app.staff_sso_code_create(text, text, uuid, text, text, text[], text, bigint, bigint), app.staff_mobile_exchange(text, text, text, text, text),
   app.staff_mobile_auth(text), app.staff_mobile_checked(text, text, text[], bigint, bigint), app.staff_mobile_end(text, text) to service_role;
 
-update app.schema_marker set version = 70, applied_at = now();
+update app.schema_marker set version = 65, applied_at = now();
