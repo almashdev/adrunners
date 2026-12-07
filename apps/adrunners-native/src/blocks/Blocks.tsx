@@ -1,17 +1,28 @@
-import { Fragment } from 'react';
+import { Fragment, useContext, useRef } from 'react';
 import { Text, View } from 'react-native';
 import { Badge, Button, Card, H2, Note, P, Photo, Pressy, Reveal, Row, useTheme } from '../ui';
 import { HIT, radius, space, type } from '../theme';
-import { go } from '../nav';
+import { AnchorCtx, useOpen } from './anchors';
+import { Marquee, Panel, SectionHead, Showcase, SiteFooter } from './Home';
 import { FORMS } from '../forms/registry';
-import type { Block, Cta } from './types';
+import type { Block, Cta, RichPart } from './types';
 
 // The page blocks (src/features/mobile/blocks.ts on the site), drawn with the kit's components. Text, images and links come from
 // the server, so the app says what the website says. Each block fades in with the kit stagger (reduced motion respected).
-const Ctas = ({ ctas }: { ctas?: Cta[] }) => (ctas?.length ? <View style={{ gap: space.s }}>{ctas.map((c) => <Button key={c.href + c.label} title={c.label} kind={c.kind === 'quiet' ? 'quiet' : 'primary'} onPress={() => go(c.href)} />)}</View> : null);
+function Ctas({ ctas }: { ctas?: Cta[] }) {
+  const open = useOpen();
+  return ctas?.length ? <View style={{ gap: space.s }}>{ctas.map((c) => <Button key={c.href + c.label} title={c.label} kind={c.kind === 'quiet' ? 'quiet' : 'primary'} onPress={() => open(c.href)} />)}</View> : null;
+}
+/** A paragraph with links inside it. */
+function Rich({ parts, quiet }: { parts: RichPart[]; quiet?: boolean }) {
+  const { c } = useTheme();
+  const open = useOpen();
+  return <Text style={{ fontSize: type.body, lineHeight: 24, color: quiet ? c.text2 : c.text }}>{parts.map((p, i) => (typeof p === 'string' ? p : <Text key={i} accessibilityRole="link" onPress={() => open(p.href)} style={{ color: c.ink, textDecorationLine: 'underline', fontWeight: '600' }}>{p.text}</Text>))}</Text>;
+}
 
 function One({ b }: { b: Block }) {
   const { c } = useTheme();
+  const open = useOpen();
   switch (b.kind) {
     case 'hero': return (
       <View style={{ gap: space.m }}>
@@ -33,12 +44,14 @@ function One({ b }: { b: Block }) {
       <View style={{ gap: space.m }}>{b.items.map((it) => {
         const inner = (
           <Card>
+            {it.number ? <Text accessibilityElementsHidden style={{ position: 'absolute', right: 4, top: -6, color: c.surface, fontSize: 64, fontWeight: '800' }}>{it.number}</Text> : null}
+            {it.icon ? <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 24 }}>{it.icon}</Text></View> : null}
             {it.image ? <Photo uri={it.image} alt="" ratio={16 / 9} /> : null}
             {it.badge ? <Badge>{it.badge}</Badge> : null}
             <Text style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>{it.title}</Text>
             {it.body ? <P quiet>{it.body}</P> : null}
           </Card>);
-        return it.href ? <Pressy key={it.title + it.href} role="link" label={it.title} onPress={() => go(it.href!)} style={{ minHeight: HIT }}>{inner}</Pressy> : <Fragment key={it.title}>{inner}</Fragment>;
+        return it.href ? <Pressy key={it.title + it.href} role="link" label={it.title} onPress={() => open(it.href!)} style={{ minHeight: HIT }}>{inner}</Pressy> : <Fragment key={it.title}>{inner}</Fragment>;
       })}</View>);
     case 'table': return (
       <Card>{[b.head, ...b.rows].map((r, ri) => (
@@ -63,12 +76,30 @@ function One({ b }: { b: Block }) {
     case 'cta': return (
       <Card><H2>{b.title}</H2>{b.body ? <P quiet>{b.body}</P> : null}<Ctas ctas={b.ctas} /></Card>);
     case 'links': return (
-      <View>{b.title ? <H2>{b.title}</H2> : null}{b.items.map((l) => <Row key={l.href + l.label} title={l.label} detail={l.detail} onPress={() => go(l.href)} />)}</View>);
+      <View>{b.title ? <H2>{b.title}</H2> : null}{b.items.map((l) => <Row key={l.href + l.label} title={l.label} detail={l.detail} onPress={() => open(l.href)} />)}</View>);
     case 'form': { const F = FORMS[b.name]; return F ? <F props={b.props} /> : <Note kind="warn">This form opens from the Request tab.</Note>; }
     case 'divider': return <View style={{ height: 1, backgroundColor: c.line }} />;
+    case 'rich': return <Rich parts={b.parts} quiet={b.quiet} />;
+    case 'showcase': return <Showcase b={b} />;
+    case 'marquee': return <Marquee items={b.items} />;
+    case 'section': return <SectionHead tag={b.tag} title={b.title} lead={b.lead} />;
+    case 'panel': return <Panel b={b} />;
+    case 'footer': return <SiteFooter b={b} />;
   }
 }
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
-  return <View style={{ gap: space.l }}>{blocks.map((b, i) => <Reveal key={i} i={Math.min(i, 8)}><One b={b} /></Reveal>)}</View>;
+  const a = useContext(AnchorCtx);
+  const top = useRef(0);
+  return (
+    <View onLayout={(e) => { top.current = e.nativeEvent.layout.y; }} style={{ gap: space.l }}>
+      {blocks.map((b, i) => {
+        const id = b.kind === 'section' ? b.id : undefined;
+        return (
+          <View key={i} onLayout={id && a ? (e) => { a.ys.set(id, top.current + e.nativeEvent.layout.y); } : undefined}>
+            <Reveal i={Math.min(i, 8)}><One b={b} /></Reveal>
+          </View>);
+      })}
+    </View>
+  );
 }
