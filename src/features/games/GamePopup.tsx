@@ -17,7 +17,7 @@ const KINDS = ['wheel', 'doors', 'scratch', 'blackjack', 'cups', 'plinko', 'pack
 type Kind = (typeof KINDS)[number]
 const LAST = 'adr_game_last'
 /** The next game after the one this browser saw last: the games take turns, never the same one twice in a row. */
-const nextKind = (): Kind => { try { const i = KINDS.indexOf((window.localStorage.getItem(LAST) ?? '') as Kind); const k = KINDS[(i + 1 + Math.floor(Math.random() * 3)) % KINDS.length]; window.localStorage.setItem(LAST, k); return k } catch { return 'wheel' } }
+const nextKind = (): Kind => { try { const i = KINDS.indexOf((window.localStorage.getItem(LAST) ?? '') as Kind); const k = KINDS[(i + 1 + (crypto.getRandomValues(new Uint8Array(1))[0]! % 3)) % KINDS.length]!; window.localStorage.setItem(LAST, k); return k } catch { return 'wheel' } }
 /** ?game=show&kind=wheel opens that game (the tests need a known one). */
 const forcedKind = (): Kind | null => { const k = new URLSearchParams(window.location.search).get('kind'); return KINDS.find((x) => x === k) ?? null }
 const WIN = { key: 'discount', short: 'WIN', label: 'a discount' }
@@ -58,7 +58,7 @@ export function GamePopup() {
     const leave = (e: MouseEvent) => { if (exit && e.clientY <= 0 && window.matchMedia('(pointer: fine)').matches) show() }
     document.addEventListener('mouseout', leave)
     return () => { window.clearTimeout(t); document.removeEventListener('mouseout', leave) }
-  }, [on, path, delay, exit, show])
+  }, [on, path, delay, exit, show, openCard])
   useEffect(() => {
     if (!open) return
     box.current?.querySelector<HTMLElement>('button, input')?.focus()
