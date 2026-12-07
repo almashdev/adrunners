@@ -1,0 +1,35 @@
+{
+  "devices": {
+    "iphone-6.9": [
+      1320,
+      2868
+    ],
+    "android-phone": [
+      1080,
+      1920
+    ]
+  },
+  "how": "Install the TestFlight or internal-test build, open each screen as the demo account and capture it on the device. Name files 01.png, 02.png and so on in store/screenshots/<device>/.",
+  "shots": [
+    {
+      "screen": "Bookings",
+      "caption": "See every slot you booked."
+    },
+    {
+      "screen": "Booking",
+      "caption": "Run date, proof and what is next."
+    },
+    {
+      "screen": "Choices",
+      "caption": "Pick an area and a run date."
+    },
+    {
+      "screen": "Updates",
+      "caption": "An alert when your run goes out."
+    },
+    {
+      "screen": "Settings",
+      "caption": "Alerts and face unlock, on your phone."
+    }
+  ]
+}
