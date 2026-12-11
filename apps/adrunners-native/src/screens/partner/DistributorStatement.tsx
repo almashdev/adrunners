@@ -1,0 +1,1 @@
+export { DistributorStatement } from './Partner';

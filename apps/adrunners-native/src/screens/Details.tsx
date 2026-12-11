@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, ScrollView, Text } from 'react-native';
+import { ScrollView, Text } from 'react-native';
+import { go } from '../nav';
 import { longDate, money, type Check, type Rewards } from '../api';
 import { api } from '../session';
 import { Button, Card, Field, H1, Note, P, Screen, Skeleton, success, useTheme } from '../ui';
@@ -24,7 +25,7 @@ export function Details({ back }: { back: () => void }) {
   }
   return (
     <ScrollView>
-      <Screen>
+      <Screen scroll={false}>
         <H1>Details and rewards</H1>
         {checks === null ? <Skeleton rows={3} /> : checks.length === 0 ? <Card><P>Nothing to fix. We have the details we need.</P></Card> : checks.map((k) => (
           <Card key={k.code}>
@@ -40,7 +41,7 @@ export function Details({ back }: { back: () => void }) {
             <Text style={{ fontSize: 16, fontWeight: '600', color: c.text }}>Rewards</Text>
             {rewards.credits.filter((x) => !x.used && (!x.ends_at || new Date(x.ends_at) > new Date())).map((x) => (
               <Card key={x.code}><P>{money(x.cents)} {x.label.toLowerCase()}. Code {x.code}{x.ends_at ? `, use it by ${longDate(x.ends_at)}` : ''}.</P>
-                <Button title="Use my credit" onPress={() => Linking.openURL(`https://adrunners.ca/request?promo=${encodeURIComponent(x.code)}`)} /></Card>))}
+                <Button title="Use my credit" onPress={() => go(`/request?promo=${encodeURIComponent(x.code)}`)} /></Card>))}
             <P quiet>{rewards.birthday ? `Your birthday is on file. We send you a ${money(rewards.birthday_cents)} credit each year.` : `Add your birthday (month and day) on the site under Rewards and we send you a ${money(rewards.birthday_cents)} credit each year.`}</P>
           </Card>) : null}
         <Button kind="quiet" title="Back" onPress={back} />

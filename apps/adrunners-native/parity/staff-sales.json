@@ -1,0 +1,18 @@
+{
+  "/staff/academy": "StaffAcademy",
+  "/staff/academy-setup": "StaffAcademySetup",
+  "/staff/academy/[slug]": "StaffAcademySection",
+  "/staff/alerts": "StaffAlerts",
+  "/staff/chat": "StaffChat",
+  "/staff/guide": "StaffGuide",
+  "/staff/incidents": "StaffIncidents",
+  "/staff/leads": "StaffLeads",
+  "/staff/logs": "StaffLogs",
+  "/staff/notifications": "StaffNotifications",
+  "/staff/phone": "StaffPhone",
+  "/staff/reviews": "StaffReviews",
+  "/staff/seo": "StaffSeo",
+  "/staff/social": "StaffSocial",
+  "/staff/unanswered": "StaffUnanswered",
+  "/staff/visitors": "StaffVisitors"
+}

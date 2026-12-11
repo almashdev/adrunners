@@ -1,0 +1,56 @@
+import { fileSize, longDate, shownKinds, versionLine, type FeedItem, type InvestorMe, type Library } from '@almash/kit/investor';
+import { calendarDay } from '@/lib/clock';
+import { dollarsCents } from '@/lib/money';
+import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD, METHOD_WORD, REFERRAL_COPY, REFERRAL_TILES, REFERRAL_WORD, bankOnFile, distributorLead, distributorTitle, referralLead } from '@/features/partner/copy';
+
+// What the native partner screens draw, built from the same data and words as the website pages (investor portal, /my-partner, /my-statement).
+// Display-ready strings: the phone formats nothing.
+export interface InvestorDoc { id: string; title: string; detail: string; file: 'pdf' | 'link' }
+export interface InvestorSection { key: string; label: string; items: InvestorDoc[] }
+export interface InvestorFeedView { id: string; title: string; when: string; points: string[] }
+export interface InvestorNoticeView { item: string; title: string; when: string; read: boolean }
+
+const sections = (library: Library): InvestorSection[] => shownKinds(library).map((k) => ({ key: k.key, label: k.label,
+  items: k.items.map((i) => ({ id: i.id, title: i.title, detail: `${versionLine(i)}${i.size_bytes ? `, ${fileSize(i.size_bytes)}` : ''}`, file: i.file_kind })) }));
+const feedView = (feed: FeedItem[]): InvestorFeedView[] => feed.map((f) => ({ id: f.id, title: f.title, when: f.date ? longDate(f.date) : 'built, going live soon', points: f.points }));
+
+export function investorHome(business: string, me: InvestorMe, library: Library, feed: FeedItem[]) {
+  return { title: `Hello ${me.name.split(/\s+/)[0] ?? ''}`, lead: `Your ${business} documents and what each release added.`, unread: me.unread,
+    sections: sections(library), latestLimit: 4, feed: feedView(feed.slice(0, 3)), feedHeading: `What's new at ${business}` };
+}
+export function investorDocuments(library: Library) {
+  return { title: 'Documents', lead: 'The business plan, the financial forecast, the pitch deck and the feature decks, at their latest version. A PDF opens through a private link that works for 5 minutes.',
+    empty: 'The documents are being prepared. Each one is emailed to you as it is added.', sections: sections(library) };
+}
+export function investorUpdates(business: string, me: InvestorMe, feed: FeedItem[]) {
+  return { title: 'Updates', noticesHeading: 'Document notices', notices: me.notices.map((n): InvestorNoticeView => ({ item: n.item, title: `${n.title}, version ${n.version}`, when: longDate(n.at), read: n.read })),
+    feedHeading: `What's new at ${business}`, feedLead: `What each release of the ${business} platform added, in plain words, newest first.`, empty: 'The first release notes appear here as they are written.', feed: feedView(feed) };
+}
+
+export interface ReferralData { business_name: string; status: string; code: string; rate_text: string; waiting_cents: number; approved_cents: number; paid_cents: number;
+  rows: Array<{ who: string; month: string; status: string; amount_cents: number | null }>; payouts: Array<{ paid_on: string; amount_cents: number; method: string }> }
+export function referralView(d: ReferralData, origin: string) {
+  const host = origin.replace(/^https?:\/\//, '');
+  return { kind: 'referral' as const, tag: REFERRAL_COPY.tag, title: d.business_name, lead: referralLead(d), code: d.code, link: `${origin}/r/${d.code}`,
+    tiles: [[REFERRAL_TILES[0], d.waiting_cents], [REFERRAL_TILES[1], d.approved_cents], [REFERRAL_TILES[2], d.paid_cents]].map(([label, c]) => ({ label: label as string, value: dollarsCents(c as number) })),
+    shareHeading: REFERRAL_COPY.shareHeading, shareText: `Your link: ${host}/r/${d.code}. Or ask the business to type ${d.code} as the referral code on the slot request form.`,
+    referralsHeading: REFERRAL_COPY.referralsHeading, noReferrals: REFERRAL_COPY.noReferrals, head: REFERRAL_COPY.head,
+    rows: d.rows.map((r) => ({ who: r.who, month: r.month, state: REFERRAL_WORD[r.status] ?? r.status, fee: r.amount_cents === null ? '' : dollarsCents(r.amount_cents) })),
+    paidHeading: REFERRAL_COPY.paidHeading, payouts: d.payouts.map((o) => `${calendarDay(o.paid_on)}: ${dollarsCents(o.amount_cents)} by ${METHOD_WORD[o.method] ?? o.method}`) };
+}
+
+export interface DistributorData { name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number;
+  drops: Array<{ drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; status: string; run_date: string | null; area: string | null }>;
+  payouts: Array<{ paid_on: string; amount_cents: number; method: string; first_drop_on: string; last_drop_on: string }> }
+export interface BankData { holder: string; last4: string; verified: boolean }
+export function distributorView(d: DistributorData, bank: BankData | null) {
+  const C = DISTRIBUTOR_COPY;
+  return { kind: 'distributor' as const, tag: C.tag, title: distributorTitle(d.name), lead: distributorLead(d.rate_per_1000_cents),
+    tiles: [[DISTRIBUTOR_TILES[0], d.waiting_cents], [DISTRIBUTOR_TILES[1], d.owed_cents], [DISTRIBUTOR_TILES[2], d.paid_cents]].map(([label, c]) => ({ label: label as string, value: dollarsCents(c as number) })),
+    dropsHeading: C.dropsHeading, noDrops: C.noDrops, head: C.head,
+    drops: d.drops.map((r) => ({ date: calendarDay(r.drop_on), area: r.area ?? '', doors: r.doors.toLocaleString('en-CA'), rate: dollarsCents(r.rate_per_1000_cents), amount: dollarsCents(r.amount_cents), state: DISTRIBUTOR_WORD[r.status] ?? r.status })),
+    paidHeading: C.paidHeading, payouts: d.payouts.map((o) => `${calendarDay(o.paid_on)}: ${dollarsCents(o.amount_cents)} by ${METHOD_WORD[o.method] ?? o.method}, for drops from ${calendarDay(o.first_drop_on)} to ${calendarDay(o.last_drop_on)}`),
+    bankHeading: C.bankHeading, bankIntro: C.bankIntro, bankHelp: C.bankHelp, bankSaved: C.bankSaved, bankOnFile: bank ? bankOnFile(bank) : null, mismatch: C.mismatch };
+}
+export type ReferralView = ReturnType<typeof referralView>;
+export type DistributorView = ReturnType<typeof distributorView>;

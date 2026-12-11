@@ -9,7 +9,7 @@ import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
 import { setting } from '@/lib/site-types';
 import { currentAccount } from '../account';
-import { queueTermsEmails } from '../choices';
+import { publishTermsAs, remindDetailsAs } from '../choices';
 import { Refusal, rpc } from '../db';
 import { siteData } from '../site';
 import { currentStaff, door } from '../staff';
@@ -100,25 +100,12 @@ export async function saveExtras(_p: ChoiceState, form: FormData): Promise<Choic
 export async function publishTerms(_p: ChoiceState, form: FormData): Promise<ChoiceState> {
   const s = await currentStaff();
   if (!s) return SIGN_IN;
-  const audience = String(form.get('audience') ?? '') === 'staff' ? 'staff' : 'advertiser', summary = String(form.get('summary') ?? '').slice(0, 600);
-  try {
-    const r = await door<{ version: number; summary: string; emails: string[] }>(s, 'admin_do', 'terms_publish', { audience, summary });
-    await queueTermsEmails(audience, r.version, r.summary, r.emails);
-    revalidatePath('/staff/terms');
-    return { ok: true, message: `Published. ${r.emails.length} ${r.emails.length === 1 ? 'person is' : 'people are'} being emailed.` };
-  } catch (e) { return fail(e); }
+  return publishTermsAs(s, String(form.get('audience') ?? '') === 'staff' ? 'staff' : 'advertiser', String(form.get('summary') ?? ''));
 }
 
 /** Staff: remind an advertiser of the details to fix (the database allows it and returns what to write). */
 export async function remindDetails(_p: ChoiceState, form: FormData): Promise<ChoiceState> {
   const s = await currentStaff();
   if (!s) return SIGN_IN;
-  try {
-    const r = await door<{ to: string; name: string; items: string[]; day: string }>(s, 'staff_do', 'data_check_remind', { id: String(form.get('id') ?? '') });
-    const site = await siteData();
-    const origin = setting(site, 'site_origin');
-    const mail = buildEmail('advertiser_data_check', { name: r.name, items: r.items.join('\n'), url: `${origin}/account` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
-    const id = await rpc<string | null>('email_queue', { p_to: r.to, p_code: 'advertiser_data_check', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `datacheck:${createHash('sha256').update(r.to).digest('hex').slice(0, 16)}:${r.day}` });
-    return id ? { ok: true, message: 'Reminder sent.' } : { ok: false, message: 'A reminder went out today already.' };
-  } catch (e) { return fail(e); }
+  return remindDetailsAs(s, String(form.get('id') ?? ''));
 }

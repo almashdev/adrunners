@@ -1,0 +1,1 @@
+export { ReferralPartner } from './Partner';

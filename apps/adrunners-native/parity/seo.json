@@ -1,0 +1,23 @@
+{
+  "/advertise": "PageScreen",
+  "/advertise/[...slug]": "PageScreen",
+  "/areas": "PageScreen",
+  "/areas/[slug]": "PageScreen",
+  "/blog": "PageScreen",
+  "/blog/[slug]": "PageScreen",
+  "/campaign": "PageScreen",
+  "/campaign/[...slug]": "PageScreen",
+  "/compare": "PageScreen",
+  "/compare/[...slug]": "PageScreen",
+  "/distribution": "PageScreen",
+  "/distribution/[service]": "PageScreen",
+  "/distribution/[service]/[place]": "PageScreen",
+  "/for": "PageScreen",
+  "/for/[...slug]": "PageScreen",
+  "/in": "PageScreen",
+  "/in/[...slug]": "PageScreen",
+  "/notes": "PageScreen",
+  "/notes/[slug]": "PageScreen",
+  "/schedule": "PageScreen",
+  "/schedule/[...slug]": "PageScreen"
+}

@@ -1,11 +1,7 @@
 import Link from 'next/link'
+import { SSO_DENIED as WHY } from '@/features/staff/sso-words'
 
 export const metadata = { title: 'Sign-in did not finish', robots: { index: false, follow: false } }
-const WHY: Record<string, string> = {
-  state: 'The sign-in took too long or was started in another tab. Start again.', hub: 'The sign-in service did not answer. Try again shortly.',
-  second_step: 'Staff sign-in needs your second step. Turn it on in the Almash hub, then sign in again.', role: 'Your account has no role at AdRunners. Ask an Admin to add you.',
-  suspended: 'Your AdRunners access is switched off. Ask an Admin.', token: 'The sign-in could not be verified. Start again.'
-}
 export default async function Denied({ searchParams }: { searchParams: Promise<{ why?: string }> }) {
   const why = (await searchParams).why ?? ''
   return (

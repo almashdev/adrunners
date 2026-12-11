@@ -11,9 +11,9 @@ export function Updates() {
   const load = useCallback(async () => { const r = await api.updates(); if (r.ok) { setRows(r.data.rows); setErr(null); } else setErr(r.error); }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   return (
-    <Screen>
+    <Screen scroll={false}>
       {err ? <Note kind="bad">{err}</Note> : null}
-      {rows === null ? <Skeleton rows={5} height={64} /> : (
+      {rows === null ? <Skeleton rows={5} /> : (
         <FlatList data={rows} keyExtractor={(r, i) => `${r.code}-${r.at}-${i}`} contentContainerStyle={{ gap: space.m }} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}
           ListEmptyComponent={<Empty title="All caught up" body="Quotes, payments, proofs and run updates show here as they happen." />}
           renderItem={({ item, index }) => (

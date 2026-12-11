@@ -4,15 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import { LogoDraw } from './LogoDraw'
 import { HeroStreet } from './HeroStreet'
 import Link from 'next/link'
+import { HERO_BADGE, HERO_CTA_PRIMARY, HERO_CTA_SECOND, HERO_LEAD, HERO_STATS, HERO_TITLE } from './home-copy'
 
-const stats = [
-  { value: 50000, display: '50K+', label: 'Doors hit per campaign', suffix: '' },
-  { value: 1, display: '1:1', label: 'Exclusivity per industry', suffix: '' },
-  { value: 0, display: 'GTA', label: 'Coverage across the region', suffix: '' },
-  { value: 2, display: '2-in-1', label: 'Print + distribute in one', suffix: '' },
-]
+const stats = HERO_STATS
 
-function AnimatedStat({ stat, delay }: { stat: typeof stats[0]; delay: number }) {
+function AnimatedStat({ stat, delay }: { stat: typeof HERO_STATS[0]; delay: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
 
@@ -152,7 +148,7 @@ export function Hero() {
               style={{ animation: 'pulse-dot 2s ease-in-out infinite' }}
             />
             <span className="text-sm font-semibold text-white tracking-wide">
-              Now booking GTA campaigns
+              {HERO_BADGE}
             </span>
           </div>
         </div>
@@ -166,23 +162,21 @@ export function Hero() {
           }}
         >
           <h1 className="max-w-4xl text-center font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-left lg:text-6xl xl:text-7xl">
-            Door Hanger Campaigns That{' '}
+            {HERO_TITLE.before}
             <span className="relative inline-block text-brand">
-              Generate
+              {HERO_TITLE.accent}
               <span
                 className="absolute -inset-x-2 -inset-y-1 rounded-lg opacity-20 blur-xl"
                 style={{ background: 'rgba(43, 146, 217,0.8)' }}
                 aria-hidden="true"
               />
-            </span>{' '}
-            Local Customers
+            </span>
+            {HERO_TITLE.after}
           </h1>
 
           {/* Subheadline */}
           <p className="mt-6 max-w-2xl text-center text-lg leading-relaxed text-white/60 lg:text-left font-medium">
-            High-quality printing and reliable neighbourhood distribution, done
-            for you. We put your business in front of real households in the areas
-            you want to grow.
+            {HERO_LEAD}
           </p>
 
           {/* CTAs */}
@@ -194,7 +188,7 @@ export function Hero() {
                 hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5
                 active:translate-y-0 active:shadow-none"
             >
-              Start a Campaign
+              {HERO_CTA_PRIMARY}
               <span className="ml-2 inline-block transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>
             </Link>
             <Link
@@ -203,7 +197,7 @@ export function Hero() {
                 text-white transition-all duration-200 hover:border-white/50 hover:bg-white/8
                 hover:-translate-y-0.5"
             >
-              See How It Works
+              {HERO_CTA_SECOND}
               <span className="ml-2 inline-block opacity-60 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-1" aria-hidden="true">↓</span>
             </Link>
           </div>

@@ -1,0 +1,179 @@
+import 'server-only';
+import { addressKey } from '@almash/kit/security';
+import { adminArchive, adminRead, adminSaveDocument, adminSaveInvestor, adminSendLink, adminVersionGet } from '@almash/kit/investor';
+import { ledgerPdf } from '@almash/kit/ledger/pdf';
+import type { HealStatus } from '@almash/kit/heal';
+import type { DeckUpdate } from '@almash/kit/learn';
+import updates from '@/content/deck-updates.json';
+import { deck } from '@/content/deck';
+import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/staff/ledger';
+import { healBody, investorForm, readLedgerQuery } from '@/features/mobile/routes-staff-ops';
+import { env } from '@/lib/env';
+import { clientIp } from '@/lib/identity';
+import { saveArtwork, artworkResponse } from '../artwork';
+import { clearAreaMap, saveAreaMap } from '../area-map';
+import { publishTermsAs, remindDetailsAs } from '../choices';
+import { Refusal, rpc } from '../db';
+import { documentResponse } from '../documents';
+import { investorDeps } from '../investor';
+import { disputeKitPdf, type Kit } from '../pdf';
+import { readJson } from '../request';
+import { door } from '../staff';
+import type { MobileCtx, MobileModule } from './ctx';
+import { doorStaff } from './staff-auth';
+
+// REQ-094 native app, staff operations. Routes: src/features/mobile/routes-staff-ops.ts. Everything here calls the same
+// server function the site page or action calls; the database (door) still decides who may do what. The three pages built
+// from kit components (self-healing, investors, deck) and the Admin email rules are Admin only, as on the site.
+
+const said = (e: unknown, fallback = 'That did not save. Try again in a moment.') => (e instanceof Refusal ? e.message : fallback);
+const NOT_ADMIN = 'This is for administrators.';
+const UUID = /^[0-9a-f-]{36}$/;
+const MB = 1024 * 1024;
+
+/** A multipart upload: the declared size first (before any byte is read), then the rate limit, then the form. */
+async function readUpload(ctx: MobileCtx, maxBytes: number, scope: string): Promise<{ form: FormData } | { fail: Response }> {
+  const declared = Number(ctx.req.headers.get('content-length') ?? '0');
+  const mb = Math.round(maxBytes / MB);
+  if (!declared || declared > maxBytes + 64 * 1024) return { fail: ctx.fail(`The file is larger than ${mb} MB.`, 'bad_request', 413) };
+  if (!(ctx.req.headers.get('content-type') ?? '').startsWith('multipart/form-data')) return { fail: ctx.fail('The file could not be read. Try again.', 'bad_request', 400) };
+  const key = await addressKey(clientIp(ctx.req.headers), env.visitorSalt);
+  if ((await rpc<boolean>('rate_check', { p_key: `${scope}:${ctx.staff!.id}:${key ?? 'x'}`, p_max: 30, p_window: '1 hour' }).catch(() => false)) === false)
+    return { fail: ctx.fail('That is a lot of uploads in a short time. Wait a little and try again.', 'rate', 429) };
+  try { return { form: await ctx.req.formData() }; } catch { return { fail: ctx.fail('The file could not be read. Try again.', 'bad_request', 400) }; }
+}
+
+const file = (name: string, type: string, body: BodyInit) => new Response(body, { headers: { 'content-type': type, 'content-disposition': `attachment; filename="${name}"`, 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
+
+export const staffOpsModule: MobileModule = async (ctx) => {
+  if (!ctx.route.path.startsWith('/staff/ops/')) return null;
+  const s = ctx.staff;
+  if (!s) return ctx.fail('Sign in to continue.', 'auth', 401);
+  const ds = doorStaff(s);
+  const admin = s.role === 'admin';
+  const key = `${ctx.route.method} ${ctx.route.path}`;
+  const adminOnly = /\/(area-map|terms-publish|email-rules?|heal|heal-act|deck|investors|investors-act|investors-file|investor-version\/:id)$/.test(ctx.route.path);
+  if (adminOnly && !admin) return ctx.fail(NOT_ADMIN, 'refused', 403);
+  switch (key) {
+    case 'GET /staff/ops/ledger': {
+      const q = readLedgerQuery(ctx.url.searchParams, isView, isDay);
+      if (!q) return ctx.fail('Choose a view.', 'bad_request', 400);
+      try {
+        const d = await door<Record<string, unknown>>(ds, 'staff_read', 'accounting', q);
+        return ctx.ok({ view: q.view, views: VIEWS, from: d.from, to: d.to, currency: d.currency, problems: Number(d.problems) || 0, accounts: Array.isArray(d.accounts) ? d.accounts : [],
+          periods: Array.isArray(d.periods) ? d.periods : [], tables: ledgerTables(d) });
+      } catch (e) { return ctx.fail(said(e, 'The books could not be read.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/ledger-export': {
+      const q = readLedgerQuery(ctx.url.searchParams, isView, isDay);
+      if (!q) return ctx.fail('Choose a view.', 'bad_request', 400);
+      try {
+        const d = await door<Record<string, unknown>>(ds, 'staff_read', 'accounting', q);
+        const view = q.view as keyof typeof VIEWS;
+        const name = `adrunners-${VIEWS[view].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${String(d.from)}-to-${String(d.to)}`;
+        if (ctx.url.searchParams.get('format') === 'pdf') {
+          const body = await ledgerPdf(`AdRunners: ${VIEWS[view]}`, `${view === 'tb' || view === 'bs' ? `As of ${String(d.to)}` : `${String(d.from)} to ${String(d.to)}`}, in ${String(d.currency)}`, ledgerTables(d));
+          return file(`${name}.pdf`, 'application/pdf', Buffer.from(body));
+        }
+        return file(`${name}.csv`, 'text/csv; charset=utf-8', ledgerCsv(ledgerTables(d, true)));
+      } catch (e) { return ctx.fail(said(e, 'The books could not be read.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/dispute/:did/kit': {
+      const id = ctx.params.did ?? '';
+      if (!/^[A-Za-z0-9_]{3,100}$/.test(id)) return ctx.fail('Not found.', 'not_found', 404);
+      const kit = await door<Kit>(ds, 'staff_read', 'dispute_kit', { id }).catch(() => null);
+      if (!kit) return ctx.fail('Not found.', 'not_found', 404);
+      return file(`dispute-kit-${id}.pdf`, 'application/pdf', Buffer.from(await disputeKitPdf(kit)));
+    }
+    case 'GET /staff/ops/partner/:id/flyer': {
+      const id = ctx.id ?? '';
+      if (!UUID.test(id)) return ctx.fail('Not found.', 'not_found', 404);
+      try {
+        const { flyerPdf } = await import('@/features/partners/flyer');
+        const v = await door<{ partner: { business_name: string; code: string; status: string } }>(ds, 'staff_read', 'referral_partner', { id });
+        if (v.partner.status !== 'active') return ctx.fail('The flyer is ready once the partner is active.', 'refused', 422);
+        const body = await flyerPdf({ business: v.partner.business_name, code: v.partner.code, link: `${ctx.origin}/r/${v.partner.code}` });
+        return file(`adrunners-flyer-${v.partner.code.toLowerCase()}.pdf`, 'application/pdf', Buffer.from(body));
+      } catch (e) { return ctx.fail(said(e, 'The flyer could not be made.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/artwork/:id/file': return artworkResponse({ staffId: s.id }, ctx.id ?? '');
+    case 'GET /staff/ops/document/:id/file': return documentResponse({ staffId: s.id }, ctx.id ?? '');
+    case 'POST /staff/ops/artwork': {
+      const maxMb = Math.min(Number(await rpc<number>('setting_int', { p_key: 'artwork_max_mb', p_default: 25 })) || 25, 25);
+      const up = await readUpload(ctx, maxMb * MB, 'artwork');
+      if ('fail' in up) return up.fail;
+      const f = up.form.get('file');
+      if (!(f instanceof File)) return ctx.fail('Pick a file to upload.', 'bad_request', 400);
+      const out = await saveArtwork({ staffId: s.id }, String(up.form.get('booking_id') ?? ''), f, maxMb);
+      return out.ok ? ctx.ok({ id: out.id }) : ctx.fail(out.message, 'refused', out.status);
+    }
+    case 'POST /staff/ops/area-map': {
+      const up = await readUpload(ctx, 15 * MB, 'areamap');
+      if ('fail' in up) return up.fail;
+      const areaId = String(up.form.get('area_id') ?? '');
+      if (up.form.get('remove') === '1') {
+        try { await clearAreaMap(ds, areaId); return ctx.ok({ message: 'Map taken off the area page.' }); }
+        catch (e) { return ctx.fail(said(e, 'We could not do that just now. Try again in a moment.'), 'refused', 409); }
+      }
+      const f = up.form.get('file');
+      if (!(f instanceof File)) return ctx.fail('Pick a file to upload.', 'bad_request', 400);
+      const out = await saveAreaMap(ds, areaId, f, String(up.form.get('label') ?? ''));
+      return out.ok ? ctx.ok({ message: 'Map saved. It shows on the area page now.' }) : ctx.fail(out.message, 'refused', out.status);
+    }
+    case 'POST /staff/ops/terms-publish': {
+      const b = await readJson(ctx.req);
+      const r = await publishTermsAs(ds, b?.audience === 'staff' ? 'staff' : 'advertiser', typeof b?.summary === 'string' ? b.summary : '');
+      return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
+    }
+    case 'POST /staff/ops/data-check-remind': {
+      const b = await readJson(ctx.req);
+      const id = typeof b?.id === 'string' ? b.id : '';
+      if (!UUID.test(id)) return ctx.fail('That advertiser was not found.', 'bad_request', 400);
+      const r = await remindDetailsAs(ds, id);
+      return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
+    }
+    case 'GET /staff/ops/email-rules': {
+      try { return ctx.ok({ rows: await rpc('admin_email_rules_read', { p_by: s.id }) }); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'POST /staff/ops/email-rule': {
+      const b = await readJson(ctx.req);
+      const mode = typeof b?.mode === 'string' && ['now', 'digest', 'off'].includes(b.mode) ? b.mode : null;
+      const template = typeof b?.template === 'string' ? b.template.slice(0, 80) : '';
+      if (!/^[a-z][a-z0-9_]{1,79}$/.test(template)) return ctx.fail('That email was not found.', 'bad_request', 400);
+      try { await rpc('admin_email_rule_set', { p_by: s.id, p: { template, mode } }); return ctx.ok({ message: 'Saved.' }); } catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/heal': {
+      try { return ctx.ok(await rpc<HealStatus>('heal_status', { p_by: s.id, p: {} })); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'POST /staff/ops/heal-act': {
+      const b = healBody(await readJson(ctx.req));
+      if (!b) return ctx.fail('That could not be read.', 'bad_request', 400);
+      try { await rpc(b.fn, { p_by: s.id, p: b.p }); return ctx.ok({ message: b.done }); } catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/deck': return ctx.ok({ deck, updates: updates as DeckUpdate[] });
+    case 'GET /staff/ops/investors': {
+      try { return ctx.ok(await adminRead(investorDeps(), s.id)); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'POST /staff/ops/investors-act': {
+      const r = investorForm(await readJson(ctx.req));
+      if (!r) return ctx.fail('That could not be read.', 'bad_request', 400);
+      const d = investorDeps();
+      const out = r.what === 'save_investor' ? await adminSaveInvestor(d, s.id, r.form) : r.what === 'send_link' ? await adminSendLink(d, s.id, r.form) : await adminArchive(d, s.id, r.form);
+      return out.ok ? ctx.ok({ message: out.message }) : ctx.fail(out.message, 'refused', 422);
+    }
+    case 'POST /staff/ops/investors-file': {
+      const up = await readUpload(ctx, 20 * MB, 'investor-doc');
+      if ('fail' in up) return up.fail;
+      const out = await adminSaveDocument(investorDeps(), s.id, up.form);
+      return out.ok ? ctx.ok({ message: out.message }) : ctx.fail(out.message, 'refused', 422);
+    }
+    case 'GET /staff/ops/investor-version/:id': {
+      const r = await adminVersionGet(investorDeps(), s.id, ctx.id ?? '');
+      const to = r.headers.get('location') ?? '';
+      if (!to) return ctx.fail('That document was not found.', 'not_found', 404);
+      const url = new URL(to, ctx.origin);
+      return ctx.ok({ url: url.toString(), pdf: url.pathname.startsWith('/investor/file/'), filename: url.searchParams.get('fn') });
+    }
+    default: return null;
+  }
+};

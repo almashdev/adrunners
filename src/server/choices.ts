@@ -1,9 +1,12 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
+import { revalidatePath } from 'next/cache';
 import { buildEmail } from '@/emails/catalogue';
 import { NOTICE_TITLE } from '@/emails/catalogue';
 import { setting } from '@/lib/site-types';
-import { rpc } from './db';
+import { Refusal, rpc } from './db';
 import { siteData } from './site';
+import { door, type DoorStaff } from './staff';
 
 // R48b jobs on the minute tick: the digest of an advertiser who chose one, and the terms emails of a new version.
 interface Digest { who: string; to: string; cadence: 'daily' | 'weekly'; day: string; items: Array<{ code: string; number: string | null }> }
@@ -31,4 +34,29 @@ export async function queueTermsEmails(audience: 'advertiser' | 'staff', version
   const code = audience === 'staff' ? 'staff_terms_updated' : 'advertiser_terms_updated';
   const mail = buildEmail(code, { summary, url: `${origin}/terms` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
   for (const to of emails) await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `terms:${audience}:${version}:${to}` });
+}
+
+export interface ChoiceResult { ok: boolean; message: string }
+const fail = (e: unknown): ChoiceResult => ({ ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' });
+
+/** Admin: publish new terms. Shared by the site's form (actions/choices.ts) and the native app (mobile/staff-ops.ts). */
+export async function publishTermsAs(s: DoorStaff, audience: 'advertiser' | 'staff', summary: string): Promise<ChoiceResult> {
+  try {
+    const r = await door<{ version: number; summary: string; emails: string[] }>(s, 'admin_do', 'terms_publish', { audience, summary: summary.slice(0, 600) });
+    await queueTermsEmails(audience, r.version, r.summary, r.emails);
+    revalidatePath('/staff/terms');
+    return { ok: true, message: `Published. ${r.emails.length} ${r.emails.length === 1 ? 'person is' : 'people are'} being emailed.` };
+  } catch (e) { return fail(e); }
+}
+
+/** Staff: remind an advertiser of the details to fix (the database allows it and returns what to write). */
+export async function remindDetailsAs(s: DoorStaff, id: string): Promise<ChoiceResult> {
+  try {
+    const r = await door<{ to: string; name: string; items: string[]; day: string }>(s, 'staff_do', 'data_check_remind', { id });
+    const site = await siteData();
+    const origin = setting(site, 'site_origin');
+    const mail = buildEmail('advertiser_data_check', { name: r.name, items: r.items.join('\n'), url: `${origin}/account` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
+    const queued = await rpc<string | null>('email_queue', { p_to: r.to, p_code: 'advertiser_data_check', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `datacheck:${createHash('sha256').update(r.to).digest('hex').slice(0, 16)}:${r.day}` });
+    return queued ? { ok: true, message: 'Reminder sent.' } : { ok: false, message: 'A reminder went out today already.' };
+  } catch (e) { return fail(e); }
 }

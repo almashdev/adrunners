@@ -1,0 +1,8 @@
+{
+  "name": "AdRunners",
+  "domain": "adrunners.ca",
+  "scheme": "adrunners",
+  "bundleId": "ca.adrunners.app",
+  "buildHeader": "x-adrunners-build",
+  "color": "#1872AD"
+}

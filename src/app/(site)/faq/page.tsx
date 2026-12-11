@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { faq } from '@almash/kit/seo'
 import { btn, Page } from '@/features/site/Page'
 import { FAQ } from '@/lib/faq'
+import { FAQ_PAGE as F } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 
 const PATH = '/faq'
@@ -10,7 +11,7 @@ export const metadata = meta({ title: 'Door Hanger Advertising FAQ', path: PATH,
 
 export default function FaqPage() {
   return (
-    <Page tag="FAQ" title="Questions and answers" trail={[['Home', '/'], ['FAQ']]} path={PATH} nodes={[faq(FAQ)]}>
+    <Page tag={F.tag} title={F.title} trail={[['Home', '/'], ['FAQ']]} path={PATH} nodes={[faq(FAQ)]}>
       <dl className="divide-y divide-border">
         {FAQ.map((f) => (
           <div key={f.question} className="py-5">
@@ -20,8 +21,8 @@ export default function FaqPage() {
         ))}
       </dl>
       <div className="mt-8 flex flex-wrap gap-4">
-        <Link href="/request" className={btn}>Request a slot on a run</Link>
-        <Link href="/pricing" className="inline-flex min-h-[48px] items-center font-semibold text-brand-dark underline underline-offset-4">See door hanger and flyer pricing</Link>
+        <Link href="/request" className={btn}>{F.cta}</Link>
+        <Link href="/pricing" className="inline-flex min-h-[48px] items-center font-semibold text-brand-dark underline underline-offset-4">{F.ctaSecond}</Link>
       </div>
     </Page>
   )

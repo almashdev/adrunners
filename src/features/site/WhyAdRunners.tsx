@@ -2,29 +2,7 @@
 
 import Link from 'next/link'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
-
-const features = [
-  {
-    icon: '🖨️',
-    title: 'Print + Distribution in One',
-    body: 'No coordinating between vendors. We run both, keeping your campaign tight and accountable.',
-  },
-  {
-    icon: '📍',
-    title: 'Targeted Neighbourhood Reach',
-    body: "Your campaign hits the streets where your customers actually live. Not blanket drops.",
-  },
-  {
-    icon: '👁️',
-    title: 'Physical Advertising Gets Seen',
-    body: "Door hangers don't get blocked, muted, or scrolled past. They land directly in hand at the front door.",
-  },
-  {
-    icon: '⚡',
-    title: 'Fast Turnaround',
-    body: 'We control every step, so we move fast.',
-  },
-]
+import { EXCLUSIVITY, WHY_FEATURES as features, WHY_HEADER } from './home-copy'
 
 const staggerClasses = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4']
 
@@ -38,9 +16,9 @@ export function WhyAdRunners() {
           {/* Left - Feature list */}
           <div>
             <div ref={headerRef} className="fade-up mb-10">
-              <span className="section-tag">Why AdRunners</span>
+              <span className="section-tag">{WHY_HEADER.tag}</span>
               <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-                The simplest path to local leads.
+                {WHY_HEADER.title}
               </h2>
               <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
             </div>
@@ -114,28 +92,25 @@ function ExclusivityCard() {
       />
 
       <h3 className="relative font-display text-xl font-bold text-white leading-snug">
-        🔒 Industry Exclusivity:{' '}
-        <span className="text-brand">Your Competitive Edge</span>
+        {EXCLUSIVITY.title}
+        <span className="text-brand">{EXCLUSIVITY.accent}</span>
       </h3>
       <p className="relative mt-4 leading-relaxed text-white/60">
-        Only one business per industry is allowed in any shared campaign drop.
-        If you&apos;re a plumber, no other plumber runs with you in that zone.
+        {EXCLUSIVITY.body}
       </p>
 
       {/* Badge rows */}
       <div className="relative mt-6 space-y-3">
         <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/12 p-4 transition-colors hover:bg-brand/18">
-          <span className="mt-0.5 text-base text-brand font-bold">✓</span>
+          <span className="mt-0.5 text-base text-brand font-bold">{EXCLUSIVITY.points[0]!.icon}</span>
           <p className="text-sm text-white/80">
-            Zero head-to-head competition. Your category, your campaign, your
-            customers.
+            {EXCLUSIVITY.points[0]!.text}
           </p>
         </div>
         <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/12 p-4 transition-colors hover:bg-brand/18">
-          <span className="mt-0.5 text-base">🏆</span>
+          <span className="mt-0.5 text-base">{EXCLUSIVITY.points[1]!.icon}</span>
           <p className="text-sm text-white/80">
-            Spots fill fast. Once your industry is claimed in an area, no one
-            else can join that drop.
+            {EXCLUSIVITY.points[1]!.text}
           </p>
         </div>
       </div>
@@ -147,7 +122,7 @@ function ExclusivityCard() {
           bg-brand-dark px-6 py-4 font-semibold text-white transition-all duration-200
           hover:bg-brand-deep hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5"
       >
-        Lock In Your Spot <span aria-hidden="true">→</span>
+        {EXCLUSIVITY.cta} <span aria-hidden="true">→</span>
       </Link>
     </div>
   )

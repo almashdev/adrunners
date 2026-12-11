@@ -1,0 +1,15 @@
+{
+  "/account": "AccountScreen",
+  "/account/notifications": "NotificationsScreen",
+  "/account/password": "PasswordScreen",
+  "/auth/confirm": "ConfirmScreen",
+  "/my-request/[token]": "MyRequestScreen",
+  "/notifications/[token]": "TokenNotificationsScreen",
+  "/pay/[token]": "PayScreen",
+  "/request": "RequestScreen",
+  "/reset-password": "ResetPasswordScreen",
+  "/review/[token]": "ReviewScreen",
+  "/sign-in": "SignInScreen",
+  "/sign-up": "SignUpScreen",
+  "/unsubscribe": "UnsubscribeScreen"
+}

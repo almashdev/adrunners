@@ -1,0 +1,161 @@
+import { useCallback, useState } from 'react';
+import { View } from 'react-native';
+import { go } from '../../../nav';
+import { Button, Note, P } from '../../../ui';
+import { space } from '../../../theme';
+import type { RouteProps } from '../../registry';
+import type { FieldSpec } from '../form';
+import { staffApi } from '../session';
+import { day, dollars, statusWord, when } from '../words';
+import { FILES } from './api';
+import { opsApi, pickArtwork, uploadFile } from './native';
+import { ActButton, ActForm, Facts, FileButton, Line, OpsPage, Panel, StaffBadge } from './parts';
+import { centsToDollars, dollarsCents, fileSize, FEE_WORD, METHODS, MOVE_LABEL, opts, PAY_WORD, PROOF_WORD } from './util';
+
+interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
+  proof_status: string; proof_note: string | null; refund_limit_cents: number; tax_rate_bp: number
+  payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
+  refunds: Array<{ id: string; amount_cents: number; reason: string; status: string; asked_by: string | null }>
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
+  campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null
+  changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
+interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
+  area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
+  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }> }
+interface Files { id: string; label: string | null; bytes: number; created_at: string; by: string }
+
+const money = (v: number | null | undefined) => dollarsCents(v);
+
+/** /staff/bookings/[id]: one slot request with every action the site page has. */
+export function StaffBooking({ path, params }: RouteProps) {
+  const id = params.id ?? '';
+  const load = useCallback(async () => {
+    const [b, industries, files, types] = await Promise.all([staffApi.read<Booking | null>('booking', { id }), staffApi.read<Array<{ id: string; name: string }>>('industries'), staffApi.read<Files[]>('artwork', { id }), opsApi.slotTypes()]);
+    if (!b.ok) return b;
+    if (!b.data) return { ok: false as const, code: 'not_found' as const, error: 'That slot request was not found.' };
+    return { ok: true as const, data: { b: b.data, industries: industries.ok ? industries.data : [], files: files.ok ? files.data : [], slots: types.ok ? types.data.slot_types : [] } };
+  }, [id]);
+  return (
+    <OpsPage path={path.split('?')[0]!} title="Slot request" topics={['bookings', 'runs']} load={load}>
+      {({ b, industries, files, slots }, reload, me) => <Body b={b} industries={industries} files={files} slots={slots} reload={reload} role={me.role} />}
+    </OpsPage>
+  );
+}
+
+function Body({ b, industries, files, slots, reload, role }: { b: Booking; industries: Array<{ id: string; name: string }>; files: Files[]; slots: Array<{ id: string; name: string }>; reload: () => void; role: string }) {
+  const m = b.money;
+  const finance = role === 'finance', money$ = role === 'finance' || role === 'admin', sales = role === 'admin' || role === 'sales';
+  const open = !['printed', 'delivered', 'cancelled'].includes(b.status);
+  const [up, setUp] = useState<{ ok: boolean; m: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function upload(from: 'library' | 'camera' | 'files') {
+    setUp(null);
+    try {
+      const f = await pickArtwork(from);
+      if (!f) return;
+      setBusy(true);
+      const r = await uploadFile('/staff/ops/artwork', { booking_id: b.id }, f, 'Uploaded.');
+      setBusy(false); setUp({ ok: r.ok, m: r.message }); if (r.ok) reload();
+    } catch (e) { setBusy(false); setUp({ ok: false, m: e instanceof Error ? e.message : 'The upload did not finish. Try again.' }); }
+  }
+  const pay: FieldSpec[] = [{ name: 'amount', label: 'Amount received, dollars', kind: 'money', required: true }, { name: 'method', label: 'How', kind: 'select', options: opts(METHODS), required: true }, { name: 'note', label: 'Reference', max: 500 }];
+  return (
+    <View style={{ gap: space.m }}>
+      <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}><StaffBadge status={b.status} /><StaffBadge status={b.artwork_status} /></View>
+      <Panel title={`Details, ${b.number}`}>
+        <Facts rows={[['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', b.phone], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'], ['Slot', b.slot_type], ['Industry', b.industry],
+          ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]} />
+        {b.message ? <P>{b.message}</P> : null}
+      </Panel>
+      <Panel title="Next step">
+        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} kind={to === 'cancelled' ? 'quiet' : 'primary'} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
+      </Panel>
+      <Panel title="Notes">
+        <ActForm title="Add note" action="booking_note" extra={{ id: b.id }} fields={[{ name: 'note', label: 'Note', kind: 'textarea', required: true, max: 2000, hint: 'What was said, what is next' }]} onDone={reload} />
+        {b.notes.map((n, i) => <Line key={i} sub={`${n.by ?? 'Staff'}, ${when(n.at)}`}>{n.body}</Line>)}
+      </Panel>
+      {(b.referral || sales) ? (
+        <Panel title="Referral partner">
+          {b.referral ? <P>{`Credited to ${b.referral.business_name} (${b.referral.code})${b.referral.fee ? `. Fee ${dollarsCents(b.referral.fee.amount_cents)}, ${FEE_WORD[b.referral.fee.status] ?? b.referral.fee.status}.` : '.'}`}</P> : <P quiet>No referral partner. Add one when a partner sent this advertiser.</P>}
+          {b.referral && role !== 'ops' ? <Button kind="quiet" title="Open the partner" onPress={() => go(`/staff/referral-partners/${b.referral!.id}`)} /> : null}
+          {sales && b.status !== 'cancelled' ? <ActForm title={b.referral ? 'Change the partner' : 'Credit a partner'} action="referral_booking_credit" extra={{ id: b.id }} initial={{ code: b.referral?.code ?? '' }} fields={[{ name: 'code', label: 'Partner code (empty takes the credit off)', max: 12 }]} onDone={reload} /> : null}
+        </Panel>) : null}
+      {['requested', 'quoted'].includes(b.status) && !finance ? (
+        <Panel title="Quote">
+          {m.quote_cents ? <P quiet>{`Sent ${when(m.quote_sent_at)}: ${money(m.quote_cents)} plus HST ${money(m.tax_cents)}${m.quote_expires_at ? `, pay by ${day(m.quote_expires_at.slice(0, 10))}` : ''}.${m.base_cents && m.base_cents !== m.quote_cents ? ` Your price ${money(m.base_cents)}${m.bundle_cents ? `, bundle saving ${money(m.bundle_cents)}` : ''}${m.late_cents ? `, late booking ${money(m.late_cents)}` : ''}${m.promo_cents ? `, code ${m.promo_code} ${money(m.promo_cents)}` : ''}.` : ''}`}</P> : null}
+          <ActForm title={m.quote_cents ? 'Send a new quote' : 'Send the quote'} action="booking_quote" extra={{ id: b.id }} initial={{ amount: m.quote_cents ? centsToDollars(m.quote_cents) : centsToDollars(b.estimate_cents), note: m.quote_note ?? '' }}
+            fields={[{ name: 'amount', label: 'Price before HST, dollars', kind: 'money', required: true }, { name: 'note', label: 'Note for the advertiser', kind: 'textarea', max: 1000 }]} onDone={reload} />
+          <P quiet>{`The bundle saving, the late-booking extra and any promo code are worked out from the settings, then HST at ${m.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.`}</P>
+        </Panel>) : null}
+      <Panel title="Payment">
+        <P quiet={!m.paid_at}>{m.paid_at ? `Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.` : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, left to pay ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
+        {m.terms_document_id ? <FileButton label="Signed advertising terms (PDF)" path={FILES.document(m.terms_document_id)} filename="advertising-terms.pdf" /> : null}
+        {m.payments.map((y) => <Line key={y.id} sub={`${when(y.created_at)}${y.error ? `: ${y.error}` : ''}`}>{`${money(y.amount_cents)}, ${PAY_WORD[y.status] ?? y.status}${y.card ? `, ${y.card}` : ''}${y.refunded_cents ? `, refunded ${money(y.refunded_cents)}` : ''}`}</Line>)}
+        {m.refunds.map((a) => <P key={a.id} quiet>{`Refund ${money(a.amount_cents)}: ${a.status}, asked by ${a.asked_by ?? 'staff'} (${a.reason})`}</P>)}
+        {money$ && m.payments.some((y) => y.kind === 'charge' && y.status === 'succeeded' && y.captured_cents > y.refunded_cents) ? (
+          <>
+            <ActForm title="Refund" action="refund_ask" extra={{ id: b.id }} fields={[{ name: 'amount', label: 'Refund, dollars', kind: 'money', required: true }, { name: 'reason', label: 'Why', required: true, max: 500 }]} onDone={reload} />
+            <P quiet>{`Up to ${money(m.refund_limit_cents)} goes at once. Above that, another Admin approves it under Approvals.`}</P>
+          </>) : null}
+        {money$ && m.quote_cents && m.balance_cents > 0 && b.status !== 'cancelled' ? (
+          <>
+            <ActForm title="Record the payment" action="payment_manual" extra={{ id: b.id }} initial={{ amount: centsToDollars(m.balance_cents), method: 'etransfer' }} fields={pay} onDone={reload} />
+            <P quiet>Paid in full books the slot and emails the receipt. A part payment is acknowledged and the rest stays open.</P>
+          </>) : null}
+      </Panel>
+      {(m.changes.length > 0 || m.campaign) ? (
+        <Panel title="Changes and campaign">
+          {m.changes.map((c) => (
+            <View key={c.id} style={{ gap: space.xs }}>
+              <Line sub={`${when(c.created_at)}${c.refund_cents !== null ? `, refund by tier ${money(c.refund_cents)}` : ''}${c.status !== 'waiting' ? `, ${c.status}${c.answer ? `: ${c.answer}` : ''}` : ''}${c.new_number ? `, became ${c.new_number}` : ''}`}>{`${c.what}${c.run_date ? `, ${day(c.run_date)}` : ''}${c.note ? `. ${c.note}` : ''}`}</Line>
+              {c.status === 'waiting' && !finance ? (
+                <>
+                  <ActForm title={c.kind === 'cancel' ? 'Approve the cancellation' : c.kind === 'extra_run' ? 'Approve and send the quote' : 'Approve'} action="change_decide" extra={{ id: c.id, approve: 'true' }}
+                    initial={{ amount: m.base_cents ? centsToDollars(m.base_cents) : '', refund: centsToDollars(c.refund_cents ?? 0) }}
+                    fields={[...(c.kind === 'extra_run' ? [{ name: 'amount', label: 'Price of the extra run before HST, dollars', kind: 'money' as const }] : []), ...(c.kind === 'cancel' ? [{ name: 'refund', label: 'Refund, dollars', kind: 'money' as const }] : []), { name: 'answer', label: 'Note for the advertiser (optional)', max: 1000 }]} onDone={reload} />
+                  <ActForm title="Decline" action="change_decide" extra={{ id: c.id, approve: 'false' }} fields={[{ name: 'answer', label: 'Reason for the advertiser', required: true, max: 1000 }]} onDone={reload} />
+                </>) : null}
+            </View>))}
+          {m.campaign ? (
+            <View>
+              <Line>{`Campaign ${m.campaign.number}`}</Line>
+              {m.campaign.slots.map((x) => x.id === b.id ? <P key={x.id} quiet>{`${x.number} (this one)`}</P> : <Button key={x.id} kind="quiet" title={`${x.number}${x.area ? `, ${x.area}` : ''}${x.run_date ? `, ${day(x.run_date)}` : ''}, ${statusWord(x.status)}`} onPress={() => go(`/staff/bookings/${x.id}`)} />)}
+            </View>) : null}
+        </Panel>) : null}
+      {!finance && b.status !== 'cancelled' ? (
+        <Panel title="Add to the campaign">
+          <ActForm title="Add a slot to the campaign" action="booking_copy" extra={{ id: b.id }} fields={[{ name: 'area_id', label: 'Area (empty: same area)', kind: 'select', options: b.areas.map((a) => ({ value: a.id, label: a.name })) }, { name: 'slot_type', label: 'Slot (empty: same slot type)', kind: 'select', options: slots.map((t) => ({ value: t.id, label: t.name })) }]} onDone={reload} />
+          <P quiet>The new slot is a request in the same campaign: pick its run and send its quote. More slots in a campaign raise the bundle saving on unpaid quotes.</P>
+        </Panel>) : null}
+      <Panel title="Run and industry">
+        <ActForm title="Save run and industry" action="booking_set" extra={{ id: b.id }} initial={{ run_id: b.run_id ?? '', industry_id: b.industry_id ?? '', estimate_cents: b.estimate_cents === null ? '' : centsToDollars(b.estimate_cents) }}
+          fields={[{ name: 'run_id', label: 'Run', kind: 'select', options: [...b.runs.map((r) => ({ value: r.id, label: `${day(r.run_date)} (${r.open_slots} open)` })), ...(b.run_id && !b.runs.some((r) => r.id === b.run_id) ? [{ value: b.run_id, label: day(b.run_date) }] : [])] },
+            { name: 'industry_id', label: 'Industry', kind: 'select', options: industries.map((i) => ({ value: i.id, label: i.name })) }, { name: 'estimate_cents', label: 'Price, dollars', kind: 'money' }]} onDone={reload} />
+      </Panel>
+      <Panel title="Artwork">
+        {b.artwork_status === 'approved' ? <P quiet>Artwork is approved.</P> : (
+          <ActForm title={b.artwork_status === 'missing' ? 'Mark artwork as received' : 'Mark artwork as missing'} action="booking_set" extra={{ id: b.id, artwork_status: b.artwork_status === 'missing' ? 'received' : 'missing' }}
+            initial={{ artwork_note: b.artwork_note ?? '' }} fields={[{ name: 'artwork_note', label: 'Where the file is', max: 500, hint: 'For example: emailed on Nov 13' }]} onDone={reload} />)}
+        {files.map((f) => <View key={f.id}><FileButton label={f.label || 'Artwork file'} path={FILES.artwork(f.id)} filename={f.label || `artwork-${f.id.slice(0, 8)}`} /><P quiet>{`${fileSize(f.bytes)}, ${f.by}, ${when(f.created_at)}`}</P></View>)}
+        {!finance && open ? (
+          <View style={{ gap: space.s }}>
+            <Button kind="quiet" title="Upload from photos" busy={busy} onPress={() => upload('library')} />
+            <Button kind="quiet" title="Take a photo" busy={busy} onPress={() => upload('camera')} />
+            <Button kind="quiet" title="Upload a PDF or image from Files" busy={busy} onPress={() => upload('files')} />
+            {up ? <Note kind={up.ok ? 'ok' : 'bad'}>{up.m}</Note> : null}
+          </View>) : null}
+        <P>{`Proof: ${PROOF_WORD[m.proof_status] ?? m.proof_status}`}</P>
+        {m.proof_note ? <P quiet>{m.proof_note}</P> : null}
+        {!finance && b.artwork_status !== 'missing' && m.proof_status !== 'approved' && open ? (
+          <>
+            <ActForm title={m.proof_status === 'none' ? 'Send the proof' : 'Send a new proof'} action="proof_send" extra={{ id: b.id }} fields={[{ name: 'note', label: 'Note with the proof', max: 1000, hint: 'For example: logo on the front, offer on the back' }]} onDone={reload} />
+            <P quiet>Upload the proof file above first. The advertiser downloads it from their account and approves it.</P>
+          </>) : null}
+      </Panel>
+      <Panel title="History">
+        {b.history.map((h, i) => <P key={i} quiet>{`${when(h.at)}: ${statusWord(h.from ?? '')} to ${statusWord(h.to)}${h.by ? `, by ${h.by}` : ''}`}</P>)}
+        <P quiet>{`${when(b.created_at)}: request sent from the website`}</P>
+      </Panel>
+    </View>
+  );
+}

@@ -6,15 +6,23 @@
 // algorithm to confuse (security checklist 8). Cookies are never read on these routes, so a page on another site cannot
 // ride an advertiser's browser session into them.
 import { foldIdentity } from '../../lib/identity.ts';
+import { SITE_ROUTES } from './routes-site.ts';
+import { ACCOUNT_ROUTES } from './routes-account.ts';
+import { PARTNER_ROUTES } from './routes-partner.ts';
+import { STAFF_ROUTES } from './routes-staff.ts';
+import { STAFF_SALES_ROUTES } from './routes-staff-sales.ts';
+import { SEO_ROUTES } from './routes-seo.ts';
+import { STAFF_OPS_ROUTES } from './routes-staff-ops.ts';
 
 export const MOBILE_API_VERSION = 1;
 /** The oldest app build this server still serves; an older app shows "Update AdRunners" (the store link). */
 export const MOBILE_MIN_BUILD = 1;
 
 export type Method = 'GET' | 'POST';
-export interface MobileRoute { method: Method; path: string; auth: 'member' | 'public'; perMinute: number; what: string }
+/** public: no token. member: an advertiser token. staff: a staff token (src/server/mobile/staff-auth.ts). */
+export interface MobileRoute { method: Method; path: string; auth: 'member' | 'public' | 'staff'; perMinute: number; what: string }
 
-export const MOBILE_ROUTES: readonly MobileRoute[] = [
+const CORE_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/meta', auth: 'public', perMinute: 60, what: 'API version, oldest supported build, support links' },
   { method: 'POST', path: '/auth/sign-in', auth: 'public', perMinute: 10, what: 'Email and password to a token' },
   { method: 'POST', path: '/auth/sign-out', auth: 'member', perMinute: 30, what: 'Ends this token' },
@@ -34,23 +42,32 @@ export const MOBILE_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/rewards', auth: 'member', perMinute: 60, what: 'Rewards: the birthday credit and its code' }
 ] as const;
 
+/** REQ-094: one file of routes per area, so areas never edit the same lines. Each handler lives in src/server/mobile/<area>.ts. */
+export const MOBILE_ROUTES: readonly MobileRoute[] = [...CORE_ROUTES, ...SITE_ROUTES, ...SEO_ROUTES, ...ACCOUNT_ROUTES, ...PARTNER_ROUTES, ...STAFF_ROUTES, ...STAFF_SALES_ROUTES, ...STAFF_OPS_ROUTES];
+
 /** A slot booking number (AR-10001) or a uuid: letters, digits and dashes, at most 40 characters. One class, one bound: no backtracking. */
 const ID = /^[A-Za-z0-9-]{1,40}$/;
 
-/** The route for a method and a path under /api/m/v1, and the :id it carried. */
-export function matchRoute(method: string, path: string): { route: MobileRoute; id: string | null } | null {
+/** Any other :name segment: one path piece of letters, digits, dot, underscore and dash (no slash, no dot-dot). */
+const PARAM = /^(?!\.\.)[A-Za-z0-9_.-]{1,80}$/;
+
+/** The route for a method and a path under /api/m/v1, the :id it carried and every :param by name. */
+export function matchRoute(method: string, path: string): { route: MobileRoute; id: string | null; params: Record<string, string> } | null {
   const segs = path.replace(/\/+$/, '').split('/').filter(Boolean);
-  if (segs.length === 0 || segs.length > 4) return null;
+  if (segs.length === 0 || segs.length > 6) return null;
   for (const r of MOBILE_ROUTES) {
     if (r.method !== method.toUpperCase()) continue;
     const want = r.path.split('/').filter(Boolean);
     if (want.length !== segs.length) continue;
     let id: string | null = null, ok = true;
+    const params: Record<string, string> = {};
     for (let i = 0; i < want.length; i++) {
-      if (want[i] === ':id') { if (!ID.test(segs[i]!)) { ok = false; break; } id = segs[i]!; }
-      else if (want[i] !== segs[i]) { ok = false; break; }
+      const w = want[i]!;
+      if (w === ':id') { if (!ID.test(segs[i]!)) { ok = false; break; } id = segs[i]!; params.id = id; }
+      else if (w.startsWith(':')) { if (!PARAM.test(segs[i]!)) { ok = false; break; } params[w.slice(1)] = segs[i]!; }
+      else if (w !== segs[i]) { ok = false; break; }
     }
-    if (ok) return { route: r, id };
+    if (ok) return { route: r, id, params };
   }
   return null;
 }

@@ -1,0 +1,97 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createOpsApi, FILES, ledgerPath } from './ops/api.ts';
+import { blockingFirst, dollarsCents, mapProblem, NOTICE_TITLE, pathQuery, settingKind } from './ops/util.ts';
+import { crawlerVerdict, healLines, healSections } from './ops/heal.ts';
+import { slideLines } from './ops/deck.ts';
+import { docLine, longDate } from './ops/investors.ts';
+
+const site = (p: string): string => readFileSync(new URL(`../../../../../${p}`, import.meta.url).pathname, 'utf8');
+const app = (p: string): string => readFileSync(new URL(`../../../${p}`, import.meta.url).pathname, 'utf8');
+
+test('the ops API calls the staff ops routes', async () => {
+  const calls: string[] = [];
+  const api = createOpsApi({ get: async (p: string) => { calls.push(`GET ${p}`); return { ok: true, data: {} } as never; }, post: async (p: string, b?: unknown) => { calls.push(`POST ${p} ${JSON.stringify(b)}`); return { ok: true, data: {} } as never; } } as never);
+  await api.ledger({ view: 'gl', from: '2026-01-01', account: '4000' }); await api.termsPublish('staff', 'x'); await api.dataCheckRemind('i'); await api.emailRules(); await api.emailRule('t', 'now');
+  await api.heal(); await api.healAct({ what: 'toggle', id: 'p', enabled: true }); await api.deck(); await api.investors(); await api.investorsAct({ what: 'archive', item: 'a', archived: 'true' }); await api.investorVersion('v 1');
+  assert.deepEqual(calls, ['GET /staff/ops/ledger?view=gl&from=2026-01-01&account=4000', 'POST /staff/ops/terms-publish {"audience":"staff","summary":"x"}', 'POST /staff/ops/data-check-remind {"id":"i"}', 'GET /staff/ops/email-rules',
+    'POST /staff/ops/email-rule {"template":"t","mode":"now"}', 'GET /staff/ops/heal', 'POST /staff/ops/heal-act {"what":"toggle","id":"p","enabled":true}', 'GET /staff/ops/deck', 'GET /staff/ops/investors',
+    'POST /staff/ops/investors-act {"what":"archive","item":"a","archived":"true"}', 'GET /staff/ops/investor-version/v%201']);
+  assert.equal(ledgerPath({}), '');
+});
+
+test('every API and file path is a route the server answers', () => {
+  const routes = site('src/features/mobile/routes-staff-ops.ts');
+  const paths = [...routes.matchAll(/path: '([^']+)'/g)].map((m) => m[1]!.replace(/:[a-z]+/g, '*'));
+  const used = [FILES.ledgerExport({ view: 'tb' }, 'csv'), FILES.disputeKit('d'), FILES.flyer('p'), FILES.artwork('a'), FILES.document('x'), '/staff/ops/artwork', '/staff/ops/area-map', '/staff/ops/investors-file', '/staff/ops/investors-act']
+    .map((p) => p.split('?')[0]!.replace(/\/[^/]+\/(kit|flyer|file)$/, '/*/$1'));
+  for (const u of used) assert.ok(paths.some((p) => p === u || new RegExp(`^${p.replace(/\*/g, '[^/]+')}$`).test(u)), u);
+  assert.match(FILES.ledgerExport({ view: 'pl', from: '2026-01-01' }, 'pdf'), /format=pdf/);
+});
+
+test('the site path query and money read as the site writes them', () => {
+  assert.equal(pathQuery('/staff/bookings?status=booked', 'status'), 'booked');
+  assert.equal(pathQuery('/staff/bookings', 'status'), '');
+  assert.equal(pathQuery('/staff/bookings?status=%E0%A4%A', 'status'), '');
+  assert.equal(dollarsCents(123456), '$1,234.56');
+  assert.equal(dollarsCents(null), '');
+  assert.equal(settingKind(true), 'boolean'); assert.equal(settingKind(3), 'number'); assert.equal(settingKind('x'), 'string');
+});
+
+test('the advertiser update titles match the site catalogue', () => {
+  const src = site('src/emails/catalogue.ts');
+  const block = /export const NOTICE_TITLE[^{]*\{([\s\S]*?)\n\};/.exec(src)![1]!;
+  const site$ = Object.fromEntries([...block.matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(NOTICE_TITLE, site$);
+});
+
+test('an area map must be a PNG, JPEG or PDF up to 15 MB', () => {
+  assert.equal(mapProblem('image/png', 1000), null);
+  assert.match(mapProblem('image/gif', 10)!, /not accepted/);
+  assert.match(mapProblem('application/pdf', 16 * 1024 * 1024)!, /15 MB/);
+});
+
+test('blocking details come first', () => {
+  const rows = [{ id: 'a', checks: [{ level: 'warning' }] }, { id: 'b', checks: [{ level: 'blocking' }] }];
+  assert.deepEqual(blockingFirst(rows).map((r) => r.id), ['b', 'a']);
+});
+
+test('self-healing sections and the crawler line match the kit', async () => {
+  const kit = await import('@almash/kit/heal');
+  const incidents = [{ status: 'escalated' }, { status: 'open' }, { status: 'healing' }, { status: 'healed' }] as never[];
+  assert.deepEqual(healSections({ incidents } as never), kit.healSections({ incidents } as never));
+  for (const c of [{ day: [] }, { day: [{ hits: 5, e5xx: 0, slow: 0 }] }, { day: [{ hits: 5, e5xx: 1, slow: 2 }] }]) assert.equal(crawlerVerdict(c), kit.crawlerVerdict(c as never));
+  assert.deepEqual(healLines({ tried: [] }), ['Nothing tried yet.']);
+  assert.deepEqual(healLines({ tried: [{ at: 'T', action: 'a', playbook: null, result: 'ok', verified: false }] }), ['T: a (did not clear)']);
+});
+
+test('deck slides read as the kit shows them', () => {
+  const ups = [{ id: '1', title: 'R1', date: '2026-11-01', summary: 's', points: [] }, { id: '2', title: 'R2', date: null, summary: 't', points: [] }];
+  assert.deepEqual(slideLines({ kind: 'updates', title: 'U', count: 1 }, ups), [{ text: 'R1 (2026-11-01): s' }]);
+  assert.deepEqual(slideLines({ kind: 'updates', title: 'U' }, []), [{ text: 'No release notes yet.' }]);
+  assert.deepEqual(slideLines({ kind: 'figures', title: 'F', figures: [{ label: 'a', value: '1', source: 'x' }] }, []), [{ text: 'a: 1', sub: 'Source: x' }]);
+  assert.deepEqual(slideLines({ kind: 'title', title: 'T' }, []), []);
+});
+
+test('investor dates and version lines read as the kit writes them', () => {
+  const kit = site('node_modules/@almash/kit/src/investor/library.ts');
+  assert.ok(kit.includes('`Version ${i.version}, updated ${longDate(i.updated_on)}`'));
+  assert.equal(longDate('2026-11-24'), 'November 24, 2026');
+  assert.equal(longDate('nope'), '');
+  assert.equal(docLine({ version: 2, updated_on: '2026-11-24' }), 'Version 2, updated November 24, 2026');
+});
+
+test('every staff-ops route has a screen, and every screen is registered', () => {
+  const parity = JSON.parse(app('parity/staff-ops.json')) as Record<string, string>;
+  const areas = app('AREAS.md');
+  const mine = /## staff-ops \(\d+\)\n([\s\S]*?)(\n## |$)/.exec(areas)![1]!.split('\n').map((l) => l.replace(/^- /, '').trim()).filter(Boolean);
+  assert.equal(mine.length, 23);
+  for (const r of mine) assert.ok(parity[r] && !parity[r]!.startsWith('none'), r);
+  const index = app('src/screens/staff/ops/index.ts');
+  for (const s of new Set(Object.values(parity))) { assert.ok(index.includes(`import { ${s} } from './${s}'`), s); assert.ok(app(`src/screens/staff/ops/${s}.tsx`).includes(`export function ${s}(`), s); }
+});
+
+test('no long dashes in the ops screens', () => {
+  for (const f of ['api.ts', 'util.ts', 'heal.ts', 'deck.ts', 'investors.ts', 'native.ts', 'parts.tsx', 'StaffBooking.tsx', 'StaffSettings.tsx', 'StaffAccounting.tsx']) assert.ok(!new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`).test(app(`src/screens/staff/ops/${f}`)), f);
+});

@@ -15,7 +15,8 @@ export const nextStep = (b: Booking): string =>
   : b.proof_status === 'sent' ? 'Check your proof'
   : '';
 
-export function Bookings({ open }: { open: (number: string) => void }) {
+/** `open` gets the booking's request link key (its page is /my-request/<key>, native). */
+export function Bookings({ open }: { open: (token: string) => void }) {
   const { c } = useTheme();
   const [me, setMe] = useState<Me | null>(null);
   const [rows, setRows] = useState<Booking[] | null>(null);
@@ -27,7 +28,7 @@ export function Bookings({ open }: { open: (number: string) => void }) {
   }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   return (
-    <Screen>
+    <Screen scroll={false}>
       <H1>{me?.name ? `Hi, ${me.name.split(' ')[0]}` : 'Your slots'}</H1>
       {err ? <Note kind="bad">{err}</Note> : null}
       {me && (me.quotes_open > 0 || me.artwork_missing > 0) ? <Note kind="warn">{[me.quotes_open ? `${me.quotes_open} quote${me.quotes_open === 1 ? '' : 's'} waiting for payment` : '', me.artwork_missing ? `${me.artwork_missing} slot${me.artwork_missing === 1 ? '' : 's'} need artwork` : ''].filter(Boolean).join(', ')}</Note> : null}
@@ -36,7 +37,7 @@ export function Bookings({ open }: { open: (number: string) => void }) {
           ListEmptyComponent={<Empty title="No slots yet" body="Ask for a slot on adrunners.ca and it shows here with its quote, proof and run date." />}
           renderItem={({ item, index }) => (
             <Enter index={index}>
-              <Pressable accessibilityRole="link" style={{ minHeight: HIT }} onPress={() => open(item.number)}>
+              <Pressable accessibilityRole="link" style={{ minHeight: HIT }} onPress={() => open(item.url.split('/').pop() ?? '')}>
                 <Card>
                   <Text numberOfLines={2} style={{ fontSize: 16, fontWeight: '600', color: c.text }}>{item.slot_type}{item.area ? `, ${item.area}` : ''}</Text>
                   <P quiet>{item.number} · {STATUS[item.status] ?? item.status}{item.run_date ? ` · run ${longDate(item.run_date)}` : ''}</P>
