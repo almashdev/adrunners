@@ -3,7 +3,7 @@ import { checkUpload, RULES, storageKey } from '@almash/kit/security';
 import { storage } from '@/integrations/storage';
 import { Refusal, rpc } from './db';
 import { siteDataChanged } from './site';
-import { door, type Staff } from './staff';
+import { door, type DoorStaff } from './staff';
 
 // Area coverage maps (ported from the earlier zone maps branch). An Admin uploads one PNG, JPEG or PDF per area; the
 // type is read from the bytes, the key is built here, the database (door, Admin only) records it, and the bytes it
@@ -12,7 +12,7 @@ import { door, type Staff } from './staff';
 const MAX = 15 * 1024 * 1024;
 export type MapResult = { ok: true } | { ok: false; status: number; message: string };
 
-export async function saveAreaMap(staff: Staff, areaId: string, file: File, label: string): Promise<MapResult> {
+export async function saveAreaMap(staff: DoorStaff, areaId: string, file: File, label: string): Promise<MapResult> {
   if (!/^[0-9a-f-]{36}$/.test(areaId)) return { ok: false, status: 400, message: 'That area was not found.' };
   if (file.size === 0) return { ok: false, status: 400, message: 'The file is empty.' };
   if (file.size > MAX) return { ok: false, status: 413, message: 'The file is larger than 15 MB.' };
@@ -37,7 +37,7 @@ export async function saveAreaMap(staff: Staff, areaId: string, file: File, labe
   }
 }
 
-export async function clearAreaMap(staff: Staff, areaId: string): Promise<void> {
+export async function clearAreaMap(staff: DoorStaff, areaId: string): Promise<void> {
   const out = await door<{ replaced: string | null }>(staff, 'admin_do', 'area_map_clear', { id: areaId });
   siteDataChanged();
   const store = out.replaced ? await storage() : null;

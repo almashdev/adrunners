@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { Switch, Text, View } from 'react-native';
+import { Button, Field, Note, P, success, useTheme } from '../../../ui';
+import { space, type } from '../../../theme';
+import type { RouteProps } from '../../registry';
+import { staffApi } from '../session';
+import { when } from '../words';
+import { opsApi } from './native';
+import { AreaMap } from './AreaMap';
+import { ActButton, ActForm, OpsPage, Panel } from './parts';
+import { RATE_KIND, ROLE_WORD, settingKind } from './util';
+
+interface Settings { settings: Array<{ key: string; value: string | number | boolean; label: string; section: string }>
+  areas: Array<{ id: string; name: string; dist_mult: number; households: number | null; dwellings_houses: number | null; data_source: string | null; active: boolean; slug: string; map_type: string | null; map_label: string | null }>
+  rates: Array<{ kind: string; key: string; value: number }>; staff: Array<{ id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }>
+  audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
+interface EmailRule { template: string; label: string | null; default: 'now' | 'digest' | 'off'; mine: 'now' | 'digest' | 'off' | null; locked: boolean }
+const WORD = { now: 'At once', digest: 'Daily email', off: 'Off' } as const;
+
+/** One setting: its own value, its own Save, with the type it already has (the database refuses a change of type). */
+function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: () => void }) {
+  const { c } = useTheme();
+  const [v, setV] = useState(String(s.value));
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
+  async function save(value: string) {
+    setBusy(true); setSaid(null);
+    const r = await staffApi.act('setting_set', { key: s.key, value, kind: settingKind(s.value) });
+    setBusy(false);
+    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone(); } else setSaid({ ok: false, m: r.error });
+  }
+  return (
+    <View style={{ gap: space.xs }}>
+      {typeof s.value === 'boolean' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
+          <Text style={{ color: c.text, fontSize: type.body, flex: 1 }}>{s.label}</Text>
+          <Switch accessibilityLabel={s.label} value={v === 'true'} disabled={busy} onValueChange={(on) => { setV(String(on)); save(String(on)); }} />
+        </View>
+      ) : (
+        <>
+          <Field label={s.label} value={v} onChangeText={setV} keyboardType={typeof s.value === 'number' ? 'decimal-pad' : 'default'} />
+          <Button kind="quiet" title="Save" busy={busy} onPress={() => save(v)} />
+        </>)}
+      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+    </View>
+  );
+}
+
+function RateRow({ r }: { r: Settings['rates'][number] }) {
+  const [v, setV] = useState(String(r.value));
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
+  return (
+    <View style={{ gap: space.xs }}>
+      <Field label={`${RATE_KIND[r.kind] ?? r.kind}: ${r.key}`} value={v} onChangeText={setV} keyboardType="decimal-pad" />
+      <Button kind="quiet" title="Save" busy={busy} onPress={async () => { setBusy(true); const a = await staffApi.act('rate_set', { kind: r.kind, key: r.key, value: v.trim() }); setBusy(false); setSaid(a.ok ? { ok: true, m: a.data.message } : { ok: false, m: a.error }); }} />
+      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+    </View>
+  );
+}
+
+function EmailRules() {
+  const [rows, setRows] = useState<EmailRule[] | null>(null);
+  const [err, setErr] = useState('');
+  const [said, setSaid] = useState('');
+  async function open() { const r = await opsApi.emailRules(); if (r.ok) setRows(r.data.rows as unknown as EmailRule[]); else setErr(r.error); }
+  async function set(template: string, mode: string) { const r = await opsApi.emailRule(template, mode); setSaid(r.ok ? r.data.message : r.error); open(); }
+  return (
+    <Panel title="Emails to you">
+      <P quiet>Staff emails to an Admin come in one daily email at 07:00, except those you choose to get at once (at most 3 an hour; more wait for the daily email). Security codes, legal notices, pay and receipts always come at once. Everything still shows in the bell.</P>
+      {rows === null ? <Button kind="quiet" title="Show my email settings" onPress={open} /> : rows.length === 0 ? <P quiet>No staff emails yet.</P> : rows.map((r) => (
+        <View key={r.template} style={{ gap: space.xs }}>
+          <Text selectable style={{ fontSize: type.body }}>{r.label ?? r.template.replace(/^staff_/, '').replace(/_/g, ' ')}</Text>
+          {r.locked ? <P quiet>Always at once</P> : (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+              {(['', 'now', 'digest', 'off'] as const).map((m) => <Button key={m} kind={(r.mine ?? '') === m ? 'primary' : 'quiet'} title={m === '' ? `Default (${WORD[r.default]})` : WORD[m]} onPress={() => set(r.template, m)} />)}
+            </View>)}
+        </View>))}
+      {err ? <Note kind="bad">{err}</Note> : null}
+      {said ? <Note kind="ok">{said}</Note> : null}
+    </Panel>
+  );
+}
+
+/** /staff/settings (Admin only): the settings table editor, rate card, areas with coverage maps, staff access and the audit log. */
+export function StaffSettings({ path }: RouteProps) {
+  return (
+    <OpsPage path={path.split('?')[0]!} title="Settings" sub="Admin only. Every change is in the audit log below." load={() => staffApi.read<Settings>('settings')}>
+      {(s, reload, me) => {
+        const sections = [...new Set(s.settings.map((x) => x.section))];
+        return (
+          <View style={{ gap: space.m }}>
+            <EmailRules />
+            {sections.map((sec) => (
+              <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>
+                {s.settings.filter((x) => x.section === sec).map((x) => <SettingRow key={x.key} s={x} onDone={reload} />)}
+              </Panel>))}
+            <Panel title="Rate card">{s.rates.map((r) => <RateRow key={`${r.kind}-${r.key}`} r={r} />)}</Panel>
+            <Panel title="Areas">
+              <P quiet>Households and houses come from a named source (for example Statistics Canada, Census 2021). Leave them empty until you have the real figure: search pages show only what is filled in.</P>
+              {s.areas.map((a) => (
+                <View key={a.id} style={{ gap: space.s }}>
+                  <ActForm title={`${a.name}: figures and price`} action="area_set" extra={{ id: a.id }} send={`Save ${a.name}`} onDone={reload}
+                    initial={{ dist_mult: String(a.dist_mult), households: a.households === null ? '' : String(a.households), dwellings_houses: a.dwellings_houses === null ? '' : String(a.dwellings_houses), data_source: a.data_source ?? '' }}
+                    fields={[{ name: 'dist_mult', label: `${a.name}: price multiplier`, kind: 'number' }, { name: 'households', label: 'Households', kind: 'number' }, { name: 'dwellings_houses', label: 'Houses', kind: 'number' }, { name: 'data_source', label: 'Source of the figures' }]} />
+                  <AreaMap areaId={a.id} name={a.name} hasMap={!!a.map_type} label={a.map_label} onDone={reload} />
+                </View>))}
+            </Panel>
+            <Panel title="Staff">
+              <P quiet>People and roles are managed in the Almash hub. Switching access off here ends that person's AdRunners session at once.</P>
+              {s.staff.map((p) => (
+                <View key={p.id} style={{ gap: space.xs }}>
+                  <P>{`${p.name}, ${ROLE_WORD[p.role] ?? p.role}. Last sign-in ${when(p.last_sign_in_at) || 'never'}`}</P>
+                  {p.id === me.id ? <P quiet>You</P> : <ActButton label={p.active ? 'Switch off' : 'Switch on'} name="staff_active" p={{ id: p.id, active: String(!p.active) }} confirm={p.active ? `Switch off ${p.name}. Their session ends at once.` : `Switch on ${p.name}.`} onDone={reload} />}
+                </View>))}
+            </Panel>
+            <Panel title="Audit log (last 100)">
+              {s.audit.map((l, i) => <P key={i} quiet>{`${when(l.at)}: ${l.by}, ${l.action.replace('_', ' ')}${l.subject ? `, ${l.subject.replace(/_/g, ' ')}` : ''}`}</P>)}
+            </Panel>
+          </View>);
+      }}
+    </OpsPage>
+  );
+}
