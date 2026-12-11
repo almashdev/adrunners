@@ -22,6 +22,8 @@ async function setStaffToken(t: string | null): Promise<void> { cached = t; me =
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
 const client = createApi(extra.apiBase ?? `${BRAND.site}/api/m/v1`, extra.build ?? 1, getStaffToken, undefined, BRAND.buildHeader);
+/** The staff client (staff token), for the area APIs built on it (sales/salesSession.ts). */
+export const staffClient = client;
 export const staffApi = createStaffApi(client);
 
 let me: StaffMe | null = null;

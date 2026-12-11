@@ -1,11 +1,9 @@
 'use server';
 
-import { requestHubCall } from '@almash/kit/comms';
 import { redirect } from 'next/navigation';
-import { env } from '@/lib/env';
-import { Refusal } from '../db';
 import { runAct, runRefund, type ActState } from '../staff-act';
-import { currentStaff, door } from '../staff';
+import { lineCall } from '../staff-call';
+import { currentStaff } from '../staff';
 
 // Every staff write goes through one action and then through the door (the list and the rules: src/server/staff-act.ts,
 // shared with the native app). The database decides who may do what and says no in plain words.
@@ -22,13 +20,7 @@ export async function act(_prev: ActState, form: FormData): Promise<ActState> {
 export async function callOnLine(_prev: { message: string }, form: FormData): Promise<{ message: string }> {
   const staff = await currentStaff();
   if (!staff) return { message: 'Your session has ended. Sign in again.' };
-  const kind = String(form.get('kind') ?? ''), id = String(form.get('id') ?? '');
-  if (!['lead', 'booking'].includes(kind) || !/^[0-9a-f-]{36}$/.test(id)) return { message: 'Nothing to call.' };
-  let t: { phone: string; name: string | null; about: { kind: string; id: string } };
-  try { t = await door(staff, 'staff_read', 'call_target', { kind, id }) as typeof t; }
-  catch (e) { return { message: e instanceof Refusal ? e.message : 'That did not work. Try again.' }; }
-  const k = env.bizKey;
-  const r = await requestHubCall(env.hubInternalUrl && k.id && k.secret ? { base: env.hubInternalUrl, keyId: k.id, secret: k.secret } : null, { to: t.phone, staffId: staff.id, about: t.about, name: t.name });
+  const r = await lineCall(staff, String(form.get('kind') ?? ''), String(form.get('id') ?? ''));
   if (!r.ok) return { message: r.message };
   redirect(r.url);
 }
