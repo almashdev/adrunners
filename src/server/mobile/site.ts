@@ -1,23 +1,17 @@
-import { readPagePath } from '@/features/mobile/blocks';
+import { readPagePath } from '@/features/mobile/view';
 import type { MobileModule } from './ctx';
 import { buildPage } from './pages/index';
-import { notFoundPage } from './pages/site';
 
-// REQ-094 native app, site area. Routes: src/features/mobile/routes-site.ts.
+// REQ-094 native app, site area. Routes: src/features/mobile/routes-site.ts. GET /v/<site path> answers the kit view document the
+// app's ViewScreen draws; a path nothing knows answers the 404 page as a document (the app has no status page of its own).
 export const siteModule: MobileModule = async (ctx) => {
   switch (`${ctx.route.method} ${ctx.route.path}`) {
-    case 'GET /page': {
-      // "/__menu?in=1" carries its one flag after a question mark; every other path is a plain site path.
-      const raw = (ctx.url.searchParams.get('path') ?? '').slice(0, 220);
-      const [p, flag] = raw.split('?', 2);
-      const path = readPagePath(p);
+    case 'GET /v/*': {
+      // "/__menu?in=1" carries its one flag in the query; every other path is a plain site path.
+      const path = readPagePath(`/${ctx.params.rest ?? ''}`);
       if (!path) return ctx.fail('That page address could not be read.', 'bad_request', 400);
-      const doc = await buildPage(path, ctx.origin, flag === 'in=1').catch(() => 'error' as const);
-      if (doc === 'error') return ctx.fail('This page could not load just now. Try again in a moment.', 'refused', 503);
-      if (doc) return ctx.ok(doc);
-      // Unknown path: code not_found, with the 404 page the app can draw.
-      return new Response(JSON.stringify({ ok: false, error: 'That page was not found.', code: 'not_found', data: notFoundPage(path) }),
-        { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+      const doc = await buildPage(path, ctx.origin, ctx.url.searchParams.get('in') === '1').catch(() => null);
+      return doc ? ctx.ok(doc) : ctx.fail('This page could not load just now. Try again in a moment.', 'refused', 503);
     }
     default: return null;
   }

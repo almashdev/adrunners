@@ -1,4 +1,4 @@
-import type { Block } from './blocks.ts';
+import { bullets, h2, h3, links, p, steps, type Block } from './view.ts';
 
 // REQ-094: an article body (HTML that is already sanitised or rendered from escaped Markdown) as native blocks. Pure code, no
 // dependency. Block tags become blocks; inline tags become plain text; the links of a paragraph follow it as a links block, so a
@@ -54,16 +54,16 @@ export function htmlBlocks(html: string, origin = ''): Block[] {
   const seenLinks = new Set<string>();
   const addLinks = (n: Node | string) => {
     const ls = linksOf(n).filter((l) => { const k = l.href + l.label; if (seenLinks.has(k)) return false; seenLinks.add(k); return true; });
-    if (ls.length) out.push({ kind: 'links', items: ls });
+    if (ls.length) out.push(links(ls));
   };
   const image = (n: Node) => {
     const src = n.attrs.src ?? '';
     const full = /^https:\/\//.test(src) ? src : /^\/(?!\/)/.test(src) && origin ? `${origin}${src}` : '';
-    if (full) out.push({ kind: 'image', src: full, alt: squash(n.attrs.alt ?? '') });
+    if (full) out.push({ t: 'image', src: full, alt: squash(n.attrs.alt ?? '') });
   };
   const run = (kids: Array<Node | string>) => {
     let buf: Array<Node | string> = [];
-    const flush = () => { const t = squash(buf.map(textOf).join('')); if (t) { out.push({ kind: 'text', text: t }); addLinks({ tag: 'span', attrs: {}, kids: buf }); } buf = []; };
+    const flush = () => { const t = squash(buf.map(textOf).join('')); if (t) { out.push(p(t, false)); addLinks({ tag: 'span', attrs: {}, kids: buf }); } buf = []; };
     for (const k of kids) {
       if (typeof k === 'string' || !BLOCK.has(k.tag)) { buf.push(k); continue; }
       flush(); one(k);
@@ -73,23 +73,23 @@ export function htmlBlocks(html: string, origin = ''): Block[] {
   const one = (n: Node): void => {
     if (SKIP.has(n.tag)) return;
     switch (n.tag) {
-      case 'h1': case 'h2': { const t = line(n); if (t) out.push({ kind: 'heading', level: 2, text: t }); return; }
-      case 'h3': case 'h4': case 'h5': case 'h6': { const t = line(n); if (t) out.push({ kind: 'heading', level: 3, text: t }); return; }
+      case 'h1': case 'h2': { const t = line(n); if (t) out.push(h2(t)); return; }
+      case 'h3': case 'h4': case 'h5': case 'h6': { const t = line(n); if (t) out.push(h3(t)); return; }
       case 'p': {
         const imgs = n.kids.filter((k): k is Node => typeof k !== 'string' && k.tag === 'img');
         const t = squash(textOf({ ...n, kids: n.kids.filter((k) => typeof k === 'string' || k.tag !== 'img') }));
-        if (t) { out.push({ kind: 'text', text: t }); addLinks(n); }
+        if (t) { out.push(p(t, false)); addLinks(n); }
         imgs.forEach(image); return;
       }
       case 'ul': case 'ol': {
         const items = n.kids.filter((k): k is Node => typeof k !== 'string' && k.tag === 'li');
         const texts = items.map(line).filter(Boolean);
-        if (texts.length) { out.push({ kind: 'list', style: n.tag === 'ol' ? 'steps' : 'bullets', items: texts }); items.forEach(addLinks); }
+        if (texts.length) { out.push(n.tag === 'ol' ? steps(texts) : bullets(texts)); items.forEach(addLinks); }
         return;
       }
-      case 'blockquote': { const t = line(n); if (t) { out.push({ kind: 'text', text: t, quiet: true }); addLinks(n); } return; }
-      case 'pre': { const t = decode(textOf(n)).trim(); if (t) out.push({ kind: 'text', text: t, quiet: true }); return; }
-      case 'hr': out.push({ kind: 'divider' }); return;
+      case 'blockquote': { const t = line(n); if (t) { out.push(p(t)); addLinks(n); } return; }
+      case 'pre': { const t = decode(textOf(n)).trim(); if (t) out.push(p(t)); return; }
+      case 'hr': out.push({ t: 'divider' }); return;
       case 'img': image(n); return;
       case 'table': {
         const rows: string[][] = [];
@@ -97,10 +97,10 @@ export function htmlBlocks(html: string, origin = ''): Block[] {
         walk(n);
         const wide = Math.max(0, ...rows.map((r) => r.length));
         const fixed = rows.filter((r) => r.length).map((r) => [...r, ...Array(wide - r.length).fill('')]);
-        if (fixed.length) out.push({ kind: 'table', head: fixed[0]!, rows: fixed.slice(1) });
+        if (fixed.length) out.push({ t: 'table', head: fixed[0]!, rows: fixed.slice(1) });
         return;
       }
-      case 'li': { const t = line(n); if (t) out.push({ kind: 'list', style: 'bullets', items: [t] }); return; }
+      case 'li': { const t = line(n); if (t) out.push(bullets([t])); return; }
       default: run(n.kids);
     }
   };

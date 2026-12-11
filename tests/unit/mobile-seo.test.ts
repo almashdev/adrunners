@@ -30,27 +30,28 @@ describe('the board as blocks', () => {
   ];
   const blocks = boardBlocks(sections);
   it('puts three key tiles in one band and does not draw them twice', () => {
-    expect(blocks[0]).toEqual({ kind: 'heading', level: 2, text: 'At a glance' });
-    expect(blocks[1]).toMatchObject({ kind: 'stats', items: [{ label: 'Population', value: '4,123', unit: 'people' }, { label: 'Position' }, { label: 'Tile' }] });
-    expect(blocks.filter((b) => b.kind === 'stats')).toHaveLength(1);
+    expect(blocks[0]).toEqual({ t: 'h2', text: 'At a glance' });
+    expect(blocks[1]).toMatchObject({ t: 'stats', items: [{ label: 'Population', value: '4,123', unit: 'people' }, { label: 'Position' }, { label: 'Tile' }] });
+    expect(blocks.filter((b) => b.t === 'stats')).toHaveLength(1);
   });
   it('keeps the printed text of each bar, a short two-column table as facts and a wide table as a table', () => {
-    expect(blocks).toContainEqual({ kind: 'bars', title: 'Distance to nearby places', items: [{ label: 'A', value: 0.5, text: 'under 1 km' }, { label: 'B', value: 12, text: '12 km' }] });
-    expect(blocks).toContainEqual({ kind: 'table', head: ['Item', 'Detail'], rows: [['Flyers: Format', 'One sheet'], ['Population', 'dup']] });
-    expect(blocks).toContainEqual({ kind: 'table', head: ['A', 'B', 'C'], rows: [['1', '2', '3']] });
-    expect(blocks).toContainEqual({ kind: 'timeline', items: [{ when: 'July 1', title: 'Canada Day' }] });
-    expect(blocks.filter((b) => b.kind === 'text').map((b) => (b as { text: string }).text)).toEqual(['Intro.', 'More.']);
+    expect(blocks).toContainEqual({ t: 'h3', text: 'Distance to nearby places' });
+    expect(blocks).toContainEqual({ t: 'bars', items: [{ label: 'A', value: 0.5, text: 'under 1 km' }, { label: 'B', value: 12, text: '12 km' }] });
+    expect(blocks).toContainEqual({ t: 'table', head: ['Item', 'Detail'], rows: [['Flyers: Format', 'One sheet'], ['Population', 'dup']] });
+    expect(blocks).toContainEqual({ t: 'table', head: ['A', 'B', 'C'], rows: [['1', '2', '3']] });
+    expect(blocks).toContainEqual({ t: 'timeline', items: [{ when: 'July 1', title: 'Canada Day' }] });
+    expect(blocks.filter((b) => b.t === 'quiet').map((b) => (b as { text: string }).text)).toEqual(['Intro.', 'More.']);
   });
-  it('lists questions', () => { expect(faqBlocks([{ question: 'Q?', answer: 'A.' }])).toEqual([{ kind: 'heading', level: 2, text: 'Questions' }, { kind: 'faq', items: [{ q: 'Q?', a: 'A.' }] }]); expect(faqBlocks([])).toEqual([]); });
+  it('lists questions', () => { expect(faqBlocks([{ question: 'Q?', answer: 'A.' }])).toEqual([{ t: 'h2', text: 'Questions' }, { t: 'faq', items: [{ q: 'Q?', a: 'A.' }] }]); expect(faqBlocks([])).toEqual([]); });
 });
 
 describe('article HTML as blocks', () => {
   const out = htmlBlocks('<h1>Top</h1><p>Hello <b>world</b> &amp; <a href="/pricing">pricing</a>.</p><script>alert(1)</script><ul><li>One</li><li>Two</li></ul><ol><li>First</li></ol><img src="/img/a.jpg" alt="A"><img src="http://x.test/b.jpg"><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><hr><h3>Small</h3>', 'https://adrunners.example.test');
   it('reads headings, text, lists, images, tables and rules', () => {
     expect(out).toEqual([
-      { kind: 'heading', level: 2, text: 'Top' }, { kind: 'text', text: 'Hello world & pricing.' }, { kind: 'links', items: [{ label: 'pricing', href: '/pricing' }] },
-      { kind: 'list', style: 'bullets', items: ['One', 'Two'] }, { kind: 'list', style: 'steps', items: ['First'] },
-      { kind: 'image', src: 'https://adrunners.example.test/img/a.jpg', alt: 'A' }, { kind: 'table', head: ['A', 'B'], rows: [['1', '2']] }, { kind: 'divider' }, { kind: 'heading', level: 3, text: 'Small' }]);
+      { t: 'h2', text: 'Top' }, { t: 'p', text: 'Hello world & pricing.' }, { t: 'list', items: [{ id: '/pricingpricing', title: 'pricing', to: '/pricing' }] },
+      { t: 'bullets', style: 'bullets', items: ['One', 'Two'] }, { t: 'steps', items: [{ title: 'First', text: '' }] },
+      { t: 'image', src: 'https://adrunners.example.test/img/a.jpg', alt: 'A' }, { t: 'table', head: ['A', 'B'], rows: [['1', '2']] }, { t: 'divider' }, { t: 'h3', text: 'Small' }]);
   });
   it('drops scripts and an image over plain http', () => { expect(JSON.stringify(out)).not.toContain('alert'); expect(JSON.stringify(out)).not.toContain('http://'); });
 });
@@ -65,58 +66,60 @@ describe('the place-lead route', () => {
 });
 
 describe('the seo page builders', () => {
-  it('builds a grid page from the same code as the website and answers null for an unknown one', async () => {
+  const unknown = (d: { blocks: Array<{ t: string }> }) => expect(d.blocks[0]).toMatchObject({ t: 'hero', title: 'That page was not found' });
+  const crumbs = (d: { blocks: Array<{ t: string }> }) => d.blocks[0]!.t === 'rich' ? d.blocks.slice(1) : d.blocks;
+  it('builds a grid page from the same code as the website and answers the 404 page for an unknown one', async () => {
     const want = resolve(ADRUNNERS, '/advertise/flyers')!.page;
     const doc = await buildPage('/advertise/flyers', 'https://adrunners.example.test');
-    expect(doc?.title).toBe(want.title);
-    expect(doc?.blocks[0]).toMatchObject({ kind: 'hero', title: want.h1, lead: want.lead, ctas: [{ href: '/request' }] });
-    expect(doc?.blocks.some((b) => b.kind === 'faq')).toBe(true);
-    expect(await buildPage('/advertise/not-a-thing', 'https://adrunners.example.test')).toBeNull();
+    expect(crumbs(doc)[0]).toMatchObject({ t: 'hero', title: want.h1, lead: want.lead, ctas: [{ to: '/request' }] });
+    expect(doc.blocks.some((b) => b.t === 'faq')).toBe(true);
+    unknown(await buildPage('/advertise/not-a-thing', 'https://adrunners.example.test'));
     const placed = await buildPage('/advertise/door-hangers/in/canada-ontario-toronto', 'https://adrunners.example.test');
-    expect(placed?.blocks[0]).toMatchObject({ kind: 'hero', eyebrow: 'Ads and delivery' });
-    expect(placed?.blocks.some((b) => b.kind === 'stats')).toBe(true);
-    expect((await buildPage('/in/canada-ontario-toronto', 'https://adrunners.example.test'))?.blocks[0]).toMatchObject({ kind: 'hero' });
+    expect(crumbs(placed)[0]).toMatchObject({ t: 'hero', eyebrow: 'Ads and delivery' });
+    expect(placed.blocks.some((b) => b.t === 'stats')).toBe(true);
+    expect(crumbs(await buildPage('/in/canada-ontario-toronto', 'https://adrunners.example.test'))[0]).toMatchObject({ t: 'hero' });
   });
   it('builds a hub with its links', async () => {
     const doc = await buildPage('/for', 'https://adrunners.example.test');
-    expect(doc?.blocks.some((b) => b.kind === 'links')).toBe(true);
+    expect(doc.blocks.some((b) => b.t === 'list')).toBe(true);
   });
   it('builds the areas pages from the site data', async () => {
     const list = await buildPage('/areas', 'https://x.test');
-    expect(list?.blocks.find((b) => b.kind === 'cards')).toMatchObject({ items: [{ title: 'Mississauga', href: '/areas/mississauga' }] });
+    expect(list.blocks.find((b) => b.t === 'card')).toMatchObject({ to: '/areas/mississauga', blocks: [{ t: 'h3', text: 'Mississauga' }, { t: 'quiet', text: 'A shared run each month.' }] });
     const one = await buildPage('/areas/mississauga', 'https://x.test');
-    expect(one?.blocks[0]).toMatchObject({ kind: 'hero', title: 'Door hangers in Mississauga' });
-    expect(one?.blocks).toContainEqual({ kind: 'image', src: 'https://x.test/area-map/mississauga?v=2', alt: 'Mississauga coverage map: Streets we cover', ratio: 4 / 3 });
-    const runs = one?.blocks.find((b) => b.kind === 'cards') as { items: Array<{ title: string; href?: string; body?: string }> };
-    expect(runs.items[0]).toMatchObject({ title: 'December 20, 2026', body: '3 of 8 slots open', href: '/request?area=mississauga&run=r1' });
-    expect(runs.items[1]).toMatchObject({ body: 'This run is full. Pick another date.' }); expect(runs.items[1]!.href).toBeUndefined();
-    expect(await buildPage('/areas/nowhere', 'https://x.test')).toBeNull();
+    expect(crumbs(one)[0]).toMatchObject({ t: 'hero', title: 'Door hangers in Mississauga' });
+    expect(one.blocks).toContainEqual({ t: 'image', src: 'https://x.test/area-map/mississauga?v=2', alt: 'Mississauga coverage map: Streets we cover', ratio: 4 / 3 });
+    const runs = one.blocks.filter((b) => b.t === 'card').slice(0, 2) as Array<{ to?: string; blocks: Array<{ t: string; text?: string }> }>;
+    expect(runs[0]).toMatchObject({ to: '/request?area=mississauga&run=r1', blocks: [{ t: 'badges' }, { t: 'h3', text: 'December 20, 2026' }, { t: 'quiet', text: '3 of 8 slots open' }] });
+    expect(runs[1]!.blocks.at(-1)).toMatchObject({ text: 'This run is full. Pick another date.' }); expect(runs[1]!.to).toBeUndefined();
+    unknown(await buildPage('/areas/nowhere', 'https://x.test'));
   });
   it('builds the distribution pages', async () => {
     const hub = await buildPage('/distribution', 'https://x.test');
-    expect(hub?.blocks.find((b) => b.kind === 'links')).toMatchObject({ items: [{ label: 'Door hanger distribution in Mississauga', href: '/distribution/door-hanger-distribution/mississauga' }] });
-    expect((await buildPage('/distribution/door-hanger-distribution', 'https://x.test'))?.blocks[0]).toMatchObject({ title: 'Door hanger distribution in the GTA' });
-    expect(await buildPage('/distribution/nope', 'https://x.test')).toBeNull();
+    expect(hub.blocks.find((b) => b.t === 'list')).toMatchObject({ items: [{ title: 'Door hanger distribution in Mississauga', to: '/distribution/door-hanger-distribution/mississauga' }] });
+    expect(crumbs(await buildPage('/distribution/door-hanger-distribution', 'https://x.test'))[0]).toMatchObject({ title: 'Door hanger distribution in the GTA' });
+    unknown(await buildPage('/distribution/nope', 'https://x.test'));
     const served = await buildPage('/distribution/door-hanger-distribution/mississauga', 'https://x.test');
-    expect(served?.blocks.find((b) => b.kind === 'stats')).toMatchObject({ items: [{ label: 'Price per 1,000 doors', value: '$95' }, { label: 'Next run', value: 'December 20, 2026' }] });
-    expect(served?.blocks.find((b) => b.kind === 'cta')).toMatchObject({ title: 'Next run: December 20, 2026', ctas: [{ href: '/request?area=mississauga&run=r1' }, { href: '/#calculator' }] });
+    expect(served.blocks.find((b) => b.t === 'stats')).toMatchObject({ items: [{ label: 'Price per 1,000 doors', value: '$95' }, { label: 'Next run', value: 'December 20, 2026' }] });
+    expect(served.blocks.find((b) => b.t === 'panel' && b.title?.startsWith('Next run'))).toMatchObject({ title: 'Next run: December 20, 2026', blocks: [{ t: 'p' }, { to: '/request?area=mississauga&run=r1' }, { to: '/' }] });
     row = seoRow(false);
     const unserved = await buildPage('/distribution/door-hanger-distribution/mississauga', 'https://x.test');
-    expect(unserved?.blocks).toContainEqual({ kind: 'form', name: 'place-lead', props: { service: 'door-hanger-distribution', place: 'mississauga', placeName: 'Mississauga', serviceName: 'Door hanger distribution' } });
+    expect(unserved.blocks).toContainEqual({ t: 'custom', key: 'place-lead', props: { service: 'door-hanger-distribution', place: 'mississauga', placeName: 'Mississauga', serviceName: 'Door hanger distribution' } });
     row = null;
-    expect(await buildPage('/distribution/door-hanger-distribution/nowhere', 'https://x.test')).toBeNull();
+    unknown(await buildPage('/distribution/door-hanger-distribution/nowhere', 'https://x.test'));
   });
   it('builds the blog from the feed and drops a post that fails the checks', async () => {
     const feed = [{ id: '1', slug: 'first-post', title: 'First post', excerpt: 'Short.', content_html: '<p>Body <script>x</script>text</p><img src="https://img.example.test/a.jpg" alt="Pic">', featured_image_url: 'https://img.example.test/f.jpg', published_at: '2026-03-04T12:00:00Z' }, { id: '2', slug: 'Bad Slug', title: 'x' }];
     vi.stubGlobal('fetch', async (url: string) => ({ ok: true, json: async () => (url.includes('slug=') ? feed[0] : feed) }));
     const list = await buildPage('/blog', 'https://x.test');
-    expect(list?.blocks.find((b) => b.kind === 'cards')).toMatchObject({ items: [{ title: 'First post', href: '/blog/first-post', image: 'https://img.example.test/f.jpg', badge: 'Mar 4, 2026' }] });
+    expect(list.blocks.filter((b) => b.t === 'card')).toHaveLength(1);
+    expect(list.blocks.find((b) => b.t === 'card')).toMatchObject({ to: '/blog/first-post', blocks: [{ t: 'image', src: 'https://img.example.test/f.jpg' }, { t: 'badges', items: [{ text: 'Mar 4, 2026' }] }, { t: 'h3', text: 'First post' }, { t: 'quiet', text: 'Short.' }] });
     const post = await buildPage('/blog/first-post', 'https://x.test');
-    expect(post?.blocks[0]).toMatchObject({ kind: 'hero', title: 'First post', image: 'https://img.example.test/f.jpg', eyebrow: 'March 4, 2026' });
-    expect(post?.blocks).toContainEqual({ kind: 'text', text: 'Body text' });
-    expect(post?.blocks).toContainEqual({ kind: 'image', src: 'https://img.example.test/a.jpg', alt: 'Pic' });
-    expect(await buildPage('/blog/BAD', 'https://x.test')).toBeNull();
+    expect(crumbs(post)[0]).toMatchObject({ t: 'hero', title: 'First post', image: 'https://img.example.test/f.jpg', eyebrow: 'March 4, 2026' });
+    expect(post.blocks).toContainEqual({ t: 'p', text: 'Body text' });
+    expect(post.blocks).toContainEqual({ t: 'image', src: 'https://img.example.test/a.jpg', alt: 'Pic' });
+    unknown(await buildPage('/blog/BAD', 'https://x.test'));
     vi.unstubAllGlobals();
   });
-  it('answers null for a missing note', async () => { expect(await buildPage('/notes/nope', 'https://x.test')).toBeNull(); });
+  it('answers the 404 page for a missing note', async () => { unknown(await buildPage('/notes/nope', 'https://x.test')); });
 });

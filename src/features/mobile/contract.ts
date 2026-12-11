@@ -51,18 +51,20 @@ const ID = /^[A-Za-z0-9-]{1,40}$/;
 /** Any other :name segment: one path piece of letters, digits, dot, underscore and dash (no slash, no dot-dot). */
 const PARAM = /^(?!\.\.)[A-Za-z0-9_.-]{1,80}$/;
 
-/** The route for a method and a path under /api/m/v1, the :id it carried and every :param by name. */
+/** The route for a method and a path under /api/m/v1, the :id it carried and every :param by name. A trailing `*` takes the rest of the path as params.rest (it may be empty). */
 export function matchRoute(method: string, path: string): { route: MobileRoute; id: string | null; params: Record<string, string> } | null {
   const segs = path.replace(/\/+$/, '').split('/').filter(Boolean);
-  if (segs.length === 0 || segs.length > 6) return null;
+  if (segs.length === 0 || segs.length > 10) return null;
   for (const r of MOBILE_ROUTES) {
     if (r.method !== method.toUpperCase()) continue;
     const want = r.path.split('/').filter(Boolean);
-    if (want.length !== segs.length) continue;
+    const star = want[want.length - 1] === '*';
+    if (star ? segs.length < want.length - 1 : want.length !== segs.length) continue;
     let id: string | null = null, ok = true;
     const params: Record<string, string> = {};
     for (let i = 0; i < want.length; i++) {
       const w = want[i]!;
+      if (w === '*') { params.rest = segs.slice(i).join('/'); break; }
       if (w === ':id') { if (!ID.test(segs[i]!)) { ok = false; break; } id = segs[i]!; params.id = id; }
       else if (w.startsWith(':')) { if (!PARAM.test(segs[i]!)) { ok = false; break; } params[w.slice(1)] = segs[i]!; }
       else if (w !== segs[i]) { ok = false; break; }

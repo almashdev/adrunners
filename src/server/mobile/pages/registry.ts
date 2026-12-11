@@ -1,41 +1,23 @@
-import type { PageDoc } from '@/features/mobile/blocks';
+import { createRegistry } from '@almash/kit/native-app/view-registry';
+import { buttons, hero, h2, type ViewDoc } from '@/features/mobile/view';
 
-// REQ-094: the page builder registry. Area files import registerPage from './registry' (not from './index': index imports the area files).
-// A pattern is a site path with [param] and [...rest] segments, the same as src/app folders. The most specific pattern wins.
+// REQ-094: the page registry, the kit's createRegistry. Area files import registerPage from './registry' (not from './index': index
+// imports the area files). A route is a site path with :param and a trailing * for the rest, the most specific route wins.
 export interface PageCtx { path: string; params: Record<string, string>; origin: string; signedIn: boolean }
-export type PageBuilder = (ctx: PageCtx) => Promise<PageDoc | null> | PageDoc | null;
+export type PageBuilder = (ctx: PageCtx) => Promise<ViewDoc | null> | ViewDoc | null;
 
-const builders: Array<{ pattern: string; build: PageBuilder }> = [];
-export function registerPage(pattern: string, build: PageBuilder): void {
-  const i = builders.findIndex((b) => b.pattern === pattern);
-  if (i >= 0) builders[i] = { pattern, build }; else builders.push({ pattern, build });
+/** The page for a path nothing answers: the app draws it like any page, with ways on. */
+export function notFoundPage(path: string): ViewDoc {
+  return { title: '', path, blocks: [hero('404', 'That page was not found', 'Check the address, or go back to the home page.'), h2('Where to next?'),
+    ...buttons([{ label: 'Go to the home page', href: '/' }, { label: 'How it works', href: '/how-it-works', kind: 'quiet' }, { label: 'Contact us', href: '/contact', kind: 'quiet' }])] };
 }
 
-/** Match a path against a pattern; returns the params or null. */
-export function matchPattern(pattern: string, path: string): Record<string, string> | null {
-  const want = pattern.split('/').filter(Boolean), got = path.split('/').filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
-  const params: Record<string, string> = {};
-  let i = 0;
-  for (const w of want) {
-    const rest = /^\[\.\.\.(\w+)\]$/.exec(w), one = /^\[(\w+)\]$/.exec(w);
-    if (rest) { if (i >= got.length) return null; params[rest[1]!] = got.slice(i).join('/'); i = got.length; }
-    else if (one) { if (i >= got.length) return null; params[one[1]!] = got[i++]!; }
-    else if (got[i] === w) i++;
-    else return null;
-  }
-  return i === got.length ? params : null;
-}
-const rank = (p: string) => p.split('/').filter(Boolean).reduce((n, s) => n + (s.startsWith('[...') ? 1 : s.startsWith('[') ? 10 : 100), 0);
+const views = createRegistry<PageCtx, 'public'>();
+export const registerPage = (route: string, build: PageBuilder): void => views.view({ route, auth: 'public', get: async (c) => (await build(c)) ?? notFoundPage(c.path) });
 
-/** The page for a path, or null when no builder knows it (the handler then answers not_found with the 404 page). */
-export async function buildPage(path: string, origin: string, signedIn = false): Promise<PageDoc | null> {
-  const ordered = [...builders].sort((a, b) => rank(b.pattern) - rank(a.pattern));
-  for (const b of ordered) {
-    const params = matchPattern(b.pattern, path);
-    if (!params) continue;
-    const doc = await b.build({ path, params, origin, signedIn });
-    if (doc) return doc;
-  }
-  return null;
+/** The page for a path, or the 404 page when no builder knows it. */
+export async function buildPage(path: string, origin: string, signedIn = false): Promise<ViewDoc> {
+  let hit: ReturnType<typeof views.find> = null;
+  try { hit = views.find(path); } catch { hit = null; } // a path piece that does not decode
+  return hit ? hit.def.get({ path, params: hit.params, origin, signedIn }) : notFoundPage(path);
 }
-

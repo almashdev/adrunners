@@ -1,8 +1,7 @@
 // The AdRunners API client (server contract: src/features/mobile/contract.ts in the site). Pure TypeScript: no React Native
 // import, so it runs under node --test. The token is passed in; storage is session.ts's job. The transport is the kit's
 // (@almash/kit/native-app/api-core); each area adds its own typed calls in src/screens/<area>/api.ts on top of `get` and `post`.
-import { createClient, query, seg, type Answer, type ApiError } from '@almash/kit/native-app/api-core';
-import type { PageDoc } from './blocks/types.ts';
+import { createClient, seg, type Answer, type ApiError } from '@almash/kit/native-app/api-core';
 
 export const API_VERSION = 1;
 export type { Answer, ApiError };
@@ -25,8 +24,6 @@ export function createApi(base: string, build: number, getToken: () => Promise<s
   return {
     get, post,
     meta: () => get<Meta>('/meta'),
-    /** A website page as native blocks (REQ-094). */
-    page: (path: string) => get<PageDoc>(`/page${query({ path })}`),
     signIn: (email: string, password: string, platform: 'ios' | 'android', device: string) => post<{ token: string; expires_in_days: number }>('/auth/sign-in', { email, password, platform, device }),
     signOut: () => post<Record<string, never>>('/auth/sign-out', {}),
     me: () => get<Me>('/me'),
