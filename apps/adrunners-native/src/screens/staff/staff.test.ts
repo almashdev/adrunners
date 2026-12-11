@@ -20,12 +20,13 @@ test('the verifier is 43 base64url characters and its S256 challenge matches the
 
 test('only our own return address is read, and a bad code is a refusal', () => {
   const code = 'a'.repeat(43);
-  assert.deepEqual(readReturn(`adrunners://staff-sso?code=${code}`, 'adrunners'), { code });
-  assert.deepEqual(readReturn('adrunners://staff-sso?error=second_step', 'adrunners'), { error: 'second_step' });
-  assert.deepEqual(readReturn('adrunners://staff-sso?code=short', 'adrunners'), { error: 'token' });
-  assert.deepEqual(readReturn('adrunners://staff-sso?error=<script>', 'adrunners'), { error: 'token' });
-  assert.equal(readReturn(`evil://staff-sso?code=${code}`, 'adrunners'), null);
-  assert.equal(readReturn(`adrunners://account?code=${code}`, 'adrunners'), null);
+  assert.deepEqual(readReturn(`https://adrunners.example.test/app/staff-callback?code=${code}`, 'https://adrunners.example.test'), { code });
+  assert.deepEqual(readReturn('https://adrunners.example.test/app/staff-callback?error=second_step', 'https://adrunners.example.test'), { error: 'second_step' });
+  assert.deepEqual(readReturn('https://adrunners.example.test/app/staff-callback?code=short', 'https://adrunners.example.test'), { error: 'token' });
+  assert.deepEqual(readReturn('https://adrunners.example.test/app/staff-callback?error=<script>', 'https://adrunners.example.test'), { error: 'token' });
+  assert.equal(readReturn(`adrunners://staff-sso?code=${code}`, 'https://adrunners.example.test'), null); // the old scheme is not accepted
+  assert.equal(readReturn(`https://evil.example.test/app/staff-callback?code=${code}`, 'https://adrunners.example.test'), null);
+  assert.equal(readReturn(`https://adrunners.example.test/account?code=${code}`, 'https://adrunners.example.test'), null);
   assert.equal(startUrl('https://example.test', 'x-y_z'), 'https://example.test/sso/start?app=1&challenge=x-y_z');
 });
 

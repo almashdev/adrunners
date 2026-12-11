@@ -19,6 +19,7 @@ import { publishedNote, publishedNotes } from '../../notes';
 import { seoIndexable, seoPage, type SeoPage } from '../../seo-pages';
 import { siteData } from '../../site';
 import { registerPage, type PageBuilder } from './registry';
+import { areaMap, areasMap } from './area-geo';
 
 // REQ-094 seo area: the programmatic pages (the SEO grid, distribution, areas), the notes and the blog as native blocks. Each builder
 // reads the data the website page reads (same functions), so the two say the same. An unknown address answers null (404).
@@ -143,6 +144,8 @@ export function runCards(area: Pick<SiteArea, 'slug' | 'name' | 'runs'>): Block[
 registerPage('/areas', async () => {
   const site = await siteData();
   const blocks: Block[] = [{ kind: 'hero', eyebrow: 'Coverage', title: 'Areas and open slots', lead: 'Each area has one shared run a month. Each run takes one business per industry, so your offer is the only one of its kind at the door.' }];
+  const all = areasMap(site.areas);
+  if (all) blocks.push(all);
   for (const a of site.areas) blocks.push({ kind: 'cards', items: [{ title: a.name, body: a.intro, href: `/areas/${a.slug}` }] }, ...runCards(a));
   blocks.push({ kind: 'cta', title: 'Your area is not listed?', body: 'We add areas often.', ctas: [{ label: 'Ask about your area', href: '/contact' }] });
   return { path: '/areas', title: 'Areas We Deliver To in the GTA', description: 'See every area AdRunners delivers door hangers and flyers to in the Greater Toronto Area, with the next run dates and the slots still open.', trail: [['Home', '/'], ['Areas']], blocks };
@@ -158,6 +161,8 @@ registerPage('/areas/[slug]', async ({ params, origin }) => {
     { kind: 'text', text: 'One business per industry on each run. Pick a date to ask for your slot.', quiet: true },
     ...runCards(area)
   ];
+  const live = areaMap(area.name, () => undefined);
+  if (live) blocks.push({ kind: 'heading', level: 3, text: 'Live map' }, live);
   if (area.map) {
     const src = `${origin}/area-map/${area.slug}?v=${area.map.v}`;
     const caption = area.map.label ?? `Streets our ${area.name} runs cover`;

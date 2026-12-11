@@ -24,3 +24,11 @@ export const MARQUEE_MS = 28000;
 /** Logo draw: letters settle in with a 40 ms stagger, line 300 ms then fill 250 ms (the site's logo-line and logo-fill). */
 export const LOGO = { stepMs: 40, lineMs: 300, fillMs: 250 } as const;
 export const WORDMARK: ReadonlyArray<readonly [string, 'brand' | 'white']> = [['A', 'brand'], ['d', 'brand'], ['R', 'white'], ['u', 'white'], ['n', 'white'], ['n', 'white'], ['e', 'white'], ['r', 'white'], ['s', 'white']];
+
+/** The map region for a centre and the width in km it should show (a degree of latitude is about 111 km). */
+export function mapRegion(center: { lat: number; lng: number }, zoomKm: number) {
+  const km = Math.min(Math.max(zoomKm, 2), 4000);
+  const latitudeDelta = km / 111;
+  const longitudeDelta = km / (111 * Math.max(0.2, Math.cos((center.lat * Math.PI) / 180)));
+  return { latitude: center.lat, longitude: center.lng, latitudeDelta, longitudeDelta };
+}

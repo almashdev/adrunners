@@ -59,9 +59,10 @@ export function readStaffSignIn(b: unknown): StaffSignIn | null {
   return { code: o.code, verifier: o.verifier, platform: o.platform === 'android' ? 'android' : 'ios', device: device || 'Phone' };
 }
 
-/** The app's own address the browser is sent back to after the hub sign-in (scheme = the business slug = brand.json scheme). */
-export const staffSsoReturn = (slug: string, q: { code: string } | { error: string }) =>
-  `${slug}://staff-sso?${'code' in q ? `code=${encodeURIComponent(q.code)}` : `error=${encodeURIComponent(q.error)}`}`;
+/** The universal link the browser is sent back to after the hub sign-in: https://<site>/app/staff-callback (an iOS universal link and an
+ *  Android App Link, so only this app can claim it; a phone without the app shows a plain page). */
+export const staffSsoReturn = (origin: string, q: { code: string } | { error: string }) =>
+  `${origin.replace(/\/+$/, '')}/app/staff-callback?${'code' in q ? `code=${encodeURIComponent(q.code)}` : `error=${encodeURIComponent(q.error)}`}`;
 /** The short cookie that marks a browser sign-in as started by the app: `<state>.<challenge>`. */
 export const appFlowCookieName = (slug: string) => `__Host-${slug.replace(/[^a-z0-9]/gi, '')}_sso_app`;
 export function readAppFlowCookie(value: string | undefined, state: string | null, eq: (a: string, b: string) => boolean): string | null {
