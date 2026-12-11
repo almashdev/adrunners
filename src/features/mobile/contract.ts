@@ -122,4 +122,4 @@ export function readFix(b: unknown): { code: string; value: string; what: string
 }
 
 /** Every answer is JSON with this shape: ok, then data or the words to show. */
-export type MobileAnswer<T> = { ok: true; data: T } | { ok: false; error: string; code: 'auth' | 'not_found' | 'refused' | 'rate' | 'bad_request' | 'update_app' };
+export type MobileAnswer<T> = { ok: true; data: T } | { ok: false; error: string; code: 'auth' | 'not_found' | 'refused' | 'rate' | 'bad_request' | 'update_app'; /** a view document the app draws instead of the plain error (the 404 page) */ doc?: unknown };

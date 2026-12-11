@@ -44,6 +44,11 @@ export function createApi(base: string, build: number, getToken: () => Promise<s
 }
 export type Api = ReturnType<typeof createApi>;
 
+/** The kit screen asks for "/v" + the page path, so the home page is "/v/": the server redirects that to "/v". Ask for "/v" at once. */
+export const viewUrl = (url: string): string => url.replace(/^\/v\/(?=$|\?)/, '/v');
+/** The api the page screen reads with: the same client, with `viewUrl` applied to every read. */
+export const withViewUrl = <A extends { get: (p: string) => unknown }>(a: A): A => ({ ...a, get: (p: string) => a.get(viewUrl(p)) });
+
 /** Money in cents as the site shows it (CAD). */
 export const money = (cents: number) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format((cents || 0) / 100);
 /** A date such as 2026-12-15 as the site writes it, in Toronto, whatever the phone's own zone. */

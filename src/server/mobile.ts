@@ -20,7 +20,7 @@ import type { MobileCtx } from './mobile/ctx';
 
 const reply = <T>(a: MobileAnswer<T>, status = 200): Response =>
   new Response(JSON.stringify(a), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
-const bad = (error: string, code: Extract<MobileAnswer<never>, { ok: false }>['code'], status: number) => reply({ ok: false, error, code }, status);
+const bad = (error: string, code: Extract<MobileAnswer<never>, { ok: false }>['code'], status: number, doc?: unknown) => reply({ ok: false, error, code, ...(doc ? { doc } : {}) }, status);
 const sha = (v: string) => createHash('sha256').update(v).digest('hex');
 
 async function allowed(key: string, max: number, window = '1 minute'): Promise<boolean> {
@@ -153,7 +153,7 @@ async function run(req: Request, route: MobileRoute, id: string | null, authId: 
     case 'GET /rewards': return reply({ ok: true, data: await rpc('advertiser_rewards', { p_auth: authId! }) });
     default: {
       const ctx: MobileCtx = { req, url: new URL(req.url), route, id, params: more.params, authId, token, staff: more.staff, origin,
-        ok: (data) => reply({ ok: true, data }), fail: (error, code, status) => bad(error, code, status) };
+        ok: (data) => reply({ ok: true, data }), fail: (error, code, status, doc) => bad(error, code, status, doc) };
       for (const m of MODULES) { const r = await m(ctx); if (r) return r; }
       return bad('That is not available.', 'not_found', 404);
     }

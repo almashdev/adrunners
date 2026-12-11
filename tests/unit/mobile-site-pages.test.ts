@@ -4,9 +4,12 @@ import type { ViewDoc } from '@/features/mobile/view';
 import { FAQ } from '@/lib/faq';
 import type { SiteData } from '@/lib/site-types';
 import { FOOTER_LINKS, HERO_STATS, HOW_STEPS } from '@/features/site/home-copy';
-import { buildPage, notFoundPage } from '@/server/mobile/pages/registry';
+import { buildPage, isNotFound, notFoundPage } from '@/server/mobile/pages/registry';
 import '@/server/mobile/pages/site';
+import { rich, steps } from '@/features/mobile/view';
 import { aboutPage, bundlesPage, cancellationPage, careersPage, contactPage, faqPage, guidePage, homePage, howPage, menuPage, partnersPage, pricingPage, privacyPage, termsPage } from '@/server/mobile/pages/site';
+import { siteModule } from '@/server/mobile/site';
+import type { MobileCtx } from '@/server/mobile/ctx';
 import { guideBlocks } from '@/server/mobile/pages/guide-html';
 
 const site: SiteData = {
@@ -45,10 +48,31 @@ describe('page builders', () => {
     expect(d.blocks.filter((b) => b.t === 'custom').map((b) => (b as { key: string }).key)).toEqual(['street', 'brandPanel', 'calculator', 'brandPanel', 'contact', 'brandPanel', 'pause']);
     expect(j).toContain('help@example.test');
   });
-  it('the app has no in-page anchors: a section link opens the page, a link to the same page is dropped', () => {
-    const j = all(homePage(site));
-    expect(j).not.toContain('#');
-    expect((homePage(site).blocks[0] as { ctas: unknown[] }).ctas).toHaveLength(1);
+  it('home sections carry the ids the site links to, and the hero button scrolls to the first', () => {
+    const d = homePage(site), ids = d.blocks.flatMap((b) => (b.id ? [b.id] : []));
+    expect(ids).toEqual(['how-it-works', 'why-adrunners', 'areas', 'calculator', 'contact']);
+    expect(d.blocks.filter((b) => b.t === 'section').every((b) => (b as { accent?: boolean }).accent === true)).toBe(true);
+    expect((d.blocks[0] as { ctas: Array<{ to: string }> }).ctas.map((c) => c.to)).toEqual(['/contact', '#how-it-works']);
+    expect(all(d)).toContain('"to":"#calculator"');
+    for (const l of all(d).match(/"to":"#[a-z-]+"/g) ?? []) expect(ids).toContain(l.slice(7, -1));
+  });
+  it('another page keeps "/#id" so the app opens the home page and scrolls to the section', () => {
+    expect(all(pricingPage(site))).toContain('"to":"/#calculator"');
+    expect(all(howPage(site))).toContain('"to":"/#calculator"');
+  });
+  it('home hero is the dark showcase with the wordmark, the marquee is the accent strip, the footer has rows and the phone', () => {
+    const d = homePage(site);
+    expect(d.blocks[0]).toMatchObject({ t: 'showcase', dark: true, logo: 'AdRunners' });
+    expect(d.blocks.find((b) => b.t === 'marquee')).toMatchObject({ speed: 'normal', tone: 'accent' });
+    const f = d.blocks.find((b) => b.t === 'footer') as { links: Array<{ to: string }>; rows: Array<Array<{ to: string }>>; phone: string };
+    expect(f.phone).toBe('(555) 010-0142');
+    expect([...f.links, ...f.rows.flat()].map((l) => l.to)).toEqual(FOOTER_LINKS.map((l) => l.href));
+    expect(f.links.map((l) => l.to)).toContain('/#areas');
+  });
+  it('quiet text is quiet, and a step with no body has no empty line', () => {
+    expect(rich(['a'])).toMatchObject({ t: 'rich', quiet: true });
+    expect(rich(['a'], false)).not.toHaveProperty('quiet');
+    expect(steps(['One'])).toEqual({ t: 'steps', items: [{ title: 'One' }] });
   });
   it('the home page source imports every section the builder draws', () => {
     const s = readFileSync('src/app/(site)/page.tsx', 'utf8');
@@ -88,9 +112,30 @@ describe('registry', () => {
   });
 });
 
+describe('the 404 answer', () => {
+  const run = async (rest: string) => {
+    const sent: Array<{ ok: boolean; status?: number; code?: string; doc?: ViewDoc; data?: ViewDoc }> = [];
+    const ctx = { ctx: 0, params: { rest }, url: new URL('https://x.test/api/m/v1/v/' + rest), origin: 'https://x.test',
+      route: { method: 'GET', path: '/v/*' }, ok: (data: ViewDoc) => { sent.push({ ok: true, data }); return new Response(); },
+      fail: (_e: string, code: string, status: number, doc?: ViewDoc) => { sent.push({ ok: false, code, status, doc }); return new Response(); } } as unknown as MobileCtx;
+    await siteModule(ctx);
+    return sent[0]!;
+  };
+  it('an unknown path answers not_found with status 404 and the 404 page as doc', async () => {
+    const r = await run('nothing-here');
+    expect(r).toMatchObject({ ok: false, code: 'not_found', status: 404 });
+    expect(r.doc!.blocks[0]).toMatchObject({ t: 'hero', eyebrow: '404' });
+    expect(all(r.doc!)).toContain('"to":"/"');
+  });
+  it('a page the registry knows is not a 404', () => {
+    expect(isNotFound(notFoundPage('/x'))).toBe(true);
+    expect(isNotFound(aboutPage(site))).toBe(false);
+  });
+});
+
 describe('guide html', () => {
   it('reads the kit guide markup', () => {
     const b = guideBlocks('<h2 class="gd-h2">T</h2><ol class="gd-ol"><li><span class="gd-n">1</span><div class="gd-t">Open <b class="gd-ui">Menu</b></div></li></ol><aside class="gd-box gd-box--warn"><span class="gd-lbl">Watch out</span><div>Careful</div></aside><ul class="gd-ul"><li>a &lt; b</li></ul>');
-    expect(b).toEqual([{ t: 'h2', text: 'T' }, { t: 'steps', items: [{ title: 'Open Menu', text: '' }] }, { t: 'note', tone: 'warn', text: 'Watch out: Careful' }, { t: 'bullets', style: 'bullets', items: ['a < b'] }]);
+    expect(b).toEqual([{ t: 'h2', text: 'T' }, { t: 'steps', items: [{ title: 'Open Menu' }] }, { t: 'note', tone: 'warn', text: 'Watch out: Careful' }, { t: 'bullets', style: 'bullets', items: ['a < b'] }]);
   });
 });

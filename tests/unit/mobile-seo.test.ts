@@ -50,7 +50,7 @@ describe('article HTML as blocks', () => {
   it('reads headings, text, lists, images, tables and rules', () => {
     expect(out).toEqual([
       { t: 'h2', text: 'Top' }, { t: 'p', text: 'Hello world & pricing.' }, { t: 'list', items: [{ id: '/pricingpricing', title: 'pricing', to: '/pricing' }] },
-      { t: 'bullets', style: 'bullets', items: ['One', 'Two'] }, { t: 'steps', items: [{ title: 'First', text: '' }] },
+      { t: 'bullets', style: 'bullets', items: ['One', 'Two'] }, { t: 'steps', items: [{ title: 'First' }] },
       { t: 'image', src: 'https://adrunners.example.test/img/a.jpg', alt: 'A' }, { t: 'table', head: ['A', 'B'], rows: [['1', '2']] }, { t: 'divider' }, { t: 'h3', text: 'Small' }]);
   });
   it('drops scripts and an image over plain http', () => { expect(JSON.stringify(out)).not.toContain('alert'); expect(JSON.stringify(out)).not.toContain('http://'); });
@@ -101,7 +101,7 @@ describe('the seo page builders', () => {
     unknown(await buildPage('/distribution/nope', 'https://x.test'));
     const served = await buildPage('/distribution/door-hanger-distribution/mississauga', 'https://x.test');
     expect(served.blocks.find((b) => b.t === 'stats')).toMatchObject({ items: [{ label: 'Price per 1,000 doors', value: '$95' }, { label: 'Next run', value: 'December 20, 2026' }] });
-    expect(served.blocks.find((b) => b.t === 'panel' && b.title?.startsWith('Next run'))).toMatchObject({ title: 'Next run: December 20, 2026', blocks: [{ t: 'p' }, { to: '/request?area=mississauga&run=r1' }, { to: '/' }] });
+    expect(served.blocks.find((b) => b.t === 'panel' && b.title?.startsWith('Next run'))).toMatchObject({ title: 'Next run: December 20, 2026', blocks: [{ t: 'p' }, { to: '/request?area=mississauga&run=r1' }, { to: '/#calculator' }] });
     row = seoRow(false);
     const unserved = await buildPage('/distribution/door-hanger-distribution/mississauga', 'https://x.test');
     expect(unserved.blocks).toContainEqual({ t: 'custom', key: 'place-lead', props: { service: 'door-hanger-distribution', place: 'mississauga', placeName: 'Mississauga', serviceName: 'Door hanger distribution' } });
