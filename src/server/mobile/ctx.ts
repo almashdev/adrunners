@@ -4,7 +4,7 @@ import type { MobileRoute } from '@/features/mobile/contract';
 export interface MobileCtx {
   req: Request; url: URL; route: MobileRoute; id: string | null; params: Record<string, string>;
   authId: string | null; token: string | null; staff: { id: string; role: string; aal: number } | null; origin: string;
-  ok: <T>(data: T) => Response; fail: (error: string, code: 'auth' | 'not_found' | 'refused' | 'rate' | 'bad_request', status: number) => Response;
+  ok: <T>(data: T) => Response; fail: (error: string, code: 'auth' | 'not_found' | 'refused' | 'rate' | 'bad_request', status: number, doc?: unknown) => Response;
 }
 /** A module answers the routes it owns (`METHOD /path`) and returns null for any other. */
 export type MobileModule = (ctx: MobileCtx) => Promise<Response | null>;

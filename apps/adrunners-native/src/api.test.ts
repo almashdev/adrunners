@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApi, longDate, money } from './api.ts';
+import { createApi, longDate, money, viewUrl, withViewUrl } from './api.ts';
 
 type Seen = { url: string; method: string; headers: Record<string, string>; body?: string };
 const fake = (status: number, payload: unknown, seen: Seen[]) => async (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => { seen.push({ url, ...init }); return { status, json: async () => payload }; };
@@ -47,4 +47,20 @@ test('money and dates read as the site writes them', () => {
   assert.equal(money(45200), '$452.00');
   assert.equal(longDate('2026-12-15'), 'December 15, 2026');
   assert.equal(longDate(null), '');
+});
+
+test('an error answer keeps its view document, so the screen can draw the server 404 page', async () => {
+  const doc = { title: '', blocks: [{ t: 'hero', title: 'That page was not found' }] };
+  const api = createApi('https://adrunners.ca/api/m/v1', 1, async () => null, fake(404, { ok: false, code: 'not_found', error: 'That page was not found.', doc }, []));
+  assert.deepEqual(await api.get('/v/nothing'), { ok: false, code: 'not_found', error: 'That page was not found.', doc });
+});
+
+test('the home page is asked for as /v, never /v/ (no redirect), and other pages are untouched', async () => {
+  assert.equal(viewUrl('/v/'), '/v');
+  assert.equal(viewUrl('/v/?in=1'), '/v?in=1');
+  assert.equal(viewUrl('/v/pricing'), '/v/pricing');
+  const seen: Seen[] = [];
+  const api = withViewUrl(createApi('https://adrunners.ca/api/m/v1', 1, async () => null, fake(200, { ok: true, data: {} }, seen)));
+  await api.get('/v/');
+  assert.equal(seen[0]!.url, 'https://adrunners.ca/api/m/v1/v');
 });

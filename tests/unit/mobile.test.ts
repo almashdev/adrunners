@@ -62,6 +62,7 @@ describe('native app routes for areas (REQ-094)', () => {
     expect(readPagePath('//x')).toBeNull();
     expect(matchRoute('GET', '/staff/../me')).toBeNull();
     expect(matchRoute('GET', '/v/')?.params).toEqual({ rest: '' });
+    expect(matchRoute('GET', '/v')?.params).toEqual({ rest: '' }); // the app asks for the home page as /v (no redirect)
     expect(matchRoute('GET', '/v/areas/mississauga')?.params).toEqual({ rest: 'areas/mississauga' });
   });
 });

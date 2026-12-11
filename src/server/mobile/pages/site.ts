@@ -20,8 +20,10 @@ import { registerPage } from './registry';
 // copy modules in src/features/site and the same rate card, settings and area rows), so the app says what the website says.
 type Trail = Array<[string, string?]>;
 const home: Trail = [['Home', '/']];
+/** The first footer row is the home page sections and the contact paths (up to Contact); the rest of the links make the second row. */
+const FOOTER_MAIN = FOOTER_LINKS.findIndex((l) => l.href === '/contact') + 1;
 const footer = (site: SiteData): Block[] => [
-  { t: 'footer', links: FOOTER_LINKS.filter((l) => !l.href.includes('#')).map((l) => ({ label: l.label, to: l.href })), phone: setting(site, 'phone') || undefined, copy: `© ${new Date().getFullYear()} AdRunners. All rights reserved.` },
+  { t: 'footer', links: FOOTER_LINKS.slice(0, FOOTER_MAIN).map((l) => ({ label: l.label, to: l.href })), rows: [FOOTER_LINKS.slice(FOOTER_MAIN).map((l) => ({ label: l.label, to: l.href }))], phone: setting(site, 'phone') || undefined, copy: `© ${new Date().getFullYear()} AdRunners. All rights reserved.` },
   custom('pause')];
 const top = (tag: string, title: string, lead?: string): Block => hero(tag, title, lead);
 const para = (x: Para): Block => (typeof x === 'string' ? p(x) : rich(x));
@@ -44,16 +46,16 @@ export function homePage(site: SiteData): ViewDoc {
     { label: setting(site, 'support_email'), href: `mailto:${setting(site, 'support_email')}`, detail: 'Email' },
   ];
   return { title: '', path: '/', blocks: [
-    { t: 'showcase', badge: HERO_BADGE, title: HERO_TITLE, lead: HERO_LEAD, ctas: [{ label: HERO_CTA_PRIMARY, to: '/contact' }], stats: HERO_STATS.map((s) => ({ value: s.display, label: s.label })) },
+    { t: 'showcase', dark: true, logo: 'AdRunners', badge: HERO_BADGE, title: HERO_TITLE, lead: HERO_LEAD, ctas: [{ label: HERO_CTA_PRIMARY, to: '/contact' }, { label: HERO_CTA_SECOND, to: '#how-it-works', kind: 'quiet' }], stats: HERO_STATS.map((s) => ({ value: s.display, label: s.label })) },
     custom('street', { tag: STREET_TAG }),
-    { t: 'marquee', items: VALUE_ITEMS },
-    section(HOW_HEADER.tag, HOW_HEADER.title), ...cards(how),
-    section(WHY_HEADER.tag, WHY_HEADER.title), ...cards(why),
+    { t: 'marquee', items: VALUE_ITEMS, speed: 'normal', tone: 'accent' },
+    section(HOW_HEADER.tag, HOW_HEADER.title, undefined, 'how-it-works'), ...cards(how),
+    section(WHY_HEADER.tag, WHY_HEADER.title, undefined, 'why-adrunners'), ...cards(why),
     exclusive,
-    section(AREAS_HEADER.tag, AREAS_HEADER.title), ...cards(areaCards), p(AREAS_NOTE),
-    section(CALC_HEADER.tag, CALC_HEADER.title, CALC_HEADER.lead), custom('calculator'),
+    section(AREAS_HEADER.tag, AREAS_HEADER.title, undefined, 'areas'), ...cards(areaCards), p(AREAS_NOTE),
+    section(CALC_HEADER.tag, CALC_HEADER.title, CALC_HEADER.lead, 'calculator'), custom('calculator'),
     webSupport,
-    section(CONTACT_COPY.tag, CONTACT_COPY.title, CONTACT_COPY.lead),
+    section(CONTACT_COPY.tag, CONTACT_COPY.title, CONTACT_COPY.lead, 'contact'),
     links([...details, { label: CONTACT_COPY.area, href: '/areas', detail: 'Service Area' }]), custom('contact'),
     closing('#calculator'),
     ...footer(site),

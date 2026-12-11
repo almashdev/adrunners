@@ -13,11 +13,10 @@ export function readPagePath(v: unknown): string | null {
   return v === '/' ? v : v.replace(/\/+$/, '');
 }
 
-/** Where a link goes in the app. The app has no in-page anchors: "/#areas" opens "/", a link to a section of the same page is dropped. */
-export const link = (href: string): string | undefined => (href.startsWith('#') ? undefined : href.startsWith('/') ? href.replace(/#.*/, '') || '/' : href);
-const toOf = (href?: string) => { const t = href ? link(href) : undefined; return t ? { to: t } : {}; };
+/** Where a link goes in the app (kit 0.28): "#id" and "/this/path#id" scroll in the same screen, "/#id" opens that page and scrolls to it. */
+const toOf = (href?: string) => (href ? { to: href } : {});
 
-export const ctas = (list: Cta[]) => list.flatMap((c) => { const t = link(c.href); return t ? [{ label: c.label, to: t, ...(c.kind ? { kind: c.kind } : {}) }] : []; });
+export const ctas = (list: Cta[]) => list.map((c) => ({ label: c.label, to: c.href, ...(c.kind ? { kind: c.kind } : {}) }));
 export const buttons = (list: Cta[]): Block[] => ctas(list).map((c) => ({ t: 'button', ...c }));
 export const hero = (eyebrow: string | undefined, title: string, lead?: string, list: Cta[] = [], more: { image?: string; alt?: string } = {}): Block =>
   ({ t: 'hero', ...(eyebrow ? { eyebrow } : {}), title, ...(lead ? { lead } : {}), ...more, ...(list.length ? { ctas: ctas(list) } : {}) });
@@ -26,8 +25,8 @@ export const h3 = (text: string): Block => ({ t: 'h3', text });
 export const p = (text: string, quiet = true): Block => ({ t: quiet ? 'quiet' : 'p', text });
 export const bullets = (items: string[], style: 'bullets' | 'checks' = 'bullets'): Block => ({ t: 'bullets', items, style });
 /** A numbered list: one step a line. */
-export const steps = (items: string[]): Block => ({ t: 'steps', items: items.map((title) => ({ title, text: '' })) });
-export const rich = (parts: RichPart[]): Block => ({ t: 'rich', parts: parts.map((x) => (typeof x === 'string' ? { text: x } : { text: x.text, ...toOf(x.href) })) });
+export const steps = (items: string[]): Block => ({ t: 'steps', items: items.map((title) => ({ title })) });
+export const rich = (parts: RichPart[], quiet = true): Block => ({ t: 'rich', ...(quiet ? { quiet } : {}), parts: parts.map((x) => (typeof x === 'string' ? { text: x } : { text: x.text, ...toOf(x.href) })) });
 export const card = (c: CardItem): Block => ({ t: 'card', ...(c.icon ? { icon: c.icon } : {}), ...(c.number ? { number: c.number } : {}), ...toOf(c.href), blocks: [
   ...(c.image ? [{ t: 'image', src: c.image, alt: '', ratio: 16 / 9 } as Block] : []), ...(c.badge ? [{ t: 'badges', items: [{ text: c.badge }] } as Block] : []), h3(c.title), ...(c.body ? [p(c.body)] : [])] });
 export const cards = (items: CardItem[]): Block[] => items.map(card);
@@ -35,7 +34,8 @@ export const links = (items: Array<{ label: string; href: string; detail?: strin
   ({ t: 'list', ...(title ? { title } : {}), items: items.map((l) => ({ id: l.href + l.label, title: l.label, ...(l.detail ? { detail: l.detail } : {}), ...toOf(l.href) })) });
 /** A titled box with a sentence and buttons: the closing call to action of a page. */
 export const cta = (title: string, body: string | undefined, list: Cta[]): Block => ({ t: 'panel', title, blocks: [...(body ? [p(body, false)] : []), ...buttons(list)] });
-export const section = (eyebrow: string | undefined, title: string, lead?: string): Block => ({ t: 'section', title, ...(lead ? { lead } : {}), ...(eyebrow ? { eyebrow } : {}) });
+/** A section head with the brand underline; `id` is the anchor a link such as "#areas" scrolls to. */
+export const section = (eyebrow: string | undefined, title: string, lead?: string, id?: string): Block => ({ t: 'section', accent: true, title, ...(id ? { id } : {}), ...(lead ? { lead } : {}), ...(eyebrow ? { eyebrow } : {}) });
 /** A part only the app draws: a form by name, the street of doors, a dark panel. Registered in the app's `custom` map. */
 export const custom = (key: string, props?: Record<string, unknown>): Block => ({ t: 'custom', key, ...(props ? { props } : {}) });
 /** The dark or light brand panel of the home page (exclusivity, web support, the closing call to action). */
