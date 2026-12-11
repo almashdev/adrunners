@@ -63,6 +63,7 @@ export async function captureForm(req: Request): Promise<Response> {
 /** The rest of a public form, after the caller's own guards (same-site and bot check on the web, the app's limits in
  *  src/server/mobile/account.ts): clean the input, price it again, one database call, queue the emails. */
 export async function captureBody(body: Record<string, unknown>, key: string | null): Promise<Response> {
+  if (!KINDS.has(String(body.kind))) return json({ ok: false, message: 'The form could not be read. Reload the page and try again.' }, 400);
   const name = s(body.name, 120);
   if (!name) return json({ ok: false, field: 'name', message: 'Add your name.' }, 422);
   const lead = cleanLead({ name, email: body.email, phone: body.phone, message: body.message, consent_marketing: body.consent_marketing === true });
