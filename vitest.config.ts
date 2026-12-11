@@ -3,5 +3,6 @@ import path from 'node:path';
 
 export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, 'src'), 'server-only': path.resolve(__dirname, 'tests/stubs/server-only.ts') } },
+  esbuild: { tsconfigRaw: '{}' },
   test: { include: ['tests/unit/**/*.test.ts'], environment: 'node', server: { deps: { inline: [/@almash\/kit/] } } }
 });

@@ -75,7 +75,7 @@ test('deck slides read as the kit shows them', () => {
 });
 
 test('investor dates and version lines read as the kit writes them', () => {
-  const kit = site('node_modules/@almash/kit/src/investor/library.ts');
+  const kit = app('node_modules/@almash/kit/src/investor/library.ts');
   assert.ok(kit.includes('`Version ${i.version}, updated ${longDate(i.updated_on)}`'));
   assert.equal(longDate('2026-11-24'), 'November 24, 2026');
   assert.equal(longDate('nope'), '');
