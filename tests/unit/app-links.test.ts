@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { APP_ID, appleAssociation, assetLinks } from '@/features/mobile/app-links'
+import brand from '../../apps/adrunners-native/brand.json'
+import { APP_ID, APP_PREFIXES, appleAssociation, assetLinks } from '@/features/mobile/app-links'
 
 test('the Apple file needs a real ten character Team ID and names the app', () => {
   expect(appleAssociation(undefined)).toBeNull()
@@ -7,6 +8,8 @@ test('the Apple file needs a real ten character Team ID and names the app', () =
   const a = appleAssociation('ABCDE12345') as { applinks: { details: Array<{ appIDs: string[]; components: Array<Record<string, string>> }> } }
   expect(a.applinks.details[0]!.appIDs).toEqual([`ABCDE12345.${APP_ID}`])
   expect(a.applinks.details[0]!.components.map((c) => c['/'])).toContain('/my-request/*')
+  expect(a.applinks.details[0]!.components.map((c) => c['/'])).toContain('/app/*')
+  expect(a.applinks.details[0]!.components.map((c) => c['/']).some((p) => p?.startsWith('/sso') || p?.startsWith('/api'))).toBe(false)
 })
 test('the Android file needs well formed SHA-256 fingerprints', () => {
   const fp = Array.from({ length: 32 }, (_, i) => i.toString(16).padStart(2, '0')).join(':').toUpperCase()
@@ -16,3 +19,5 @@ test('the Android file needs well formed SHA-256 fingerprints', () => {
   expect(l[0]!.target.package_name).toBe(APP_ID)
   expect(l[0]!.target.sha256_cert_fingerprints).toEqual([fp])
 })
+
+test('the Android prefixes in brand.json are the same list', () => { expect([...APP_PREFIXES]).toEqual(brand.linkPrefixes) })

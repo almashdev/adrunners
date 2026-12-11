@@ -1,4 +1,6 @@
 import { exchangeCode, newSession, readFlowCookie, seal, verifyAssertion } from '@almash/kit/sso';
+import { setting } from '@/lib/site-types';
+import { siteData } from '@/server/site';
 import { appFlowCookieName, readAppFlowCookie, staffSsoReturn } from '@/features/mobile/routes-staff';
 import { env, SLUG } from '@/lib/env';
 import { rpc } from '@/server/db';
@@ -23,7 +25,8 @@ function back(location: string): Response {
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const challenge = readAppFlowCookie(cookieValue(req, appCookie), url.searchParams.get('state'), constantTimeEqual);
-  const refuse = (why: string) => back(challenge ? staffSsoReturn(SLUG, { error: why }) : `/sso/denied?why=${why}`);
+  const origin = setting(await siteData(), 'site_origin');
+  const refuse = (why: string) => back(challenge ? staffSsoReturn(origin, { error: why }) : `/sso/denied?why=${why}`);
   const flow = readFlowCookie(cookieValue(req, flowCookie), url.searchParams.get('state'));
   if (!flow || !env.sessionSecret) return refuse('state');
   const assertion = await exchangeCode(async (path, body) => { const r = await hubPost(path, body); if (!r) throw new Error('hub'); return r; }, url.searchParams.get('code') ?? '');
@@ -36,7 +39,7 @@ export async function GET(req: Request) {
   if (!active) return refuse('suspended');
   if (challenge) {
     const code = await newStaffCode({ challenge, staffId: v.claims.sub, sid: v.claims.sid, role, functions: v.claims.functions, aal: v.claims.aal, sfa: v.claims.sfa, mv: v.claims.mv }).catch(() => null);
-    return code ? back(staffSsoReturn(SLUG, { code })) : refuse('suspended');
+    return code ? back(staffSsoReturn(origin, { code })) : refuse('suspended');
   }
   const value = await seal(newSession({ sid: v.claims.sid, sub: v.claims.sub, role, functions: v.claims.functions, aal: v.claims.aal, sfa: v.claims.sfa, mv: v.claims.mv }), env.sessionSecret);
   const h = new Headers({ location: flow.next, 'cache-control': 'no-store' });

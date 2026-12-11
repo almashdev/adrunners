@@ -52,8 +52,8 @@ describe('native staff API (REQ-094)', () => {
     expect(appFlowCookieName(SLUG)).toBe('__Host-adrunners_sso_app');
     const brand = JSON.parse(readFileSync('apps/adrunners-native/brand.json', 'utf8')) as { scheme: string };
     expect(brand.scheme).toBe(SLUG);
-    expect(staffSsoReturn(SLUG, { code: 'abc' })).toBe('adrunners://staff-sso?code=abc');
-    expect(staffSsoReturn(SLUG, { error: 'role' })).toBe('adrunners://staff-sso?error=role');
+    expect(staffSsoReturn('https://adrunners.example.test/', { code: 'abc' })).toBe('https://adrunners.example.test/app/staff-callback?code=abc');
+    expect(staffSsoReturn('https://adrunners.example.test', { error: 'role' })).toBe('https://adrunners.example.test/app/staff-callback?error=role');
   });
   it('the staff menu is one list for the site and the app', () => {
     expect(navFor('admin').length).toBe(NAV.length);

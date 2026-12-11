@@ -53,7 +53,7 @@ const tell = (r: Parameters<Listener>[0]) => listeners.forEach((f) => f(r));
 
 /** Step 2: the browser came back to the app. The verifier is used once and dropped whatever happens. */
 export async function finishStaffSignIn(url: string): Promise<boolean> {
-  const r = readReturn(url, BRAND.scheme);
+  const r = readReturn(url, BRAND.site);
   if (!r) return false;
   const saved = await SecureStore.getItemAsync(PKCE, opts);
   await SecureStore.deleteItemAsync(PKCE, opts);

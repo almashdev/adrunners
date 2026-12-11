@@ -28,8 +28,9 @@ export type Block =
   | { kind: 'section'; tag?: string; title: string; lead?: string; id?: string }
   | { kind: 'panel'; title: string; accent?: string; body?: string; points?: Array<{ icon?: string; text: string }>; ctas?: Cta[]; dark?: boolean; logo?: boolean; tag?: string; note?: string[] }
   | { kind: 'footer'; links: Array<{ label: string; href: Href }>; phone?: string; copy: string }
+  | { kind: 'map'; title?: string; center: { lat: number; lng: number }; zoomKm: number; markers: Array<{ lat: number; lng: number; title: string; detail?: string; href?: Href; main?: boolean }>; credit?: string }
   | { kind: 'timeline'; items: Array<{ when: string; title: string; sub?: string; href?: Href }> };
-export const BLOCK_KINDS = ['hero', 'heading', 'text', 'list', 'cards', 'table', 'stats', 'bars', 'faq', 'image', 'notice', 'cta', 'links', 'form', 'divider', 'timeline', 'rich', 'showcase', 'marquee', 'section', 'panel', 'footer'] as const;
+export const BLOCK_KINDS = ['hero', 'heading', 'text', 'list', 'cards', 'table', 'stats', 'bars', 'faq', 'image', 'notice', 'cta', 'links', 'form', 'divider', 'timeline', 'map', 'rich', 'showcase', 'marquee', 'section', 'panel', 'footer'] as const;
 
 export interface PageDoc { path: string; title: string; description?: string; trail?: Array<[string, Href?]>; blocks: Block[] }
 

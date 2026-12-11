@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Badge, Button, Card, H2, Note, P, Photo, Pressy, Reveal, Row, useTheme } from '../ui';
 import { HIT, radius, space, type } from '../theme';
 import { AnchorCtx, useOpen } from './anchors';
+import { MapBlock } from './MapBlock';
 import { Marquee, Panel, SectionHead, Showcase, SiteFooter } from './Home';
 import { FORMS } from '../forms/registry';
 import type { Block, Cta, RichPart } from './types';
@@ -90,6 +91,7 @@ function One({ b }: { b: Block }) {
     case 'section': return <SectionHead tag={b.tag} title={b.title} lead={b.lead} />;
     case 'panel': return <Panel b={b} />;
     case 'footer': return <SiteFooter b={b} />;
+    case 'map': return <MapBlock b={b} />;
     case 'timeline': return (
       <Card>{b.items.map((t, i) => {
         const row = (

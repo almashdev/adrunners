@@ -1,6 +1,6 @@
 // Staff sign-in by the phone's own browser (no WebView): pure helpers, tested in staff.test.ts. The flow: make a PKCE
 // verifier, open <site>/sso/start?app=1&challenge=<S256>, the hub signs the person in with two steps, the site sends the
-// browser to <scheme>://staff-sso?code=..., and the app trades code and verifier for a staff token.
+// browser to https://<domain>/app/staff-callback?code=... (a universal link), and the app trades code and verifier for a staff token.
 
 /** base64 to base64url without padding. */
 export const b64u = (b64: string) => b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -15,10 +15,11 @@ export function verifierFrom(bytes: Uint8Array): string {
 export const startUrl = (site: string, challenge: string) => `${site}/sso/start?app=1&challenge=${encodeURIComponent(challenge)}`;
 
 /** The browser's return to the app: a one-time code, a reason it was refused, or null when the address is not ours. */
-export function readReturn(url: string, scheme: string): { code: string } | { error: string } | null {
-  const m = new RegExp(`^${scheme}://staff-sso/?\\?(.*)$`).exec(url);
-  if (!m) return null;
-  const q = new URLSearchParams(m[1]);
+export function readReturn(url: string, site: string): { code: string } | { error: string } | null {
+  // only the brand's own https address counts: https://<domain>/app/staff-callback?code=... (an iOS universal link, an Android App Link)
+  const base = `${site.replace(/\/+$/, '')}/app/staff-callback`;
+  if (!url.startsWith(`${base}?`)) return null;
+  const q = new URLSearchParams(url.slice(base.length + 1).split('#')[0]);
   const code = q.get('code');
   if (code && /^[A-Za-z0-9_-]{43}$/.test(code)) return { code };
   const error = q.get('error');
