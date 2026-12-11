@@ -1,5 +1,5 @@
 // Site path -> native screen, from the same table the parity check reads (parity.json: "/route/[param]" -> screen file name).
-// Pure code, tested in routing.test.ts. A path that matches nothing, or a page marked "none:", falls back to PageScreen (blocks).
+// Pure code, tested in routing.test.ts. A path that matches nothing, or a page marked "none:", falls back to PageScreen (the kit view screen).
 export interface Resolved { screen: string; pattern: string; params: Record<string, string> }
 export type Table = Record<string, string>;
 

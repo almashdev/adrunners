@@ -54,12 +54,14 @@ describe('native app API contract', () => {
 
 describe('native app routes for areas (REQ-094)', () => {
   it('reads named params and refuses a path piece with a slash or dot-dot', async () => {
-    const { readPagePath } = await import('@/features/mobile/blocks');
+    const { readPagePath } = await import('@/features/mobile/view');
     expect(readPagePath('/areas/mississauga')).toBe('/areas/mississauga');
     expect(readPagePath('/pricing/')).toBe('/pricing');
     expect(readPagePath('/a/../b')).toBeNull();
     expect(readPagePath('https://x.test')).toBeNull();
     expect(readPagePath('//x')).toBeNull();
     expect(matchRoute('GET', '/staff/../me')).toBeNull();
+    expect(matchRoute('GET', '/v/')?.params).toEqual({ rest: '' });
+    expect(matchRoute('GET', '/v/areas/mississauga')?.params).toEqual({ rest: 'areas/mississauga' });
   });
 });
