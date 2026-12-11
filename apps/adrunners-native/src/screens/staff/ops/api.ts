@@ -1,0 +1,39 @@
+// REQ-094 staff operations API (server: src/server/mobile/staff-ops.ts, routes: src/features/mobile/routes-staff-ops.ts).
+// Pure TypeScript on the app's get and post, so it runs under node --test.
+import { query, seg, type Answer } from '@almash/kit/native-app/api-core';
+import type { Value } from '../api.ts';
+
+type Client = { get: <T>(p: string) => Promise<Answer<T>>; post: <T>(p: string, b?: unknown) => Promise<Answer<T>> };
+export interface LedgerTable { title: string; head: string[]; rows: string[][] }
+export interface Ledger { view: string; views: Record<string, string>; from: string; to: string; currency: string; problems: number; accounts: Array<{ code: string; name: string }>; periods: Array<{ month: string; closed_at: string; by: string | null }>; tables: LedgerTable[] }
+export type Msg = { message: string };
+export type LedgerQuery = { view?: string; from?: string; to?: string; account?: string };
+
+export const ledgerPath = (q: LedgerQuery): string => query({ view: q.view, from: q.from, to: q.to, account: q.account });
+
+export function createOpsApi({ get, post }: Client) {
+  return {
+    ledger: (q: LedgerQuery) => get<Ledger>(`/staff/ops/ledger${ledgerPath(q)}`),
+    slotTypes: () => get<{ slot_types: Array<{ id: string; name: string }> }>('/request/options'),
+    termsPublish: (audience: 'advertiser' | 'staff', summary: string) => post<Msg>('/staff/ops/terms-publish', { audience, summary }),
+    dataCheckRemind: (id: string) => post<Msg>('/staff/ops/data-check-remind', { id }),
+    emailRules: () => get<{ rows: Array<Record<string, unknown>> }>('/staff/ops/email-rules'),
+    emailRule: (template: string, mode: string) => post<Msg>('/staff/ops/email-rule', { template, mode }),
+    heal: () => get<Record<string, unknown>>('/staff/ops/heal'),
+    healAct: (b: { what: 'resolve' | 'save_fix' | 'toggle'; incident?: string; note?: string; action?: string; id?: string; enabled?: boolean }) => post<Msg>('/staff/ops/heal-act', b),
+    deck: () => get<{ deck: unknown; updates: unknown[] }>('/staff/ops/deck'),
+    investors: () => get<Record<string, unknown>>('/staff/ops/investors'),
+    investorsAct: (b: Record<string, Value> & { what: 'save_investor' | 'send_link' | 'archive' }) => post<Msg>('/staff/ops/investors-act', b),
+    investorVersion: (id: string) => get<{ url: string; pdf: boolean; filename: string | null }>(`/staff/ops/investor-version/${seg(id)}`)
+  };
+}
+export type OpsApi = ReturnType<typeof createOpsApi>;
+
+/** The file routes (downloads) as paths under /api/m/v1. */
+export const FILES = {
+  ledgerExport: (q: LedgerQuery, format: 'csv' | 'pdf') => `/staff/ops/ledger-export${query({ view: q.view, from: q.from, to: q.to, account: q.account, format })}`,
+  disputeKit: (id: string) => `/staff/ops/dispute/${seg(id)}/kit`,
+  flyer: (id: string) => `/staff/ops/partner/${seg(id)}/flyer`,
+  artwork: (id: string) => `/staff/ops/artwork/${seg(id)}/file`,
+  document: (id: string) => `/staff/ops/document/${seg(id)}/file`
+};

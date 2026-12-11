@@ -1,0 +1,35 @@
+import { useCallback } from 'react';
+import { View } from 'react-native';
+import { go } from '../../../nav';
+import { Button, P } from '../../../ui';
+import { space } from '../../../theme';
+import type { RouteProps } from '../../registry';
+import { staffApi } from '../session';
+import { day, when } from '../words';
+import { ActButton, ActForm, Line, OpsPage, Panel, Rows } from './parts';
+
+interface Todo { id: string; title: string; kind: string; role: string | null; due: string | null; priority: number; url: string | null; created_at: string; done_at: string | null; auto: boolean }
+const ROLE_LABEL: Record<string, string> = { admin: 'Admin', sales: 'Sales', ops: 'Operations', finance: 'Finance' };
+
+/** /staff/todos: automatic To-dos close themselves when the work is done. Add one, close one. */
+export function StaffTodos({ path }: RouteProps) {
+  const load = useCallback(() => staffApi.read<Todo[]>('todos'), []);
+  return (
+    <OpsPage path={path.split('?')[0]!} title="To do" sub="Automatic To-dos close themselves when the work is done." topics={['todos']} load={load}>
+      {(rows, reload) => {
+        const open = rows.filter((t) => !t.done_at), done = rows.filter((t) => t.done_at);
+        return (
+          <View style={{ gap: space.m }}>
+            <Panel title="Add a To-do"><ActForm title="Add" action="todo_add" open fields={[{ name: 'title', label: 'What needs doing', required: true, max: 200 }, { name: 'due', label: 'Due (optional)', kind: 'date' }]} onDone={reload} /></Panel>
+            <Rows rows={open} empty="Nothing is waiting. New To-dos appear here on their own." render={(t) => (
+              <Panel>
+                <Line sub={[t.role ? ROLE_LABEL[t.role] ?? t.role : null, t.due ? `due ${day(t.due)}` : null, t.auto ? 'automatic' : 'added by staff', when(t.created_at)].filter(Boolean).join(', ')}>{t.title}</Line>
+                {t.url ? <Button kind="quiet" title="Open" onPress={() => go(t.url!)} /> : null}
+                <ActButton label="Done" name="todo_close" p={{ id: t.id }} onDone={reload} />
+              </Panel>)} />
+            {done.length > 0 ? <Panel title="Closed in the last two days">{done.map((t) => <P key={t.id} quiet>{`${t.title}, closed ${when(t.done_at)}`}</P>)}</Panel> : null}
+          </View>);
+      }}
+    </OpsPage>
+  );
+}

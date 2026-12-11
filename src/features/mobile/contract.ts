@@ -11,6 +11,7 @@ import { ACCOUNT_ROUTES } from './routes-account.ts';
 import { PARTNER_ROUTES } from './routes-partner.ts';
 import { STAFF_ROUTES } from './routes-staff.ts';
 import { SEO_ROUTES } from './routes-seo.ts';
+import { STAFF_OPS_ROUTES } from './routes-staff-ops.ts';
 
 export const MOBILE_API_VERSION = 1;
 /** The oldest app build this server still serves; an older app shows "Update AdRunners" (the store link). */
@@ -41,7 +42,7 @@ const CORE_ROUTES: readonly MobileRoute[] = [
 ] as const;
 
 /** REQ-094: one file of routes per area, so areas never edit the same lines. Each handler lives in src/server/mobile/<area>.ts. */
-export const MOBILE_ROUTES: readonly MobileRoute[] = [...CORE_ROUTES, ...SITE_ROUTES, ...SEO_ROUTES, ...ACCOUNT_ROUTES, ...PARTNER_ROUTES, ...STAFF_ROUTES];
+export const MOBILE_ROUTES: readonly MobileRoute[] = [...CORE_ROUTES, ...SITE_ROUTES, ...SEO_ROUTES, ...ACCOUNT_ROUTES, ...PARTNER_ROUTES, ...STAFF_ROUTES, ...STAFF_OPS_ROUTES];
 
 /** A slot booking number (AR-10001) or a uuid: letters, digits and dashes, at most 40 characters. One class, one bound: no backtracking. */
 const ID = /^[A-Za-z0-9-]{1,40}$/;
