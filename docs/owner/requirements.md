@@ -309,3 +309,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Rule (5B): the campaign scope level (print only, distribution only, print and distribution, full campaign) is a page level again over the 3,622 Canadian places: 1.36B. The layout level (8 print layouts, 11B with it) stays data: each layout is a section on the campaign page rather than a page of its own. Earlier cut rule follows.
 - Rule: every advertise, schedule and compare page, every industry and synonym, format and service stays (the searches). Cut: foreign places (flyers are delivered in Canada; places are Canada, its provinces, cities and neighbourhoods with data, 3,622) and the campaign scope and layout levels (synthetic stacks, 10.7B of the 11B). Count 44.7B becomes 0.29B. Core sitemap unchanged at 4.16M (it already stopped at three levels), so no sitemap address is lost; the site was never deployed.
 - Done when: the count is under 5B and it is deployed.
+
+### REQ-027 Every removed page redirects once to its closest live page (platform REQ-101, CarmaCars REQ-858)
+- Status: in progress
+- Proof: src/lib/seo-grid/retired.ts (places and the campaign layout level), src/lib/seo-grid/routes.ts (pageFor redirects before notFound for every grid family); kit 0.32.1 removed-pages
+- Test: tests/unit/retired-pages.test.ts (a layout address goes to its campaign page, a foreign town to Canada, a Canadian neighbourhood with no data to a served place, live and unknown addresses untouched, no chains)
+- Asked: Dec 11 2026 (owner via the coordinator: "Make sure that's done every single time from now on")
+- Owner: "Make sure that's done every single time from now on"
+- Rule: a cut address (REQ-026: a place outside the Canadian places with data, and the campaign layout level) answers a permanent redirect (Next.js sends 308) to the first closest address that really resolves; redirected addresses are never in a sitemap (sitemaps list live core pages only); no chains. Any later cut ships with its redirect. The site has not been deployed yet, so no indexed address is affected today; the rule is in place for the first deploy.
+- Done when: merged, deployed, and a cut address on live answers a permanent redirect.

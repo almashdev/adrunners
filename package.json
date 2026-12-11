@@ -30,7 +30,7 @@
     "e2e": "node --experimental-strip-types --no-warnings scripts/e2e.ts"
   },
   "dependencies": {
-    "@almash/kit": "github:almashdev/almash#kit-v0.28.0",
+    "@almash/kit": "github:almashdev/almash#kit-v0.32.1",
     "date-fns": "4.1.0",
     "lucide-react": "^0.564.0",
     "next": "16.4.6",
