@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { blogTick, aiAsk, syncSeedTexts, type BlogStore, type Post, type PostStatus } from '@almash/kit/blog';
 import { aiAvailable } from '@almash/kit/ai';
+import { aiSpend } from './ai-spend';
 import { rpc } from './db';
 import { env } from '@/lib/env';
 import { NOTES } from '@/features/notes/config';
@@ -34,6 +35,6 @@ export async function runNotes(): Promise<{ seeded: number; writing: boolean }> 
   const seeded = await syncSeedTexts(notesStore, NOTE_SEEDS);
   if (!aiAvailable(process.env) || running) return { seeded, writing: running };
   running = true;
-  void blogTick({ cfg: NOTES, store: notesStore, seeds: {}, ask: aiAsk(process.env) }).finally(() => { running = false; });
+  void blogTick({ cfg: NOTES, store: notesStore, seeds: {}, ask: aiAsk(process.env, { spend: aiSpend }) }).finally(() => { running = false; });
   return { seeded, writing: true };
 }

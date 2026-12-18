@@ -37,5 +37,5 @@ update app.run set status = 'printing' where id = (select id from run1);
 select test.eq('the run due To-do closes when the run moves on', (select count(*) from app.todo where kind = 'run_due' and done_at is null), 0::bigint);
 select test.throws('a run cannot skip a step', format($$update app.run set status = 'done' where id = %L$$, (select id from run1)), 'cannot go from printing to done');
 select test.throws('a run that left planned takes no new request', $$select pg_temp.req('seven@example.test', 'dental')$$, 'That run is closed');
-select test.eq('planning runs twice adds nothing', app.job_runs_plan('2026-11-13'), 0);
+select test.eq('planning runs twice adds nothing', app.job_runs_plan(current_date), 0);
 select test.eq('one run per area per month', (select count(*) from (select area_id, date_trunc('month', run_date) from app.run group by 1, 2 having count(*) > 1) d), 0::bigint);
