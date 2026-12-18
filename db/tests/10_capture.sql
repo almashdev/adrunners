@@ -2,7 +2,7 @@
 select test.suite('10_capture');
 insert into app.staff (id, email, name, role) values ('00000000-0000-0000-0000-0000000000a1', 'sales@example.test', 'Sam Sales', 'sales'),
   ('00000000-0000-0000-0000-0000000000a2', 'fin@example.test', 'Fay Finance', 'finance');
-select app.job_runs_plan('2026-11-13');
+select app.job_runs_plan(current_date);
 create temp table t as select app.capture(jsonb_build_object('kind', 'slot_request', 'name', 'Pat Example', 'business_name', 'Example Dental', 'email', 'Pat@Example.test',
   'area', 'oakville', 'industry', 'dental', 'quantity', '2500', 'estimate_cents', '21000', 'consent_marketing', true,
   'run_id', (select r.id from app.run r join app.area a on a.id = r.area_id where a.slug = 'oakville' order by run_date limit 1))) as r;
