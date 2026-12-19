@@ -103,6 +103,7 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/reconciliation
 - /staff/referral-partners
 - /staff/referral-partners/[id]
+- /staff/reply-channels
 - /staff/runs
 - /staff/self-healing
 - /staff/settings

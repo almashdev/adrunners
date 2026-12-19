@@ -1,6 +1,7 @@
 // REQ-094 staff operations API (server: src/server/mobile/staff-ops.ts, routes: src/features/mobile/routes-staff-ops.ts).
 // Pure TypeScript on the app's get and post, so it runs under node --test.
 import { query, seg, type Answer } from '@almash/kit/native-app/api-core';
+import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import type { Value } from '../api.ts';
 
 type Client = { get: <T>(p: string) => Promise<Answer<T>>; post: <T>(p: string, b?: unknown) => Promise<Answer<T>> };
@@ -19,6 +20,7 @@ export function createOpsApi({ get, post }: Client) {
     dataCheckRemind: (id: string) => post<Msg>('/staff/ops/data-check-remind', { id }),
     emailRules: () => get<{ rows: Array<Record<string, unknown>> }>('/staff/ops/email-rules'),
     emailRule: (template: string, mode: string) => post<Msg>('/staff/ops/email-rule', { template, mode }),
+    replyChannels: () => get<ReplyChannelRow[]>('/staff/ops/reply-channels'),
     heal: () => get<Record<string, unknown>>('/staff/ops/heal'),
     healAct: (b: { what: 'resolve' | 'save_fix' | 'toggle'; incident?: string; note?: string; action?: string; id?: string; enabled?: boolean }) => post<Msg>('/staff/ops/heal-act', b),
     deck: () => get<{ deck: unknown; updates: unknown[] }>('/staff/ops/deck'),
