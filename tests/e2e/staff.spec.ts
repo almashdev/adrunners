@@ -27,7 +27,7 @@ test.describe('staff portal', () => {
     await page.goto(`/staff/bookings/${id}`);
     // the file field works once the page is live (a file set before that has no handler to send it)
     await page.waitForLoadState('networkidle');
-    await page.locator('input[type="file"]').setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: PNG });
+    await page.locator('main input[type="file"]').setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: PNG });
     await expect(page.getByTestId('artwork-files')).toContainText('front.png');
     expect(sql(`select artwork_status from app.slot_booking where id = '${id}'`)).toBe('received');
     expect(sql(`select count(*) from app.todo where kind = 'artwork_missing' and subject_id = '${id}' and done_at is null`)).toBe('0');
@@ -110,14 +110,15 @@ test.describe('staff portal', () => {
     }
   });
 
-  test('a problem report reaches the Logs page', async ({ page }) => {
-    const words = `The runs list looks wrong ${unique('bug')}`;
+  test('a bug report reaches the Logs page', async ({ page }) => {
+    const words = `The runs list looks wrong after I pick a week ${unique('bug')}`;
     await staffSignIn(page, 'finance');
     await page.goto('/staff/runs');
-    await page.getByRole('button', { name: 'Report a problem' }).click();
-    await page.getByLabel(/What went wrong/).fill(words);
-    await page.getByRole('button', { name: 'Send report' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible(); // saved before leaving the page
+    await page.getByTestId('bug-report-open').click();
+    await page.getByTestId('bug-report-happened').fill(words);
+    await page.getByTestId('bug-report-sev-annoying').check();
+    await page.getByRole('button', { name: /send report/i }).click();
+    await expect(page.getByTestId('bug-report-mine')).toBeVisible(); // sent before leaving the page
     await page.goto('/staff/logs');
     await expect(page.getByTestId('bug-list')).toContainText(words);
   });

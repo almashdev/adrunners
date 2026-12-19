@@ -7,13 +7,14 @@ import { checkFlows, type Flow } from "@almash/kit/guide-me";
 // live screen (a data-guide="..." in the code, kit check.ts, as the Almash site's flows.test.ts).
 const ROOT = join(__dirname, "..", "..");
 const SRC = join(ROOT, "src");
+const KIT = join(ROOT, "node_modules", "@almash", "kit", "src");
 const DIR = join(SRC, "features", "guide-me", "flows");
 const code = (d: string): string => readdirSync(d).map((f) => { const p = join(d, f); return statSync(p).isDirectory() ? code(p) : /\.tsx?$/.test(f) ? readFileSync(p, "utf8") : ""; }).join("\n");
 const flows = readdirSync(DIR).map((f) => JSON.parse(readFileSync(join(DIR, f), "utf8")) as Flow);
 
 describe("Guide me step files", () => {
   it("are whole and every element they name is on a live screen", () => {
-    expect(checkFlows(flows, { who: ["admin", "sales", "ops", "finance", "advertiser"], portals: ["staff", "account"], code: code(SRC), bases: { staff: "", account: "" } })).toEqual([]);
+    expect(checkFlows(flows, { who: ["admin", "sales", "ops", "finance", "advertiser"], portals: ["staff", "account"], code: code(SRC) + code(join(KIT, "bug-report")), bases: { staff: "", account: "" } })).toEqual([]);
     expect(flows.length).toBeGreaterThanOrEqual(4);
   });
 });

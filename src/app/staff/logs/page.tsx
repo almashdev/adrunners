@@ -1,11 +1,10 @@
 import Link from 'next/link'
-import { Act } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Logs { activity: Array<{ at: string; kind: string; summary: string; url: string | null; by: string | null }>
-  bugs: Array<{ id: string; at: string; page: string | null; body: string; status: string; by: string | null }>
+  bugs: Array<{ id: string; number: string; at: string; page: string | null; body: string; status: string; by: string | null }>
   errors: Array<{ at: string; path: string | null; message: string; count: number }>
   emails: Array<{ at: string; code: string | null; status: string; provider: string | null; attempts: number; error: string | null }> }
 
@@ -17,18 +16,18 @@ export default async function LogsPage() {
   return (
     <>
       <Live topics={['activity', 'logs']} />
-      <Title sub="Newest first. Admins close problem reports.">Logs</Title>
+      <Title sub="Newest first. Admins triage bug reports on the Bug reports page.">Logs</Title>
       <div className="space-y-5">
         <Panel title="Activity">
           {l.activity.length === 0 ? <Empty>Nothing yet.</Empty> : (
             <ul className="divide-y divide-border">{l.activity.map((a, i) => <li key={i} className="py-2 text-sm">{a.url ? <Link href={a.url} className="font-medium text-black underline underline-offset-2">{a.summary}</Link> : <span className="text-black">{a.summary}</span>}<p className="text-xs text-mid">{when(a.at)}{a.by ? `, ${a.by}` : ''}</p></li>)}</ul>)}
         </Panel>
-        <Panel title="Problem reports">
-          {l.bugs.length === 0 ? <p className="text-sm text-mid">No reports. Use "Report a problem" at the foot of any page.</p> : (
+        <Panel title="Bug reports">
+          {l.bugs.length === 0 ? <p className="text-sm text-mid">No reports. Use "Report a bug" in the header of any page.</p> : (
             <ul className="divide-y divide-border" data-testid="bug-list">{l.bugs.map((b) => (
               <li key={b.id} className="flex flex-wrap items-start justify-between gap-3 py-2 text-sm">
-                <div><p className="whitespace-pre-wrap text-black">{b.body}</p><p className="text-xs text-mid">{b.by ?? 'Staff'}, {when(b.at)}{b.page ? `, on ${b.page}` : ''}</p></div>
-                <div className="flex items-center gap-2"><Badge status={b.status} />{staff.role === 'admin' && b.status === 'open' && <Act action="bug_close" hidden={{ id: b.id, to: 'fixed' }} label="Mark fixed" quiet />}</div>
+                <div><p className="whitespace-pre-wrap text-black"><Link href={`/staff/bug-reports?id=${b.id}`} className="font-medium underline">{b.number}</Link> {b.body}</p><p className="text-xs text-mid">{b.by ?? 'Staff'}, {when(b.at)}{b.page ? `, on ${b.page}` : ''}</p></div>
+                <Badge status={b.status} />
               </li>))}</ul>)}
         </Panel>
         <Panel title="Errors in the browser">

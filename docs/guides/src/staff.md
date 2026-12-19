@@ -213,7 +213,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 
 1. **Visitors** shows the last 24 hours from the site's own beacon: no cookies and no addresses.
 2. **Alerts** shows new requests and leads for you. Press **Mark all as read** when you have seen them.
-3. See something wrong? Press **Report a problem** at the foot of any page, say what happened and press **Send report**.
+3. See something wrong? Press **Report a bug** at the top of any page, say what happened, choose how bad it is and send it.
 
 ## If something goes wrong {#trouble}
 > kind: reference
@@ -233,4 +233,4 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 | "The shared phone line is not connected yet" | Calls and texts start once the Almash hub gives the number; use email until then |
 | A lead you want has an owner | It stays theirs; ask them or an Admin |
 | A To-do will not close | Its cause is still open; finish the slot request or the artwork |
-| A page shows an error after an update | It reloads once by itself; if it stays, press **Report a problem** |
+| A page shows an error after an update | It reloads once by itself; if it stays, press **Report a bug** |

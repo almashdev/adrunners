@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BugButton } from '@/features/staff/Bug'
+import { BugReport } from '@/features/staff/BugReport'
 import { StaffGuide } from '@/features/guide-me/Help'
 import { CallerPopup } from '@/features/staff/Phone'
 import { headers } from 'next/headers'
@@ -37,6 +37,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             <StaffGuide role={staff.role} />
             <span className="text-white/70">{ROLE_LABEL[staff.role]}</span>
             <WhatsNew />
+            <BugReport />
             <form action="/sso/logout" method="post"><button className="min-h-[36px] rounded-lg border border-white/25 px-3 font-semibold">Sign out</button></form>
           </div>
         </div>
@@ -53,7 +54,6 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       </header>
       <TermsPopup terms={terms} />
       <main className="staff-main mx-auto max-w-7xl px-4 py-8">{children}</main>
-      <footer className="mx-auto max-w-7xl px-4 pb-10"><BugButton /></footer>
       <CallerPopup canWrite={staff.role !== 'finance'} />
     </div>
   )
