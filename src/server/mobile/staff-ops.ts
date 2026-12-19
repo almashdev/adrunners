@@ -3,6 +3,7 @@ import { addressKey } from '@almash/kit/security';
 import { adminArchive, adminRead, adminSaveDocument, adminSaveInvestor, adminSendLink, adminVersionGet } from '@almash/kit/investor';
 import { ledgerPdf } from '@almash/kit/ledger/pdf';
 import type { HealStatus } from '@almash/kit/heal';
+import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import type { DeckUpdate } from '@almash/kit/learn';
 import updates from '@/content/deck-updates.json';
 import { deck } from '@/content/deck';
@@ -52,7 +53,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
   const ds = doorStaff(s);
   const admin = s.role === 'admin';
   const key = `${ctx.route.method} ${ctx.route.path}`;
-  const adminOnly = /\/(area-map|terms-publish|email-rules?|heal|heal-act|deck|investors|investors-act|investors-file|investor-version\/:id)$/.test(ctx.route.path);
+  const adminOnly = /\/(area-map|terms-publish|email-rules?|heal|heal-act|reply-channels|deck|investors|investors-act|investors-file|investor-version\/:id)$/.test(ctx.route.path);
   if (adminOnly && !admin) return ctx.fail(NOT_ADMIN, 'refused', 403);
   switch (key) {
     case 'GET /staff/ops/ledger': {
@@ -141,6 +142,9 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       const template = typeof b?.template === 'string' ? b.template.slice(0, 80) : '';
       if (!/^[a-z][a-z0-9_]{1,79}$/.test(template)) return ctx.fail('That email was not found.', 'bad_request', 400);
       try { await rpc('admin_email_rule_set', { p_by: s.id, p: { template, mode } }); return ctx.ok({ message: 'Saved.' }); } catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/reply-channels': {
+      try { return ctx.ok(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {})); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
     }
     case 'GET /staff/ops/heal': {
       try { return ctx.ok(await rpc<HealStatus>('heal_status', { p_by: s.id, p: {} })); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }

@@ -18,6 +18,7 @@
   "/staff/referral-partners": "StaffReferralPartners",
   "/staff/referral-partners/[id]": "StaffReferralPartner",
   "/staff/runs": "StaffRuns",
+  "/staff/reply-channels": "StaffReplyChannels",
   "/staff/self-healing": "StaffSelfHealing",
   "/staff/settings": "StaffSettings",
   "/staff/terms": "StaffTerms",

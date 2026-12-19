@@ -69,7 +69,8 @@ const jobs: Job[] = [
   } },
   // reference platform release 50 port (0045): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
   { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
-  { name: 'admin_digest', every: 15, run: () => sendAdminDigests() }
+  { name: 'admin_digest', every: 15, run: () => sendAdminDigests() },
+  { name: 'reply_watch', every: 1, run: () => rpc('reply_watch') }
 ];
 
 /** The Admin's daily email (kit sql/admin-email-quiet.sql.tmpl): one per Admin with lines waiting, from 07:00 Toronto. */

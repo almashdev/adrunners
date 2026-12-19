@@ -70,6 +70,11 @@ Each crash of the site makes one To do per error (it counts the pages and times)
 
 Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour). A payment that did not go through, a refund waiting for approval, a site alert and your morning and end of day summaries come at once by default. Set each kind in **Settings**, **Emails to you**: at once, daily email or off. Security codes, legal notices, pay and receipts always come at once.
 
+## Reply channels {#reply-channels}
+> blurb: Each way customers write to us, and who waits too long.
+
+**Reply channels** lists each way customers write to us (now the live chat). For each one it shows when the last message came in, when the last reply went out, who answered this week (code, the assistant or a person) and how many messages waited past the window. A message with no reply in 10 minutes also opens a To do for Admins. Answer the visitor, and the row is good again.
+
 ## Promo codes and the advertising terms {#promos}
 > blurb: Codes, and the text advertisers sign.
 
