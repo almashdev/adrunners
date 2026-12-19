@@ -1,5 +1,6 @@
 'use client'
 
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -110,7 +111,7 @@ export function GamePopup() {
           <form onSubmit={play} className="mt-3 space-y-3">
             <p className="text-sm text-black">You won a discount. Where should we send your code?</p>
             <Trap value={form.website} onChange={(v) => setForm({ ...form, website: v })} />
-            <div><label htmlFor="game-email" className="block text-sm font-semibold text-black">Email</label><input id="game-email" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={input} /></div>
+            <div><label htmlFor="game-email" className="block text-sm font-semibold text-black">Email</label><input id="game-email" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={input} /><AppleRelayNote inputId="game-email" className="text-xs text-gray-600" /></div>
             <div><label htmlFor="game-name" className="block text-sm font-semibold text-black">Name (optional)</label><input id="game-name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={input} /></div>
             <div><label htmlFor="game-phone" className="block text-sm font-semibold text-black">Mobile (optional): we call to help plan your first run</label><input id="game-phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={input} /></div>
             <label className="flex items-start gap-3 text-sm text-mid"><input type="checkbox" checked={form.remind} onChange={(e) => setForm({ ...form, remind: e.target.checked })} className="mt-1 h-4 w-4 accent-[var(--brand)]" /><span>Remind me before my code ends.</span></label>

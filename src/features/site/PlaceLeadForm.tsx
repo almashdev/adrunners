@@ -1,5 +1,6 @@
 'use client'
 
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
 import { btn } from './Page'
@@ -24,7 +25,7 @@ export function PlaceLeadForm({ place, service }: { place: string; service: stri
   return (
     <form onSubmit={send} noValidate className="relative mt-3 space-y-3">
       <div><label htmlFor="pl-name" className="mb-1 block text-sm font-semibold text-black">Your name</label><input id="pl-name" autoComplete="name" maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} /></div>
-      <div><label htmlFor="pl-email" className="mb-1 block text-sm font-semibold text-black">Email address</label><input id="pl-email" type="email" autoComplete="email" maxLength={254} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={field} /></div>
+      <div><label htmlFor="pl-email" className="mb-1 block text-sm font-semibold text-black">Email address</label><input id="pl-email" type="email" autoComplete="email" maxLength={254} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={field} /><AppleRelayNote inputId="pl-email" className="text-xs text-gray-600" /></div>
       <div><label htmlFor="pl-business" className="mb-1 block text-sm font-semibold text-black">Business name (optional)</label><input id="pl-business" autoComplete="organization" maxLength={160} value={f.business} onChange={(e) => setF({ ...f, business: e.target.value })} className={field} /></div>
       <Consent id="pl-consent" checked={consent} onChange={setConsent} />
       <Trap value={trap} onChange={setTrap} />

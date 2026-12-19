@@ -1,5 +1,6 @@
 'use client'
 
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
 import { phoneDigits, setting } from '@/lib/site-types'
@@ -165,7 +166,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <input
+                  <input id="rl-contact"
                     type="email"
                     placeholder="Email"
                     aria-label="Email"
@@ -173,7 +174,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
                     value={formState.email}
                     onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                     className={inputClass}
-                  />
+                  /><AppleRelayNote inputId="rl-contact" className="text-xs text-gray-600" />
                   <input
                     type="tel"
                     placeholder="Phone"

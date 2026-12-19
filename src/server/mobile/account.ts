@@ -7,7 +7,7 @@ import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue';
 import { auth, WORDS } from '@/integrations/auth';
 import { payDb, payments } from '@/integrations/payments';
 import { env } from '@/lib/env';
-import { estimate, rateCard } from '@/lib/pricing';
+import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting } from '@/lib/site-types';
 import { PAY_TOKEN, REQUEST_TOKEN, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
@@ -234,7 +234,7 @@ export const accountModule: MobileModule = async (ctx) => {
     case 'POST /request/estimate': {
       const site = await siteData();
       const config = cleanConfig(((await readJson(req)) ?? {}).config, site);
-      return config ? ctx.ok(estimate(rateCard(site), config)) : ctx.fail('That estimate could not be read.', 'bad_request', 400);
+      return config ? ctx.ok({ ...estimate(rateCard(site), config), nudge: printNudge(rateCard(site), config) }) : ctx.fail('That estimate could not be read.', 'bad_request', 400);
     }
     case 'POST /request/draft': {
       const body = (await readJson(req, 2_000)) ?? {};

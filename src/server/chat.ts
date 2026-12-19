@@ -1,4 +1,5 @@
 import 'server-only';
+import { HOLD } from '@/features/chat/topics';
 import { rulesAgent, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
 import { cleanLead } from '@almash/kit/track';
 import { env } from '@/lib/env';
@@ -60,6 +61,8 @@ export async function adrunnersChat(): Promise<BrandChat> {
     ].join('\n'),
     allowed: () => ({ cents: [], percents: [] }),
     neverSay: ['guarantee', 'discount', 'free'],
+    // Instant reply (REQ-103): a problem or payment question reads a fixed answer at once, then a person replies.
+    hold: HOLD,
     tools: { runs },
     faqs: [
       { topic: 'pricing', test: /\b(price|prices|pricing|cost|how much|rates?|quote)\b/, reply: () => 'The calculator on our home page and the Pricing page, at /pricing, give the price for your area, slot and quantity. Send a slot request at /request and the team replies with a quote.' },

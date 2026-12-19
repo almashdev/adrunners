@@ -1,5 +1,6 @@
 'use client'
 
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
@@ -173,7 +174,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                 />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <input
+                <input id="rl-estimate"
                   type="email"
                   placeholder="Email"
                   required
@@ -182,7 +183,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                     setFormState({ ...formState, email: e.target.value })
                   }
                   className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
-                />
+                /><AppleRelayNote inputId="rl-estimate" className="text-xs text-gray-600" />
                 <input
                   type="tel"
                   placeholder="Phone"

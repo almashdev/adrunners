@@ -3,7 +3,7 @@
 import { useId, useState } from 'react'
 import { useFadeUp } from '@/features/site/hooks/useFadeUp'
 import { emitTrack } from '@almash/kit/track/emit'
-import { estimate, type EstimateTab } from '@/lib/pricing'
+import { estimate, printNudge, type EstimateTab } from '@/lib/pricing'
 import { useSite } from './SiteContext'
 import { EstimateModal } from './EstimateModal'
 import { CALC_HEADER } from './home-copy'
@@ -43,6 +43,7 @@ export function Calculator() {
     ...(showDist && { areas: selectedAreas, distQuantity: distQty, frequency }),
   }
   const { printPrice, distPrice, bundleDiscount, total } = estimate(card, config)
+  const nudge = printNudge(card, config)
 
   const toggleArea = (area: string) => {
     setSelectedAreas((prev) =>
@@ -274,6 +275,12 @@ export function Calculator() {
                   )}
                 </div>
 
+                {nudge && (
+                  <p className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-white/10 p-3 text-xs text-white/80" role="status" data-testid="estimate-upsell">
+                    <span className="min-w-[10rem] flex-1">{nudge.text}</span>
+                    <button type="button" className="font-semibold text-brand underline" onClick={() => setPrintQty(printQty + nudge.addQty)} data-testid="estimate-upsell-add">{nudge.button}</button>
+                  </p>
+                )}
                 {/* Total */}
                 <div className="my-5 rounded-lg border border-brand/30 bg-white/6 p-4">
                   <span className="text-xs text-white/50">Estimated Total</span>

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { whitePng } from '../fixtures/png';
+import { STAFF_NOTES } from '../../src/features/whats-new/notes';
 
 /** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. Entrance fades are let finish first: a frame
  * caught half way through a fade is not what a reader sees (endless loops such as the marquee are left running). */
@@ -33,11 +34,11 @@ export function emailLink(to: string, code: string): string {
 export async function staffSignIn(page: Page, role: 'admin' | 'sales' | 'operations' | 'finance', o: { showNews?: boolean } = {}) {
   await page.request.post(`${process.env.E2E_CONTROL_URL}/become`, { data: { role } });
   // the "What's new" pop-up opens once for a person who has not seen the release and blocks the page behind it: the tests
-  // that are not about it start with every staff row marked as having seen it
+  // that are not about it start with every staff row marked as having seen every release in the notes (a hard-coded id broke the suite the day a newer note shipped)
   await page.goto('/staff');
   // the staff row may only exist after the first visit, so mark it now and load the page again (a pop-up that already
   // opened has marked itself, the reload then shows none)
-  if (!o.showNews) { sql(`insert into app.staff_release_seen (staff_id, release) select id, 'p2026-12-05' from app.staff on conflict do nothing`); await page.reload(); }
+  if (!o.showNews) { sql(`insert into app.staff_release_seen (staff_id, release) select id, r from app.staff, unnest(array[${STAFF_NOTES.map((n) => `'${n.release}'`).join(',')}]) as r on conflict do nothing`); await page.reload(); }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page).toHaveURL(/\/staff/);
 }
