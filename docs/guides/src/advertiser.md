@@ -16,6 +16,8 @@ sort: 10
 
 > Tip: **Still needed** beside the button lists anything missing. What you typed is kept.
 
+> Tip: In the price calculator, a tip says how many more pieces reach the next volume price, with a button that adds them. An Apple Hide My Email address may not get our messages: use your real email.
+
 ## Make an account {#account}
 > blurb: Every request, its status and run date, and your artwork.
 

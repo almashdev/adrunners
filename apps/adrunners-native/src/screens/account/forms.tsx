@@ -6,6 +6,7 @@ import { space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { dollars, EMAIL, requestMissing } from './util';
+import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 type Props = { props?: Record<string, string | number | boolean | null> };
 const MARKETING = 'Send me AdRunners tips and offers by email. You can unsubscribe with one click.';
@@ -22,6 +23,7 @@ function useContactFields(withBusiness: boolean) {
       <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
       <Field label={withBusiness ? 'Business name' : 'Business name (optional)'} value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
       <Field label="Email address" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
+      {isAppleRelay(f.email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
       <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
     </>);
   return { f, fields, missing };
@@ -131,6 +133,7 @@ function Calculator({ o }: { o: RequestOptions }) {
         {est ? (<>
           <KV k="Printing" v={showPrint ? dollars(est.printPrice) : null} /><KV k="Distribution" v={showDist ? dollars(est.distPrice) : null} />
           <KV k="Bundle discount" v={est.bundleDiscount ? `-${dollars(est.bundleDiscount)}` : null} /><KV k="Estimated total" v={dollars(est.total)} strong />
+          {est.nudge ? <View style={{ gap: space.xs }} accessibilityRole="summary" testID="estimate-upsell"><P>{est.nudge.text}</P><Button kind="quiet" title={est.nudge.button} onPress={() => setPrintQty(String((Number(printQty) || 0) + est.nudge!.addQty))} /></View> : null}
         </>) : null}
       </View>
       <P quiet>{o.estimate_note}</P>
@@ -235,6 +238,7 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
       <Field label="Business name" value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
       <View>
         <Field label="Email" value={f.email} onChangeText={set('email')} onBlur={saveDraft} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
+        {isAppleRelay(f.email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
         <P quiet>If you do not finish, we send one reminder email with a link back to this form.</P>
       </View>
       <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />

@@ -5,6 +5,7 @@ import { space, type } from '../../theme';
 import { go } from '../../nav';
 import { api } from '../../session';
 import { missingLead } from './lead';
+import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 /** The short form on a distribution page for a place without a run (the website's PlaceLeadForm): a lead tagged with the place and the service. */
 export function PlaceLeadForm({ props }: { props?: Record<string, string | number | boolean | null> }) {
@@ -27,6 +28,7 @@ export function PlaceLeadForm({ props }: { props?: Record<string, string | numbe
     <View style={{ gap: space.m }}>
       <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" maxLength={120} enterKeyHint="next" />
       <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" inputMode="email" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" maxLength={254} enterKeyHint="next" />
+      {isAppleRelay(email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
       <Field label="Business name (optional)" value={business} onChangeText={setBusiness} autoComplete="organization" textContentType="organizationName" maxLength={160} enterKeyHint="send" />
       <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start' }}>
         <Switch value={consent} onValueChange={setConsent} accessibilityLabel="Send me AdRunners tips and offers by email" />

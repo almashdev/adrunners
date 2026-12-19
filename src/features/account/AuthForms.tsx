@@ -1,5 +1,6 @@
 'use client'
 
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import Link from 'next/link'
 import { useActionState, useEffect, useState, type ReactNode } from 'react'
 import { resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
@@ -30,7 +31,7 @@ function Password({ id, name = 'password', autoComplete, text }: { id: string; n
 }
 
 function Email({ id, value }: { id: string; value?: string }) {
-  return (<div><label htmlFor={id} className={label}>Email address</label><input id={id} name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} defaultValue={value ?? ''} className={field} /></div>)
+  return (<div><label htmlFor={id} className={label}>Email address</label><input id={id} name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} defaultValue={value ?? ''} className={field} /><AppleRelayNote inputId={id} className="text-xs text-gray-600" /></div>)
 }
 
 /** The bot check and the hidden trap field, on every public sign-in form. A new widget answer is asked for after each reply. */

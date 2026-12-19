@@ -11,6 +11,7 @@ import type { RouteProps } from '../registry';
 import { acct, Loading, Missing, Page, Says, useLoad, type Said } from './controls';
 import { queryOf, safeNext, signUpMissing, EMAIL } from './util';
 import { setReset, takeReset } from './reset';
+import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 const device = () => Device.modelName ?? 'Phone';
 
@@ -100,6 +101,7 @@ export function SignUpScreen(_: RouteProps) {
         <View style={{ gap: space.m }}>
           <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
           <Field label="Email address" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
+          {isAppleRelay(f.email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
           <Field label="Password (10 characters or more)" value={f.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" textContentType="newPassword" maxLength={200} />
           <Missing items={missing} tried={tried} />
           <Says said={said} />

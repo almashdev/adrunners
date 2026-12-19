@@ -1,3 +1,4 @@
+import { upsell } from '@almash/kit/upsell';
 import type { SiteData } from './site-types';
 
 // The estimate maths of the original site, unchanged. The numbers come from the rate card rows (app.rate, app.area,
@@ -50,4 +51,25 @@ export function estimate(c: RateCard, cfg: EstimateConfig): Estimate {
   const subtotal = printPrice + distPrice;
   const bundleDiscount = cfg.tab === 'Bundle Both' ? Math.round(subtotal * c.bundle_discount) : 0;
   return { printPrice, distPrice, bundleDiscount, total: subtotal - bundleDiscount };
+}
+
+export interface Nudge { text: string; button: string; addQty: number }
+const num = (n: number) => n.toLocaleString('en-CA');
+const cents = (d: number) => `${(d * 100).toFixed(1).replace(/\.0$/, '')} cents`;
+/**
+ * REQ-103 (kit upsell): "Add 500 more and the 5,000 volume price applies". From the rate card's own quantity breaks and the same
+ * calcPrintPrice, so the nudge is never worked out apart from the estimate. Printing only (distribution has no breaks).
+ */
+export function printNudge(c: RateCard, cfg: EstimateConfig): Nudge | null {
+  if (cfg.tab !== 'Printing' && cfg.tab !== 'Bundle Both') return null;
+  const q = Math.min(c.qty_max, Math.max(c.qty_min, Math.round(Number(cfg.printQuantity) || c.qty_min)));
+  const price = (n: number) => calcPrintPrice(c, n, cfg.size ?? '', cfg.color ?? '', cfg.sides ?? '', cfg.paper ?? '');
+  const now = price(q);
+  // a break may make the whole order cheaper than now: the decision never sees a price below today's, the words say it
+  const steps = c.qty_breaks.filter(([t]) => t > q && t <= c.qty_max).map(([t]) => ({ at: t, priceCents: Math.max(price(t), now) * 100, name: `${num(t)} volume price`, maxAdd: Math.max(c.qty_step, Math.round(t * 0.2)) }));
+  const u = upsell({ units: q, totalCents: now * 100, steps });
+  if (!u) return null;
+  const extra = price(u.toUnits) - now;
+  const more = extra > 0 ? `for $${num(extra)} more in total` : extra < 0 ? `and the total is $${num(-extra)} lower` : 'at no extra cost';
+  return { text: `Add ${num(u.addUnits)} more and the ${u.step} applies, ${more}. Each costs about ${cents(price(u.toUnits) / u.toUnits)} instead of ${cents(now / q)}.`, button: `Add ${num(u.addUnits)}`, addQty: u.addUnits };
 }

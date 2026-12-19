@@ -20,7 +20,7 @@ export interface RateCard { print_base: Record<string, number>; color_mult: Reco
 export interface RequestOptions { areas: Array<{ slug: string; name: string; runs: RunOpt[] }>; slot_types: Array<{ id: string; name: string }>; industries: Array<{ id: string; name: string }>;
   card: RateCard; bundle_tiers: Array<[number, number]>; months_max: number; reply_promise: string; estimate_note: string; support_email: string; phone: string }
 export interface EstimateConfig { tab: 'Printing' | 'Distribution' | 'Bundle Both'; size?: string; color?: string; sides?: string; paper?: string; printQuantity?: number; areas?: string[]; distQuantity?: number; frequency?: string }
-export interface Estimate { printPrice: number; distPrice: number; bundleDiscount: number; total: number }
+export interface Estimate { printPrice: number; distPrice: number; bundleDiscount: number; total: number; nudge?: { text: string; button: string; addQty: number } | null }
 
 export interface MyRequest { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
   artwork_status: string; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;

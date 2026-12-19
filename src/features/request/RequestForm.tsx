@@ -1,5 +1,6 @@
 'use client'
 
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { emitTrack } from '@almash/kit/track/emit'
@@ -137,7 +138,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
       </fieldset>
       <div><label className={label} htmlFor="rq-name">Your name</label><input id="rq-name" className={input} autoComplete="name" value={f.name} onChange={set('name')} /></div>
       <div><label className={label} htmlFor="rq-business">Business name</label><input id="rq-business" className={input} autoComplete="organization" value={f.business} onChange={set('business')} /></div>
-      <div><label className={label} htmlFor="rq-email">Email</label><input id="rq-email" className={input} type="email" autoComplete="email" value={f.email} onChange={set('email')} onBlur={saveDraft} /><p className="mt-1 text-xs text-black/70">If you do not finish, we send one reminder email with a link back.</p></div>
+      <div><label className={label} htmlFor="rq-email">Email</label><input id="rq-email" className={input} type="email" autoComplete="email" value={f.email} onChange={set('email')} onBlur={saveDraft} /><AppleRelayNote inputId="rq-email" className="text-xs text-gray-600" /><p className="mt-1 text-xs text-black/70">If you do not finish, we send one reminder email with a link back.</p></div>
       <div><label className={label} htmlFor="rq-phone">Phone (optional)</label><input id="rq-phone" className={input} type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>
       <div className="md:col-span-2"><label className={label} htmlFor="rq-message">Anything we should know (optional)</label><textarea id="rq-message" className={input} rows={3} value={f.message} onChange={set('message')} /></div>
       <label className="flex items-start gap-3 text-sm text-mid md:col-span-2">
