@@ -28,12 +28,23 @@ export async function POST(req: Request) {
     const store = await storage()
     if (r.shots.length && !store) return Response.json({ ok: false, message: 'Pictures cannot be kept right now. Send the report without them.' }, { status: 503, headers: H })
     const shots: Shot[] = []
-    for (const s of r.shots) {
-      const path = bugShotKey(r.report.id, s.ext)
-      await store!.put(path, s.bytes, s.mime)
-      shots.push({ path, mime: s.mime, bytes: s.bytes.length, kind: s.kind })
+    const put = async () => {
+      for (const s of r.shots) {
+        const path = bugShotKey(r.report.id, s.ext)
+        await store!.put(path, s.bytes, s.mime)
+        shots.push({ path, mime: s.mime, bytes: s.bytes.length, kind: s.kind })
+      }
     }
-    const out = await rpc<{ id: string; number: string }>('bug_report_create', { p_by: staff.id, p: { ...r.report, portal: 'staff', screenshots: shots } })
+    // The database checks the 20 a day limit and the report. Pictures are stored first (their keys go in the report), so if
+    // the report is refused the stored pictures are deleted again.
+    let out: { id: string; number: string }
+    try {
+      await put()
+      out = await rpc<{ id: string; number: string }>('bug_report_create', { p_by: staff.id, p: { ...r.report, portal: 'staff', screenshots: shots } })
+    } catch (e) {
+      await Promise.all(shots.map((s) => store!.delete(s.path).catch(() => null)))
+      throw e
+    }
     return Response.json({ ok: true, data: out }, { headers: H })
   } catch (e) {
     return Response.json({ ok: false, message: words(e, 'The report was not sent.') }, { status: 400, headers: H })

@@ -29,9 +29,7 @@ export const FUNCTIONS = {
   area_map_for: { p_slug: 'text' },
   artwork_add: { p: 'jsonb', p_auth: 'uuid', p_staff: 'uuid' },
   artwork_file_for: { p_id: 'uuid', p_auth: 'uuid', p_staff: 'uuid' },
-  bug_report_approvals: {  },
   bug_report_create: { p_by: 'uuid', p: 'jsonb' },
-  bug_report_decide: { p_by: 'uuid', p_id: 'uuid', p_approve: 'boolean', p_reason: 'text' },
   bug_report_row: { b: 'app.bug_report', p_full: 'boolean' },
   bug_report_staff: { p_by: 'uuid', ok: 'undefined', admin: 'undefined', name: 'undefined' },
   bug_report_update: { p_by: 'uuid', p: 'jsonb' },
@@ -271,9 +269,7 @@ export interface FnArgs {
   area_map_for: { p_slug: string };
   artwork_add: { p: Json; p_auth?: string | null; p_staff?: string | null };
   artwork_file_for: { p_id: string; p_auth?: string | null; p_staff?: string | null };
-  bug_report_approvals: {  };
   bug_report_create: { p_by: string; p: Json };
-  bug_report_decide: { p_by: string; p_id: string; p_approve: boolean; p_reason: string };
   bug_report_row: { b: unknown; p_full: boolean };
   bug_report_staff: { p_by: string; ok: unknown; admin: unknown; name: unknown };
   bug_report_update: { p_by: string; p: Json };
@@ -511,9 +507,7 @@ export interface FnReturns {
   area_map_for: Json;
   artwork_add: Json;
   artwork_file_for: Json;
-  bug_report_approvals: Json;
   bug_report_create: Json;
-  bug_report_decide: Json;
   bug_report_row: Json;
   bug_report_staff: unknown;
   bug_report_update: Json;
@@ -755,6 +749,7 @@ export interface Tables {
   booking_fee: { id: string; booking_id: string; kind: string; amount_cents: number; change_ask_id: string | null; evidence_state: string; override_reason: string | null; override_by: string | null; created_at: string };
   brand: { id: string; name: string; hours_line: string | null; active: boolean };
   bug_report: { id: string; number: number; reporter_id: string; portal: string; happened: string; expected: string | null; steps: string | null; severity: string; page_path: string; context: Json; client_logs: Json; screenshots: Json; status: string; admin_notes: string | null; fixed_in: string | null; status_changed_at: string | null; status_changed_by: string | null; created_at: string; updated_at: string };
+  bug_report_old: { id: string; staff_id: string | null; page: string | null; body: string; status: string; created_at: string; closed_at: string | null };
   call_script: { id: string; brand_id: string | null; kind: string; code: string; title: string; body: Json };
   campaign: { id: string; number: string; advertiser_id: string; created_at: string };
   change_ask: { id: string; booking_id: string; kind: string; run_id: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_booking_id: string | null; decided_by: string | null; decided_at: string | null; created_at: string };

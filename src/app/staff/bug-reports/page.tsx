@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { BUG_SEVERITY_LABEL, BUG_STATUS_LABEL } from '@almash/kit/bug-report'
 import { Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { rpc } from '@/server/db'
-import { requireStaff } from '@/server/staff'
+import { door, requireStaff } from '@/server/staff'
 
 export const metadata = { title: 'Bug reports' }
 type Log = { at: string; kind: string; msg: string; url?: string; status?: number }
@@ -17,6 +17,8 @@ const field = 'w-full rounded-lg border border-border bg-white px-3 py-2 text-sm
 export default async function BugReports({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   const sp = await searchParams
   const staff = await requireStaff('/staff/bug-reports')
+  // the database rule (bug_report_staff): an Admin or the owner triages
+  const isAdmin = staff.role === 'admin' || (await door<{ owner?: boolean }>(staff, 'staff_read', 'whoami')).owner === true
   if (sp.id) {
     if (!/^[0-9a-f-]{36}$/.test(sp.id)) notFound()
     const b = await rpc<Row>('bug_reports_read', { p_by: staff.id, p: { id: sp.id } }).catch(() => null)
@@ -45,7 +47,7 @@ export default async function BugReports({ searchParams }: { searchParams: Promi
             {b.client_logs?.length ? <div className="overflow-x-auto"><table className="text-sm"><tbody>{b.client_logs.map((l, i) => <tr key={i}><td className="whitespace-nowrap pr-3">{when(l.at)}</td><td className="pr-3">{l.kind}{l.status ? ` ${l.status}` : ''}</td><td className="break-words">{l.msg}</td></tr>)}</tbody></table></div> : <p className="text-sm text-mid">None were recorded.</p>}
           </Panel>
           <Panel title="Browser"><pre className="whitespace-pre-wrap break-words text-xs">{JSON.stringify(b.context ?? {}, null, 2)}</pre></Panel>
-          {staff.role === 'admin' ? <Panel title="Triage">
+          {isAdmin ? <Panel title="Triage">
             <form action={save} className="flex max-w-xl flex-col gap-3 text-sm">
               <input type="hidden" name="id" value={b.id} />
               <label className="flex flex-col gap-1">Status <select name="status" defaultValue={b.status} className={field}>{Object.entries(BUG_STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -61,7 +63,7 @@ export default async function BugReports({ searchParams }: { searchParams: Promi
   const r = await rpc<{ reports: Row[] }>('bug_reports_read', { p_by: staff.id, p: {} })
   return (
     <>
-      <Title sub={staff.role === 'admin' ? 'Everything staff sent with Report a bug, newest first.' : 'The bugs you reported, newest first, and where each one stands.'}>Bug reports</Title>
+      <Title sub={isAdmin ? 'Everything staff sent with Report a bug, newest first.' : 'The bugs you reported, newest first, and where each one stands.'}>Bug reports</Title>
       {r.reports.length ? <Table head={['Report', 'How bad', 'What happened', 'Status', 'Sent']}>
         {r.reports.map((b) => <tr key={b.id}><td className={td}><Link href={`/staff/bug-reports?id=${b.id}`} className="font-medium underline">{b.number}</Link></td><td className={td}>{BUG_SEVERITY_LABEL[b.severity]}</td><td className={`${td} break-words`}>{b.happened}</td><td className={td}><Status s={b.status} /></td><td className={`${td} whitespace-nowrap`}>{when(b.created_at)}</td></tr>)}
       </Table> : <p className="text-sm text-mid">No bug reports yet.</p>}

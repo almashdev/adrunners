@@ -7,6 +7,12 @@ select test.throws('a report needs 30 characters', $$select app.bug_report_creat
 select test.throws('only an Admin triages a report', format($$select app.bug_report_update('00000000-0000-0000-0000-0000000000b2', '{"id":"%s","status":"fixed"}')$$, (select id from app.bug_report)), 'Admin');
 select app.bug_report_update('00000000-0000-0000-0000-0000000000b1', jsonb_build_object('id', (select id from app.bug_report), 'status', 'fixed'));
 select test.eq('an Admin marks it fixed', (select status from app.bug_report), 'fixed');
+select test.ok('a report raises the Admin alert', exists (select 1 from app.alert where code = 'bug_report' and url like '/staff/bug-reports?id=%'));
+-- rollback safety: the old door cases still work, on the kit table
+select app.door('00000000-0000-0000-0000-0000000000a2', 'aal2', 'staff_do', 'bug_report', '{"body":"Old app: the button does nothing","page":"/staff/runs"}');
+select test.eq('the old door case creates a report on the kit table', (select count(*) from app.bug_report where happened like 'Old app:%' and status = 'new'), 1::bigint);
+select app.door('00000000-0000-0000-0000-0000000000b1', 'aal2', 'admin_do', 'bug_close', format('{"id":"%s","to":"fixed"}', (select id from app.bug_report where happened like 'Old app:%'))::jsonb);
+select test.eq('the old close case sets fixed', (select status from app.bug_report where happened like 'Old app:%'), 'fixed');
 select app.client_error_add('{"message":"x is not a function","path":"/pricing"}');
 select app.client_error_add('{"message":"x is not a function","path":"/pricing"}');
 select test.eq('the same browser error counts up instead of filling the table', (select count(*) || '/' || max(count) from app.client_error), '1/2');

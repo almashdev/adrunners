@@ -1,8 +1,11 @@
 -- 0069: Report a bug from the kit (kit 0.38.0, almash REQ-055). The staff portal's Report a problem was an inline form with no
 -- pictures, logs or severity, and not a pop-up that fits a phone. It becomes the kit's Report a bug: the old table is
--- renamed, the kit table (sql/bug-report.sql.tmpl, filled with app.staff, s.active and (s.owner or s.role = 'admin')) is made, the
--- old reports are copied over (a report with no reporter is not copied: it has no one to belong to), the old table is dropped,
--- and the Logs read and the door lose their old report cases. Heal escalation (0045) already files into the kit table when it exists.
+-- renamed to app.bug_report_old and KEPT (not dropped), the kit table (sql/bug-report.sql.tmpl, filled with app.staff, s.active and
+-- (s.owner or s.role = 'admin')) is made, and the old reports are copied over (a report with no reporter is not copied: it has no one
+-- to belong to). Rollback safety: the old image and older native builds still call the door cases staff_do:bug_report and
+-- admin_do:bug_close, so both stay and now work on the kit table (a report is created, a close sets fixed or won't fix). The old
+-- table and those two door cases are removed in a later release, once no old image or native build is left. Heal escalation (0045)
+-- already files into the kit table when it exists. The hub inbox functions are not made: the hub inbox is not wired here.
 
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
@@ -125,6 +128,8 @@ begin
     insert into app.todo (title, due, priority, source)
     values (left(format('Bug BR-%s blocks %s''s work: %s', b.number, coalesce(w.name, 'a staff member'), b.happened), 200), current_date, 1, 'bug:' || b.id::text);
   end if;
+  perform app.alert_raise('bug_report', 'New bug report from staff', left(format('BR-%s: %s', b.number, b.happened), 140), '/staff/bug-reports?id=' || b.id);
+  perform app.live_bump(array['logs']);
   return jsonb_build_object('id', b.id, 'number', 'BR-' || b.number);
 end $$;
 
@@ -151,38 +156,26 @@ begin
   return app.bug_report_row(b, true);
 end $$;
 
--- The hub's Admin inbox (kit internal/bridge.ts APPROVAL shape, kind bug_report): every report still new.
-create function app.bug_report_approvals() returns setof jsonb
-language sql stable security definer set search_path = app, pg_temp as $$
-  select jsonb_build_object('id', 'bug_report:' || b.id, 'kind', 'bug_report', 'title', left(format('Bug BR-%s (%s): %s', b.number, replace(b.severity, '_', ' '), b.happened), 140),
-      'detail', b.page_path, 'money', false, 'decide', 'hub', 'role', 'admin', 'requested_by', (select s.name from app.staff s where s.id = b.reporter_id),
-      'url', '/admin/bug-reports/' || b.id, 'raised_at', b.created_at)
-    from app.bug_report b where b.status = 'new' order by b.created_at desc limit 200
-$$;
--- approve: triaged; decline (reason): won't fix, the reason kept in the notes
-create function app.bug_report_decide(p_by uuid, p_id uuid, p_approve boolean, p_reason text) returns jsonb
-language plpgsql security definer set search_path = app, pg_temp as $$
-begin
-  return app.bug_report_update(p_by, jsonb_build_object('id', p_id, 'status', case when p_approve then 'triaged' else 'wont_fix' end)
-    || case when p_reason is not null then jsonb_build_object('note', p_reason) else '{}'::jsonb end);
-end $$;
+-- The Admin alert rule: the old door case called alert_raise('bug_report', ...) but no such rule was ever seeded, so it raised nothing.
+insert into app.alert_rule (rule, label, grp, who, tier, topic, enabled, fixed, hint) values
+  ('bug_report', 'New bug report from staff', 'site', array['admin'], 'normal', 'site', true, false, 'Triage it on Staff > Bug reports.')
+on conflict (rule) do nothing;
 
 do $$ declare f text; begin
   foreach f in array array['app.bug_report_staff(uuid)', 'app.bug_report_row(app.bug_report, boolean)', 'app.bug_reports_read(uuid, jsonb)', 'app.bug_report_create(uuid, jsonb)',
-                           'app.bug_report_update(uuid, jsonb)', 'app.bug_report_approvals()', 'app.bug_report_decide(uuid, uuid, boolean, text)'] loop
+                           'app.bug_report_update(uuid, jsonb)'] loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;
 end $$;
 
--- The old reports, kept with their dates and status (open is new, closed is won't fix)
+-- The old reports (the old table stays), copied with their dates and status (open is new, closed is won't fix)
 insert into app.bug_report (id, reporter_id, portal, happened, severity, page_path, status, created_at, updated_at, status_changed_at)
 select o.id, o.staff_id, 'staff',
        case when char_length(btrim(o.body)) < 30 then btrim(o.body) || ' (sent with the old short form, no more detail kept)' else btrim(o.body) end,
        'annoying', coalesce(nullif(left(split_part(split_part(coalesce(o.page, ''), '?', 1), '#', 1), 500), ''), '/'),
        case o.status when 'open' then 'new' when 'fixed' then 'fixed' else 'wont_fix' end, o.created_at, coalesce(o.closed_at, o.created_at), o.closed_at
   from app.bug_report_old o where o.staff_id is not null;
-drop table app.bug_report_old;
 
 -- The Logs page lists the newest reports; triage is on the Bug reports page
 create or replace function app.staff_logs() returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
@@ -196,7 +189,7 @@ create or replace function app.staff_logs() returns jsonb language sql stable se
     'emails', (select coalesce(jsonb_agg(x), '[]') from (select jsonb_build_object('at', o.created_at, 'code', o.code, 'status', o.status, 'provider', o.provider, 'attempts', o.attempts, 'error', o.last_error) x
                from app.notification_outbox o order by o.created_at desc limit 50) q)) $$;
 
--- The door no longer takes a report or closes one: both go through the kit's functions
+-- The door keeps both old cases for the old image and older native builds, now on the kit table (removed in a later release)
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$when 'staff_do:bug_report' then
       if nullif(btrim(p ->> 'body'), '') is null then raise exception 'Say what went wrong.' using errcode = 'P0001'; end if;
       insert into app.bug_report (staff_id, page, body) values (p_staff, case when p ->> 'page' ~ '^/[^ ]*$' then left(p ->> 'page', 300) end, left(btrim(p ->> 'body'), 4000));
@@ -205,6 +198,14 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
     when 'admin_do:bug_close' then
       update app.bug_report set status = case when p ->> 'to' = 'fixed' then 'fixed' else 'closed' end, closed_at = now() where id = (p ->> 'id')::uuid and status = 'open';
       perform app.live_bump(array['logs']); return jsonb_build_object('ok', true);
-    $o$, '');
+    $o$, $n$when 'staff_do:bug_report' then
+      if nullif(btrim(p ->> 'body'), '') is null then raise exception 'Say what went wrong.' using errcode = 'P0001'; end if;
+      perform app.bug_report_create(p_staff, jsonb_build_object('severity', 'annoying', 'page_path', coalesce(case when p ->> 'page' ~ '^/[^ ]*$' then p ->> 'page' end, '/'),
+        'happened', case when char_length(btrim(p ->> 'body')) < 30 then btrim(p ->> 'body') || ' (sent with the old short form, no more detail kept)' else left(btrim(p ->> 'body'), 4000) end));
+      return jsonb_build_object('ok', true);
+    when 'admin_do:bug_close' then
+      perform app.bug_report_update(p_staff, jsonb_build_object('id', p ->> 'id', 'status', case when p ->> 'to' = 'fixed' then 'fixed' else 'wont_fix' end));
+      perform app.live_bump(array['logs']); return jsonb_build_object('ok', true);
+    $n$);
 
 update app.schema_marker set version = 69, applied_at = now();
