@@ -50,7 +50,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 ## Logs, the academy and the deck {#logs}
 > blurb: Problems, training and investors.
 
-1. **Logs** shows the latest activity, **Problem reports**, **Errors in the browser** and the **Email outbox**. Press **Mark fixed** when a report is fixed.
+1. **Logs** shows the latest activity, **Bug reports**, **Errors in the browser** and the **Email outbox**. Open a report to set its status on the Bug reports page.
 2. **Academy setup** sets the pass mark (80% by default) and the gate, shows everyone's **Progress** and lets you edit a lesson or a question (**Save lesson**, **Save question**).
 3. **Investor deck** shows the slides and the **Investor updates** written from each release note.
 

@@ -310,7 +310,7 @@ try {
   // staff tools
   const cerr = await fetch(`${BASE}/api/client-error`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ message: 'x is not a function for pat@example.test 4165550101', path: '/pricing' }) });
   ok('a browser error is recorded without the address or the number in it', cerr.status === 200 && sql(`select message from app.client_error`) === 'x is not a function for [email] [number]');
-  sql(`select app.door((select id from app.staff where email = 'finance@example.test'), 'aal2', 'staff_do', 'bug_report', '{"page":"/staff/runs","body":"Smoke report: the runs list"}')`);
+  sql(`select app.bug_report_create((select id from app.staff where email = 'finance@example.test'), '{"page_path":"/staff/runs","happened":"Smoke report: the runs list is empty","severity":"annoying"}')`);
   const logs = await (await get('/staff/logs', { cookie: admin })).text();
   ok('the Logs page shows the report, the browser error and the email outbox without addresses', logs.includes('Smoke report: the runs list') && logs.includes('x is not a function') && logs.includes('advertiser_request_received') && !logs.includes('pat@example.test'));
   for (const p of ['/staff/phone', '/staff/seo', '/staff/places', '/staff/logs']) for (const [role, cookie] of [['admin', admin], ['finance', finance0]] as const) { const r = await get(p, { cookie }); ok(`${role}: ${p} answers 200 without an error`, r.status === 200 && !/Application error|Internal Server Error/.test(await r.text()), String(r.status)); }

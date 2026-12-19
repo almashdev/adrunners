@@ -1,0 +1,3 @@
+# 0069: Report a bug from the kit
+
+From the kit (kit 0.38.0, almash REQ-055). The staff header gets the kit's Report a bug pop-up (a picture of the page, what happened, how bad, the last errors, up to six pictures) in place of the inline Report a problem form, so it fits a 360 px phone. The kit table replaces `app.bug_report`: old reports are copied (open is new, closed is won't fix; one with no reporter is not copied), then the old table is dropped. `app.staff_logs` reads the new table, and the door loses `staff_do:bug_report` and `admin_do:bug_close`. Triage is on `/staff/bug-reports`; pictures are served through `/api/bug-report` after a permission check. `app.bug_report_approvals()` (hub inbox) is not wired into `app.internal_approvals()` yet.
