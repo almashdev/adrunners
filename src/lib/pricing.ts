@@ -70,6 +70,8 @@ export function printNudge(c: RateCard, cfg: EstimateConfig): Nudge | null {
   const u = upsell({ units: q, totalCents: now * 100, steps });
   if (!u) return null;
   const extra = price(u.toUnits) - now;
-  const more = extra > 0 ? `for $${num(extra)} more in total` : extra < 0 ? `and the total is $${num(-extra)} lower` : 'at no extra cost';
+  // on the Bundle tab the total also holds distribution and the bundle discount: the words speak of the printing only
+  const of = cfg.tab === 'Bundle Both' ? 'for the printing' : 'in total';
+  const more = extra > 0 ? `for $${num(extra)} more ${of}` : extra < 0 ? `and ${cfg.tab === 'Bundle Both' ? 'the printing' : 'the total'} is $${num(-extra)} lower` : 'at no extra cost';
   return { text: `Add ${num(u.addUnits)} more and the ${u.step} applies, ${more}. Each costs about ${cents(price(u.toUnits) / u.toUnits)} instead of ${cents(now / q)}.`, button: `Add ${num(u.addUnits)}`, addQty: u.addUnits };
 }

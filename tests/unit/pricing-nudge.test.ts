@@ -15,6 +15,11 @@ test('REQ-103: 4500 flyers: add 500 and the 5,000 volume price applies at no ext
   assert.match(printNudge(card, { ...cfg, printQuantity: 4000 })!.text, /for \$38 more in total/);
   assert.match(printNudge(card, { ...cfg, printQuantity: 4900 })!.text, /Add 100 more and the 5,000 volume price applies, and the total is \$30 lower/);
 });
+test('REQ-103: on the Bundle tab the words speak of the printing, not the total', () => {
+  const t = printNudge(card, { ...cfg, tab: 'Bundle Both', printQuantity: 4000 })!.text;
+  assert.match(t, /for \$38 more for the printing/);
+  assert.match(printNudge(card, { ...cfg, tab: 'Bundle Both', printQuantity: 4900 })!.text, /and the printing is \$30 lower/);
+});
 test('REQ-103: no nudge when far from the next break, past the last break, or for distribution only', () => {
   assert.equal(printNudge(card, { ...cfg, printQuantity: 1000 }), null);
   assert.equal(printNudge(card, { ...cfg, printQuantity: 12000 }), null);
