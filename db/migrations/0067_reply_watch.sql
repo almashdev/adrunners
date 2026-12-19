@@ -1,4 +1,4 @@
--- REQ-108 (kit 0.37.0): reply watch. A chat message with no staff reply in 10 minutes opens one To do; Staff > Reply channels shows each channel.
+-- REQ-108 (kit 0.37.1): reply watch. A chat message with no staff reply in 10 minutes opens one To do; Staff > Reply channels shows each channel.
 -- Texts arrive on the shared line in the hub, not in this database, so there is no text channel here.
 -- Reply watch (Almash REQ-108): every inbound message on a channel (text, email, chat, WhatsApp, ...) is
 -- recorded; the reply (a fixed code answer, the assistant or a person) closes it. A message nobody answered within the channel's
@@ -90,8 +90,8 @@ language sql stable security definer set search_path = app, pg_temp as $$
 --   0 channel, 1 the column that names the conversation (the ref), 2 the column that says who wrote it,
 --   3 the values that mean "a customer wrote" (comma list), 4 "answered by code", 5 "answered by the assistant",
 --   6 "answered by a person", 7 optional: a column that, when empty on a person's value, means code sent it (an automatic text),
---   8 optional: the time column (default now()).
--- A row whose meta says staff_only (an internal note) is never a reply. Errors are swallowed: a message is never lost to the watch.
+--   8 optional: the time column (default now()), 9 optional: a column, 10 its values (comma list) that mark a row as no reply.
+-- A row whose meta says staff_only (an internal note) or handoff (the assistant says a person will answer) is never a reply. Errors are swallowed: a message is never lost to the watch.
 -- Not SECURITY DEFINER (kit rule for triggers): the brand's own definer functions write the message rows, so they call in and out.
 create function app.reply_watch_row() returns trigger
 language plpgsql set search_path = app, pg_temp as $$
@@ -103,7 +103,8 @@ declare
   v_by text;
 begin
   if v_ref is null or v_who is null then return new; end if;
-  if coalesce((r -> 'meta' ->> 'staff_only')::boolean, false) then return new; end if;
+  if coalesce((r -> 'meta' ->> 'staff_only')::boolean, false) or coalesce((r -> 'meta' ->> 'handoff')::boolean, false) then return new; end if;
+  if coalesce(tg_argv[9], '') <> '' and r ->> tg_argv[9] = any (string_to_array(tg_argv[10], ',')) then return new; end if;
   if v_who = any (string_to_array(tg_argv[3], ',')) then
     perform app.reply_in(jsonb_build_object('channel', tg_argv[0], 'ref', v_ref, 'at', v_at));
     return new;
