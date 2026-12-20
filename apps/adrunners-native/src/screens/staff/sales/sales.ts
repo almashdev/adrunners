@@ -5,7 +5,6 @@ import type { StaffMe } from '../api.ts';
 export const LEAD_KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page' };
 export const INCIDENT_KIND: Record<string, string> = { missed_doors: 'Missed doors', complaint: 'Complaint', damaged: 'Damaged', safety: 'Safety', other: 'Other' };
 export const REVIEW_WORD: Record<string, string> = { published: 'Published', private: 'Private (3 stars or less)', hidden: 'Hidden' };
-export const CHANNEL: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', linkedin: 'LinkedIn' };
 export const UNANSWERED_WHAT: Record<string, string> = { lead: 'Lead', text: 'Text', missed_call: 'Missed call', chat: 'Live chat' };
 export const COVERAGE: Record<string, string> = { indexed: 'Indexed', crawled: 'Crawled, not indexed', discovered: 'Found, not crawled', unknown: 'Unknown to Google', other: 'Other' };
 export const CHAT_WORD: Record<string, string> = { ai: 'Assistant', waiting: 'Waiting for a person', human: 'With a person', closed: 'Closed' };
@@ -47,17 +46,12 @@ export const pct = (n: number | null) => (n === null || n === undefined ? '' : `
 export const pos = (n: number | null) => (n === null || n === undefined ? '' : Number(n).toFixed(1));
 export const num = (n: number) => n.toLocaleString('en-CA');
 
-// ---- the content calendar
+// ---- the content calendar (its words and buttons: @almash/kit/social/model)
 /** "2026-12-01" for the month after `now` (UTC), the button "Write next month's plan" sends it. */
 export function nextMonthFirst(now: Date): string {
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01`;
 }
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export const monthLabel = (m: string): string => { const x = /^(\d{4})-(\d{2})-01$/.exec(m); return x ? `${MONTHS[Number(x[2]) - 1]} ${x[1]}` : m; };
-/** The write buttons a post shows, by its status (src/app/staff/social/page.tsx). */
-export const postButtons = (status: string): { approve: boolean; posted: boolean; reject: boolean } =>
-  ({ approve: status === 'draft' || status === 'rejected', posted: status === 'approved', reject: status === 'draft' || status === 'approved' });
 
 // ---- live chat
 export const CHAT_FILTERS: Array<[string, string]> = [['open', 'Open'], ['waiting', 'Waiting'], ['mine', 'Mine'], ['closed', 'Closed']];
