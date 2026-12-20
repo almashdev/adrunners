@@ -124,16 +124,28 @@ select test.eq('a tagged source comes first', app.source_label('{"source": "news
 -- ---------------------------------------------------------------- 6. the social calendar
 select test.ok('a plan makes posts', app.social_plan_make(date_trunc('month', current_date + interval '1 month')::date) > 20);
 select test.ok('a second plan for the month makes none', app.social_plan_make(date_trunc('month', current_date + interval '1 month')::date) = 0);
-select test.ok('every post starts as a draft', (select bool_and(status = 'draft') from app.social_post));
-create temp table one_post as select id from app.social_post order by day, channel limit 1;
-select test.throws('a draft cannot be marked posted', $$select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('what', 'posted', 'id', (select id from one_post)))$$, 'Approve it first');
+select test.ok('every post starts as a draft', (select bool_and(status = 'draft') from app.social_plan_post));
+create temp table one_post as select id from app.social_plan_post order by day, channel limit 1;
+select test.throws('a draft cannot be marked posted', $$select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('what', 'posted', 'id', (select id from one_post)))$$, 'Approve');
 select test.throws('Operations cannot work the queue', $$select pg_temp.d('c1', 'staff_read', 'social')$$, 'Sales and Admin');
 select test.throws('a rejection says why', $$select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('what', 'reject', 'id', (select id from one_post), 'note', ''))$$, 'why');
 select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('what', 'approve', 'id', (select id from one_post), 'caption', 'Door hangers in Oakville, your way. See how a run works.'));
 select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('what', 'posted', 'id', (select id from one_post)));
-select test.eq('an approved post can be marked posted', (select status from app.social_post where id = (select id from one_post)), 'posted');
+select test.eq('an approved post can be marked posted', (select status from app.social_plan_post where id = (select id from one_post)), 'posted');
+select test.eq('the edited caption was kept', (select caption from app.social_plan_post where id = (select id from one_post)), 'Door hangers in Oakville, your way. See how a run works.');
 select test.throws('a post that went out cannot be rejected', $$select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('what', 'reject', 'id', (select id from one_post), 'note', 'late'))$$, 'went out');
-select test.throws('the table itself refuses posted without an approval', $$insert into app.social_post (month, channel, day, pillar, caption, status) values ('2031-01-01', 'instagram', '2031-01-02', 'Tip', 'A caption that is long enough.', 'posted')$$, null);
+select test.throws('the table itself refuses posted without an approval', $$update app.social_plan_post set status = 'posted' where id = (select id from app.social_plan_post where status = 'draft' order by day, channel limit 1)$$, 'Approve');
+-- 0074: the kit's actions through the same door name
+create temp table two_post as select id, caption from app.social_plan_post where status = 'draft' order by day, channel limit 1;
+select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('do', 'regenerate', 'id', (select id from two_post)));
+select test.ok('writing again changes the words and keeps it a draft', (select p.caption <> t.caption and p.status = 'draft' from app.social_plan_post p join two_post t using (id)));
+select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('what', 'reject', 'id', (select id from two_post), 'note', 'Not this week'));
+select test.eq('a rejection keeps its reason', (select status || ': ' || note from app.social_plan_post where id = (select id from two_post)), 'rejected: Not this week');
+select test.ok('the reader shows the reason', exists (select 1 from jsonb_array_elements(pg_temp.d('a1', 'staff_read', 'social', jsonb_build_object('month', date_trunc('month', current_date + interval '1 month')::date)) -> 'rows') x where x ->> 'note' = 'Not this week'));
+select test.eq('the reader names who decided', (select r ->> 'by' from jsonb_array_elements(pg_temp.d('a1', 'staff_read', 'social', jsonb_build_object('month', date_trunc('month', current_date + interval '1 month')::date)) -> 'rows') r where r ->> 'id' = (select id::text from two_post)) is not null, true);
+select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('do', 'approve_all', 'id', (select id from two_post)));
+select test.eq('approve all leaves no draft', (select count(*)::int from app.social_plan_post where month = date_trunc('month', current_date + interval '1 month')::date and status = 'draft'), 0);
+select test.ok('TikTok posts are videos, each post has a time', (select bool_and(format = 'video') from app.social_plan_post where channel = 'tiktok') and (select bool_and(post_time is not null) from app.social_plan_post));
 update app.setting set value = jsonb_set(value, '{enabled}', 'false') where key = 'social';
 select test.eq('a switched-off plan makes nothing', app.social_job((date_trunc('month', current_date) + interval '27 days')::date) ->> 'made', '0');
 update app.setting set value = jsonb_set(value, '{enabled}', 'true') where key = 'social';

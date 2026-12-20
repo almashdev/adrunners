@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createSalesApi } from './sales/salesApi.ts';
-import { CHAT_FILTERS, CHANNEL, COVERAGE, HOT, INCIDENT_KIND, LEAD_KIND, REVIEW_WORD, UNANSWERED_WHAT, bpsPct, chatButtons, findEl, kidsOf, menuHas, monthLabel,
-  nextMonthFirst, notifyBody, notifyStart, parseHtml, postButtons, queryOf, scenesText, sortUnanswered, styleOf, textOf, timeOk, unansweredAction, waitWords, type NotifyView } from './sales/sales.ts';
+import { postActions } from '@almash/kit/social/model';
+import { CHAT_FILTERS, COVERAGE, HOT, INCIDENT_KIND, LEAD_KIND, REVIEW_WORD, UNANSWERED_WHAT, bpsPct, chatButtons, findEl, kidsOf, menuHas,
+  nextMonthFirst, notifyBody, notifyStart, parseHtml, queryOf, scenesText, sortUnanswered, styleOf, textOf, timeOk, unansweredAction, waitWords, type NotifyView } from './sales/sales.ts';
 
 const site = (p: string): string => readFileSync(new URL(`../../../../../${p}`, import.meta.url).pathname, 'utf8');
 const kit = (f: string): string => readFileSync(new URL(`../../../node_modules/@almash/kit/src/learn/${f}`, import.meta.url).pathname, 'utf8');
@@ -15,8 +16,7 @@ test('words copied from the site pages still match them', () => {
   for (const [k, v] of Object.entries(INCIDENT_KIND)) assert.ok(inc.includes(`${k}: '${v}'`), `incident kind ${k}`);
   const rev = site('src/app/staff/reviews/page.tsx');
   for (const [k, v] of Object.entries(REVIEW_WORD)) assert.ok(rev.includes(`${k}: '${v}'`), `review ${k}`);
-  const soc = site('src/app/staff/social/page.tsx');
-  for (const [k, v] of Object.entries(CHANNEL)) assert.ok(soc.includes(`${k}: '${v}'`), `channel ${k}`);
+  assert.ok(site('src/app/staff/social/page.tsx').includes('SocialPlanView'), 'the site and the app both read the kit social plan');
   const un = site('src/app/staff/unanswered/page.tsx');
   assert.ok(un.includes(`lead: '${UNANSWERED_WHAT.lead}', text: '${UNANSWERED_WHAT.text}', missed_call: '${UNANSWERED_WHAT.missed_call}', chat: '${UNANSWERED_WHAT.chat}'`));
   const seo = site('src/app/staff/seo/page.tsx');
@@ -35,13 +35,11 @@ test('the unanswered desk sorts and words as the site does', () => {
 });
 
 test('the content calendar buttons and months', () => {
-  assert.deepEqual(postButtons('draft'), { approve: true, posted: false, reject: true });
-  assert.deepEqual(postButtons('approved'), { approve: false, posted: true, reject: true });
-  assert.deepEqual(postButtons('rejected'), { approve: true, posted: false, reject: false });
-  assert.deepEqual(postButtons('posted'), { approve: false, posted: false, reject: false });
+  assert.deepEqual(postActions('draft'), ['save', 'approve', 'regenerate', 'reject']);
+  assert.deepEqual(postActions('approved'), ['save', 'reject', 'posted']);
+  assert.deepEqual(postActions('posted'), []);
   assert.equal(nextMonthFirst(new Date('2026-12-11T12:00:00Z')), '2027-01-01');
   assert.equal(nextMonthFirst(new Date('2026-03-31T23:00:00Z')), '2026-04-01');
-  assert.equal(monthLabel('2026-12-01'), 'December 2026');
 });
 
 test('chat: filters, buttons and the site paths it reads', () => {
