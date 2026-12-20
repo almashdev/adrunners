@@ -56,4 +56,13 @@ select test.throws('one reminder a day', $$select pg_temp.d('a1', 'staff_do', 'd
 select test.throws('a distributor with no email is called instead', $$select pg_temp.d('f1', 'staff_do', 'data_check_remind', '{"id":"00000000-0000-0000-0000-0000000072b1","subject":"distributor"}')$$, 'no email');
 select test.eq('the distributor reminder is an email to queue', pg_temp.d('f1', 'staff_do', 'data_check_remind', '{"id":"00000000-0000-0000-0000-0000000072b2","subject":"distributor"}') -> 'mail' -> 0 ->> 'code', 'distributor_data_check');
 select test.eq('only the door reaches the checks', (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'app' and (p.proname like 'dc\_%' or p.proname like 'data\_check%' or p.proname = 'data_issues_of') and has_function_privilege('service_role', p.oid, 'execute')), 0);
+-- 0073: a reminder whose email did not queue is cleared, so staff can send it again at once (only their own, just now)
+select test.ok('another staff member cannot clear the reminder', not (pg_temp.d('f1', 'staff_do', 'data_check_remind_undo', '{"id":"00000000-0000-0000-0000-0000000072d1"}') ->> 'cleared')::boolean);
+select test.ok('the send failed: the reminder is cleared', (pg_temp.d('a1', 'staff_do', 'data_check_remind_undo', '{"id":"00000000-0000-0000-0000-0000000072d1"}') ->> 'cleared')::boolean);
+select test.ok('the advertiser reminder can go again at once', jsonb_array_length(pg_temp.d('a1', 'staff_do', 'data_check_remind', '{"id":"00000000-0000-0000-0000-0000000072d1"}') -> 'items') >= 1);
+select test.ok('the distributor reminder is cleared too', (pg_temp.d('f1', 'staff_do', 'data_check_remind_undo', '{"id":"00000000-0000-0000-0000-0000000072b2","subject":"distributor"}') ->> 'cleared')::boolean);
+select test.eq('the distributor reminder can go again at once', pg_temp.d('f1', 'staff_do', 'data_check_remind', '{"id":"00000000-0000-0000-0000-0000000072b2","subject":"distributor"}') -> 'mail' -> 0 ->> 'code', 'distributor_data_check');
+update app.data_check_reminder set sent_at = now() - interval '1 hour' where subject = 'distributor' and subject_id = '00000000-0000-0000-0000-0000000072b2';
+select test.ok('an older reminder is never cleared', not (pg_temp.d('f1', 'staff_do', 'data_check_remind_undo', '{"id":"00000000-0000-0000-0000-0000000072b2","subject":"distributor"}') ->> 'cleared')::boolean);
+select test.throws('a bad id is refused in plain words', $$select pg_temp.d('a1', 'staff_do', 'data_check_remind_undo', '{"id":"nope"}')$$, 'not found');
 delete from app.payout_bank where party_id = '00000000-0000-0000-0000-0000000072b2';
