@@ -46,6 +46,8 @@ jobs:
         run: node node_modules/@almash/kit/bin/check-checkin-wording.mjs
       - name: Guides and academy match the screens (the accuracy gate)
         run: npm run learn:check
+      - name: Old features still in place (REQ-053)
+        run: npm run check:old-features
       - run: npm run lint
       - run: npm run typecheck
       - name: Migration guard and schema marker
