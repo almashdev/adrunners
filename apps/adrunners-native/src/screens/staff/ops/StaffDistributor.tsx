@@ -5,13 +5,14 @@ import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day, when } from '../words';
 import { ActButton, ActForm, Facts, Line, OpsPage, Panel, StaffBadge } from './parts';
+import { DataCheckCard } from './StaffDataChecks';
 import { AWX, centsToDollars, DROP_WORD, dollarsCents, opts, PAYOUT_METHOD } from './util';
 
 interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; created_at: string }
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
-interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[] }
+interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; data_checks?: unknown }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null; airwallex: Record<string, { status: string; approved: boolean; error: string | null }> }
 
 /** /staff/distributors/[id]: drops from recorded to paid, payouts (prepared as a To do, an Admin sends), bank and the statement link. */
@@ -35,6 +36,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
   return (
     <View style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row' }}><StaffBadge status={d.status === 'active' ? 'approved' : d.status} /></View>
+      <DataCheckCard issues={v.data_checks} subject="distributor" id={d.id} canRemind={!!(d.email || d.payout_email)} reload={reload} />
       <Panel title={d.name}>
         <Facts rows={[['Email', d.email], ['Phone', d.phone], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`], ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]} />
         {d.note ? <P>{d.note}</P> : null}

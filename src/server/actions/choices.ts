@@ -107,5 +107,5 @@ export async function publishTerms(_p: ChoiceState, form: FormData): Promise<Cho
 export async function remindDetails(_p: ChoiceState, form: FormData): Promise<ChoiceState> {
   const s = await currentStaff();
   if (!s) return SIGN_IN;
-  return remindDetailsAs(s, String(form.get('id') ?? ''));
+  return remindDetailsAs(s, String(form.get('id') ?? ''), form.get('subject') === 'distributor' ? 'distributor' : 'advertiser');
 }

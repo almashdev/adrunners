@@ -5,6 +5,7 @@ import { buildEmail } from '@/emails/catalogue';
 import { NOTICE_TITLE } from '@/emails/catalogue';
 import { setting } from '@/lib/site-types';
 import { Refusal, rpc } from './db';
+import { sendMail } from './mail';
 import { siteData } from './site';
 import { door, type DoorStaff } from './staff';
 
@@ -50,8 +51,14 @@ export async function publishTermsAs(s: DoorStaff, audience: 'advertiser' | 'sta
 }
 
 /** Staff: remind an advertiser of the details to fix (the database allows it and returns what to write). */
-export async function remindDetailsAs(s: DoorStaff, id: string): Promise<ChoiceResult> {
+export async function remindDetailsAs(s: DoorStaff, id: string, subject: 'advertiser' | 'distributor' = 'advertiser'): Promise<ChoiceResult> {
   try {
+    if (subject === 'distributor') {
+      // a distributor has no account: the database returns the email to queue (distributor_data_check)
+      const d = await door<{ mail: unknown }>(s, 'staff_do', 'data_check_remind', { id, subject });
+      revalidatePath('/staff/data-checks');
+      return (await sendMail(d.mail)) ? { ok: true, message: 'Reminder sent.' } : { ok: false, message: 'The reminder did not queue. Try again in a moment.' };
+    }
     const r = await door<{ to: string; name: string; items: string[]; day: string }>(s, 'staff_do', 'data_check_remind', { id });
     const site = await siteData();
     const origin = setting(site, 'site_origin');

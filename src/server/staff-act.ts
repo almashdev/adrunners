@@ -24,6 +24,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   lead_status: { call: 'staff_do', fields: ['id', 'to'] },
   lead_take: { call: 'staff_do', fields: ['id'] },
   todo_close: { call: 'staff_do', fields: ['id'] },
+  data_check_answer: { call: 'staff_do', fields: ['key', 'subject_id', 'answer', 'reason'] },
   todo_add: { call: 'staff_do', fields: ['title', 'due'] },
   alert_read: { call: 'staff_do', fields: ['id'] },
   run_move: { call: 'ops_do', fields: ['id', 'to'] },

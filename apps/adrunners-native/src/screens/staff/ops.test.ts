@@ -15,7 +15,7 @@ test('the ops API calls the staff ops routes', async () => {
   const api = createOpsApi({ get: async (p: string) => { calls.push(`GET ${p}`); return { ok: true, data: {} } as never; }, post: async (p: string, b?: unknown) => { calls.push(`POST ${p} ${JSON.stringify(b)}`); return { ok: true, data: {} } as never; } } as never);
   await api.ledger({ view: 'gl', from: '2026-01-01', account: '4000' }); await api.termsPublish('staff', 'x'); await api.dataCheckRemind('i'); await api.emailRules(); await api.emailRule('t', 'now');
   await api.replyChannels(); await api.heal(); await api.healAct({ what: 'toggle', id: 'p', enabled: true }); await api.deck(); await api.investors(); await api.investorsAct({ what: 'archive', item: 'a', archived: 'true' }); await api.investorVersion('v 1');
-  assert.deepEqual(calls, ['GET /staff/ops/ledger?view=gl&from=2026-01-01&account=4000', 'POST /staff/ops/terms-publish {"audience":"staff","summary":"x"}', 'POST /staff/ops/data-check-remind {"id":"i"}', 'GET /staff/ops/email-rules',
+  assert.deepEqual(calls, ['GET /staff/ops/ledger?view=gl&from=2026-01-01&account=4000', 'POST /staff/ops/terms-publish {"audience":"staff","summary":"x"}', 'POST /staff/ops/data-check-remind {"id":"i","subject":"advertiser"}', 'GET /staff/ops/email-rules',
     'POST /staff/ops/email-rule {"template":"t","mode":"now"}', 'GET /staff/ops/reply-channels', 'GET /staff/ops/heal', 'POST /staff/ops/heal-act {"what":"toggle","id":"p","enabled":true}', 'GET /staff/ops/deck', 'GET /staff/ops/investors',
     'POST /staff/ops/investors-act {"what":"archive","item":"a","archived":"true"}', 'GET /staff/ops/investor-version/v%201']);
   assert.equal(ledgerPath({}), '');
@@ -53,7 +53,7 @@ test('an area map must be a PNG, JPEG or PDF up to 15 MB', () => {
 });
 
 test('blocking details come first', () => {
-  const rows = [{ id: 'a', checks: [{ level: 'warning' }] }, { id: 'b', checks: [{ level: 'blocking' }] }];
+  const rows = [{ id: 'a', issues: [{ severity: 'warning' }] }, { id: 'b', issues: [{ severity: 'blocking' }] }];
   assert.deepEqual(blockingFirst(rows).map((r) => r.id), ['b', 'a']);
 });
 

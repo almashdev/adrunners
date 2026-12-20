@@ -441,6 +441,13 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, we sent your pay for the drops below.` },
         rows([['Amount', v.amount], ['Drops', v.drops], ['Doors', v.doors], ['From', v.first_drop_on], ['To', v.last_drop_on], ['Sent on', v.paid_on], ['How', v.method]]),
         { button: { label: 'See your statement', url: req(v, 'url') } }, { note: 'Something does not match your count? Reply to this email with the date and the doors.' }] })
+  },
+  distributor_data_check: {
+    trigger: 'Staff send a distributor the details to fix on their record (data checks, once a day at most, 0072)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', items: 'No phone number for this distributor.\nPaid by e-Transfer, but no e-Transfer email is saved.' },
+    build: (v) => ({ subject: 'A few details to check for your AdRunners pay', preheader: 'A quick check so we can reach you and pay you on time.', heading: `A few details, ${first(v)}`,
+      blocks: [{ p: 'We found details on your record to check before your next run:' }, { rows: req(v, 'items').split('\n').filter(Boolean).map((l) => [l, 'To check'] as [string, string]) },
+        { p: 'Reply to this email with the right details, and we update your record.' }] })
   }
 } satisfies Record<string, Entry>;
 

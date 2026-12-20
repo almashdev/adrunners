@@ -71,6 +71,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `partner_payout_sent` | partner | transactional | An Admin records a referral payout as sent (0055) | yes |
 | `distributor_statement_link` | distributor | transactional | An Admin sends a distributor the link to their statement (0056) | yes |
 | `distributor_payout_sent` | distributor | transactional | An Admin records a distributor payout as sent (0056) | yes |
+| `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |
