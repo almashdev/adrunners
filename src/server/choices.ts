@@ -57,13 +57,26 @@ export async function remindDetailsAs(s: DoorStaff, id: string, subject: 'advert
       // a distributor has no account: the database returns the email to queue (distributor_data_check)
       const d = await door<{ mail: unknown }>(s, 'staff_do', 'data_check_remind', { id, subject });
       revalidatePath('/staff/data-checks');
-      return (await sendMail(d.mail)) ? { ok: true, message: 'Reminder sent.' } : { ok: false, message: 'The reminder did not queue. Try again in a moment.' };
+      if (await sendMail(d.mail).catch(() => false)) return { ok: true, message: 'Reminder sent.' };
+      await undoReminder(s, id, subject);
+      return { ok: false, message: 'The reminder did not queue. Try again in a moment.' };
     }
     const r = await door<{ to: string; name: string; items: string[]; day: string }>(s, 'staff_do', 'data_check_remind', { id });
-    const site = await siteData();
-    const origin = setting(site, 'site_origin');
-    const mail = buildEmail('advertiser_data_check', { name: r.name, items: r.items.join('\n'), url: `${origin}/account` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
-    const queued = await rpc<string | null>('email_queue', { p_to: r.to, p_code: 'advertiser_data_check', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `datacheck:${createHash('sha256').update(r.to).digest('hex').slice(0, 16)}:${r.day}` });
+    let queued: string | null;
+    try {
+      const site = await siteData();
+      const origin = setting(site, 'site_origin');
+      const mail = buildEmail('advertiser_data_check', { name: r.name, items: r.items.join('\n'), url: `${origin}/account` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
+      queued = await rpc<string | null>('email_queue', { p_to: r.to, p_code: 'advertiser_data_check', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `datacheck:${createHash('sha256').update(r.to).digest('hex').slice(0, 16)}:${r.day}` });
+    } catch {
+      await undoReminder(s, id, subject);
+      return { ok: false, message: 'The reminder did not queue. Try again in a moment.' };
+    }
     return queued ? { ok: true, message: 'Reminder sent.' } : { ok: false, message: 'A reminder went out today already.' };
   } catch (e) { return fail(e); }
+}
+
+/** The email did not queue: clear the reminder the database just recorded, so staff can try again at once (0073). */
+async function undoReminder(s: DoorStaff, id: string, subject: 'advertiser' | 'distributor'): Promise<void> {
+  await door(s, 'staff_do', 'data_check_remind_undo', { id, subject }).catch(() => undefined);
 }
