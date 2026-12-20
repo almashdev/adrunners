@@ -141,6 +141,7 @@ select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('do', 'regen
 select test.ok('writing again changes the words and keeps it a draft', (select p.caption <> t.caption and p.status = 'draft' from app.social_plan_post p join two_post t using (id)));
 select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('what', 'reject', 'id', (select id from two_post), 'note', 'Not this week'));
 select test.eq('a rejection keeps its reason', (select status || ': ' || note from app.social_plan_post where id = (select id from two_post)), 'rejected: Not this week');
+select test.ok('the reader shows the reason', exists (select 1 from jsonb_array_elements(pg_temp.d('a1', 'staff_read', 'social', jsonb_build_object('month', date_trunc('month', current_date + interval '1 month')::date)) -> 'rows') x where x ->> 'note' = 'Not this week'));
 select test.eq('the reader names who decided', (select r ->> 'by' from jsonb_array_elements(pg_temp.d('a1', 'staff_read', 'social', jsonb_build_object('month', date_trunc('month', current_date + interval '1 month')::date)) -> 'rows') r where r ->> 'id' = (select id::text from two_post)) is not null, true);
 select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('do', 'approve_all', 'id', (select id from two_post)));
 select test.eq('approve all leaves no draft', (select count(*)::int from app.social_plan_post where month = date_trunc('month', current_date + interval '1 month')::date and status = 'draft'), 0);

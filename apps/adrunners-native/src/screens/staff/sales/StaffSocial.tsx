@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
-import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
+import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, channelName, formatName, monthName, planSummary, postActions, type SocialPlan, type SocialPost } from '@almash/kit/social/model';
 import { Button, Card, Empty, Enter, H2, P } from '../../../ui';
 import { space } from '../../../theme';
 import { StaffBadge } from '../StaffBadge';
@@ -18,7 +18,7 @@ export function StaffSocial() {
 function Body() {
   const [month, setMonth] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<string | null>(null);
-  const { data: v, err, busy, reload } = useRead<SocialPlan>('social', month ? { month } : {}, ['alerts']);
+  const { data: v, err, busy, reload } = useRead<Omit<SocialPlan, 'rows'> & { rows: Array<SocialPost & { note: string | null }> }>('social', month ? { month } : {}, ['alerts']);
   const drafts = v?.rows.filter((r) => r.status === 'draft') ?? [];
   return (
     <Page title="Content calendar" sub={SOCIAL_INTRO} busy={busy} onRefresh={reload} err={err} loaded={!!v}>
@@ -41,6 +41,7 @@ function Body() {
                   <Small>{channelName(p.channel)}, {formatName(p.format)}, {p.pillar}</Small>
                   <View style={{ flexDirection: 'row' }}><StaffBadge status={p.status} /></View>
                   {acts.includes('save') ? <StaffForm action="social_act" send={ACTION_WORDS.save} extra={{ what: 'save', id: p.id }} initial={{ caption: p.caption }} fields={[{ name: 'caption', label: 'Caption', kind: 'textarea', required: true, max: 2200 }]} onDone={reload} /> : <P>{p.caption}</P>}
+                  {p.note ? <P quiet>Rejected: {p.note}</P> : null}
                   {p.by ? <Small>By {p.by}</Small> : null}
                   {acts.includes('approve') ? <ActButton label={ACTION_WORDS.approve} name="social_act" kind="primary" p={{ what: 'approve', id: p.id }} onDone={reload} /> : null}
                   {acts.includes('regenerate') ? <ActButton label={ACTION_WORDS.regenerate} name="social_act" p={{ what: 'regenerate', id: p.id }} onDone={reload} /> : null}

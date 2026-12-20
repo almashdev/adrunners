@@ -8,7 +8,7 @@
 
 **Hub.** `app.internal_approvals` reads `app.social_approvals()`. Decisions go through `staff_do social_act` as before, with the decline reason.
 
-**Staff.** `/staff/social` and the app's Content calendar screen use the kit's page, words and actions: save, write again, approve, approve all, set aside (with a reason), mark as posted with its link. "Write next month's plan" stays.
+**Staff.** `/staff/social` and the app's Content calendar screen use the kit's page, words and actions, and still show why a post was rejected: save, write again, approve, approve all, set aside (with a reason), mark as posted with its link. "Write next month's plan" stays.
 
 **Backward compatible.** The door names `social` and `social_act`, `app.social_plan_make` and the tick's `app.social_job` keep their names and shape, so the 0073 image works against this schema. **Drop in the next release:** table `app.social_post`.
 

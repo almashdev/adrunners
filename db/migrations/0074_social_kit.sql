@@ -311,7 +311,13 @@ begin
   if not coalesce((c ->> 'on')::boolean, true) or extract(day from p_today) < coalesce((c ->> 'plan_day')::integer, 20) then return jsonb_build_object('made', 0); end if;
   return jsonb_build_object('made', app.social_plan_make((date_trunc('month', p_today) + interval '1 month')::date));
 end $$;
-create or replace function app.social_view(p jsonb) returns jsonb language sql stable security definer set search_path = '', pg_temp as $$ select app.social_plan(p) $$;
+-- the kit's page data, with the reason a post was set aside on its row
+create or replace function app.social_view(p jsonb) returns jsonb language plpgsql stable security definer set search_path = '', pg_temp as $$
+declare v jsonb := app.social_plan(p);
+begin
+  return v || jsonb_build_object('rows', (select coalesce(jsonb_agg(r || jsonb_build_object('note', (select x.note from app.social_plan_post x where x.id = (r ->> 'id')::uuid)) order by o), '[]'::jsonb)
+    from jsonb_array_elements(v -> 'rows') with ordinality e(r, o)));
+end $$;
 -- social_act takes 0035's actions (approve with an edited caption, reject with a reason, posted, plan) and the kit's
 -- (save, regenerate, approve_all, posted with its link), as 'what' or 'do'. A rejection still says why.
 create or replace function app.social_act(p jsonb, p_staff uuid) returns jsonb language plpgsql security definer set search_path = '', pg_temp as $$
