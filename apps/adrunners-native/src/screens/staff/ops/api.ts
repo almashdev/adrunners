@@ -17,7 +17,7 @@ export function createOpsApi({ get, post }: Client) {
     ledger: (q: LedgerQuery) => get<Ledger>(`/staff/ops/ledger${ledgerPath(q)}`),
     slotTypes: () => get<{ slot_types: Array<{ id: string; name: string }> }>('/request/options'),
     termsPublish: (audience: 'advertiser' | 'staff', summary: string) => post<Msg>('/staff/ops/terms-publish', { audience, summary }),
-    dataCheckRemind: (id: string) => post<Msg>('/staff/ops/data-check-remind', { id }),
+    dataCheckRemind: (id: string, subject: 'advertiser' | 'distributor' = 'advertiser') => post<Msg>('/staff/ops/data-check-remind', { id, subject }),
     emailRules: () => get<{ rows: Array<Record<string, unknown>> }>('/staff/ops/email-rules'),
     emailRule: (template: string, mode: string) => post<Msg>('/staff/ops/email-rule', { template, mode }),
     replyChannels: () => get<ReplyChannelRow[]>('/staff/ops/reply-channels'),

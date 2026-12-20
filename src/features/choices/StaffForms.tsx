@@ -3,8 +3,8 @@
 import { publishTerms, remindDetails } from '@/server/actions/choices'
 import { field, SelfForm } from './SelfForm'
 
-export function RemindForm({ id }: { id: string }) {
-  return <SelfForm run={remindDetails} label="Email a reminder" quiet className="flex flex-wrap items-center gap-3" fields={{ id }} />
+export function RemindForm({ id, subject = 'advertiser' }: { id: string; subject?: 'advertiser' | 'distributor' }) {
+  return <SelfForm run={remindDetails} label="Email a reminder" quiet className="flex flex-wrap items-center gap-3" fields={{ id, subject }} />
 }
 
 export function PublishTermsForm() {

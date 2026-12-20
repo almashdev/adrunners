@@ -18,7 +18,7 @@ export function mailVars(m: Pick<Mail, 'code' | 'vars'>, origin: string): Record
   const v = m.vars, token = str(v.token), code = str(v.code), day = (k: string) => (str(v[k]) && /^\d{4}-\d{2}-\d{2}$/.test(String(v[k])) ? longDate(String(v[k])) : undefined);
   const page = token ? `${origin}${m.code.startsWith('distributor_') ? '/my-statement/' : '/my-partner/'}${token}` : undefined;
   return {
-    name: str(v.name), business: str(v.business), code, rate: str(v.rate), reason: str(v.reason),
+    name: str(v.name), business: str(v.business), items: str(v.items), code, rate: str(v.rate), reason: str(v.reason),
     amount: typeof v.amount_cents === 'number' ? dollarsCents(v.amount_cents) : undefined, paid_on: day('paid_on'), method: METHOD[str(v.method) ?? ''],
     first_drop_on: day('first_drop_on'), last_drop_on: day('last_drop_on'), drops: str(v.drops), doors: typeof v.doors === 'number' ? v.doors.toLocaleString('en-CA') : str(v.doors),
     link: code ? `${origin}/r/${code}` : undefined, url: page ?? `${origin}/partners`

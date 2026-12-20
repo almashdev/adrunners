@@ -129,8 +129,8 @@ export const staffOpsModule: MobileModule = async (ctx) => {
     case 'POST /staff/ops/data-check-remind': {
       const b = await readJson(ctx.req);
       const id = typeof b?.id === 'string' ? b.id : '';
-      if (!UUID.test(id)) return ctx.fail('That advertiser was not found.', 'bad_request', 400);
-      const r = await remindDetailsAs(ds, id);
+      if (!UUID.test(id)) return ctx.fail('That record was not found.', 'bad_request', 400);
+      const r = await remindDetailsAs(ds, id, b?.subject === 'distributor' ? 'distributor' : 'advertiser');
       return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'GET /staff/ops/email-rules': {

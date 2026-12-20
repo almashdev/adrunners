@@ -5,12 +5,13 @@ import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { dollarsCents } from '@/lib/money'
 import { Refusal } from '@/server/db'
+import { StaffDataChecks } from '@/features/staff/DataChecks'
 import { door, requireStaff } from '@/server/staff'
 
 interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; created_at: string;
   bookings: Array<{ id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; proof_status: string; quote_cents: number | null; tax_cents: number | null; paid_cents: number; campaign: string | null }>;
   notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>;
-  checks: Array<{ code: string; level: string; title: string }>; terms: Array<{ version: number; at: string }> }
+  checks: Array<{ code: string; level: string; title: string }>; data_checks?: unknown; terms: Array<{ version: number; at: string }> }
 
 // View as an advertiser: what they see in their account, read only. Every view is written to the audit log.
 export default async function ViewAs({ params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +25,7 @@ export default async function ViewAs({ params }: { params: Promise<{ id: string 
       <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900" data-testid="view-as-banner">You are viewing this account as the advertiser sees it. Nothing here can be changed, and this view is logged. <Link href="/staff/advertisers" className="underline">Back to advertisers</Link></p>
       <Title sub={`${a.name ?? ''}${a.email ? `, ${a.email}` : ''}${a.phone ? `, ${a.phone}` : ''}${a.postal_code ? `, ${a.postal_code}` : ''}`}>{a.business_name ?? a.name ?? 'Advertiser'}</Title>
       <div className="space-y-5">
-        {a.checks.length > 0 && <Panel title="Details to fix"><ul className="text-sm">{a.checks.map((c) => <li key={c.code}>{c.title}{c.level === 'blocking' ? ' (blocking)' : ''}</li>)}</ul></Panel>}
+        <StaffDataChecks issues={a.data_checks} who={a.business_name ?? a.name ?? 'the advertiser'} subject="advertiser" subjectId={a.id} canRemind={!!a.email && !a.blocked} />
         <Panel title="Slot requests">
           {a.bookings.length === 0 ? <Empty>No slot requests.</Empty> : (
             <Table head={['Request', 'Status', 'Area and run', 'Slot', 'Price', 'Paid']}>

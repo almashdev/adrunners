@@ -36,8 +36,8 @@ export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' => (typ
 /** The advertiser rows' title, as the site picks it. */
 export const advertiserName = (a: { business_name: string | null; contact_name: string | null; email: string | null }): string => a.business_name ?? a.contact_name ?? a.email ?? 'Closed account';
 /** Blocking details first (the site's sort on /staff/data-checks). */
-export function blockingFirst<T extends { checks: Array<{ level: string }> }>(rows: T[]): T[] {
-  return [...rows].sort((a, b) => Number(b.checks.some((c) => c.level === 'blocking')) - Number(a.checks.some((c) => c.level === 'blocking')));
+export function blockingFirst<T extends { issues: Array<{ severity: string }> }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => Number(b.issues.some((c) => c.severity === 'blocking')) - Number(a.issues.some((c) => c.severity === 'blocking')));
 }
 /** The accepted area map types and size (the server reads the real type from the bytes). */
 export const MAP_TYPES = ['image/png', 'image/jpeg', 'application/pdf'];
