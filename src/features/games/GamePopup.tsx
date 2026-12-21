@@ -9,12 +9,12 @@ import dynamic from 'next/dynamic'
 import { useSite } from '@/features/site/SiteContext'
 import { Consent, resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
 
-// The discount game (REQ-092: a different game each visit, cycling through the kit's twelve; REQ-091: a card at the bottom left). Pick one of three cards to reveal a discount on a first run. It shows once a visit, after the set
+// The discount game (REQ-092: a different game each visit, cycling through the kit's thirteen; REQ-091: a card at the bottom left). Pick one of three cards to reveal a discount on a first run. It shows once a visit, after the set
 // seconds or when a visitor on a computer moves to leave, never on pages where someone is paying, signing in or filling
 // the request form, and never again once played or closed (closing waits a week). The prize is drawn on the server.
 const Stage = dynamic(() => import('./GameStage'), { ssr: false })
 // the kit's games; the prize is drawn on the server when the code is claimed, so every game ends on "a discount"
-const KINDS = ['wheel', 'doors', 'scratch', 'blackjack', 'cups', 'plinko', 'pack', 'coin', 'dice', 'slots', 'drop', 'mystery'] as const
+const KINDS = ['wheel', 'doors', 'scratch', 'blackjack', 'cups', 'plinko', 'pack', 'coin', 'dice', 'slots', 'drop', 'mystery', 'jar'] as const
 type Kind = (typeof KINDS)[number]
 const LAST = 'adr_game_last'
 /** The next game after the one this browser saw last: the games take turns, never the same one twice in a row. */
