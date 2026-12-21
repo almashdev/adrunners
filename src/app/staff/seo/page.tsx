@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { rewriteReasonText } from '@almash/kit/seo'
 import { Act, sbtn } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
 import { Panel, Table, td, Title, when } from '@/features/staff/ui'
@@ -71,7 +72,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
           {s.queries.length === 0 ? <p className="text-sm text-mid">No figures yet.</p> : <Table head={['Search', 'Page', 'Clicks', 'Shown', 'Position']}>{s.queries.map((p, i) => <tr key={i}><td className={td}>{p.query}</td><td className={td}>{p.page}</td><td className={td}>{p.clicks}</td><td className={td}>{p.impressions}</td><td className={td}>{pos(p.position)}</td></tr>)}</Table>}
         </Panel>
         <Panel title="Pages worth writing again">
-          {s.rewrite.length === 0 ? <p className="text-sm text-mid">None right now. A page lands here when it ranks at position 8 to 20, or is shown often and rarely clicked.</p> : <Table head={['Page', 'Why', 'Shown', 'Position', 'Searches']}>{s.rewrite.map((p) => <tr key={p.path}><td className={td}><Link href={p.path} className="underline">{p.path}</Link></td><td className={td}>{p.reason === 'position' ? 'Close to page one' : 'Shown, rarely clicked'}</td><td className={td}>{p.impressions}</td><td className={td}>{pos(p.position)}</td><td className={td}>{p.queries.map((x) => x.query).join(', ')}</td></tr>)}</Table>}
+          {s.rewrite.length === 0 ? <p className="text-sm text-mid">None right now. A page lands here when it ranks at position 8 to 20, or is shown often and rarely clicked.</p> : <Table head={['Page', 'Why', 'Shown', 'Position', 'Searches']}>{s.rewrite.map((p) => <tr key={p.path}><td className={td}><Link href={p.path} className="underline">{p.path}</Link></td><td className={td}>{rewriteReasonText(p.reason)}</td><td className={td}>{p.impressions}</td><td className={td}>{pos(p.position)}</td><td className={td}>{p.queries.map((x) => x.query).join(', ')}</td></tr>)}</Table>}
         </Panel>
       </div>
     </>
