@@ -1,3 +1,4 @@
+import { pageField } from '@almash/kit/track';
 import { addressKey, verifyTurnstile } from '@almash/kit/security';
 import { env } from '@/lib/env';
 import { rpc, Refusal } from '@/server/db';
@@ -23,7 +24,7 @@ export async function POST(req: Request): Promise<Response> {
   }
   try {
     const r = await rpc<{ code: string; prize: string; ends_at: string; repeat: boolean }>('game_claim', { p: {
-      email: s(body.email, 254), name: s(body.name, 120), phone: s(body.phone, 32), visitor: /^[0-9a-f-]{36}$/.test(String(body.device)) ? `d:${String(body.device)}` : undefined, path: s(body.path, 500),
+      email: s(body.email, 254), name: s(body.name, 120), phone: s(body.phone, 32), visitor: /^[0-9a-f-]{36}$/.test(String(body.device)) ? `d:${String(body.device)}` : undefined, path: pageField(body.path, 500),
       remind: body.remind !== false, consent_marketing: body.consent_marketing === true } });
     return json({ ok: true, ...r });
   } catch (e) {
