@@ -5,6 +5,7 @@ import { StaffGuide } from '@/features/guide-me/Help'
 import { CallerPopup } from '@/features/staff/Phone'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { VoiceEnhancer } from '@almash/kit/dictation/enhancer'
 import { gateAllows } from '@almash/kit/learn'
 import { learn, LEARN } from '@/features/learn/server'
 import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
@@ -54,6 +55,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       </header>
       <TermsPopup terms={terms} />
       <main className="staff-main mx-auto max-w-7xl px-4 py-8">{children}</main>
+      <VoiceEnhancer buttonClass="min-h-[36px] rounded-lg border border-border px-3 text-sm font-semibold" />
       <CallerPopup canWrite={staff.role !== 'finance'} />
     </div>
   )

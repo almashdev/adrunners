@@ -20,6 +20,7 @@ export const STAFF_OPS_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/staff/ops/heal', auth: 'staff', perMinute: 30, what: 'Admin: self-healing status and the fix library' },
   { method: 'POST', path: '/staff/ops/heal-act', auth: 'staff', perMinute: 30, what: 'Admin: resolve an incident, save a fix, switch a fix on or off' },
   { method: 'GET', path: '/staff/ops/reply-channels', auth: 'staff', perMinute: 30, what: 'Admin: each reply channel and the messages waiting too long (REQ-108)' },
+  { method: 'GET', path: '/staff/ops/lens', auth: 'staff', perMinute: 30, what: 'Admin: Lens for the last 7 days: views, stuck clicks and where visits came from (REQ-112)' },
   { method: 'GET', path: '/staff/ops/deck', auth: 'staff', perMinute: 30, what: 'Admin: the investor deck slides and updates' },
   { method: 'GET', path: '/staff/ops/investors', auth: 'staff', perMinute: 30, what: 'Admin: the investor document library and the people let in' },
   { method: 'POST', path: '/staff/ops/investors-act', auth: 'staff', perMinute: 30, what: 'Admin: add or change an investor, send a link, hide or show a document' },

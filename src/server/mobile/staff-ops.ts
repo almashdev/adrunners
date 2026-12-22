@@ -3,6 +3,7 @@ import { addressKey } from '@almash/kit/security';
 import { adminArchive, adminRead, adminSaveDocument, adminSaveInvestor, adminSendLink, adminVersionGet } from '@almash/kit/investor';
 import { ledgerPdf } from '@almash/kit/ledger/pdf';
 import type { HealStatus } from '@almash/kit/heal';
+import type { LensOverview } from '@/features/mobile/lens-overview';
 import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import type { DeckUpdate } from '@almash/kit/learn';
 import updates from '@/content/deck-updates.json';
@@ -53,7 +54,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
   const ds = doorStaff(s);
   const admin = s.role === 'admin';
   const key = `${ctx.route.method} ${ctx.route.path}`;
-  const adminOnly = /\/(area-map|terms-publish|email-rules?|heal|heal-act|reply-channels|deck|investors|investors-act|investors-file|investor-version\/:id)$/.test(ctx.route.path);
+  const adminOnly = /\/(area-map|terms-publish|email-rules?|heal|heal-act|reply-channels|lens|deck|investors|investors-act|investors-file|investor-version\/:id)$/.test(ctx.route.path);
   if (adminOnly && !admin) return ctx.fail(NOT_ADMIN, 'refused', 403);
   switch (key) {
     case 'GET /staff/ops/ledger': {
@@ -145,6 +146,9 @@ export const staffOpsModule: MobileModule = async (ctx) => {
     }
     case 'GET /staff/ops/reply-channels': {
       try { return ctx.ok(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {})); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/lens': {
+      try { return ctx.ok(await rpc<LensOverview>('lens_read', { p_by: s.id, p_aal: ds.session.aal, p_name: 'lens_overview', p: { days: 7 } })); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
     }
     case 'GET /staff/ops/heal': {
       try { return ctx.ok(await rpc<HealStatus>('heal_status', { p_by: s.id, p: {} })); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }

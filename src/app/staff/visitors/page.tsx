@@ -1,5 +1,7 @@
+import '@almash/kit/lens/lens.css'
+import { LensPanel } from '@almash/kit/lens'
 import { Live } from '@/features/staff/Live'
-import { Empty, Table, td, Title, when } from '@/features/staff/ui'
+import { Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Visitor { visitor: string; last_at: string; pages: number; last_path: string; kinds: string[]; referrer: string | null }
@@ -19,6 +21,7 @@ export default async function Visitors() {
               <td className={td}>{v.kinds.filter((k) => HOT.has(k)).map((k) => k.replace('_', ' ')).join(', ')}</td><td className={td}>{v.referrer ? v.referrer.replace(/^https?:\/\//, '').split('/')[0] : 'Direct'}</td></tr>
           ))}
         </Table>)}
+      {staff.role === 'admin' || staff.role === 'sales' ? <div className="mt-6"><Panel title="Lens"><LensPanel admin={staff.role === 'admin'} /></Panel></div> : null}
     </>
   )
 }

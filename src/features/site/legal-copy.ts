@@ -5,10 +5,11 @@ export interface LegalSection { title: string; id?: string; paras: Para[] }
 export interface LegalDoc { updated: string; sections: LegalSection[] }
 const mail = (email: string): Part => ({ href: `mailto:${email}`, text: email })
 
-export const privacyDoc = (email: string): LegalDoc => ({ updated: 'November 15, 2026', sections: [
+export const privacyDoc = (email: string): LegalDoc => ({ updated: 'December 22, 2026', sections: [
   { title: 'What we collect', paras: [
     'When you send a form we keep what you typed: your name, business name, email address, phone number, your message and the campaign you set up (area, run date, quantity, estimate).',
-    'When you browse the site we record page views and a few actions, such as opening the calculator. We do not set a tracking cookie and we do not store your IP address. A visit is tied to a short code that changes every day.'] },
+    'When you browse the site we record page views and a few actions, such as opening the calculator. We do not set a tracking cookie and we do not store your IP address. A visit is tied to a short code that changes every day.',
+    'If you choose "OK" in the cookie notice, we also keep where you click, how far you scroll and a copy of the public pages you see, so we can fix what gets in the way. Our staff may look at the page you are on while you visit. We never record what you type, and we never record account, payment or private link pages. We delete these records after 30 days. Choose "needed only" and none of this is recorded.'] },
   { title: 'Payments, saved cards and signatures', paras: ['Card payments go straight to our payment provider; we never see your card number. If you choose to keep your card, the provider keeps it and we keep only its brand, last four digits and expiry, so you can pay your next quote in one tap. Remove it from your account at any time. When you sign the advertising terms we keep the name you typed, the time, the text you signed and the network details of the device you signed from, as evidence of the signature.'] },
   { title: 'Discount game', paras: ['If you play the discount game we keep your email address, the name and mobile number you choose to add, and the code you won, so we can send the code, remind you before it ends when you ask us to, and call to help plan your first run.'] },
   { title: 'Why we collect it', paras: ['To reply to you, to price and run your campaign, to keep the site safe from abuse, and to see which pages help people. We do not sell your information.'] },

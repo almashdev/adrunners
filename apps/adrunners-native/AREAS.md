@@ -84,7 +84,7 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/unanswered
 - /staff/visitors
 
-## staff-ops (23)
+## staff-ops (25)
 - /staff/accounting
 - /staff/advertisers
 - /staff/advertisers/[id]
@@ -103,6 +103,7 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/reconciliation
 - /staff/referral-partners
 - /staff/referral-partners/[id]
+- /staff/lens
 - /staff/reply-channels
 - /staff/runs
 - /staff/self-healing

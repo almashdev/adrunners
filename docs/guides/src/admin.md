@@ -75,6 +75,11 @@ Staff emails to an Admin come in one daily email at 07:00, except the kinds set 
 
 **Reply channels** lists each way customers write to us (now the live chat). For each one it shows when the last message came in, when the last reply went out, who answered this week (code, the assistant or a person) and how many messages waited past the window. A message with no reply in 10 minutes also opens a To do for Admins. Answer the visitor, and the row is good again.
 
+## Lens {#lens}
+> blurb: Where people click and get stuck on the public pages.
+
+**Lens** shows the last days of clicks on the public pages: stuck clicks, how far people read, heat maps, replays and where visits came from. Sales sees it under **Visitors** too. Only people who choose **OK** in the cookie notice are recorded. Nothing they type is kept, and account, pay and private link pages are never recorded.
+
 ## Promo codes and the advertising terms {#promos}
 > blurb: Codes, and the text advertisers sign.
 
