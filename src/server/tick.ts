@@ -57,6 +57,7 @@ const jobs: Job[] = [
   { name: 'digest_morning', dailyAt: '07:40', run: (now) => sendDigests('morning', now) },
   { name: 'digest_eod', dailyAt: '17:40', weekdays: [1, 2, 3, 4, 5], run: (now) => sendDigests('eod', now) },
   { name: 'rate_limit_purge', dailyAt: '03:20', run: () => rpc('rate_limit_purge') },
+  { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'visitor_purge', dailyAt: '03:30', run: () => rpc('job_visitor_purge') },
   { name: 'mobile_purge', dailyAt: '03:40', run: () => rpc('mobile_purge') },
   { name: 'requests_waiting', dailyAt: '09:00', weekdays: [1, 2, 3, 4, 5], run: async (now) => {

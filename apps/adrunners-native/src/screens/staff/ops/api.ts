@@ -1,10 +1,14 @@
 // REQ-094 staff operations API (server: src/server/mobile/staff-ops.ts, routes: src/features/mobile/routes-staff-ops.ts).
 // Pure TypeScript on the app's get and post, so it runs under node --test.
 import { query, seg, type Answer } from '@almash/kit/native-app/api-core';
+import type { LensDevice } from '@almash/kit/lens/model';
 import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import type { Value } from '../api.ts';
 
 type Client = { get: <T>(p: string) => Promise<Answer<T>>; post: <T>(p: string, b?: unknown) => Promise<Answer<T>> };
+/** The Lens overview (server twin: src/features/mobile/lens-overview.ts). */
+export interface LensOverview { totals: { views: number; sessions: number; rage: number; dead: number; avg_depth: number };
+  pages: Array<{ path: string; device: LensDevice; views: number; rage: number; dead: number }>; channels: Array<{ channel: string; group: string; sessions: number }> }
 export interface LedgerTable { title: string; head: string[]; rows: string[][] }
 export interface Ledger { view: string; views: Record<string, string>; from: string; to: string; currency: string; problems: number; accounts: Array<{ code: string; name: string }>; periods: Array<{ month: string; closed_at: string; by: string | null }>; tables: LedgerTable[] }
 export type Msg = { message: string };
@@ -20,6 +24,7 @@ export function createOpsApi({ get, post }: Client) {
     dataCheckRemind: (id: string, subject: 'advertiser' | 'distributor' = 'advertiser') => post<Msg>('/staff/ops/data-check-remind', { id, subject }),
     emailRules: () => get<{ rows: Array<Record<string, unknown>> }>('/staff/ops/email-rules'),
     emailRule: (template: string, mode: string) => post<Msg>('/staff/ops/email-rule', { template, mode }),
+    lens: () => get<LensOverview>('/staff/ops/lens'),
     replyChannels: () => get<ReplyChannelRow[]>('/staff/ops/reply-channels'),
     heal: () => get<Record<string, unknown>>('/staff/ops/heal'),
     healAct: (b: { what: 'resolve' | 'save_fix' | 'toggle'; incident?: string; note?: string; action?: string; id?: string; enabled?: boolean }) => post<Msg>('/staff/ops/heal-act', b),
