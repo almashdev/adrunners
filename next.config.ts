@@ -29,6 +29,8 @@ const config: NextConfig = {
       { key: 'referrer-policy', value: 'strict-origin-when-cross-origin' }, { key: 'x-frame-options', value: 'DENY' },
       { key: 'permissions-policy', value: 'camera=(), microphone=(), geolocation=()' }
     ] },
+    // the staff portal's Speak buttons (REQ-112) are the one place that may use the microphone; a later rule wins for the same header
+    { source: '/staff/:path*', headers: [{ key: 'permissions-policy', value: 'camera=(), microphone=(self), geolocation=()' }] },
     { source: '/(staff|sso|api|internal)/:path*', headers: [{ key: 'x-robots-tag', value: 'noindex, nofollow' }, { key: 'cache-control', value: 'no-store' }] }];
   }
 };
