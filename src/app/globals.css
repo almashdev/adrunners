@@ -582,3 +582,9 @@ html[data-motion="reduced"] .hs__hanger { opacity: 1; }
 /* REQ-081: the SEO data cards use the brand colour */
 :root { --vz-brand: var(--brand-dark); }
 .vz { margin-bottom: 3rem; }
+
+/* The kit alerts list and leads dashboard in this brand's colours (REQ-112). */
+:root {
+  --akal-ink: var(--black); --akal-line: var(--border-color); --akal-muted: var(--mid); --akal-surface: #ffffff; --akal-accent: var(--brand-dark); --akal-urgent: #b91c1c; --akal-radius: 12px;
+  --akld-ink: var(--black); --akld-line: var(--border-color); --akld-muted: var(--mid); --akld-surface: #ffffff; --akld-accent: var(--brand-dark); --akld-second: #b45309; --akld-third: #15803d; --akld-radius: 12px;
+}

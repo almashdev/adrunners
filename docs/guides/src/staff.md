@@ -179,6 +179,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 2. A lead without an owner is open to anyone in Sales: press **Take it**.
 3. Reach them by email, **Call** or **Text**, then move the lead to Contacted, Won, Lost or Spam.
 4. Press **Open the request** to go to its slot request.
+5. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
 
 ## Your To-dos {#todos}
 > blurb: Automatic and your own.
