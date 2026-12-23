@@ -20,7 +20,7 @@ export function SelfForm({ run, label, children, quiet = false, className = 'spa
       {children}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} aria-busy={pending} className={quiet ? qbtn : sbtn}>{pending ? 'Saving' : label}</button>
-        {state.ok ? <Said text={state.message} at={state} className="text-sm font-semibold text-emerald-800" /> : <p role="alert" className="text-sm font-semibold text-red-700">{state.message}</p>}
+        {state.ok ? <Said text={state.message} at={state} className="text-sm font-semibold text-emerald-800" /> : state.message && <p role="alert" className="text-sm font-semibold text-red-700">{state.message}</p>}
       </div>
     </form>
   )

@@ -51,7 +51,7 @@ export function AreaMapUpload({ areaId, slug, name, hasMap, label }: { areaId: s
         {hasMap && <button type="button" onClick={remove} disabled={state.busy} title={state.busy ? 'One moment: this is still working.' : undefined} className="min-h-[44px] rounded-lg border border-border px-4 text-sm font-semibold text-black hover:bg-cream">Take off</button>}
       </div>
       {state.busy && <p role="status" className="mt-2 text-sm text-mid">Saving</p>}
-      {state.ok ? <Said text={state.message} at={state} className="mt-2 text-sm font-medium text-emerald-800" /> : <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{state.message}</p>}
+      {state.ok ? <Said text={state.message} at={state} className="mt-2 text-sm font-medium text-emerald-800" /> : state.message && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{state.message}</p>}
     </div>
   )
 }

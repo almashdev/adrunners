@@ -33,7 +33,7 @@ export function ArtworkUpload({ bookingId, maxMb, compact = false }: { bookingId
       <input ref={input} id={id} type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" aria-describedby={`${id}-hint`} disabled={state.busy}
         onChange={(e) => void send(e.target.files?.[0])} className="block w-full text-sm text-black file:mr-3 file:min-h-[44px] file:rounded-lg file:border-0 file:bg-brand-dark file:px-4 file:font-semibold file:text-white" />
       {state.busy && <p role="status" className="mt-2 text-sm text-mid">Uploading</p>}
-      {state.ok ? <Said text={state.message} at={state} className="mt-2 text-sm font-medium text-emerald-800" /> : <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{state.message}</p>}
+      {state.ok ? <Said text={state.message} at={state} className="mt-2 text-sm font-medium text-emerald-800" /> : state.message && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{state.message}</p>}
     </div>
   )
 }

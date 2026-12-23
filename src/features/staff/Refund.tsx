@@ -16,7 +16,7 @@ export function RefundForm({ action, hidden, label, quiet = false, children, cla
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={quiet ? sbtn2 : sbtn}>{pending ? 'Working' : label}</button>
-      {state.ok ? <Said text={state.message} at={state} className="mt-1 text-sm text-mid" /> : <p role="alert" className="mt-1 text-sm font-semibold text-red-700">{state.message}</p>}
+      {state.ok ? <Said text={state.message} at={state} className="mt-1 text-sm text-mid" /> : state.message && <p role="alert" className="mt-1 text-sm font-semibold text-red-700">{state.message}</p>}
     </form>
   )
 }
