@@ -38,7 +38,7 @@ A5. **Store review** (R2a). Approve the store listing text and screenshots Claud
 2. Cloudflare (API token from hub phase 0): zone, every DNS record above, SSL Full (strict), Turnstile widget (site key public, secret on the server), one rate-limit rule on sign-in paths, zone analytics read by the cf-analytics job.
 3. GitHub: repo `almashdev/adrunners` (once the org exists), environment `production` with its secrets, deploy key limited to `almash deploy adrunners`, the kit tag pinned.
 4. Stripe by API with the restricted key: webhook endpoint `https://<adrunners domain>/api/webhooks/stripe` (payment, refund, dispute events) and its signing secret, tax rates (HST and the province rates needed), test-mode fixtures for CI.
-5. SES: domain identity with DKIM, custom MAIL FROM `mail.<adrunners domain>`, configuration set, IAM user allowed to send only from `<adrunners domain>`, SNS topic to `https://<adrunners domain>/api/webhooks/ses`, daily caps as settings. Resend domain verified as the fallback.
+5. SES: domain identity with DKIM, custom MAIL FROM `mail.<adrunners domain>`, configuration set, IAM user allowed to send only from `<adrunners domain>`, SNS topic to `https://<adrunners domain>/api/webhooks/ses`, daily caps as settings.
 6. Quo and the shared line: Nothing. The hub owns the shared line and the Quo key; this business only talks to the hub.
 7. Hub: Register `adrunners` on the hub Businesses page: role map, service keys `hub-to-adrunners` and `adrunners-to-hub` (made by `almash secret new`), comms number link to the shared line.
 8. Search Console: DNS verification, sitemap submitted, IndexNow key file served, daily sync on the minute tick, URL Inspection of the key pages.
