@@ -28,7 +28,9 @@ export const staffDb: StaffDb = {
   inbox: (by, p) => rpc<J>('chat_inbox', { p_by: by, p }),
   counts: (by) => rpc<J>('chat_counts', { p_by: by }),
   thread: (by, p) => rpc<J>('chat_thread', { p_by: by, p }),
-  act: (by, action, p) => rpc<J>('chat_staff_do', { p_by: by, p_action: action, p })
+  act: (by, action, p) => rpc<J>('chat_staff_do', { p_by: by, p_action: action, p }),
+  // the visitor has left the page: the answer goes to the email they gave, once per ten minutes (REQ-035)
+  away: async (m) => queue('advertiser_chat_reply', m.email, { name: m.name ?? '', message: m.body }, await siteData(), m.once)
 };
 
 const runs: ChatTool = {

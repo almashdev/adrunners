@@ -2,6 +2,7 @@
 
 import { useActionState, type ReactNode } from 'react'
 import type { ChoiceState } from '@/server/actions/choices'
+import { Said } from '@almash/kit/ui/said'
 
 const start: ChoiceState = { ok: true, message: '' }
 export const sbtn = 'btn btn--primary btn-shimmer inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-dark px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-60'
@@ -19,7 +20,7 @@ export function SelfForm({ run, label, children, quiet = false, className = 'spa
       {children}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} aria-busy={pending} className={quiet ? qbtn : sbtn}>{pending ? 'Saving' : label}</button>
-        {state.message && <p role={state.ok ? 'status' : 'alert'} className={`text-sm ${state.ok ? 'font-semibold text-emerald-800' : 'font-semibold text-red-700'}`}>{state.message}</p>}
+        {state.ok ? <Said text={state.message} at={state} className="text-sm font-semibold text-emerald-800" /> : state.message && <p role="alert" className="text-sm font-semibold text-red-700">{state.message}</p>}
       </div>
     </form>
   )

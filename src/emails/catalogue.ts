@@ -31,6 +31,12 @@ export const CATALOGUE = {
     build: (v) => ({ subject: 'We got your message', preheader: `Thanks for writing to AdRunners. ${req(v, 'reply_promise')}`, heading: `Thanks, ${req(v, 'name').split(' ')[0] || 'there'}. We got your message.`,
       blocks: [{ p: `A person on our team will reply to you. ${req(v, 'reply_promise')}` }, { p: 'If it is urgent, reply to this email and it reaches us directly.' }] })
   },
+  advertiser_chat_reply: {
+    trigger: 'Staff answer a live chat after the visitor left the page', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', message: 'Yes, the March run still has two open slots.' },
+    build: (v) => ({ subject: 'A reply to your chat with AdRunners', preheader: 'We answered the message you left in the chat.', heading: 'We replied to your chat',
+      blocks: [{ p: `${v.name ? `Hi ${v.name.split(' ')[0]}, you` : 'You'} left the chat before we could answer. Here is our reply:` }, { p: req(v, 'message') }, { p: 'Reply to this email, or open the site in the same browser to keep talking in the chat.' }] })
+  },
   advertiser_continue_request: {
     trigger: 'A slot request form was started with an email and left unfinished for 30 minutes (one reminder per address every 14 days)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', url: 'https://adrunners.ca/request?area=oakville', area: 'Oakville' },

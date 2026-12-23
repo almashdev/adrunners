@@ -8,7 +8,7 @@ Owner rule, November 13, 2026: no Vercel and no Cloudflare Workers. AdRunners ru
 | Compose, Caddy site, deploy, rollback | The platform repository's `infra/` (`almash deploy adrunners`, `almash migrate adrunners`, `almash rollback adrunners`). This repository holds no copy, so there is one place to fix them. |
 | Database | Postgres on the same server: database `adrunners`, role prefix `adr_`. Migrations in `db/migrations`, applied in number order. The web role is a member of `service_role` and may only call the functions pinned in `db/tests/02_security.sql`. |
 | Scheduled work | `infra/systemd/adrunners-tick.timer` calls `POST /api/tick` every minute with `TICK_SECRET`. No vercel.json, no Worker cron. |
-| Email | Routed by category (kit 0.1.2): Amazon SES for transactional and staff mail, Resend for marketing only. Bounces and complaints arrive at `/api/webhooks/ses` (SNS, signature checked). |
+| Email | Routed by category (kit 0.1.2): Amazon SES for every email. Bounces and complaints arrive at `/api/webhooks/ses` (SNS, signature checked). |
 | Files | Artwork lives in a folder on the server, mounted into the container as `STORAGE_DIR` (`/srv/almash/data/storage/adrunners` on the host). Files are served only through `/api/artwork/<id>` after a permission check. Include the folder in the storage backup. |
 | Advertiser sign-in | The business's own auth service (GoTrue of the slim Supabase set) on the private network: `AUTH_URL`, `AUTH_SERVICE_KEY`. It sends no email itself; AdRunners' own templates carry the links. |
 | Phone | Through the hub's gateway (`/internal/v1/comms/line`, `/comms/text`, and the hub posts `/internal/v1/comms/events` here). No phone key on this server. |
