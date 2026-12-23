@@ -27,9 +27,19 @@ function local(): Promise<Driver> {
   return driver;
 }
 
-/** One call of a function in schema app. The name and the argument names are checked against the generated types
- *  (src/lib/db/types.ts), and a jsonb argument is sent as JSON whatever its shape. */
+/** One call of a function in schema app that returns one value. A function that returns a table needs rpcRows. */
 export async function rpc<T = unknown>(fn: FnName, args: Record<string, unknown> = {}): Promise<T> {
+  return (await call(fn, args, (list) => `select app.${fn}(${list}) as r`))[0]?.r as T;
+}
+
+/** One call of a function that returns a table: every row, one object each. */
+export async function rpcRows<T = unknown>(fn: FnName, args: Record<string, unknown> = {}): Promise<T[]> {
+  return (await call(fn, args, (list) => `select * from app.${fn}(${list})`)) as T[];
+}
+
+/** The name and the argument names are checked against the generated types (src/lib/db/types.ts), and a jsonb argument
+ *  is sent as JSON whatever its shape. */
+async function call(fn: FnName, args: Record<string, unknown>, text: (list: string) => string): Promise<Array<Record<string, unknown>>> {
   const spec = FUNCTIONS[fn] as Record<string, string> | undefined;
   const keys = Object.keys(args).filter((k) => args[k] !== undefined);
   if (!spec || keys.some((k) => !(k in spec))) throw new DbFailure('Bad call name.');
@@ -37,8 +47,7 @@ export async function rpc<T = unknown>(fn: FnName, args: Record<string, unknown>
   const list = keys.map((k, i) => `${k} => $${i + 1}${json(k) ? '::text::jsonb' : ''}`).join(', ');
   try {
     const sql = await local();
-    const rows = await sql.unsafe(`select app.${fn}(${list}) as r`, keys.map((k) => (json(k) && args[k] !== null ? JSON.stringify(args[k]) : args[k])));
-    return rows[0]?.r as T;
+    return await sql.unsafe(text(list), keys.map((k) => (json(k) && args[k] !== null ? JSON.stringify(args[k]) : args[k])));
   } catch (e) {
     const err = e as { code?: string; message?: string };
     return fail(err.code, err.message ?? '', fn);
