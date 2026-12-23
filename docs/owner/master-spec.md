@@ -1,6 +1,6 @@
 # AdRunners master spec
 
-What AdRunners is, what it sells, pricing and fees, roles and portals, workflows, integrations and accounts, the owner's rules, what is done, what is open and known bugs. Written Dec 4, 2026 for the move to the Claude Code project (one project for all businesses, one repo each).
+What AdRunners is, what it sells, pricing and fees, roles and portals, workflows, integrations and accounts, the owner's rules, what is done, what is open and known bugs. Written Dec 4, 2026 (sections 8 to 10 updated Dec 23) for the move to the Claude Code project (one project for all businesses, one repo each).
 
 How to use it: this file summarises. The rules with the owner's words, dates and Done when lines are in `docs/owner/requirements.md` (REQ ids below). Build detail: `CLAUDE.md`, `docs/handoff/` (BUILD_PLAN, OPEN_QUESTIONS, SEO_PAGES, GO_LIVE, OWNER_STEPS), the knowledge base and `docs/releases/`. Rules for every Almash business: almashdev/almash `docs/owner/requirements.md` and its master spec. Never write account, card or ID numbers, keys or personal details here.
 
@@ -74,23 +74,23 @@ Staff sign in through the Almash hub (single sign-on). Every Admin upgrade also 
 
 Also from the shared working rules (CLAUDE.md): output is final; answer, next steps, validation, edge cases; one combined CI run per release; fixes to a live site ship as hotfixes; push finished work without asking; plain short English, no em dashes; never guess a value.
 
-## 8. What is done
+## 8. What is done (Dec 23, 2026)
 
-R1, R2 parts 1 and 2, the R48 port and R48b are built and checked locally (docs/knowledge-base.md release log). The rebuilt app became main on Nov 28 with the Nov 28 CarmaCars hotfixes ported. Not deployed on the Almash server yet.
+Built and passing the full checks. Not live: the business needs a working domain (adrunners.ca lapsed and belongs to someone else).
 
-Done REQs: none fully done with a test yet.
+- Website, portals and phone app on one code base; database migrations up to 0079.
+- Search pages on the shared visual board with real local data, sitemaps and share images.
+- Lead dashboard, live chat in plain code, grouped alerts, spend guard on AI calls, growth tools (offers, first-call wins, email look).
+- Phone app for iPhone and Android in apps/adrunners-native; the store accounts and submission are owner steps.
 
-## 9. What is open, in order
+Status of each instruction, with proof: `docs/owner/requirements.md`.
 
-1. Go live on the server with every setup item working (the "Live" REQ above); owner clicks taken to the last step.
-2. Port the CarmaCars releases and hotfixes since Nov 28 by copying the code.
-3. SEO pages rebuilt against the CarmaCars template, with the exact page count first.
-4. The app on the App Store and Google Play.
-5. Shared staff tools, growth and investor items.
-6. Open questions and their defaults: `docs/handoff/OPEN_QUESTIONS.md`.
+## 9. What is open
+
+1. Domain: getadrunners.ca or the old one recovered, the owner decides.
+2. The app on the App Store and Google Play (owner accounts).
+3. Open questions and their defaults: `docs/handoff/OPEN_QUESTIONS.md`.
 
 ## 10. Known bugs and gaps
 
-- The phone number in the old site differed by one digit from the shared line (OPEN_QUESTIONS 7).
-- The design kit guard waits for the CarmaCars branch it comes from (Nov 28 port checklist).
-- Nothing is deployed on the Almash server yet, so no live check has been run.
+- None known beyond section 9. New ones go to `docs/owner/requirements.md` the same day.
