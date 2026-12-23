@@ -4,7 +4,7 @@ import { type Job, type TickResult } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
 import { adminDigest, type DigestLine } from '@almash/kit/email';
 import { buildEmail } from '@/emails/catalogue';
-import { rpc } from './db';
+import { rpc, rpcRows } from './db';
 import { sendMail } from './mail';
 import { sendAirwallexPayouts } from '@/integrations/payments';
 import { hubComms } from '@/integrations/hub-comms';
@@ -76,7 +76,7 @@ const jobs: Job[] = [
 
 /** The Admin's daily email (kit sql/admin-email-quiet.sql.tmpl): one per Admin with lines waiting, from 07:00 Toronto. */
 export async function sendAdminDigests(): Promise<number> {
-  const due = await rpc<Array<{ staff_id: string; email: string; name: string | null; lines: DigestLine[] }>>('admin_digest_due');
+  const due = await rpcRows<{ staff_id: string; email: string; name: string | null; lines: DigestLine[] }>('admin_digest_due');
   if (!due.length) return 0;
   const site = await siteData();
   const origin = setting(site, 'site_origin');

@@ -44,6 +44,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Check-in wording (pickup is the check-in, return is the check-out)
         run: node node_modules/@almash/kit/bin/check-checkin-wording.mjs
+      - name: "Native parity (REQ-094), every site page has a native screen and no web view"
+        run: node node_modules/@almash/kit/bin/native-parity-check.mjs adrunners
       - name: Guides and academy match the screens (the accuracy gate)
         run: npm run learn:check
       - name: Old features still in place (REQ-053)
