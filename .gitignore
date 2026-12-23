@@ -13,3 +13,4 @@ apps/*/node_modules
 # Firebase files for the native build: made from GitHub secrets, never committed
 apps/adrunners-native/google-services.json
 apps/adrunners-native/GoogleService-Info.plist
+.lighthouseci/
