@@ -28,6 +28,8 @@ export function createOpsApi({ get, post }: Client) {
     replyChannels: () => get<ReplyChannelRow[]>('/staff/ops/reply-channels'),
     heal: () => get<Record<string, unknown>>('/staff/ops/heal'),
     healAct: (b: { what: 'resolve' | 'save_fix' | 'toggle'; incident?: string; note?: string; action?: string; id?: string; enabled?: boolean }) => post<Msg>('/staff/ops/heal-act', b),
+    bugReports: <T>(id?: string) => get<T>(`/staff/ops/bug-reports${query({ id })}`),
+    bugReportSave: (b: { id: string; status: string; note: string; fixed_in: string }) => post<Msg>('/staff/ops/bug-report', b),
     deck: () => get<{ deck: unknown; updates: unknown[] }>('/staff/ops/deck'),
     investors: () => get<Record<string, unknown>>('/staff/ops/investors'),
     investorsAct: (b: Record<string, Value> & { what: 'save_investor' | 'send_link' | 'archive' }) => post<Msg>('/staff/ops/investors-act', b),

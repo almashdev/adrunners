@@ -3,6 +3,7 @@ import { cookieName } from '@almash/kit/sso'
 import { SCHEMA_MARKER } from '@/lib/schema-marker'
 import { SLUG } from '@/lib/env'
 import { storage } from '@/integrations/storage'
+import { bugPicture } from '@/server/bug-picture'
 import { rpc } from '@/server/db'
 import { crossSite } from '@/server/request'
 import { readSession } from '@/server/staff'
@@ -57,10 +58,5 @@ export async function GET(req: Request) {
   if (!UUID.test(id) || !Number.isInteger(n) || n < 0 || n > 5) return new Response('Unknown picture.', { status: 400, headers: H })
   const { staff } = await readSession(cookie(req))
   if (!staff) return new Response('Sign in again.', { status: 401, headers: H })
-  const b = await rpc<{ screenshots?: Shot[] } | null>('bug_reports_read', { p_by: staff.id, p: { id } }).catch(() => null)
-  const shot = b?.screenshots?.[n]
-  const got = shot && /^bug-reports\//.test(shot.path) ? await (await storage())?.get(shot.path) : null
-  if (!shot || !got) return new Response('No such picture.', { status: 404, headers: H })
-  return new Response(Buffer.from(got.body), { headers: { 'content-type': ['image/png', 'image/jpeg', 'image/webp'].includes(shot.mime) ? shot.mime : 'application/octet-stream', ...H,
-    'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } })
+  return bugPicture(staff.id, id, n)
 }

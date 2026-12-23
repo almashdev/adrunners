@@ -22,6 +22,8 @@ import { disputeKitPdf, type Kit } from '../pdf';
 import { readJson } from '../request';
 import { door } from '../staff';
 import type { MobileCtx, MobileModule } from './ctx';
+import { BUG_SEVERITY_LABEL, BUG_STATUS_LABEL } from '@almash/kit/bug-report';
+import { bugPicture } from '@/server/bug-picture';
 import { doorStaff } from './staff-auth';
 
 // REQ-094 native app, staff operations. Routes: src/features/mobile/routes-staff-ops.ts. Everything here calls the same
@@ -157,6 +159,26 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       const b = healBody(await readJson(ctx.req));
       if (!b) return ctx.fail('That could not be read.', 'bad_request', 400);
       try { await rpc(b.fn, { p_by: s.id, p: b.p }); return ctx.ok({ message: b.done }); } catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/bug-reports': {
+      const id = ctx.url.searchParams.get('id') ?? '';
+      if (id && !UUID.test(id)) return ctx.fail('That report was not found.', 'not_found', 404);
+      try {
+        const [d, me] = await Promise.all([rpc<object>('bug_reports_read', { p_by: s.id, p: id ? { id } : {} }), door<{ owner?: boolean }>(ds, 'staff_read', 'whoami')]);
+        return ctx.ok({ ...d, can_triage: admin || me.owner === true, statuses: BUG_STATUS_LABEL, severities: BUG_SEVERITY_LABEL });
+      } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/bug-report/:id/picture': {
+      const n = Number(ctx.url.searchParams.get('n') ?? 0);
+      if (!UUID.test(ctx.id ?? '') || !Number.isInteger(n) || n < 0 || n > 5) return ctx.fail('Unknown picture.', 'bad_request', 400);
+      return bugPicture(s.id, ctx.id!, n);
+    }
+    case 'POST /staff/ops/bug-report': {
+      const b = await readJson(ctx.req);
+      const text = (k: string, max: number) => (typeof b?.[k] === 'string' ? (b[k] as string).slice(0, max) : '');
+      if (!UUID.test(text('id', 36))) return ctx.fail('That report was not found.', 'bad_request', 400);
+      try { await rpc('bug_report_update', { p_by: s.id, p: { id: text('id', 36), status: text('status', 20), note: text('note', 8000), fixed_in: text('fixed_in', 40) } }); return ctx.ok({ message: 'Saved.' }); }
+      catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
     }
     case 'GET /staff/ops/deck': return ctx.ok({ deck, updates: updates as DeckUpdate[] });
     case 'GET /staff/ops/investors': {
