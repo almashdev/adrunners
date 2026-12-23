@@ -4,6 +4,7 @@ import { startTransition, useActionState, type FormEvent } from 'react'
 import { pasteBankLines } from '@/server/actions/recon'
 import type { ActState } from '@/server/actions/staff'
 import { sbtn, sinput } from '@/features/staff/Act'
+import { Said } from '@almash/kit/ui/said'
 
 const start: ActState = { ok: true, message: '' }
 
@@ -16,7 +17,7 @@ export function PasteLines() {
       <textarea id="lines" name="lines" rows={8} required className={`${sinput} py-2 font-mono text-sm`} placeholder={'2026-11-14, E-TRANSFER FROM ADVERTISER, 450.00\n2026-11-15, E-TRANSFER TO DISTRIBUTOR, -70.00'} />
       <p className="text-xs text-mid">One line per row, copied from the bank. Dates as YYYY-MM-DD or MM/DD/YYYY. Money out is negative, in brackets or in a debit column. A row pasted twice is added once.</p>
       <button type="submit" disabled={pending} className={sbtn}>{pending ? 'Saving' : 'Add the lines'}</button>
-      {state.message && <p role={state.ok ? 'status' : 'alert'} className={`mt-1 text-sm ${state.ok ? 'text-mid' : 'font-semibold text-red-700'}`}>{state.message}</p>}
+      {state.ok ? <Said text={state.message} at={state} className="mt-1 text-sm text-mid" /> : <p role="alert" className="mt-1 text-sm font-semibold text-red-700">{state.message}</p>}
     </form>
   )
 }

@@ -11,7 +11,7 @@ State today: releases R1, R1.1 to R1.3, R2 (parts 1 and 2) and the R48 port are 
 
 | # | Area | Exactly what to click | Browser or laptop on | Unblocks |
 |---|---|---|---|---|
-| 1 | Domain and DNS | Sign in to Cloudflare when Claude asks. If `adrunners.ca` is not a Cloudflare zone yet: at the registrar replace the two nameservers with the two Cloudflare shows (2 minutes). Claude then makes every record by API: `@` and `www` (proxied) to the Almash server, the email records (SES DKIM, SPF, DMARC, Resend), the BIMI record, the Search Console record, SSL Full (strict) and the bot-check widget | Yes | Everything below |
+| 1 | Domain and DNS | Sign in to Cloudflare when Claude asks. If `adrunners.ca` is not a Cloudflare zone yet: at the registrar replace the two nameservers with the two Cloudflare shows (2 minutes). Claude then makes every record by API: `@` and `www` (proxied) to the Almash server, the email records (SES DKIM, SPF, DMARC), the BIMI record, the Search Console record, SSL Full (strict) and the bot-check widget | Yes | Everything below |
 | 2 | Hub and hosting | Open the Almash hub, approve your own AdRunners Admin membership, set the break-glass password and its authenticator code. In GitHub (repo settings, Environments, `production`) confirm `DEPLOY_HOST`; Claude adds `PUBLIC_HOST` and `DEPLOY_SSH_KEY` | Yes | Staff sign-in, deploys |
 | 3 | Payment account | Sign in to the AdRunners Stripe account. Developers, API keys, **Create restricted key** (write: Payment Intents, Refunds, Customers, Setup Intents, Checkout Sessions), paste it once; copy the publishable key the same way. Claude makes the webhook endpoint by API | Yes | Quotes paid online, refunds, the ledger's card lines |
 | 4 | Email | Sign in to AWS when Claude asks (skip if the admin key was pasted before) and press Submit on the SES production access form (Canada Central). Paste the API key of the AdRunners Resend account | Yes | Every email |
@@ -38,7 +38,6 @@ Server env file `/opt/almash/env/adrunners.env` (names in `.env.example`). Statu
 | `HUB_KEY_ID`, `HUB_KEY_SECRET`, `BIZ_KEY_ID`, `BIZ_KEY_SECRET`, `INTERNAL_API_HOSTS` | The keys between the hub and AdRunners, and the hostname the hub calls | Step 2 |
 | `TURNSTILE_SECRET`, `TURNSTILE_SITE_KEY` | Bot check on the public forms. In production a form is refused without them. The site key is public and read at run time | Step 1 |
 | `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY`, `AWS_SES_REGION` (`ca-central-1`), `AWS_SES_CONFIGURATION_SET`, `AWS_SES_SNS_TOPIC_ARN` | Advertiser, account and staff email, bounce handling | Step 4 |
-| `RESEND_API_KEY` | Marketing email only | Step 4 |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY`, `PAYMENTS_PROVIDER` (`stripe`) | Card payments and refunds. The publishable key is public and read at run time | Step 3 |
 | `AUTH_URL`, `AUTH_SERVICE_KEY` | The advertiser sign-in service (slim GoTrue) on the private network | Claude: started on the server |
 | `STORAGE_DIR` | The artwork folder on the server | Claude |
