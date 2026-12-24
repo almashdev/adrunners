@@ -1,129 +1,20 @@
-'use client'
-
-import Link from 'next/link'
-import { useFadeUp } from '@/features/site/hooks/useFadeUp'
-import { EXCLUSIVITY, WHY_FEATURES as features, WHY_HEADER } from './home-copy'
-
-const staggerClasses = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4']
+import { IconTile } from './icons'
+import { WHY_FEATURES, WHY_HEADER } from './home-copy'
+import { Section, SectionHead } from './Parts'
+import { SlotBoard } from './SlotBoard'
 
 export function WhyAdRunners() {
-  const headerRef = useFadeUp()
-
   return (
-    <section id="why-adrunners" className="bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
-          {/* Left - Feature list */}
-          <div>
-            <div ref={headerRef} className="fade-up mb-10">
-              <span className="section-tag">{WHY_HEADER.tag}</span>
-              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-                {WHY_HEADER.title}
-              </h2>
-              <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
-            </div>
-
-            <div className="space-y-0">
-              {features.map((feature, index) => (
-                <FeatureItem
-                  key={feature.title}
-                  feature={feature}
-                  isLast={index === features.length - 1}
-                  stagger={staggerClasses[index] ?? ""}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Right - Exclusivity card */}
-          <div className="lg:sticky lg:top-[100px] lg:self-start">
-            <ExclusivityCard />
-          </div>
+    <Section id="why-adrunners" tone="black">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14">
+        <div>
+          <SectionHead tag={WHY_HEADER.tag} title={WHY_HEADER.title} dark />
+          <ul className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
+            {WHY_FEATURES.map((f, i) => <li key={f.title} className="rv flex gap-4" style={{ ['--i' as string]: i }}><IconTile name={f.icon} dark /><div className="min-w-0"><h3 className="font-display text-[1.0625rem] font-bold text-white">{f.title}</h3><p className="mt-1 text-[0.9375rem] leading-relaxed text-white/70">{f.body}</p></div></li>)}
+          </ul>
         </div>
+        <SlotBoard />
       </div>
-    </section>
-  )
-}
-
-function FeatureItem({
-  feature,
-  isLast,
-  stagger,
-}: {
-  feature: { icon: string; title: string; body: string }
-  isLast: boolean
-  stagger: string
-}) {
-  const ref = useFadeUp()
-
-  return (
-    <div
-      ref={ref}
-      className={`fade-up fade-left ${stagger} group flex gap-4 ${
-        !isLast ? 'border-b border-border pb-7 mb-7' : ''
-      }`}
-    >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-light text-xl transition-transform duration-200 group-hover:scale-110">
-        {feature.icon}
-      </div>
-      <div>
-        <h3 className="font-display text-[1.05rem] font-bold text-black">
-          {feature.title}
-        </h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-mid">{feature.body}</p>
-      </div>
-    </div>
-  )
-}
-
-function ExclusivityCard() {
-  const ref = useFadeUp()
-
-  return (
-    <div
-      ref={ref}
-      className="fade-right scale-in rounded-2xl bg-black p-8 lg:p-10 relative overflow-hidden"
-    >
-      {/* Subtle glow inside card */}
-      <div
-        className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full opacity-30"
-        style={{ background: 'radial-gradient(circle, rgba(43, 146, 217,0.7) 0%, transparent 70%)' }}
-        aria-hidden="true"
-      />
-
-      <h3 className="relative font-display text-xl font-bold text-white leading-snug">
-        {EXCLUSIVITY.title}
-        <span className="text-brand">{EXCLUSIVITY.accent}</span>
-      </h3>
-      <p className="relative mt-4 leading-relaxed text-white/60">
-        {EXCLUSIVITY.body}
-      </p>
-
-      {/* Badge rows */}
-      <div className="relative mt-6 space-y-3">
-        <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/12 p-4 transition-colors hover:bg-brand/18">
-          <span className="mt-0.5 text-base text-brand font-bold">{EXCLUSIVITY.points[0]!.icon}</span>
-          <p className="text-sm text-white/80">
-            {EXCLUSIVITY.points[0]!.text}
-          </p>
-        </div>
-        <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/12 p-4 transition-colors hover:bg-brand/18">
-          <span className="mt-0.5 text-base">{EXCLUSIVITY.points[1]!.icon}</span>
-          <p className="text-sm text-white/80">
-            {EXCLUSIVITY.points[1]!.text}
-          </p>
-        </div>
-      </div>
-
-      {/* CTA */}
-      <Link
-        href="/contact"
-        className="btn btn--primary btn-shimmer relative mt-6 flex w-full items-center justify-center gap-2 rounded-xl
-          bg-brand-dark px-6 py-4 font-semibold text-white transition-all duration-200
-          hover:bg-brand-deep hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5"
-      >
-        {EXCLUSIVITY.cta} <span aria-hidden="true">→</span>
-      </Link>
-    </div>
+    </Section>
   )
 }

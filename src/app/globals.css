@@ -105,73 +105,16 @@
   to   { transform: translateX(-50%); }
 }
 
-/* Badge pulsing dot */
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.6; transform: scale(1.2); }
-}
-
-/* Badge float */
-@keyframes float-badge {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-5px); }
-}
-
 /* Shimmer sweep on buttons */
 @keyframes shimmer {
   0%   { transform: translateX(-100%) skewX(-15deg); }
   100% { transform: translateX(250%) skewX(-15deg); }
 }
 
-/* Scroll progress bar fill */
-@keyframes none {}
-
-/* Glow pulse for borders */
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(43, 146, 217, 0); }
-  50%       { box-shadow: 0 0 20px 4px rgba(43, 146, 217, 0.25); }
-}
-
-/* Fade + slide up (base) */
-@keyframes fade-up-in {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Slide in from left */
-@keyframes slide-in-left {
-  from { opacity: 0; transform: translateX(-32px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-/* Slide in from right */
-@keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(32px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-/* Scale in */
-@keyframes scale-in {
-  from { opacity: 0; transform: scale(0.92); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
 /* Counter number tick */
 @keyframes count-up {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Card hover border glow pulse */
-@keyframes border-glow {
-  0%, 100% { border-color: rgba(43, 146, 217, 0.4); }
-  50%       { border-color: rgba(43, 146, 217, 0.9); }
-}
-
-/* Rotating ring around icon */
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
 }
 
 /* ─── Base Layer ─────────────────────────────────────────── */
@@ -193,75 +136,12 @@ html {
   }
 }
 
-/* ─── Scroll Progress Bar ────────────────────────────────── */
-.scroll-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #2B92D9, #71C0F0);
-  z-index: 100;
-  transform-origin: left;
-  transition: transform 0.05s linear; /* progress bar: linear is right here */
+/* ─── Scroll Progress Bar (a scroll-driven animation: no script, nothing where the browser lacks it) ─── */
+.scroll-progress-bar { position: fixed; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--brand-dark), #71c0f0); z-index: 60; transform: scaleX(0); transform-origin: left; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) { .scroll-progress-bar { animation: read-on 1ms linear both; animation-timeline: scroll(root block); } }
 }
-
-/* ─── Fade Up (Intersection Observer) ───────────────────── */
-.fade-up {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.3s var(--ease-out),
-              transform 0.3s var(--ease-out);
-}
-.fade-up.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Stagger delays for grouped card animations */
-.stagger-1 { transition-delay: 0ms; }
-.stagger-2 { transition-delay: 40ms; }
-.stagger-3 { transition-delay: 80ms; }
-.stagger-4 { transition-delay: 120ms; }
-.stagger-5 { transition-delay: 160ms; }
-.stagger-6 { transition-delay: 200ms; }
-
-/* Slide variants */
-.fade-left {
-  opacity: 0;
-  transform: translateX(-32px);
-  transition: opacity 0.3s var(--ease-out),
-              transform 0.3s var(--ease-out);
-}
-.fade-left.visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.fade-right {
-  opacity: 0;
-  transform: translateX(32px);
-  transition: opacity 0.3s var(--ease-out),
-              transform 0.3s var(--ease-out);
-}
-.fade-right.visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-/* Below the two-column width the side slides come in from below: a block waiting off to the right widened the page at 375. */
-@media (max-width: 63.99rem) {
-  .fade-left:not(.visible), .fade-right:not(.visible) { transform: translateY(28px); }
-}
-
-.scale-in {
-  opacity: 0;
-  transform: scale(0.92);
-  transition: opacity 0.3s var(--ease-out),
-              transform 0.3s var(--ease-out);
-}
-.scale-in.visible {
-  opacity: 1;
-  transform: scale(1);
-}
+@keyframes read-on { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ─── Shimmer Button ─────────────────────────────────────── */
 .btn-shimmer {
@@ -288,40 +168,10 @@ html {
   .btn-shimmer:hover::after { animation: shimmer 0.3s var(--ease-out) forwards; }
 }
 
-/* ─── Card Hover Glow ────────────────────────────────────── */
-.card-hover {
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.3s ease,
-              border-color 0.3s ease;
-}
-@media (hover: hover) {
-  .card-hover:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(43, 146, 217, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
-    border-color: rgba(43, 146, 217, 0.45);
-  }
-}
-
-/* ─── Floating Badge ─────────────────────────────────────── */
-.badge-float {
-  animation: float-badge 3.5s ease-in-out infinite;
-}
-
 /* ─── Stats Counter ──────────────────────────────────────── */
 .stat-value {
   display: inline-block;
   animation: count-up 0.3s var(--ease-out) both;
-}
-
-/* ─── Step Card Number ───────────────────────────────────── */
-.step-number {
-  font-family: var(--font-display), system-ui, sans-serif;
-}
-/* The big number is drawn by CSS so it stays decoration: it is not text a reader needs (the step has its own heading). */
-.step-number::before {
-  content: attr(data-step);
-  line-height: 1;
-  letter-spacing: -0.04em;
 }
 
 /* ─── Custom Range Slider ────────────────────────────────── */
@@ -329,17 +179,16 @@ input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
-  background: #e2ddd8;
-  border-radius: 3px;
-  outline: none;
+  height: 8px;
+  background: linear-gradient(90deg, var(--brand-dark) var(--fill, 0%), rgb(0 0 0 / 0.14) var(--fill, 0%));
+  border-radius: 4px;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
-  background: #2B92D9;
+  width: 28px;
+  height: 28px;
+  background: var(--brand-dark);
   border-radius: 50%;
   cursor: pointer;
   border: 3px solid rgb(255 255 255 / 0.95);
@@ -353,9 +202,9 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 input[type="range"]::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  background: #2B92D9;
+  width: 28px;
+  height: 28px;
+  background: var(--brand-dark);
   border-radius: 50%;
   cursor: pointer;
   border: 3px solid rgb(255 255 255 / 0.95);
@@ -364,14 +213,6 @@ input[type="range"]::-moz-range-thumb {
 
 /* ─── Reduced motion accessibility ──────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .fade-up, .fade-left, .fade-right, .scale-in {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-  .badge-float, .scroll-progress-bar {
-    animation: none !important;
-  }
   .btn-shimmer::after {
     animation: none !important;
   }
@@ -508,7 +349,6 @@ input, select, textarea { font-size: 16px; }
 a, button, [role='button'], summary, label { -webkit-tap-highlight-color: transparent; }
 button, [role='button'], a.btn, .btn { touch-action: manipulation; }
 dialog, [role='dialog'], .sheet, .popover { overscroll-behavior: contain; }
-.hero-full { min-height: 100dvh; }
 
 /* Press, busy and success on every button: a small squash on press that springs back (interruptible: a transition, not a keyframe). */
 @media (prefers-reduced-motion: no-preference) {
@@ -527,45 +367,9 @@ dialog, [role='dialog'], .sheet, .popover { overscroll-behavior: contain; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
-/* The logo draws itself once in the hero: an outline runs round each shape, then the fill settles in. */
-.logo-draw path { stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='paused']) .logo-draw path { animation: logo-line 300ms var(--ease-in-out) calc(var(--i, 0) * 40ms) both, logo-fill 250ms var(--ease-out) calc(300ms + var(--i, 0) * 40ms) both; }
-}
-@keyframes logo-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes logo-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
-
-/* Carousels: edges fade, cards snap */
-.carousel-track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; mask: linear-gradient(90deg, transparent, black 15% 85%, transparent); overscroll-behavior-x: contain; }
-.carousel-track > * { scroll-snap-align: start; flex: none; }
-
 /* The "Pause animations" control in the footer (and reduced motion) stops every transition and animation. */
 html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-motion='paused'] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-html[data-motion='paused'] .fade-up, html[data-motion='paused'] .fade-left, html[data-motion='paused'] .fade-right, html[data-motion='paused'] .scale-in { opacity: 1 !important; transform: none !important; }
 
-
-/* Home hero street (REQ-069): six doors, a door hanger drops onto each knob in turn. Ambient brand motion. */
-.hs { display: none; position: relative; }
-@media (min-width: 1024px) { .hs { display: block; } }
-.hs__houses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem 1rem; }
-.hs__house { position: relative; display: grid; justify-items: center; }
-.hs__roof { width: 100%; height: 1.6rem; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: rgb(255 255 255 / 0.1); }
-.hs__door { position: relative; width: 68%; aspect-ratio: 3 / 5; border-radius: 0.5rem 0.5rem 0 0; background: linear-gradient(180deg, #17222c, #101820); border: 1px solid rgb(255 255 255 / 0.12); }
-.hs__knob { position: absolute; right: 14%; top: 52%; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: rgb(255 255 255 / 0.55); }
-.hs__hanger { position: absolute; right: 6%; top: 52%; width: 0.9rem; height: 2.1rem; margin-top: 0.1rem; border-radius: 0.2rem 0.2rem 0.35rem 0.35rem; background: var(--color-brand, #2b92d9); transform-origin: 50% 0; box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.7); opacity: 0; }
-.hs__hanger u { position: absolute; left: 50%; top: 0.25rem; width: 0.28rem; height: 0.28rem; margin-left: -0.14rem; border-radius: 50%; background: #0d0d0d; }
-.hs__tag { position: absolute; left: 50%; bottom: -2.6rem; transform: translateX(-50%); margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.15); color: #fff; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
-.hs__tag span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-brand, #2b92d9); }
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="reduced"]) .hs__hanger { animation: street-drop 9s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; animation-delay: calc(var(--k) * 0.7s); }
-  @keyframes street-drop { 0% { opacity: 0; transform: translate3d(0, -60px, 0) rotate(0); } 6% { opacity: 1; transform: translate3d(0, 0, 0) rotate(14deg); } 10% { transform: rotate(-9deg); } 14%, 80% { opacity: 1; transform: rotate(0); } 90%, 100% { opacity: 0; transform: translate3d(0, 10px, 0); } }
-}
-html[data-motion="reduced"] .hs__hanger, .hs__hanger { }
-@media (prefers-reduced-motion: reduce) { .hs__hanger { opacity: 1; } }
-html[data-motion="reduced"] .hs__hanger { opacity: 1; }
-
-
-/* The discount game's cards: a card turns over when picked (REQ-069). Transform only; plain with reduced motion. */
 
 /* Search dialog footer: kit default muted is cream here, use a readable grey. */
 .aksr{--muted:#6b6660}
@@ -587,4 +391,125 @@ html[data-motion="reduced"] .hs__hanger { opacity: 1; }
 :root {
   --akal-ink: var(--black); --akal-line: var(--border-color); --akal-muted: var(--mid); --akal-surface: #ffffff; --akal-accent: var(--brand-dark); --akal-urgent: #b91c1c; --akal-radius: 12px;
   --akld-ink: var(--black); --akld-line: var(--border-color); --akld-muted: var(--mid); --akld-surface: #ffffff; --akld-accent: var(--brand-dark); --akld-second: #b45309; --akld-third: #15803d; --akld-radius: 12px;
+}
+
+/* ─── The public site (hero, sections, action bar) ──────────────────────────────────────────────────────────────────
+   Every resting state here is the finished picture; keyframes only supply the way in. So reduced motion, the Pause
+   animations control and a page without script all show the complete design. Only transform and opacity move. */
+
+/* Scroll reveals: the script adds rv-wait to blocks still below the screen, then takes it off as they arrive. */
+@media (prefers-reduced-motion: no-preference) {
+  .rv { transition: opacity var(--dur-max) var(--ease-out) calc(var(--i, 0) * 60ms), transform var(--dur-max) var(--ease-out) calc(var(--i, 0) * 60ms); }
+  html:not([data-motion='paused']) .rv.rv-wait { opacity: 0; transform: translateY(20px); }
+  .page-in { animation: page-in var(--dur-base) var(--ease-out) backwards; }
+  .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: bar-up var(--dur-max) var(--ease-out) calc(200ms + var(--i, 0) * 60ms) backwards; }
+  .qa[open] > p { animation: page-in var(--dur-fast) var(--ease-out) backwards; }
+  .lift { transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), opacity var(--dur-max) var(--ease-out); }
+  .slot { transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) var(--ease-in-out), border-color var(--dur-fast) var(--ease-in-out); }
+  .slot.is-mine { animation: slot-in var(--dur-base) var(--ease-out); }
+}
+@media (hover: hover) { .lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.45); } .qa > summary:hover { color: var(--brand-dark); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes bar-up { from { transform: scaleY(0); } }
+@keyframes slot-in { from { transform: rotateY(70deg) scale(0.94); } }
+
+/* Hero */
+.hero__grid { position: absolute; inset: 0; background: radial-gradient(60% 70% at 78% 30%, rgb(43 146 217 / 0.3), transparent 70%), linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 56px 56px; mask: linear-gradient(#000 55%, transparent); }
+.hero__dot { width: 0.5rem; height: 0.5rem; flex: none; border-radius: 50%; background: #4ade80; }
+
+/* The front door with the hanger on its handle. Both are drawn to one scale: 150 units of the 520 wide door picture are 4 inches. */
+.ds { min-width: 0; margin: 0 auto; width: 100%; max-width: 33rem; }
+.ds__stage { position: relative; aspect-ratio: 52 / 50; overflow: hidden; border-radius: 1.5rem; background: #14222d; box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.12); perspective: 1100px; }
+.ds__door { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+.ds__hang { position: absolute; left: 38.8%; top: 15.4%; width: 28.8%; transform-origin: 50% 12%; transform: rotateY(-7deg) rotate(0.8deg); filter: drop-shadow(-10px 18px 14px rgb(0 0 0 / 0.5)); }
+.ds__knob { position: absolute; left: 47.4%; top: 17.4%; width: 11.6%; filter: drop-shadow(-3px 6px 5px rgb(0 0 0 / 0.45)); }
+@media (min-width: 640px) { .ds__stage { aspect-ratio: 52 / 54; } .ds__hang { top: 14.2%; } .ds__knob { top: 16.2%; } }
+
+/* The street: eight doors, one walker, one counter. It rests on the finished street. */
+.hs { position: relative; overflow: hidden; margin-top: 0.5rem; padding-bottom: 3.25rem; border-top: 1px solid rgb(255 255 255 / 0.08); background: linear-gradient(#0d0d0d, #14222d); --walk: 12s; }
+.hs__row { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.35rem; align-items: end; max-width: 80rem; margin: 0 auto; padding: 1rem 0.75rem 0; }
+.hs__house { display: block; width: 100%; height: auto; }
+@media (min-width: 640px) { .hs__row { gap: 1.25rem; padding: 1.5rem 2rem 0; } }
+.hs__ground { height: 3px; background: rgb(255 255 255 / 0.28); }
+.hs__hanger { transform-box: fill-box; transform-origin: 50% 0; }
+.hs__walk { position: absolute; inset: auto 0 0; pointer-events: none; transform: translateX(94%); }
+.hs__runner { display: block; width: clamp(1.25rem, 3.4vw, 2.6rem); height: auto; }
+.hs__leg { transform-origin: 16px 36px; }
+.hs__tag { position: absolute; inset: auto 0 0.8rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0 1rem; font-size: 0.875rem; font-weight: 600; color: rgb(255 255 255 / 0.8); }
+.hs__tag i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+.hs__count { display: inline-block; height: 1.35em; overflow: hidden; line-height: 1.35; font-family: var(--font-display), sans-serif; font-weight: 800; color: #71c0f0; }
+.hs__digits { display: block; transform: translateY(calc(-100% * 8 / 9)); }
+.hs__digits b { display: block; }
+@media (max-width: 639px) { .hs__tag i, .hs__more { display: none; } }
+
+/* Marquee of the value strip */
+.ticker { transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds__hang { animation: hang-on 1.9s var(--ease-out) backwards; }
+  .hs__hanger { animation: street-drop-a var(--walk) var(--ease-out) infinite; }
+  .hs__house:nth-child(1) .hs__hanger { animation-name: street-drop-a; }
+  .hs__house:nth-child(2) .hs__hanger { animation-name: street-drop-b; }
+  .hs__house:nth-child(3) .hs__hanger { animation-name: street-drop-c; }
+  .hs__house:nth-child(4) .hs__hanger { animation-name: street-drop-d; }
+  .hs__house:nth-child(5) .hs__hanger { animation-name: street-drop-e; }
+  .hs__house:nth-child(6) .hs__hanger { animation-name: street-drop-f; }
+  .hs__house:nth-child(7) .hs__hanger { animation-name: street-drop-g; }
+  .hs__house:nth-child(8) .hs__hanger { animation-name: street-drop-h; }
+  .hs__walk { animation: street-walk var(--walk) linear infinite; }
+  .hs__leg { animation: street-step 0.5s ease-in-out infinite alternate; }
+  .hs__leg--b { animation-direction: alternate-reverse; }
+  .hs__digits { animation: street-count var(--walk) steps(1, end) infinite; }
+  .ticker { animation: marquee 40s linear infinite; }
+}
+@keyframes hang-on { 0% { transform: translateY(-14%) rotateY(-34deg) rotate(9deg); } 22% { transform: rotateY(10deg) rotate(-7deg); } 45% { transform: rotateY(-16deg) rotate(4.5deg); } 68% { transform: rotateY(-2deg) rotate(-1.4deg); } }
+/* one drop per door, timed to the walker; all leave together at the end of the street */
+@keyframes street-drop-a { 0%, 7.7% { opacity: 0; transform: translateY(-120%); } 9.1% { opacity: 1; transform: rotate(18deg); } 10.7% { transform: rotate(-11deg); } 12.7%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes street-drop-b { 0%, 17.1% { opacity: 0; transform: translateY(-120%); } 18.5% { opacity: 1; transform: rotate(18deg); } 20.1% { transform: rotate(-11deg); } 22.1%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes street-drop-c { 0%, 26.4% { opacity: 0; transform: translateY(-120%); } 27.8% { opacity: 1; transform: rotate(18deg); } 29.4% { transform: rotate(-11deg); } 31.4%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes street-drop-d { 0%, 35.8% { opacity: 0; transform: translateY(-120%); } 37.2% { opacity: 1; transform: rotate(18deg); } 38.8% { transform: rotate(-11deg); } 40.8%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes street-drop-e { 0%, 45.2% { opacity: 0; transform: translateY(-120%); } 46.6% { opacity: 1; transform: rotate(18deg); } 48.2% { transform: rotate(-11deg); } 50.2%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes street-drop-f { 0%, 54.6% { opacity: 0; transform: translateY(-120%); } 56.0% { opacity: 1; transform: rotate(18deg); } 57.6% { transform: rotate(-11deg); } 59.6%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes street-drop-g { 0%, 63.9% { opacity: 0; transform: translateY(-120%); } 65.3% { opacity: 1; transform: rotate(18deg); } 66.9% { transform: rotate(-11deg); } 68.9%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes street-drop-h { 0%, 73.3% { opacity: 0; transform: translateY(-120%); } 74.7% { opacity: 1; transform: rotate(18deg); } 76.3% { transform: rotate(-11deg); } 78.3%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes street-walk { 0% { transform: translateX(-4%); } 78%, 100% { transform: translateX(100%); } }
+@keyframes street-step { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
+@keyframes street-count { 0% { transform: none; } 9.1% { transform: translateY(calc(-100% * 1 / 9)); } 18.5% { transform: translateY(calc(-100% * 2 / 9)); } 27.8% { transform: translateY(calc(-100% * 3 / 9)); } 37.2% { transform: translateY(calc(-100% * 4 / 9)); } 46.6% { transform: translateY(calc(-100% * 5 / 9)); } 56.0% { transform: translateY(calc(-100% * 6 / 9)); } 65.3% { transform: translateY(calc(-100% * 7 / 9)); } 74.7% { transform: translateY(calc(-100% * 8 / 9)); } 99.5%, 100% { transform: none; } }
+
+/* Steps joined by a line on a wide screen */
+@media (min-width: 1024px) { .steps > li:not(:last-child)::before { content: ''; position: absolute; left: 3.5rem; right: -1.5rem; top: 1.75rem; height: 2px; background: rgb(0 0 0 / 0.12); } }
+
+/* Print sizes to scale: one length per inch */
+.sizes { --inch: 11px; }
+@media (min-width: 640px) { .sizes { --inch: 17px; } }
+@media (min-width: 1280px) { .sizes { --inch: 20px; } }
+
+/* The comparison: a table on a wide screen, one card per question on a phone */
+@media (max-width: 767px) {
+  .ways thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ways, .ways tbody, .ways tr, .ways th, .ways td { display: block; }
+  .ways tr { padding: 1rem; }
+  .ways tbody th { padding: 0 0 0.6rem; font-family: var(--font-display), sans-serif; font-weight: 700; color: var(--black); }
+  .ways td { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.55rem 0.7rem; border-radius: 0.6rem; }
+  .ways td::before { content: attr(data-label); font-size: 0.8125rem; font-weight: 600; opacity: 0.75; }
+  .ways td > span { grid-column: 2; }
+}
+
+/* A hand of door hangers */
+.fan { position: relative; min-height: 0; }
+.fan__card { position: absolute; left: 50%; bottom: 0; width: 8.5rem; margin-left: -4.25rem; transform-origin: 50% 120%; transform: translateX(calc(var(--k) * 62%)) rotate(calc(var(--k) * 7deg)); }
+.fan--top .fan__card { bottom: auto; top: 1.5rem; }
+
+/* The action bar at the foot of a phone. While it is up, the chat, the game and the cookie bar sit above it. */
+.abar { display: none; }
+@media (max-width: 767px) {
+  .abar { position: fixed; inset: auto 0 0; z-index: 53; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem max(0.6rem, env(safe-area-inset-bottom)); background: var(--black); box-shadow: 0 -12px 30px -18px rgb(0 0 0 / 0.7); transform: translateY(110%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base); }
+  .abar[data-on] { transform: none; visibility: visible; }
+  body:has(.abar[data-on]) :is([data-ak-float], [data-ak-card], .ckbar, .ckbar-chip) { margin-bottom: 4.25rem; }
+  /* the cookie bar on a phone: one short line and two buttons, so the page's own button stays in view */
+  .ckbar { padding: 0.35rem 0.5rem 0.35rem 0.85rem !important; flex-wrap: nowrap !important; }
+  .ckbar .ckbar__text { font-size: 0.75rem; flex: 1 1 0; }
+  .ckbar .ckbar__btns { width: auto; flex-direction: column; gap: 0; }
+  .ckbar .ckbar__btns button { min-height: 2.75rem; min-width: 5rem; }
+  .footer-end { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
