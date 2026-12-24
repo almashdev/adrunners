@@ -15,6 +15,8 @@ const config: NextConfig = {
   transpilePackages: ['@almash/kit'],
   // The image optimizer path stays closed: images are sized at upload and served as they are.
   images: { unoptimized: true },
+  // the styles travel in the page (about 20 KB): on a phone the first paint then waits for one answer, not four
+  experimental: { inlineCss: true },
   // the Search Console and Bing verification slot (kit 0.1.7)
   async rewrites() {
     return [
