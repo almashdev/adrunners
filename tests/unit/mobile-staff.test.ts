@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { matchRoute, MOBILE_ROUTES } from '@/features/mobile/contract';
 import { appFlowCookieName, readAppFlowCookie, readDoorBody, readStaffSignIn, STAFF_EXTRA_WRITES, STAFF_READS, STAFF_ROUTES, staffSsoReturn } from '@/features/mobile/routes-staff';
-import { adminOnlyBlocked, NAV, navFor } from '@/features/staff/nav';
+import { NAV, navFor, roleBlocked } from '@/features/staff/nav';
 import { SLUG } from '@/lib/env';
 
 const eq = (a: string, b: string) => a === b;
@@ -61,10 +61,12 @@ describe('native staff API (REQ-094)', () => {
     expect(navFor('sales').map((n) => n.href)).toContain('/staff/social');
     expect(navFor('ops').map((n) => n.href)).not.toContain('/staff/accounting');
     expect(navFor('finance').map((n) => n.href)).toContain('/staff/evidence');
-    expect(adminOnlyBlocked('sales', '/staff/settings')).toBe(true);
-    expect(adminOnlyBlocked('sales', '/staff/settings/x')).toBe(true);
-    expect(adminOnlyBlocked('admin', '/staff/settings')).toBe(false);
-    expect(adminOnlyBlocked('sales', '/staff/leads')).toBe(false);
+    expect(roleBlocked('sales', '/staff/settings')).toBe(true);
+    expect(roleBlocked('sales', '/staff/settings/x')).toBe(true);
+    expect(roleBlocked('admin', '/staff/settings')).toBe(false);
+    expect(roleBlocked('sales', '/staff/leads')).toBe(false);
+    for (const r of ['ops', 'finance']) { expect(roleBlocked(r, '/staff/visitors')).toBe(true); expect(navFor(r).map((n) => n.href)).not.toContain('/staff/visitors'); }
+    expect(roleBlocked('sales', '/staff/visitors')).toBe(false);
     expect(readFileSync('src/app/staff/layout.tsx', 'utf8')).toContain("from '@/features/staff/nav'");
   });
 });

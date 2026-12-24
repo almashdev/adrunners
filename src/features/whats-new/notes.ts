@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-24-live-map', date: '2026-12-24', summary: 'Visitors opens with a live map (Sales and Admin).',
+    items: [
+      'See who is on the site now and in the last 7 days, with leads and slot requests, on a street map. Press a dot for the place, the page and the record.',
+      'The list of what each visitor did in the last 24 hours is under the map, and it follows new visits by itself.',
+      'Visitors is for Sales and Admin. Your own visits to the site are not counted.'
+    ] },
   { release: 'p2026-12-24', date: '2026-12-24', summary: 'Repeat advertisers save on new quotes by themselves.',
     items: [
       'Three paid slots in 12 months take 5 percent off each new quote, six take 8 percent. Admin changes the steps in Settings.',

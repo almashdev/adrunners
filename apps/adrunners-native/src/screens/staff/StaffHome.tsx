@@ -9,6 +9,7 @@ import { useLive } from './live';
 import { staffApi, staffSignOut } from './session';
 import { StaffBadge } from './StaffBadge';
 import { StaffGate } from './StaffGate';
+import { menuHas } from './sales/sales';
 import { day, when } from './words';
 
 // The staff home (the site's /staff Overview): the same six tiles and next runs, then open To-dos, unread alerts and the
@@ -37,7 +38,8 @@ function Overview({ me }: { me: StaffMe }) {
         {tiles.map(([label, n, href], i) => (
           <View key={label} style={{ width: '31.5%' }}>
             <Enter index={i}>
-              <Pressy role="link" label={`${n} ${label}`} onPress={() => go(href)}>
+              {/* a page that is not in the role's menu (Visitors, for Operations and Finance) is a number, not a link */}
+              <Pressy role={menuHas(me, href) ? 'link' : undefined} disabled={!menuHas(me, href)} label={`${n} ${label}`} onPress={() => go(href)}>
                 <View style={{ borderWidth: 1, borderColor: c.line, backgroundColor: c.card, borderRadius: 12, padding: space.m, minHeight: 88 }}>
                   <Text style={{ fontSize: type.h1, fontWeight: '800', color: c.text }}>{n}</Text>
                   <Text style={{ fontSize: type.small, color: c.text2 }}>{label}</Text>

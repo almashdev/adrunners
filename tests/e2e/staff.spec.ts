@@ -3,13 +3,13 @@ import { clearVisitorLimit, axe, PNG, shape, sql, staffSignIn, unique } from './
 
 test.beforeEach(clearVisitorLimit);
 
-const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/runs', '/staff/phone', '/staff/visitors', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
+const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/runs', '/staff/phone', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
 
 test.describe('staff portal', () => {
   for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {
     test(`every page as ${role}: renders, fits the screen, passes axe`, async ({ page }) => {
       await staffSignIn(page, role);
-      for (const path of [...PAGES, ...(role === 'admin' ? ['/staff/settings', '/staff/self-healing'] : [])]) {
+      for (const path of [...PAGES, ...(role === 'admin' || role === 'sales' ? ['/staff/visitors'] : []), ...(role === 'admin' ? ['/staff/settings', '/staff/self-healing'] : [])]) {
         const res = await page.goto(path);
         expect(res?.status(), `${path} as ${role}`).toBe(200);
         await shape(page, `${path} as ${role}`);

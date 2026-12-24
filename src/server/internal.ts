@@ -3,6 +3,7 @@ import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, createInternalHandler, par
 import { env, SLUG } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
 import { rpc, Refusal } from './db';
+import { liveMap } from './live-map';
 import { hubKeys, ROLE_LABEL, ROLES } from './staff';
 
 // Internal API v1 for the Almash hub (kit internal: signature, actor, rate limit, envelope). The reads are the views
@@ -51,6 +52,8 @@ const routes: Record<string, Route> = {
   'GET /alerts': list('alerts', (c) => ({ open: c.url.searchParams.get('open') ?? undefined })),
   'GET /activity': list('activity'),
   // r44 port (0021): a Sales actor reads their own leads and the open pool, never another person's
+  // the hub's map of every business: places, pages and what was asked for only (kit live-map), for an administrator there
+  'GET /live-map': { actor: true, roles: ['admin'], async handle() { return { data: await liveMap.read(null) }; } },
   'GET /leads': list('leads', (c) => ({ status: c.url.searchParams.get('status') ?? undefined, ...(c.actor?.role === 'sales' ? { only_owner: c.actor.staff_id } : {}) })),
   'GET /orders': list('orders', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
   'GET /staff': list('staff'),

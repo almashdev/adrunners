@@ -20,8 +20,8 @@ AdRunners sells door hanger and flyer ad slots to local businesses in the Greate
 |---|---|---|
 | Admin | Everything, Settings | Everything |
 | Sales | Overview, slot requests, leads, To do, runs, visitors, alerts, guide | Slot bookings, leads, To-dos |
-| Operations | Same pages as Sales | Also moves runs and sets run capacity |
-| Finance | Same pages as Sales | Reads only (closes To-dos and alerts) |
+| Operations | Same pages as Sales, without Visitors | Also moves runs and sets run capacity |
+| Finance | Same pages as Sales, without Visitors | Reads only (closes To-dos and alerts) |
 
 Staff sign in at the Almash hub with two steps (`/sso/start`, `/sso/callback`, `/sso/logout`). Hub role `operations` maps to `ops` here. Switching a person off in Settings ends access on the next request.
 
