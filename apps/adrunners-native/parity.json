@@ -90,6 +90,7 @@
   "/staff/settings": "StaffSettings",
   "/staff/social": "StaffSocial",
   "/staff/terms": "StaffTerms",
+  "/staff/tips": "StaffTips",
   "/staff/todos": "StaffTodos",
   "/staff/unanswered": "StaffUnanswered",
   "/staff/visitors": "StaffVisitors",

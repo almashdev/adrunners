@@ -7,7 +7,7 @@ export function pathQuery(path: string, name: string): string {
   return '';
 }
 /** "$1,234.56" as the site's dollarsCents writes it (src/lib/money.ts). */
-export const dollarsCents = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${(cents / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+export const dollarsCents = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 export const centsToDollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : String(cents / 100));
 export const fileSize = (n: number): string => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`);
 export const opts = (o: Record<string, string>): Array<{ value: string; label: string }> => Object.entries(o).map(([value, label]) => ({ value, label }));
@@ -32,7 +32,8 @@ export const RATE_KIND: Record<string, string> = { print_base: 'Print, dollars p
 export const partnerStatus = (s: string): string => (s === 'active' ? 'approved' : s === 'pending' ? 'new' : s);
 
 /** The setting's type, as the site's form sends it with setting_set. */
-export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' => (typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : 'string');
+export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' | 'list' | 'fixed' =>
+  typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : typeof v === 'string' ? 'string' : Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'number') ? 'list' : 'fixed';
 /** The advertiser rows' title, as the site picks it. */
 export const advertiserName = (a: { business_name: string | null; contact_name: string | null; email: string | null }): string => a.business_name ?? a.contact_name ?? a.email ?? 'Closed account';
 /** Blocking details first (the site's sort on /staff/data-checks). */

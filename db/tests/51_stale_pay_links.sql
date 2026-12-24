@@ -27,7 +27,5 @@ select test.eq('the webhook sees the link is closed', app.payreq_status((select 
 create temp table old as select id from app.payment_request where token_sha256 = repeat('2', 64);
 select test.eq('a card only authorized on a closed link is not booked', app.payreq_settle((select id from old), '{"id":"int_51","status":"requires_capture","amount":40680}') ->> 'ok', 'false');
 select test.eq('a wrong amount is still refused', app.payreq_settle((select id from old), '{"id":"int_51","status":"succeeded","amount":100}') ->> 'reason', 'amount');
-select test.eq('money taken on a closed link is recorded', app.payreq_settle((select id from old), '{"id":"int_51","status":"succeeded","amount":40680,"amount_received":40680,"currency":"cad"}') ->> 'ok', 'true');
-select test.ok('and books the slot, so it cannot be paid twice', (select paid_at is not null and status = 'booked' from app.slot_booking where id = (select id from q)));
-select test.throws('paying again is refused', $$select pg_temp.pay('4')$$, 'already paid');
+-- money taken on a closed link: db/tests/95_closed_link_hand_refunds.sql
 update app.setting set value = 'true' where key = 'terms_esign';

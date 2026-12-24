@@ -36,7 +36,7 @@ test('the site path query and money read as the site writes them', () => {
   assert.equal(pathQuery('/staff/bookings?status=%E0%A4%A', 'status'), '');
   assert.equal(dollarsCents(123456), '$1,234.56');
   assert.equal(dollarsCents(null), '');
-  assert.equal(settingKind(true), 'boolean'); assert.equal(settingKind(3), 'number'); assert.equal(settingKind('x'), 'string');
+  assert.equal(settingKind(true), 'boolean'); assert.equal(settingKind(3), 'number'); assert.equal(settingKind('x'), 'string'); assert.equal(settingKind([1000, 1500]), 'list'); assert.equal(settingKind([[2, 500]]), 'fixed');
 });
 
 test('the advertiser update titles match the site catalogue', () => {

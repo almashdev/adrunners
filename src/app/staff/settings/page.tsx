@@ -1,4 +1,5 @@
 import '@almash/kit/learn/learn.css'
+import { settingKind } from '@/features/staff/setting-kind'
 import { AdminEmailRules, type EmailRuleRow } from '@almash/kit/ui'
 import { redirect } from 'next/navigation'
 import { rpc } from '@/server/db'
@@ -8,7 +9,7 @@ import { AreaMapUpload } from '@/features/staff/AreaMapUpload'
 import { Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'
 
-interface Settings { settings: Array<{ key: string; value: string | number | boolean; label: string; section: string }>
+interface Settings { settings: Array<{ key: string; value: unknown; label: string; section: string }>
   areas: Array<{ id: string; name: string; dist_mult: number; households: number | null; dwellings_houses: number | null; data_source: string | null; active: boolean; slug: string; map_type: string | null; map_label: string | null }>
   rates: Array<{ kind: string; key: string; value: number }>; staff: Array<{ id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }>
   audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
@@ -28,13 +29,13 @@ export default async function SettingsPage() {
           <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>
             <ul className="space-y-3">
               {s.settings.filter((x) => x.section === sec).map((x) => (
-                <li key={x.key}>
-                  <Act action="setting_set" hidden={{ key: x.key, _kind: typeof x.value }} label="Save" quiet className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
+                <li key={x.key}>{settingKind(x.value) === 'fixed' ? <div><p className="text-xs font-semibold uppercase tracking-wide text-mid">{x.label}</p><p className="mt-1 break-words text-sm text-black">{JSON.stringify(x.value)}</p></div> : (
+                  <Act action="setting_set" hidden={{ key: x.key, _kind: settingKind(x.value) }} label="Save" quiet className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
                     <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`s-${x.key}`}>{x.label}</label>
                       {typeof x.value === 'boolean'
                         ? <select id={`s-${x.key}`} name="value" defaultValue={String(x.value)} className={sinput}><option value="true">On</option><option value="false">Off</option></select>
-                        : <input id={`s-${x.key}`} name="value" defaultValue={String(x.value)} inputMode={typeof x.value === 'number' ? 'decimal' : undefined} className={sinput} />}</div>
-                  </Act>
+                        : <input id={`s-${x.key}`} name="value" defaultValue={Array.isArray(x.value) ? x.value.join(', ') : String(x.value)} inputMode={typeof x.value === 'number' ? 'decimal' : undefined} className={sinput} />}</div>
+                  </Act>)}
                 </li>
               ))}
             </ul>

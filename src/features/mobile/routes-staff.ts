@@ -20,7 +20,7 @@ export const STAFF_READS: Readonly<Record<string, DoorRead>> = Object.fromEntrie
   ...['settings', 'terms'].map((n) => [n, 'admin_read'] as const),
   ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'booking', 'bookings', 'calls', 'changes', 'data_checks', 'dispute_kit', 'disputes',
     'distributor', 'distributor_bank', 'distributors', 'evidence', 'incidents', 'industries', 'leads', 'logs', 'notify', 'orders', 'overview', 'places', 'promos',
-    'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'runs', 'seo', 'social', 'terms_pending', 'thread', 'threads', 'todos',
+    'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'runs', 'seo', 'social', 'terms_pending', 'thread', 'threads', 'tips', 'todos',
     'unanswered', 'versions', 'visitors', 'whoami'].map((n) => [n, 'staff_read'] as const)
 ]);
 

@@ -1,8 +1,7 @@
-import { airwallexWebhook, paymentEventCalls } from '@almash/kit/payments';
+import { airwallexWebhook, paymentEventCalls, settlePayLink } from '@almash/kit/payments';
 import type { FnName } from '@/lib/db/types';
-import { airwallexOnly, payments } from '@/integrations/payments';
+import { airwallexOnly, payDb, payments } from '@/integrations/payments';
 import { rpc } from '@/server/db';
-import { settleFromWebhook } from '@/server/pay-webhook';
 import { eventCalls, recordsOf } from '@/server/airwallex-events';
 
 // Airwallex's webhook. The kit checks the signature on the raw body (fails closed) and reads the payment from Airwallex;
@@ -29,7 +28,7 @@ export async function POST(req: Request): Promise<Response> {
       const o = w.event.data.object as { id: string; metadata?: Record<string, string> };
       const link = o.metadata?.payment_request_id;
       if (link && /^[0-9a-f-]{36}$/.test(link) && ['payment_intent.amount_capturable_updated', 'payment_intent.succeeded'].includes(w.event.type)) {
-        await settleFromWebhook(a, link, o.id);
+        await settlePayLink(a, payDb, { id: link, kind: 'charge', intent_id: o.id });
       }
     }
   } catch {

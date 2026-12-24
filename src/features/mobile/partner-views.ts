@@ -1,7 +1,7 @@
 import { fileSize, longDate, shownKinds, versionLine, type FeedItem, type InvestorMe, type Library } from '@almash/kit/investor';
 import { calendarDay } from '@/lib/clock';
 import { dollarsCents } from '@/lib/money';
-import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD, METHOD_WORD, REFERRAL_COPY, REFERRAL_TILES, REFERRAL_WORD, bankOnFile, distributorLead, distributorTitle, referralLead } from '@/features/partner/copy';
+import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD, METHOD_WORD, REFERRAL_COPY, REFERRAL_TILES, REFERRAL_WORD, bankOnFile, distributorLead, distributorTitle, referralLead, tipLine, type TipShare } from '@/features/partner/copy';
 
 // What the native partner screens draw, built from the same data and words as the website pages (investor portal, /my-partner, /my-statement).
 // Display-ready strings: the phone formats nothing.
@@ -39,7 +39,7 @@ export function referralView(d: ReferralData, origin: string) {
     paidHeading: REFERRAL_COPY.paidHeading, payouts: d.payouts.map((o) => `${calendarDay(o.paid_on)}: ${dollarsCents(o.amount_cents)} by ${METHOD_WORD[o.method] ?? o.method}`) };
 }
 
-export interface DistributorData { name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number;
+export interface DistributorData { tips?: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number;
   drops: Array<{ drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; status: string; run_date: string | null; area: string | null }>;
   payouts: Array<{ paid_on: string; amount_cents: number; method: string; first_drop_on: string; last_drop_on: string }> }
 export interface BankData { holder: string; last4: string; verified: boolean }
@@ -49,6 +49,7 @@ export function distributorView(d: DistributorData, bank: BankData | null) {
     tiles: [[DISTRIBUTOR_TILES[0], d.waiting_cents], [DISTRIBUTOR_TILES[1], d.owed_cents], [DISTRIBUTOR_TILES[2], d.paid_cents]].map(([label, c]) => ({ label: label as string, value: dollarsCents(c as number) })),
     dropsHeading: C.dropsHeading, noDrops: C.noDrops, head: C.head,
     drops: d.drops.map((r) => ({ date: calendarDay(r.drop_on), area: r.area ?? '', doors: r.doors.toLocaleString('en-CA'), rate: dollarsCents(r.rate_per_1000_cents), amount: dollarsCents(r.amount_cents), state: DISTRIBUTOR_WORD[r.status] ?? r.status })),
+    tipsHeading: C.tipsHeading, tipsIntro: C.tipsIntro, tips: (d.tips ?? []).map((t) => tipLine(t, calendarDay)),
     paidHeading: C.paidHeading, payouts: d.payouts.map((o) => `${calendarDay(o.paid_on)}: ${dollarsCents(o.amount_cents)} by ${METHOD_WORD[o.method] ?? o.method}, for drops from ${calendarDay(o.first_drop_on)} to ${calendarDay(o.last_drop_on)}`),
     bankHeading: C.bankHeading, bankIntro: C.bankIntro, bankHelp: C.bankHelp, bankSaved: C.bankSaved, bankOnFile: bank ? bankOnFile(bank) : null, mismatch: C.mismatch };
 }

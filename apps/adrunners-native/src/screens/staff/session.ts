@@ -7,7 +7,7 @@ import Constants from 'expo-constants';
 import { Linking } from 'react-native';
 import { createApi } from '../../api';
 import { BRAND } from '../../brand';
-import { platform } from '../../session';
+import { endToken, platform } from '../../session';
 import { authChanged } from '../../nav';
 import { createStaffApi, type StaffMe } from './api';
 import { b64u, readReturn, startUrl, verifierFrom, verifierFresh } from './sso';
@@ -70,8 +70,7 @@ export async function finishStaffSignIn(url: string): Promise<boolean> {
 }
 
 export async function staffSignOut(): Promise<void> {
-  await staffApi.signOut().catch(() => null);
-  await setStaffToken(null);
+  await endToken('staff', await getStaffToken(), () => setStaffToken(null));
   authChanged();
 }
 

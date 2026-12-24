@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
 import { authChanged } from '../../nav';
-import { api, setToken } from '../../session';
+import { api, setToken, signOut as endMember } from '../../session';
 import { money, longDate } from '../../api';
 import { Button, Empty, Field, H1, Note, P, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
@@ -103,7 +103,8 @@ export function AccountScreen({ path }: RouteProps) {
   const [said, setSaid] = useState<Said>(null);
   const d = a.data;
   if (sub === 'details') return <Details back={() => setSub('main')} />;
-  async function signOut() { await api.signOut(); await setToken(null); authChanged(); go('/sign-in?out=1'); }
+  async function signOut() { await endMember(); authChanged(); go('/sign-in?out=1'); }
+  async function everywhere() { const r = await api.signOutEverywhere(); if (!r.ok) return setSaid({ kind: 'bad', text: r.error }); await setToken(null); authChanged(); go('/sign-in?out=1'); }
   return (
     <Page reload={a.load} busy={a.busy}>
       {a.error && !d ? (a.missing ? <Empty title="Sign in to see your account" /> : <Note kind="bad">{a.error}</Note>) : null}
@@ -140,6 +141,7 @@ export function AccountScreen({ path }: RouteProps) {
         </Section>
         <Says said={said} />
         <Button kind="quiet" title="Sign out" onPress={signOut} />
+        <Button kind="quiet" title="Sign out everywhere" onPress={everywhere} />
         <Button kind="quiet" title="Change my password" onPress={() => go('/reset-password')} />
         <P quiet>Questions? Write to {d.support_email}.</P>
         <Delete onGone={async () => { await setToken(null); authChanged(); setSaid(null); go('/?account=deleted'); }} />

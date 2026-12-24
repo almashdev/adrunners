@@ -9,7 +9,7 @@ import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Sai
 import { FileButton, ProofAnswer } from './parts';
 import { RequestForm } from './forms';
 import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, STATUS_WORDS } from './util';
-import type { MyRequest } from './api';
+import type { MyRequest, TipOffer } from './api';
 import { payWithCardSheet } from './native';
 
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
@@ -94,6 +94,28 @@ function ChangeForm({ token, runs, paid, refund, onDone }: { token: string; runs
   );
 }
 
+/** Leave a tip on a delivered run: one of the choices or a typed amount, then the pay screen. */
+function TipForm({ token, tip }: { token: string; tip: TipOffer }) {
+  const opts = tip.options.map((o) => ({ id: `${o.percent_bp}:${o.cents}`, label: `${o.percent_bp / 100}% ${money(o.cents)}` }));
+  const [pick, setPick] = useState(opts.length ? opts[Math.floor((opts.length - 1) / 2)]!.id : 'other'); const [amount, setAmount] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  async function send() {
+    if (pick === 'other' && !amount.trim()) return setSaid({ kind: 'bad', text: 'Type an amount in dollars.' });
+    setBusy(true); setSaid(null);
+    const r = await acct.startTip(token, pick === 'other' ? { amount } : { pick });
+    setBusy(false);
+    if (r.ok) go(`/pay/${r.data.link}`); else setSaid({ kind: 'bad', text: r.error });
+  }
+  return (
+    <Section title={tip.title}>
+      <P quiet>{tip.body}</P>
+      <Chips label="Tip amount" value={pick} onChange={setPick} options={[...opts, { id: 'other', label: 'Other' }]} />
+      {pick === 'other' ? <Field label="Amount, dollars" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" maxLength={12} /> : null}
+      <Says said={said} />
+      <Button title="Leave this tip" onPress={send} busy={busy} />
+    </Section>
+  );
+}
+
 /** One slot request by its long link (works signed out): status, quote, payment, proof, campaign, changes and updates. */
 export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
   const { c } = useTheme();
@@ -128,10 +150,11 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <P quiet>{`Your repeat advertiser saving takes off as much as the code ${r.promo_code} or more, so the code is not used here.`}</P> : null}
           {quoteOpen ? <PromoForm token={token} code={r.promo_code} onDone={m.load} /> : null}
           {r.terms_signed && r.paid_at ? <P quiet>You signed the advertising terms. The signed copy is under Documents in your account.</P> : null}
-          {quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} />
+          {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <Note kind="ok">We have your payment. A person on our team confirms your slot and writes to you.</Note> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} />
             : r.status === 'requested' && !r.paid_at ? <P quiet>This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</P> : null}
           <FileButton title={r.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'} path={`/my-request/${token}/receipt`} filename={`${r.number}.pdf`} signedIn={false} />
         </Section>) : null}
+      {r.tip ? <TipForm token={token} tip={r.tip} /> : null}
       {r.proof_status === 'sent' ? (
         <Section title="Check your proof">
           <P>Download the proof file from your account (sign in with the email of this request). Check every word, price and phone number: what you approve is what is printed.</P>
@@ -187,24 +210,26 @@ export function PayScreen({ params }: RouteProps) {
     setBusy(false);
     if (done.ok) { success(); v.load(); } else setSaid({ kind: 'bad', text: done.error });
   }
-  const rows: Array<[string, string | null]> = [['Request', d.number], ['Area', d.area], ['Run date', d.run_date ? longDate(d.run_date) : null], ['Slot', d.slot_type], ['Doors', d.quantity ? d.quantity.toLocaleString('en-CA') : null],
-    ['Price', money(d.quote_cents)], ['HST', money(d.tax_cents)], ['Total', total]];
+  const rows: Array<[string, string | null]> = [['Request', d.number], ['Area', d.area], ['Run date', d.run_date ? longDate(d.run_date) : null], ['Slot', d.slot_type ?? null], ['Doors', d.quantity ? d.quantity.toLocaleString('en-CA') : null],
+    ['Price', d.quote_cents ? money(d.quote_cents) : null], ['HST', d.tax_cents ? money(d.tax_cents) : null], ['Already paid', d.paid_before_cents ? `-${money(d.paid_before_cents)}` : null], [d.tip ? 'Your tip' : d.paid_before_cents ? 'Left to pay' : 'Total', total]];
   return (
     <Page reload={v.load} busy={v.busy}>
-      <H1>{d.mode === 'paid' ? 'You are booked' : 'Pay for your slot'}</H1>
-      <Section>{rows.map(([k, x]) => <KV key={k} k={k} v={x} strong={k === 'Total'} />)}</Section>
+      <H1>{d.tip ? (d.mode === 'paid' ? 'Thank you' : 'Leave your tip') : d.mode === 'paid' ? 'You are booked' : d.mode === 'held' ? 'We have your payment' : 'Pay for your slot'}</H1>
+      <Section>{rows.map(([k, x]) => <KV key={k} k={k} v={x} strong={x === total} />)}</Section>
       {d.mode === 'paid' ? (
-        <Section><Note kind="ok">Paid: {total}. Slot {d.number} is booked on the run.</Note><P>Your receipt is on its way by email. Next, upload your artwork and approve the proof.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
+        <Section><Note kind="ok">{d.tip ? `Your tip of ${total} is paid.` : `Paid: ${total}. Slot ${d.number} is booked on the run.`}</Note><P>{d.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
+      ) : d.mode === 'held' ? (
+        <Section><P>Your payment of {total} came in after this link closed, so the slot is not booked yet. Your money is safe. A person books your slot or sends the money back, and writes to you either way.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
       ) : d.mode === 'closed' ? (
         <Section><P>This payment link is no longer open. Start again from your request.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
       ) : (
-        <Section title="Card">
+        <Section title={d.mode === 'etransfer' ? 'Interac e-Transfer' : 'Card'}>
           {d.mode === 'card' ? <><P quiet>Your card details open in our payment provider's secure form when you press the button.</P><Says said={said} /><Button title={`Pay ${total}`} onPress={pay} busy={busy} /></>
             : d.mode === 'etransfer' && d.etransfer ? (<>
-              <Note kind="warn">Card payments are paused for a short while. Pay for your slot by Interac e-Transfer instead.</Note>
+              <Note kind="warn">Card payments are paused for a short while. {d.tip ? 'Send your tip' : 'Pay for your slot'} by Interac e-Transfer instead.</Note>
               {d.etransfer.steps ? d.etransfer.steps.map((s, i) => <P key={s}>{`${i + 1}. ${s}`}</P>) : <P>Write to {d.etransfer.email} with {d.etransfer.reference} and we will send you a way to pay. Nothing has been charged.</P>}
             </>) : <Note kind="bad">The card form could not be shown. Pull down to reload in a moment.</Note>}
-          <P quiet>Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</P>
+          {d.mode === 'etransfer' ? null : <P quiet>Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</P>}
         </Section>)}
     </Page>
   );

@@ -18,6 +18,11 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   booking_quote: { call: 'staff_do', fields: ['id', 'amount', 'note'] },
   proof_send: { call: 'staff_do', fields: ['id', 'note'] },
   payment_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note'] },
+  held_payment_book: { call: 'staff_do', fields: ['id'] },
+  tip_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note'] },
+  tip_no_distributor: { call: 'staff_do', fields: ['id'] },
+  tip_staff_paid: { call: 'admin_do', fields: ['id', 'amount_cents', 'method', 'reference', 'paid_on'] },
+  refund_sent: { call: 'admin_do', fields: ['id', 'method', 'reference'] },
   change_decide: { call: 'staff_do', fields: ['id', 'approve', 'answer', 'amount', 'refund'] },
   booking_copy: { call: 'staff_do', fields: ['id', 'area_id', 'run_id', 'slot_type'] },
   promo_save: { call: 'admin_do', fields: ['id', 'active', 'code', 'label', 'percent', 'amount', 'ends', 'max_uses', 'first_run_only'] },
@@ -93,7 +98,8 @@ export async function runAct(staff: DoorStaff, name: string, form: Fields): Prom
   if (name === 'setting_set') {
     // the value keeps the type the setting already has; the database refuses a change of type
     const raw = String(p.value ?? ''), kind = String(form.get('_kind') ?? 'string');
-    p.value = kind === 'number' ? Number(raw) : kind === 'boolean' ? raw === 'true' : raw;
+    p.value = kind === 'list' ? raw.split(',').map((x) => Number(x.trim() || NaN)) : kind === 'number' ? Number(raw) : kind === 'boolean' ? raw === 'true' : raw;
+    if (kind === 'list' && !(p.value as number[]).every((x) => Number.isInteger(x) && x > 0)) return { ok: false, message: 'Write whole numbers with a comma between them.' };
     if (kind === 'number' && !Number.isFinite(p.value as number)) return { ok: false, message: 'That setting needs a number.' };
   }
   try {
@@ -107,19 +113,19 @@ export async function runAct(staff: DoorStaff, name: string, form: Fields): Prom
   }
 }
 
-interface Ready { ready: boolean; declined?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
+interface Ready { ready: boolean; declined?: boolean; by_hand?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
 
 /** Refunds: Finance or an Admin asks (within the Finance limit it goes at once); above the limit an Admin who did not
  *  ask approves. The database decides who may and how much; then the processor is asked and its answer recorded. */
 export async function runRefund(staff: DoorStaff, form: Fields): Promise<ActState> {
   const decide = form.get('_action') === 'refund_decide';
   const p = decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true' }
-    : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500) };
+    : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
   let r: Ready;
   try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : 'refund_ask', p); }
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
   revalidatePath('/staff', 'layout');
-  if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
+  if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : r.by_hand ? 'This was paid by hand, so an Admin sends the money back and records it here. The To do is made.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
   try {
     const out = await payments().adapter.refund({ paymentIntentId: r.intent_id ?? null, chargeId: r.charge_id ?? null, amountCents: r.amount_cents ?? 0, idempotencyKey: r.key ?? `refund:${r.ask_id}`, metadata: { reference: r.number ?? '', refund_ask_id: r.ask_id ?? '' } });
     if (out.status !== 'failed' && out.status !== 'canceled') await rpc('refund_event', { p: { refund_id: out.id, status: out.status, amount: out.amountCents, intent_id: r.intent_id ?? null, charge_id: r.charge_id ?? null } });

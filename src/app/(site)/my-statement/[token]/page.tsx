@@ -4,12 +4,12 @@ import { calendarDay } from '@/lib/clock'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { distributorBankSave } from '@/server/actions/distributor'
-import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD as WORD, METHOD_WORD as METHOD, bankOnFile, distributorLead, distributorTitle } from '@/features/partner/copy'
+import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD as WORD, METHOD_WORD as METHOD, bankOnFile, distributorLead, distributorTitle, tipLine, type TipShare } from '@/features/partner/copy'
 import { rpc } from '@/server/db'
 
 export const metadata = meta({ title: 'Your Distributor Statement', description: 'Your AdRunners distributor statement: every confirmed drop with its doors, rate and amount, and each payment sent to you.', path: '/my-statement', noindex: true })
 
-interface Portal { name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
+interface Portal { tips: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
   drops: Array<{ drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; status: string; run_date: string | null; area: string | null }>
   payouts: Array<{ paid_on: string; amount_cents: number; method: string; first_drop_on: string; last_drop_on: string }> }
 interface Bank { holder: string; last4: string; verified: boolean }
@@ -36,6 +36,9 @@ export default async function DistributorStatement({ params, searchParams }: { p
             <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-border text-mid"><th scope="col" className="py-2 pr-4">Date</th><th scope="col" className="py-2 pr-4">Area</th><th scope="col" className="py-2 pr-4">Doors</th><th scope="col" className="py-2 pr-4">Rate per 1,000</th><th scope="col" className="py-2 pr-4">Amount</th><th scope="col" className="py-2">State</th></tr></thead>
               <tbody>{d.drops.map((r, i) => <tr key={i} className="border-b border-border"><td className="py-2 pr-4">{calendarDay(r.drop_on)}</td><td className="py-2 pr-4">{r.area ?? ''}</td><td className="py-2 pr-4">{r.doors.toLocaleString('en-CA')}</td><td className="py-2 pr-4">{dollarsCents(r.rate_per_1000_cents)}</td><td className="py-2 pr-4">{dollarsCents(r.amount_cents)}</td><td className="py-2">{WORD[r.status] ?? r.status}</td></tr>)}</tbody></table></div>)}
         </section>
+        {d.tips.length > 0 && <section aria-labelledby="ms-tips"><h2 id="ms-tips" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.tipsHeading}</h2>
+          <p className="mt-2 text-mid">{DISTRIBUTOR_COPY.tipsIntro}</p>
+          <ul className="mt-3 space-y-1 text-black" data-testid="statement-tips">{d.tips.map((t, i) => <li key={i}>{tipLine(t, calendarDay)}</li>)}</ul></section>}
         {d.payouts.length > 0 && <section aria-labelledby="ms-paid"><h2 id="ms-paid" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.paidHeading}</h2>
           <ul className="mt-3 space-y-1 text-mid">{d.payouts.map((o, i) => <li key={i}>{calendarDay(o.paid_on)}: <b className="text-black">{dollarsCents(o.amount_cents)}</b> by {METHOD[o.method] ?? o.method}, for drops from {calendarDay(o.first_drop_on)} to {calendarDay(o.last_drop_on)}</li>)}</ul></section>}
         <section id="bank" aria-labelledby="ms-bank"><h2 id="ms-bank" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.bankHeading}</h2>

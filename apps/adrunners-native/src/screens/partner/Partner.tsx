@@ -92,6 +92,7 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
             <Pair label={d.head[0]!} value={r.date} /><Pair label={d.head[1]!} value={r.area} /><Pair label={d.head[2]!} value={r.doors} /><Pair label={d.head[3]!} value={r.rate} /><Pair label={d.head[4]!} value={r.amount} /><Pair label={d.head[5]!} value={r.state} />
           </View>))}
       </Card>) },
+    ...(d.tips?.length ? [{ key: 'tips', node: <Card><Heading>{d.tipsHeading ?? 'Tips'}</Heading><P quiet>{d.tipsIntro ?? ''}</P><Lines lines={d.tips} /></Card> }] : []),
     ...(d.payouts.length ? [{ key: 'paid', node: <Card><Heading>{d.paidHeading}</Heading><Lines lines={d.payouts} /></Card> }] : []),
     { key: 'mm', node: <P quiet>{d.mismatch}</P> }
   ] : [];

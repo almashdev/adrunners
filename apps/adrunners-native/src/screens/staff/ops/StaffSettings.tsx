@@ -10,7 +10,7 @@ import { AreaMap } from './AreaMap';
 import { ActButton, ActForm, OpsPage, Panel } from './parts';
 import { RATE_KIND, ROLE_WORD, settingKind } from './util';
 
-interface Settings { settings: Array<{ key: string; value: string | number | boolean; label: string; section: string }>
+interface Settings { settings: Array<{ key: string; value: unknown; label: string; section: string }>
   areas: Array<{ id: string; name: string; dist_mult: number; households: number | null; dwellings_houses: number | null; data_source: string | null; active: boolean; slug: string; map_type: string | null; map_label: string | null }>
   rates: Array<{ kind: string; key: string; value: number }>; staff: Array<{ id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }>
   audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
@@ -31,7 +31,7 @@ function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: ()
   }
   return (
     <View style={{ gap: space.xs }}>
-      {typeof s.value === 'boolean' ? (
+      {settingKind(s.value) === 'fixed' ? <P quiet>{`${s.label}: ${JSON.stringify(s.value)}`}</P> : typeof s.value === 'boolean' ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
           <Text style={{ color: c.text, fontSize: type.body, flex: 1 }}>{s.label}</Text>
           <Switch accessibilityLabel={s.label} value={v === 'true'} disabled={busy} onValueChange={(on) => { setV(String(on)); save(String(on)); }} />

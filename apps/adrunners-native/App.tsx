@@ -9,7 +9,7 @@ import { PortalShell } from '@almash/kit/native-app/PortalShell';
 import { BRAND, siteUrl } from './src/brand';
 import { adrunnersTheme } from './src/theme';
 import { ThemeProvider, useTheme, Screen, H1, Button, Skeleton } from './src/ui';
-import { api, getToken, setToken, unlock } from './src/session';
+import { api, getToken, sendSignOuts, setToken, unlock } from './src/session';
 import { refreshAlerts } from './src/push';
 import { navigationRef, onAuthChanged } from './src/nav';
 import { buildPortals } from './src/portals';
@@ -46,6 +46,7 @@ function Root() {
   const [state, setState] = useState<'loading' | 'locked' | 'ready' | 'update'>('loading');
   const [roles, setRoles] = useState<string[]>(['public']);
   const check = useCallback(async () => {
+    sendSignOuts().catch(() => {});
     const m = await api.meta();
     if (!m.ok && m.code === 'update_app') return setState('update');
     const token = await getToken();

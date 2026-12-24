@@ -22,7 +22,8 @@ export interface RequestOptions { areas: Array<{ slug: string; name: string; run
 export interface EstimateConfig { tab: 'Printing' | 'Distribution' | 'Bundle Both'; size?: string; color?: string; sides?: string; paper?: string; printQuantity?: number; areas?: string[]; distQuantity?: number; frequency?: string }
 export interface Estimate { printPrice: number; distPrice: number; bundleDiscount: number; total: number; nudge?: { text: string; button: string; addQty: number } | null }
 
-export interface MyRequest { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
+export interface TipOffer { title: string; body: string; options: Array<{ percent_bp: number; cents: number }> }
+export interface MyRequest { tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
   artwork_status: string; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
@@ -31,8 +32,8 @@ export interface MyRequest { id: string; number: string; status: string; created
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
 export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
-export interface PayView { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number; tax_cents: number; total_cents: number;
-  mode: 'paid' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null }
+export interface PayView { tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
+  mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null }
 export interface ReviewView { number: string; area: string | null; run_date: string | null; delivered: boolean; rating: number | null; body: string | null; public_url: string | null }
 export interface NotifyView { profile: { cadence: 'instant' | 'daily' | 'weekly'; quiet_on: boolean; quiet_from: number; quiet_until: number };
   topics: Array<{ topic: string; label: string; hint: string; locked: boolean; channels: Array<'email' | 'push' | 'text'>; on: Record<string, boolean> }> }
@@ -58,6 +59,7 @@ export function accountApi(c: Client) {
     lead: (b: Record<string, unknown>) => c.post<LeadAnswer>('/forms/lead', { ...b, website: '' }),
     myRequest: (token: string) => c.get<MyRequest>(`/my-request/${t(token)}`),
     startPay: (token: string, b: { signer: string; consent: boolean; saved: boolean; keep_card: boolean }) => c.post<{ message: string; link: string | null }>(`/my-request/${t(token)}/pay`, b),
+    startTip: (token: string, b: { pick?: string; amount?: string }) => c.post<{ link: string }>(`/my-request/${t(token)}/tip`, b),
     promo: (token: string, code: string, remove: boolean) => c.post<Msg>(`/my-request/${t(token)}/promo`, { code, remove }),
     change: (token: string, b: { kind: string; run_id: string | null; note: string }) => c.post<Msg>(`/my-request/${t(token)}/change`, b),
     proof: (token: string, approve: boolean, note: string) => c.post<Msg>(`/my-request/${t(token)}/proof`, { approve, note }),

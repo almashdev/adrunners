@@ -24,5 +24,6 @@
   "/staff/self-healing": "StaffSelfHealing",
   "/staff/settings": "StaffSettings",
   "/staff/terms": "StaffTerms",
+  "/staff/tips": "StaffTips",
   "/staff/todos": "StaffTodos"
 }

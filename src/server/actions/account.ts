@@ -9,7 +9,7 @@ import { clientIp, foldIdentity, passwordTooLong, signupEmailProblem } from '@/l
 import { auth, WORDS } from '@/integrations/auth';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
-import { currentAccount, endAccountSession, queueAccountEmail, setStep, startAccountSession, takeStep } from '../account';
+import { currentAccount, endAccountSession, endAllSessions, queueAccountEmail, setStep, startAccountSession, takeStep } from '../account';
 import { Refusal, rpc } from '../db';
 import { siteData } from '../site';
 
@@ -116,8 +116,8 @@ export async function newPassword(_p: FormState, f: FormData): Promise<FormState
   const r = await a.setPassword(token, password);
   if (!r.ok) return { ok: false, message: r.message };
   await takeStep('pw');
-  // a new password ends every phone session of this person (a stolen phone token stops working)
-  await rpc('mobile_sessions_end_all', { p_auth: account.authId });
+  // a new password ends every other sign-in of this person: browsers and phones; this browser goes on
+  await endAllSessions(account.authId, true);
   await queueAccountEmail('account_security_notice', account.email, { what: 'Your password was changed',
     when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${account.id}:${Math.floor(Date.now() / 60_000)}`);
   redirect('/account?saved=password');
@@ -134,6 +134,13 @@ export async function googleStart(f: FormData): Promise<void> {
 }
 
 export async function signOut(): Promise<void> { await endAccountSession(); redirect('/sign-in?out=1'); }
+
+/** Signs this person out of every browser and phone, this one too. */
+export async function signOutEverywhere(): Promise<void> {
+  const a = await currentAccount();
+  if (a) await endAllSessions(a.authId, false);
+  redirect('/sign-in?out=1');
+}
 
 export async function saveProfile(_p: FormState, f: FormData): Promise<FormState> {
   const account = await currentAccount();

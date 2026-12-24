@@ -30,8 +30,8 @@ describe('advertiser session cookie', () => {
   it('opens what it sealed, and nothing that was changed or has expired', async () => {
     const { sealAccount, openAccount } = await import('@/server/account');
     const id = '00000000-0000-4000-8000-000000000001';
-    const v = sealAccount(id, Date.parse('2026-11-13T00:00:00Z'));
-    expect(openAccount(v, Date.parse('2026-11-14T00:00:00Z'))).toBe(id);
+    const v = sealAccount(id, 3, Date.parse('2026-11-13T00:00:00Z'));
+    expect(openAccount(v, Date.parse('2026-11-14T00:00:00Z'))).toEqual({ id, session: 3 });
     expect(openAccount(v, Date.parse('2027-01-01T00:00:00Z'))).toBeNull();
     const [payload, mac] = v.split('.');
     const forged = Buffer.from(JSON.stringify({ u: '00000000-0000-4000-8000-000000000002', x: 9999999999 })).toString('base64url');

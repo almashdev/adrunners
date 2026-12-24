@@ -1,7 +1,7 @@
 import { addressKey } from '@almash/kit/security';
 import { cookieName } from '@almash/kit/sso';
 import { env, SLUG } from '@/lib/env';
-import { ACCOUNT_COOKIE, openAccount } from '@/server/account';
+import { ACCOUNT_COOKIE, accountFrom } from '@/server/account';
 import { saveArtwork, type Who } from '@/server/artwork';
 import { rpc } from '@/server/db';
 import { clientIp, crossSite, json } from '@/server/request';
@@ -15,7 +15,7 @@ const cookie = (req: Request, name: string) => (req.headers.get('cookie') ?? '')
 export async function POST(req: Request) {
   if (crossSite(req)) return json({ ok: false, message: 'This form was sent from another website, so it was not accepted. Open the site and try again.' }, 403);
   const { staff } = await readSession(cookie(req, cookieName(SLUG)));
-  const authId = staff ? null : openAccount(cookie(req, ACCOUNT_COOKIE));
+  const authId = staff ? null : await accountFrom(cookie(req, ACCOUNT_COOKIE));
   const who: Who | null = staff ? { staffId: staff.id } : authId ? { authId } : null;
   if (!who) return json({ ok: false, message: 'Sign in to upload artwork.' }, 401);
   const maxMb = Math.min(Number(await rpc<number>('setting_int', { p_key: 'artwork_max_mb', p_default: 25 })) || 25, 25);

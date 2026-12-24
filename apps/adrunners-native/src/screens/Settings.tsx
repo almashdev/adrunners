@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { go } from '../nav';
-import { api, biometricOn, setBiometric, setToken } from '../session';
+import { api, biometricOn, setBiometric, setToken, signOut } from '../session';
 import { turnOffAlerts, turnOnAlerts } from '../push';
 import { Button, Card, H1, Note, P, Screen, success, useTheme } from '../ui';
 import { space } from '../theme';
@@ -44,7 +44,8 @@ export function Settings({ signedOut }: { signedOut: () => void }) {
           <Button kind="quiet" title="Terms" onPress={() => go('/terms')} />
           <Button kind="quiet" title="Team members: open the staff portal" onPress={() => go('/staff')} />
           <Button kind="quiet" title="Delete my account" onPress={() => go('/account')} />
-          <Button kind="quiet" title="Sign out" onPress={async () => { await api.signOut(); await setToken(null); signedOut(); }} />
+          <Button kind="quiet" title="Sign out" onPress={async () => { await signOut(); signedOut(); }} />
+          <Button kind="quiet" title="Sign out everywhere" onPress={async () => { const r = await api.signOutEverywhere(); if (!r.ok) return setMsg({ kind: 'bad', text: r.error }); await setToken(null); signedOut(); }} />
         </Card>
       </Screen>
     </ScrollView>
