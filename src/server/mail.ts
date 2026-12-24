@@ -20,7 +20,7 @@ export function mailVars(m: Pick<Mail, 'code' | 'vars'>, origin: string): Record
   return {
     name: str(v.name), business: str(v.business), items: str(v.items), code, rate: str(v.rate), reason: str(v.reason),
     amount: typeof v.amount_cents === 'number' ? dollarsCents(v.amount_cents) : undefined, paid_on: day('paid_on'), method: METHOD[str(v.method) ?? ''],
-    first_drop_on: day('first_drop_on'), last_drop_on: day('last_drop_on'), drops: str(v.drops), doors: typeof v.doors === 'number' ? v.doors.toLocaleString('en-CA') : str(v.doors),
+    first_drop_on: day('first_drop_on'), last_drop_on: day('last_drop_on'), drops: v.drops === 0 ? undefined : str(v.drops), tips: typeof v.tips_cents === 'number' && v.tips_cents !== 0 ? dollarsCents(v.tips_cents) : undefined, doors: typeof v.doors === 'number' ? v.doors.toLocaleString('en-CA') : str(v.doors),
     number: str(v.number), what: str(v.what), answer: str(v.answer), due_on: day('due_on'), files: str(v.files), total: typeof v.total === 'number' ? v.total.toLocaleString('en-CA') : str(v.total),
     route: str(v.route), hood: str(v.hood), area: str(v.area), due: str(v.due_from) ? (v.due_from === v.due_to ? day('due_from') : `${day('due_from')} to ${day('due_to')}`) : undefined,
     link: code ? `${origin}/r/${code}` : undefined, url: page ?? `${origin}/partners`

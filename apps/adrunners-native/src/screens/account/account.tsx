@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { authChanged, go, goBack } from '../../nav';
-import { api, setToken } from '../../session';
+import { api, setToken, signOut as endMember } from '../../session';
 import { turnOffAlerts } from '../../push';
 import { money, longDate } from '../../api';
 import { Badge, Button, Columns, Failed, Field, H1, H2, Note, P, success, useTheme } from '../../ui';
@@ -105,11 +105,12 @@ export function AccountScreen({ path }: RouteProps) {
   const [said, setSaid] = useState<Said>(null);
   const d = a.data;
   if (sub === 'details') return <Details back={() => setSub('main')} />;
-  async function signOut() { await turnOffAlerts().catch(() => {}); await api.signOut(); await setToken(null); authChanged(); go('/sign-in?out=1'); }
+  async function signOut() { await turnOffAlerts().catch(() => {}); await endMember(); authChanged(); go('/sign-in?out=1'); }
   const gone = async () => { await turnOffAlerts().catch(() => {}); await setToken(null); authChanged(); setSaid(null); go('/?account=deleted'); };
   // "Delete my account" in Settings lands on the one thing asked for
   if (d && q.delete === '1') return <Page narrow><H1>Delete my account</H1><P quiet>Signed in as {d.email}.</P><Delete start onGone={gone} /><Button kind="quiet" title="Keep my account" onPress={goBack} /></Page>;
   if (!d && a.auth) return <Page narrow reload={a.load}><H1>Your account</H1><P quiet>{a.error}</P><Button icon="log-in" title="Sign in" onPress={() => go('/sign-in')} /><Button kind="quiet" title="Create an account" onPress={() => go('/sign-up')} /></Page>;
+  async function everywhere() { const r = await api.signOutEverywhere(); if (!r.ok) return setSaid({ kind: 'bad', text: r.error }); await setToken(null); authChanged(); go('/sign-in?out=1'); }
   return (
     <Page reload={a.load} busy={a.busy}>
       {!d ? (a.error ? <Failed text={a.error} onRetry={a.load} /> : <Loading />) : (<>
@@ -146,6 +147,7 @@ export function AccountScreen({ path }: RouteProps) {
         </Columns>
         <Says said={said} />
         <Button kind="quiet" title="Sign out" onPress={signOut} />
+        <Button kind="quiet" title="Sign out everywhere" onPress={everywhere} />
         <Button kind="quiet" title="Change my password" onPress={() => go('/reset-password')} />
         <Button kind="quiet" title="Help and the advertiser guide" onPress={() => go('/guide')} />
         <P quiet>Questions? Write to {d.support_email}.</P>

@@ -18,7 +18,7 @@ describe('native staff API (REQ-094)', () => {
     expect(STAFF_READS.call_target).toBeUndefined();
     expect(STAFF_READS.settings).toBe('admin_read');
     const all = ['0002_door', '0012_door_r1', '0015_advertiser_accounts_artwork', '0016_phone_texts', '0017_seo_admin', '0018_staff_tools', '0020_places', '0021_r44_port', '0026_quotes_pay_proofs', '0029_campaigns_terms_changes',
-      '0032_ledger', '0035_r48b_every_brand', '0047_unanswered_desk', '0048_reviews', '0049_incidents', '0055_referral_partners', '0056_distributor_payouts', '0057_reconciliation', '0060_whats_new_seen', '0063_payouts_airwallex', '0091_lead_heat_jump', '0092_run_planning', '0093_print_partner', '0084_routes', '0089_results', '0090_waitlist', '0094_staff_desk']
+      '0032_ledger', '0035_r48b_every_brand', '0047_unanswered_desk', '0048_reviews', '0049_incidents', '0055_referral_partners', '0056_distributor_payouts', '0057_reconciliation', '0060_whats_new_seen', '0063_payouts_airwallex', '0091_lead_heat_jump', '0092_run_planning', '0093_print_partner', '0084_routes', '0089_results', '0090_waitlist', '0094_staff_desk', '0096_tips']
       .map((f) => readFileSync(`db/migrations/${f}.sql`, 'utf8')).join('\n');
     for (const [n, call] of Object.entries(STAFF_READS)) expect(all.includes(`'${call}:${n}'`), `${call}:${n}`).toBe(true);
     for (const n of STAFF_EXTRA_WRITES) expect(all.includes(`_do:${n}'`), n).toBe(true);

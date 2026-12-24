@@ -1,7 +1,7 @@
 import 'server-only';
 import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
 import { cleanLead, pageField } from '@almash/kit/track';
-import { buildEmail, type EmailCode } from '@/emails/catalogue';
+import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
 import { env } from '@/lib/env';
 import { estimate, rateCard, type EstimateConfig, type EstimateTab } from '@/lib/pricing';
 import { setting, type SiteData } from '@/lib/site-types';
@@ -35,8 +35,14 @@ export function cleanConfig(raw: unknown, site: SiteData): EstimateConfig | null
   };
 }
 
+/** The advertiser's own link to their email choices, for the foot of the email; none for account security, partner and staff emails. */
+export async function prefsLink(code: EmailCode, to: string, origin: string): Promise<string | undefined> {
+  if (CATALOGUE[code].to !== 'advertiser' && code !== 'advertiser_terms_updated') return undefined;
+  const t = await rpc<string | null>('notify_token', { p_audience: 'advertiser', p_email: to }).catch(() => null);
+  return t ? `${origin}/notifications/${t}` : undefined;
+}
 export async function queue(code: EmailCode, to: string, vars: Record<string, string | undefined>, site: SiteData, dedupe: string) {
-  const mail = buildEmail(code, vars, { origin: setting(site, 'site_origin'), supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
+  const mail = buildEmail(code, vars, { origin: setting(site, 'site_origin'), supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: await prefsLink(code, to, setting(site, 'site_origin')) });
   await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
 }
 

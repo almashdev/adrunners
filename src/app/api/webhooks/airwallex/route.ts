@@ -1,8 +1,8 @@
-import { airwallexWebhook, paymentEventCalls } from '@almash/kit/payments';
+import { airwallexWebhook, paymentEventCalls, settlePayLink } from '@almash/kit/payments';
 import type { FnName } from '@/lib/db/types';
-import { airwallexOnly, payments } from '@/integrations/payments';
+import { airwallexOnly, payDb, payments } from '@/integrations/payments';
 import { rpc } from '@/server/db';
-import { settleFromWebhook } from '@/server/pay-webhook';
+import { readText, WEBHOOK_MAX } from '@/server/request';
 import { eventCalls, recordsOf } from '@/server/airwallex-events';
 
 // Airwallex's webhook. The kit checks the signature on the raw body (fails closed) and reads the payment from Airwallex;
@@ -14,7 +14,9 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request): Promise<Response> {
   const a = airwallexOnly(), secret = payments().webhookSecret;
   if (!a || !secret) return Response.json({ error: 'not configured' }, { status: 503 });
-  const w = await airwallexWebhook(a, await req.text(), { timestamp: req.headers.get('x-timestamp'), signature: req.headers.get('x-signature') }, secret).catch(() => null);
+  const raw = await readText(req, WEBHOOK_MAX);
+  if (raw === null) return Response.json({ error: 'too large' }, { status: 413 });
+  const w = await airwallexWebhook(a, raw, { timestamp: req.headers.get('x-timestamp'), signature: req.headers.get('x-signature') }, secret).catch(() => null);
   if (!w) return Response.json({ error: 'not applied, retry' }, { status: 500 });
   if (!w.ok) return Response.json({ error: w.error }, { status: w.status });
   const other = !w.event && w.other && recordsOf(w.other.name) ? w.other : null;
@@ -29,7 +31,7 @@ export async function POST(req: Request): Promise<Response> {
       const o = w.event.data.object as { id: string; metadata?: Record<string, string> };
       const link = o.metadata?.payment_request_id;
       if (link && /^[0-9a-f-]{36}$/.test(link) && ['payment_intent.amount_capturable_updated', 'payment_intent.succeeded'].includes(w.event.type)) {
-        await settleFromWebhook(a, link, o.id);
+        await settlePayLink(a, payDb, { id: link, kind: 'charge', intent_id: o.id });
       }
     }
   } catch {

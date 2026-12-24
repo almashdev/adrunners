@@ -80,3 +80,11 @@ export const readExtras = (b: unknown): Record<string, string> => {
   for (const k of ['postal_code', 'birth_month', 'birth_day']) out[k] = typeof o[k] === 'string' || typeof o[k] === 'number' ? String(o[k]).trim().slice(0, 20) : '';
   return out;
 };
+
+/** A tip: one of the offered amounts ("1500:5000", hundredths of a percent and cents) or a typed amount in dollars. */
+export function readTip(b: Record<string, unknown>): { amountCents: number; percentBp: number | null } | null {
+  const pick = typeof b.pick === 'string' ? /^([0-9]{1,5}):([0-9]{1,9})$/.exec(b.pick) : null;
+  if (pick) return { amountCents: Number(pick[2]), percentBp: Number(pick[1]) };
+  const typed = typeof b.amount === 'string' ? b.amount.replace(/[$,\s]/g, '') : '';
+  return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(typed) && Number(typed) > 0 ? { amountCents: Math.round(Number(typed) * 100), percentBp: null } : null;
+}

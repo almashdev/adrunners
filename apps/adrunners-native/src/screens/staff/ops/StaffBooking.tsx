@@ -16,16 +16,19 @@ import { centsToDollars, dollarsCents, fileSize, FEE_WORD, METHODS, MOVE_LABEL, 
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
   proof_status: string; proof_note: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
-  refunds: Array<{ id: string; amount_cents: number; reason: string; status: string; asked_by: string | null }>
+  held: Array<{ payment_id: string; cents: number; at: string }>; refunds: Array<{ id: string; by_hand: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null }>
+  tips: { can: boolean; rows: Array<{ id: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number } | null; shares: Array<{ name: string; cents: number }> }> }
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
-  next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string }; steps: Array<{ id: string; label: string; state: 'done' | 'now' | 'next'; at: string | null }>; suggested: { cents: number; basis: string } | null }
+  next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string }; steps: Array<{ id: string; label: string; state: 'done' | 'now' | 'next'; at: string | null }>; suggested: { cents: number; basis: string } | null
+  assignee_staff_id?: string | null; salesperson?: string | null; sellers?: Array<{ id: string; name: string }> }
 interface Files { id: string; label: string | null; bytes: number; created_at: string; by: string }
 
+const REFUND_WORD: Record<string, string> = { waiting: 'waits for an Admin', approved: 'approved, not sent yet', declined: 'declined', done: 'sent', failed: 'the provider refused it' };
 const money = (v: number | null | undefined) => dollarsCents(v);
 
 /** /staff/bookings/[id]: one slot request with every action the site page has. */
@@ -63,6 +66,8 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
   const [tab, setTab] = useState<string>(TABS.some((t) => t.id === start) ? start : 'overview');
   const finance = role === 'finance', money$ = role === 'finance' || role === 'admin', sales = role === 'admin' || role === 'sales';
   const open = !['printed', 'delivered', 'cancelled'].includes(b.status);
+  const left = m.payments.filter((y) => ['charge', 'manual'].includes(y.kind) && y.status === 'succeeded' && y.captured_cents > y.refunded_cents);
+  const tips = m.tips.rows.filter((t) => t.status === 'paid');
   const [up, setUp] = useState<{ ok: boolean; m: string } | null>(null);
   const [busy, setBusy] = useState(false);
   async function upload(from: 'library' | 'camera' | 'files') {
@@ -96,6 +101,11 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
       <Panel title="Change the status">
         {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
       </Panel>
+      {role === 'admin' && b.sellers ? (
+        <Panel title="Salesperson">
+          <ActForm title="Save the salesperson" action="booking_set" extra={{ id: b.id }} initial={{ assignee_staff_id: b.assignee_staff_id ?? '' }}
+            fields={[{ name: 'assignee_staff_id', label: 'Who sold this slot', kind: 'select', options: b.sellers.map((s) => ({ value: s.id, label: s.name })), hint: 'Their half of a tip goes to this person.' }]} onDone={reload} />
+        </Panel>) : b.salesperson ? <Panel title="Salesperson"><P quiet>{b.salesperson}</P></Panel> : null}
       <Panel title="Notes">
         <ActForm title="Add note" action="booking_note" extra={{ id: b.id }} fields={[{ name: 'note', label: 'Note', kind: 'textarea', required: true, max: 2000, hint: 'What was said, what is next' }]} onDone={reload} />
         {b.notes.map((n, i) => <Line key={i} sub={`${n.by ?? 'Staff'}, ${when(n.at)}`}>{n.body}</Line>)}
@@ -118,15 +128,18 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           <P quiet>{`The bundle saving, the repeat advertiser saving or a promo code (the larger one) and the late-booking extra are worked out from the settings, then HST at ${m.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.`}</P>
         </Panel>) : null}
       <Panel title="Payment">
+        {m.held.map((h) => <Note key={h.payment_id} kind="warn">{`${money(h.cents)} came in ${when(h.at)} on a payment link that was already closed. The slot is not booked. ${money$ ? 'Book the slot with it when it is paid in full, or refund it below.' : 'Finance books the slot with it or sends it back.'}`}</Note>)}
+        {m.held.length && money$ ? <ActButton label="Book the slot with this money" name="held_payment_book" p={{ id: b.id }} confirm="The slot is booked and the advertiser gets the receipt." onDone={reload} /> : null}
         <P quiet={!m.paid_at}>{m.paid_at ? dots(`Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.`) : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, left to pay ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
         {m.reward_cents ? <P quiet>{`Repeat advertiser saving ${money(m.reward_cents)}, taken off before HST.`}</P> : null}
         {m.terms_document_id ? <FileButton label="Signed advertising terms (PDF)" path={FILES.document(m.terms_document_id)} filename="advertising-terms.pdf" /> : null}
         {m.payments.map((y) => <Line key={y.id} sub={`${when(y.created_at)}${y.error ? `: ${y.error}` : ''}`}>{`${money(y.amount_cents)}, ${PAY_WORD[y.status] ?? y.status}${y.card ? `, ${y.card}` : ''}${y.refunded_cents ? `, refunded ${money(y.refunded_cents)}` : ''}`}</Line>)}
-        {m.refunds.map((a) => <P key={a.id} quiet>{`Refund ${money(a.amount_cents)}: ${a.status}, asked by ${a.asked_by ?? 'staff'} (${a.reason})`}</P>)}
-        {money$ && m.payments.some((y) => y.kind === 'charge' && y.status === 'succeeded' && y.captured_cents > y.refunded_cents) ? (
+        {m.refunds.map((a) => <P key={a.id} quiet>{`Refund ${money(a.amount_cents)}: ${REFUND_WORD[a.status] ?? a.status}, asked by ${a.asked_by ?? 'staff'} (${a.reason})`}</P>)}
+        {role === 'admin' ? m.refunds.filter((a) => a.by_hand && a.status === 'approved').map((a) => <ActForm key={a.id} title={`Record ${money(a.amount_cents)} as sent back`} action="refund_sent" extra={{ id: a.id }} send="Record it as sent" fields={[{ name: 'method', label: 'How it was sent', kind: 'select', options: opts(METHODS), required: true }, { name: 'reference', label: 'Reference', max: 120 }]} onDone={reload} />) : null}
+        {money$ && left.length > 0 ? (
           <>
-            <ActForm title="Refund" action="refund_ask" extra={{ id: b.id }} fields={[{ name: 'amount', label: 'Refund, dollars', kind: 'money', required: true }, { name: 'reason', label: 'Why', required: true, max: 500 }]} onDone={reload} />
-            <P quiet>{`Up to ${money(m.refund_limit_cents)} goes at once. Above that, another Admin approves it under Approvals.`}</P>
+            <ActForm title="Refund" action="refund_ask" extra={{ id: b.id, ...(left.length === 1 ? { payment_id: left[0]!.id } : {}) }} fields={[...(left.length > 1 ? [{ name: 'payment_id', label: 'Payment', kind: 'select' as const, required: true, options: left.map((y) => ({ value: y.id, label: `${money(y.captured_cents - y.refunded_cents)} left, ${y.kind === 'manual' ? 'paid by hand' : y.card ?? 'card'}, ${when(y.created_at)}` })) }] : []), { name: 'amount', label: 'Refund, dollars', kind: 'money', required: true }, { name: 'reason', label: 'Why', required: true, max: 500 }]} onDone={reload} />
+            <P quiet>{`Up to ${money(m.refund_limit_cents)} needs no approval. Above that, another Admin approves it under Approvals. A card refund goes at once; money paid by hand is sent back by an Admin and recorded here.`}</P>
           </>) : null}
         {money$ && m.quote_cents && m.balance_cents > 0 && b.status !== 'cancelled' ? (
           <>
@@ -134,6 +147,17 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
             <P quiet>Paid in full books the slot and emails the receipt. A part payment is acknowledged and the rest stays open.</P>
           </>) : null}
       </Panel>
+      {tips.length || (m.tips.can && money$) ? (
+        <Panel title="Tips">
+          {tips.map((t) => (
+            <View key={t.id} style={{ gap: space.xs }}>
+              <Line sub={`${t.paid_at ? day(t.paid_at) : ''}${t.shares.length ? `: ${t.shares.map((s) => `${s.name} ${money(s.cents)}`).join(', ')}` : ''}`}>{`${money(t.amount_cents)}${t.refunded_cents ? `, refunded ${money(t.refunded_cents)}` : ''}`}</Line>
+              {t.waits ? <P quiet>The distributor's share waits until Operations confirms who delivered this run.</P> : null}
+              {t.waits && t.sales && money$ ? <ActButton label="No distributor: all to the salesperson" name="tip_no_distributor" p={{ id: t.id }} confirm="The whole tip goes to the salesperson." onDone={reload} /> : null}
+              {money$ && t.payment ? <ActForm title="Refund this tip" action="refund_ask" extra={{ id: b.id, tip_id: t.id, payment_id: t.payment.id }} fields={[{ name: 'amount', label: 'Refund, dollars', kind: 'money', required: true }, { name: 'reason', label: 'Why', required: true, max: 500 }]} onDone={reload} /> : null}
+            </View>))}
+          {m.tips.can && money$ ? <ActForm title="Record a tip paid by hand" action="tip_manual" extra={{ id: b.id }} initial={{ method: 'etransfer' }} fields={pay} onDone={reload} /> : null}
+        </Panel>) : null}
       </> : null}
       {tab === 'run' ? <>
       {(m.changes.length > 0 || m.campaign) ? (

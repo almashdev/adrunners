@@ -90,7 +90,20 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 5. A payment made another way (e-Transfer, cheque, cash): under **Payment made another way**, enter the amount, how and the reference, then press **Record the payment**. Paid in full books the slot and emails the receipt; a part payment is acknowledged and the rest stays open. Your role has a limit per payment, set by an Admin.
 6. A balance still owed after the pay-by date is chased once a week by email and text, and opens a To-do for you.
-7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself.
+7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself. A slot paid in two parts needs a refund for each part: the To-do stays until both are asked for. Cancelling a paid slot yourself opens the same To-do.
+8. A payment that came by e-Transfer, cheque or cash is refunded the same way, but a person sends the money: an Admin sends it, then presses **Record it as sent** on the booking.
+9. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it.
+
+### Tips
+
+After delivery the advertiser can leave a tip. Half goes to the salesperson, half to the distributor who delivered the run; several distributors share by doors. No HST is added.
+
+1. **Tips** in the menu lists what each salesperson is owed. An Admin pays it (with their pay, for example) and presses **Record it as sent**.
+2. The distributor's half joins their next payout by itself.
+3. A tip that came by e-Transfer or cash: open the booking, find **Tips** and press **Record the tip**.
+4. A tip waits when no drop is recorded for the run. Operations records the drop, or press **No distributor: all to the salesperson**.
+5. The salesperson who sends the first quote is the one on the slot. An Admin can change it under **Salesperson** on the booking.
+6. **Refund this tip** on the booking takes the shares back.
 
 > Watch out: Paid, not booked: when a run fills up before a payment lands, the money is kept and a To-do opens. Move the slot to another run with the advertiser, or refund it.
 
@@ -221,7 +234,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back) close themselves when the work is done.
 2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.
-3. Press **Done** when you finish one.
+3. Press **Done** when you finish one. A To-do that names a role is closed by that role or an Admin.
 
 ## Run the runs (Operations) {#runs}
 > blurb: One shared run per area per month.

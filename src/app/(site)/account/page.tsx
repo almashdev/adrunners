@@ -14,7 +14,7 @@ import { rewardLines } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
 import { requireAccount } from '@/server/account'
-import { forgetCard, signOut } from '@/server/actions/account'
+import { forgetCard, signOut, signOutEverywhere } from '@/server/actions/account'
 import { DeleteAccount } from '@/features/account/DeleteAccount'
 import { siteData } from '@/server/site'
 import { AccountMore, AccountTop } from '@/features/choices/AccountSections'
@@ -96,6 +96,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </div>
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <form action={signOut}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Sign out</button></form>
+        <form action={signOutEverywhere}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Sign out everywhere</button></form>
         <Link href="/reset-password" className="text-sm font-semibold text-brand-dark underline underline-offset-2">Change my password</Link>
         <p className="text-sm text-mid">Questions? Write to <a className="underline" href={`mailto:${setting(site, 'support_email')}`}>{setting(site, 'support_email')}</a>.</p>
       </div>

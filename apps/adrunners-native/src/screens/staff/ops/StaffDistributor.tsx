@@ -12,7 +12,8 @@ interface Distributor { id: string; name: string; email: string | null; phone: s
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
-interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; data_checks?: unknown }
+interface TipShare { on: string; area: string | null; run_date: string | null; amount_cents: number; status: string }
+interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips?: TipShare[]; tips_owed_cents?: number; data_checks?: unknown }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null; airwallex: Record<string, { status: string; approved: boolean; error: string | null }> }
 
 /** /staff/distributors/[id]: drops from recorded to paid, payouts (prepared as a To do, an Admin sends), bank and the statement link. */
@@ -32,7 +33,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
   const d = v.distributor;
   const admin = role === 'admin', money = admin || role === 'finance', ops = admin || role === 'ops';
   const prepared = v.payouts.find((o) => o.status === 'prepared');
-  const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0);
+  const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0) + (prepared ? 0 : v.tips_owed_cents ?? 0);
   return (
     <Columns gap={space.m}>
       <View style={{ flexDirection: 'row' }}><StaffBadge status={d.status === 'active' ? 'approved' : d.status} /></View>
@@ -50,6 +51,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
             {ops && ['recorded', 'confirmed'].includes(x.status) ? <ActForm title="Void" action="distributor_drop_act" extra={{ id: x.id, what: 'void' }} send="Void the drop" fields={[{ name: 'reason', label: 'Why it is void', required: true, max: 500 }]} onDone={reload} /> : null}
           </View>))}
       </Panel>
+      {v.tips?.length ? <Panel title="Tips">{v.tips.map((t, i) => <P key={i}>{`${day(t.on)}: ${dollarsCents(t.amount_cents)}${t.area ? `, run in ${t.area}` : ''}${t.run_date ? ` on ${day(t.run_date)}` : ''}. ${t.status === 'paid' ? 'Paid' : 'To be paid'}.`}</P>)}</Panel> : null}
       <Panel title="Payouts">
         {v.payouts.length === 0 ? <P quiet>No payouts yet.</P> : v.payouts.map((o) => {
           const a = bv?.airwallex[o.id];

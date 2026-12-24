@@ -23,7 +23,7 @@ export default async function Todos() {
                 <li key={t.id} data-testid="todo-row" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-4">
                   <div><p className="font-semibold text-black">{t.url ? <Link className="underline underline-offset-2" href={t.url}>{t.title}</Link> : t.title}</p>
                     <p className="text-xs text-mid">{[t.role ? ROLE_LABEL[t.role as Role] ?? t.role : null, t.due ? `due ${day(t.due)}` : null, t.auto ? 'automatic' : 'added by staff', when(t.created_at)].filter(Boolean).join(', ')}</p></div>
-                  <Act action="todo_close" hidden={{ id: t.id }} label="Done" quiet />
+                  {(!t.role || t.role === staff.role || staff.role === 'admin') && <Act action="todo_close" hidden={{ id: t.id }} label="Done" quiet />}
                 </li>
               ))}
             </ul>)}

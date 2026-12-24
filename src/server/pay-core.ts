@@ -57,6 +57,23 @@ export async function beginPayment(a: { token: string; signer: string; saved: bo
   } catch (e) { return { ok: false, message: said(e, 'Card payments are not available right now. Try again in a moment, or reply to your quote email.') }; }
 }
 
+interface TipBegin { payreq_id: string; reference: string; amount_cents: number; currency: string; party: { id: string; email: string; name: string }; customer_id: string | null }
+
+/** Leave a tip on a delivered run (0096): one pay link for the amount. With cards off the link shows the e-Transfer steps. */
+export async function beginTip(a: { token: string; amountCents: number; percentBp: number | null }): Promise<PayCore> {
+  try {
+    const { adapter, provider } = payments();
+    const link = newLinkToken();
+    const b = await rpc<TipBegin>('tip_begin', { p: { token: a.token, amount_cents: String(a.amountCents), percent_bp: a.percentBp === null ? null : String(a.percentBp), token_sha256: await linkTokenHash(link) } });
+    if (provider === 'off') return { ok: true, message: '', link };
+    const customerId = await ensureCustomer(adapter, payDb, b.party, b.customer_id);
+    const intent = await adapter.createIntent({ amountCents: b.amount_cents, currency: b.currency, customerId, capture: 'manual', saveCard: false, description: `AdRunners tip ${b.reference}`,
+      metadata: { reference: b.reference, payment_request_id: b.payreq_id, purpose: 'link_charge' }, idempotencyKey: `payreq:${b.payreq_id}` });
+    await rpc('payreq_attach', { p_id: b.payreq_id, p_intent: intent.id });
+    return { ok: true, message: '', link };
+  } catch (e) { return { ok: false, message: said(e, 'Card payments are not available right now. Try again in a moment.') }; }
+}
+
 /** After the card was confirmed in the provider's form (and on the pay page's return): read the payment from the provider and book. */
 export async function settleLink(link: string): Promise<PayCore> {
   try {
@@ -65,6 +82,6 @@ export async function settleLink(link: string): Promise<PayCore> {
     if (f.status === 'paid') return { ok: true, message: '' };
     if (f.status !== 'open') return { ok: false, message: 'This payment link has expired. Start again from your request.' };
     const r = await settlePayLink(payments().adapter, payDb, f);
-    return r.ok ? { ok: true, message: '' } : { ok: false, message: r.message };
+    return r.ok ? { ok: true, message: '' } : { ok: false, message: r.reason === 'held' ? 'Your payment came in after this link closed. It is safe with us: a person books your slot or sends it back today.' : r.message };
   } catch (e) { return { ok: false, message: said(e, 'The payment could not be confirmed. Nothing was charged twice: try again.') }; }
 }

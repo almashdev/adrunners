@@ -1,4 +1,5 @@
 import '@almash/kit/learn/learn.css'
+import { settingKind } from '@/features/staff/setting-kind'
 import { AdminEmailRules, type EmailRuleRow } from '@almash/kit/ui'
 import { redirect } from 'next/navigation'
 import { rpc } from '@/server/db'
@@ -32,12 +33,12 @@ export default async function SettingsPage() {
             <ul className="space-y-3">
               {s.settings.filter((x) => x.section === sec).map((x) => (
                 <li key={x.key}>
-                  <Act action="setting_set" hidden={{ key: x.key, _kind: typeof x.value }} label="Save" quiet className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
+                  <Act action="setting_set" hidden={{ key: x.key, _kind: settingKind(x.value) }} label="Save" quiet className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
                     <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`s-${x.key}`}>{x.label}</label>
                       {typeof x.value === 'boolean'
                         ? <select id={`s-${x.key}`} name="value" defaultValue={String(x.value)} className={sinput}><option value="true">On</option><option value="false">Off</option></select>
-                        : typeof x.value === 'object' ? <textarea id={`s-${x.key}`} name="value" defaultValue={JSON.stringify(x.value)} rows={2} spellCheck={false} className={`${sinput} font-mono text-sm`} />
-                        : <input id={`s-${x.key}`} name="value" defaultValue={String(x.value)} inputMode={typeof x.value === 'number' ? 'decimal' : undefined} className={sinput} />}</div>
+                        : settingKind(x.value) === 'object' ? <textarea id={`s-${x.key}`} name="value" defaultValue={JSON.stringify(x.value)} rows={2} spellCheck={false} className={`${sinput} font-mono text-sm`} />
+                        : <input id={`s-${x.key}`} name="value" defaultValue={Array.isArray(x.value) ? x.value.join(', ') : String(x.value)} inputMode={typeof x.value === 'number' ? 'decimal' : undefined} className={sinput} />}</div>
                   </Act>
                 </li>
               ))}

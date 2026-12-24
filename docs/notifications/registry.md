@@ -27,18 +27,20 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
 | `advertiser_booking_confirmed` | advertiser | transactional | An advertiser pays a quote (the pay page or the payment webhook) | yes |
 | `advertiser_payment_failed` | advertiser | transactional | A card payment for a quote does not go through (urgent: also a text) | yes |
-| `advertiser_refund_issued` | advertiser | transactional | Money is given back on a card payment (refund recorded) | yes |
+| `advertiser_refund_issued` | advertiser | transactional | Money is given back on a payment: by card, by hand (0095) or on a tip (0096) | yes |
 | `advertiser_booking_cancelled_by_us` | advertiser | transactional | Staff cancel a slot request or a booked slot | yes |
 | `advertiser_proof_ready` | advertiser | transactional | Staff send the proof of the artwork for approval | yes |
 | `advertiser_artwork_reminder` | advertiser | transactional | A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text) | yes |
 | `advertiser_run_started` | advertiser | transactional | Operations mark the run as out for delivery | yes |
-| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with links to the delivery proof and the review page /review/<token>) | yes |
+| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with links to the delivery proof, the review page /review/<token>, and to leave a tip when tips are on, 0096) | yes |
 | `advertiser_landing_live` | advertiser | transactional | Staff check a campaign page and it goes live (once) | yes |
 | `advertiser_landing_changes` | advertiser | transactional | Staff send a campaign page back with a note | yes |
 | `advertiser_landing_enquiry` | advertiser | transactional | Someone sends the form on an advertiser's campaign page (/c/<name>) | yes |
 | `advertiser_results_first` | advertiser | transactional | A set number of days after delivery (Settings, 7 at the start), once, when the QR code or campaign page was in use | yes |
 | `advertiser_results_second` | advertiser | transactional | A set number of days after delivery (Settings, 21 at the start), once, when the QR code or campaign page was in use | yes |
 | `advertiser_waitlist_open` | advertiser | transactional | A place opens on a run and this business is next on the waitlist (one email per place held) | yes |
+| `advertiser_payment_review` | advertiser | transactional | A card payment comes in on a payment link that had closed (0095, `app.payreq_held`): the money is safe and Finance decides | yes |
+| `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0096, `app.tip_sync`): a thank-you that is also the receipt | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
 | `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |
@@ -67,9 +69,9 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_digest` | advertiser | transactional | An advertiser chose a daily or weekly digest: what was held, in one email (minute tick, from 8 AM, weekly on Monday) | yes |
 | `advertiser_data_check` | advertiser | transactional | Staff send a reminder naming what to fix on an advertiser account (once a day at most) | yes |
 | `staff_terms_updated` | staff | staff | An Admin publishes new staff rules (one email each, with the pop-up in the portal) | yes |
-| `staff_site_alert` | staff | staff | The site check fails | yes |
-| `staff_site_recovered` | staff | staff | The site check passes again | yes |
-| `staff_job_failed` | staff | staff | A scheduled job fails three runs in a row | yes |
+| `staff_site_alert` | staff | staff | The site check fails | no: self-healing (0045) raises the staff alert and the To do instead |
+| `staff_site_recovered` | staff | staff | The site check passes again | no: self-healing (0045) raises the staff alert and the To do instead |
+| `staff_job_failed` | staff | staff | A scheduled job fails three runs in a row | no: self-healing (0045) raises the staff alert and the To do instead |
 | `admin_digest` | staff | staff | From 07:00, when staff emails were held for an Admin since the last summary | yes |
 | `partner_signup_received` | partner | transactional | A business sends the sign-up on /partners (0055) | yes |
 | `staff_partner_signup` | staff | staff | A business sends the referral partner sign-up (0055) | yes |

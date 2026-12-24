@@ -4,6 +4,7 @@ import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
 import { ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
+import { TipCard } from '@/features/pay/TipCard'
 import { codeKept } from '@/features/site/pages-copy'
 import { DeliveryProof } from '@/features/routes/DeliveryProof'
 import { btn, card, h2, Page } from '@/features/site/Page'
@@ -83,10 +84,11 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <p className="mt-3 text-sm text-mid">{codeKept(r.promo_code)}</p> : null}
               {quoteOpen && <PromoForm token={token} code={r.promo_code} />}
               {r.terms_signed && r.paid_at && <p className="mt-3 text-sm text-mid">You signed the advertising terms. The signed copy is under Documents in <Link href="/account#documents" className="underline">your account</Link>.</p>}
-              {quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} />
-                : r.status === 'requested' && !r.paid_at ? <p className="mt-3 text-sm text-mid">This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</p> : null}
+              {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <p role="status" className="mt-3 text-sm font-semibold text-black">We have your payment. A person on our team confirms your slot and writes to you.</p> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} />
+                : ['requested', 'quoted'].includes(r.status) && !r.paid_at ? <p className="mt-3 text-sm text-mid">This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</p> : null}
             </section>
           ) : null}
+          {r.status === 'delivered' && <TipCard token={token} />}
           {r.proof_status === 'sent' && (
             <section className={card} aria-labelledby="proof-h">
               <h2 id="proof-h" className="font-display text-xl font-bold text-black">Check your proof</h2>

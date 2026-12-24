@@ -1,3 +1,4 @@
+import { tipWords, type TipOffer } from '@/features/pay/tip-words';
 import { rewardLines } from '@/features/site/pages-copy';
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
@@ -10,7 +11,7 @@ import { payDb, payments } from '@/integrations/payments';
 import { env } from '@/lib/env';
 import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting } from '@/lib/site-types';
-import { PAY_TOKEN, REQUEST_TOKEN, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readUnsub } from '@/features/mobile/account-input';
+import { PAY_TOKEN, REQUEST_TOKEN, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork } from '../artwork';
 import { queueAccountEmail, type Account } from '../account';
@@ -19,7 +20,7 @@ import { Refusal, rpc } from '../db';
 import { receiptPdf } from '../pdf';
 import { documentResponse } from '../documents';
 import { readUnsubscribe } from '../links';
-import { beginPayment, settleLink } from '../pay-core';
+import { beginPayment, beginTip, settleLink } from '../pay-core';
 import { clientIp, readJson } from '../request';
 import { deliveryPhoto, deliveryProof, deliveryReport } from '../routes';
 import { siteData, siteDataFresh } from '../site';
@@ -159,6 +160,11 @@ export const accountModule: MobileModule = async (ctx) => {
       await rpc('card_forget', { p_auth: authId! });
       return ctx.ok({});
     }
+    case 'POST /account/sign-out-everywhere': {
+      await rpc('mobile_sessions_end_all', { p_auth: authId! });
+      await rpc('push_device_remove', { p_auth: authId!, p_token: null }).catch(() => undefined);
+      return ctx.ok({});
+    }
     case 'POST /account/extras': {
       try { await rpc('account_extras', { p_auth: authId!, p: readExtras(await readJson(req)) }); return ctx.ok({ message: 'Saved.' }); }
       catch (e) { return ctx.fail(said(e, 'That did not save. Try again in a moment.'), 'refused', 422); }
@@ -267,11 +273,11 @@ export const accountModule: MobileModule = async (ctx) => {
     case 'GET /my-request/:token': {
       const t = params.token ?? '';
       if (!REQUEST_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
-      const [r, agreement, site] = await Promise.all([rpc<Mine | null>('my_request', { p_token: t }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' }), siteData()]);
+      const [r, tip, agreement, site] = await Promise.all([rpc<Mine | null>('my_request', { p_token: t }), rpc<TipOffer | null>('my_tip', { p_token: t }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' }), siteData()]);
       if (!r) return ctx.fail(NO_PAGE, 'not_found', 404);
       const terms = toBlocks(agreement?.body ?? '').filter((b) => b.t !== 'title').map((b) => ({ t: b.t, text: b.text }));
       const notices = ((r.notices as Array<{ code: string; at: string }>) ?? []).map((n) => ({ at: n.at, title: isEmailCode(n.code) ? NOTICE_TITLE[n.code] ?? 'Update' : 'Update' }));
-      return ctx.ok({ ...r, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email') });
+      return ctx.ok({ ...r, tip: tip ? { ...tip, ...tipWords(tip) } : null, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email') });
     }
     case 'POST /my-request/:token/pay': {
       const t = params.token ?? '';
@@ -282,6 +288,15 @@ export const accountModule: MobileModule = async (ctx) => {
       const ip = clientIp(req);
       const r = await beginPayment({ token: t, signer: p.v.signer, saved: p.v.saved, keepCard: p.v.keepCard }, { ip: ip === 'unknown' ? null : ip, ua: req.headers.get('user-agent')?.slice(0, 400) ?? null });
       return r.ok ? ctx.ok({ message: r.message, link: r.link ?? null }) : ctx.fail(r.message, 'refused', 422);
+    }
+    case 'POST /my-request/:token/tip': {
+      const t = params.token ?? '';
+      const p = readTip((await readJson(req)) ?? {});
+      if (!REQUEST_TOKEN.test(t)) return ctx.fail('That request was not found.', 'not_found', 404);
+      if (!p) return ctx.fail('Pick an amount, or type one in dollars.', 'bad_request', 400);
+      if (await busy(ctx, 'pay', 20)) return slow(ctx);
+      const r = await beginTip({ token: t, ...p });
+      return r.link ? ctx.ok({ link: r.link }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'POST /my-request/:token/promo': {
       const t = params.token ?? '';
@@ -317,20 +332,20 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!isLinkToken(t) || !PAY_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
       const f = await payLinkFacts(payDb, t);
       if (!f) return ctx.fail(NO_PAGE, 'not_found', 404);
-      const v = await rpc<{ number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number; tax_cents: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) });
+      const v = await rpc<{ number: string; reference?: string; tip?: boolean; held?: boolean; paid_before_cents?: number; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) });
       if (!v) return ctx.fail(NO_PAGE, 'not_found', 404);
       let setup: ReturnType<typeof payments> | null = null;
       try { setup = payments(); } catch { setup = null; }
       const intent = setup && f.status === 'open' && f.intent_id ? await setup.adapter.retrieveIntent(f.intent_id).catch(() => null) : null;
-      let mode: 'paid' | 'closed' | 'card' | 'etransfer' | 'unavailable' = f.status === 'paid' ? 'paid' : f.status !== 'open' ? 'closed' : 'unavailable';
+      let mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable' = f.status === 'paid' ? 'paid' : v.held ? 'held' : f.status !== 'open' ? 'closed' : 'unavailable';
       let card: ReturnType<typeof readDropInToken> = null;
       let transfer: { steps: string[] | null; email: string; reference: string } | null = null;
       if (mode === 'unavailable') {
         if (setup?.provider === 'airwallex' && intent?.clientSecret) { card = readDropInToken(intent.clientSecret); if (card) mode = 'card'; }
         else if (!setup || setup.provider === 'off') {
           const site = await siteData();
-          const steps = eTransferSteps({ email: setting(site, 'etransfer_email'), reference: v.number, amountCents: v.total_cents });
-          mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: setting(site, 'support_email'), reference: v.number };
+          const steps = eTransferSteps({ email: setting(site, 'etransfer_email'), reference: v.reference ?? v.number, amountCents: v.total_cents });
+          mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: setting(site, 'support_email'), reference: v.reference ?? v.number };
         }
       }
       return ctx.ok({ ...v, mode, card, etransfer: transfer });

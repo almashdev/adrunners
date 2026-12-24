@@ -34,6 +34,7 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
     code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents),
     slug: str(v.slug), enquirer: str(v.enquirer), enquirer_email: str(v.enquirer_email), enquirer_phone: str(v.enquirer_phone), scans: str(v.scans), visitors: str(v.visitors), enquiries: str(v.enquiries), calls: str(v.calls),
     days: str(v.days), per_scan: money(v.per_scan_cents), manage_url: `${origin}/my-request/${str(v.token) ?? ''}#results`,
+    tip: str(v.tip), tip_url: v.can_tip === true && str(v.token) ? `${origin}/my-request/${str(v.token)}#tip` : undefined,
     url: n.audience === 'staff' ? `${origin}/staff/bookings/${str(v.booking_id) ?? ''}`
       : `${origin}/my-request/${str(v.token) ?? ''}`
   };

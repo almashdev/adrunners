@@ -97,7 +97,7 @@ describe('finding 9 and checklist 2', () => {
   it('a new password ends every phone session', () => {
     const actions = readFileSync('src/server/actions/account.ts', 'utf8');
     const b = actions.slice(actions.indexOf('export async function newPassword('), actions.indexOf('export async function googleStart('));
-    expect(b).toContain("rpc('mobile_sessions_end_all', { p_auth: account.authId })");
+    expect(b).toContain('endAllSessions(account.authId, true)');
   });
   it('a new password over 72 bytes is refused, counted in bytes', () => {
     expect(passwordTooLong('a'.repeat(72))).toBe(false);

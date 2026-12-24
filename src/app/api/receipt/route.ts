@@ -1,6 +1,6 @@
 import { cookieName } from '@almash/kit/sso';
 import { SLUG } from '@/lib/env';
-import { ACCOUNT_COOKIE, openAccount } from '@/server/account';
+import { ACCOUNT_COOKIE, accountFrom } from '@/server/account';
 import { rpc } from '@/server/db';
 import { receiptPdf } from '@/server/pdf';
 
@@ -12,7 +12,7 @@ const none = () => new Response('Not found', { status: 404, headers: { 'cache-co
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const n = url.searchParams.get('n') ?? '', t = url.searchParams.get('t') ?? '';
-  const authId = openAccount(cookie(req, ACCOUNT_COOKIE));
+  const authId = await accountFrom(cookie(req, ACCOUNT_COOKIE));
   const okToken = /^[0-9a-f]{40,80}$/.test(t);
   if (!(okToken || (authId && /^AR-[0-9]{3,8}$/.test(n)))) return none();
   const r = await rpc<Parameters<typeof receiptPdf>[0] | null>('receipt_for', okToken ? { p_auth: null as unknown as string, p_token: t } : { p_auth: authId!, p_token: null as unknown as string, p_number: n }).catch(() => null);

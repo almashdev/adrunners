@@ -23,9 +23,10 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 7. Payments: the refund after the proof is approved (the distribution part), the days between balance reminders, and electronic signing of the advertising terms (keep it on).
 8. Games: the discount game on or off, the seconds before it shows, the exit-intent switch, the days a code lasts, the days before a person can play again, and the prizes with how often each is drawn.
 9. Email: staff digests on or off for the morning email and your end-of-day summary.
-10. Card payments switch on once the Stripe keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
+10. Card payments switch on once the card processor's keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
 11. Accounting: the share of a slot price booked as printing (the rest is distribution), the card fee booked on each card payment, and the monthly statement email to Finance on or off. Finance and Admin use the **Accounting** page for the books.
 12. **Addresses on another domain** shows at the top only when a saved address (website, support, sender, staff alert, e-Transfer) names a domain this site does not run on. Press the button beside each one to change it, once the new email address works.
+13. Tips: on or off, the percentages offered, the salesperson's share (the distributors get the rest), and the smallest and largest tip.
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
 

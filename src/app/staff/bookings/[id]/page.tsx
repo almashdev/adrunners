@@ -7,7 +7,7 @@ import { Act } from '@/features/staff/Act'
 import { sbtn, sinput } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
-import { RefundForm } from '@/features/staff/Refund'
+import { HandRefunds, HeldMoney, METHODS, RefundPayment, refundable, Salesperson, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
 import { dollarsCents } from '@/lib/money'
 import { bookingNext, bookingSteps, BOOKING_TABS, suggestedPrice, type BookingTab } from '@/features/staff/booking-next'
 import { Tabs } from '@/features/staff/Tabs'
@@ -21,15 +21,16 @@ import { siteData } from '@/server/site'
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area_id?: string | null; area: string | null; run_status: string | null; artwork_due: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
-  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }> }
+  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
+  assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
-  refunds: Array<{ id: string; amount_cents: number; reason: string; status: string; asked_by: string | null; created_at: string }>
+  held: Held[]; tips: Tips; refunds: Array<{ id: string; by_hand: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null; created_at: string }>
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null; cancel_refund_cents: number
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
-const METHODS: Array<[string, string]> = [['etransfer', 'e-Transfer'], ['cheque', 'Cheque'], ['cash', 'Cash'], ['bank', 'Bank transfer'], ['other', 'Another way']]
+const REFUND_WORD: Record<string, string> = { waiting: 'waits for an Admin', approved: 'approved, not sent yet', declined: 'declined', done: 'sent', failed: 'the provider refused it' }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' }
 const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' }
@@ -63,6 +64,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
               <div className="flex flex-wrap gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet />)}</div>)}
           </Panel>
+          {staff.role === 'admin' && <Salesperson id={b.id} now={b.assignee_staff_id} sellers={b.sellers} />}
     </>,
     money: <>
           {['requested', 'quoted'].includes(b.status) && staff.role !== 'finance' && (
@@ -80,18 +82,15 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               </Act>
             </Panel>)}
           <Panel title="Payment">
+            <HeldMoney id={b.id} held={b.money.held} can={staff.role === 'finance' || staff.role === 'admin'} />
             {b.money.paid_at ? <p className="text-sm text-black">{`Paid ${when(b.money.paid_at)}${b.money.terms_version ? `, terms ${b.money.terms_version} signed` : ''}`.replace(/\.?$/, '.')}</p>
               : b.money.paid_cents > 0 ? <p className="text-sm text-black">Paid so far {dollarsCents(b.money.paid_cents)}, left to pay {dollarsCents(b.money.balance_cents)}.</p> : <p className="text-sm text-mid">Not paid yet.</p>}
             {b.money.reward_cents > 0 && <p className="mt-1 text-sm text-mid">Repeat advertiser saving {dollarsCents(b.money.reward_cents)}, taken off before HST.</p>}
             {b.money.terms_document_id && <p className="mt-1 text-sm"><a href={`/api/documents/${b.money.terms_document_id}`} className="text-brand-dark underline underline-offset-2">Signed advertising terms (PDF)</a></p>}
             {b.money.payments.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="payments">{b.money.payments.map((y) => <li key={y.id} className="py-2"><p className="text-black">{dollarsCents(y.amount_cents)}, {PAY_WORD[y.status] ?? y.status}{y.card ? `, ${y.card}` : ''}{y.refunded_cents ? `, refunded ${dollarsCents(y.refunded_cents)}` : ''}</p><p className="text-xs text-mid">{when(y.created_at)}{y.error ? `: ${y.error}` : ''}</p></li>)}</ul>}
-            {b.money.refunds.length > 0 && <ul className="mt-3 space-y-1 text-sm text-mid">{b.money.refunds.map((a) => <li key={a.id}>Refund {dollarsCents(a.amount_cents)}: {a.status}, asked by {a.asked_by ?? 'staff'} ({a.reason})</li>)}</ul>}
-            {(staff.role === 'finance' || staff.role === 'admin') && b.money.payments.some((y) => y.kind === 'charge' && y.status === 'succeeded' && y.captured_cents > y.refunded_cents) && (
-              <RefundForm action="refund_ask" hidden={{ id: b.id }} label="Refund" className="mt-4 space-y-2">
-                <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="refund_amount">Refund, dollars</label><input id="refund_amount" name="amount" inputMode="decimal" required className={sinput} /></div>
-                <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="refund_reason">Why</label><input id="refund_reason" name="reason" required maxLength={500} className={sinput} /></div>
-                <p className="text-xs text-mid">Up to {dollarsCents(b.money.refund_limit_cents)} goes at once. Above that, another Admin approves it under Approvals.</p>
-              </RefundForm>)}
+            {b.money.refunds.length > 0 && <ul className="mt-3 space-y-1 text-sm text-mid">{b.money.refunds.map((a) => <li key={a.id}>Refund {dollarsCents(a.amount_cents)}: {REFUND_WORD[a.status] ?? a.status}, asked by {a.asked_by ?? 'staff'} ({a.reason})</li>)}</ul>}
+            <HandRefunds refunds={b.money.refunds} admin={staff.role === 'admin'} />
+            {(staff.role === 'finance' || staff.role === 'admin') && <RefundPayment id={b.id} payments={refundable(b.money.payments)} limit={b.money.refund_limit_cents} />}
             {(staff.role === 'finance' || staff.role === 'admin') && b.money.quote_cents && b.money.balance_cents > 0 && b.status !== 'cancelled' && (
               <Act action="payment_manual" hidden={{ id: b.id }} label="Record the payment" className="mt-4 space-y-2 border-t border-border pt-4">
                 <p className="text-sm font-semibold text-black">Payment made another way</p>
@@ -111,6 +110,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                   <input id="ref_code" name="code" maxLength={12} defaultValue={b.referral?.code ?? ''} className={`${sinput} uppercase`} />
                 </Act>)}
             </Panel>)}
+          <TipsPanel id={b.id} tips={b.money.tips} limit={b.money.refund_limit_cents} money={staff.role === 'finance' || staff.role === 'admin'} />
     </>,
     artwork: <>
           <Panel title="Artwork">

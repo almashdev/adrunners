@@ -7,7 +7,7 @@ export function pathQuery(path: string, name: string): string {
   return '';
 }
 /** "$1,234.56" as the site's dollarsCents writes it (src/lib/money.ts). */
-export const dollarsCents = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${(cents / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+export const dollarsCents = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 export const centsToDollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : String(cents / 100));
 export const fileSize = (n: number): string => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`);
 export const opts = (o: Record<string, string>): Array<{ value: string; label: string }> => Object.entries(o).map(([value, label]) => ({ value, label }));
@@ -32,9 +32,10 @@ export const RATE_KIND: Record<string, string> = { print_base: 'Print, dollars p
 export const partnerStatus = (s: string): string => (s === 'active' ? 'approved' : s === 'pending' ? 'new' : s);
 
 /** The setting's type, as the site's form sends it with setting_set. */
-export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' | 'object' => (typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : v !== null && typeof v === 'object' ? 'object' : 'string');
-/** A setting as the text in its field. A list or a group of values is shown as JSON, as on the site. */
-export const settingText = (v: unknown): string => (settingKind(v) === 'object' ? JSON.stringify(v) : String(v ?? ''));
+export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' | 'list' | 'object' =>
+  typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'number') ? 'list' : v !== null && typeof v === 'object' ? 'object' : 'string';
+/** A setting as the text in its field. A list of numbers is shown with commas, any other list or group of values as JSON, as on the site. */
+export const settingText = (v: unknown): string => (settingKind(v) === 'list' ? (v as number[]).join(', ') : settingKind(v) === 'object' ? JSON.stringify(v) : String(v ?? ''));
 /** The advertiser rows' title, as the site picks it. */
 export const advertiserName = (a: { business_name: string | null; contact_name: string | null; email: string | null }): string => a.business_name ?? a.contact_name ?? a.email ?? 'Closed account';
 /** Blocking details first (the site's sort on /staff/data-checks). */
@@ -58,7 +59,7 @@ export const NOTICE_TITLE: Record<string, string> = {
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
-  advertiser_payment_received: 'Payment received', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
+  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
   advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible', advertiser_change_run_moved: 'New run date',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
   advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit',

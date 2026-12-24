@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 import { go } from '../nav';
-import { api, biometricOn, BUILD, setBiometric, setToken } from '../session';
+import { api, biometricOn, BUILD, setBiometric, setToken, signOut as endMember } from '../session';
 import { alertsOn, turnOffAlerts, turnOnAlerts } from '../push';
 import { Button, Card, Columns, Group, Header, Note, Row, Screen, Small, success, SwitchRow } from '../ui';
 import { Details } from './Details';
@@ -23,7 +23,8 @@ export function Settings({ signedOut }: { signedOut: () => void }) {
     else { await turnOffAlerts(); setMsg({ kind: 'ok', text: 'Alerts are off for this phone.' }); }
     setBusy(false);
   }
-  async function signOut() { setBusy(true); await turnOffAlerts().catch(() => {}); await api.signOut(); await setToken(null); signedOut(); }
+  async function signOut() { setBusy(true); await turnOffAlerts().catch(() => {}); await endMember(); signedOut(); }
+  async function everywhere() { setBusy(true); const r = await api.signOutEverywhere(); setBusy(false); if (!r.ok) return setMsg({ kind: 'bad', text: r.error }); await turnOffAlerts().catch(() => {}); await setToken(null); signedOut(); }
   return (
     <Screen>
       <Header title="Settings" />
@@ -49,6 +50,7 @@ export function Settings({ signedOut }: { signedOut: () => void }) {
         </Group>
       </Columns>
       <Button kind="quiet" icon="log-out" title="Sign out" busy={busy} onPress={signOut} />
+      <Button kind="quiet" title="Sign out everywhere" disabled={busy} onPress={everywhere} />
       <Small>{`App build ${BUILD}`}</Small>
     </Screen>
   );

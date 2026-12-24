@@ -16,6 +16,7 @@ export const ACCOUNT_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/account/card/forget', auth: 'member', perMinute: 10, what: 'Remove the saved card' },
   { method: 'POST', path: '/account/delete', auth: 'member', perMinute: 5, what: 'Delete my account' },
   { method: 'POST', path: '/account/password', auth: 'member', perMinute: 5, what: 'Choose a new password (after the reset link)' },
+  { method: 'POST', path: '/account/sign-out-everywhere', auth: 'member', perMinute: 5, what: 'End every sign-in of this person, on the website and on every phone' },
   { method: 'POST', path: '/account/extras', auth: 'member', perMinute: 20, what: 'Save the business postal code and the birthday (month and day)' },
   { method: 'GET', path: '/account/export', auth: 'member', perMinute: 5, what: 'Download everything we hold about me (JSON)' },
   { method: 'POST', path: '/artwork', auth: 'member', perMinute: 20, what: 'Upload artwork for one of my slot bookings' },
@@ -30,6 +31,7 @@ export const ACCOUNT_ROUTES: readonly MobileRoute[] = [
   // token pages (work signed out; the long link is the key)
   { method: 'GET', path: '/my-request/:token', auth: 'public', perMinute: 30, what: 'One slot request by its link' },
   { method: 'POST', path: '/my-request/:token/pay', auth: 'public', perMinute: 10, what: 'Sign the terms and start paying' },
+  { method: 'POST', path: '/my-request/:token/tip', auth: 'public', perMinute: 10, what: 'Leave a tip on a delivered run' },
   { method: 'POST', path: '/my-request/:token/promo', auth: 'public', perMinute: 10, what: 'Add or take off a promo code' },
   { method: 'POST', path: '/my-request/:token/change', auth: 'public', perMinute: 10, what: 'Ask to move, extend or cancel' },
   { method: 'POST', path: '/my-request/:token/proof', auth: 'public', perMinute: 10, what: 'Approve the proof or ask for changes' },

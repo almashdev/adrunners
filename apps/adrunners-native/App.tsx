@@ -8,7 +8,7 @@ import * as Linking from 'expo-linking';
 import { BRAND } from './src/brand';
 import { adrunnersTheme } from './src/theme';
 import { Button, Empty, IconButton, P, Screen, Sheet, Skeleton, ThemeProvider, useTheme, type IconName } from './src/ui';
-import { api, BUILD, getToken, lastPortal, onSessionEnded, setToken, unlock } from './src/session';
+import { api, BUILD, getToken, lastPortal, onSessionEnded, sendSignOuts, setToken, unlock } from './src/session';
 import { onAlertTap, refreshAlerts } from './src/push';
 import { gate, tooOld } from './src/gate';
 import { reportCrash } from './src/crash';
@@ -65,6 +65,7 @@ function Root() {
   const inset = useSafeAreaInsets();
   const { c } = useTheme();
   const read = useCallback(async () => {
+    sendSignOuts().catch(() => {});
     const token = await getToken();
     let advertiser = false;
     if (token) {
