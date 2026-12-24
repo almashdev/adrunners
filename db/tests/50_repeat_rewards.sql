@@ -50,8 +50,12 @@ update app.slot_booking set promo_id = (select id from app.promo_code where code
 select app.quote_reprice((select id from q));
 update app.promo_code set ends_at = now() - interval '1 hour' where code = 'SMALL50';
 select test.ok('an ended code the saving beat does not stop paying', app.booking_money_public((select id from q)) ->> 'promo_problem' is null);
--- six slots, the cap, the switch, a wrong step
+-- a quote already sent keeps its price when another slot is paid or the setting changes
+select app.quote_reprice((select id from q));
 select pg_temp.slot(now() - interval '4 months', 'delivered'), pg_temp.slot(now() - interval '4 months', 'delivered'), pg_temp.slot(now() - interval '4 months', 'delivered');
+select app.quote_reprice((select id from q));
+select test.eq('a quote already sent keeps its saving when more slots are paid', (select reward_cents from app.slot_booking where id = (select id from q)), 2000);
+-- six slots, the cap, the switch, a wrong step
 select test.eq('six paid slots take 8 percent off', (select reward_cents from pg_temp.quote('400')), 3200);
 select test.ok('no step is left after the last one', app.reward_status((select id from adv)) ->> 'next_runs' is null);
 update app.setting set value = '500' where key = 'discount_cap_bp';
@@ -73,4 +77,11 @@ select test.eq('after a part payment the saving stays as quoted', (select reward
 update app.setting set value = '[[3, 500], [6, 800]]' where key = 'reward_tiers';
 update app.slot_booking set paid_at = now() where id = (select id from q);
 select test.eq('a code the saving beat is not counted as used', (select count(*) from app.promo_redemption where booking_id = (select id from q)), 0::bigint);
+-- an extra run is a new quote: it gets the saving of today
+update app.slot_booking set status = 'booked' where id = (select id from q);
+insert into app.run (area_id, run_date, capacity) select id, current_date + 82, 10 from app.area where slug = 'oakville' on conflict do nothing;
+update app.run set status = 'planned', capacity = 10 where run_date = current_date + 82 and area_id = (select id from app.area where slug = 'oakville');
+select app.change_ask_create((select t from tok), jsonb_build_object('kind', 'extra_run', 'run_id', (select r.id from app.run r join app.area a on a.id = r.area_id where a.slug = 'oakville' and r.run_date = current_date + 82)));
+select app.door('00000000-0000-0000-0000-0000000050a1', 'aal2', 'staff_do', 'change_decide', jsonb_build_object('id', (select id from app.change_ask where booking_id = (select id from q)), 'approve', true));
+select test.eq('an extra run gets the saving too', (select n.reward_bp from app.change_ask c join app.slot_booking n on n.id = c.new_booking_id where c.booking_id = (select id from q)), 800);
 select test.ok('a browser role cannot read the saving', not has_function_privilege('anon', 'app.reward_status(uuid)', 'execute') and not has_function_privilege('authenticated', 'app.reward_status(uuid)', 'execute'));

@@ -90,6 +90,7 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
         </Panel>) : null}
       <Panel title="Payment">
         <P quiet={!m.paid_at}>{m.paid_at ? `Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.` : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, left to pay ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
+        {m.reward_cents ? <P quiet>{`Repeat advertiser saving ${money(m.reward_cents)}, taken off before HST.`}</P> : null}
         {m.terms_document_id ? <FileButton label="Signed advertising terms (PDF)" path={FILES.document(m.terms_document_id)} filename="advertising-terms.pdf" /> : null}
         {m.payments.map((y) => <Line key={y.id} sub={`${when(y.created_at)}${y.error ? `: ${y.error}` : ''}`}>{`${money(y.amount_cents)}, ${PAY_WORD[y.status] ?? y.status}${y.card ? `, ${y.card}` : ''}${y.refunded_cents ? `, refunded ${money(y.refunded_cents)}` : ''}`}</Line>)}
         {m.refunds.map((a) => <P key={a.id} quiet>{`Refund ${money(a.amount_cents)}: ${a.status}, asked by ${a.asked_by ?? 'staff'} (${a.reason})`}</P>)}

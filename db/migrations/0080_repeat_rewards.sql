@@ -32,15 +32,19 @@ create function app.reward_status(p_advertiser uuid) returns jsonb language sql 
     left join lateral (select s.runs, s.bp from app.reward_steps() s
       where s.runs > n.runs and s.bp > coalesce((select max(bp) from app.reward_steps() where runs <= n.runs), 0) order by s.runs limit 1) x on true) end $$;
 
--- The quote: the saving is worked out while no money is in; after a part payment it stays as it was quoted.
-select pg_temp.patch_fn('app.quote_reprice(uuid)'::regprocedure, $o$v_promo integer := 0; v_cap integer;$o$, $n$v_promo integer := 0; v_reward integer := 0; v_reward_bp integer := 0; v_cap integer;$n$);
+-- The saving is fixed when staff send a quote (or approve an extra run) and stays for the life of that quote: paying
+-- another slot, a run growing old or a changed setting never moves a price the advertiser has already been sent.
+create function app.reward_bp(p_advertiser uuid) returns integer language sql stable security definer set search_path = app, pg_temp as $$
+  select coalesce((app.reward_status(p_advertiser) ->> 'bp')::integer, 0) $$;
+select pg_temp.patch_fn('app.quote_send(jsonb)'::regprocedure, $o$estimate_cents = v_cents,$o$, $n$estimate_cents = v_cents, reward_bp = app.reward_bp(b.advertiser_id),$n$);
+select pg_temp.patch_fn('app.change_ask_decide(jsonb)'::regprocedure, $o$estimate_cents = v_price,$o$, $n$estimate_cents = v_price, reward_bp = app.reward_bp(b.advertiser_id),$n$);
+select pg_temp.patch_fn('app.quote_reprice(uuid)'::regprocedure, $o$v_promo integer := 0; v_cap integer;$o$, $n$v_promo integer := 0; v_reward integer := 0; v_cap integer;$n$);
 select pg_temp.patch_fn('app.quote_reprice(uuid)'::regprocedure, $o$  v_promo := greatest(0, least(v_promo, v_cap - v_bundle));
   v_quote := greatest(1, b.base_cents - v_bundle - v_promo + v_late);$o$, $n$  v_promo := greatest(0, least(v_promo, v_cap - v_bundle));
-  v_reward_bp := case when app.booking_paid_cents(b.number) > 0 then b.reward_bp else coalesce((app.reward_status(b.advertiser_id) ->> 'bp')::integer, 0) end;
-  v_reward := greatest(0, least(round((b.base_cents - v_bundle) * v_reward_bp / 10000.0)::integer, v_cap - v_bundle));
+  v_reward := greatest(0, least(round((b.base_cents - v_bundle) * b.reward_bp / 10000.0)::integer, v_cap - v_bundle));
   if v_reward > 0 and v_reward >= v_promo then v_promo := 0; else v_reward := 0; end if;
   v_quote := greatest(1, b.base_cents - v_bundle - v_promo - v_reward + v_late);$n$);
-select pg_temp.patch_fn('app.quote_reprice(uuid)'::regprocedure, $o$promo_cents = v_promo, quote_cents = v_quote,$o$, $n$promo_cents = v_promo, reward_cents = v_reward, reward_bp = v_reward_bp, quote_cents = v_quote,$n$);
+select pg_temp.patch_fn('app.quote_reprice(uuid)'::regprocedure, $o$promo_cents = v_promo, quote_cents = v_quote,$o$, $n$promo_cents = v_promo, reward_cents = v_reward, quote_cents = v_quote,$n$);
 
 -- A code the saving beats is not taken: it stays free for another slot, is never counted as used and never blocks paying.
 select pg_temp.patch_fn('app.promo_apply(text, jsonb)'::regprocedure, $o$  return jsonb_build_object('ok', true, 'code', v_code);$o$,
@@ -60,5 +64,5 @@ select pg_temp.patch_fn('app.receipt_for(uuid, text, text)'::regprocedure, $o$'p
 select pg_temp.patch_fn('app.account_data(uuid)'::regprocedure, $o$'phone', ad.phone,$o$, $n$'phone', ad.phone, 'rewards', app.reward_status(ad.id),$n$);
 select pg_temp.patch_fn('app.staff_advertiser(jsonb)'::regprocedure, $o$'promos', ($o$, $n$'rewards', app.reward_status(a.id), 'promos', ($n$);
 
-revoke all on function app.reward_steps(), app.reward_runs(uuid), app.reward_status(uuid) from public, anon, authenticated, service_role;
+revoke all on function app.reward_steps(), app.reward_runs(uuid), app.reward_status(uuid), app.reward_bp(uuid) from public, anon, authenticated, service_role;
 update app.schema_marker set version = 80, applied_at = now();

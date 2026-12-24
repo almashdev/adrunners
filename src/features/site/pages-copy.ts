@@ -41,7 +41,8 @@ export const bpText = (bp: number) => `${bp / 100} percent`
 /** The bundle tiers, late-booking tiers and cap, read from the live settings (an Admin changes a number and the page follows). */
 export function bundleFacts(settings: Record<string, string | number | boolean>) {
   const list = (v: unknown) => ((Array.isArray(v) ? v : []) as Tier[]).slice().sort((a, b) => a[0] - b[0])
-  return { tiers: list(settings.bundle_tiers), late: list(settings.late_booking_tiers), lateOn: settings.late_booking_on !== false, cap: Number(settings.discount_cap_bp) || 3000, repeat: settings.reward_on !== false ? list(settings.reward_tiers) : [] }
+  return { tiers: list(settings.bundle_tiers), late: list(settings.late_booking_tiers), lateOn: settings.late_booking_on !== false, cap: Number(settings.discount_cap_bp) || 3000, repeat: settings.reward_on !== false && Array.isArray(settings.reward_tiers)
+    ? (settings.reward_tiers as unknown[]).filter((t): t is Tier => Array.isArray(t) && t.length > 1 && t.slice(0, 2).every((n) => Number.isInteger(Number(n)) && Number(n) > 0)).map(([n, bp]): Tier => [Number(n), Math.min(Number(bp), 3000)]).sort((a, b) => a[0] - b[0]) : [] }
 }
 export const BUNDLES = {
   tag: 'Bundles', title: 'Book more runs, pay less for each',
