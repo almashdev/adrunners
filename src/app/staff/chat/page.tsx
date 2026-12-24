@@ -9,7 +9,7 @@ export default async function Chat() {
   await requireStaff('/staff/chat');
   return (
     <>
-      <Title sub="Visitors from adrunners.ca. The assistant answers first and hands over when a person is needed.">Live chat</Title>
+      <Title sub="Visitors on the website. The assistant answers first and hands over when a person is needed.">Live chat</Title>
       <ChatInbox endpoint="/api/staff/chat" />
     </>
   );

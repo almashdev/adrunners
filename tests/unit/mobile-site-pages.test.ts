@@ -50,11 +50,17 @@ describe('page builders', () => {
   });
   it('home sections carry the ids the site links to, and the hero button scrolls to the first', () => {
     const d = homePage(site), ids = d.blocks.flatMap((b) => (b.id ? [b.id] : []));
-    expect(ids).toEqual(['how-it-works', 'why-adrunners', 'areas', 'calculator', 'contact']);
+    expect(ids).toEqual(['areas', 'how-it-works', 'why-adrunners', 'sizes', 'calculator', 'compare', 'questions', 'contact']);
     expect(d.blocks.filter((b) => b.t === 'section').every((b) => (b as { accent?: boolean }).accent === true)).toBe(true);
-    expect((d.blocks[0] as { ctas: Array<{ to: string }> }).ctas.map((c) => c.to)).toEqual(['/contact', '#how-it-works']);
+    expect((d.blocks[0] as { ctas: Array<{ to: string }> }).ctas.map((c) => c.to)).toEqual(['/request', '#how-it-works']);
     expect(all(d)).toContain('"to":"#calculator"');
     for (const l of all(d).match(/"to":"#[a-z-]+"/g) ?? []) expect(ids).toContain(l.slice(7, -1));
+  });
+  it('an icon key of the website never reaches the app as text, and the quick start carries dates and prices', () => {
+    const d = homePage(site);
+    expect(all(d)).not.toMatch(/"icon":"[a-z]/); expect(all(howPage(site))).not.toMatch(/"icon":"[a-z]/);
+    const q = (d.blocks.find((b) => b.t === 'custom' && (b as { key: string }).key === 'street') as unknown as { props: { quick: { areas: Array<{ slug: string; price: number; runs: unknown[] }>; qty: number } } }).props.quick;
+    expect(q.areas[0]).toMatchObject({ slug: 'north-test', runs: [] }); expect(q.areas[0]!.price).toBeGreaterThan(0); expect(q.qty).toBe(2500);
   });
   it('another page keeps "/#id" so the app opens the home page and scrolls to the section', () => {
     expect(all(pricingPage(site))).toContain('"to":"/#calculator"');
@@ -67,7 +73,7 @@ describe('page builders', () => {
     const f = d.blocks.find((b) => b.t === 'footer') as { links: Array<{ to: string }>; rows: Array<Array<{ to: string }>>; phone: string };
     expect(f.phone).toBe('(555) 010-0142');
     expect([...f.links, ...f.rows.flat()].map((l) => l.to)).toEqual(FOOTER_LINKS.map((l) => l.href));
-    expect(f.links.map((l) => l.to)).toContain('/#areas');
+    expect(f.rows.flat().map((l) => l.to)).toContain('/#areas');
   });
   it('quiet text is quiet, and a step with no body has no empty line', () => {
     expect(rich(['a'])).toMatchObject({ t: 'rich', quiet: true });
@@ -76,7 +82,7 @@ describe('page builders', () => {
   });
   it('the home page source imports every section the builder draws', () => {
     const s = readFileSync('src/app/(site)/page.tsx', 'utf8');
-    for (const c of ['Hero', 'ValueStrip', 'HowItWorks', 'WhyAdRunners', 'Areas', 'Calculator', 'WebSupport', 'ContactForm', 'FinalCTA', 'Footer']) expect(s).toContain(`<${c} />`);
+    for (const c of ['Hero', 'ValueStrip', 'HowItWorks', 'WhyAdRunners', 'Areas', 'Sizes', 'Calculator', 'CompareWays', 'WebSupport', 'HomeFaq', 'ContactForm', 'FinalCTA', 'Footer']) expect(s).toContain(`<${c} />`);
   });
   it('faq is the site list; bundles follow the settings; pricing reads the rate card', () => {
     expect((faqPage(site).blocks.find((b) => b.t === 'faq') as { items: unknown[] }).items).toHaveLength(FAQ.length);

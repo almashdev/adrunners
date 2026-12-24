@@ -16,6 +16,13 @@ export function domainFrom(e: { SITE_DOMAIN?: string; APP_URL?: string; APP_ENV?
   } catch { /* no address set */ }
   return DEFAULT_DOMAIN;
 }
+/** The domain of this server. Server only: the browser has no environment, so a client component reads the site_origin setting. */
+export const SITE_DOMAIN = domainFrom({ SITE_DOMAIN: process.env.SITE_DOMAIN, APP_URL: process.env.APP_URL, APP_ENV: process.env.APP_ENV });
+/** The public address: SITE_DOMAIN when it is set, else APP_URL (local, staging), else the default. */
+export function originFrom(e: { SITE_DOMAIN?: string; APP_URL?: string; APP_ENV?: string }): string {
+  if ((e.SITE_DOMAIN ?? '').trim()) return `https://${domainFrom(e)}`;
+  return (e.APP_URL || `https://${DEFAULT_DOMAIN}`).replace(/\/$/, '');
+}
 /** What each setting that names the domain should read. The database keeps them; Admin shows the ones that differ. */
 export const domainSettings = (d: string) => ({
   site_origin: `https://${d}`, support_email: `sales@${d}`, from_email: `AdRunners <hello@mail.${d}>`, staff_alert_email: `sales@${d}`, etransfer_email: `sales@${d}`,

@@ -65,12 +65,17 @@ const fmtDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'UTC', mon
 const HOLIDAYS_SOURCE: Source = { name: 'Government of Canada, Public holidays in Canada; Ontario Employment Standards Act public holidays', url: 'https://www.canada.ca/en/canadian-heritage/services/commemorations-holidays/federal-holidays.html', licence: 'Open Government Licence Canada', vintage: 'worked out for the year by the published rules' };
 function holidayBlocks(place: Place | null, now: Date, ontario: boolean): { sections: VizSection[]; sources: Source[] } {
   if (!place || place.country !== 'CA') return { sections: [], sources: [] };
-  const y = now.getUTCFullYear(); const u = (m: number, d: number) => new Date(Date.UTC(y, m, d)); const gf = easter(y); gf.setUTCDate(gf.getUTCDate() - 2);
-  const days: Array<[Date, string]> = [[u(0, 1), "New Year's Day"], [gf, 'Good Friday'], [u(6, 1), 'Canada Day'], [u(8, nthMon(y, 8, 1)), 'Labour Day'], [u(9, nthMon(y, 9, 2)), 'Thanksgiving'], [u(11, 25), 'Christmas Day']];
-  if (ontario) days.push([u(1, nthMon(y, 1, 3)), 'Family Day'], [u(4, VICTORIA(y)), 'Victoria Day'], [u(11, 26), 'Boxing Day']);
+  const today = new Date(now.toISOString().slice(0, 10)).getTime();
+  const daysOf = (y: number): Array<[Date, string]> => {
+    const u = (m: number, d: number) => new Date(Date.UTC(y, m, d)); const gf = easter(y); gf.setUTCDate(gf.getUTCDate() - 2);
+    return [[u(0, 1), "New Year's Day"], [gf, 'Good Friday'], [u(6, 1), 'Canada Day'], [u(8, nthMon(y, 8, 1)), 'Labour Day'], [u(9, nthMon(y, 9, 2)), 'Thanksgiving'], [u(11, 25), 'Christmas Day'],
+      ...(ontario ? [[u(1, nthMon(y, 1, 3)), 'Family Day'], [u(4, VICTORIA(y)), 'Victoria Day'], [u(11, 26), 'Boxing Day']] as Array<[Date, string]> : [])];
+  };
+  // the coming twelve months, so a page read in December plans the next year
+  const y = now.getUTCFullYear(); const days = [...daysOf(y), ...daysOf(y + 1)].filter(([d]) => d.getTime() >= today && d.getTime() < today + 365 * 86_400_000);
   days.sort((a, b) => a[0].getTime() - b[0].getTime());
-  const timeline = days.map(([d, name]) => ({ when: fmtDay(d), title: name, sub: d.getTime() < now.getTime() ? 'Passed this year' : undefined }));
-  return { sections: [{ id: 'holidays', heading: `Holidays in ${y}`, icon: 'calendar', paras: [`Public holidays${ontario ? ' in Ontario' : ' across Canada'}. Plan the drop for the days before a long weekend, and avoid a day when households are away.`], timeline }], sources: [HOLIDAYS_SOURCE] };
+  const timeline = days.map(([d, name]) => ({ when: fmtDay(d), title: name, sub: String(d.getUTCFullYear()) }));
+  return { sections: [{ id: 'holidays', heading: 'Coming holidays', icon: 'calendar', paras: [`Public holidays${ontario ? ' in Ontario' : ' across Canada'}. Plan the drop for the days before a long weekend, and avoid a day when households are away.`], timeline }], sources: [HOLIDAYS_SOURCE] };
 }
 function culturalBlock(now: Date): { sections: VizSection[]; sources: Source[] } {
   const d = dataset('cultural-calendar', DATA_DIR); const ev = (d?.rows.canada?.events ?? null) as Array<{ date: string; name: string; community?: string }> | null;

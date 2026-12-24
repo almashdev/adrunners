@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { SITE_DOMAIN } from '@/lib/domain'
 import { notFound } from 'next/navigation'
 import { Act, sinput } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
@@ -31,7 +32,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
   const prepared = v.payouts.find((o) => o.status === 'prepared')
   const toPay = v.earnings.filter((e) => e.status === 'approved' && !e.payout_id).reduce((s, e) => s + e.amount_cents, 0)
   const facts: Array<[string, string | null]> = [['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code],
-    ['Link', `adrunners.ca/r/${p.code}`], ['Rate', p.rate_text], ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`],
+    ['Link', `${SITE_DOMAIN}/r/${p.code}`], ['Rate', p.rate_text], ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`],
     ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]
   return (
     <>

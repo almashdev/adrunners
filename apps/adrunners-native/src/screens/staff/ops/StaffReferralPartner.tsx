@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { BRAND } from '../../../brand';
 import { go } from '../../../nav';
 import { Button, P } from '../../../ui';
 import { space } from '../../../theme';
@@ -29,7 +30,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
           <View style={{ gap: space.m }}>
             <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(p.status)} /></View>
             <Panel title={p.business_name}>
-              <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code], ['Link', `adrunners.ca/r/${p.code}`], ['Rate', p.rate_text],
+              <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code], ['Link', `${BRAND.domain}/r/${p.code}`], ['Rate', p.rate_text],
                 ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`], ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]} />
               {p.signup_note ? <P>{p.signup_note}</P> : null}
               {p.status === 'active' ? <FileButton label="Download the flyer with the QR code (PDF)" path={FILES.flyer(p.id)} filename={`adrunners-flyer-${p.code.toLowerCase()}.pdf`} /> : null}

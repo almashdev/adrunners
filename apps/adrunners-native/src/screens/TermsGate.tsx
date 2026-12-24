@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Modal } from 'react-native';
 import type { TermsPending } from '../api';
+import { siteUrl } from '../brand';
 import { api } from '../session';
 import { Button, H1, Note, P, Screen, success } from '../ui';
 
@@ -17,7 +18,7 @@ export function TermsGate() {
         <H1>We have updated our terms</H1>
         <P quiet>Published {t.published}</P>
         <P>{t.summary}</P>
-        <Button kind="quiet" title="Read the terms" onPress={() => Linking.openURL(`https://adrunners.ca${t.url}`)} />
+        <Button kind="quiet" title="Read the terms" onPress={() => Linking.openURL(siteUrl(t.url))} />
         {err ? <Note kind="bad">{err}</Note> : null}
         <Button title="I agree" onPress={async () => { const r = await api.acceptTerms(t.version); if (r.ok) { success(); setT(null); } else setErr(r.error); }} />
       </Screen>

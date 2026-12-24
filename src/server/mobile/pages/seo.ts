@@ -157,7 +157,7 @@ registerPage('/areas/:slug', async ({ params, origin }) => {
   const area = site.areas.find((a) => a.slug === params.slug);
   if (!area) return null;
   const blocks: Block[] = [
-    hero(`${area.icon ? `${area.icon} ` : ''}${area.name}`, area.headline, area.intro, [{ label: 'Start a Campaign', href: '/contact' }]),
+    hero(area.name, area.headline, area.intro, [{ label: 'Request a slot', href: `/request?area=${area.slug}` }, { label: 'See prices', href: '/pricing', kind: 'quiet' }]),
     h2(`Open runs in ${area.name}`),
     p('One business per industry on each run. Pick a date to ask for your slot.'),
     ...runCards(area)
@@ -174,11 +174,11 @@ registerPage('/areas/:slug', async ({ params, origin }) => {
   }
   const others = site.areas.filter((a) => a.slug !== area.slug);
   blocks.push(links([...others.map((a) => ({ label: a.name, href: `/areas/${a.slug}` })), { label: 'Door hanger and flyer pricing', href: '/pricing' }], 'Other areas'),
-    h2(HOW_HEADER.title, HOW_HEADER.tag), ...cards(HOW_STEPS.map((s) => ({ title: s.title, body: s.body, icon: s.icon, badge: s.number }))),
-    h2(WHY_HEADER.title, WHY_HEADER.tag), ...cards(WHY_FEATURES.map((f) => ({ title: f.title, body: f.body, icon: f.icon }))),
-    cta(`${EXCLUSIVITY.title}${EXCLUSIVITY.accent}`, EXCLUSIVITY.body, [{ label: EXCLUSIVITY.cta, href: '/contact' }]),
+    h2(HOW_HEADER.title, HOW_HEADER.tag), ...cards(HOW_STEPS.map((s) => ({ title: s.title, body: s.body, number: s.number }))),
+    h2(WHY_HEADER.title, WHY_HEADER.tag), ...cards(WHY_FEATURES.map((f) => ({ title: f.title, body: f.body }))),
+    cta(`${EXCLUSIVITY.title}${EXCLUSIVITY.accent}`, EXCLUSIVITY.body, [{ label: EXCLUSIVITY.cta, href: `/request?area=${area.slug}` }]),
     bullets(EXCLUSIVITY.points.map((x) => x.text), 'checks'),
-    cta(FINAL_CTA.title, FINAL_CTA.lead, [{ label: FINAL_CTA.primary, href: '/contact' }, { label: FINAL_CTA.second, href: '/#calculator', kind: 'quiet' }]));
+    cta(FINAL_CTA.title, FINAL_CTA.lead, [{ label: FINAL_CTA.primary, href: `/request?area=${area.slug}` }, { label: FINAL_CTA.second, href: '/#calculator', kind: 'quiet' }]));
   return page(`/areas/${area.slug}`, [['Home', '/'], ['Areas', '/areas'], [area.name]], blocks);
 });
 

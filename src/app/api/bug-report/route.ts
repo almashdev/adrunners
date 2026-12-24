@@ -1,3 +1,4 @@
+import { SITE_DOMAIN } from '@/lib/domain'
 import { bugShotKey, readBugReport } from '@almash/kit/bug-report'
 import { cookieName } from '@almash/kit/sso'
 import { SCHEMA_MARKER } from '@/lib/schema-marker'
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
   if (crossSite(req)) return Response.json({ ok: false, message: 'This form was sent from another website, so it was not accepted.' }, { status: 403, headers: H })
   const { staff } = await readSession(cookie(req))
   if (!staff) return Response.json({ ok: false, message: 'Sign in again.' }, { status: 401, headers: H })
-  const host = req.headers.get('host') ?? 'adrunners.ca'
+  const host = req.headers.get('host') ?? SITE_DOMAIN
   const r = await readBugReport(await req.formData().catch(() => null), { origin: `https://${host}`, portals: ['staff'], schema: SCHEMA_MARKER, userAgent: req.headers.get('user-agent') })
   if (!r.ok) return Response.json({ ok: false, message: r.message }, { status: r.status, headers: H })
   try {

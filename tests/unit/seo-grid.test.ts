@@ -86,7 +86,7 @@ describe('SEO grid (REQ-071)', () => {
     const b = boardForPath('/campaign/restaurants/flyers/print-only/in/canada-ontario-toronto', site, new Date('2026-12-06T12:00:00Z'))!;
     const ids = b.sections.map((x) => x.id); expect(ids).toEqual(expect.arrayContaining(['prices-print', 'prices-delivery', 'holidays']));
     const pr = b.sections.find((x) => x.id === 'prices-print')!; expect(pr.stats?.[0]?.value).toBe('$97'); expect(JSON.stringify(pr.table)).toMatch(/\$0\.11 per piece/);
-    const h = b.sections.find((x) => x.id === 'holidays')!; expect(h.timeline?.map((e) => `${e.title} ${e.when}`)).toEqual(expect.arrayContaining(['Good Friday April 3', 'Family Day February 16', 'Victoria Day May 18', 'Labour Day September 7', 'Thanksgiving October 12']));
+    const h = b.sections.find((x) => x.id === 'holidays')!; expect(h.timeline?.map((e) => `${e.title} ${e.when}`)).toEqual(expect.arrayContaining(['Christmas Day December 25', 'Good Friday March 26', 'Family Day February 15', 'Victoria Day May 24', 'Labour Day September 6', 'Thanksgiving October 11']));
     expect(boardForPath('/campaign/restaurants/flyers', null)!.sections.map((x) => x.id)).not.toContain('prices-print');
     expect(ids).not.toContain('cultural-calendar'); expect(ids).not.toContain('bylaws'); expect(ids).toContain('mailboxes');
   });

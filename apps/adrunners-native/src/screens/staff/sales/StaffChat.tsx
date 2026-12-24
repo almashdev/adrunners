@@ -103,7 +103,7 @@ function Inbox() {
   return (
     <Screen>
       <H1>Live chat</H1>
-      <P quiet>Visitors from adrunners.ca. The assistant answers first and hands over when a person is needed.</P>
+      <P quiet>Visitors on the website. The assistant answers first and hands over when a person is needed.</P>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
         {CHAT_FILTERS.map(([id, label]) => <Button key={id} kind={filter === id ? 'primary' : 'quiet'} title={label} onPress={() => { setFilter(id); setRows(null); }} />)}
       </View>

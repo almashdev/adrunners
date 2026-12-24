@@ -6,6 +6,7 @@ import { btn, cardWhite, Page } from '@/features/site/Page'
 import { auth } from '@/integrations/auth'
 import { AuthFrame } from '@/features/account/AuthFrame'
 import { meta } from '@/lib/page-meta'
+import { ORIGIN } from '@/lib/seo'
 import { currentAccount } from '@/server/account'
 import { googleStart } from '@/server/actions/account'
 import { siteData } from '@/server/site'
@@ -18,7 +19,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const next = safeNext(q.next ?? '', '/account')
   if (account) redirect(next)
   const on = (k: string) => site.settings[k] !== false
-  const google = !!adapter && site.settings.signin_google === true && !!adapter.googleUrl('https://adrunners.ca/auth/callback', 'x')
+  const google = !!adapter && site.settings.signin_google === true && !!adapter.googleUrl(`${ORIGIN}/auth/callback`, 'x')
   return (
     <Page tag="Your account" title="Sign in" trail={[['Home', '/'], ['Sign in']]} path="/sign-in" lead="See your slot requests, your run dates and your artwork in one place.">
       <AuthFrame>

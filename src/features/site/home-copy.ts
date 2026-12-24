@@ -10,7 +10,7 @@ export const HERO_STATS = [
 export const HERO_BADGE = 'Now booking GTA campaigns'
 export const HERO_TITLE = { before: 'Door Hanger Campaigns That ', accent: 'Generate', after: ' Local Customers' }
 export const HERO_LEAD = 'High-quality printing and reliable neighbourhood distribution, done for you. We put your business in front of real households in the areas you want to grow, and no competitor of yours rides along.'
-export const HERO_CTA_PRIMARY = 'Start a Campaign'
+export const HERO_CTA_PRIMARY = 'Request a Slot'
 export const HERO_CTA_SECOND = 'See How It Works'
 export const STREET_TAG = '50K+ doors per campaign'
 /** The quick start box in the hero. */
@@ -68,7 +68,6 @@ export const EXCLUSIVITY = {
 }
 
 export const AREAS_HEADER = { tag: 'Open runs', title: 'Serving the GTA and Surrounding Areas', lead: 'Each area has a shared run a month. These are the next dates and the slots still open on them.' }
-export const AREAS_SUB = 'Active distribution zones'
 export const AREAS_MORE = { icon: 'plus', name: 'More Areas', sub: 'Expanding regularly, ask us' }
 export const AREAS_NOTE = "Don't see your area? We're expanding. Reach out and we'll let you know when your neighbourhood is available."
 

@@ -34,7 +34,7 @@ export function Bookings({ open }: { open: (token: string) => void }) {
       {me && (me.quotes_open > 0 || me.artwork_missing > 0) ? <Note kind="warn">{[me.quotes_open ? `${me.quotes_open} quote${me.quotes_open === 1 ? '' : 's'} waiting for payment` : '', me.artwork_missing ? `${me.artwork_missing} slot${me.artwork_missing === 1 ? '' : 's'} need artwork` : ''].filter(Boolean).join(', ')}</Note> : null}
       {rows === null ? <Skeleton rows={4} /> : (
         <FlatList data={rows} keyExtractor={(r) => r.number} contentContainerStyle={{ gap: space.m }} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}
-          ListEmptyComponent={<Empty title="No slots yet" body="Ask for a slot on adrunners.ca and it shows here with its quote, proof and run date." />}
+          ListEmptyComponent={<Empty title="No slots yet" body="Ask for a slot and it shows here with its quote, proof and run date." />}
           renderItem={({ item, index }) => (
             <Enter index={index}>
               <Pressable accessibilityRole="link" style={{ minHeight: HIT }} onPress={() => open(item.url.split('/').pop() ?? '')}>

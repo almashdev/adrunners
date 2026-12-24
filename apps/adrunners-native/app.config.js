@@ -1,4 +1,4 @@
-// The brand name and domain live in brand.json only (adrunners.ca may change). Everything in app.json that names them is derived here.
+// The brand name and domain live in brand.json only (it may change: scripts/set-domain.mjs). Everything in app.json that names them is derived here.
 const base = require('./app.json').expo;
 const brand = require('./brand.json');
 module.exports = () => ({

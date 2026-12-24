@@ -7,6 +7,7 @@ import type { DeckUpdate } from '@almash/kit/learn';
 import updates from '@/content/deck-updates.json';
 import { rpc } from '@/server/db';
 import { env, SLUG } from '@/lib/env';
+import { SITE_DOMAIN } from '@/lib/domain';
 import { ORIGIN } from '@/lib/seo';
 import { BRAND } from '@/emails/theme';
 import { requireLearnAdmin } from '@/features/learn/server';
@@ -20,7 +21,7 @@ export function investorDeps(): InvestorDeps {
   deps ??= {
     slug: SLUG, base: '/investor', secure: env.isProduction || ORIGIN.startsWith('https://'),
     fileSecret: (process.env.FILE_LINK_SECRET ?? '').trim() || env.sessionSecret,
-    brand: { name: BRAND.name, origin: ORIGIN, accent: BRAND.blue, accentText: '#ffffff', logoUrl: `${ORIGIN}/logo-white.svg`, footer: 'AdRunners, door hanger printing and distribution in the Greater Toronto Area. A brand of Almash Corp, Toronto, Ontario.', contactEmail: 'investors@adrunners.ca' },
+    brand: { name: BRAND.name, origin: ORIGIN, accent: BRAND.blue, accentText: '#ffffff', logoUrl: `${ORIGIN}/logo-white.svg`, footer: 'AdRunners, door hanger printing and distribution in the Greater Toronto Area. A brand of Almash Corp, Toronto, Ontario.', contactEmail: `investors@${SITE_DOMAIN}` },
     call: <T,>(name: string, p: Record<string, unknown>) => rpc<T>('investor', { p_name: name, p })
   };
   return deps;
