@@ -43,6 +43,8 @@ export const FILES = {
   ledgerExport: (q: LedgerQuery, format: 'csv' | 'pdf') => `/staff/ops/ledger-export${query({ view: q.view, from: q.from, to: q.to, account: q.account, format })}`,
   disputeKit: (id: string) => `/staff/ops/dispute/${seg(id)}/kit`,
   flyer: (id: string) => `/staff/ops/partner/${seg(id)}/flyer`,
+  routePhoto: (id: string, small = false) => `/staff/ops/route-photo/${seg(id)}/file${small ? '?s=1' : ''}`,
+  routeMap: (id: string) => `/staff/ops/route/${seg(id)}/map`,
   artwork: (id: string) => `/staff/ops/artwork/${seg(id)}/file`,
   document: (id: string) => `/staff/ops/document/${seg(id)}/file`
 };

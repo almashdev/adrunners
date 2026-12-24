@@ -5,6 +5,7 @@ import { space } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { DistributorPage, ReferralPage } from './api';
 import { bankErrors, type BankForm } from './logic';
+import { forgetPage } from './route-native';
 import { Heading, Lines, Pair, PullPage, Tiles, useLoad, type PageRow } from './Shared';
 import { getSecret, partnerApi, setSecret, type PartnerKind } from './session';
 
@@ -12,15 +13,18 @@ import { getSecret, partnerApi, setSecret, type PartnerKind } from './session';
 // or from the partner portal; a page that loads is kept on the phone (Keychain or Keystore) so the portal is there next time.
 const BAD = 'This link has expired. Ask us for a new link.';
 
-function useToken(kind: PartnerKind, fromLink?: string) {
+export function useToken(kind: PartnerKind, fromLink?: string) {
   const [token, setToken] = useState<string | null | undefined>(fromLink);
   useEffect(() => { if (!fromLink) getSecret(kind).then(setToken); }, [kind, fromLink]);
   return token;
 }
-const keep = (kind: PartnerKind, token: string, fromLink?: string) => { if (fromLink) getSecret(kind).then((cur) => { if (cur !== token) setSecret(kind, token); }); };
+export const keep = (kind: PartnerKind, token: string, fromLink?: string) => { if (fromLink) getSecret(kind).then((cur) => { if (cur !== token) setSecret(kind, token); }); };
 
-function Expired({ kind }: { kind: PartnerKind }) {
-  return <Screen><Empty title="This page is not available" body={BAD} /><Button kind="quiet" title="Remove it from this phone" onPress={() => setSecret(kind, null)} /></Screen>;
+/** Take the link off this phone, and a distributor's saved routes page with it. */
+const forget = async (kind: PartnerKind) => { if (kind === 'distributor') await forgetPage(); await setSecret(kind, null); };
+
+export function Expired({ kind }: { kind: PartnerKind }) {
+  return <Screen><Empty title="This page is not available" body={BAD} /><Button kind="quiet" title="Remove it from this phone" onPress={() => forget(kind)} /></Screen>;
 }
 
 export function ReferralBody({ token, fromLink }: { token: string; fromLink?: string }) {
@@ -124,7 +128,7 @@ export function PartnerAccount({ kind }: { kind: PartnerKind }) {
       <H1>Account</H1>
       <Card>
         <P>Your page is kept on this phone only. Removing it does not change anything on our side; open the link in your email to add it again.</P>
-        <Button kind="quiet" title="Remove my page from this phone" onPress={() => setSecret(kind, null)} />
+        <Button kind="quiet" title="Remove my page from this phone" onPress={() => forget(kind)} />
       </Card>
     </Screen>
   );

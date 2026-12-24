@@ -18,6 +18,8 @@
   "/staff/reconciliation": "StaffReconciliation",
   "/staff/referral-partners": "StaffReferralPartners",
   "/staff/referral-partners/[id]": "StaffReferralPartner",
+  "/staff/routes": "StaffRoutes",
+  "/staff/routes/[id]": "StaffRoute",
   "/staff/runs": "StaffRuns",
   "/staff/lens": "StaffLens",
   "/staff/reply-channels": "StaffReplyChannels",

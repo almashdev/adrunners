@@ -201,6 +201,7 @@ function Work({ r, d, token, waits, add, onDrop, act, busy, panel, setPanel }: O
                 className="absolute bottom-0 right-0 flex size-11 items-end justify-end p-1.5"><span className="rounded-md bg-white/90 p-1 text-black"><Trash2 aria-hidden="true" className="size-4" /></span></button>
             </li>))}
         </ul>)}
+      {waits.filter((w) => w.kind === 'problem' && w.error).map((w) => <p key={w.id} role="alert" className="flex items-center justify-between gap-3 text-sm font-semibold text-red-700">Your note did not send: {w.error}<button type="button" className="min-h-11 shrink-0 px-2 underline underline-offset-2" onClick={() => { void onDrop(w.id) }}>Remove</button></p>)}
       {r.problems.length > 0 && <ul className="space-y-1 text-sm text-black">{r.problems.map((p) => <li key={p.id} className="flex gap-2"><AlertTriangle aria-hidden="true" className="size-4 shrink-0 text-amber-700" />{PROBLEM[p.kind] ?? p.kind}{p.note ? `: ${p.note}` : ''}</li>)}</ul>}
       {panel === 'problem' ? (
         <form className="space-y-3 rounded-xl bg-cream p-3" onSubmit={(e) => { e.preventDefault(); void problem() }}>

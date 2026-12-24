@@ -28,7 +28,7 @@ try {
   ok('every response carries x-almash-schema', h.headers.get('x-almash-schema') === hj.schema && (await get('/')).headers.get('x-almash-schema') === hj.schema);
 
   // ---- public pages
-  const PAGES = ['/', '/areas', '/areas/mississauga', '/areas/oakville', '/areas/etobicoke', '/areas/brampton', '/areas/burlington', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/blog/how-door-hangers-get-read', '/careers', '/privacy', '/terms'];
+  const PAGES = ['/', '/areas', '/areas/mississauga', '/areas/oakville', '/areas/etobicoke', '/areas/brampton', '/areas/burlington', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/blog/how-door-hangers-get-read', '/careers', '/deliver', '/privacy', '/terms'];
   const titles = new Map<string, string>(), descs = new Map<string, string>();
   for (const p of PAGES) {
     const r = await get(p); const html = await r.text();

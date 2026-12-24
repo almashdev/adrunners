@@ -5,6 +5,7 @@
   "/cancellation": "PageScreen",
   "/careers": "PageScreen",
   "/contact": "PageScreen",
+  "/deliver": "PageScreen",
   "/faq": "PageScreen",
   "/guide": "PageScreen",
   "/how-it-works": "PageScreen",

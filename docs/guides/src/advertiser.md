@@ -95,6 +95,16 @@ sort: 10
 | Paid and booked on the run. | Your slot is on the run |
 | Artwork approved. | Your file is ready to print |
 
+## See the proof of delivery {#delivery}
+> blurb: Doors, dates, neighbourhoods and photos.
+
+1. Open your request from the link in our email. Once our team has confirmed doors of your run, **Delivery proof** shows how many, where and on which days.
+2. The dots show where photos were taken, rounded to about 100 metres.
+3. Photos our team picked show below. Press one to see it larger.
+4. Press **Delivery report (PDF)** to keep a copy.
+
+> Good to know: The doors are those of the whole run your piece was on. The number can grow until the run is done.
+
 ## If something goes wrong {#trouble}
 > kind: reference
 

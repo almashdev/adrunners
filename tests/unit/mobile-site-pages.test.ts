@@ -7,7 +7,7 @@ import { FOOTER_LINKS, HERO_STATS, HOW_STEPS } from '@/features/site/home-copy';
 import { buildPage, isNotFound, notFoundPage } from '@/server/mobile/pages/registry';
 import '@/server/mobile/pages/site';
 import { rich, steps } from '@/features/mobile/view';
-import { aboutPage, bundlesPage, cancellationPage, careersPage, contactPage, faqPage, guidePage, homePage, howPage, menuPage, partnersPage, pricingPage, privacyPage, termsPage } from '@/server/mobile/pages/site';
+import { aboutPage, bundlesPage, cancellationPage, careersPage, contactPage, deliverPage, faqPage, guidePage, homePage, howPage, menuPage, partnersPage, pricingPage, privacyPage, termsPage } from '@/server/mobile/pages/site';
 import { siteModule } from '@/server/mobile/site';
 import type { MobileCtx } from '@/server/mobile/ctx';
 import { guideBlocks } from '@/server/mobile/pages/guide-html';
@@ -29,6 +29,7 @@ describe('page builders', () => {
     ['partners', partnersPage(site), 'partners'], ['faq', faqPage(site), 'faq'], ['contact', contactPage(site), 'contact'], ['privacy', privacyPage(site), 'privacy'],
     ['terms', termsPage(site), 'terms'], ['cancellation', cancellationPage(site), 'cancellation'],
     ['careers', careersPage([{ id: 'r1', title: 'Route Lead', location: 'Toronto', type: 'Part time', summary: 'Lead a crew.', applyUrl: 'https://almash.ca/careers/r1' }], site, 'https://almash.ca/careers'), 'careers'],
+    ['deliver', deliverPage([{ id: 'r1', title: 'Route Lead', location: 'Toronto', type: 'Part time', summary: 'Lead a crew.', applyUrl: 'https://almash.ca/careers/r1' }], site, 'https://almash.ca/careers'), 'deliver'],
     ['guide', guidePage({ title: 'Guide', blurb: 'Learn.', sections: [{ slug: 'a', title: 'Start', blurb: '', html: '<section class="gd-task"><h2 class="gd-h2">Book</h2><p class="gd-p">Do <b class="gd-ui">this</b> &amp; that.</p></section>' }] }, site), 'guide'],
   ];
   it.each(docs)('%s uses kit blocks, no dashes, has a hero, a path and ends with the footer', (_n, d, route) => {

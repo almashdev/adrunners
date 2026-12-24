@@ -35,6 +35,7 @@ test('a route from the office to the door and back to the advertiser', async ({ 
   await page.getByLabel('Offer it to (optional)').selectOption(dist);
   await save(page, 'Add the route', status, 'offered');
   await expect(page.getByTestId('route-row').filter({ hasText: name })).toContainText('Offered');
+  await page.reload();   // the live refresh can replace a running animation, and axe would then wait for one that never ends
   await shape(page, 'staff routes'); await axe(page, 'staff routes');
   const id = sql(`select id from app.route where name = '${name}'`), t = link(email, 'distributor_route_offered');
 

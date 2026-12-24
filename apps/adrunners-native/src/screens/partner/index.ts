@@ -6,7 +6,9 @@ import { InvestorLink } from './InvestorLink';
 import { InvestorSignIn } from './InvestorSignIn';
 import { InvestorUpdates } from './InvestorUpdates';
 import { DistributorStatement } from './DistributorStatement';
+import { DistributorRoutes } from './DistributorRoutes';
+import { DistributorRoutesHome } from './DistributorRoutesHome';
 import { ReferralPartner } from './ReferralPartner';
 
 /** REQ-094 partner area: screen file name -> component (the names used in parity/partner.json). */
-export const PARTNER_SCREENS: Record<string, ComponentType<RouteProps>> = { InvestorHome, InvestorDocuments, InvestorUpdates, InvestorSignIn, InvestorLink, ReferralPartner, DistributorStatement };
+export const PARTNER_SCREENS: Record<string, ComponentType<RouteProps>> = { InvestorHome, InvestorDocuments, InvestorUpdates, InvestorSignIn, InvestorLink, ReferralPartner, DistributorStatement, DistributorRoutes, DistributorRoutesHome };

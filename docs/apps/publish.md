@@ -34,7 +34,9 @@ Everything here is under Almash Inc., never another brand's account. Claude neve
 
 ## Not in version 1
 
-Taking photos in the app, per-topic alert choices inside the app (they are on the site and apply to phones), distributor screens.
+Per-topic alert choices inside the app (they are on the site and apply to phones).
+
+Store privacy forms: the app collects photos and precise location from distributors only (the start of a route and each route photo, while the app is open), tied to their name, used to prove a delivery, never for ads or tracking. Say so in Apple's App Privacy answers and Google's Data safety form. The camera and location questions both come from the phone the first time a distributor starts a route.
 
 ## Apple Wallet pass (owner steps)
 

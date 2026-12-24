@@ -28,6 +28,7 @@ export function StaffRuns({ path }: RouteProps) {
               </View>))}
             {me.role === 'admin' || me.role === 'ops' ? (
               <>
+                <Button kind="quiet" title="Routes of this run" onPress={() => go(`/staff/routes?run=${r.id}`)} />
                 {r.next.map((to) => <ActButton key={to} kind="primary" label={RUN_MOVE[to] ?? to} name="run_move" p={{ id: r.id, to }} confirm="Move this run to the next step." onDone={reload} />)}
                 <ActForm title="Save slots" action="run_set" extra={{ id: r.id }} initial={{ capacity: String(r.capacity), notes: r.notes ?? '' }} fields={[{ name: 'capacity', label: 'Slots', kind: 'number', required: true }, { name: 'notes', label: 'Notes', kind: 'textarea', max: 1000 }]} onDone={reload} />
               </>) : null}

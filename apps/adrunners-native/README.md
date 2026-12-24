@@ -13,7 +13,7 @@ The store app for iOS and Android, bundle and package id `ca.adrunners.app`, one
 
 Paying a quote, uploading artwork and approving a proof open the booking's own secure page on adrunners.ca, so card entry and file checks are identical everywhere.
 
-Not in version 1: per-type notification choices in the app (they are on the site), taking photos in the app (the camera permission is left out until it is used), distributor screens (the distributor portal ships in release R3).
+Not in version 1: per-type notification choices in the app (they are on the site), location in the background (the app reads the place of a route photo only while it is open).
 
 ## Build
 

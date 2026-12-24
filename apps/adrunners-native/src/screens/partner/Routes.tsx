@@ -1,0 +1,211 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Alert, AppState, Image, Text, View } from 'react-native';
+import { go } from '../../nav';
+import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Pressy, Screen, success, useTheme } from '../../ui';
+import { radius, space, type } from '../../theme';
+import { Check, Chips } from '../account/controls';
+import type { RouteProps } from '../registry';
+import type { MyRoute, RoutesPage } from './api';
+import { photosNeeded, type Waiting } from './route-queue';
+import { addProblem, openMap, photoSource, place, queue, routeAlerts, savedPage, savePage, send, takePhoto } from './route-native';
+import { Expired, keep, useToken } from './Partner';
+import { PullPage, useLoad, type PageRow } from './Shared';
+import { partnerApi } from './session';
+
+// The distributor's routes, native (the site's /my-routes/[token]): one route open at a time, big buttons for one hand, photos
+// that wait on the phone and send themselves. Every rule (how many photos, whose route it is) is the database's.
+const NO_NET = 'No signal. Try again when you have a bar or two.';
+type Step = Record<string, string | boolean>;
+type Act = (what: string, make?: () => Step | Promise<Step>) => Promise<void>;
+
+export function RoutesBody({ token, fromLink }: { token: string; fromLink?: string }) {
+  const fn = useCallback(() => partnerApi.routes(token), [token]);
+  const { data, err, reload } = useLoad(fn);
+  const [page, setPage] = useState<RoutesPage | null>(null);
+  const [items, setItems] = useState<Waiting[]>([]);
+  const [offline, setOffline] = useState(false);
+  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
+  const [alerts, setAlerts] = useState<{ ok: boolean; message: string } | null>(null);
+  useEffect(() => { if (data) { setPage(data); keep('distributor', token, fromLink); } }, [data, token, fromLink]);
+  useEffect(() => { if (page) void savePage(token, page); }, [page, token]);
+  // no signal on opening: the page read last time, so photos can still be taken
+  useEffect(() => { if (err?.code === 'offline') { setOffline(true); savedPage(token).then((p) => { if (p) setPage((x) => x ?? p); }); } }, [err, token]);
+  const ids = (page?.routes ?? []).map((r) => r.id).join(',');
+  const look = useCallback(async () => setItems(await queue.waiting(ids ? ids.split(',') : [])), [ids]);
+
+  const flush = useCallback(async () => {
+    if (!ids) return;
+    let any = false;
+    const how = await queue.flush(ids.split(','), (w) => send(token, w), async (w, s) => { if ('done' in s) any = true; await look(); });
+    if (how === 'busy') return;
+    setOffline(how === 'later');
+    await look();
+    if (any) await reload();
+  }, [ids, token, look, reload]);
+  useEffect(() => {
+    void flush();
+    const t = setInterval(() => { void flush(); }, 15_000), s = AppState.addEventListener('change', (v) => { if (v === 'active') void flush(); });
+    return () => { clearInterval(t); s.remove(); };
+  }, [flush]);
+
+  const step = useCallback(async (b: Step): Promise<string | null> => {
+    const r = await partnerApi.routeStep(token, b);
+    if (r.ok) { success(); setPage(r.data); setOffline(false); return null; }
+    if (r.code === 'offline') setOffline(true);
+    return r.code === 'offline' ? NO_NET : r.error;
+  }, [token]);
+  const added = useCallback(async () => { await look(); void flush(); }, [look, flush]);
+
+  if (err?.code === 'not_found') return <Expired kind="distributor" />;
+  const d = page, waits = items.filter((w) => !w.error).length;
+  const live = d?.routes.find((r) => r.status === 'started' || r.status === 'sent_back')?.id ?? (d?.routes.length === 1 ? d.routes[0]!.id : null);
+  const open = openId === undefined ? live : openId;
+  const rows: PageRow[] = !d ? [] : [
+    { key: 'h', node: <View style={{ gap: space.s }}><P quiet>{d.words.tag}</P><H1>{d.name}</H1></View> },
+    ...(waits || offline ? [{ key: 'sync', node: <Card><Note kind="warn">{waits ? `${waits} waiting to send. ${offline ? 'They go by themselves when you have signal.' : 'Keep the app open.'}` : 'No signal right now.'}</Note></Card> }] : []),
+    ...(d.routes.length ? [] : [{ key: 'none', node: <Card><P quiet>{d.words.none}</P></Card> }]),
+    ...d.groups.flatMap((g) => [
+      { key: `g-${g.key}`, node: <H2>{g.title}</H2> },
+      ...g.ids.map((id) => d.routes.find((r) => r.id === id)).filter((r): r is MyRoute => !!r).map((r) => ({ key: r.id, node: (
+        <RouteCard r={r} d={d} token={token} open={open === r.id} onOpen={() => setOpenId(open === r.id ? null : r.id)} step={step} added={added} waits={items.filter((w) => w.route === r.id)} onDrop={async (w) => { await queue.drop(w); await look(); }} />) }))
+    ]),
+    { key: 'foot', node: (
+      <View style={{ gap: space.s }}>
+        <Button kind="quiet" title={d.words.statement} onPress={() => go(`/my-statement/${token}`)} />
+        <Button kind="quiet" title="Turn on alerts for new routes" onPress={async () => setAlerts(await routeAlerts(token))} />
+        {alerts ? <Note kind={alerts.ok ? 'ok' : 'bad'}>{alerts.message}</Note> : null}
+      </View>) }
+  ];
+  return <PullPage rows={rows} loading={!d} err={err ? err.text : null} onRefresh={async () => { await reload(); await flush(); }} onTryAgain={reload} />;
+}
+
+function RouteCard({ r, d, token, open, onOpen, step, added, waits, onDrop }: { r: MyRoute; d: RoutesPage; token: string; open: boolean; onOpen: () => void; step: (b: Step) => Promise<string | null>; added: () => Promise<void>; waits: Waiting[]; onDrop: (id: string) => Promise<void> }) {
+  const { c } = useTheme();
+  const [busy, setBusy] = useState<string | null>(null), [bad, setBad] = useState<string | null>(null), [no, setNo] = useState(false), [why, setWhy] = useState('');
+  const running = useRef(false);
+  const act: Act = async (what, make) => {
+    if (running.current) return;
+    running.current = true; setBusy(what); setBad(null);
+    const e = await step({ what, id: r.id, ...(make ? await make() : {}) });
+    running.current = false; setBusy(null); setBad(e);
+  };
+  const live = r.status === 'started' || r.status === 'sent_back', line = d.lines[r.id];
+  return (
+    <Card>
+      <Pressy onPress={onOpen} label={`${r.name}. ${line?.state ?? ''}. ${open ? 'Close' : 'Open'}`}>
+        <View style={{ gap: space.xs }}>
+          <Text style={{ color: c.text, fontSize: type.h2, fontWeight: '700' }}>{r.name}</Text>
+          <Text style={{ color: c.text2, fontSize: type.small }}>{line?.sub}</Text>
+          <View style={{ flexDirection: 'row' }}><Badge kind={r.status === 'approved' ? 'ok' : r.status === 'sent_back' ? 'warn' : 'accent'}>{line?.state ?? r.status}</Badge></View>
+        </View>
+      </Pressy>
+      {open ? (
+        <View style={{ gap: space.m, paddingTop: space.m }}>
+          {r.back_reason ? <Note kind="warn">{`Please fix: ${r.back_reason}`}</Note> : null}
+          {r.instructions ? <P>{r.instructions}</P> : null}
+          {r.streets ? <Fold title="Streets" start={!live}><P>{r.streets}</P></Fold> : null}
+          {r.map ? <MapButton token={token} id={r.id} type={r.map} /> : null}
+          {r.status === 'offered' || r.status === 'accepted' ? (
+            <>
+              <P quiet>{line?.pay}</P>
+              <Rules d={d} />
+              {r.status === 'offered' ? <Button title="Accept this route" busy={busy === 'accept'} disabled={!!busy} onPress={() => act('accept')} /> : null}
+              {r.status === 'accepted' && r.due_from <= d.today ? (
+                <>
+                  <Button title="Start the route" busy={busy === 'start'} disabled={!!busy} onPress={() => act('start', place)} />
+                  <P quiet>Your phone asks to use your location. Our office sees where each photo was taken. The advertiser only sees rounded dots, never your name.</P>
+                </>) : null}
+              {r.status === 'accepted' && r.due_from > d.today ? <P>You can start on the first day of this route.</P> : null}
+              {no ? (
+                <View style={{ gap: space.s }}>
+                  <Field label="Why not?" value={why} onChangeText={setWhy} maxLength={500} multiline />
+                  <Button title="Give the route back" busy={busy === 'decline'} disabled={!!busy || why.trim().length < 3} onPress={() => act('decline', () => ({ reason: why.trim() }))} />
+                  <Button kind="quiet" title="Back" onPress={() => setNo(false)} />
+                </View>) : <Button kind="quiet" title="I cannot do it" onPress={() => setNo(true)} />}
+            </>) : null}
+          {live ? <Work r={r} d={d} token={token} act={act} busy={busy} waits={waits} added={added} onDrop={onDrop} /> : null}
+          {r.status === 'finished' || r.status === 'approved' ? <P>{`${(r.doors_done ?? 0).toLocaleString('en-CA')} doors, ${r.photos.length} photos. ${r.status === 'finished' ? 'Our office checks it, then it goes on your pay statement.' : 'It is on your pay statement.'}`}</P> : null}
+          {bad ? <Note kind="bad">{bad}</Note> : null}
+        </View>) : null}
+    </Card>
+  );
+}
+
+function Fold({ title, start = false, children }: { title: string; start?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(start);
+  return <View style={{ gap: space.s }}><Button kind="quiet" title={open ? `Hide: ${title}` : title} onPress={() => setOpen(!open)} />{open ? children : null}</View>;
+}
+const Rules = ({ d }: { d: RoutesPage }) => <Fold title="The rules at every door"><View style={{ gap: space.xs }}>{d.words.rules.map((x) => <P key={x}>{x}</P>)}</View></Fold>;
+function MapButton({ token, id, type: mime }: { token: string; id: string; type: string }) {
+  const [busy, setBusy] = useState(false), [bad, setBad] = useState<string | null>(null);
+  return <View style={{ gap: space.xs }}><Button kind="quiet" title="Open the map" busy={busy} onPress={async () => { setBusy(true); setBad(await openMap(token, id, mime)); setBusy(false); }} />{bad ? <Note kind="bad">{bad}</Note> : null}</View>;
+}
+
+function Work({ r, d, token, act, busy, waits, added, onDrop }: { r: MyRoute; d: RoutesPage; token: string; act: Act; busy: string | null; waits: Waiting[]; added: () => Promise<void>; onDrop: (id: string) => Promise<void> }) {
+  const { c } = useTheme();
+  const [panel, setPanel] = useState<'problem' | 'finish' | null>(null), [making, setMaking] = useState(false), [note, setNote] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
+  const [kind, setKind] = useState('no_flyers'), [text, setText] = useState(''), [doors, setDoors] = useState(String(r.doors_done ?? '')), [rules, setRules] = useState(false);
+  const pics = waits.filter((w) => w.kind === 'photo'), left = waits.filter((w) => !w.error).length, have = r.photos.length;
+  const need = photosNeeded(r.doors_planned, d), needNow = photosNeeded(Number(doors) || r.doors_planned, d);
+  async function shot() {
+    setMaking(true); setNote(null);
+    try { if (await takePhoto(r.id)) await added(); } catch (e) { setNote({ kind: 'bad', text: e instanceof Error && /^Allow/.test(e.message) ? e.message : 'That photo could not be saved. Take it again.' }); }
+    setMaking(false);
+  }
+  async function problem() {
+    setMaking(true);
+    try { await addProblem(r.id, kind, text.trim()); setText(''); setPanel(null); setNote({ kind: 'ok', text: 'Noted.' }); await added(); } catch { setNote({ kind: 'bad', text: 'That note could not be saved. Try again.' }); }
+    setMaking(false);
+  }
+  const tile = { width: 72, height: 72, borderRadius: radius.inner, backgroundColor: c.surface };
+  return (
+    <View style={{ gap: space.m }}>
+      <Text accessibilityLiveRegion="polite" style={{ color: c.text, fontSize: type.body, fontWeight: '700' }}>{`${have} ${have === 1 ? 'photo' : 'photos'}, ${need} needed${pics.length ? `. ${pics.length} waiting` : ''}`}</Text>
+      <Button title="Take a photo" busy={making} onPress={shot} />
+      {note ? <Note kind={note.kind}>{note.text}</Note> : null}
+      {have || pics.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+          {pics.map((w) => w.error
+            ? <Pressy key={w.id} label={`${w.error} Tap to remove.`} onPress={() => onDrop(w.id)}><View style={[tile, { justifyContent: 'center', padding: space.xs }]}><Text numberOfLines={4} style={{ color: c.bad, fontSize: 11, fontWeight: '700' }}>{`${w.error} Tap to remove.`}</Text></View></Pressy>
+            : <Image key={w.id} source={{ uri: w.uri }} accessibilityLabel="Photo waiting to send" style={[tile, { opacity: 0.5 }]} />)}
+          {r.photos.slice(-11).reverse().map((p) => (
+            <Pressy key={p.id} label="Photo sent. Tap to remove it." disabled={!!busy} onPress={() => Alert.alert('Remove this photo?', undefined, [{ text: 'Keep it', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => { void act('photo_remove', () => ({ item: p.id })); } }])}>
+              <Image source={photoSource(token, p.id)} style={tile} /></Pressy>))}
+        </View>) : null}
+      {waits.filter((w) => w.kind === 'problem' && w.error).map((w) => <View key={w.id} style={{ gap: space.xs }}><Note kind="bad">{`Your note did not send: ${w.error}`}</Note><Button kind="quiet" title="Remove this note" onPress={() => onDrop(w.id)} /></View>)}
+      {r.problems.map((p) => <P key={p.id} quiet>{`${d.words.problems[p.kind] ?? p.kind}${p.note ? `: ${p.note}` : ''}`}</P>)}
+      {panel === 'problem' ? (
+        <View style={{ gap: space.m }}>
+          <Chips label="What is the problem?" value={kind} onChange={setKind} options={Object.entries(d.words.problems).map(([id, label]) => ({ id, label }))} />
+          <Field label="Where, or anything to add" value={text} onChangeText={setText} maxLength={500} />
+          <Button title="Save the note" busy={making} onPress={problem} />
+          <Button kind="quiet" title="Back" onPress={() => setPanel(null)} />
+        </View>
+      ) : panel === 'finish' ? (
+        <View style={{ gap: space.m }}>
+          <Field label="Doors you delivered" value={doors} onChangeText={(v) => setDoors(v.replace(/\D/g, '').slice(0, 5))} inputMode="numeric" keyboardType="number-pad" />
+          {Number(doors) > 0 ? <P quiet>{`It needs ${needNow} photos and you have ${have}.`}</P> : null}
+          <Check label={d.words.rules_done} value={rules} onChange={setRules} />
+          <Field label="Anything we should know (optional)" value={text} onChangeText={setText} maxLength={500} />
+          {left > 0 ? <Note kind="warn">{`${left} still waiting to send. You can finish when they are gone.`}</Note> : null}
+          <Button title="Finish the route" busy={busy === 'finish'} disabled={!!busy || left > 0 || !Number(doors) || !rules} onPress={() => act('finish', () => ({ doors, rules, note: text.trim() }))} />
+          <Button kind="quiet" title="Back" onPress={() => setPanel(null)} />
+        </View>
+      ) : (
+        <View style={{ gap: space.s }}>
+          <Button kind="quiet" title="Problem" onPress={() => setPanel('problem')} />
+          <Button kind="quiet" title="Finish" onPress={() => setPanel('finish')} />
+        </View>)}
+      <Rules d={d} />
+    </View>
+  );
+}
+
+/** /my-routes/[token] */
+export function DistributorRoutes({ params }: RouteProps) { return <RoutesBody token={params.token ?? ''} fromLink={params.token ?? ''} />; }
+/** /my-routes, and the portal's first tab: the routes of the link kept on this phone. */
+export function DistributorRoutesHome() {
+  const t = useToken('distributor');
+  if (t === undefined) return <Screen><P quiet>One moment.</P></Screen>;
+  return t ? <RoutesBody token={t} /> : <Screen><Empty title="No routes page yet" body="Open the link in your email to add your routes." /></Screen>;
+}

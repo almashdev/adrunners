@@ -10,13 +10,13 @@ sort: 1
 
 1. Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.
 2. You land on **Overview**: slot requests to answer, new leads, open To-dos, booked slots, artwork missing, visitors now and the next runs.
-3. The menu: **Slot requests**, **Leads**, **To do**, **Runs**, **Texts and calls**, **Visitors**, **Alerts**, **SEO**, **Logs**, **Guide** and **Academy**. Admins also see **Settings**, **Academy setup** and **Investor deck**.
+3. The menu: **Slot requests**, **Leads**, **To do**, **Runs**, **Routes**, **Texts and calls**, **Visitors**, **Alerts**, **SEO**, **Logs**, **Guide** and **Academy**. Admins also see **Settings**, **Academy setup** and **Investor deck**.
 4. Press **Sign out** at the top right when you finish on a shared computer.
 
 | Role | Mostly works in |
 | --- | --- |
 | Sales | Slot requests, Leads, Texts and calls |
-| Operations | Runs, artwork, Slot requests |
+| Operations | Runs, routes, artwork, Slot requests |
 | Finance | Slot requests and bookings (reads), Texts and calls (reads) |
 | Admin | Everything, plus Settings |
 
@@ -114,10 +114,25 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 > Note: Only an Admin sets a partner's rate. A new rate counts for new slots only.
 
+## Routes: from the run to the photos (Operations) {#routes}
+> blurb: Split a run, offer each route, check the photos and doors.
+
+1. Open **Runs** and press **Routes of this run**, or open **Routes** in the menu.
+2. Press **Add a route**: the run, a name, the neighbourhood or postal area, the doors planned, the first and last day, the streets and any instructions. Pick a distributor to offer it at once, or leave it unassigned.
+3. On the route you can add a map (PNG, JPEG or PDF). A distributor needs an email address before you can offer them a route.
+4. The distributor gets an email with their own private page. They accept or give the route back with a reason. A route given back is unassigned again and Operations gets an alert.
+5. While they work you see the photos arrive with their time and place, and their notes, such as a dog or a no flyers sign.
+6. When the route is finished it shows under **Waiting for review**. Look at the photos, the dots and the doors. Press **Confirm the route**, or **Send it back** with what is missing.
+7. **Show to advertisers** on a photo puts it on the delivery proof of every advertiser on that run. No photo is shown until you pick it.
+
+> Good to know: Finishing a route records the drop for the distributor's pay. Confirming the route confirms that drop: do not type it again under Distributors.
+
+> Watch out: Nothing in a photo is blurred. Do not show one where a house number, a face or a licence plate can be read.
+
 ## Distributor pay (Operations, Finance and Admin) {#distributors}
 > blurb: Record each drop, confirm it, and pay distributors by the door.
 
-1. After a drop, Operations opens **Distributors**, fills in **Record a drop** (the distributor, the date, the doors and where the proof is) and presses **Record the drop**.
+1. A finished route records its drop by itself (see Routes). For a drop without a route, Operations opens **Distributors**, fills in **Record a drop** (the distributor, the date, the doors and where the proof is) and presses **Record the drop**.
 2. Someone else checks the proof and presses **Confirm**. Only an Admin can confirm a drop they recorded. Only an Admin changes where a distributor or partner is paid. A wrong drop gets **Void the drop** with the reason.
 3. Finance opens the distributor and prepares the payout in **Pay**. It adds up every confirmed drop. An Admin gets a To-do to send the money.
 4. The Admin sends it by hand, then presses **Record it as sent** with the date and reference. The distributor gets an email with their statement link.

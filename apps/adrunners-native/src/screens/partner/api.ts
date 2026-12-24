@@ -14,6 +14,12 @@ export interface ReferralPage { kind: 'referral'; tag: string; title: string; le
 export interface DistributorPage { kind: 'distributor'; tag: string; title: string; lead: string; tiles: Tile[]; dropsHeading: string; noDrops: string; head: string[];
   drops: Array<{ date: string; area: string; doors: string; rate: string; amount: string; state: string }>; paidHeading: string; payouts: string[];
   bankHeading: string; bankIntro: string; bankHelp: string; bankSaved: string; bankOnFile: string | null; mismatch: string }
+export interface MyRoute { id: string; name: string; hood: string; area: string; instructions: string | null; streets: string | null; map: string | null; doors_planned: number; doors_done: number | null; due_from: string; due_to: string; status: string; back_reason: string | null;
+  photos: Array<{ id: string; taken_at: string; place: boolean }>; problems: Array<{ id: string; kind: string; note: string | null; at: string }> }
+/** The routes page (server: routesView in src/features/mobile/partner-views.ts). */
+export interface RoutesPage { name: string; today: string; rate_per_1000_cents: number; photos_min: number; photos_doors_each: number; photos_max: number; routes: MyRoute[];
+  groups: Array<{ key: string; title: string; ids: string[] }>; lines: Record<string, { sub: string; state: string; pay: string }>;
+  words: { tag: string; none: string; statement: string; expired: string; rules: string[]; rules_done: string; problems: Record<string, string> } }
 export interface OpenDoc { url: string; pdf: boolean; filename: string | null }
 
 type Fetch = Parameters<typeof createClient>[4];
@@ -31,6 +37,9 @@ export function createPartnerApi(base: string, build: number, buildHeader: strin
     who: (token: string) => open.post<{ kind: 'referral' | 'distributor' }>('/partner/who', { token }),
     referral: (token: string) => open.post<ReferralPage>('/partner/referral', { token }),
     distributor: (token: string) => open.post<DistributorPage>('/partner/distributor', { token }),
+    routes: (token: string) => open.post<RoutesPage>('/partner/routes', { token }),
+    routeStep: (token: string, b: Record<string, string | boolean>) => open.post<RoutesPage>('/partner/routes/do', { ...b, token }),
+    routePush: (token: string, push: string, platform: 'ios' | 'android', device: string) => open.post<Record<string, never>>('/partner/push', { token, push, platform, device }),
     saveBank: (token: string, b: { holder: string; institution_no: string; transit_no: string; account_no: string }) => open.post<Record<string, never>>('/partner/distributor/bank', { token, ...b })
   };
 }

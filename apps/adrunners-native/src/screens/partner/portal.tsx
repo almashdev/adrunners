@@ -2,6 +2,7 @@ import type { Portal } from '@almash/kit/native-app/PortalShell';
 import { BRAND } from '../../brand';
 import { DistributorHome, PartnerAccount, ReferralHome } from './Partner';
 import { InvestorAccount, InvestorDocuments, InvestorHome, InvestorUpdates } from './Investor';
+import { DistributorRoutesHome } from './Routes';
 import { heldKinds } from './session';
 
 // The investor, referral partner and distributor portals. Each is shown only when this phone holds that person's session or link
@@ -19,6 +20,7 @@ export const partnerPortals = (): Portal[] => [
     { id: 'account', label: 'Account', render: () => <PartnerAccount kind="referral" /> }
   ] },
   { id: 'distributor', label: 'Distributor', role: 'distributor', tabs: [
+    { id: 'routes', label: 'Routes', render: () => <DistributorRoutesHome /> },
     { id: 'statement', label: 'Statement', render: () => <DistributorHome part="statement" /> },
     { id: 'bank', label: 'Bank account', render: () => <DistributorHome part="bank" /> },
     { id: 'account', label: 'Account', render: () => <PartnerAccount kind="distributor" /> }
