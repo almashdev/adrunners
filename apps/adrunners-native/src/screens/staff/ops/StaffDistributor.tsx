@@ -6,14 +6,14 @@ import { staffApi } from '../session';
 import { day, when } from '../words';
 import { ActButton, ActForm, Facts, Line, OpsPage, Panel, StaffBadge } from './parts';
 import { DataCheckCard } from './StaffDataChecks';
-import { AWX, centsToDollars, DROP_WORD, dollarsCents, opts, PAYOUT_METHOD } from './util';
+import { AWX_TRIED, awxWord, centsToDollars, DROP_WORD, dollarsCents, opts, PAYOUT_METHOD } from './util';
 
 interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; created_at: string }
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
 interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; data_checks?: unknown }
-interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null; airwallex: Record<string, { status: string; approved: boolean; error: string | null }> }
+interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null; airwallex: Record<string, { status: string; approved: boolean; tried?: boolean; error: string | null }> }
 
 /** /staff/distributors/[id]: drops from recorded to paid, payouts (prepared as a To do, an Admin sends), bank and the statement link. */
 export function StaffDistributor({ params }: RouteProps) {
@@ -32,6 +32,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
   const d = v.distributor;
   const admin = role === 'admin', money = admin || role === 'finance', ops = admin || role === 'ops';
   const prepared = v.payouts.find((o) => o.status === 'prepared');
+  const awx = prepared ? bv?.airwallex[prepared.id] : undefined, tried = !!awx?.tried && !(awx.status === 'pending' && awx.approved && bv?.on);
   const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0);
   return (
     <View style={{ gap: space.m }}>
@@ -55,7 +56,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
           const a = bv?.airwallex[o.id];
           return (
             <View key={o.id} style={{ gap: space.xs }}>
-              <Line sub={`${o.drops} drops, ${o.doors.toLocaleString('en-CA')} doors, ${day(o.first_drop_on)} to ${day(o.last_drop_on)}${o.note ? `. ${o.note}` : ''}${a ? `. ${AWX[a.status] ?? `Airwallex: ${a.status}`}${a.error ? `. ${a.error}` : ''}` : ''}`}>
+              <Line sub={`${o.drops} drops, ${o.doors.toLocaleString('en-CA')} doors, ${day(o.first_drop_on)} to ${day(o.last_drop_on)}${o.note ? `. ${o.note}` : ''}${a ? `. ${awxWord(a)}${a.error ? `. ${a.error}` : ''}` : ''}`}>
                 {`${when(o.created_at)}: ${dollarsCents(o.amount_cents)}. ${o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}`}</Line>
               {o.status === 'prepared' && money ? <ActButton label="Cancel the payout" name="distributor_payout_cancel" p={{ id: o.id }} confirm="Cancel the prepared payout." onDone={reload} /> : null}
             </View>);
@@ -66,11 +67,11 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
           {prepared ? (
             <>
               <P>{`Prepared: send ${dollarsCents(prepared.amount_cents)} by ${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}. The Admin To-do stays open until it is recorded.`}</P>
-              {admin && bv?.on && bv.bank?.verified && ['', 'canceled', 'failed'].includes(bv.airwallex[prepared.id]?.status ?? '') ? (
+              {admin && bv?.on && bv.bank?.verified && (tried || ['', 'canceled', 'failed'].includes(awx?.status ?? '')) ? (
                 <>
                   <ActButton label="Send it through Airwallex" kind="primary" name="distributor_payout_approve" p={{ id: prepared.id }} confirm={`Pays ${dollarsCents(prepared.amount_cents)} to the verified account ending ${bv.bank.last4}. The site records it as paid when Airwallex confirms.`} onDone={reload} />
                 </>) : null}
-              {admin ? <ActForm title="Record it as sent" action="distributor_payout_paid" extra={{ id: prepared.id }} initial={{ method: d.payout_method }} onDone={reload}
+              {tried ? <P>{AWX_TRIED}</P> : admin ? <ActForm title="Record it as sent" action="distributor_payout_paid" extra={{ id: prepared.id }} initial={{ method: d.payout_method }} onDone={reload}
                 fields={[{ name: 'method', label: 'How it was sent', kind: 'select', options: opts(PAYOUT_METHOD) }, { name: 'reference', label: 'Reference', max: 120 }, { name: 'paid_on', label: 'Date sent', kind: 'date' }]} /> : <P quiet>An Admin sends the money by hand and records it here.</P>}
             </>
           ) : toPay > 0 ? (

@@ -11,8 +11,11 @@ import { dollarsCents } from '@/lib/money'
 import { Badge, day, dollars, Panel, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 import { siteData } from '@/server/site'
+import { emailLead } from '@/server/actions/staff'
+import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
+import '@almash/kit/ui/lead-email.css'
 
-interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
+interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; lead_id: string | null; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }> }
@@ -49,7 +52,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         <div className="space-y-5">
           <Panel title="Details">
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-              {facts.filter((f): f is [string, string] => !!f[1]).map(([k, v]) => (<div key={k}><dt className="text-xs font-semibold uppercase tracking-wide text-mid">{k}</dt><dd className="text-sm text-black">{k === 'Email' ? <a className="underline" href={`mailto:${v}`}>{v}</a> : v}</dd></div>))}
+              {facts.filter((f): f is [string, string] => !!f[1]).map(([k, v]) => (<div key={k}><dt className="text-xs font-semibold uppercase tracking-wide text-mid">{k}</dt><dd className="text-sm text-black">{k === 'Email' && b.lead_id && (staff.role === 'admin' || staff.role === 'sales') ? <LeadEmailBox to={v} send={emailLead.bind(null, b.lead_id)} subject={`Slot request ${b.number}`} /> : v}</dd></div>))}
             </dl>
             {b.phone && phone.line && <div className="mt-4"><TextButton phone={b.phone} canSend={staff.role !== 'finance'} call={{ kind: 'booking', id: b.id }} /></div>}
             {b.message && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{b.message}</p>}

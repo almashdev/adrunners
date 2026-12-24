@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Linking from 'expo-linking';
+import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { PortalShell } from '@almash/kit/native-app/PortalShell';
 import { BRAND, siteUrl } from './src/brand';
 import { adrunnersTheme } from './src/theme';
@@ -33,7 +34,7 @@ function Main({ roles, advertiser, signedOut }: { roles: string[]; advertiser: b
   const base = c.bg === adrunnersTheme.dark.bg ? DarkTheme : DefaultTheme;
   return (
     <NavigationContainer ref={navigationRef} linking={linking} theme={{ ...base, colors: { ...base.colors, primary: c.ink, background: c.bg, card: c.card, text: c.text, border: c.line } }}>
-      <S.Navigator>
+      <S.Navigator screenLayout={({ children }) => <ScreenGuard>{children}</ScreenGuard>}>
         <S.Screen name="Portal" options={{ headerShown: false }}>{() => <PortalShell portals={buildPortals(signedOut, { advertiser })} roles={roles} />}</S.Screen>
         <S.Screen name="Route" options={{ title: '' }}>{({ route }) => <RouteView path={route.params.path} />}</S.Screen>
       </S.Navigator>
@@ -73,5 +74,5 @@ function Root() {
 }
 
 export default function App() {
-  return <SafeAreaProvider><ThemeProvider theme={adrunnersTheme}><StatusBar style="auto" /><Root /></ThemeProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><ThemeProvider theme={adrunnersTheme}><StatusBar style="auto" /><ScreenGuard><Root /></ScreenGuard></ThemeProvider></SafeAreaProvider>;
 }

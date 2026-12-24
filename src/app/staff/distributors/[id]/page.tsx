@@ -15,8 +15,10 @@ interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
 interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[]; data_checks?: unknown }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null
-  airwallex: Record<string, { status: string; approved: boolean; error: string | null }> }
+  airwallex: Record<string, { status: string; approved: boolean; tried: boolean; error: string | null }> }
 const AWX: Record<string, string> = { pending: 'Airwallex: approved, sends within minutes', held: 'Airwallex: held', sending: 'Airwallex: sending', sent: 'Airwallex: sent', failed: 'Airwallex: failed, pay it by hand or send again', canceled: 'Airwallex: cancelled', reversed: 'Airwallex: returned by the bank' }
+const awxWord = (a: { status: string; approved: boolean; tried: boolean }) => a.tried && !(a.status === 'pending' && a.approved) ? 'Airwallex: tried, no answer yet' : AWX[a.status] ?? `Airwallex: ${a.status}`
+const TRIED = 'Airwallex may already hold this payout, so it is not paid by hand. Send it through Airwallex again: the first try is looked up before anything is sent. Or look in Airwallex, then cancel it here.'
 export const dynamic = 'force-dynamic'
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const DROP: Record<string, string> = { recorded: 'To confirm', confirmed: 'Confirmed', paid: 'Paid', void: 'Void' }
@@ -32,6 +34,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
   const bv = await door<BankView>(staff, 'staff_read', 'distributor_bank', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
   const admin = staff.role === 'admin', money = admin || staff.role === 'finance', ops = admin || staff.role === 'ops'
   const prepared = v.payouts.find((o) => o.status === 'prepared')
+  const awx = prepared ? bv?.airwallex[prepared.id] : undefined, tried = !!awx?.tried && !(awx.status === 'pending' && awx.approved && bv?.on)
   const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0)
   const facts: Array<[string, string | null]> = [['Email', d.email], ['Phone', d.phone], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`],
     ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]
@@ -74,7 +77,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
                     <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.drops} drops, {o.doors.toLocaleString('en-CA')} doors, {day(o.first_drop_on)} to {day(o.last_drop_on)}</span></td>
                     <td className={td}>{dollarsCents(o.amount_cents)}</td>
                     <td className={td}>{o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}{o.note ? <span className="block text-xs text-mid">{o.note}</span> : null}
-                      {(() => { const a = bv?.airwallex[o.id]; return a ? <span className="block text-xs text-mid" data-testid="awx-state">{AWX[a.status] ?? `Airwallex: ${a.status}`}{a.error ? `. ${a.error}` : ''}</span> : null })()}</td>
+                      {(() => { const a = bv?.airwallex[o.id]; return a ? <span className="block text-xs text-mid" data-testid="awx-state">{awxWord(a)}{a.error ? `. ${a.error}` : ''}</span> : null })()}</td>
                     <td className={td}>{o.status === 'prepared' && money && <Act action="distributor_payout_cancel" hidden={{ id: o.id }} label="Cancel" quiet />}</td>
                   </tr>))}
               </Table>)}
@@ -86,9 +89,9 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
               {prepared ? (
                 <>
                   <p className="mb-3 text-sm text-black">Prepared: send <b>{dollarsCents(prepared.amount_cents)}</b> by {PAYOUT_METHOD[d.payout_method] ?? d.payout_method}{d.payout_email ? ` to ${d.payout_email}` : ''}. The Admin To-do stays open until it is recorded.</p>
-                  {admin && bv?.on && bv.bank?.verified && ['', 'canceled', 'failed'].includes(bv.airwallex[prepared.id]?.status ?? '') && (
+                  {admin && bv?.on && bv.bank?.verified && (tried || ['', 'canceled', 'failed'].includes(awx?.status ?? '')) && (
                     <Act action="distributor_payout_approve" hidden={{ id: prepared.id }} label="Send it through Airwallex" className="mb-4 space-y-2"><p className="text-xs text-mid">Pays {dollarsCents(prepared.amount_cents)} to the verified account ending {bv.bank.last4}. The site records it as paid when Airwallex confirms.</p></Act>)}
-                  {admin ? (
+                  {tried ? <p className="text-sm text-black">{TRIED}</p> : admin ? (
                     <Act action="distributor_payout_paid" hidden={{ id: prepared.id }} label="Record it as sent" className="space-y-2">
                       <div><label className={lbl} htmlFor="pay_method">How it was sent</label><select id="pay_method" name="method" defaultValue={d.payout_method} className={sinput}>{Object.entries(PAYOUT_METHOD).map(([k, val]) => <option key={k} value={k}>{val}</option>)}</select></div>
                       <div><label className={lbl} htmlFor="pay_ref">Reference</label><input id="pay_ref" name="reference" maxLength={120} className={sinput} /></div>
