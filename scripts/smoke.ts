@@ -12,7 +12,7 @@ import { report, runConformance } from '@almash/kit/src/internal/conformance.ts'
 import { auditPage, titleOf } from '@almash/kit/src/seo/quality.ts';
 import { runAudit } from '@almash/kit/src/seo/audit.ts';
 
-const S = await startStack({ port: Number(process.env.SMOKE_PORT ?? 3104), db: 'adrunners_smoke' });
+const S = await startStack({ port: Number(process.env.SMOKE_PORT ?? 3104), db: process.env.SMOKE_DB ?? 'adrunners_smoke' });
 const { BASE, KEY, TICK, hub, people, sql, become, stop } = S;
 let failed = 0, passed = 0;
 const ok = (name: string, cond: unknown, detail = '') => { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${detail ? `  (${detail})` : ''}`); } };

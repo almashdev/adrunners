@@ -8,6 +8,7 @@ import { staffApi } from '../session';
 import { day } from '../words';
 import { ActForm, Fill, OpsPage, Pick } from './parts';
 import { addMonths, monthName, pathQuery, RUN_SHOW, runShown, type PlanRun } from './util';
+import { RunWaitlist } from './StaffResults';
 
 interface Plan { from: string; areas: Array<{ id: string; name: string; active: boolean }>; runs: PlanRun[] }
 
@@ -29,6 +30,7 @@ export function StaffRuns({ path }: RouteProps) {
               <ActForm title="Add a run" action="run_add" send="Add the run" initial={{ area_id: area }} onDone={reload}
                 fields={[{ name: 'area_id', label: 'Area', kind: 'select', required: true, options: p.areas.filter((a) => a.active).map((a) => ({ value: a.id, label: a.name })) }, { name: 'run_date', label: 'Run date', kind: 'date', required: true, hint: '2027-02-15' },
                   { name: 'capacity', label: 'Slots (empty uses the usual number)', kind: 'number' }, { name: 'anyway', label: 'Add it even when the area has a run that month', kind: 'switch' }]} />) : null}
+            <RunWaitlist role={me.role} />
             {runs.length === 0 ? <Empty title="No run matches" body={area || show ? 'Pick another area, or show all runs.' : 'The coming months are planned each night, or add one above.'} /> : months.map((m) => {
               const mine = runs.filter((r) => r.run_date.startsWith(m));
               return mine.length ? <View key={m} style={{ gap: space.s }}><H2>{monthName(m)}</H2>{mine.map((r) => <RunRow key={r.id} r={r} />)}</View> : null;

@@ -29,6 +29,13 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
 
+## Results and waitlist settings {#results-settings}
+> blurb: What may be switched off, and how long things are held or kept.
+
+1. In **Settings**, the results section holds: count scans, the web addresses a QR code may not lead to, campaign pages on or off, the consent words on their form, how many days an enquiry is kept, and the days after delivery for the two results emails.
+2. The runs section holds: the waitlist on or off, the hours a freed place is held, and the hours it stays held after that business sends its request.
+3. Add a site to the blocked list and every QR code that leads there stops at once.
+
 ## Areas and households {#areas}
 > blurb: Fill in households only from a named source.
 

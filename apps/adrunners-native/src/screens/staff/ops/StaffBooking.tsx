@@ -1,3 +1,4 @@
+import { BookingResults } from './StaffResults';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../../nav';
@@ -190,6 +191,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           </>) : null}
       </Panel>
       ) : null}
+      {tab === 'run' ? <BookingResults id={b.id} role={role} /> : null}
       {tab === 'history' ? (
       <Panel title="History">
         {b.history.map((h, i) => <P key={i} quiet>{`${when(h.at)}: ${statusWord(h.from ?? '')} to ${statusWord(h.to)}${h.by ? `, by ${h.by}` : ''}`}</P>)}

@@ -62,6 +62,9 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 | Birthday credit, view as, merge, exports, receipts | `app.rewards_job`, `app.advertiser_rewards`, `app.staff_advertiser`, `app.advertiser_merge`, `app.export_rows`, `app.receipt_for`; `/staff/advertisers`, `/staff/export/<kind>`, `/api/receipt`, `/api/account/export` |
 | Public keys at run time | `src/lib/public-env.ts`, `GET /api/public-config`; never `process.env.NEXT_PUBLIC_` in source (a unit test and a CI build marker check) |
 | Design kit and its check | motion tokens, press, skeleton and scroll reveals in `src/app/globals.css`, `src/features/site/Skeleton.tsx`, `Motion.tsx` (scroll reveals and counts), `MotionToggle.tsx`, `scripts/check-design.mjs` |
+| Counted QR codes, campaign pages, results | `0087` to `0089`: `app.scan_link`, `app.result_day`, `app.landing_page`, `app.landing_enquiry`; `src/server/results.ts`, `src/features/results`, `src/features/landing`; `/q/<code>`, `/c/<slug>`, `/staff/results`, the results section of `/my-request/<token>` |
+| Hanger designer | `src/features/design/engine.ts` (one layout for the preview, the app and the print PDF), `model.ts` (start designs, the reader), `src/server/design.ts`, `/design`; letter shapes made by `scripts/hanger-glyphs.py` |
+| Waitlist | `0090`: `app.waitlist`, `app.waitlist_tick`; `src/server/waitlist.ts`, `src/features/waitlist`, `/waitlist/<token>` |
 | Checks | `scripts/check-text.sh`, `scripts/check-migrations.mjs`, `scripts/test-db.sh`, `tests/unit`, `scripts/smoke.ts`, `tests/e2e` (Playwright, run by `scripts/e2e.ts`; both start the stack in `scripts/stack.ts`) |
 
 ## Settings (Admin > Settings; all rows of `app.setting`)

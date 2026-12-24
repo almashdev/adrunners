@@ -34,6 +34,7 @@ export function createOpsApi({ get, post }: Client) {
     deck: () => get<{ deck: unknown; updates: unknown[] }>('/staff/ops/deck'),
     investors: () => get<Record<string, unknown>>('/staff/ops/investors'),
     investorsAct: (b: Record<string, Value> & { what: 'save_investor' | 'send_link' | 'archive' }) => post<Msg>('/staff/ops/investors-act', b),
+    bookingResults: (id: string, act: string, p: Record<string, unknown>) => post<Msg>(`/staff/results/${seg(id)}`, { do: act, p }),
     investorVersion: (id: string) => get<{ url: string; pdf: boolean; filename: string | null }>(`/staff/ops/investor-version/${seg(id)}`)
   };
 }

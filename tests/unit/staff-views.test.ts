@@ -10,7 +10,7 @@ import { rateCard } from '@/lib/pricing';
 import type { SiteData } from '@/lib/site-types';
 
 const site: SiteData = { settings: { dist_base_cents_per_door: 8 }, slot_types: [], industries: [], rates: [{ kind: 'freq_mult', key: 'One-Time', value: 1 }],
-  areas: [{ slug: 'oakville', name: 'Oakville', icon: null, headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: 1.05, households: null, updated_at: '', runs: [], map: null }] };
+  areas: [{ slug: 'oakville', name: 'Oakville', icon: null, headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: 1.05, households: null, updated_at: '', runs: [], near: [], map: null }] };
 
 type Over = Partial<Omit<BookingFacts, 'money'>> & { money?: Partial<BookingFacts['money']> };
 const booking = (o: Over = {}): BookingFacts => ({ id: 'b', status: 'requested', created_at: '2026-12-01T10:00:00Z', run_id: 'r', run_date: '2027-01-15', artwork_status: 'missing', area: 'Oakville', industry_id: 'dental', quantity: 2500, estimate_cents: 43700,

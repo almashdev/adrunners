@@ -4,7 +4,7 @@ import { createShield, crossSiteWriteRefused, shieldResponse, unusedFrameworkPat
 // Before every page and route: the bot shield (blocked crawlers, no crawler in the portals), the cross-site write
 // guard, and a per-request nonce for the content security policy. Signed senders (/internal, webhooks, one-click
 // unsubscribe) check their own signatures.
-const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'print-job', 'my-routes', 'r'] });
+const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'print-job', 'my-routes', 'r', 'q'] });
 // a route's photos and map (0084), for its distributor, staff and the advertiser
 const ROUTE_FILE = /^\/(my-routes\/[^/]+\/file|my-request\/[^/]+\/delivery|api\/route-file)\//;
 const TURNSTILE = 'https://challenges.cloudflare.com';
@@ -19,7 +19,7 @@ export function proxy(req: NextRequest) {
     return new NextResponse('This form was sent from another website, so it was not accepted. Open the site and try again.', { status: 403 });
   }
   // Uploaded files carry their own stricter policy (no scripts at all, sandboxed); the page policy must not replace it.
-  if ((path.startsWith('/api/artwork/') || path.startsWith('/api/print-job/') || path.startsWith('/api/staff/print-photo/') || path.startsWith('/area-map/') || ROUTE_FILE.test(path)) && req.method === 'GET') {
+  if ((path.startsWith('/api/artwork/') || path.startsWith('/api/print-job/') || path.startsWith('/api/staff/print-photo/') || path.startsWith('/area-map/') || ROUTE_FILE.test(path) || /^\/c\/[^/]+\/[^/]+$/.test(path)) && req.method === 'GET') {
     const res = NextResponse.next();
     res.headers.set('content-security-policy', "default-src 'none'; sandbox");
     return res;

@@ -5,6 +5,7 @@ import { sbtn2, sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { addMonths, FILL_WORD, fillOf, filterRuns, monthName, monthsFrom, openProofs, RUN_FILTERS, type Fill, type Plan, type PlanRun } from '@/features/staff/runs-view'
 import { day, Empty, FillBar, Title } from '@/features/staff/ui'
+import { StaffWaitlist } from '@/features/waitlist/StaffWaitlist'
 import { door, requireStaff } from '@/server/staff'
 
 const TONE: Record<Fill, string> = { empty: 'border-border bg-white', filling: 'border-brand bg-brand-light', full: 'border-emerald-700 bg-emerald-50', printing: 'border-amber-600 bg-amber-50', out: 'border-amber-600 bg-amber-50', done: 'border-border bg-neutral-100', skipped: 'border-dashed border-mid bg-white' }
@@ -59,6 +60,7 @@ export default async function Runs({ searchParams }: { searchParams: Promise<{ v
             <label className="flex min-h-[44px] items-center gap-2 text-sm text-black sm:col-span-3"><input type="checkbox" name="anyway" value="true" className="size-5" />Add it even when the area has a run that month</label>
           </Act>
         </details>)}
+      <StaffWaitlist staff={staff} />
       {runs.length === 0 ? <Empty>{area || show ? <>No run matches. <Link href={href({ area: undefined, show: undefined })} className="font-semibold text-brand-dark underline underline-offset-2">Show all runs</Link></> : 'No runs in these months. The coming months are planned each night, or add one above.'}</Empty> : list ? (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{runs.map((r) => <li key={r.id}><RunCard r={r} area /></li>)}</ul>
       ) : (

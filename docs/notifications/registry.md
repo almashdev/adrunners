@@ -33,6 +33,12 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_artwork_reminder` | advertiser | transactional | A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text) | yes |
 | `advertiser_run_started` | advertiser | transactional | Operations mark the run as out for delivery | yes |
 | `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with links to the delivery proof and the review page /review/<token>) | yes |
+| `advertiser_landing_live` | advertiser | transactional | Staff check a campaign page and it goes live (once) | yes |
+| `advertiser_landing_changes` | advertiser | transactional | Staff send a campaign page back with a note | yes |
+| `advertiser_landing_enquiry` | advertiser | transactional | Someone sends the form on an advertiser's campaign page (/c/<name>) | yes |
+| `advertiser_results_first` | advertiser | transactional | A set number of days after delivery (Settings, 7 at the start), once, when the QR code or campaign page was in use | yes |
+| `advertiser_results_second` | advertiser | transactional | A set number of days after delivery (Settings, 21 at the start), once, when the QR code or campaign page was in use | yes |
+| `advertiser_waitlist_open` | advertiser | transactional | A place opens on a run and this business is next on the waitlist (one email per place held) | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
 | `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |

@@ -32,6 +32,8 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
     proof_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/my-request/${str(v.token)}#delivery` : undefined,
     what: str(v.what), new_run_date: longDate(v.new_run_date), old_run_date: longDate(v.old_run_date), answer: str(v.answer), balance: money(v.balance_cents), method: METHOD[str(v.method) ?? ''] ?? str(v.method),
     code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents),
+    slug: str(v.slug), enquirer: str(v.enquirer), enquirer_email: str(v.enquirer_email), enquirer_phone: str(v.enquirer_phone), scans: str(v.scans), visitors: str(v.visitors), enquiries: str(v.enquiries), calls: str(v.calls),
+    days: str(v.days), per_scan: money(v.per_scan_cents), manage_url: `${origin}/my-request/${str(v.token) ?? ''}#results`,
     url: n.audience === 'staff' ? `${origin}/staff/bookings/${str(v.booking_id) ?? ''}`
       : `${origin}/my-request/${str(v.token) ?? ''}`
   };
@@ -40,6 +42,8 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
 /** Where a notice's button leads when it is not the booking's own page. */
 export function noticeUrl(code: string, v: Record<string, string | undefined>, origin: string): string | undefined {
   if (code === 'advertiser_run_done' || code === 'advertiser_cancellation_confirmed') return `${origin}/request`;
+  if (code === 'advertiser_landing_live') return `${origin}/c/${v.slug ?? ''}`;
+  if (/^advertiser_(landing|results)_/.test(code)) return v.manage_url;
   if (code === 'staff_approval_needed') return `${origin}/staff/approvals`;
   if (code === 'advertiser_birthday_credit') return `${origin}/account#rewards`;
   if (code === 'advertiser_terms_signed') return `${origin}/account#documents`;

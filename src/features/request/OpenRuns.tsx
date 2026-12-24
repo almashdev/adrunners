@@ -7,7 +7,7 @@ import { runDate } from './run-date'
 
 export { runDate }
 
-/** The coming runs of one area with the slots left on each. A full run cannot be asked for. `trades` names the taken industries. */
+/** The coming runs of one area with the slots left on each. A full run has a waitlist. `trades` names the taken industries. */
 export function OpenRuns({ area, trades = [] }: { area: SiteArea; trades?: Array<{ id: string; name: string }> }) {
   if (!area.runs.length) return <p className="mt-5 text-mid">No run dates are set for {area.name} yet. <Link href={`/request?area=${area.slug}`} className="font-semibold text-brand-dark underline underline-offset-2">Ask us for the next date</Link>.</p>
   return (
@@ -19,7 +19,7 @@ export function OpenRuns({ area, trades = [] }: { area: SiteArea; trades?: Array
           {taken.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-mid"><span>Taken:</span>{taken.map((t) => <span key={t.id} className="inline-flex items-center gap-1 text-black/75"><TradeIcon id={t.id} className="h-4 w-4" />{t.name}</span>)}</p>}
           {open
             ? <Link href={requestHref({ area: area.slug, run: r.id })} className="group mt-auto inline-flex min-h-[44px] items-center gap-2 pt-2 font-semibold text-brand-dark"><span className="underline underline-offset-4">Request a slot<span className="sr-only"> on {runDate(r.run_date)}</span></span><Arrow /></Link>
-            : <span className="mt-auto inline-flex min-h-[44px] items-center pt-2 text-sm text-mid">Pick another date</span>}
+            : <Link href={requestHref({ area: area.slug, run: r.id })} className="group mt-auto inline-flex min-h-[44px] items-center gap-2 pt-2 font-semibold text-brand-dark"><span className="underline underline-offset-4">Join the waitlist<span className="sr-only"> for {runDate(r.run_date)}</span></span><Arrow /></Link>}
         </li>) })}
     </ul>
   )

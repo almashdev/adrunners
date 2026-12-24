@@ -3,24 +3,30 @@ import { REF_COOKIE, isRefCode } from '@/features/partners/model'
 import { RequestForm } from '@/features/request/RequestForm'
 import { Page } from '@/features/site/Page'
 import { SiteProvider } from '@/features/site/SiteContext'
+import { dayClock } from '@/lib/clock'
 import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
 import { siteDataFresh } from '@/server/site'
+import { requestStart } from '@/server/waitlist'
+
 
 const PATH = '/request'
 export const metadata = meta({ title: 'Request an Ad Slot on a Run', path: PATH,
   description: 'Pick your area and run date, tell us your industry and quantity, and ask for your slot on the next AdRunners door hanger or flyer run.' })
 
 // Slots are read fresh here (not from the shared copy), so the dates and the slots left are current.
-export default async function RequestPage({ searchParams }: { searchParams: Promise<{ area?: string; run?: string; promo?: string; ref?: string; industry?: string; qty?: string; slot?: string }> }) {
+export default async function RequestPage({ searchParams }: { searchParams: Promise<{ area?: string; run?: string; promo?: string; ref?: string; industry?: string; qty?: string; slot?: string; hold?: string; again?: string }> }) {
   const [q, site, jar] = await Promise.all([searchParams, siteDataFresh(), cookies()])
   // a referral partner's code: from their link (/r/CODE sets the cookie and passes it on) or typed by the visitor
   const ref = [q.ref, jar.get(REF_COOKIE)?.value].map((c) => (c ?? '').toUpperCase()).find(isRefCode) ?? ''
+  // a held place from the waitlist email, or the details of an earlier request ("Book the next run")
+  const start = await requestStart(q.hold, q.again)
   return (
     <Page tag="Slot request" title="Request your slot on a run" trail={[['Home', '/'], ['Request a slot']]} path={PATH}
       lead={`One business per industry on each run. Sending a request is free and books nothing. ${setting(site, 'reply_promise')}`}>
       <SiteProvider site={site}>
-        <RequestForm initialArea={q.area ?? ''} initialRun={q.run ?? ''} initialPromo={/^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo : ''} initialReferral={ref} initialIndustry={q.industry ?? ''} initialQty={Number(q.qty) || 0} initialSlot={q.slot ?? ''} />
+        {start.hold && <p role="status" className="mb-6 rounded-xl bg-brand-light p-4 text-base font-semibold text-black" data-testid="held">This place is held for you until {dayClock(start.hold.until)}.</p>}
+        <RequestForm initial={start.initial} hold={start.hold} initialArea={q.area ?? start.area} initialRun={q.run ?? start.run} initialPromo={/^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo : ''} initialReferral={ref} initialIndustry={q.industry ?? ''} initialQty={Number(q.qty) || 0} initialSlot={q.slot ?? ''} />
       </SiteProvider>
     </Page>
   )

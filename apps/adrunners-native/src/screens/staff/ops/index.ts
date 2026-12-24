@@ -28,6 +28,7 @@ import { StaffReplyChannels } from './StaffReplyChannels';
 import { StaffRun } from './StaffRun';
 import { StaffRoute } from './StaffRoute';
 import { StaffRoutes } from './StaffRoutes';
+import { StaffResults } from './StaffResults';
 import { StaffRuns } from './StaffRuns';
 import { StaffSelfHealing } from './StaffSelfHealing';
 import { StaffSettings } from './StaffSettings';
@@ -36,4 +37,4 @@ import { StaffTodos } from './StaffTodos';
 
 /** REQ-094 staff-ops area: screen file name -> component (the names used in parity/staff-ops.json). */
 export const STAFF_OPS_SCREENS: Record<string, ComponentType<RouteProps>> = { StaffAccounting, StaffAdvertiser, StaffAdvertisers, StaffApprovals, StaffBills, StaffBooking, StaffBookings, StaffBugReports, StaffDataChecks, StaffDeck, StaffDisputes, StaffDistributor, StaffDistributors, StaffEvidence,
-  StaffInvestors, StaffLens, StaffPlaces, StaffPrintOrder, StaffPrintOrders, StaffPrintPartners, StaffPromos, StaffReconciliation, StaffReferralPartner, StaffReferralPartners, StaffReplyChannels, StaffRun, StaffRoute, StaffRoutes, StaffRuns, StaffSelfHealing, StaffSettings, StaffTerms, StaffTodos };
+  StaffInvestors, StaffLens, StaffPlaces, StaffPrintOrder, StaffPrintOrders, StaffPrintPartners, StaffPromos, StaffReconciliation, StaffReferralPartner, StaffReferralPartners, StaffReplyChannels, StaffResults, StaffRun, StaffRoute, StaffRoutes, StaffRuns, StaffSelfHealing, StaffSettings, StaffTerms, StaffTodos };

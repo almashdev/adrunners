@@ -15,6 +15,7 @@ import { Timeline } from '@/features/staff/Timeline'
 import { Badge, day, dollars, Panel, STATUS_WORD, when } from '@/features/staff/ui'
 import { rateCard } from '@/lib/pricing'
 import { door, requireStaff } from '@/server/staff'
+import { StaffBookingResults } from '@/features/results/StaffResults'
 import { siteData } from '@/server/site'
 
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
@@ -174,6 +175,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <p className="text-xs text-mid">The new slot is a request in the same campaign: pick its run and send its quote. More slots in a campaign raise the bundle saving on unpaid quotes.</p>
               </Act>
             </Panel>)}
+          <StaffBookingResults staff={staff} id={b.id} />
     </>,
     history: <>
           <Panel title="History">

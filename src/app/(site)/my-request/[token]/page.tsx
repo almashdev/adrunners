@@ -12,6 +12,9 @@ import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
 import { rpc } from '@/server/db'
+import { ResultsSection } from '@/features/results/ResultsSection'
+import { torontoDay } from '@/features/results/model'
+import { readResults } from '@/server/results'
 import { siteData } from '@/server/site'
 import { walletReady } from '@/server/wallet'
 
@@ -36,6 +39,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   const [{ token }, q, site] = await Promise.all([params, searchParams, siteData()])
   const [r, agreement] = /^[0-9a-f]{64}$/.test(token) ? await Promise.all([rpc<Mine | null>('my_request', { p_token: token }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' })]) : [null, null]
   if (!r) notFound()
+  const results = await readResults({ token }).catch(() => null)
   const terms = toBlocks(agreement?.body ?? '').map((b, i) => b.t === 'title' ? null : b.t === 'h' ? <h3 key={i} className="pt-2 font-semibold">{b.text}</h3> : b.t === 'li' ? <p key={i} className="pl-3">{b.text}</p> : <p key={i}>{b.text}</p>)
   const saved = r.saved_card?.last4 ? `${cap(r.saved_card.brand)} ending ${r.saved_card.last4}` : null
   const open = !['cancelled', 'delivered'].includes(r.status)
@@ -123,6 +127,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
         </div>
       </div>
       <DeliveryProof token={token} status={r.status} />
+      {results && <ResultsSection token={token} first={results} today={torontoDay()} artwork={r.artwork_status !== 'approved' && !['printed', 'delivered', 'cancelled'].includes(r.status)} waiting={r.artwork_status === 'received'} />}
       <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} Upload artwork and see every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={`mailto:${setting(site, 'support_email')}`}>{setting(site, 'support_email')}</a>.</p>
       {walletReady() && ['booked', 'artwork_ok', 'printed', 'delivered'].includes(r.status) && <a href={`/my-request/${token}/wallet`} className={`${btn} mt-6 mr-3`} data-testid="wallet-add">Add to Apple Wallet</a>}
       <Link href="/" className={`${btn} mt-6`}>Back to the AdRunners home page</Link>

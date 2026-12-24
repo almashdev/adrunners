@@ -9,6 +9,7 @@ import { HowItWorks } from '@/features/site/HowItWorks'
 import { PageJsonLd } from '@/features/site/JsonLd'
 import { Navbar } from '@/features/site/Navbar'
 import { OpenRuns } from '@/features/request/OpenRuns'
+import { NearAreas } from '@/features/waitlist/NearAreas'
 import { AreaMap } from '@/features/site/AreaMap'
 import { WhyAdRunners } from '@/features/site/WhyAdRunners'
 import { meta } from '@/lib/page-meta'
@@ -40,6 +41,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       <Section id="runs">
           <SectionHead title={`Open runs in ${area.name}`} lead="One business per industry on each run. Pick a date to ask for your slot." />
           <OpenRuns area={area} trades={site.industries} />
+          <NearAreas site={site} area={area} />
           {area.map && <AreaMap slug={area.slug} name={area.name} map={area.map} />}
           <p className="mt-6 text-sm text-mid">
             Other areas: {site.areas.filter((a) => a.slug !== area.slug).map((a, i) => (

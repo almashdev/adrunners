@@ -61,6 +61,25 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 > Watch out: An image below print size is refused with the exact size needed. Ask for a larger file or a PDF.
 
+## QR codes, campaign pages and results {#results}
+> blurb: What each door hanger did, and the pages to check.
+
+1. Each booking has a panel **QR code, campaign page and results**. Set where the code leads for an advertiser who asks by phone, and download the code as a PDF, SVG or PNG. The list of address changes shows who changed it and when.
+2. An advertiser who publishes a campaign page for the first time opens the To-do "Check the campaign page of" the request. Open the booking, press **Check the page** and read every word, phone number and offer.
+3. Press **Approve and publish**, or write what to change and press **Send back**. The advertiser is emailed. After one approval their later edits go live at once; use **Take it down** if a page is not right.
+4. Need to write the page for them? Press **Write it for them**.
+5. **Results** in the menu shows each paid slot of the last 12 months, and the areas and industries with the most scans per 1,000 doors. Use it when you suggest the next run.
+
+> Tip: "Nowhere yet" under **QR leads to** means a scan has nowhere to go. Call the advertiser before the piece is printed.
+
+## The waitlist {#waitlist}
+> blurb: Who gets a place when one opens.
+
+1. **Runs** shows the waitlist by run, first in line on top.
+2. A freed place is offered by itself: the first in line gets one email with a link that holds the place. When the time runs out, the next one gets it. A held place shows as taken everywhere, so you cannot sell it twice by mistake.
+3. Quote a request that came from the waitlist soon. The place stays held only for the time set in Settings.
+4. Press **Remove** when a business tells you it no longer wants the place.
+
 ## Payments and refunds (Finance) {#payments}
 > blurb: What was paid, and money given back.
 
