@@ -94,7 +94,7 @@ export async function payWithTestCard(_p: PayState, f: FormData): Promise<PaySta
   if (mode !== 'fake') return { ok: false, message: 'That action is not available.' };
   const link = String(f.get('link') ?? '');
   const facts = await payLinkFacts(payDb, link);
-  if (!facts?.intent_id || facts.status !== 'open') return { ok: false, message: 'This payment link is not open.' };
+  if (!facts?.intent_id || facts.status !== 'open') return { ok: false, message: 'This is paid already or the link is closed. Nothing more was charged.' };
   await (adapter as FakePayments).confirm(facts.intent_id, { number: String(f.get('card') ?? '4242424242424242') });
   const r = await settlePayment(link);
   revalidatePath(`/pay/${link}`);

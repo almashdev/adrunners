@@ -151,7 +151,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {quoteOpen ? <PromoForm token={token} code={r.promo_code} onDone={m.load} /> : null}
           {r.terms_signed && r.paid_at ? <P quiet>You signed the advertising terms. The signed copy is under Documents in your account.</P> : null}
           {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <Note kind="ok">We have your payment. A person on our team confirms your slot and writes to you.</Note> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} />
-            : r.status === 'requested' && !r.paid_at ? <P quiet>This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</P> : null}
+            : ['requested', 'quoted'].includes(r.status) && !r.paid_at ? <P quiet>This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</P> : null}
           <FileButton title={r.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'} path={`/my-request/${token}/receipt`} filename={`${r.number}.pdf`} signedIn={false} />
         </Section>) : null}
       {r.tip ? <TipForm token={token} tip={r.tip} /> : null}

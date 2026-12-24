@@ -13,7 +13,7 @@ import { door, type DoorCall, type DoorStaff } from './staff';
 // form can ask for; the database decides who may do what and says no in plain words.
 export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbers?: readonly string[] }> = {
   booking_move: { call: 'staff_do', fields: ['id', 'to'] },
-  booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents'] },
+  booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents', 'assignee_staff_id'] },
   booking_note: { call: 'staff_do', fields: ['id', 'note'] },
   booking_quote: { call: 'staff_do', fields: ['id', 'amount', 'note'] },
   proof_send: { call: 'staff_do', fields: ['id', 'note'] },

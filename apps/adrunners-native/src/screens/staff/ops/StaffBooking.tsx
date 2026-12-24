@@ -22,7 +22,8 @@ interface Money { quote_cents: number | null; tax_cents: number | null; quote_no
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
-  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }> }
+  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
+  assignee_staff_id?: string | null; salesperson?: string | null; sellers?: Array<{ id: string; name: string }> }
 interface Files { id: string; label: string | null; bytes: number; created_at: string; by: string }
 
 const REFUND_WORD: Record<string, string> = { waiting: 'waits for an Admin', approved: 'approved, not sent yet', declined: 'declined', done: 'sent', failed: 'the provider refused it' };
@@ -152,6 +153,11 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
           fields={[{ name: 'run_id', label: 'Run', kind: 'select', options: [...b.runs.map((r) => ({ value: r.id, label: `${day(r.run_date)} (${r.open_slots} open)` })), ...(b.run_id && !b.runs.some((r) => r.id === b.run_id) ? [{ value: b.run_id, label: day(b.run_date) }] : [])] },
             { name: 'industry_id', label: 'Industry', kind: 'select', options: industries.map((i) => ({ value: i.id, label: i.name })) }, { name: 'estimate_cents', label: 'Price, dollars', kind: 'money' }]} onDone={reload} />
       </Panel>
+      {role === 'admin' && b.sellers ? (
+        <Panel title="Salesperson">
+          <ActForm title="Save the salesperson" action="booking_set" extra={{ id: b.id }} initial={{ assignee_staff_id: b.assignee_staff_id ?? '' }}
+            fields={[{ name: 'assignee_staff_id', label: 'Who sold this slot', kind: 'select', options: b.sellers.map((s) => ({ value: s.id, label: s.name })), hint: 'Their half of a tip goes to this person.' }]} onDone={reload} />
+        </Panel>) : b.salesperson ? <Panel title="Salesperson"><P quiet>{b.salesperson}</P></Panel> : null}
       <Panel title="Artwork">
         {b.artwork_status === 'approved' ? <P quiet>Artwork is approved.</P> : (
           <ActForm title={b.artwork_status === 'missing' ? 'Mark artwork as received' : 'Mark artwork as missing'} action="booking_set" extra={{ id: b.id, artwork_status: b.artwork_status === 'missing' ? 'received' : 'missing' }}

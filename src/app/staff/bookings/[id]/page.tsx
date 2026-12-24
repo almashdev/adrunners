@@ -6,7 +6,7 @@ import { rewardStaff } from '@/features/site/pages-copy'
 import { Act, sinput } from '@/features/staff/Act'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
-import { HandRefunds, HeldMoney, METHODS, RefundPayment, refundable, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
+import { HandRefunds, HeldMoney, METHODS, RefundPayment, refundable, Salesperson, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
 import { dollarsCents } from '@/lib/money'
 import { Badge, day, dollars, Panel, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
@@ -15,7 +15,8 @@ import { siteData } from '@/server/site'
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
-  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }> }
+  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
+  assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
@@ -39,7 +40,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
     door<Array<{ id: string; label: string | null; bytes: number; created_at: string; by: string }>>(staff, 'staff_read', 'artwork', { id }), door<{ line: string }>(staff, 'staff_read', 'calls'), siteData()])
   if (!b) notFound()
   const facts: Array<[string, string | null]> = [['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', b.phone], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'],
-    ['Slot', b.slot_type], ['Industry', b.industry], ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]
+    ['Slot', b.slot_type], ['Industry', b.industry], ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Salesperson', b.salesperson], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]
   return (
     <>
       <Live topics={['bookings', 'runs']} />
@@ -154,6 +155,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <input id="estimate_cents" name="estimate_cents" inputMode="decimal" defaultValue={b.estimate_cents === null ? '' : String(b.estimate_cents / 100)} className={sinput} /></div>
             </Act>
           </Panel>
+          {staff.role === 'admin' && <Salesperson id={b.id} now={b.assignee_staff_id} sellers={b.sellers} />}
           <Panel title="Artwork">
             {b.artwork_status === 'approved' ? <p className="text-sm text-mid">Artwork is approved.</p> : (
               <Act action="booking_set" hidden={{ id: b.id, artwork_status: b.artwork_status === 'missing' ? 'received' : 'missing' }} label={b.artwork_status === 'missing' ? 'Mark artwork as received' : 'Mark artwork as missing'} className="space-y-2">

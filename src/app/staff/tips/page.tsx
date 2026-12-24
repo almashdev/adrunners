@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Act, sinput } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
-import { day, Empty, Panel, Table, td, Title } from '@/features/staff/ui'
+import { day, Empty, Panel, Title } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
 
@@ -42,15 +42,14 @@ export default async function TipsPage() {
           {v.waiting_cents > 0 && <p className="mt-1 text-sm text-black">{dollarsCents(v.waiting_cents)} waits until Operations confirms who delivered the run.</p>}
         </Panel>
         {v.tips.length === 0 ? <Empty>No tips yet. Each one appears here with its split.</Empty> : (
-          <Table head={['Date', 'Slot', 'Tip', 'Shared between']} label="Tips">
-            {v.tips.map((t) => (
-              <tr key={t.id} className="border-t border-border" data-testid="tips-row">
-                <td className={td}>{day(t.paid_at)}</td>
-                <td className={td}><Link href={`/staff/bookings/${t.booking_id}`} className="text-brand-dark underline underline-offset-2">{t.number}</Link>{t.business_name ? <span className="block text-xs text-mid">{t.business_name}</span> : null}</td>
-                <td className={td}>{dollarsCents(t.amount_cents)}{t.refunded_cents ? <span className="block text-xs text-mid">refunded {dollarsCents(t.refunded_cents)}</span> : null}</td>
-                <td className={td}>{t.shares.length ? t.shares.map((s) => <span key={s.name} className="block">{s.name} {dollarsCents(s.cents)}</span>) : 'Waiting'}</td>
-              </tr>))}
-          </Table>)}
+          <Panel title="Every tip">
+            <ul className="divide-y divide-border">{v.tips.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0" data-testid="tips-row">
+                <div className="min-w-0"><p className="break-words text-sm text-black"><Link href={`/staff/bookings/${t.booking_id}`} className="font-semibold text-brand-dark underline underline-offset-2">{t.number}</Link>{t.business_name ? `, ${t.business_name}` : ''}</p>
+                  <p className="text-xs text-mid">{day(t.paid_at)}: {t.shares.length ? t.shares.map((s) => `${s.name} ${dollarsCents(s.cents)}`).join(', ') : 'waiting for who delivered'}</p></div>
+                <p className="text-sm font-semibold text-black">{dollarsCents(t.amount_cents)}{t.refunded_cents ? <span className="font-normal text-mid">, refunded {dollarsCents(t.refunded_cents)}</span> : null}</p>
+              </li>))}</ul>
+          </Panel>)}
         {v.payouts.length > 0 && <Panel title="Sent to salespeople"><ul className="space-y-1 text-sm text-mid">{v.payouts.map((o) => <li key={o.id}>{day(o.paid_on)}: {o.name}, <b className="text-black">{dollarsCents(o.amount_cents)}</b>, {HOW[o.method] ?? o.method}{o.reference ? `, ${o.reference}` : ''}</li>)}</ul></Panel>}
       </div>
     </>

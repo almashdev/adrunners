@@ -55,6 +55,18 @@ export function HandRefunds({ refunds, admin }: { refunds: HandRefund[]; admin: 
   )
 }
 
+/** Who sold the slot: the salesperson who sent the first quote, unless an Admin changes it. Half of a tip goes to them. */
+export function Salesperson({ id, now, sellers }: { id: string; now: string | null; sellers: Array<{ id: string; name: string }> }) {
+  return (
+    <Panel title="Salesperson">
+      <Act action="booking_set" hidden={{ id }} label="Save the salesperson" quiet className="space-y-2">
+        {field('assignee_staff_id', 'Who sold this slot', <select id="assignee_staff_id" name="assignee_staff_id" defaultValue={now ?? ''} className={sinput}><option value="">Nobody</option>{sellers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>)}
+        <p className="text-xs text-mid">Their half of a tip goes to this person. A tip already paid stays as it was shared.</p>
+      </Act>
+    </Panel>
+  )
+}
+
 export function TipsPanel({ id, tips, limit, money }: { id: string; tips: Tips; limit: number; money: boolean }) {
   const rows = tips.rows.filter((t) => t.status === 'paid')
   if (!rows.length && !(tips.can && money)) return null

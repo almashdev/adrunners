@@ -17,6 +17,30 @@ select test.throws('nor Finance', $$select pg_temp.d('finance', 'staff_read', 'e
 select test.ok('Sales can', pg_temp.d('sales', 'staff_read', 'export', '{"kind":"advertisers"}') ? 'rows');
 select test.eq('Finance closes the what is new panel', pg_temp.d('finance', 'staff_do', 'release_seen_mark', '{"release":"r1"}') ->> 'ok', 'true');
 
+-- the salesperson who sends the first quote sold the slot; only an Admin changes it
+insert into app.advertiser (id, email) values (test.id('adv:ro'), 'ro98@example.test');
+insert into app.run (id, area_id, run_date, capacity) select test.id('run:ro'), id, current_date + 60, 10 from app.area where slug = 'oakville';
+insert into app.slot_booking (id, number, advertiser_id, area_id, run_id, slot_type_id) values (test.id('book:ro'), 'AR-RO001', test.id('adv:ro'), (select id from app.area where slug = 'oakville'), test.id('run:ro'), 'door_hanger');
+select pg_temp.d('ops', 'staff_do', 'booking_quote', jsonb_build_object('id', test.id('book:ro'), 'amount', '100'));
+select test.eq('a quote by Operations names no salesperson', (select assignee_staff_id from app.slot_booking where id = test.id('book:ro')), null::uuid);
+select pg_temp.d('sales', 'staff_do', 'booking_quote', jsonb_build_object('id', test.id('book:ro'), 'amount', '120'));
+select test.eq('a quote by Sales does', (select assignee_staff_id from app.slot_booking where id = test.id('book:ro')), test.id('staff:ro_sales'));
+select test.throws('Sales cannot name themselves on another slot', $$select pg_temp.d('sales', 'staff_do', 'booking_set', jsonb_build_object('id', test.id('book:ro'), 'assignee_staff_id', test.id('staff:ro_sales')))$$, 'Only an administrator');
+select test.throws('and Finance is not a salesperson', $$select pg_temp.d('admin', 'staff_do', 'booking_set', jsonb_build_object('id', test.id('book:ro'), 'assignee_staff_id', test.id('staff:ro_finance')))$$, 'from the list');
+select pg_temp.d('admin', 'staff_do', 'booking_set', jsonb_build_object('id', test.id('book:ro'), 'assignee_staff_id', ''));
+select test.eq('an Admin takes it off', (pg_temp.d('admin', 'staff_read', 'booking', jsonb_build_object('id', test.id('book:ro'))) -> 'salesperson'), 'null'::jsonb);
+select test.ok('the list offers Sales and Admin only', (select bool_and(x ->> 'id' <> test.id('staff:ro_finance')::text) and count(*) >= 2 from jsonb_array_elements(pg_temp.d('admin', 'staff_read', 'booking', jsonb_build_object('id', test.id('book:ro'))) -> 'sellers') x));
+
+-- a slot paid in two parts and cancelled by us: the To do stays until both parts are asked back
+select pg_temp.d('finance', 'staff_do', 'payment_manual', jsonb_build_object('id', test.id('book:ro'), 'amount', '35.60', 'method', 'etransfer'));
+select pg_temp.d('finance', 'staff_do', 'payment_manual', jsonb_build_object('id', test.id('book:ro'), 'amount', '100', 'method', 'cheque'));
+select test.eq('paid in full books it (120.00 and 15.60 HST)', (select status from app.slot_booking where id = test.id('book:ro')), 'booked');
+select pg_temp.d('sales', 'staff_do', 'booking_move', jsonb_build_object('id', test.id('book:ro'), 'to', 'cancelled'));
+select pg_temp.d('finance', 'staff_do', 'refund_ask', jsonb_build_object('id', test.id('book:ro'), 'amount', '35.60', 'reason', 'We cancelled', 'payment_id', (select id from app.payment where reference = 'AR-RO001' and amount_cents = 3560)));
+select test.eq('one part asked back: still open', (select count(*) from app.todo where kind = 'cancel_refund' and subject_id = test.id('book:ro') and done_at is null), 1::bigint);
+select pg_temp.d('finance', 'staff_do', 'refund_ask', jsonb_build_object('id', test.id('book:ro'), 'amount', '100', 'reason', 'We cancelled', 'payment_id', (select id from app.payment where reference = 'AR-RO001' and amount_cents = 10000)));
+select test.eq('both parts: closed', (select count(*) from app.todo where kind = 'cancel_refund' and subject_id = test.id('book:ro') and done_at is null), 0::bigint);
+
 -- Every action the door knows, tried by every role with an unknown id. Refused by role = 42501; anything else means the role
 -- got past the gate. A new action that opens or closes to a role must be added here on purpose.
 create temp table mx (role text, call text, name text, let_in boolean);

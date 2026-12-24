@@ -1,5 +1,6 @@
 import { saveChoices } from '@/server/actions/choices'
-import { field, SelfForm } from './SelfForm'
+import { field } from './field'
+import { SelfForm } from './SelfForm'
 
 export interface NotifyView {
   audience: string
