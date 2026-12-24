@@ -64,7 +64,7 @@ test('the prize game: a door opens, the email field keeps the focus while typing
 });
 
 test('on a phone the action bar never covers the chat button or the cookie bar', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) > 640, 'the bar is for phones');
+  if ((page.viewportSize()?.width ?? 0) > 640) return; // the bar is for phones
   await page.goto('/pricing');
   await page.mouse.wheel(0, 1400);
   const bar = page.getByTestId('action-bar');

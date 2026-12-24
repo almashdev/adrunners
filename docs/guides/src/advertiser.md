@@ -8,10 +8,10 @@ sort: 10
 > kind: start
 > blurb: Pick an area and a run, tell us about your business.
 
-1. Open Request a slot on a run, or start from the price calculator on the pricing page.
-2. Choose the **Area**, the **Run date** and the **Slot type**.
-3. Choose **Your industry**. One business per industry goes on each run, so a taken industry asks you to pick another date.
-4. Write **How many doors**, say whether your artwork is ready, and fill in **Your name**, **Business name** and **Email**.
+1. On the home page, choose **Your area** and **Your industry**. You see the next run, the slots left and a price. Press **Request this slot** and the form opens with both filled in.
+2. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry asks you to pick another date.
+3. **Your piece**: choose the **Slot type** and say whether your artwork is ready.
+4. **Who do we reply to**: fill in **Your name**, **Business name** and **Email**. The box beside the form shows your run and the estimate as you go.
 5. Press **Send slot request**. We reply within one business day, and your confirmation email has a link to follow your request.
 
 > Tip: **Still needed** beside the button lists anything missing. What you typed is kept.
@@ -54,7 +54,7 @@ sort: 10
 ## Book several months {#bundles}
 > blurb: More runs in one campaign cost less each.
 
-1. On the request form, choose **How many months**. We place one slot on the first open run of each month in your area.
+1. On the request form, open **More than one month, or a code** and choose **How many months**. We place one slot on the first open run of each month in your area.
 2. Two or more slots in one campaign save on every slot. Your quote shows the bundle saving.
 3. Want another area, or flyers with your door hangers? Ask us and we add it to your campaign.
 
