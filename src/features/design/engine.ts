@@ -348,5 +348,5 @@ export function toSvg(side: Side, src: Partial<Record<PictureId, string>>, o: { 
   }).join('');
   const hole = o.hole ? `<circle cx="${side.w / 2}" cy="${HOLE.y}" r="${HOLE.r - 6}" fill="#EDEBE6" stroke="#8A857E" stroke-width="1" stroke-dasharray="4 3"/>` : '';
   const guide = o.guides ? `<rect x="${SAFE}" y="${SAFE}" width="${side.w - 2 * SAFE}" height="${side.h - 2 * SAFE}" fill="none" stroke="#D6246E" stroke-width="0.8" stroke-dasharray="4 3"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side.w} ${side.h}" role="img" aria-label="${esc(o.title)}">${body}${hole}${guide}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side.w} ${side.h}" ${o.title ? `role="img" aria-label="${esc(o.title)}"` : 'aria-hidden="true"'}>${body}${hole}${guide}</svg>`;
 }

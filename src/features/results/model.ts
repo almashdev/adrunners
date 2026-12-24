@@ -14,7 +14,7 @@ export interface Numbers {
   delivered_at: string | null; jobs: number | null; job_value_cents: number | null; earned_cents: number | null; days: DayCount[]; devices: Record<string, number>;
 }
 export interface Results {
-  number: string; status: string; code: string; target: 'url' | 'page'; url: string | null; landing_on: boolean; landing_asked: boolean; page: LandingPage | null; results: Numbers; enquiries: Enquiry[];
+  number: string; status: string; code: string; target: 'url' | 'page'; url: string | null; landing_on: boolean; landing_asked: boolean; contact: { business: string | null; phone: string | null; email: string | null }; page: LandingPage | null; results: Numbers; enquiries: Enquiry[];
   log?: Array<{ at: string; from: string | null; to: string | null; by: string }>;
 }
 export interface StaffResultRow { id: string; number: string; status: string; doors: number; business_name: string | null; area: string | null; industry: string | null; run_date: string | null; linked: boolean; page: string | null; scans: number; visitors: number; enquiries: number; calls: number }

@@ -157,19 +157,19 @@ export function Designer({ requests }: { requests: OpenRequest[] }) {
       <div className="flex flex-wrap items-end justify-between gap-3"><h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-4xl">Design your door hanger</h1><p className="text-sm text-mid">{target ? `For request ${target.number}` : 'Saved on this device as you go'}</p></div>
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="z-10 max-lg:sticky max-lg:top-16 max-lg:-mx-4 max-lg:bg-cream max-lg:px-4 max-lg:py-2 lg:order-2">
-          <div className="lg:sticky lg:top-24">
+          <div className="max-lg:flex max-lg:items-center max-lg:justify-center max-lg:gap-4 lg:sticky lg:top-24">
             <div className="flex items-start justify-center gap-4 lg:gap-6" data-testid="design-preview">
-              {drawn ? drawn.svg.map((s, i) => <button key={i} type="button" onClick={() => { setSide(i); setFull(!full) }} aria-label={full ? 'Smaller preview' : 'Larger preview'} className={`${i === at ? '' : 'max-lg:hidden'} overflow-hidden rounded-lg shadow-[0_12px_40px_-12px_rgb(0_0_0/0.45)] ring-1 ring-black/10 lg:cursor-default`} style={{ aspectRatio: `${drawn.sides[i]!.w} / ${drawn.sides[i]!.h}` }}><Art svg={s} className={full ? 'h-[72dvh] lg:h-[min(66dvh,640px)]' : 'h-[34dvh] lg:h-[min(66dvh,640px)]'} /></button>)
-                : <div className="h-[34dvh] w-40 animate-pulse rounded-lg bg-black/5 motion-reduce:animate-none lg:h-[60dvh] lg:w-60" />}
+              {drawn ? drawn.svg.map((s, i) => <button key={i} type="button" onClick={() => { setSide(i); setFull(!full) }} aria-label={full ? 'Smaller preview' : 'Larger preview'} className={`${i === at ? '' : 'max-lg:hidden'} overflow-hidden rounded-lg shadow-[0_12px_40px_-12px_rgb(0_0_0/0.45)] ring-1 ring-black/10 lg:cursor-default`} style={{ aspectRatio: `${drawn.sides[i]!.w} / ${drawn.sides[i]!.h}` }}><Art svg={s} className={full ? 'h-[72dvh] lg:h-[min(66dvh,640px)]' : 'h-[28dvh] lg:h-[min(66dvh,640px)]'} /></button>)
+                : <div className="h-[28dvh] w-28 animate-pulse rounded-lg bg-black/5 motion-reduce:animate-none lg:h-[60dvh] lg:w-60" />}
             </div>
-            <div className="mt-2 flex items-center justify-center gap-2 lg:mt-4">
-              {d.back && <div className="flex gap-2 lg:hidden">{['Front', 'Back'].map((n, i) => <button key={n} type="button" aria-pressed={at === i} onClick={() => setSide(i)} className={chip(at === i)}>{n}</button>)}</div>}
+            <div className="flex gap-2 max-lg:flex-col lg:mt-4 lg:justify-center">
+              {d.back && <div className="flex flex-col gap-2 lg:hidden">{['Front', 'Back'].map((n, i) => <button key={n} type="button" aria-pressed={at === i} onClick={() => setSide(i)} className={chip(at === i)}>{n}</button>)}</div>}
               <button type="button" aria-pressed={guides} onClick={() => setGuides(!guides)} className={chip(guides)}>Safe area</button></div>
           </div>
         </div>
         <div className="lg:order-1">
           <div role="tablist" aria-label="Parts of the design" className="grid grid-cols-4 gap-1 rounded-2xl bg-black/5 p-1">{TABS.map(([id, n]) => <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls="design-panel" onClick={() => setTab(id)} className={`min-h-[44px] rounded-xl text-sm font-semibold ${tab === id ? 'bg-white text-black shadow-sm' : 'text-mid'}`}>{n}</button>)}</div>
-          <div id="design-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-5 space-y-4">{panel}</div>
+          <div id="design-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-5 space-y-4 max-lg:[&_input]:scroll-mt-96 max-lg:[&_textarea]:scroll-mt-96">{panel}</div>
           <section className="mt-6 rounded-2xl border border-border bg-white p-5" aria-labelledby="chk-h" data-testid="print-checks"><h2 id="chk-h" className="flex items-center gap-2 font-display text-lg font-bold text-black"><FileCheck2 aria-hidden="true" className="size-5 text-brand-dark" />{stops.length ? `${stops.length} to fix before print` : warns.length ? 'Ready, with a tip' : 'Ready for print'}</h2>
             <ul className="mt-3 space-y-2 text-base text-black" aria-live="polite">{[...stops, ...warns, ...checks.filter((c) => c.level === 'ok')].map((c) => <li key={c.text} className="flex gap-2">{mark(c)}{c.text}</li>)}</ul></section>
           <div className="mt-6 flex flex-wrap gap-3"><button type="button" className={main} disabled={!!busy || stops.length > 0} title={stops[0]?.text} onClick={use}>{busy === 'attach' ? 'Sending your design' : target ? `Use this on ${target.number}` : 'Use this on my request'}<ArrowRight aria-hidden="true" className="size-5" /></button>

@@ -15,9 +15,9 @@ const COLOURS = ['#125C8C', '#1F6B3A', '#A3211F', '#7A3E9D', '#C2410C', '#0F7C86
 
 /** The campaign page: words, pictures and colour on one side, the page itself on the other. */
 export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerRef; data: Results; onChange: (d: Results) => void; staff?: boolean }) {
-  const p = data.page
-  const [f, setF] = useState({ business: p?.business ?? '', headline: p?.headline ?? '', offer: p?.offer ?? '', points: [...(p?.points ?? []), '', '', ''].slice(0, Math.max(3, p?.points.length ?? 0)), offer_code: p?.offer_code ?? '', hours: p?.hours ?? '', phone: p?.phone ?? '',
-    address: p?.address ?? '', colour: p?.colour ?? '#125C8C', notify_email: p?.notify_email ?? '', ends_on: p?.ends_on ?? '' })
+  const p = data.page, c = data.contact
+  const [f, setF] = useState({ business: p?.business ?? c.business ?? '', headline: p?.headline ?? '', offer: p?.offer ?? '', points: [...(p?.points ?? []), '', '', ''].slice(0, Math.max(3, p?.points.length ?? 0)), offer_code: p?.offer_code ?? '', hours: p?.hours ?? '', phone: (p ? p.phone : c.phone) ?? '',
+    address: p?.address ?? '', colour: p?.colour ?? '#125C8C', notify_email: (p ? p.notify_email : c.email) ?? '', ends_on: p?.ends_on ?? '' })
   const [busy, setBusy] = useState(''), [said, setSaid] = useState<Answer | null>(null), [note, setNote] = useState(''), dirty = useRef(false)
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { dirty.current = true; setF((x) => ({ ...x, [k]: e.target.value })) }
   async function go(name: string, call: () => Promise<Answer>) { setBusy(name); setSaid(null); const a = await call(); if (a.data) onChange(a.data); if (a.ok) dirty.current = false; setSaid(a); setBusy('') }

@@ -19,7 +19,7 @@ const quiet = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounde
 const Said = ({ a }: { a: Answer | null }) => <p aria-live="polite" className={`text-sm font-semibold ${a && !a.ok ? 'text-red-700' : 'text-emerald-800'}`}>{a?.message}</p>
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return <div className="rounded-xl bg-white p-4 ring-1 ring-inset ring-black/5"><dt className="text-sm text-mid">{label}</dt><dd className="mt-1 font-display text-2xl font-extrabold tabular-nums tracking-tight text-black">{value}</dd>{sub && <p className="text-xs text-mid">{sub}</p>}</div>
+  return <div className="rounded-xl bg-white p-3 ring-1 sm:p-4 ring-inset ring-black/5"><dt className="text-sm text-mid">{label}</dt><dd className="mt-1 whitespace-nowrap font-display text-xl font-extrabold tabular-nums sm:text-2xl tracking-tight text-black">{value}</dd>{sub && <dd className="text-xs text-mid">{sub}</dd>}</div>
 }
 
 export function NumbersCard({ r, today }: { r: Results; today: string }) {
@@ -48,11 +48,11 @@ export function CodeCard({ who, r, onChange }: { who: OwnerRef; r: Results; onCh
   const nowhere = !r.url && !(r.page?.status === 'live')
   return (
     <section className={cardC} aria-labelledby="qr-h" data-testid="results-code">
-      <h2 id="qr-h" className={h}>Your QR code</h2>
+      <h2 id="qr-h" className={h}>{'token' in who ? 'Your QR code' : 'QR code'}</h2>
       <div className="mt-4 flex flex-wrap gap-5">
         <img src={`/api/qr/${r.code}/svg`} alt="QR code for this request" width={148} height={148} className="size-37 rounded-xl bg-white ring-1 ring-black/10" />
         <div className="min-w-0 flex-1 basis-52">
-          <p className="text-base text-black">Print it on your piece and each scan is counted.{nowhere ? ' First tell us where it should lead.' : ''}</p>
+          <p className="text-base text-black">Print it on {'token' in who ? 'your' : 'the'} piece and each scan is counted.{nowhere ? ' First tell us where it should lead.' : ''}</p>
           <div className="mt-3 flex flex-wrap gap-2">{(['pdf', 'svg', 'png'] as const).map((x) => <a key={x} href={`/api/qr/${r.code}/${x}`} className={quiet} download><Download aria-hidden="true" className="size-4" />{x.toUpperCase()}</a>)}</div>
         </div>
       </div>

@@ -45,7 +45,7 @@ create function app.results_json(p_booking uuid) returns jsonb language sql stab
 -- Everything the results section of a request shows, in one read. Enquiries are the advertiser's: staff see the count.
 create function app.booking_results(p_booking uuid, p_staff boolean) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
   select jsonb_build_object('number', b.number, 'status', b.status, 'code', l.code, 'target', l.target, 'url', l.url, 'landing_on', app.setting_bool('landing_on', true), 'landing_asked', b.landing_page,
-    'page', app.landing_json(b.id), 'results', app.results_json(b.id),
+    'contact', (select jsonb_build_object('business', coalesce(d.business_name, d.contact_name), 'phone', d.phone, 'email', d.email) from app.advertiser d where d.id = b.advertiser_id), 'page', app.landing_json(b.id), 'results', app.results_json(b.id),
     'enquiries', case when p_staff then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'name', q.name, 'email', q.email, 'phone', q.phone, 'message', q.message, 'at', q.created_at) order by q.created_at desc), '[]')
       from (select * from app.landing_enquiry e where e.booking_id = b.id order by e.created_at desc limit 100) q) end)
     || case when p_staff then jsonb_build_object('log', app.tracking_log(b.id)) else '{}'::jsonb end
