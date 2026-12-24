@@ -118,6 +118,15 @@ select test.eq('the enquiry waits no more', pg_temp.waits('lead:' || pg_temp.i('
 select test.throws('one email a day to a person', format($$select app._agent_own((select staff_id from app.agent_role where role = 'sales'), 'lead_email', '{"id": "%s", "body": "Here is one more message for you today."}')$$, pg_temp.i('a002')), 'already emailed');
 select pg_temp.op('sales', 'finish', jsonb_build_object('id', id, 'result', 'done', 'summary', 'Answered.')) from l_id;
 
+-- A message goes only to somebody this item is about, and a read that found nothing is no record
+create temp table x_id as select app._agent_enqueue('sales', 'staff', null, 'ask', 'Look at the open leads', null, 1)::text id;
+update app.agent_item set status = 'running', claimed_at = now() where id::text = (select id from x_id);
+select pg_temp.call('sales', id, 'lead', jsonb_build_object('id', pg_temp.i('a002'))), pg_temp.call('sales', id, 'facts', '{}') from x_id;
+select test.ok('no email to a person nobody read', (select pg_temp.call('sales', id, 'lead_email', jsonb_build_object('id', pg_temp.i('b002'), 'body', 'Send a slot request to see the open runs.')) ->> 'message' like 'You have not read%' from x_id));
+select pg_temp.call('sales', id, 'lead', jsonb_build_object('id', pg_temp.i('b002'))) from x_id;
+select test.eq('after reading that lead it can be written to', (select pg_temp.call('sales', id, 'lead_email', jsonb_build_object('id', pg_temp.i('b002'), 'body', 'Send a slot request to see the open runs.')) ->> 'preview' from x_id), 'true');
+select pg_temp.op('sales', 'finish', jsonb_build_object('id', id, 'result', 'done', 'summary', 'Looked.')) from x_id;
+
 -- Operations: the chat of an advertiser with a paid slot, then a person takes the chat over
 update app.agent_item set priority = 5 where role = 'ops';
 update app.agent_item set priority = 1 where source_ref like 'chat:' || pg_temp.i('b003') || '@%';
@@ -155,6 +164,9 @@ select pg_temp.call('admin', id, 'reviews', '{}') from a_id;
 select test.eq('it previews showing a review', (select pg_temp.call('admin', id, 'review_show', jsonb_build_object('id', pg_temp.i('a00d'), 'status', 'published')) ->> 'preview' from a_id), 'true');
 select test.eq('it can never do it', (select pg_temp.call('admin', id, 'review_show', jsonb_build_object('id', pg_temp.i('a00d'), 'status', 'published'), true) ->> 'message' from a_id), 'This agent can only preview. Hand back with the preview, so a person does it.');
 select test.eq('the review stays private', (select status from app.review where id = pg_temp.i('a00d')), 'private');
+insert into app.todo (id, title, kind, role, source) values (pg_temp.i('a00e'), 'Pay a distributor', 'distributor_payout', 'admin', 'auto'), (pg_temp.i('a00f'), 'Add money to the wallet', 'manual', null, 'payout_wallet');
+select test.ok('a To do about a payout is closed by a person', (select pg_temp.call('admin', id, 'todo_close', jsonb_build_object('id', pg_temp.i('a00e'))) ->> 'message' like 'A person closes this%' and pg_temp.call('admin', id, 'todo_close', jsonb_build_object('id', pg_temp.i('a00f'))) ->> 'message' like 'This To do is about money%' from a_id));
+delete from app.todo where id in (pg_temp.i('a00e'), pg_temp.i('a00f'));
 select pg_temp.op('admin', 'finish', jsonb_build_object('id', id, 'result', 'hand_back', 'summary', 'One review can be shown.')) from a_id;
 select test.ok('an Admin gets the To do', exists (select 1 from app.todo where source = 'agent_handback:admin:daily' and role = 'admin' and url = '/staff/agents' and done_at is null));
 

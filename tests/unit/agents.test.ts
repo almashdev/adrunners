@@ -80,13 +80,13 @@ describe('the Agents page', () => {
   it('lets Sales ask its agent and shows no switch', async () => {
     const html = await show({ admin: false, roles: [role('sales', 'Sales')], items: [] });
     expect(html).toContain('Ask an agent');
-    expect(html).not.toContain('Switch the Sales agent');
+    expect(html).not.toMatch(/Switch (on|off)/);
     expect(rpc).toHaveBeenCalledWith('agent_overview', { p_staff: 's1' });
   });
   it('shows an Admin every agent with its switch, and a refusal in words', async () => {
     const html = await show({ admin: true, roles: [role('admin', 'Admin'), role('sales', 'Sales')], items: [] }, { ok: '0', m: 'The Admin agent must pass its academy first.' });
-    expect(html).toContain('Switch the Admin agent on');
-    expect(html).toContain('Switch the Sales agent off');
+    expect(html).toContain('Switch on the Admin agent');
+    expect(html).toContain('Switch off the Sales agent');
     expect(html).toContain('role="alert"');
     expect(html).toContain('must pass its academy first');
   });

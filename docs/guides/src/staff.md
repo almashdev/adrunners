@@ -194,7 +194,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 An agent works in one staff role: Sales, Operations or Finance. It answers people who wait over 10 minutes, does simple checks, and gives a person everything about refunds, complaints and decisions. An Admin switches each agent on or off.
 
 1. Open **Agents**. Pick your agent, write what it should do, add the request number under **Details**, and press **Ask**.
-2. Its answer shows under **Your requests**. Press **Cancel** to stop a request that waits.
+2. Its answer shows under **Your requests, and what your agent gave to a person**. Press **Cancel** to stop a request that waits.
 3. When an agent cannot finish, a To do starts with its number (AG-) and says what it found. Open it, decide, then press **Done**.
 4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours.
 

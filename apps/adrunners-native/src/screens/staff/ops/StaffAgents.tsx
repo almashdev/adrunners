@@ -73,7 +73,7 @@ export function StaffAgents({ path }: RouteProps) {
           <View style={{ gap: space.m }}>
             {on.length ? <Ask on={on} reload={reload} /> : <P quiet>{`No agent is switched on. ${d.admin ? 'Switch one on below when it has passed its academy.' : 'An Admin switches them on.'}`}</P>}
             {d.roles.map((r) => <RoleCard key={r.role} r={r} admin={d.admin} reload={reload} />)}
-            <Panel title={d.admin ? 'What the agents did' : 'Your requests'}>
+            <Panel title={d.admin ? 'What the agents did' : 'Your requests, and what your agent gave to a person'}>
               {d.items.length ? d.items.map((i) => <Item key={i.id} i={i} label={d.roles.find((r) => r.role === i.role)?.label ?? i.role} admin={d.admin} reload={reload} />) : <P quiet>Nothing yet.</P>}
             </Panel>
           </View>);
