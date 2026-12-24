@@ -8,6 +8,10 @@ import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
 import { FileButton, ProofAnswer } from './parts';
 import { RequestForm } from './forms';
+import { ResultsSection } from '../results/ResultsSection';
+import { untilWords } from '../results/WaitlistScreen';
+import { isToken } from '../results/model';
+import { res } from '../results/native';
 import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, STATUS_WORDS } from './util';
 import type { MyRequest } from './api';
 import { payWithCardSheet } from './native';
@@ -18,12 +22,16 @@ const NO_LINK = 'This link is not valid any more. Open the link in a newer email
 
 /** /request: the slot request form (area, run date and promo may come in the link). */
 export function RequestScreen({ path }: RouteProps) {
-  const q = queryOf(path);
+  const q = queryOf(path), linked = isToken(q.hold) || isToken(q.again);
+  const start = useLoad(() => (linked ? res.start(q.hold, q.again) : Promise.resolve({ ok: true as const, data: null })), [q.hold, q.again]);
+  if (linked && start.busy && !start.data) return <Page><Loading /></Page>;
+  const s = start.data;
   return (
     <Page>
       <H1>Request your slot on a run</H1>
       <P quiet>One business per industry on each run. Sending a request is free and books nothing.</P>
-      <RequestForm props={{ area: q.area ?? '', run: q.run ?? '', promo: /^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo! : '', ref: q.ref ?? '' }} />
+      {s?.hold ? <Note kind="ok">{`This place is held for you until ${untilWords(s.hold.until)}.`}</Note> : null}
+      <RequestForm start={s} props={{ area: q.area ?? s?.area ?? '', run: q.run ?? s?.run ?? '', promo: /^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo! : '', ref: q.ref ?? '' }} />
     </Page>
   );
 }
@@ -140,6 +148,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           <ProofAnswer token={token} onDone={m.load} />
         </Section>) : null}
       {r.proof_status === 'approved' || r.proof_status === 'changes' ? <Section><Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{r.proof_status === 'approved' ? 'Your proof is approved and goes to print.' : 'Thank you. We are making the changes you asked for and send you a new proof.'}</Text></Section> : null}
+      <ResultsSection token={token} artwork={!['approved', 'received'].includes(r.artwork_status) && !['printed', 'delivered', 'cancelled'].includes(r.status)} />
       {r.campaign ? (
         <Section title={`Campaign ${r.campaign.number}`}>
           <P quiet>Slots booked together share the bundle saving.</P>

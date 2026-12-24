@@ -12,6 +12,7 @@
   "/blog": "PageScreen",
   "/blog/[slug]": "PageScreen",
   "/bundles": "PageScreen",
+  "/c/[slug]": "CampaignScreen",
   "/campaign": "PageScreen",
   "/campaign/[...slug]": "PageScreen",
   "/cancellation": "PageScreen",
@@ -19,6 +20,7 @@
   "/compare": "PageScreen",
   "/compare/[...slug]": "PageScreen",
   "/contact": "PageScreen",
+  "/design": "DesignScreen",
   "/distribution": "PageScreen",
   "/distribution/[service]": "PageScreen",
   "/distribution/[service]/[place]": "PageScreen",
@@ -83,6 +85,7 @@
   "/staff/referral-partners": "StaffReferralPartners",
   "/staff/referral-partners/[id]": "StaffReferralPartner",
   "/staff/reply-channels": "StaffReplyChannels",
+  "/staff/results": "StaffResults",
   "/staff/reviews": "StaffReviews",
   "/staff/runs": "StaffRuns",
   "/staff/self-healing": "StaffSelfHealing",
@@ -94,5 +97,6 @@
   "/staff/unanswered": "StaffUnanswered",
   "/staff/visitors": "StaffVisitors",
   "/terms": "PageScreen",
-  "/unsubscribe": "UnsubscribeScreen"
+  "/unsubscribe": "UnsubscribeScreen",
+  "/waitlist/[token]": "WaitlistScreen"
 }

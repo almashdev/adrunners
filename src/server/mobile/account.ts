@@ -229,7 +229,7 @@ export const accountModule: MobileModule = async (ctx) => {
       const site = await siteDataFresh();
       const card = rateCard(site);
       return ctx.ok({
-        areas: site.areas.map((a) => ({ slug: a.slug, name: a.name, runs: a.runs })), slot_types: site.slot_types, industries: site.industries, card,
+        areas: site.areas.map((a) => ({ slug: a.slug, name: a.name, runs: a.runs, near: a.near })), slot_types: site.slot_types, industries: site.industries, card, waitlist: site.settings.waitlist_on !== false,
         bundle_tiers: Array.isArray(site.settings.bundle_tiers) ? site.settings.bundle_tiers : [], months_max: Number(site.settings.campaign_months_max) || 12,
         reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email'), phone: setting(site, 'phone') });
     }

@@ -26,6 +26,17 @@
       ]
     },
     {
+      "title": "The waitlist",
+      "scenes": [
+        {
+          "caption": "When a place opens on a run, the first business in line gets one email with a link that holds the place. If the time runs out, the next one gets it."
+        },
+        {
+          "caption": "Runs shows who waits. A held place counts as taken, so quote a waitlist request soon."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {
@@ -151,6 +162,16 @@
       "answer": 0,
       "explain": "Run changes are for operations staff.",
       "joke": 1
+    },
+    {
+      "prompt": "A slot is cancelled on a run with a waitlist. Who gets the place?",
+      "options": [
+        "Whoever calls first",
+        "The first in line, by email",
+        "The biggest business"
+      ],
+      "answer": 1,
+      "explain": "The place is offered in order, one business at a time."
     }
   ]
 }

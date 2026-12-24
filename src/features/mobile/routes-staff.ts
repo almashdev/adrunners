@@ -18,10 +18,10 @@ export type DoorRead = 'admin_read' | 'staff_read';
  *  staff_read:call_target (it returns a phone number; calls go through the hub phone, never through the app's API). */
 export const STAFF_READS: Readonly<Record<string, DoorRead>> = Object.fromEntries([
   ...['settings', 'terms'].map((n) => [n, 'admin_read'] as const),
-  ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'booking', 'bookings', 'calls', 'changes', 'data_checks', 'dispute_kit', 'disputes',
+  ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'booking', 'booking_results', 'bookings', 'calls', 'changes', 'data_checks', 'dispute_kit', 'disputes',
     'distributor', 'distributor_bank', 'distributors', 'evidence', 'incidents', 'industries', 'leads', 'logs', 'notify', 'orders', 'overview', 'places', 'promos',
-    'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'runs', 'seo', 'social', 'terms_pending', 'thread', 'threads', 'todos',
-    'unanswered', 'versions', 'visitors', 'whoami'].map((n) => [n, 'staff_read'] as const)
+    'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'runs', 'results', 'seo', 'social', 'terms_pending', 'thread', 'threads', 'todos',
+    'unanswered', 'versions', 'visitors', 'waitlist', 'whoami'].map((n) => [n, 'staff_read'] as const)
 ]);
 
 /** Writes that are not in the site's form action list (src/server/staff-act.ts ACTIONS) but that staff pages make. */

@@ -1,3 +1,4 @@
+import { BookingResults } from './StaffResults';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
@@ -154,6 +155,7 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
             <P quiet>Upload the proof file above first. The advertiser downloads it from their account and approves it.</P>
           </>) : null}
       </Panel>
+      <BookingResults id={b.id} role={role} />
       <Panel title="History">
         {b.history.map((h, i) => <P key={i} quiet>{`${when(h.at)}: ${statusWord(h.from ?? '')} to ${statusWord(h.to)}${h.by ? `, by ${h.by}` : ''}`}</P>)}
         <P quiet>{`${when(b.created_at)}: request sent from the website`}</P>

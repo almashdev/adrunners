@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { startStack } from './stack.ts';
 
-const S = await startStack({ port: Number(process.env.E2E_PORT ?? 3104), db: 'adrunners_e2e' });
+const S = await startStack({ port: Number(process.env.E2E_PORT ?? 3104), db: process.env.E2E_DB ?? 'adrunners_e2e' });
 S.line.number = '+1 555 0100';
 const control = createServer(async (req, res) => {
   const body = await new Promise<string>((r) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => r(b)); });

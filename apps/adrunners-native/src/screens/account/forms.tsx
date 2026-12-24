@@ -6,6 +6,8 @@ import { space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { dollars, EMAIL, requestMissing } from './util';
+import { Availability } from '../results/Availability';
+import { isFull, isTaken, type RequestStart } from '../results/model';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 type Props = { props?: Record<string, string | number | boolean | null> };
@@ -167,23 +169,24 @@ export function AreaLeadForm({ props }: Props) {
 }
 
 /** The slot request: area, slot type, run date, industry, quantity and who to reply to. What is missing is listed beside the send button and nothing typed is lost. */
-export function RequestForm({ props }: Props) {
+export function RequestForm({ props, start = null }: Props & { start?: RequestStart | null }) {
   const opts = useLoad(() => acct.requestOptions(), []);
   const o = opts.data;
   if (!o) return opts.error ? <Note kind="bad">{opts.error}</Note> : <Loading />;
-  return <RequestFormBody o={o} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? '') }} />;
+  return <RequestFormBody o={o} start={start} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? '') }} />;
 }
 
-export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { area: string; run: string; promo: string; ref: string } }) {
-  const [f, setF] = useState({ area: o.areas.some((a) => a.slug === initial.area) ? initial.area : '', run: initial.run, slot: o.slot_types[0]?.id ?? '', industry: '', quantity: '2500', artwork: 'ready', months: '1',
-    promo: initial.promo.toUpperCase().slice(0, 24), referral: initial.ref.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '' });
+export function RequestFormBody({ o, initial, start = null }: { o: RequestOptions; start?: RequestStart | null; initial: { area: string; run: string; promo: string; ref: string } }) {
+  const hold = start?.hold, was = start?.initial ?? {};
+  const [f, setF] = useState({ area: o.areas.some((a) => a.slug === initial.area) ? initial.area : '', run: initial.run, slot: o.slot_types.find((t) => t.id === was.slot)?.id ?? o.slot_types[0]?.id ?? '', industry: was.industry ?? '', quantity: was.quantity ?? '2500', artwork: 'ready', months: '1',
+    promo: initial.promo.toUpperCase().slice(0, 24), referral: initial.ref.slice(0, 12), landing: was.landing ?? false, name: was.name ?? '', business: was.business ?? '', email: was.email ?? '', phone: was.phone ?? '', message: '' });
   const [consent, setConsent] = useState(false); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
   const area = o.areas.find((a) => a.slug === f.area);
   const run = area?.runs.find((r) => r.id === f.run);
   const qty = Math.round(Number(f.quantity));
-  const taken = !!(run && f.industry && f.industry !== 'other' && run.taken.includes(f.industry));
-  const missing = requestMissing({ area: f.area, hasRuns: !!area && area.runs.length > 0, run: f.run, runFull: !!run && run.open_slots < 1, industry: f.industry, taken, qty, qtyMin: o.card.qty_min, qtyMax: o.card.qty_max, name: f.name, business: f.business, email: f.email });
+  const taken = !!run && isTaken(run, f.industry, hold);
+  const missing = requestMissing({ area: f.area, hasRuns: !!area && area.runs.length > 0, run: f.run, runFull: !!run && isFull(run, hold), industry: f.industry, taken, qty, qtyMin: o.card.qty_min, qtyMax: o.card.qty_max, name: f.name, business: f.business, email: f.email });
   const saving = o.bundle_tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100;
   const [delivery, setDelivery] = useState<number | null>(null);
   useEffect(() => {
@@ -202,10 +205,10 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
     setTried(true); setSaid(null);
     if (missing.length) return;
     setBusy(true);
-    const r = await acct.lead({ kind: 'slot_request', area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
+    const r = await acct.lead({ kind: 'slot_request', hold: hold?.token, area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
       config: { tab: 'Distribution', areas: area ? [area.name] : [], distQuantity: qty, frequency: Object.keys(o.card.freq_mult)[0] },
       landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, referral: f.referral.trim().toUpperCase() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
-      message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
+      message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer in the app.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
       service: o.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent });
     setBusy(false);
     if (r.ok && r.data.token) { success(); go(`/my-request/${r.data.token}?sent=1`); } else setSaid({ kind: 'bad', text: r.ok ? 'We could not send that just now. Try again in a moment.' : r.error });
@@ -215,10 +218,11 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
   return (
     <View style={{ gap: space.l }}>
       <Chips label="Area" value={f.area} onChange={(v) => setF((p) => ({ ...p, area: v, run: '' }))} options={o.areas.map((a) => ({ id: a.slug, label: a.name }))} />
-      {area ? <Chips label="Run date" value={f.run} onChange={set('run')} options={area.runs.map((r) => ({ id: r.id, label: runLabel(r), off: r.open_slots < 1 }))} /> : <P quiet>Choose an area first.</P>}
+      {area ? <Chips label="Run date" value={f.run} onChange={set('run')} options={area.runs.map((r) => ({ id: r.id, label: hold?.run_id === r.id ? `${runLabel(r).replace(/ \(.*/, '')} (held for you)` : runLabel(r) }))} /> : <P quiet>Choose an area first.</P>}
       {area && area.runs.length === 0 ? <P quiet>No dates yet, we will suggest one.</P> : null}
       <Chips label="Slot type" value={f.slot} onChange={set('slot')} options={o.slot_types.map((t) => ({ id: t.id, label: t.name }))} />
-      <Chips label="Your industry" value={f.industry} onChange={set('industry')} options={o.industries.map((i) => ({ id: i.id, label: `${i.name}${run && i.id !== 'other' && run.taken.includes(i.id) ? ' (taken on this run)' : ''}`, off: !!run && i.id !== 'other' && run.taken.includes(i.id) }))} />
+      <Chips label="Your industry" value={f.industry} onChange={set('industry')} options={o.industries.map((i) => ({ id: i.id, label: `${i.name}${run && isTaken(run, i.id, hold) ? ' (taken on this run)' : ''}` }))} />
+      <Availability o={o} area={area} run={run} industry={f.industry} who={f} hold={hold} onPick={(a, r) => setF((p) => ({ ...p, area: a, run: r }))} />
       <View style={{ gap: space.xs }}>
         <Field label="How many doors" value={f.quantity} onChangeText={(v) => set('quantity')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
         {delivery !== null && area ? <P quiet>Delivery estimate for {area.name}: {dollars(delivery)}. Printing is priced on top.</P> : null}
@@ -233,7 +237,7 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
         <Field label="Referral code (optional)" value={f.referral} onChangeText={set('referral')} autoCapitalize="characters" maxLength={12} />
         <Text accessibilityRole="link" onPress={() => go('/partners')} style={{ color: c.ink, fontWeight: '600', minHeight: 44, paddingVertical: 10 }}>Our referral program</Text>
       </View>
-      <Chips label="Artwork" value={f.artwork} onChange={set('artwork')} options={[{ id: 'ready', label: 'I have print-ready artwork' }, { id: 'help', label: 'I need help with design' }]} />
+      <Chips label="Artwork" value={f.artwork} onChange={set('artwork')} options={[{ id: 'ready', label: 'I have print-ready artwork' }, { id: 'help', label: 'I need help with design' }, { id: 'self', label: 'I will make it with your designer' }]} />
       <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
       <Field label="Business name" value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
       <View>

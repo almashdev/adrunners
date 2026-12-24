@@ -27,6 +27,21 @@
       ]
     },
     {
+      "title": "QR codes and campaign pages",
+      "scenes": [
+        {
+          "caption": "Every booking has its own counted QR code. Set where it leads on the booking page before the piece is printed.",
+          "points": [
+            "Secure web addresses only",
+            "The address can change later, the printed code cannot"
+          ]
+        },
+        {
+          "caption": "A first campaign page opens a To-do to check it. Read every word and phone number, then press Approve and publish, or Send back with a note."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {
@@ -152,6 +167,16 @@
       ],
       "answer": 2,
       "explain": "Approve artwork comes before Mark as printed."
+    },
+    {
+      "prompt": "An advertiser published their first campaign page. What do you do?",
+      "options": [
+        "Nothing, it is live already",
+        "Check it, then approve it or send it back with a note",
+        "Delete it"
+      ],
+      "answer": 1,
+      "explain": "Each page is checked once. Later edits go live at once."
     }
   ]
 }

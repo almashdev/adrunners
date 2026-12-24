@@ -16,7 +16,7 @@ const h = 'font-display text-xl font-bold text-black'
 const input = 'min-h-[48px] w-full rounded-xl border border-border bg-white px-3.5 text-base text-black focus:border-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/20'
 const main = 'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-60'
 const quiet = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-semibold text-black hover:border-mid'
-const Said = ({ a }: { a: Answer | null }) => <p aria-live="polite" className={`text-sm font-semibold ${a && !a.ok ? 'text-red-700' : 'text-emerald-800'}`}>{a?.message}</p>
+const SaidLine = ({ a }: { a: Answer | null }) => <p aria-live="polite" className={`text-sm font-semibold ${a && !a.ok ? 'text-red-700' : 'text-emerald-800'}`}>{a?.message}</p>
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return <div className="rounded-xl bg-white p-3 ring-1 sm:p-4 ring-inset ring-black/5"><dt className="text-sm text-mid">{label}</dt><dd className="mt-1 whitespace-nowrap font-display text-xl font-extrabold tabular-nums sm:text-2xl tracking-tight text-black">{value}</dd>{sub && <dd className="text-xs text-mid">{sub}</dd>}</div>
@@ -61,7 +61,7 @@ export function CodeCard({ who, r, onChange }: { who: OwnerRef; r: Results; onCh
           {([['url', 'My website'], ['page', 'My campaign page']] as const).map(([v, l]) => <label key={v} className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border px-4 text-sm font-semibold focus-within:ring-2 focus-within:ring-brand ${target === v ? 'border-brand-dark bg-brand-light text-black' : 'border-border bg-white text-mid'}`}><input type="radio" name="qr-target" className="sr-only" checked={target === v} onChange={() => setTarget(v)} />{l}</label>)}</div></fieldset>}
         {target === 'url' && <div><label htmlFor="qr-url" className="block text-sm font-semibold text-black">Web address</label><input id="qr-url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={500} placeholder="yourbusiness.ca" className={`${input} mt-1`} value={url} onChange={(e) => setUrl(e.target.value)} /></div>}
         <div className="flex flex-wrap items-center gap-3"><button type="submit" className={main} disabled={busy}>{busy ? 'Saving' : 'Save'}</button>{!nowhere && <a href={r.target === 'page' && r.page?.status === 'live' ? `/c/${r.page.slug}` : r.url ?? `/c/${r.page?.slug}`} target="_blank" rel="noopener noreferrer" className={quiet}>Open it<ExternalLink aria-hidden="true" className="size-4" /></a>}</div>
-        <Said a={said} />
+        <SaidLine a={said} />
       </form>
     </section>
   )
@@ -78,7 +78,7 @@ function Outcome({ who, r, onChange }: { who: OwnerRef; r: Results; onChange: (d
         <div className="flex-1 basis-32"><label htmlFor="oc-value" className="block text-sm font-semibold text-black">Average job ($)</label><input id="oc-value" inputMode="decimal" className={`${input} mt-1`} value={value} onChange={(e) => setValue(e.target.value)} /></div>
         <button type="submit" className={main} disabled={busy}>{busy ? 'Saving' : 'Work it out'}</button>
       </form>
-      <Said a={said} />
+      <SaidLine a={said} />
       {n.earned_cents !== null && <p className="mt-4 text-lg text-black" data-testid="return"><strong className="font-display text-2xl font-extrabold tabular-nums">{dollarsCents(n.earned_cents)}</strong> in work{n.paid_cents > 0 ? <> from {dollarsCents(n.paid_cents)} spent{times !== null ? <>. That is <strong>${times.toLocaleString('en-CA')} back for every $1</strong>.</> : '.'}</> : '.'}</p>}
     </section>
   )
