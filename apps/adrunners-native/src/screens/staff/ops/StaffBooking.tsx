@@ -68,7 +68,7 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
       <Panel title="Next step">
-        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} kind={to === 'cancelled' ? 'danger' : 'primary'} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
+        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} kind={to === 'cancelled' ? 'danger' : to === 'requested' ? 'quiet' : 'primary'} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
       </Panel>
       <Panel title="Notes">
         <ActForm title="Add note" action="booking_note" extra={{ id: b.id }} fields={[{ name: 'note', label: 'Note', kind: 'textarea', required: true, max: 2000, hint: 'What was said, what is next' }]} onDone={reload} />

@@ -14,7 +14,7 @@ export function StaffSignIn() {
     setBusy(false);
   }
   return (
-    <Screen>
+    <Screen narrow>
       <IconDot name="shield-check" size={52} />
       <Header title={`${BRAND.name} staff`} />
       <P>Staff sign in at the Almash hub with two steps: your password, then your second step.</P>

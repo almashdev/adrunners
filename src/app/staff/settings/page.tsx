@@ -8,7 +8,7 @@ import { AreaMapUpload } from '@/features/staff/AreaMapUpload'
 import { Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'
 
-interface Settings { settings: Array<{ key: string; value: string | number | boolean; label: string; section: string }>
+interface Settings { settings: Array<{ key: string; value: string | number | boolean | object; label: string; section: string }>
   areas: Array<{ id: string; name: string; dist_mult: number; households: number | null; dwellings_houses: number | null; data_source: string | null; active: boolean; slug: string; map_type: string | null; map_label: string | null }>
   rates: Array<{ kind: string; key: string; value: number }>; staff: Array<{ id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }>
   audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
@@ -33,6 +33,7 @@ export default async function SettingsPage() {
                     <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`s-${x.key}`}>{x.label}</label>
                       {typeof x.value === 'boolean'
                         ? <select id={`s-${x.key}`} name="value" defaultValue={String(x.value)} className={sinput}><option value="true">On</option><option value="false">Off</option></select>
+                        : typeof x.value === 'object' ? <textarea id={`s-${x.key}`} name="value" defaultValue={JSON.stringify(x.value)} rows={2} spellCheck={false} className={`${sinput} font-mono text-sm`} />
                         : <input id={`s-${x.key}`} name="value" defaultValue={String(x.value)} inputMode={typeof x.value === 'number' ? 'decimal' : undefined} className={sinput} />}</div>
                   </Act>
                 </li>

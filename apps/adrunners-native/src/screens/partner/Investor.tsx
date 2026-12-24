@@ -52,7 +52,7 @@ export function SignInForm({ note }: { note?: 'sent' | 'out' | 'link' | null }) 
     }
   }
   return (
-    <Screen>
+    <Screen narrow>
       <H1>{SIGN_IN.title(BRAND.name)}</H1>
       {shown ? <Note kind={shown.kind}>{shown.text}</Note> : null}
       <Card>
@@ -92,7 +92,7 @@ export function InvestorLink({ params }: RouteProps) {
   }, [params.token]);
   if (state === 'bad') return <SignInForm note="link" />;
   return (
-    <Screen>
+    <Screen narrow>
       <H1>{SIGN_IN.title(BRAND.name)}</H1>
       {state === 'busy' ? <P quiet>Signing you in</P> : <><Note kind="ok">You are signed in.</Note><Button title="Open my portal" onPress={goBack} /></>}
     </Screen>
@@ -119,12 +119,12 @@ function useDocOpener() {
 }
 
 function sectionRows(sections: DocSection[], o: ReturnType<typeof useDocOpener>, empty: string): PageRow[] {
-  if (!sections.length) return [{ key: 'empty', node: <P quiet>{empty}</P> }];
+  if (!sections.length) return [{ key: 'empty', wide: true, node: <P quiet>{empty}</P> }];
   return sections.map((s) => ({ key: `s-${s.key}`, node: (
     <Card><Heading>{s.label}</Heading>{s.items.map((d) => <DocRow key={d.id} d={d} busy={o.busy === d.id} onOpen={() => o.open(d.id)} />)}</Card>) }));
 }
 function feedRows(heading: string, lead: string | null, feed: FeedRow[], empty: string, key = 'feed'): PageRow[] {
-  return [{ key, node: (
+  return [{ key, wide: true, node: (
     <Card><Heading>{heading}</Heading>
       {lead ? <P quiet>{lead}</P> : null}
       {feed.length ? feed.map((f) => <View key={f.id} style={{ gap: space.xs, paddingVertical: space.xs }}><P>{f.title}</P><P quiet>{f.when}</P><Lines lines={f.points} /></View>) : <P quiet>{empty}</P>}
@@ -142,9 +142,9 @@ export function InvestorHome(_p: RouteProps) {
   const rows: PageRow[] = data ? [
     ...(o.err ? [{ key: 'oe', node: <Note kind="bad">{o.err}</Note> }] : []),
     ...sectionRows(limitSections(data.sections, data.latestLimit), o, 'The documents are being prepared. Each one is emailed to you as it is added.'),
-    { key: 'all', node: <Button kind="quiet" title="Every document" onPress={() => go('/investor/documents')} /> },
+    { key: 'all', wide: true, node: <Button kind="quiet" title="Every document" onPress={() => go('/investor/documents')} /> },
     ...feedRows(data.feedHeading, null, data.feed, FEED_EMPTY),
-    { key: 'every', node: <Button kind="quiet" title="Every update" onPress={() => go('/investor/updates')} /> }
+    { key: 'every', wide: true, node: <Button kind="quiet" title="Every update" onPress={() => go('/investor/updates')} /> }
   ] : [];
   return <PullPage header={data ? <Header title={data.title} lead={'lead' in data ? String(data.lead) : undefined} /> : null} rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
@@ -191,7 +191,7 @@ export function InvestorUpdates(_p: RouteProps) {
 export function InvestorAccount() {
   const [busy, setBusy] = useState(false);
   return (
-    <Screen>
+    <Screen narrow>
       <Header title="Account" lead={`You are signed in to the ${BRAND.name} investor portal on this phone.`} />
       <Group>
         <Row icon="file-text" title="Documents" onPress={() => go('/investor/documents')} />

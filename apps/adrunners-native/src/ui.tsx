@@ -161,12 +161,12 @@ export function useSides() {
 }
 /** A page: cream ground, readable width on a tablet, clear of the home bar and the keyboard, pull to refresh when `onRefresh` is given.
  *  `foot` stays under the scroll (a main action near the thumb). */
-export function Screen({ children, scroll = true, pad = true, onRefresh, refreshing, foot, scrollRef }: { children: ReactNode; scroll?: boolean; pad?: boolean; onRefresh?: () => unknown; refreshing?: boolean; foot?: ReactNode; scrollRef?: Ref<ScrollView> }) {
+export function Screen({ children, scroll = true, pad = true, onRefresh, refreshing, foot, scrollRef, narrow }: { children: ReactNode; /** a short form: a readable width on a tablet */ narrow?: boolean; scroll?: boolean; pad?: boolean; onRefresh?: () => unknown; refreshing?: boolean; foot?: ReactNode; scrollRef?: Ref<ScrollView> }) {
   const { c } = useTheme();
   const { max } = useWide();
   const side = useSides();
   const [busy, setBusy] = useState(false);
-  const inner: ViewStyle = { width: '100%', maxWidth: max, alignSelf: 'center', padding: pad ? space.l : 0, gap: space.l };
+  const inner: ViewStyle = { width: '100%', maxWidth: narrow ? 560 : max, alignSelf: 'center', padding: pad ? space.l : 0, gap: space.l };
   const sides = { flex: 1, backgroundColor: c.bg, paddingLeft: side.left, paddingRight: side.right } as const;
   if (!scroll) return <View style={sides}><View style={[inner, { flex: 1, paddingBottom: 0 }]}>{children}</View></View>;
   const pull = onRefresh ? async () => { setBusy(true); try { await onRefresh(); } finally { setBusy(false); } } : undefined;
@@ -371,7 +371,7 @@ export function Fold({ title, children, open: start = false, icon, detail }: { t
 /** react-native-web draws a focus outline inside the field's own ring; phones have none. */
 const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {};
 const s = StyleSheet.create({
-  btn: { minHeight: 50, flexDirection: 'row', gap: space.s, paddingHorizontal: space.l, paddingVertical: space.s, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  btn: { minHeight: 50, flexDirection: 'row', gap: space.s, paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   btnSmall: { minHeight: HIT, paddingHorizontal: space.m },
   btnText: { fontSize: type.body, lineHeight: 21, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   label: { fontSize: type.small + 1, fontWeight: '600' },

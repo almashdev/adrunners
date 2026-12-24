@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Card, Columns, H1, H2, KV, Note, P, Screen, Sheet, success } from '../../ui';
+import { Button, Card, Columns, H1, H2, KV, Note, P, Pair, Screen, Sheet, success } from '../../ui';
 import { space } from '../../theme';
 import type { Value } from './api';
 import { staffApi } from './session';
@@ -30,7 +30,7 @@ export function StaffDetail({ title, sub, status, sections, actions = [], onChan
         {sections.map((s) => { const rows = s.rows.filter(([, v]) => v !== null && v !== undefined && v !== ''); return <Card key={s.title}><H2>{s.title}</H2>{rows.length ? <View>{rows.map(([k, v], i) => <KV key={k} k={k} v={v} last={i === rows.length - 1} />)}</View> : null}{s.children}</Card>; })}
         {children}
       </Columns>
-      <View style={{ gap: space.s }}>{actions.map((a) => <Button key={`${a.name}:${a.label}`} kind={a.kind ?? 'quiet'} title={a.label} busy={busy && ask === a} onPress={() => (a.confirm ? setAsk(a) : run(a))} />)}</View>
+      <Pair>{actions.map((a) => <Button key={`${a.name}:${a.label}`} kind={a.kind ?? 'quiet'} title={a.label} busy={busy && ask === a} onPress={() => (a.confirm ? setAsk(a) : run(a))} />)}</Pair>
       <Sheet open={ask !== null} onClose={() => setAsk(null)} title={ask?.label ?? ''}>
         <P>{ask?.confirm ?? ''}</P>
         <Button title={ask?.label ?? 'Confirm'} busy={busy} onPress={() => (ask ? run(ask) : undefined)} />

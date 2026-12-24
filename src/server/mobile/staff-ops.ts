@@ -180,6 +180,15 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       try { await rpc('bug_report_update', { p_by: s.id, p: { id: text('id', 36), status: text('status', 20), note: text('note', 8000), fixed_in: text('fixed_in', 40) } }); return ctx.ok({ message: 'Saved.' }); }
       catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
     }
+    case 'POST /staff/ops/bug-report-new': {
+      const b = await readJson(ctx.req);
+      const text = (k: string, max: number) => (typeof b?.[k] === 'string' ? (b[k] as string).trim().slice(0, max) : '');
+      try {
+        const out = await rpc<{ number: string }>('bug_report_create', { p_by: s.id, p: { portal: 'staff', page_path: '/staff', happened: text('happened', 4000), expected: text('expected', 2000), steps: text('steps', 2000), severity: text('severity', 20),
+          context: { app: text('platform', 10) || 'phone', screen: text('screen', 80), build: ctx.req.headers.get('x-adrunners-build')?.slice(0, 10) ?? '' } } });
+        return ctx.ok({ message: `Sent as ${out.number}. An Admin looks at it next.` });
+      } catch (e) { return ctx.fail(said(e, 'The report was not sent. Try again.'), 'refused', 422); }
+    }
     case 'GET /staff/ops/deck': return ctx.ok({ deck, updates: updates as DeckUpdate[] });
     case 'GET /staff/ops/investors': {
       try { return ctx.ok(await adminRead(investorDeps(), s.id)); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }

@@ -214,7 +214,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 
 1. **Visitors** shows the last 24 hours from the site's own beacon: no cookies and no addresses. Sales and Admin also see **Lens** there: clicks, heat maps and replays of people who chose **OK** in the cookie notice.
 2. **Alerts** shows new requests and leads for you. Press **Mark all as read** when you have seen them.
-3. See something wrong? Press **Report a bug** at the top of any page, say what happened, choose how bad it is and send it.
+3. See something wrong? Press **Report a bug** at the top of any page, say what happened, choose how bad it is and send it. In the app, open **More** and press **Report a problem**.
 
 ## If something goes wrong {#trouble}
 > kind: reference

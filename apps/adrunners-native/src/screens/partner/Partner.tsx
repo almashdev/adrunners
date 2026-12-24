@@ -116,7 +116,7 @@ export function DistributorHome({ part }: { part: 'statement' | 'bank' }) {
 /** The partner portals' last tab: take this page off the phone. */
 export function PartnerAccount({ kind }: { kind: PartnerKind }) {
   return (
-    <Screen>
+    <Screen narrow>
       <H1>Account</H1>
       <Card>
         <P>Your page is kept on this phone only. Removing it does not change anything on our side; open the link in your email to add it again.</P>

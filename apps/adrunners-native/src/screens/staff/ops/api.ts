@@ -29,6 +29,7 @@ export function createOpsApi({ get, post }: Client) {
     heal: () => get<Record<string, unknown>>('/staff/ops/heal'),
     healAct: (b: { what: 'resolve' | 'save_fix' | 'toggle'; incident?: string; note?: string; action?: string; id?: string; enabled?: boolean }) => post<Msg>('/staff/ops/heal-act', b),
     bugReports: <T>(id?: string) => get<T>(`/staff/ops/bug-reports${query({ id })}`),
+    bugReportNew: (b: { happened: string; expected: string; steps: string; severity: string; screen: string; platform: string }) => post<Msg>('/staff/ops/bug-report-new', b),
     bugReportSave: (b: { id: string; status: string; note: string; fixed_in: string }) => post<Msg>('/staff/ops/bug-report', b),
     deck: () => get<{ deck: unknown; updates: unknown[] }>('/staff/ops/deck'),
     investors: () => get<Record<string, unknown>>('/staff/ops/investors'),

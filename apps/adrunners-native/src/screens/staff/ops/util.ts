@@ -15,7 +15,7 @@ export const opts = (o: Record<string, string>): Array<{ value: string; label: s
 export const PARTNER_KINDS: Record<string, string> = { print_shop: 'Print shop', agency: 'Marketing agency', association: 'Business association or BIA', business: 'Local business', other: 'Other' };
 export const PAYOUT_METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' };
 export const BOOKING_STATUSES = ['requested', 'quoted', 'booked', 'artwork_ok', 'printed', 'delivered', 'cancelled'];
-export const MOVE_LABEL: Record<string, string> = { quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' };
+export const MOVE_LABEL: Record<string, string> = { requested: 'Back to requested', quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' };
 export const RUN_MOVE: Record<string, string> = { printing: 'Send to print', out: 'Out for delivery', done: 'Mark as done' };
 export const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' };
 export const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' };
@@ -32,7 +32,9 @@ export const RATE_KIND: Record<string, string> = { print_base: 'Print, dollars p
 export const partnerStatus = (s: string): string => (s === 'active' ? 'approved' : s === 'pending' ? 'new' : s);
 
 /** The setting's type, as the site's form sends it with setting_set. */
-export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' => (typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : 'string');
+export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' | 'object' => (typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : v !== null && typeof v === 'object' ? 'object' : 'string');
+/** A setting as the text in its field. A list or a group of values is shown as JSON, as on the site. */
+export const settingText = (v: unknown): string => (settingKind(v) === 'object' ? JSON.stringify(v) : String(v ?? ''));
 /** The advertiser rows' title, as the site picks it. */
 export const advertiserName = (a: { business_name: string | null; contact_name: string | null; email: string | null }): string => a.business_name ?? a.contact_name ?? a.email ?? 'Closed account';
 /** Blocking details first (the site's sort on /staff/data-checks). */

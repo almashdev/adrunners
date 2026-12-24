@@ -97,7 +97,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
         </Panel>) : null}
       {ops ? (
         <Panel title="Edit">
-          <ActForm title="Save" action="distributor_save" extra={{ id: d.id }} onDone={reload}
+          <ActForm title="Change the details" send="Save" action="distributor_save" extra={{ id: d.id }} onDone={reload}
             initial={{ name: d.name, email: d.email ?? '', phone: d.phone ?? '', status: d.status, payout_method: d.payout_method, payout_email: d.payout_email ?? '', rate: centsToDollars(d.rate_per_1000_cents), note: d.note ?? '' }}
             fields={[{ name: 'name', label: 'Name', max: 120 }, { name: 'email', label: 'Email', kind: 'email', max: 200 }, { name: 'phone', label: 'Phone', kind: 'phone', max: 40 },
               { name: 'status', label: 'State', kind: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }, { value: 'ended', label: 'Ended' }] },

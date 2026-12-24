@@ -6,6 +6,7 @@ import { parseBankLines } from '@/lib/bank-lines';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
 import { door, type DoorCall, type DoorStaff } from './staff';
+import { sameShape } from '@/server/setting-shape';
 
 // The staff writes, shared by the site's form actions (src/server/actions/staff.ts, recon.ts) and the native app
 // (POST /api/m/v1/staff/do, src/server/mobile/staff.ts), so a rule lives in one place.
@@ -94,7 +95,15 @@ export async function runAct(staff: DoorStaff, name: string, form: Fields): Prom
     // the value keeps the type the setting already has; the database refuses a change of type
     const raw = String(p.value ?? ''), kind = String(form.get('_kind') ?? 'string');
     p.value = kind === 'number' ? Number(raw) : kind === 'boolean' ? raw === 'true' : raw;
-    if (kind === 'number' && !Number.isFinite(p.value as number)) return { ok: false, message: 'That setting needs a number.' };
+    if (kind === 'number' && (!raw.trim() || !Number.isFinite(p.value as number))) return { ok: false, message: 'That setting needs a number.' };
+    if (kind === 'object') {
+      // a list or a group of values: it must read as JSON and keep the form it has now
+      try { p.value = JSON.parse(raw); } catch { return { ok: false, message: 'That list does not read. Check the brackets, commas and quotes.' }; }
+      try {
+        const old = (await door<{ settings: Array<{ key: string; value: unknown }> }>(staff, 'admin_read', 'settings')).settings.find((x) => x.key === p.key);
+        if (!old || !sameShape(old.value, p.value)) return { ok: false, message: 'Keep the same form as before: the same number of values in each line and the same names.' };
+      } catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
+    }
   }
   try {
     const out = await door<{ mail?: unknown } | null>(staff, spec.call, name, p);

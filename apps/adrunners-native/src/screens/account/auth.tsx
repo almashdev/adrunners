@@ -50,7 +50,7 @@ export function SignInScreen({ path }: RouteProps) {
     setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error });
   }
   return (
-    <Page>
+    <Page narrow>
       <H1>Sign in</H1>
       <P quiet>See your slot requests, your run dates and your artwork in one place.</P>
       {q.out ? <Note kind="ok">You are signed out.</Note> : null}
@@ -89,7 +89,7 @@ export function SignUpScreen(_: RouteProps) {
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const done = said?.kind === 'ok';
   return (
-    <Page>
+    <Page narrow>
       <H1>Create your account</H1>
       <P quiet>Use the email address you sent your slot request with and your requests appear in your account.</P>
       {opts.data && !(opts.data.open && opts.data.password) ? <Note kind="warn">Accounts open soon. Until then, follow your request with the link in your confirmation email.</Note> : done ? <Says said={said} /> : (
@@ -118,7 +118,7 @@ export function ResetPasswordScreen(_: RouteProps) {
     setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error });
   }
   return (
-    <Page>
+    <Page narrow>
       <H1>Choose a new password</H1>
       <P quiet>Tell us your email address and we send a link that lets you choose a new password.</P>
       <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} enterKeyHint="send" onSubmitEditing={send} />
@@ -142,7 +142,7 @@ export function ConfirmScreen({ path }: RouteProps) {
   const nav = useNavigation();
   const ok = /^[A-Za-z0-9_-]{16,200}$/.test(q.t ?? '') && q.k in CONFIRM_WORDS;
   const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
-  if (!ok) return <Page><H1>That link did not work</H1><Note kind="bad">That link has expired or was already used. Ask for a new one.</Note><Button title="Go to sign in" onPress={() => go('/sign-in?why=link')} /></Page>;
+  if (!ok) return <Page narrow><H1>That link did not work</H1><Note kind="bad">That link has expired or was already used. Ask for a new one.</Note><Button title="Go to sign in" onPress={() => go('/sign-in?why=link')} /></Page>;
   const [title, body, button] = CONFIRM_WORDS[q.k]!;
   async function run() {
     setBusy(true); setSaid(null);
@@ -153,7 +153,7 @@ export function ConfirmScreen({ path }: RouteProps) {
     setBusy(false);
     nav.dispatch(StackActions.replace('Route', { path: q.k === 'recovery' ? '/account/password' : safeNext(q.next) }));
   }
-  return <Page><H1>{title}</H1><P quiet>{body}</P><Says said={said} /><Button title={button} onPress={run} busy={busy} /></Page>;
+  return <Page narrow><H1>{title}</H1><P quiet>{body}</P><Says said={said} /><Button title={button} onPress={run} busy={busy} /></Page>;
 }
 
 /** The new password step: works for 15 minutes after the reset link (the short-lived key is kept in memory only). */
@@ -172,7 +172,7 @@ export function PasswordScreen(_: RouteProps) {
     nav.dispatch(StackActions.replace('Route', { path: '/account?saved=password' }));
   }
   return (
-    <Page>
+    <Page narrow>
       <H1>Choose a new password</H1>
       <P quiet>This page works for 15 minutes after you open the link from your email.</P>
       <Field label="New password (10 characters or more)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" maxLength={200} enterKeyHint="done" onSubmitEditing={save} />

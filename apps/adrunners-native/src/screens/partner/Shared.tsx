@@ -18,7 +18,7 @@ export function useLoad<T>(fn: () => Promise<Answer<T>>, onAuth?: () => void) {
   return { data, err, reload: load };
 }
 
-export interface PageRow { key: string; node: ReactNode }
+export interface PageRow { key: string; node: ReactNode; /** keeps the whole width on a tablet */ wide?: boolean }
 /** One screen: a header, then rows (two columns on a tablet), pull to refresh, search in sight, a loading skeleton and the error with a way to try again. */
 export function PullPage({ rows, header, loading, err, onRefresh, onTryAgain, hasSearch, search, onSearch }: {
   rows: PageRow[]; loading: boolean; err: string | null; onRefresh: () => Promise<unknown>; onTryAgain?: () => void;
@@ -29,7 +29,7 @@ export function PullPage({ rows, header, loading, err, onRefresh, onTryAgain, ha
       {header}
       {err && rows.length ? <Note kind="warn">{`${err} The page shows what loaded last.`}</Note> : null}
       {hasSearch && rows.length ? <SearchField value={search ?? ''} onChange={onSearch ?? (() => {})} /> : null}
-      {rows.length ? <Columns>{rows.map((r, i) => <Enter key={r.key} index={i}>{r.node}</Enter>)}</Columns> : err ? <Failed text={err} onRetry={onTryAgain ?? (() => { void onRefresh(); })} /> : loading ? <Skeleton cards={4} /> : null}
+      {rows.length ? <Columns>{rows.map((r, i) => (r.wide ? <View key={r.key}>{r.node}</View> : <Enter key={r.key} index={i}>{r.node}</Enter>))}</Columns> : err ? <Failed text={err} onRetry={onTryAgain ?? (() => { void onRefresh(); })} /> : loading ? <Skeleton cards={4} /> : null}
     </Screen>
   );
 }

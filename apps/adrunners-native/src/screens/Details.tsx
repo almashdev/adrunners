@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import { go } from '../nav';
 import { longDate, money, type Check, type Rewards } from '../api';
 import { api } from '../session';
@@ -29,7 +29,7 @@ export function Details({ back }: { back: () => void }) {
   }
   return (
     <Screen onRefresh={load}>
-      <Button kind="ghost" small icon="chevron-left" title="Back" onPress={back} />
+      <View style={{ alignItems: 'flex-start' }}><Button kind="ghost" small icon="chevron-left" title="Back" onPress={back} /></View>
       <Header title="Details and rewards" lead="What we still need from you, and what you have earned." />
       {msg ? <Note kind={msg.kind}>{msg.text}</Note> : null}
       {checks === null ? (err ? <Failed text={err} onRetry={load} /> : <Skeleton cards={2} />) : (

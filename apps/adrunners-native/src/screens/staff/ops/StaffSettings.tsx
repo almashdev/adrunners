@@ -8,9 +8,9 @@ import { when } from '../words';
 import { opsApi } from './native';
 import { AreaMap } from './AreaMap';
 import { ActButton, ActForm, OpsPage, Panel } from './parts';
-import { RATE_KIND, ROLE_WORD, settingKind } from './util';
+import { RATE_KIND, ROLE_WORD, settingKind, settingText } from './util';
 
-interface Settings { settings: Array<{ key: string; value: string | number | boolean; label: string; section: string }>
+interface Settings { settings: Array<{ key: string; value: string | number | boolean | object; label: string; section: string }>
   areas: Array<{ id: string; name: string; dist_mult: number; households: number | null; dwellings_houses: number | null; data_source: string | null; active: boolean; slug: string; map_type: string | null; map_label: string | null }>
   rates: Array<{ kind: string; key: string; value: number }>; staff: Array<{ id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }>
   audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
@@ -19,7 +19,7 @@ const WORD = { now: 'At once', digest: 'Daily email', off: 'Off' } as const;
 
 /** One setting: its own value, its own Save, with the type it already has (the database refuses a change of type). */
 function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: () => void }) {
-  const [v, setV] = useState(String(s.value));
+  const [v, setV] = useState(settingText(s.value));
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
   async function save(value: string) {
@@ -34,8 +34,8 @@ function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: ()
         <SwitchRow label={s.label} value={v === 'true'} disabled={busy} onChange={(on) => { setV(String(on)); save(String(on)); }} />
       ) : (
         <>
-          <Field label={s.label} value={v} onChangeText={setV} keyboardType={typeof s.value === 'number' ? 'decimal-pad' : 'default'} />
-          {v === String(s.value) ? null : <Button small title="Save" busy={busy} onPress={() => save(v)} />}
+          <Field label={s.label} value={v} onChangeText={setV} keyboardType={typeof s.value === 'number' ? 'decimal-pad' : 'default'} {...(settingKind(s.value) === 'object' ? { multiline: true, autoCapitalize: 'none' as const, autoCorrect: false } : {})} />
+          {v === settingText(s.value) ? null : <Button small title="Save" busy={busy} onPress={() => save(v)} />}
         </>)}
       {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
     </View>

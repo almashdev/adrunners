@@ -10,24 +10,24 @@ import { useBack } from '../../Offline';
 export const acct: AccountApi = accountApi(api);
 
 /** One page of a form: scrolls, lifts above the keyboard, pull to refresh when a reload is given. */
-export function Page({ children, reload }: { children: ReactNode; reload?: () => unknown; busy?: boolean }) { return <Screen onRefresh={reload}>{children}</Screen>; }
+export function Page({ children, reload, narrow }: { children: ReactNode; narrow?: boolean; reload?: () => unknown; busy?: boolean }) { return <Screen onRefresh={reload} narrow={narrow}>{children}</Screen>; }
 
 /** Loads once, again on pull. `error` is the server's plain words; `missing` is true for a link that is not valid. */
 export function useLoad<T>(fn: () => Promise<{ ok: true; data: T } | { ok: false; error: string; code: string }>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [missing, setMissing] = useState(false);
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(true);
   const load = useCallback(async () => {
     setBusy(true);
     const r = await fn();
     setBusy(false);
-    if (r.ok) { setData(r.data); setError(null); setMissing(false); } else { setError(r.error); setMissing(r.code === 'not_found'); }
+    if (r.ok) { setData(r.data); setError(null); setCode(''); } else { setError(r.error); setCode(r.code); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   useBack(load);
-  return { data, error, missing, busy, load, setData };
+  return { data, error, missing: code === 'not_found', auth: code === 'auth', busy, load, setData };
 }
 
 export const Loading = () => <><Skeleton lines={2} height={26} /><Skeleton cards={3} /></>;

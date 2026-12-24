@@ -10,7 +10,7 @@ const SHAPE = { path: Path, circle: Circle, rect: Rect, line: Line, polyline: Po
 export function Icon({ name, size = 20, color, stroke = 2, fill = 'none' }: { name: IconName; size?: number; color?: string; stroke?: number; fill?: string }) {
   const { c } = useTheme();
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color ?? c.text} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color ?? c.text} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {ICONS[name].map(([shape, attrs], i) => { const S = SHAPE[shape]!; return <S key={i} {...(attrs as Record<string, string>)} />; })}
     </Svg>
   );

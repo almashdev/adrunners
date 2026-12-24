@@ -157,7 +157,7 @@ registerPage('/areas/:slug', async ({ params, origin }) => {
   const area = site.areas.find((a) => a.slug === params.slug);
   if (!area) return null;
   const blocks: Block[] = [
-    hero(`${area.icon ? `${area.icon} ` : ''}${area.name}`, area.headline, area.intro, [{ label: 'Start a Campaign', href: '/contact' }]),
+    hero(area.name, area.headline, area.intro, [{ label: 'Start a Campaign', href: '/contact' }]),
     h2(`Open runs in ${area.name}`),
     p('One business per industry on each run. Pick a date to ask for your slot.'),
     ...runCards(area)

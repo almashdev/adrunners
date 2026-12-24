@@ -61,7 +61,7 @@ function ThreadView({ id, canSend, lineOn }: { id: string; canSend: boolean; lin
     <Page title={d?.person.name ?? d?.phone ?? 'Thread'} busy={busy} onRefresh={reload} err={err} loaded={d !== null}>
       {d ? (
         <>
-          <P quiet>{[d.person.business_name, d.phone].filter(Boolean).join(', ')}{d.opted_out ? '. Opted out of marketing texts (STOP).' : ''}</P>
+          <P quiet>{[d.person.business_name, d.person.name ? d.phone : null].filter(Boolean).join(', ')}{d.opted_out ? ' Opted out of marketing texts (STOP).' : ''}</P>
           <Pair>
             <Button icon="phone" title="Call" onPress={() => Linking.openURL(`tel:${d.phone}`)} />
             <Button kind="quiet" title="All threads" onPress={() => go('/staff/phone')} />

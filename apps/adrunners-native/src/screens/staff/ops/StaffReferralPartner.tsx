@@ -72,7 +72,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
               </Panel>) : null}
             {admin || me.role === 'sales' ? (
               <Panel title="Edit">
-                <ActForm title="Save" action="referral_partner_save" extra={{ id: p.id }} onDone={reload}
+                <ActForm title="Change the details" send="Save" action="referral_partner_save" extra={{ id: p.id }} onDone={reload}
                   initial={{ kind: p.kind, business_name: p.business_name, contact_name: p.contact_name ?? '', email: p.email ?? '', phone: p.phone ?? '', city: p.city ?? '', payout_method: p.payout_method, payout_email: p.payout_email ?? '', rate_kind: p.rate_kind, flat: centsToDollars(p.flat_cents), percent: String(p.rate_bp / 100), staff_note: p.staff_note ?? '' }}
                   fields={[{ name: 'kind', label: 'Kind', kind: 'select', options: opts(PARTNER_KINDS) }, { name: 'business_name', label: 'Business name', max: 120 }, { name: 'contact_name', label: 'Contact name', max: 120 }, { name: 'email', label: 'Email', kind: 'email', max: 200 },
                     { name: 'phone', label: 'Phone', kind: 'phone', max: 40 }, { name: 'city', label: 'City', max: 80 },

@@ -13,7 +13,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 ## Prices and the rate card {#settings}
 > blurb: What the calculator and the estimates use.
 
-1. Open **Settings**. Change a value and press **Save** beside it.
+1. Open **Settings**. Change a value and press **Save** beside it. A list, such as the bundle steps, is shown between brackets: change the numbers and keep the same form.
 2. The **Rate card** holds the print price per piece and the multipliers for colour, sides, paper, quantity breaks and frequency.
 3. Runs: the advertiser slots per run, the day of the month a run goes out and how many months are planned ahead.
 4. Payments: the HST rate, the days a quote can be paid, when the one reminder goes, the Finance refund limit and the version of the advertising terms. Change the terms version whenever the terms page changes.

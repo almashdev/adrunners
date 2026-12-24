@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { go } from '../../nav';
-import { authChanged } from '../../nav';
+import { authChanged, go, goBack } from '../../nav';
 import { api, setToken } from '../../session';
 import { turnOffAlerts } from '../../push';
 import { money, longDate } from '../../api';
-import { Badge, Button, Empty, Field, H1, Note, P, success, useTheme } from '../../ui';
+import { Badge, Button, Columns, Failed, Field, H1, H2, Note, P, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { Details } from '../Details';
@@ -107,16 +106,20 @@ export function AccountScreen({ path }: RouteProps) {
   const d = a.data;
   if (sub === 'details') return <Details back={() => setSub('main')} />;
   async function signOut() { await turnOffAlerts().catch(() => {}); await api.signOut(); await setToken(null); authChanged(); go('/sign-in?out=1'); }
+  const gone = async () => { await turnOffAlerts().catch(() => {}); await setToken(null); authChanged(); setSaid(null); go('/?account=deleted'); };
+  // "Delete my account" in Settings lands on the one thing asked for
+  if (d && q.delete === '1') return <Page narrow><H1>Delete my account</H1><P quiet>Signed in as {d.email}.</P><Delete start onGone={gone} /><Button kind="quiet" title="Keep my account" onPress={goBack} /></Page>;
+  if (!d && a.auth) return <Page narrow reload={a.load}><H1>Your account</H1><P quiet>{a.error}</P><Button icon="log-in" title="Sign in" onPress={() => go('/sign-in')} /><Button kind="quiet" title="Create an account" onPress={() => go('/sign-up')} /></Page>;
   return (
     <Page reload={a.load} busy={a.busy}>
-      {a.error && !d ? (a.missing ? <Empty title="Sign in to see your account" /> : <Note kind="bad">{a.error}</Note>) : null}
-      {!d ? (a.error ? <Button title="Sign in" onPress={() => go('/sign-in')} /> : <Loading />) : (<>
+      {!d ? (a.error ? <Failed text={a.error} onRetry={a.load} /> : <Loading />) : (<>
         <H1>{d.name ? `Hello, ${d.name.split(' ')[0]}` : 'Your account'}</H1>
         {q.saved === 'password' ? <Note kind="ok">Your new password is saved.</Note> : null}
-        <Text accessibilityRole="header" style={{ fontSize: type.h2, fontWeight: '700' }}>Your slot requests</Text>
+        <H2>Your slot requests</H2>
         {d.bookings.length === 0 ? (
           <Section><P quiet>No slot requests yet. Requests sent with {d.email} appear here.</P><Button title="Send a slot request" onPress={() => go('/request')} /></Section>
-        ) : d.bookings.map((b) => <BookingCard key={b.id} b={b} maxMb={d.max_mb} reload={a.load} />)}
+        ) : <Columns>{d.bookings.map((b) => <BookingCard key={b.id} b={b} maxMb={d.max_mb} reload={a.load} />)}</Columns>}
+        <Columns>
         {d.notices.length ? <Section title="Updates">{d.notices.map((n, i) => <KV key={i} k={`${n.title}${n.number ? `, ${n.number}` : ''}`} v={dayOf(n.at)} />)}</Section> : null}
         {d.reward_lines?.length ? <Section title="Repeat advertiser saving">{d.reward_lines.map((t, i) => (i ? <P key={t} quiet>{t}</P> : <P key={t}>{t}</P>))}</Section> : null}
         {d.promos.length ? <Section title="Your discounts">{d.promos.map((p) => <KV key={p.code} k={`${p.code}: ${p.label}`} v={p.ends_at ? `Use by ${dayOf(p.ends_at)}` : ''} />)}<P quiet>Add a code to a slot request, or to your quote before you pay.</P></Section> : null}
@@ -140,12 +143,13 @@ export function AccountScreen({ path }: RouteProps) {
           <P quiet>Signed in as {d.email}.</P>
           <ProfileForm name={d.name ?? ''} business={d.business_name ?? ''} phone={d.phone ?? ''} reload={a.load} />
         </Section>
+        </Columns>
         <Says said={said} />
         <Button kind="quiet" title="Sign out" onPress={signOut} />
         <Button kind="quiet" title="Change my password" onPress={() => go('/reset-password')} />
         <Button kind="quiet" title="Help and the advertiser guide" onPress={() => go('/guide')} />
         <P quiet>Questions? Write to {d.support_email}.</P>
-        <Delete start={q.delete === '1'} onGone={async () => { await turnOffAlerts().catch(() => {}); await setToken(null); authChanged(); setSaid(null); go('/?account=deleted'); }} />
+        <Delete start={false} onGone={gone} />
       </>)}
     </Page>
   );

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createOpsApi, FILES, ledgerPath } from './ops/api.ts';
-import { blockingFirst, dollarsCents, mapProblem, NOTICE_TITLE, pathQuery, settingKind } from './ops/util.ts';
+import { blockingFirst, dollarsCents, mapProblem, NOTICE_TITLE, pathQuery, settingKind, settingText } from './ops/util.ts';
 import { crawlerVerdict, healLines, healSections } from './ops/heal.ts';
 import { slideLines } from './ops/deck.ts';
 import { docLine, longDate } from './ops/investors.ts';
@@ -36,6 +36,7 @@ test('the site path query and money read as the site writes them', () => {
   assert.equal(pathQuery('/staff/bookings?status=%E0%A4%A', 'status'), '');
   assert.equal(dollarsCents(123456), '$1,234.56');
   assert.equal(dollarsCents(null), '');
+  assert.equal(settingText([[2, 500]]), '[[2,500]]'); assert.equal(settingKind([[2, 500]]), 'object'); assert.equal(settingText(null), '');
   assert.equal(settingKind(true), 'boolean'); assert.equal(settingKind(3), 'number'); assert.equal(settingKind('x'), 'string');
 });
 

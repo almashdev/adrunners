@@ -17,14 +17,14 @@ export function StaffLogs() {
 function Body() {
   const { data: l, err, busy, reload } = useRead<Logs>('logs', {}, ['activity', 'logs']);
   return (
-    <Page title="Logs" sub="Newest first. Admins triage bug reports on the website." busy={busy} onRefresh={reload} err={err} loaded={!!l}>
+    <Page title="Logs" sub="Newest first." busy={busy} onRefresh={reload} err={err} loaded={!!l}>
       {l ? (
         <>
           <Panel title="Activity">
             {l.activity.length === 0 ? <P quiet>Nothing yet.</P> : l.activity.map((a, i) => <Row key={i} title={a.summary} detail={`${when(a.at)}${a.by ? `, ${a.by}` : ''}`} onPress={a.url ? () => go(a.url!) : undefined} />)}
           </Panel>
           <Panel title="Bug reports">
-            {l.bugs.length === 0 ? <P quiet>No reports. Use "Report a bug" at the top of any page on the website.</P> : l.bugs.map((b) => (
+            {l.bugs.length === 0 ? <P quiet>No reports. Report a problem from the More tab.</P> : l.bugs.map((b) => (
               <Card key={b.id}>
                 <P>{b.number} {b.body}</P>
                 <Small>{b.by ?? 'Staff'}, {when(b.at)}{b.page ? `, on ${b.page}` : ''}</Small>

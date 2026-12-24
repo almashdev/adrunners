@@ -27,7 +27,7 @@ const METHODS: Array<[string, string]> = [['etransfer', 'e-Transfer'], ['cheque'
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' }
 const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' }
-const MOVE_LABEL: Record<string, string> = { quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' }
+const MOVE_LABEL: Record<string, string> = { requested: 'Back to requested', quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' }
 
 const FEE_WORD: Record<string, string> = { accruing: 'earned once the slot runs and is paid', pending_approval: 'waiting for approval', approved: 'approved', paid: 'paid', reversed: 'not due', void: 'not due' }
 
@@ -68,7 +68,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         <div className="space-y-5">
           <Panel title="Next step">
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
-              <div className="flex flex-col gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet={to === 'cancelled'} />)}</div>)}
+              <div className="flex flex-col gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet={to === 'cancelled' || to === 'requested'} />)}</div>)}
           </Panel>
           {(b.referral || (staff.role === 'admin' || staff.role === 'sales')) && (
             <Panel title="Referral partner">

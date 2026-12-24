@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
 import { money, longDate } from '../../api';
-import { Button, Empty, Field, H1, Note, P, Row, success, useTheme } from '../../ui';
+import { Button, Columns, Empty, Field, H1, Note, P, Row, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
@@ -99,7 +99,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
   const { c } = useTheme();
   const m = useLoad(() => acct.myRequest(token), [token]);
   const r = m.data;
-  if (!r) return <Page>{m.error ? <><Empty title={m.missing ? 'That page was not found' : 'Something went wrong'} body={m.missing ? NO_LINK : m.error} /><Button title="Try again" onPress={m.load} /></> : <Loading />}</Page>;
+  if (!r) return <Page>{m.error ? <><Empty title={m.missing ? 'That page was not found' : 'Something went wrong'} body={m.missing ? NO_LINK : m.error} />{m.missing ? <Button title="Your account" onPress={() => go('/account')} /> : <Button title="Try again" onPress={m.load} />}</> : <Loading />}</Page>;
   const open = !['cancelled', 'delivered'].includes(r.status);
   const waiting = r.changes.some((x) => x.status === 'waiting');
   const quoteOpen = r.quote_open;
@@ -111,6 +111,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
     <Page reload={m.load} busy={m.busy}>
       <H1>{sent ? 'Your request is in' : `Request ${r.number}`}</H1>
       {sent ? <Note kind="ok">Thanks. {r.reply_promise} We also sent this page to your email.</Note> : null}
+      <Columns>
       <Section><View>{rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}</View></Section>
       {r.quote_cents ? (
         <Section title={r.paid_at ? 'Your receipt' : 'Your quote'}>
@@ -161,6 +162,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {open && !waiting ? <ChangeForm token={token} paid={!!r.paid_at} refund={r.cancel_refund_cents ? money(r.cancel_refund_cents) : r.paid_cents > 0 ? money(0) : null} runs={r.runs.map((x) => ({ id: x.id, label: longDate(x.run_date) }))} onDone={m.load} /> : null}
         </Section>) : null}
       {r.notices.length ? <Section title="Updates"><View>{r.notices.map((n, i) => <KV key={i} k={n.title} v={dayOf(n.at)} />)}</View></Section> : null}
+      </Columns>
       <P quiet>{r.estimate_note} Upload artwork and see every request in your account. Questions? Write to {r.support_email}.</P>
       <Button kind="quiet" title="Your account" onPress={() => go('/account')} />
       <Button kind="quiet" title="Back to the AdRunners home page" onPress={() => go('/')} />
@@ -177,7 +179,7 @@ export function PayScreen({ params }: RouteProps) {
   const v = useLoad(() => acct.payView(link), [link]);
   const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   const d = v.data;
-  if (!d) return <Page>{v.error ? <><Empty title={v.missing ? 'That page was not found' : 'Something went wrong'} body={v.missing ? NO_LINK : v.error} /><Button title="Try again" onPress={v.load} /></> : <Loading />}</Page>;
+  if (!d) return <Page>{v.error ? <><Empty title={v.missing ? 'That page was not found' : 'Something went wrong'} body={v.missing ? NO_LINK : v.error} />{v.missing ? <Button title="Your account" onPress={() => go('/account')} /> : <Button title="Try again" onPress={v.load} />}</> : <Loading />}</Page>;
   const total = money(d.total_cents);
   async function pay() {
     if (!d?.card) return;
@@ -193,6 +195,7 @@ export function PayScreen({ params }: RouteProps) {
   return (
     <Page reload={v.load} busy={v.busy}>
       <H1>{d.mode === 'paid' ? 'You are booked' : 'Pay for your slot'}</H1>
+      <Columns>
       <Section><View>{rows.map(([k, x]) => <KV key={k} k={k} v={x} strong={k === 'Total'} />)}</View></Section>
       {d.mode === 'paid' ? (
         <Section><Note kind="ok">Paid: {total}. Slot {d.number} is booked on the run.</Note><P>Your receipt is on its way by email. Next, upload your artwork and approve the proof.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
@@ -207,6 +210,7 @@ export function PayScreen({ params }: RouteProps) {
             </>) : <Note kind="bad">The card form could not be shown. Pull down to reload in a moment.</Note>}
           <P quiet>Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</P>
         </Section>)}
+      </Columns>
     </Page>
   );
 }
@@ -226,7 +230,7 @@ export function ReviewScreen({ params }: RouteProps) {
     if (r.ok) { success(); setSaid({ kind: 'ok', text: r.data.message }); setUrl(r.data.public_url); } else setSaid({ kind: 'bad', text: r.error });
   }
   return (
-    <Page>
+    <Page narrow>
       <H1>How did the delivery go?</H1>
       <Section>
         <P quiet>Request {d.number}{d.area ? `, ${d.area}` : ''}</P>
@@ -248,7 +252,7 @@ export function UnsubscribeScreen({ path }: RouteProps) {
   const q = queryOf(path);
   const r = useLoad(() => (q.e && q.s ? acct.unsubscribe(q.e, q.s) : Promise.resolve({ ok: false as const, error: 'The unsubscribe link is incomplete. Open it again from the email, or write to us and we will take you off the list.', code: 'bad_request' })), [q.e, q.s]);
   return (
-    <Page>
+    <Page narrow>
       <H1>{r.data ? 'You are unsubscribed' : r.busy ? 'One moment' : 'This link did not work'}</H1>
       {r.busy && !r.data && !r.error ? <Loading /> : <P quiet>{r.data ? r.data.message : r.error}</P>}
       <Button title="Go to the AdRunners home page" onPress={() => go('/')} />
