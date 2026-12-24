@@ -85,7 +85,7 @@ fs.cpSync(path.join(ROOT, '.next/static'), path.join(standalone, '.next/static')
 fs.cpSync(path.join(ROOT, 'public'), path.join(standalone, 'public'), { recursive: true });
 const KEY = { id: 'hub-to-adrunners-smoke', secret: 'smoke-secret-' + crypto.randomUUID() };
 const TICK = 'tick-' + crypto.randomUUID();
-const server = spawn('node', ['server.js'], { cwd: standalone, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PORT: String(PORT), HOSTNAME: '127.0.0.1', NODE_ENV: 'production', APP_ENV: 'test', APP_URL: BASE,
+const server = spawn('node', ['server.js'], { cwd: standalone, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PORT: String(PORT), HOSTNAME: '0.0.0.0' /* as in infra/Dockerfile: Next answers a rewrite for another host only when these agree */, NODE_ENV: 'production', APP_ENV: 'test', APP_URL: BASE,
   DATABASE_URL: dbUrl, SESSION_SECRET: 'session-' + crypto.randomUUID(), HUB_INTERNAL_URL: HUB, HUB_PUBLIC_URL: HUB, HUB_ISSUER: hub.issuer, HUB_KEY_ID: KEY.id, HUB_KEY_SECRET: KEY.secret,
   BIZ_KEY_ID: 'adrunners-to-hub-smoke', BIZ_KEY_SECRET: 'x'.repeat(32), TICK_SECRET: TICK, EMAIL_PROVIDER: 'log', AUTH_PROVIDER: 'fake', STORAGE_DIR: storageDir, SEARCH_PROVIDER: 'fake', CAREERS_FEED_URL: HUB, BLOG_FEED_URL: `${FEEDS}/api/blogs?source=adrunners`, TURNSTILE_SECRET: '', PAYMENTS_PROVIDER: 'fake', FIELD_KEY_1: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64') } });
 let log = '';
