@@ -4,6 +4,7 @@ import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
 import { ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
+import { codeKept } from '@/features/site/pages-copy'
 import { btn, card, h2, Page } from '@/features/site/Page'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
@@ -15,7 +16,7 @@ import { walletReady } from '@/server/wallet'
 interface Mine { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string
   quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; proof_note: string | null
   terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ code: string; at: string }>
-  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number
   campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
@@ -59,6 +60,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
                 {r.base_cents && r.base_cents !== r.quote_cents ? <div className="flex justify-between py-2"><dt className="text-mid">Slot price</dt><dd className="font-medium text-black">{dollarsCents(r.base_cents)}</dd></div> : null}
                 {r.bundle_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Bundle saving</dt><dd className="font-medium text-emerald-800">-{dollarsCents(r.bundle_cents)}</dd></div>}
                 {r.late_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Late booking</dt><dd className="font-medium text-black">{dollarsCents(r.late_cents)}</dd></div>}
+                {r.reward_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Repeat advertiser saving</dt><dd className="font-medium text-emerald-800">-{dollarsCents(r.reward_cents)}</dd></div>}
                 {r.promo_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Code {r.promo_code}</dt><dd className="font-medium text-emerald-800">-{dollarsCents(r.promo_cents)}</dd></div>}
                 <div className="flex justify-between py-2"><dt className="text-mid">Price</dt><dd className="font-medium text-black">{dollarsCents(r.quote_cents)}</dd></div>
                 <div className="flex justify-between py-2"><dt className="text-mid">HST</dt><dd className="font-medium text-black">{dollarsCents(r.tax_cents)}</dd></div>
@@ -71,6 +73,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               </dl>
               {r.quote_note && !r.paid_at && <p className="mt-3 whitespace-pre-wrap text-sm text-black">{r.quote_note}</p>}
               {r.promo_problem && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">Your code {r.promo_code}: {r.promo_problem} Take it off to pay the new total.</p>}
+              {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <p className="mt-3 text-sm text-mid">{codeKept(r.promo_code)}</p> : null}
               {quoteOpen && <PromoForm token={token} code={r.promo_code} />}
               {r.terms_signed && r.paid_at && <p className="mt-3 text-sm text-mid">You signed the advertising terms. The signed copy is under Documents in <Link href="/account#documents" className="underline">your account</Link>.</p>}
               {quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} />

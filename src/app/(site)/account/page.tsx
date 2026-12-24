@@ -8,6 +8,7 @@ import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { dollarsCents } from '@/lib/money'
 import { runDate } from '@/features/request/OpenRuns'
 import { btn, card, h2, Page } from '@/features/site/Page'
+import { rewardLines } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
 import { requireAccount } from '@/server/account'
@@ -60,6 +61,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <ul className={`${card} mt-4 max-w-2xl divide-y divide-border text-sm`} data-testid="account-updates">
           {account.notices.map((n, i) => <li key={i} className="flex justify-between gap-4 py-2"><span className="text-black">{(isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update'}{n.number ? `, ${n.number}` : ''}</span><span className="text-mid">{new Date(n.at).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' })}</span></li>)}
         </ul></>)}
+      {account.rewards && (<>
+        <h2 className={`${h2} mt-12`}>Repeat advertiser saving</h2>
+        <div className={`${card} mt-4 max-w-2xl space-y-1 text-sm`} data-testid="account-rewards">{rewardLines(account.rewards).map((t, i) => <p key={t} className={i ? 'text-mid' : 'font-semibold text-black'}>{t}</p>)}</div></>)}
       {account.promos.length > 0 && (<>
         <h2 className={`${h2} mt-12`}>Your discounts</h2>
         <ul className={`${card} mt-4 max-w-2xl divide-y divide-border text-sm`} data-testid="account-promos">

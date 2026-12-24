@@ -117,6 +117,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {r.base_cents && r.base_cents !== r.quote_cents ? <KV k="Slot price" v={money(r.base_cents)} /> : null}
           {r.bundle_cents > 0 ? <KV k="Bundle saving" v={`-${money(r.bundle_cents)}`} /> : null}
           {r.late_cents > 0 ? <KV k="Late booking" v={money(r.late_cents)} /> : null}
+          {r.reward_cents > 0 ? <KV k="Repeat advertiser saving" v={`-${money(r.reward_cents)}`} /> : null}
           {r.promo_cents > 0 ? <KV k={`Code ${r.promo_code}`} v={`-${money(r.promo_cents)}`} /> : null}
           <KV k="Price" v={money(r.quote_cents)} /><KV k="HST" v={money(r.tax_cents ?? 0)} /><KV k="Total" v={money(r.total_cents ?? 0)} strong />
           {r.paid_at ? <KV k="Paid" v={dayOf(r.paid_at)} /> : r.quote_expires_at ? <KV k="Pay by" v={dayOf(r.quote_expires_at)} /> : null}
@@ -124,6 +125,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {r.refunded_cents > 0 ? <KV k="Refunded" v={money(r.refunded_cents)} /> : null}
           {r.quote_note && !r.paid_at ? <P>{r.quote_note}</P> : null}
           {r.promo_problem ? <Note kind="bad">Your code {r.promo_code}: {r.promo_problem} Take it off to pay the new total.</Note> : null}
+          {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <P quiet>{`Your repeat advertiser saving takes off as much as the code ${r.promo_code} or more, so the code is not used here.`}</P> : null}
           {quoteOpen ? <PromoForm token={token} code={r.promo_code} onDone={m.load} /> : null}
           {r.terms_signed && r.paid_at ? <P quiet>You signed the advertising terms. The signed copy is under Documents in your account.</P> : null}
           {quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} />

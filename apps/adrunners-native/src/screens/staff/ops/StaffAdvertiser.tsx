@@ -12,7 +12,7 @@ import { advertiserName, dollarsCents, NOTICE_TITLE } from './util';
 
 interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; created_at: string;
   bookings: Array<{ id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number | null; tax_cents: number | null; paid_cents: number }>;
-  notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string }>;
+  notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string }>; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null;
   checks: Array<{ code: string; level: string; title: string }>; data_checks?: unknown; terms: Array<{ version: number; at: string }> }
 
 /** /staff/advertisers/[id]: the account as the advertiser sees it, read only (the read is logged by the database). */
@@ -40,8 +40,9 @@ export function StaffAdvertiser({ params }: RouteProps) {
           </Panel>
           <Panel title="Documents and discounts">
             {a.documents.map((d) => <FileButton key={d.id} label={d.kind.includes('advertising_terms') ? `Signed advertising terms, ${d.subject}` : d.subject} path={FILES.document(d.id)} filename={`${d.subject}.pdf`} />)}
+            {a.rewards?.bp ? <Line>{`Repeat advertiser: ${a.rewards.runs} paid slots in 12 months, ${a.rewards.bp / 100} percent off new quotes`}</Line> : null}
             {a.promos.map((p) => <Line key={p.code}>{`${p.code}: ${p.label}`}</Line>)}
-            {a.documents.length + a.promos.length === 0 ? <P quiet>None.</P> : null}
+            {a.documents.length + a.promos.length === 0 && !a.rewards?.bp ? <P quiet>None.</P> : null}
             <P quiet>{`Terms agreed: ${a.terms.length ? a.terms.map((t) => `version ${t.version}`).join(', ') : 'version 1 (the starting terms)'}`}</P>
           </Panel>
           {me.role === 'admin' && !a.blocked ? (

@@ -87,7 +87,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 > blurb: Several slots, one saving.
 
 1. Slots booked together share a campaign number. **Add to the campaign** on a booking adds another area or slot type as a new request in the same campaign.
-2. The quote you send is your price. The site takes off the bundle saving and any promo code and adds the late-booking extra from the settings; the line shows on the quote.
+2. The quote you send is your price: type it in full. The site takes off the bundle saving, then the repeat advertiser saving or a promo code (the larger one), and adds the late-booking extra from the settings; the line shows on the quote.
 3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes.
 4. A discount game player becomes a lead with a To-do **Call ...**: call within the hour and help them send their first slot request.
 

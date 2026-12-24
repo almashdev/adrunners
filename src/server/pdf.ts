@@ -53,7 +53,7 @@ async function write(title: string, sub: string, sections: Section[], foot: stri
 interface Receipt {
   business: { name: string; origin: string; support_email: string; hst_number: string | null }; number: string; issued: string; status: 'paid' | 'due';
   to: { business: string | null; name: string | null; email: string | null }; area: string | null; run_date: string | null; slot_type: string | null; quantity: number | null;
-  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; quote_cents: number; tax_cents: number; total_cents: number; paid_cents: number; balance_cents: number;
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; quote_cents: number; tax_cents: number; total_cents: number; paid_cents: number; balance_cents: number;
   payments: Array<{ at: string; method: string; cents: number }>; refunded_cents: number;
 }
 const METHOD: Record<string, string> = { card: 'Card', etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Other' };
@@ -64,6 +64,7 @@ export function receiptPdf(r: Receipt): Promise<Uint8Array> {
   if (r.base_cents) price.push(['Slot price', money(r.base_cents)]);
   if (r.bundle_cents) price.push(['Bundle saving', `-${money(r.bundle_cents)}`]);
   if (r.late_cents) price.push(['Late-booking fee', money(r.late_cents)]);
+  if (r.reward_cents) price.push(['Repeat advertiser saving', `-${money(r.reward_cents)}`]);
   if (r.promo_cents) price.push(['Discount code', `-${money(r.promo_cents)}`]);
   price.push(['Subtotal', money(r.quote_cents)], ['HST', money(r.tax_cents)], ['Total', money(r.total_cents)]);
   const paid: Row[] = r.payments.map((p) => [`${when(p.at)}, ${METHOD[p.method] ?? p.method}`, money(p.cents)]);
