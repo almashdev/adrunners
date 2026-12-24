@@ -53,7 +53,7 @@ function Main({ roles, first, signedOut }: { roles: string[]; first: string | nu
 /** A full screen that asks for one thing: update, unlock. */
 function Stop({ icon, title, body, action, onAction }: { icon: IconName; title: string; body: string; action: string; onAction: () => void }) {
   const inset = useSafeAreaInsets();
-  return <View style={{ flex: 1, paddingTop: inset.top }}><Screen><View style={{ alignItems: 'center', paddingTop: 48 }}><Wordmark size={30} /></View><Empty icon={icon} title={title} body={body} action={action} onAction={onAction} /></Screen></View>;
+  return <View style={{ flex: 1, paddingTop: inset.top }}><Screen><View style={{ alignItems: 'center', paddingTop: 48 }}><Wordmark size={28} /></View><Empty icon={icon} title={title} body={body} action={action} onAction={onAction} /></Screen></View>;
 }
 
 function Root() {

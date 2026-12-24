@@ -138,7 +138,7 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
         {b.artwork_status === 'approved' ? <P quiet>Artwork is approved.</P> : (
           <ActForm title={b.artwork_status === 'missing' ? 'Mark artwork as received' : 'Mark artwork as missing'} action="booking_set" extra={{ id: b.id, artwork_status: b.artwork_status === 'missing' ? 'received' : 'missing' }}
             initial={{ artwork_note: b.artwork_note ?? '' }} fields={[{ name: 'artwork_note', label: 'Where the file is', max: 500, hint: 'For example: emailed on Nov 13' }]} onDone={reload} />)}
-        {files.map((f) => <View key={f.id}><FileButton label={f.label || 'Artwork file'} path={FILES.artwork(f.id)} filename={f.label || `artwork-${f.id.slice(0, 8)}`} /><P quiet>{`${fileSize(f.bytes)}, ${f.by}, ${when(f.created_at)}`}</P></View>)}
+        {files.map((f) => <View key={f.id}><FileButton label={f.label || 'Artwork file'} path={FILES.artwork(f.id)} filename={f.label || `artwork-${f.id.slice(0, 8)}`} /><P quiet>{[fileSize(f.bytes), f.by, when(f.created_at)].filter(Boolean).join(', ')}</P></View>)}
         {!finance && open ? (
           <View style={{ gap: space.s }}>
             <P quiet>Upload a file</P>

@@ -181,6 +181,14 @@ export function Screen({ children, scroll = true, pad = true, onRefresh, refresh
   );
 }
 
+/** Brings the part of a page it stands in back into sight: a long form that turns into a short "thank you" would leave the person below it. */
+export const SightContext = createContext<(() => void) | null>(null);
+export function BackInSight({ children }: { children: ReactNode }) {
+  const show = useContext(SightContext);
+  useEffect(() => { const t = setTimeout(() => show?.(), 60); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <View accessibilityLiveRegion="polite">{children}</View>;
+}
+
 /** Inside a card another card is a soft panel: no second border and shadow. */
 const Inside = createContext(false);
 export function Card({ children, onPress, label, tone, style }: { children: ReactNode; onPress?: () => void; label?: string; tone?: Kind; style?: StyleProp<ViewStyle> }) {

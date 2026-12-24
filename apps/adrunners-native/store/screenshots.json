@@ -4,32 +4,44 @@
       1320,
       2868
     ],
+    "ipad-13": [
+      2064,
+      2752
+    ],
     "android-phone": [
       1080,
       1920
+    ],
+    "android-tablet": [
+      1600,
+      2560
     ]
   },
-  "how": "Install the TestFlight or internal-test build, open each screen as the demo account and capture it on the device. Name files 01.png, 02.png and so on in store/screenshots/<device>/.",
+  "how": "Drawn from this app's own screens running in a browser, with sample data and made-up business names. Files are 01.png, 02.png and so on in store/screenshots/<device>/, in the order below. Compare them with the first test build on a real phone; take a screen again on the device if it looks different there.",
   "shots": [
     {
+      "screen": "Home",
+      "caption": "Door hangers and flyers, delivered by hand"
+    },
+    {
+      "screen": "Request",
+      "caption": "Pick an area and a run date"
+    },
+    {
       "screen": "Bookings",
-      "caption": "See every slot you booked."
+      "caption": "Every slot and what to do next"
     },
     {
       "screen": "Booking",
-      "caption": "Run date, proof and what is next."
+      "caption": "Check your proof, then we print"
     },
     {
-      "screen": "Choices",
-      "caption": "Pick an area and a run date."
+      "screen": "Pricing",
+      "caption": "See the price before you ask"
     },
     {
       "screen": "Updates",
-      "caption": "An alert when your run goes out."
-    },
-    {
-      "screen": "Settings",
-      "caption": "Alerts and face unlock, on your phone."
+      "caption": "Know when your run is delivered"
     }
   ]
 }

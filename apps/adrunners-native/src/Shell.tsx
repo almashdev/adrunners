@@ -4,26 +4,34 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Text, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import { visiblePortals, type Portal, type PortalTab } from '@almash/kit/native-app/PortalShell';
 import { TakenWidth, useWide } from './layout';
 import { gained, tabOf } from './shell-logic';
+import { LOGO_AD, LOGO_BOX, LOGO_RUNNERS } from './logo';
 import { Icon, InFront, Pressy, Row, Sheet, useTheme, type IconName } from './ui';
-import { font, HIT, space, tint, type } from './theme';
+import { HIT, space, tint, type } from './theme';
 import { Offline } from './Offline';
 
 export type AppTab = PortalTab & { icon?: IconName };
 export type AppPortal = Omit<Portal, 'tabs'> & { tabs: AppTab[]; icon?: IconName };
 
-export function Wordmark({ size = 22, light = false }: { size?: number; light?: boolean }) {
+/** The brand's own logo, the same shapes as the website's header. `size` is its height. */
+export function Wordmark({ size = 20 }: { size?: number }) {
   const { c } = useTheme();
-  return <Text accessibilityRole="image" accessibilityLabel="AdRunners" style={{ fontFamily: font.heavy, fontSize: size, lineHeight: size * 1.3, letterSpacing: -0.6, color: light ? '#FFFFFF' : c.text }}><Text style={{ color: '#2B92D9' }}>Ad</Text>Runners</Text>;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel="AdRunners">
+      <Svg width={(size * 32133) / 5036} height={size} viewBox={LOGO_BOX}>{LOGO_AD.map((d) => <Path key={d} d={d} fill="#0E98E6" fillRule="evenodd" />)}{LOGO_RUNNERS.map((d) => <Path key={d} d={d} fill={c.text} fillRule="evenodd" />)}</Svg>
+    </View>
+  );
 }
 
 export function Shell({ portals, roles, first, onPortal }: { portals: AppPortal[]; roles: string[]; first?: string | null; onPortal?: (id: string) => void }) {
   const { c } = useTheme();
   const inset = useSafeAreaInsets();
-  const { cls, width } = useWide();
-  const side = cls !== 'compact' && width >= 768, roomy = width >= 1100;
+  const { cls, width, height } = useWide();
+  // a phone on its side is wide but too short for a column of tabs
+  const side = cls !== 'compact' && width >= 768 && height >= 500, roomy = width >= 1100;
   const shown = visiblePortals(portals as Portal[], roles) as AppPortal[];
   const [pid, setPid] = useState(() => (shown.some((p) => p.id === first) ? first! : shown[0]?.id ?? ''));
   const [tids, setTids] = useState<Record<string, string>>({});
@@ -76,7 +84,7 @@ export function Shell({ portals, roles, first, onPortal }: { portals: AppPortal[
     <View style={{ flex: 1, flexDirection: side ? 'row' : 'column', backgroundColor: c.bg }}>
       {side ? (
         <View accessibilityRole="tablist" style={{ width: barWidth + inset.left, paddingLeft: inset.left + (roomy ? space.m : space.xs), paddingRight: roomy ? space.m : space.xs, paddingTop: inset.top + space.l, paddingBottom: inset.bottom + space.m, gap: space.s, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
-          <View style={{ alignItems: roomy ? 'flex-start' : 'center', paddingHorizontal: roomy ? space.m : 0, paddingBottom: space.m }}>{roomy ? <Wordmark size={24} /> : <Wordmark size={15} />}</View>
+          <View style={{ alignItems: roomy ? 'flex-start' : 'center', paddingHorizontal: roomy ? space.m : 0, paddingBottom: space.m }}>{roomy ? <Wordmark size={24} /> : <Wordmark size={12} />}</View>
           {switcher && roomy ? <View style={{ paddingBottom: space.s }}><Switcher /></View> : null}
           {portal.tabs.map((t) => <Tab key={t.id} t={t} />)}
           {switcher && !roomy ? <View style={{ marginTop: 'auto' }}><Pressy label={`${portal.label}. Change portal`} onPress={() => setChoosing(true)}><View style={{ alignItems: 'center', gap: 3, minHeight: 56, justifyContent: 'center' }}><Icon name={portal.icon ?? 'layers'} size={20} color={c.ink} /><Text numberOfLines={2} style={{ color: c.ink, fontSize: type.tiny, fontWeight: '700', textAlign: 'center' }}>{portal.label}</Text></View></Pressy></View> : null}

@@ -5,7 +5,7 @@ import { query, type Answer, type createClient } from '@almash/kit/native-app/ap
 import { localAnchor, splitHash } from '@almash/kit/native-app/anchors';
 import { hasFile } from '@almash/kit/native-app/files-logic';
 import { saveAndShare } from '@almash/kit/native-app/files';
-import { Button, Failed, H1, KeyboardSafe, Note, Screen, SearchField, Skeleton, useInFront, useSides, useTheme, useWide } from '../ui';
+import { Button, Failed, H1, KeyboardSafe, Note, Screen, SearchField, SightContext, Skeleton, useInFront, useSides, useTheme, useWide } from '../ui';
 import { useBack } from '../Offline';
 import { space } from '../theme';
 import { PageRow, type CustomBlocks, type Run } from './Blocks';
@@ -84,7 +84,7 @@ export function ViewScreen({ path, views, go: goOut, custom }: { path: string; v
             {doc.search ? <SearchField value={term} onChange={(v) => { setTerm(v); if (!v) find(''); }} onSubmit={() => find(term.trim())} /> : null}
             {doc.pull?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{doc.pull.map((a) => <Button key={a.id} small kind="quiet" title={a.label} onPress={() => (a.act ? run(a.act) : a.to ? go(a.to) : undefined)} />)}</View> : null}
           </> : null}
-          renderItem={({ item }) => <PageRow row={item} ctx={{ go, run, busy }} custom={custom} />} />
+          renderItem={({ item, index }) => <SightContext.Provider value={() => list.current?.scrollToIndex({ index, animated: true, viewOffset: space.l })}><PageRow row={item} ctx={{ go, run, busy }} custom={custom} /></SightContext.Provider>} />
       </View>
     </KeyboardSafe>
   );

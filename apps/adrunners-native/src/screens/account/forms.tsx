@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { go } from '../../nav';
-import { Button, Field, H2, Note, P, success, TextLink } from '../../ui';
+import { BackInSight, Button, Field, H2, Note, P, success, TextLink } from '../../ui';
 import { space } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
@@ -45,7 +45,7 @@ export function ContactForm(_: Props) {
     setBusy(false);
     if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
   }
-  if (done) return <Section title="Message Received"><P quiet>We'll be in touch within 1 business day.</P></Section>;
+  if (done) return <BackInSight><Section title="Message Received"><P quiet>We'll be in touch within 1 business day.</P></Section></BackInSight>;
   return (
     <Section title="Ready to Run a Campaign?">
       <P quiet>Tell us about your business and the neighbourhoods you want to reach. We'll follow up with availability, campaign options, and pricing.</P>
@@ -72,7 +72,7 @@ export function EstimateForm({ config, summary, onDone }: { config: EstimateConf
     setBusy(false);
     if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
   }
-  if (done) return <Section title="Inquiry Sent!"><P quiet>We've received your estimate and will be in touch within 1 business day with confirmed pricing and availability for your area.</P>{onDone ? <Button kind="quiet" title="Close" onPress={onDone} /> : null}</Section>;
+  if (done) return <BackInSight><Section title="Inquiry Sent!"><P quiet>We've received your estimate and will be in touch within 1 business day with confirmed pricing and availability for your area.</P>{onDone ? <Button kind="quiet" title="Close" onPress={onDone} /> : null}</Section></BackInSight>;
   return (
     <Section title="Submit Your Estimate as an Inquiry">
       <P quiet>We'll review your campaign configuration and follow up with confirmed pricing and availability.</P>
@@ -154,7 +154,7 @@ export function AreaLeadForm({ props }: Props) {
     setBusy(false);
     if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
   }
-  if (done) return <Note kind="ok">Thanks. We will write to you when a run opens in {place}.</Note>;
+  if (done) return <BackInSight><Note kind="ok">Thanks. We will write to you when a run opens in {place}.</Note></BackInSight>;
   return (
     <View style={{ gap: space.m }}>
       {fields}
@@ -265,7 +265,7 @@ export function PartnerSignupForm(_: Props) {
     setBusy(false);
     if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
   }
-  if (done) return <Section title="Thank you. We have your details."><P quiet>A person on our team checks every sign-up and writes to you by email. Once we approve your business, you get your link, your code, a flyer with a QR code and a private page for your referrals.</P></Section>;
+  if (done) return <BackInSight><Section title="Thank you. We have your details."><P quiet>A person on our team checks every sign-up and writes to you by email. Once we approve your business, you get your link, your code, a flyer with a QR code and a private page for your referrals.</P></Section></BackInSight>;
   return (
     <Section>
       <Chips label="What kind of business" value={kind} onChange={setKind} options={PARTNER_KINDS.map(([id, label]) => ({ id: id as string, label }))} />
