@@ -171,6 +171,49 @@ export const CATALOGUE = {
         ...(v.review_url ? [{ p: 'How did it go? One tap tells us, and helps other local businesses find us.' } as Block, { button: { label: 'Rate your delivery', url: req(v, 'review_url') } } as Block] : []),
         { button: { label: 'Book your next run', url: req(v, 'url') } }] })
   },
+  advertiser_landing_live: {
+    trigger: 'Staff check a campaign page and it goes live (once)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', url: 'https://adrunners.ca/c/sample', manage_url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: 'Your campaign page is live', preheader: 'Open it, check it on your phone and share the link.', heading: 'Your campaign page is live',
+      blocks: [{ p: `Hi ${first(v)}, your campaign page for request ${req(v, 'number')} is open to everyone who has the link.` }, { button: { label: 'Open your page', url: req(v, 'url') } },
+        { p: `Changes you make from now on show at once. Edit the page and see your scans here: ${req(v, 'manage_url')}` }] })
+  },
+  advertiser_landing_changes: {
+    trigger: 'Staff send a campaign page back with a note', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', note: 'The end date of the offer is missing.', url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: 'One change before your campaign page goes live', preheader: 'We checked your page and have a note for you.', heading: 'One change before your page goes live',
+      blocks: [{ p: `Hi ${first(v)}, we checked the campaign page of request ${req(v, 'number')}. Please change this and send it again:` }, { p: req(v, 'note') }, { button: { label: 'Edit your page', url: req(v, 'url') } }] })
+  },
+  advertiser_landing_enquiry: {
+    trigger: 'Someone sends the form on an advertiser\'s campaign page (/c/<name>)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', enquirer: 'Jo Example', enquirer_email: 'jo@example.test', enquirer_phone: '905 555 0142', note: 'Can you come on Saturday?', url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: `New enquiry from ${req(v, 'enquirer')}`, preheader: 'Someone wrote to you through your campaign page.', heading: 'You have a new enquiry',
+      blocks: [{ p: 'Someone wrote to you through your campaign page. Answer them directly: they are waiting for you, not for us.' }, rows([['Name', v.enquirer], ['Email', v.enquirer_email], ['Phone', v.enquirer_phone]]),
+        ...(v.note ? [{ p: req(v, 'note') } as Block] : []), { button: { label: 'See all your enquiries', url: req(v, 'url') } }] })
+  },
+  advertiser_results_first: {
+    trigger: 'A set number of days after delivery (Settings, 7 at the start), once, when the QR code or campaign page was in use', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', scans: '42', visitors: '35', enquiries: '4', calls: '6', per_scan: '$9.83', days: '7', url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: `Your first results from ${v.area ?? 'your run'}`, preheader: `${req(v, 'scans')} scans in the first ${req(v, 'days')} days.`, heading: `Your first ${req(v, 'days')} days`,
+      blocks: [{ p: `Hi ${first(v)}, here is what your door hangers did so far.` }, rows([['Scans', v.scans], ['Visitors', v.visitors], ['Enquiries', v.enquiries], ['Taps on call', v.calls], ['Cost per scan', v.per_scan]]),
+        { p: v.scans === '0' ? 'No scans yet. People also call or walk in, so ask new customers how they found you.' : 'Some people call or walk in without scanning, so ask new customers how they found you.' },
+        { button: { label: 'See your results', url: req(v, 'url') } }] })
+  },
+  advertiser_results_second: {
+    trigger: 'A set number of days after delivery (Settings, 21 at the start), once, when the QR code or campaign page was in use', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', scans: '61', visitors: '50', enquiries: '7', calls: '9', per_scan: '$6.77', days: '21', url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: `Was it worth it? Your results after ${req(v, 'days')} days`, preheader: 'Add the jobs you won and see what each dollar brought back.', heading: `Your results after ${req(v, 'days')} days`,
+      blocks: [{ p: `Hi ${first(v)}, most of the calls from a run have come in by now.` }, rows([['Scans', v.scans], ['Visitors', v.visitors], ['Enquiries', v.enquiries], ['Taps on call', v.calls], ['Cost per scan', v.per_scan]]),
+        { p: 'Add how many jobs you won and we work out what each dollar brought back. You can book the next run from the same page with your details filled in.' },
+        { button: { label: 'Work out your return', url: req(v, 'url') } }] })
+  },
+  advertiser_waitlist_open: {
+    trigger: 'A place opens on a run and this business is next on the waitlist (one email per place held)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', area: 'Oakville', run_date: 'December 15, 2026', industry: 'Plumbing', expires: 'December 1 at 4:00 p.m.', url: 'https://adrunners.ca/waitlist/sample' },
+    build: (v) => ({ subject: `A place opened in ${req(v, 'area')}`, preheader: `We hold it for you until ${req(v, 'expires')}.`, heading: 'A place opened for you',
+      blocks: [{ p: `Hi ${first(v)}, you asked us to tell you when a place opens. One is free now and we hold it for you.` }, rows([['Area', v.area], ['Run date', v.run_date], ['Industry', v.industry], ['Held until', v.expires]]),
+        { button: { label: 'Take this place', url: req(v, 'url') } }, { note: 'After that time it goes to the next business in line. If you do not need it any more, the same page lets you give it back.' }] })
+  },
   advertiser_payment_received: {
     trigger: 'Finance records part of a payment made another way (e-Transfer, cheque, cash)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$200.00', balance: '$252.00', method: 'e-Transfer', expires: 'November 29, 2026', url: 'https://adrunners.ca/my-request/sample' },
@@ -475,7 +518,9 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_payment_received: 'Payment received', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
   advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
-  advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit'
+  advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit',
+  advertiser_landing_live: 'Your campaign page is live', advertiser_landing_changes: 'Your campaign page needs a change', advertiser_landing_enquiry: 'New enquiry from your page',
+  advertiser_results_first: 'Your first results', advertiser_results_second: 'Your results after three weeks'
 };
 export const isEmailCode = (c: string): c is EmailCode => c in CATALOGUE;
 export function buildEmail(code: EmailCode, vars: Vars, site: Site): Built {

@@ -10,6 +10,7 @@ import { RefundForm } from '@/features/staff/Refund'
 import { dollarsCents } from '@/lib/money'
 import { Badge, day, dollars, Panel, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
+import { StaffBookingResults } from '@/features/results/StaffResults'
 import { siteData } from '@/server/site'
 
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
@@ -177,6 +178,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           </Panel>
         </div>
       </div>
+      <StaffBookingResults staff={staff} id={b.id} />
     </>
   )
 }

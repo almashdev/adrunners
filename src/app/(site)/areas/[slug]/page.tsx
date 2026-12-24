@@ -9,6 +9,7 @@ import { HowItWorks } from '@/features/site/HowItWorks'
 import { PageJsonLd } from '@/features/site/JsonLd'
 import { Navbar } from '@/features/site/Navbar'
 import { OpenRuns } from '@/features/request/OpenRuns'
+import { NearAreas } from '@/features/waitlist/NearAreas'
 import { AreaMap } from '@/features/site/AreaMap'
 import { WhyAdRunners } from '@/features/site/WhyAdRunners'
 import { meta } from '@/lib/page-meta'
@@ -39,7 +40,8 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-black">Open runs in {area.name}</h2>
           <p className="mt-2 max-w-2xl text-mid">One business per industry on each run. Pick a date to ask for your slot.</p>
-          <OpenRuns area={area} />
+          <OpenRuns area={area} industries={site.industries} />
+          <NearAreas site={site} area={area} />
           {area.map && <AreaMap slug={area.slug} name={area.name} map={area.map} />}
           <p className="mt-6 text-sm text-mid">
             Other areas: {site.areas.filter((a) => a.slug !== area.slug).map((a, i) => (

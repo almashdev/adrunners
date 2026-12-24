@@ -15,7 +15,7 @@ import { guideBlocks } from '@/server/mobile/pages/guide-html';
 const site: SiteData = {
   settings: { phone: '(555) 010-0142', support_email: 'help@example.test', estimate_note: 'Estimates are not final.', referral_flat_cents: 2500, referral_cookie_days: 60,
     bundle_tiers: [[3, 500], [6, 1000]] as never, late_booking_tiers: [[7, 1500]] as never, late_booking_on: true, discount_cap_bp: 3000, bundle_discount_pct: 10 },
-  areas: [{ slug: 'north-test', name: 'North Test', icon: '🏘️', headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: 1.2, households: 1000, updated_at: '', runs: [], map: null }],
+  areas: [{ slug: 'north-test', name: 'North Test', icon: '🏘️', headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: 1.2, households: 1000, updated_at: '', runs: [], near: [], map: null }],
   slot_types: [], industries: [],
   rates: [{ kind: 'print_base', key: '4x9', value: 0.08 }, { kind: 'print_base', key: '5x8', value: 0.09 }, { kind: 'sides_mult', key: 'Double Sided', value: 1.2 }, { kind: 'color_mult', key: 'Full Colour', value: 1 },
     { kind: 'qty_break', key: '5000', value: 0.9 }, { kind: 'freq_mult', key: 'One-Time', value: 1 }],

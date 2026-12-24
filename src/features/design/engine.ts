@@ -4,7 +4,10 @@
 // Letters are drawn as outlines (glyphs.json, made by scripts/hanger-glyphs.py from open-licence faces).
 // Icons are from lucide (ISC licence).
 import qrcode from 'qrcode-generator';
+import { contrast, INK, isColour, onColour, PAPER, readable, WHITE } from './colour.ts';
 import icons from './icons.json' with { type: 'json' };
+
+export { contrast, isColour, onColour, readable };
 
 export type FaceId = 'text' | 'strong' | 'modern' | 'poster' | 'classic';
 export interface Face { cap: number; glyphs: Record<string, [number, string]>; kern: Record<string, number> }
@@ -46,19 +49,6 @@ export type Shape =
   | { t: 'img'; id: PictureId; x: number; y: number; w: number; h: number; fit: 'cover' | 'contain' };
 export interface TextBox { what: string; size: number; x: number; y: number; w: number; h: number; fg: string; bg: string; fits: boolean }
 export interface Side { w: number; h: number; shapes: Shape[]; texts: TextBox[]; qr: { size: number; text: string } | null; pictures: Array<{ id: PictureId; dpi: number }> }
-
-// ---- colour
-const INK = '#14181C', WHITE = '#FFFFFF', PAPER = '#FFFFFF';
-export const isColour = (c: unknown): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
-const lum = (hex: string): number => {
-  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
-};
-export const contrast = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number]; return (x + 0.05) / (y + 0.05); };
-/** Black or white, whichever reads better on this colour. */
-export const onColour = (bg: string): string => (contrast(WHITE, bg) >= contrast(INK, bg) ? WHITE : INK);
-/** The brand colour as a text colour on paper, or ink when it is too pale to read. */
-export const readable = (c: string, bg = PAPER): string => (contrast(c, bg) >= 4.5 ? c : onColour(bg));
 
 // ---- text
 const known = (s: string, f: Face): string => [...s.normalize('NFC').replace(/[\u2010-\u2015]/g, '-')].map((c) => (f.glyphs[c] ? c : f.glyphs[c.normalize('NFD')[0]!] ? c.normalize('NFD')[0]! : '')).join('');

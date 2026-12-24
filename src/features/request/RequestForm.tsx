@@ -7,6 +7,8 @@ import { emitTrack } from '@almash/kit/track/emit'
 import { Consent, sendLead, Trap, Turnstile } from '@/features/site/forms'
 import { useSite } from '@/features/site/SiteContext'
 import { calcDistPrice } from '@/lib/pricing'
+import { Availability } from '@/features/waitlist/Availability'
+import { isFull, isTaken, type Hold } from '@/features/waitlist/rules'
 import { runDate } from './OpenRuns'
 
 // The slot request: area, slot type, run date, industry, quantity and who to reply to. What is missing is listed
@@ -14,11 +16,11 @@ import { runDate } from './OpenRuns'
 const input = 'w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60'
 const label = 'mb-1.5 block text-sm font-semibold text-black'
 
-export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '' }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string }) {
+export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '', initial = {}, hold = null }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string; initial?: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone', string>> & { landing?: boolean }; hold?: (Hold & { token: string }) | null }) {
   const { site, card } = useSite()
   const router = useRouter()
   const [f, setF] = useState({ area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: site.slot_types[0]?.id ?? '', industry: '',
-    quantity: '2500', artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '' })
+    quantity: '2500', artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '', ...initial })
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
   const [token, setToken] = useState('')
@@ -30,12 +32,12 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
   const area = site.areas.find((a) => a.slug === f.area)
   const run = area?.runs.find((r) => r.id === f.run)
   const qty = Math.round(Number(f.quantity))
-  const taken = run && f.industry && f.industry !== 'other' && run.taken.includes(f.industry)
+  const taken = run && isTaken(run, f.industry, hold), full = run && isFull(run, hold)
   const missing = useMemo(() => {
     const m: string[] = []
     if (!area) m.push('Pick an area')
     if (area && area.runs.length > 0 && !run) m.push('Pick a run date')
-    if (run && run.open_slots < 1) m.push('That run is full, pick another date')
+    if (full) m.push('That run is full, pick another date')
     if (!f.industry) m.push('Pick your industry')
     if (taken) m.push('Your industry is taken on that run, pick another date')
     if (!Number.isFinite(qty) || qty < card.qty_min || qty > card.qty_max) m.push(`Quantity between ${card.qty_min.toLocaleString('en-CA')} and ${card.qty_max.toLocaleString('en-CA')}`)
@@ -43,7 +45,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
     if (!f.business.trim()) m.push('Your business name')
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim())) m.push('A valid email address')
     return m
-  }, [area, run, f.industry, f.name, f.business, f.email, qty, taken, card.qty_min, card.qty_max])
+  }, [area, run, f.industry, f.name, f.business, f.email, qty, taken, full, card.qty_min, card.qty_max])
   const tiers = (Array.isArray(site.settings.bundle_tiers) ? site.settings.bundle_tiers : []) as unknown as Array<[number, number]>
   const saving = tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100
   const delivery = area && Number.isFinite(qty) && qty > 0 ? calcDistPrice(card, qty, [area.name], Object.keys(card.freq_mult)[0] ?? '') : null
@@ -61,10 +63,10 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
     if (missing.length) return
     setBusy(true)
     const sent = await sendLead({
-      kind: 'slot_request', area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
+      kind: 'slot_request', hold: hold?.token, area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
       config: { tab: 'Distribution', areas: area ? [area.name] : [], distQuantity: qty, frequency: Object.keys(card.freq_mult)[0] },
       landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, referral: f.referral.trim().toUpperCase() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
-      message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
+      message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer on the site.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
       service: site.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent, website: trap, turnstile: token,
     })
     setBusy(false)
@@ -85,7 +87,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
         <label className={label} htmlFor="rq-run">Run date</label>
         <select id="rq-run" className={input} value={f.run} disabled={!area} onChange={(e) => { set('run')(e); emitTrack({ k: 'run_pick' }) }}>
           <option value="">{area ? (area.runs.length ? 'Choose a run date' : 'No dates yet, we will suggest one') : 'Choose an area first'}</option>
-          {area?.runs.map((r) => <option key={r.id} value={r.id} disabled={r.open_slots < 1}>{runDate(r.run_date)} ({r.open_slots < 1 ? 'full' : `${r.open_slots} of ${r.capacity} slots open`})</option>)}
+          {area?.runs.map((r) => <option key={r.id} value={r.id}>{runDate(r.run_date)} ({isFull(r, hold) ? 'full, waitlist open' : isTaken(r, f.industry, hold) ? 'your industry is taken' : hold?.run_id === r.id ? 'held for you' : `${r.open_slots} of ${r.capacity} slots open`})</option>)}
         </select>
       </div>
       <fieldset>
@@ -102,9 +104,10 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
         <label className={label} htmlFor="rq-industry">Your industry</label>
         <select id="rq-industry" className={input} value={f.industry} onChange={set('industry')}>
           <option value="">Choose your industry</option>
-          {site.industries.map((i) => <option key={i.id} value={i.id} disabled={!!run && i.id !== 'other' && run.taken.includes(i.id)}>{i.name}{run && i.id !== 'other' && run.taken.includes(i.id) ? ' (taken on this run)' : ''}</option>)}
+          {site.industries.map((i) => <option key={i.id} value={i.id}>{i.name}{run && isTaken(run, i.id, hold) ? ' (taken on this run)' : ''}</option>)}
         </select>
       </div>
+      <Availability site={site} area={area} run={run} industry={f.industry} who={f} bot={token} hold={hold} onPick={(a, r) => setF((p) => ({ ...p, area: a, run: r }))} />
       <div>
         <label className={label} htmlFor="rq-qty">How many doors</label>
         <input id="rq-qty" className={input} type="number" inputMode="numeric" min={card.qty_min} max={card.qty_max} step={card.qty_step} value={f.quantity} onChange={set('quantity')} />
@@ -129,7 +132,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
       <fieldset>
         <legend className={label}>Artwork</legend>
         <div className="flex flex-wrap gap-2">
-          {[['ready', 'I have print-ready artwork'], ['help', 'I need help with design']].map(([v, l]) => (
+          {[['ready', 'I have print-ready artwork'], ['help', 'I need help with design'], ['self', 'I will make it with your designer']].map(([v, l]) => (
             <label key={v} className={`flex min-h-[44px] cursor-pointer items-center rounded-xl border-[1.5px] px-4 text-sm font-semibold ${f.artwork === v ? 'border-brand bg-brand-light text-black' : 'border-border bg-white text-mid'}`}>
               <input type="radio" name="artwork" value={v} checked={f.artwork === v} onChange={set('artwork')} className="sr-only" />{l}
             </label>

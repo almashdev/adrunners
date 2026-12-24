@@ -20,6 +20,7 @@ import { sendLedgerNotices } from './ledger';
 import { sendNotifyDigests } from './choices';
 import { sendDraftReminders } from './request-draft';
 import { runNotes } from './notes';
+import { waitlistTick } from './waitlist';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
 // Times are Toronto time (offset from the server's clock).
@@ -34,6 +35,8 @@ const torontoOffset = (now: Date): number => {
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   { name: 'outbox', every: 1, run: () => sendDue() },
+  { name: 'waitlist', every: 1, run: () => waitlistTick() },
+  { name: 'results', dailyAt: '10:10', run: () => rpc('results_job') },
   { name: 'push', every: 1, run: () => runPush() },
   { name: 'request_drafts', every: 5, run: () => sendDraftReminders() },
   { name: 'ledger', every: 1, run: () => sendLedgerNotices() },

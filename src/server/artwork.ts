@@ -11,12 +11,14 @@ import { Refusal, rpc } from './db';
 // server's own storage and are only ever served through the permission-checked download route.
 
 export type Who = { authId: string } | { staffId: string };
+/** By the private request link: the token names the booking, so it needs no booking id (the hanger designer). */
+export type Sender = Who | { token: string };
 export interface Saved { ok: true; id: string; number: string }
 export interface Refused { ok: false; status: number; message: string }
 
-export async function saveArtwork(who: Who, bookingId: string, file: File, maxMb: number, label?: string): Promise<Saved | Refused> {
+export async function saveArtwork(who: Sender, bookingId: string, file: File, maxMb: number, label?: string): Promise<Saved | Refused> {
   const cap = Math.min(Math.max(1, maxMb), 25) * 1024 * 1024;
-  if (!/^[0-9a-f-]{36}$/.test(bookingId)) return { ok: false, status: 400, message: 'That slot booking was not found.' };
+  if ('token' in who ? !/^[0-9a-f]{64}$/.test(who.token) : !/^[0-9a-f-]{36}$/.test(bookingId)) return { ok: false, status: 400, message: 'That slot booking was not found.' };
   if (file.size === 0) return { ok: false, status: 400, message: 'The file is empty.' };
   if (file.size > cap) return { ok: false, status: 413, message: `The file is larger than ${Math.round(cap / 1024 / 1024)} MB.` };
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -30,8 +32,9 @@ export async function saveArtwork(who: Who, bookingId: string, file: File, maxMb
   const safeLabel = (label ?? file.name ?? '').replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
   await store.put(key, bytes, check.contentType);
   try {
-    const p = { booking_id: bookingId, storage_key: key, content_type: check.contentType, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), label: safeLabel };
+    const p = { booking_id: bookingId || undefined, storage_key: key, content_type: check.contentType, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), label: safeLabel };
     const out = 'authId' in who ? await rpc<{ id: string; number: string }>('artwork_add', { p, p_auth: who.authId })
+      : 'token' in who ? await rpc<{ id: string; number: string }>('artwork_add', { p, p_token: who.token })
       : await rpc<{ id: string; number: string }>('door', { p_staff: who.staffId, p_aal: 'aal2', p_call: 'staff_do', p_name: 'artwork_add', p });
     return { ok: true, id: out.id, number: out.number };
   } catch (e) {

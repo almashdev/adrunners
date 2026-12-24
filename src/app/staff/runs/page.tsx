@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Act, sinput } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
 import { Badge, day, Empty, Title } from '@/features/staff/ui'
+import { StaffWaitlist } from '@/features/waitlist/StaffWaitlist'
 import { door, requireStaff } from '@/server/staff'
 
 interface Run { id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; next: string[]
@@ -16,6 +17,7 @@ export default async function Runs() {
     <>
       <Live topics={['runs', 'bookings']} />
       <Title sub="One shared run per area per month. One business per industry on each run.">Runs</Title>
+      <StaffWaitlist staff={staff} />
       {runs.length === 0 ? <Empty>No runs yet. The coming months are planned each night.</Empty> : (
         <ul className="space-y-3">
           {runs.map((r) => (

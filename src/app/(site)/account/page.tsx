@@ -1,3 +1,4 @@
+import { AccountResults } from '@/features/results/AccountResults'
 import Link from 'next/link'
 import { AdvertiserGuide } from '@/features/guide-me/Help'
 import { ArtworkUpload } from '@/features/account/ArtworkUpload'
@@ -53,6 +54,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               {b.files.length > 0 && (
                 <ul className="mt-3 space-y-1 text-sm">{b.files.map((f) => <li key={f.id}><a href={`/api/artwork/${f.id}`} className="font-medium text-brand-dark underline underline-offset-2">{f.label || 'Artwork file'}</a> <span className="text-mid">({fileSize(f.bytes)})</span></li>)}</ul>)}
               {!['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={maxMb} /></div>}
+              <AccountResults token={b.token} status={b.status} />
               <p className="mt-3 flex flex-wrap gap-x-4 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2" data-guide="advertiser-request-open">Open request {b.number}</Link>{b.quote_cents ? <a href={`/api/receipt?n=${b.number}`} className="text-brand-dark underline underline-offset-2">{b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'}</a> : null}</p>
             </li>))}
         </ul>)}
