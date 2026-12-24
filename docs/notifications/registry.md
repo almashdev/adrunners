@@ -62,9 +62,9 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_digest` | advertiser | transactional | An advertiser chose a daily or weekly digest: what was held, in one email (minute tick, from 8 AM, weekly on Monday) | yes |
 | `advertiser_data_check` | advertiser | transactional | Staff send a reminder naming what to fix on an advertiser account (once a day at most) | yes |
 | `staff_terms_updated` | staff | staff | An Admin publishes new staff rules (one email each, with the pop-up in the portal) | yes |
-| `staff_site_alert` | staff | staff | The site check fails | yes |
-| `staff_site_recovered` | staff | staff | The site check passes again | yes |
-| `staff_job_failed` | staff | staff | A scheduled job fails three runs in a row | yes |
+| `staff_site_alert` | staff | staff | The site check fails | no: self-healing (0045) raises the staff alert and the To do instead |
+| `staff_site_recovered` | staff | staff | The site check passes again | no: self-healing (0045) raises the staff alert and the To do instead |
+| `staff_job_failed` | staff | staff | A scheduled job fails three runs in a row | no: self-healing (0045) raises the staff alert and the To do instead |
 | `admin_digest` | staff | staff | From 07:00, when staff emails were held for an Admin since the last summary | yes |
 | `partner_signup_received` | partner | transactional | A business sends the sign-up on /partners (0055) | yes |
 | `staff_partner_signup` | staff | staff | A business sends the referral partner sign-up (0055) | yes |

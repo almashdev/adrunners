@@ -16,20 +16,14 @@ import { runDocumentJobs } from './documents';
 import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
 import { setting } from '@/lib/site-types';
+import { torontoOffset } from '@/lib/toronto';
 import { sendLedgerNotices } from './ledger';
 import { sendNotifyDigests } from './choices';
 import { sendDraftReminders } from './request-draft';
 import { runNotes } from './notes';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
-// Times are Toronto time (offset from the server's clock).
-const torontoOffset = (now: Date): number => {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour12: false, hour: '2-digit', minute: '2-digit' }).formatToParts(now);
-  const h = Number(parts.find((p) => p.type === 'hour')?.value) % 24, m = Number(parts.find((p) => p.type === 'minute')?.value);
-  let diff = h * 60 + m - (now.getUTCHours() * 60 + now.getUTCMinutes());
-  if (diff > 720) diff -= 1440; if (diff < -720) diff += 1440;
-  return diff;
-};
+// Times are Toronto time (src/lib/toronto.ts).
 
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
