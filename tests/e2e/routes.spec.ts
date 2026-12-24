@@ -46,10 +46,10 @@ test('a route from the office to the door and back to the advertiser', async ({ 
   await shape(p, 'my routes'); await axe(p, 'my routes');
   await p.getByRole('button', { name: 'Accept this route' }).click();
   await p.getByRole('button', { name: 'Start the route' }).click();
-  await expect(p.getByText('0 of 5 photos')).toBeVisible();
+  await expect(p.getByText('0 photos, 5 needed')).toBeVisible();
   const cam = p.getByTestId('camera');
   await cam.setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await photo(1) });
-  await expect(p.getByText('1 of 5 photos')).toBeVisible();
+  await expect(p.getByText('1 photo, 5 needed')).toBeVisible();
   await ctx.setOffline(true);
   for (const n of [2, 3]) await cam.setInputFiles({ name: 'b.jpg', mimeType: 'image/jpeg', buffer: await photo(n) });
   await expect(p.getByTestId('sync')).toContainText('2 waiting to send. They go by themselves');
@@ -58,9 +58,9 @@ test('a route from the office to the door and back to the advertiser', async ({ 
   await expect(p.getByRole('button', { name: 'Finish the route' })).toBeDisabled();
   await p.getByRole('button', { name: 'Back', exact: true }).click();
   await ctx.setOffline(false);
-  await expect(p.getByText('3 of 5 photos')).toBeVisible({ timeout: 25_000 });
+  await expect(p.getByText('3 photos, 5 needed')).toBeVisible({ timeout: 25_000 });
   await expect(p.getByTestId('sync')).toHaveCount(0);
-  await p.getByRole('button', { name: 'A problem' }).click();
+  await p.getByRole('button', { name: 'Problem', exact: true }).click();
   await p.getByLabel('Dog', { exact: true }).check();
   await p.getByLabel('Where, or anything to add').fill('Corner of Elm');
   await axe(p, 'my routes, a problem');
@@ -73,7 +73,7 @@ test('a route from the office to the door and back to the advertiser', async ({ 
   await shape(p, 'my routes, finish'); await axe(p, 'my routes, finish');
   await p.getByRole('button', { name: 'Back', exact: true }).click();
   for (const n of [4, 5]) await cam.setInputFiles({ name: 'c.jpg', mimeType: 'image/jpeg', buffer: await photo(n) });
-  await expect(p.getByText('5 of 5 photos')).toBeVisible();
+  await expect(p.getByText('5 photos, 5 needed')).toBeVisible();
   await finish();
   await expect.poll(status).toBe('finished');
   await expect(p.getByText('290 doors, 5 photos.')).toBeVisible();
@@ -106,7 +106,7 @@ test('a route from the office to the door and back to the advertiser', async ({ 
   await expect(p.getByAltText(/Photo taken/).first()).toBeVisible();
   expect((await p.request.post(`/my-routes/${t}/photo?route=${id}&id=${crypto.randomUUID()}`, { multipart: { file: { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('<script>alert(1)</script>') } } })).status()).toBe(415);
   await cam.setInputFiles({ name: 'd.jpg', mimeType: 'image/jpeg', buffer: await photo(6) });
-  await expect(p.getByText('6 of 5 photos')).toBeVisible();
+  await expect(p.getByText('6 photos, 5 needed')).toBeVisible();
   await finish();
   await expect.poll(status).toBe('finished');
   await ctx.close();

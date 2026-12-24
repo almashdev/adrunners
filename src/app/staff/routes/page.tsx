@@ -39,7 +39,7 @@ export default async function Routes({ searchParams }: { searchParams: Promise<{
           <li key={r.id}><Link href={`/staff/routes/${r.id}`} className="block rounded-xl border border-border bg-white p-4 hover:border-mid" data-testid="route-row">
             <span className="flex flex-wrap items-center justify-between gap-2"><span className="font-display text-lg font-bold text-black">{r.name}</span><RouteState r={r} /></span>
             <span className="mt-1 block text-sm text-mid">{r.hood}, {r.area}. {(r.doors_done ?? r.doors_planned).toLocaleString('en-CA')} doors{r.doors_done ? '' : ' planned'}. {dueStaff(r)}</span>
-            <span className="mt-1 block text-sm text-black">{r.distributor ?? 'Nobody yet'}{r.photos ? `, ${r.photos} photos` : ''}{r.problems ? `, ${r.problems} notes` : ''}</span></Link></li>))}
+            <span className="mt-1 block text-sm text-black">{r.distributor ?? 'Nobody yet'}{r.photos ? `, ${r.photos} photos` : ''}{r.problems ? `, ${r.problems} ${r.problems === 1 ? 'note' : 'notes'}` : ''}</span></Link></li>))}
         </ul>)}
     </>
   )

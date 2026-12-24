@@ -179,7 +179,7 @@ function Work({ r, d, token, waits, add, onDrop, act, busy, panel, setPanel }: O
   return (
     <div className="space-y-4">
       <div>
-        <p className="flex justify-between text-base font-semibold text-black"><span>{have} of {photosNeeded(r.doors_planned, d)} photos</span><span className="text-mid">{pics.length ? `${pics.length} waiting` : ''}</span></p>
+        <p className="flex justify-between text-base font-semibold text-black"><span>{have} {have === 1 ? 'photo' : 'photos'}, {photosNeeded(r.doors_planned, d)} needed</span><span className="text-mid">{pics.length ? `${pics.length} waiting` : ''}</span></p>
         <div aria-hidden="true" className="mt-1 h-2 overflow-hidden rounded-full bg-cream"><div className="h-full origin-left rounded-full bg-brand-dark transition-transform motion-reduce:transition-none" style={{ transform: `scaleX(${Math.min(1, have / photosNeeded(r.doors_planned, d))})` }} /></div>
       </div>
       <input ref={cam} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-label="Take a photo" data-testid="camera" onChange={(e) => { void shot(e.target.files) }} />
@@ -221,7 +221,7 @@ function Work({ r, d, token, waits, add, onDrop, act, busy, panel, setPanel }: O
         </form>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" className={quiet} onClick={() => setPanel('problem')}><Flag aria-hidden="true" className="size-5" />A problem</button>
+          <button type="button" className={quiet} onClick={() => setPanel('problem')}><Flag aria-hidden="true" className="size-5" />Problem</button>
           <button type="button" className={quiet} onClick={() => setPanel('finish')}><Check aria-hidden="true" className="size-5" />Finish</button>
         </div>)}
       <Rules />

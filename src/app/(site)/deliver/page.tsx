@@ -1,5 +1,5 @@
 import { faq } from '@almash/kit/seo'
-import { Bell, Camera, Footprints, Wallet } from 'lucide-react'
+import { Bell, Camera, ChevronDown, Footprints, Wallet } from 'lucide-react'
 import { Earnings } from '@/features/routes/Earnings'
 import { deliveryRole } from '@/features/routes/role'
 import { btn, card, h2, Page } from '@/features/site/Page'
@@ -39,7 +39,7 @@ export default async function DeliverPage() {
         <section aria-labelledby="dl-faq">
           <h2 id="dl-faq" className={h2}>{D.faqTitle}</h2>
           <div className="mt-4 divide-y divide-border rounded-2xl border border-border bg-white">{items.map((q) => (
-            <details key={q.question} className="px-5"><summary className="flex min-h-14 cursor-pointer items-center font-semibold text-black">{q.question}</summary><p className="pb-4 text-mid">{q.answer}</p></details>))}</div>
+            <details key={q.question} className="group px-5"><summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 font-semibold text-black">{q.question}<ChevronDown aria-hidden="true" className="size-5 shrink-0 text-mid transition-transform group-open:rotate-180 motion-reduce:transition-none" /></summary><p className="pb-4 text-mid">{q.answer}</p></details>))}</div>
         </section>
         {apply}
       </div>

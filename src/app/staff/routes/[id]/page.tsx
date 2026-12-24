@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation'
 import { MapUpload } from '@/features/routes/MapUpload'
 import { EVENT, PROBLEM, type StaffRoute } from '@/features/routes/model'
 import { Coverage } from '@/features/routes/Coverage'
-import { dueStaff, people, RouteFields, RouteState, type Person } from '@/features/routes/Staff'
+import { dueStaff, people, RouteFields, RouteState, sinput, type Person } from '@/features/routes/Staff'
 import { scatter } from '@/features/routes/scatter'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
 import { day, Empty, Panel, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
@@ -50,7 +50,7 @@ export default async function RoutePage({ params }: { params: Promise<{ id: stri
               <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-black">Send it back</summary>
                 <Act action="route_review" hidden={{ id, what: 'back' }} label="Send it back" quiet className="space-y-2"><label className="block text-sm text-black" htmlFor="back">What is missing? The distributor reads this.<textarea id="back" name="reason" required minLength={3} maxLength={500} rows={2} className={`mt-1 py-2 ${sinput}`} /></label></Act></details>
             </Panel>)}
-          <Panel title={`Photos: ${r.photo_list.length} of ${r.photos_needed}`}>
+          <Panel title={`Photos: ${r.photo_list.length}, ${r.photos_needed} needed`}>
             {short && open && r.photo_list.length > 0 && <p className="mb-2 text-sm text-mid">The route cannot be finished before it has {r.photos_needed}.</p>}
             {r.photo_list.length === 0 ? <p className="text-sm text-mid">No photos yet. They show here as the distributor sends them.</p> : <>
               <p className="mb-3 text-sm text-mid">The advertiser sees only the photos you pick. Nothing is blurred: do not pick one where a house number, a face or a licence plate can be read.</p>
