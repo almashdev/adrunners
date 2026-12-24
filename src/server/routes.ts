@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { checkUpload, RULES, storageKey } from '@almash/kit/security';
 import { storage } from '@/integrations/storage';
 import { LINK_TOKEN, readPlace, readStep, ROUTE_ID, type DeliveryProofData, type MyRoutes } from '@/features/routes/model';
+import { calendarDay } from '@/lib/clock';
 import { Refusal, rpc } from './db';
 import { door, type DoorStaff } from './staff';
 
@@ -150,7 +151,7 @@ export async function deliveryReport(token: string): Promise<Response> {
   for (const p of d.photos.slice(0, 12)) {
     const f = await rpc<Stored | null>('delivery_photo', { p_token: token, p_id: p.id });
     const got = f && store ? await store.get(f.storage_key) : null;
-    if (got) photos.push({ bytes: got.body, line: `${p.hood}, ${p.on}` });
+    if (got) photos.push({ bytes: got.body, line: `${p.hood}, ${calendarDay(p.on)}` });
   }
   const [{ deliveryPdf }, { siteData }, { setting }] = await Promise.all([import('./pdf'), import('./site'), import('@/lib/site-types')]);
   const site = await siteData();

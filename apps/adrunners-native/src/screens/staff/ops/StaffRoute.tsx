@@ -36,7 +36,7 @@ function Body({ r, reload }: { r: View0; reload: () => void }) {
     <View style={{ gap: space.m }}>
       <Panel title={r.name}>
         <RouteBadges r={r} />
-        <P quiet>{`${r.hood}. ${r.area} run of ${day(r.run_date)}. ${dueLine(r)}.`}</P>
+        <P quiet>{`${r.hood}. ${r.area} run of ${day(r.run_date)}. Due ${dueLine(r)}.`}</P>
         <P>{r.distributor ?? 'Nobody has it yet.'}</P>
         {r.started_at ? <P quiet>{`Started ${when(r.started_at)}${r.finished_at ? `, finished ${when(r.finished_at)}` : ''}`}</P> : null}
         {r.start_lat !== null && r.start_lng !== null ? <Button kind="quiet" title="Where it started" onPress={() => openOutside(spot(r.start_lat!, r.start_lng!))} /> : null}

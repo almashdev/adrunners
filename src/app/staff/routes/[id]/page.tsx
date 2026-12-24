@@ -32,7 +32,7 @@ export default async function RoutePage({ params }: { params: Promise<{ id: stri
     <>
       <Live topics={['runs']} />
       <p className="mb-2 text-sm"><Link href="/staff/routes" className={link}>Routes</Link></p>
-      <Title sub={<>{r.hood}. {r.area} run of {day(r.run_date)}. {dueStaff(r)}. <Link href={`/staff/routes?run=${r.run_id}`} className={link}>Routes of this run</Link></>}>{r.name}</Title>
+      <Title sub={<>{r.hood}. {r.area} run of {day(r.run_date)}. Due {dueStaff(r)}. <Link href={`/staff/routes?run=${r.run_id}`} className={link}>Routes of this run</Link></>}>{r.name}</Title>
       <div className="mb-4"><RouteState r={r} /></div>
       <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-4">
