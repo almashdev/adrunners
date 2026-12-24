@@ -54,7 +54,7 @@ test('the prize game: a door opens, the email field keeps the focus while typing
   await sound.click();
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await game.getByRole('button', { name: 'Open door 2 of 3' }).click();
-  const field = game.getByLabel('Email');
+  const field = game.getByRole('textbox', { name: 'Email' });
   await field.click();
   await field.pressSequentially('visitor@example.test');
   await expect(field).toHaveValue('visitor@example.test');

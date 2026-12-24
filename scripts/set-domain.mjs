@@ -16,8 +16,9 @@ const TEXT = /\.(tsx?|jsx?|mjs|cjs|json|md|txt|css|html|ya?ml|sh|conf|service|ex
 export const inScope = (path) => TEXT.test(path) && !OUT.some((r) => r.test(path));
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** The domain as a whole name: also as the end of a subdomain or an email address, never inside a longer word (ca.adrunners.app stays).
- *  A name inside a regular expression has its dots escaped: found too, and written back escaped. */
-export const finder = (domain) => new RegExp(`(?<![a-z0-9-])${esc(domain).replaceAll('\\.', '\\\\?\\.')}(?![a-z0-9-]|\\.[a-z0-9])`, 'gi');
+ *  A name inside a regular expression has its dots escaped: found too, and written back escaped;
+ *  so is a name after an encoded slash or at sign in an address. */
+export const finder = (domain) => new RegExp(`(?:(?<=%2F|%40)|(?<![a-z0-9-]))${esc(domain).replaceAll('\\.', '\\\\?\\.')}(?![a-z0-9-]|\\.[a-z0-9])`, 'gi');
 export const swap = (text, from, to) => text.replace(finder(from), (m) => (m.includes('\\') ? to.replaceAll('.', '\\.') : to));
 
 function main(args) {

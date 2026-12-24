@@ -28,6 +28,9 @@ describe('scripts/set-domain.mjs', () => {
     const t = 'https://old.ca/x sales@old.ca hello@mail.old.ca Old.ca. my-old.ca old.ca.uk old.cat ca.old.app';
     expect(swap(t, 'old.ca', 'new-ads.ca')).toBe('https://new-ads.ca/x sales@new-ads.ca hello@mail.new-ads.ca new-ads.ca. my-old.ca old.ca.uk old.cat ca.old.app');
   });
+  it('finds the name inside a regular expression and an encoded address', () => {
+    expect(swap('/https%3A%2F%2Fold\\.ca%2Fauth/ x%40old.ca', 'old.ca', 'new-ads.ca')).toBe('/https%3A%2F%2Fnew-ads\\.ca%2Fauth/ x%40new-ads.ca');
+  });
   it('never touches migrations or records', () => {
     for (const p of ['db/migrations/0007_settings_flows.sql', 'docs/owner/master-spec.md', 'package-lock.json', 'public/logo.png']) expect(inScope(p)).toBe(false);
     for (const p of ['src/lib/domain.ts', 'apps/adrunners-native/store/ios/en-CA/support_url.txt', 'apps/adrunners-native/brand.json', '.env.example', 'docs/apps/store-listing.md']) expect(inScope(p)).toBe(true);
