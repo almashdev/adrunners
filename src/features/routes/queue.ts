@@ -5,6 +5,8 @@
 export interface Waiting { id: string; route: string; at: number; kind: 'photo' | 'problem'; blob?: Blob; thumb?: string; fields: Record<string, string>; error?: string }
 const DB = 'adrunners-routes', STORE = 'waiting', KEEP_MS = 7 * 24 * 3600_000
 const memory = new Map<string, Waiting>()
+/** Sent or removed: never read again, even when the phone's disk refuses to let go of the row. */
+const gone = new Set<string>()
 
 function open(): Promise<IDBDatabase | null> {
   return new Promise((done) => {
@@ -34,11 +36,11 @@ export async function put(w: Waiting): Promise<boolean> {
   memory.set(w.id, w)
   return (await run('readwrite', (s) => s.put(w))) !== null
 }
-export async function drop(id: string): Promise<void> { memory.delete(id); await run('readwrite', (s) => s.delete(id)) }
+export async function drop(id: string): Promise<void> { gone.add(id); memory.delete(id); await run('readwrite', (s) => s.delete(id)) }
 /** Everything waiting for these routes, oldest first. Items of another person's link stay where they are for a week. */
 export async function waiting(routes: string[]): Promise<Waiting[]> {
   const stored = (await run<Waiting[]>('readonly', (s) => s.getAll() as IDBRequest<Waiting[]>)) ?? []
-  for (const w of stored) if (!memory.has(w.id)) memory.set(w.id, w)
+  for (const w of stored) if (!memory.has(w.id) && !gone.has(w.id)) memory.set(w.id, w)
   for (const w of [...memory.values()]) if (Date.now() - w.at > KEEP_MS) await drop(w.id)
   return [...memory.values()].filter((w) => routes.includes(w.route)).sort((a, b) => a.at - b.at)
 }

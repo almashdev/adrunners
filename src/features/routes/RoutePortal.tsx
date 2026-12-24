@@ -38,24 +38,25 @@ export function RoutePortal({ token, first }: { token: string; first: MyRoutes }
     if (sending.current) return
     sending.current = true
     try {
-      for (const w of await waiting(ids.split(','))) {
-        if (w.error) continue
+      // read again after each one: a photo taken while this runs goes in the same pass
+      for (let w: Waiting | undefined; (w = (await waiting(ids.split(','))).find((x) => !x.error));) {
+        const item = w
         let r: Response
         try {
-          if (w.kind === 'photo') {
+          if (item.kind === 'photo') {
             const f = new FormData()
-            for (const [k, v] of Object.entries(w.fields)) f.set(k, v)
-            f.set('file', new File([w.blob!], 'photo.jpg', { type: 'image/jpeg' }))
-            r = await fetch(`/my-routes/${token}/photo?route=${w.route}&id=${w.id}`, { method: 'POST', body: f })
-          } else r = await fetch(`/my-routes/${token}/do`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what: 'problem', id: w.route, item: w.id, ...w.fields }) })
+            for (const [k, v] of Object.entries(item.fields)) f.set(k, v)
+            f.set('file', new File([item.blob!], 'photo.jpg', { type: 'image/jpeg' }))
+            r = await fetch(`/my-routes/${token}/photo?route=${item.route}&id=${item.id}`, { method: 'POST', body: f })
+          } else r = await fetch(`/my-routes/${token}/do`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what: 'problem', id: item.route, item: item.id, ...item.fields }) })
         } catch { setOffline(true); break }
         setOffline(false)
         if (r.ok) {
-          await drop(w.id)
-          if (w.kind === 'photo') setD((x) => ({ ...x, routes: x.routes.map((q) => (q.id === w.route && !q.photos.some((p) => p.id === w.id) ? { ...q, photos: [...q.photos, { id: w.id, taken_at: w.fields.taken_at!, place: !!w.fields.lat }] } : q)) }))
+          await drop(item.id)
+          if (item.kind === 'photo') setD((x) => ({ ...x, routes: x.routes.map((q) => (q.id === item.route && !q.photos.some((p) => p.id === item.id) ? { ...q, photos: [...q.photos, { id: item.id, taken_at: item.fields.taken_at!, place: !!item.fields.lat }] } : q)) }))
           else { const j = (await r.json().catch(() => null)) as { page?: MyRoutes | null } | null; if (j?.page) setD(j.page) }
         } else if (r.status === 429 || r.status >= 500) break
-        else { const j = (await r.json().catch(() => null)) as { message?: string } | null; await put({ ...w, error: j?.message ?? 'This did not send.' }) }
+        else { const j = (await r.json().catch(() => null)) as { message?: string } | null; await put({ ...item, error: j?.message ?? 'This did not send.' }) }
         setQueue(await waiting(ids.split(',')))
       }
     } finally { sending.current = false; setQueue(await waiting(ids.split(','))) }
