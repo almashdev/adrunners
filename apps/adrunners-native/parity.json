@@ -58,6 +58,7 @@
   "/staff/advertisers": "StaffAdvertisers",
   "/staff/advertisers/[id]": "StaffAdvertiser",
   "/staff/alerts": "StaffAlerts",
+  "/staff/agents": "StaffAgents",
   "/staff/approvals": "StaffApprovals",
   "/staff/bookings": "StaffBookings",
   "/staff/bookings/[id]": "StaffBooking",

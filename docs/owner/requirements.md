@@ -337,3 +337,11 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Rule: the jar is one of the discount games; the server still draws the prize; every play wins.
 - Done when: deployed and the jar can show on the live site.
 
+### REQ-050 An agent for every staff role (platform REQ-050)
+- Status: in progress
+- Proof: docs/agents (tools, rules and one brief a role); db/migrations/0083_role_agents.sql; src/app/api/agent/route.ts; src/app/staff/agents/page.tsx; src/server/agents.ts; kit 0.50.0 agents
+- Test: db/tests/74_role_agents.sql; tests/unit/agents.test.ts; tests/e2e/staff.spec.ts (the page for every role); npm run check:agents
+- Asked: Dec 24 2026 (owner, via the coordinator)
+- Owner: "Make sure you build the agents for every single type of staff, for every single build"
+- Rule: one agent for each of Admin, Sales, Operations and Finance. It works through the staff door, previews every change, and never moves money, access or settings. The Admin agent only prepares. Every agent starts off.
+- Done when: merged, deployed, and each agent passed its academy and finished real work after an Admin switched it on.
