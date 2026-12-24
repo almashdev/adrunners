@@ -4,6 +4,7 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { emitTrack } from '@almash/kit/track/emit'
+import { useKept } from '@almash/kit/forms/keep'
 import { Consent, sendLead, Trap, Turnstile } from '@/features/site/forms'
 import { useSite } from '@/features/site/SiteContext'
 import { calcDistPrice } from '@/lib/pricing'
@@ -17,7 +18,7 @@ const label = 'mb-1.5 block text-sm font-semibold text-black'
 export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '' }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string }) {
   const { site, card } = useSite()
   const router = useRouter()
-  const [f, setF] = useState({ area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: site.slot_types[0]?.id ?? '', industry: '',
+  const [f, setF, forget] = useKept('slot-request', { area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: site.slot_types[0]?.id ?? '', industry: '',
     quantity: '2500', artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '' })
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
@@ -68,6 +69,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
       service: site.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent, website: trap, turnstile: token,
     })
     setBusy(false)
+    if (sent.ok) forget()
     if (sent.ok && sent.token) router.push(`/my-request/${sent.token}?sent=1`)
     else setError(sent.message ?? 'We could not send that just now. Try again in a moment.')
   }

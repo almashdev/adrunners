@@ -339,7 +339,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-050 An agent for every staff role (platform REQ-050)
 - Status: in progress
-- Proof: docs/agents (tools, rules and one brief a role); db/migrations/0083_role_agents.sql; src/app/api/agent/route.ts; src/app/staff/agents/page.tsx; src/server/agents.ts; the kit agents module
+- Proof: docs/agents (tools, rules and one brief a role); db/migrations/0084_role_agents.sql; src/app/api/agent/route.ts; src/app/staff/agents/page.tsx; src/server/agents.ts; the kit agents module
 - Test: db/tests/74_role_agents.sql; tests/unit/agents.test.ts; tests/e2e/staff.spec.ts (the page for every role); npm run check:agents
 - Asked: Dec 24 2026 (owner, via the coordinator)
 - Owner: "Make sure you build the agents for every single type of staff, for every single build"

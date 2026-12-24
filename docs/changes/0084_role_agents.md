@@ -1,4 +1,4 @@
-# 0083: One agent for every staff role
+# 0084: One agent for every staff role
 
 REQ-050. Admin, Sales, Operations and Finance each get an agent: a staff account of that role with its own short list of tools (`docs/agents/agents.json`), the rules every agent follows (`docs/agents/rules.md`) and one brief (`docs/agents/<role>.md`). Distributors, referral partners, advertisers and investors have their own pages and no agent. Every agent starts off; nothing changes for staff until an Admin switches one on.
 

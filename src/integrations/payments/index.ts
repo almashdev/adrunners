@@ -1,5 +1,5 @@
 import 'server-only';
-import { airwallexAdapter, airwallexApi, airwallexPayoutsApi, cardSetupFromEnv, runAirwallexPayouts, type AirwallexAdapter, type AirwallexPayoutsApi, type CardSetup, type PaymentsDb } from '@almash/kit/payments';
+import { airwallexAdapter, airwallexApi, airwallexPayoutsApi, cardRefusedAlert, cardSetupFromEnv, runAirwallexPayouts, type AirwallexAdapter, type AirwallexPayoutsApi, type CardSetup, type PaymentsDb } from '@almash/kit/payments';
 import { decryptField, fieldKeysFromEnv } from '@almash/kit/security';
 import type { FnName } from '@/lib/db/types';
 import { env } from '@/lib/env';
@@ -16,7 +16,9 @@ export function payments(): CardSetup {
   g.__adrPayments ??= cardSetupFromEnv({ PAYMENTS_PROVIDER: env.raw('PAYMENTS_PROVIDER'),
     AIRWALLEX_CLIENT_ID: env.raw('AIRWALLEX_CLIENT_ID'), AIRWALLEX_API_KEY: env.raw('AIRWALLEX_API_KEY'), AIRWALLEX_WEBHOOK_SECRET: env.raw('AIRWALLEX_WEBHOOK_SECRET'), AIRWALLEX_ENV: env.raw('AIRWALLEX_ENV'),
     ALMASH_ENV: env.isProduction ? 'production' : env.appEnv },
-  (c) => airwallexAdapter(airwallexApi({ clientId: c.clientId, apiKey: c.apiKey, env: c.env }), { env: c.env, descriptor: 'ADRUNNERS', brand: 'AdRunners', customerPrefix: 'AR' }));
+  (c) => airwallexAdapter(airwallexApi({ clientId: c.clientId, apiKey: c.apiKey, env: c.env }), { env: c.env, descriptor: 'ADRUNNERS', brand: 'AdRunners', customerPrefix: 'AR',
+    // Airwallex refused to open a payment: the Admins and Finance hear of it at once (0083, kit sql/card-refused.sql.tmpl)
+    onRefused: cardRefusedAlert(() => payDb) }));
   return g.__adrPayments;
 }
 /** Cards can be taken now (a real or test processor, not off). */

@@ -2,6 +2,7 @@
 
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
+import { useKept } from '@almash/kit/forms/keep'
 import { X } from 'lucide-react'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
 
@@ -28,7 +29,7 @@ interface EstimateModalProps {
 }
 
 export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
-  const [formState, setFormState] = useState({
+  const [formState, setFormState, forget] = useKept('estimate', {
     name: '',
     businessName: '',
     email: '',
@@ -54,7 +55,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
       kind: 'estimate', name: formState.name, business_name: formState.businessName, email: formState.email, phone: formState.phone,
       config: choices, consent_marketing: consent, website: trap, turnstile: token,
     })
-    if (sent.ok) { setNumber(sent.number ?? ''); setIsSuccess(true) } else setError(sent.message ?? '')
+    if (sent.ok) { forget(); setNumber(sent.number ?? ''); setIsSuccess(true) } else setError(sent.message ?? '')
     setIsSubmitting(false)
   }
 

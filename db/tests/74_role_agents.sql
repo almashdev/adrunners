@@ -183,6 +183,9 @@ select test.ok('no agent in the staff list, the academy report and the hub', app
   and not exists (select 1 from internal_api.staff s join app.agent_role r on r.staff_id::text = s.staff_id));
 select app.alert_raise('site_health', 'Agent test', 'A person must see this.', '/staff');
 select test.ok('no alert waits for an agent', exists (select 1 from app.alert where title = 'Agent test') and not exists (select 1 from app.alert a join app.agent_role r on r.staff_id = a.staff_id));
+create temp table ag_card as select app.card_payment_refused('{"key": "ag-card", "reference": "AR-AG001", "what": "a slot", "reason": "declined", "url": "/staff"}') r;
+select test.ok('a refused card is told to people only', (select (r ->> 'alerted')::boolean and jsonb_array_length(r -> 'to') > 0 and r::text not like '%agents.invalid%' from ag_card)
+  and not exists (select 1 from app.alert a join app.agent_role r on r.staff_id = a.staff_id));
 select test.eq('no lead belongs to an agent', (select count(*) from app.lead l join app.agent_role r on r.staff_id = l.owner_id), 0::bigint);
 select test.eq('no email waits for an agent', (select count(*) from app.notification_outbox o where to_jsonb(o)::text like '%agents.invalid%'), 0::bigint);
 

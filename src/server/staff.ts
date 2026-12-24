@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { signRequest } from '@almash/kit/internal';
+import { clearSharedReads } from '@almash/kit/db';
 import { applyCheck, cookieName, HubKeys, open, seal, setCookieHeader, standing, type CheckReply, type StaffSession } from '@almash/kit/sso';
 import { env, SLUG } from '@/lib/env';
 import { rpc } from './db';
@@ -70,7 +71,10 @@ export async function requireStaff(next = '/staff'): Promise<Staff> {
 export type DoorStaff = { id: string; session: { aal: string } };
 export type DoorCall = 'admin_read' | 'admin_do' | 'staff_read' | 'staff_do' | 'ops_read' | 'ops_do';
 /** The one way to staff data: app.door decides from the staff row and the session's assurance level. */
-export const door = <T = unknown>(staff: DoorStaff, call: DoorCall, name: string, p: Record<string, unknown> = {}): Promise<T> =>
-  rpc<T>('door', { p_staff: staff.id, p_aal: staff.session.aal, p_call: call, p_name: name, p });
+export const door = async <T = unknown>(staff: DoorStaff, call: DoorCall, name: string, p: Record<string, unknown> = {}): Promise<T> => {
+  const r = await rpc<T>('door', { p_staff: staff.id, p_aal: staff.session.aal, p_call: call, p_name: name, p });
+  if (call.endsWith('_do')) clearSharedReads();   // what a save changed is read again by the next visitor
+  return r;
+};
 
 export const sessionCookie = (value: string) => setCookieHeader(SLUG, value);
