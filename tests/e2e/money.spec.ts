@@ -3,11 +3,13 @@ import { axe, clearVisitorLimit, emailLink, PNG, shape, sql, staffSignIn, unique
 
 // Money journeys, each total compared to the cent with a sum worked out here and not by the app.
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits`); });
+// each tick sends the oldest 50 notices: what these journeys queue is sent here, so the next spec's own email is not behind it
+test.afterEach(async ({ page }) => { await tick(page); });
 test.setTimeout(120_000);
 const tick = (page: Page) => page.request.post(`${process.env.E2E_CONTROL_URL}/tick`);
 const snap = async (page: Page, name: string) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${page.viewportSize()!.width}.jpg`, type: 'jpeg', quality: 60, fullPage: true }); };
 const saved = (page: Page) => expect(page.getByRole('status').filter({ hasText: /Saved\.|Done|recorded/i }).first()).toBeVisible();
-const as = async (page: Page, role: Parameters<typeof staffSignIn>[1]) => { await page.context().clearCookies(); await staffSignIn(page, role); };
+const as = async (page: Page, role: Parameters<typeof staffSignIn>[1]) => { await page.goto('about:blank'); await page.context().clearCookies(); await staffSignIn(page, role); };
 const hst = (cents: number) => Math.round(cents * 0.13);
 const money = (cents: number) => `$${(cents / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** Every journal entry balances, and so does the whole book. */
