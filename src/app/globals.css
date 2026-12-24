@@ -607,3 +607,8 @@ html:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-g
   --akal-ink: var(--black); --akal-line: var(--border-color); --akal-muted: var(--mid); --akal-surface: #ffffff; --akal-accent: var(--brand-dark); --akal-urgent: #b91c1c; --akal-radius: 12px;
   --akld-ink: var(--black); --akld-line: var(--border-color); --akld-muted: var(--mid); --akld-surface: #ffffff; --akld-accent: var(--brand-dark); --akld-second: #b45309; --akld-third: #15803d; --akld-radius: 12px;
 }
+
+/* The kit's Speak button hangs under a focused text box, where it covered the form's own button. In the staff portal it sits
+   inside the box, and every box keeps room for it, so nothing moves when the box gains or loses focus. */
+.staff-main textarea:not([data-voice='off'], [data-voice='own']) { padding-bottom: 3.5rem; }
+[data-voice-button] { transform: translate(6px, -54px); }

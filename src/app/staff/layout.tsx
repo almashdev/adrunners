@@ -39,7 +39,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     </>}>
       <TermsPopup terms={terms} />
       {children}
-      <VoiceEnhancer buttonClass="min-h-[36px] rounded-lg border border-border px-3 text-sm font-semibold" />
+      <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
       <CallerPopup canWrite={staff.role !== 'finance'} />
     </Shell>
   )

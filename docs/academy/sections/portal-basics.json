@@ -13,7 +13,13 @@
           ]
         },
         {
-          "caption": "Overview shows what needs a person right now: slot requests to answer, new leads, open To-dos, booked slots, artwork missing, visitors and the next runs."
+          "caption": "Overview starts with Do this next: what needs a person, most urgent first. Press a row to open the exact place. The coming runs and the last 30 days are below."
+        },
+        {
+          "caption": "The menu has up to seven groups. Search finds a booking number, a business or a page.",
+          "points": [
+            "Press the / key to search"
+          ]
         }
       ]
     },
@@ -147,7 +153,7 @@
         "SEO"
       ],
       "answer": 1,
-      "explain": "Overview counts the work waiting."
+      "explain": "Do this next lists it, most urgent first."
     },
     {
       "prompt": "What does the number beside Alerts mean?",

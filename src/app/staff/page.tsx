@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronRight, CircleAlert } from 'lucide-react'
 import { age, compare, KIND_PAGE, numberText, type Desk } from '@/features/staff/desk-view'
 import { Live } from '@/features/staff/Live'
-import { Badge, day, Empty, FillBar, Title } from '@/features/staff/ui'
+import { Badge, day, Empty, FillBar, TILE_GRID, Title } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 const h2 = 'mb-3 font-display text-lg font-bold text-black'
@@ -42,9 +42,9 @@ export default async function StaffHome() {
             <p className="mt-3 text-sm"><Link href="/staff/runs" className={`${link} inline-flex min-h-[44px] items-center`}>All runs</Link></p>
           </section>
           <section aria-labelledby="desk-numbers"><h2 id="desk-numbers" className={h2}>Last 30 days</h2>
-            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="desk-numbers">
+            <ul className={TILE_GRID} data-testid="desk-numbers">
               {d.numbers.map((n) => { const c = compare(n), Icon = c.dir === 'up' ? ArrowUpRight : c.dir === 'down' ? ArrowDownRight : ArrowRight; return (
-                <li key={n.key}><Link href={n.url} className="block h-full rounded-xl border border-border bg-white p-4 hover:border-mid"><span className="block text-sm text-mid">{n.label}</span><span className="block break-words font-display text-2xl font-extrabold text-black">{numberText(n, n.now)}</span><span className="mt-1 flex items-start gap-1 text-xs text-mid"><Icon aria-hidden className="mt-px size-3.5 shrink-0" />{c.text}</span></Link></li>) })}
+                <li key={n.key}><Link href={n.url} className="block h-full rounded-xl border border-border bg-white p-2.5 hover:border-mid sm:p-4"><span className="block text-xs text-mid sm:text-sm">{n.label}</span><span className="block break-words font-display text-base sm:text-2xl font-extrabold text-black">{numberText(n, n.now)}</span><span className="mt-1 flex items-start gap-1 text-xs text-mid"><Icon aria-hidden className="mt-px size-3.5 shrink-0" />{c.text}</span></Link></li>) })}
             </ul>
           </section>
         </div>)}

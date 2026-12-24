@@ -16,7 +16,7 @@ async function request(page: Page, email: string, extra: Record<string, unknown>
 }
 async function quote(page: Page, id: string, amount: string) {
   await staffSignIn(page, 'sales');
-  await page.goto(`/staff/bookings/${id}`);
+  await page.goto(`/staff/bookings/${id}?tab=money`);
   await page.getByLabel('Price before HST, dollars').fill(amount);
   await page.getByRole('button', { name: /^Send (the|a new) quote$/ }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
@@ -94,14 +94,14 @@ test('the advertiser asks to move a slot; Sales approve it; Finance records an e
   await staffSignIn(page, 'sales');
   await page.goto('/staff/approvals');
   await expect(page.getByTestId('changes-waiting')).toContainText('Move to another run date');
-  await page.goto(`/staff/bookings/${id}`);
+  await page.goto(`/staff/bookings/${id}?tab=run`);
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.getByTestId('change')).toContainText('approved');
   expect(sql(`select run_id from app.slot_booking where id = '${id}'`)).toBe(target);
 
   await page.context().clearCookies();
   await staffSignIn(page, 'finance');
-  await page.goto(`/staff/bookings/${id}`);
+  await page.goto(`/staff/bookings/${id}?tab=money`);
   await page.getByLabel('Amount received, dollars').fill('100');
   await page.getByLabel('How').selectOption('etransfer');
   await page.getByRole('button', { name: 'Record the payment' }).click();

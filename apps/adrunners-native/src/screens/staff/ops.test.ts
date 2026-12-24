@@ -86,7 +86,7 @@ test('every staff-ops route has a screen, and every screen is registered', () =>
   const parity = JSON.parse(app('parity/staff-ops.json')) as Record<string, string>;
   const areas = app('AREAS.md');
   const mine = /## staff-ops \(\d+\)\n([\s\S]*?)(\n## |$)/.exec(areas)![1]!.split('\n').map((l) => l.replace(/^- /, '').trim()).filter(Boolean);
-  assert.equal(mine.length, 25);
+  assert.equal(mine.length, 30);
   for (const r of mine) assert.ok(parity[r] && !parity[r]!.startsWith('none'), r);
   const index = app('src/screens/staff/ops/index.ts');
   for (const s of new Set(Object.values(parity))) { assert.ok(index.includes(`import { ${s} } from './${s}'`), s); assert.ok(app(`src/screens/staff/ops/${s}.tsx`).includes(`export function ${s}(`), s); }

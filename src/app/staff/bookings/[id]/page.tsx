@@ -206,7 +206,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           </dl>
           {b.phone && phone.line && <div className="mt-3 border-t border-border pt-3"><TextButton phone={b.phone} canSend={canWrite} call={{ kind: 'booking', id: b.id }} /></div>}
         </aside>
-        <Tabs label="Parts of this request" guide="booking-tab" tabs={BOOKING_TABS.map((t) => ({ ...t, dot: next.tab === t.id, panel: panels[t.id] }))} />
+        <Tabs label="Parts of this request" tabs={BOOKING_TABS.map((t) => ({ ...t, dot: next.tab === t.id, panel: panels[t.id] }))} />
       </div>
     </>
   )

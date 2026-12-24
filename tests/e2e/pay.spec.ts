@@ -17,7 +17,7 @@ test('quote, pay, artwork, proof: the booking ends at artwork approved', async (
   const token = sql(`select public_token from app.slot_booking where id = '${id}'`);
 
   await staffSignIn(page, 'sales');
-  await page.goto(`/staff/bookings/${id}`);
+  await page.goto(`/staff/bookings/${id}?tab=money`);
   await page.getByLabel('Price before HST, dollars').fill('400');
   await page.getByLabel('Note for the advertiser').fill('Includes printing of 2,500 door hangers.');
   await page.getByRole('button', { name: 'Send the quote' }).click();
@@ -48,7 +48,7 @@ test('quote, pay, artwork, proof: the booking ends at artwork approved', async (
 
   // artwork, from staff here (the account spec covers the advertiser's own upload): too small first, then print size
   await staffSignIn(page, 'sales');
-  await page.goto(`/staff/bookings/${id}`);
+  await page.goto(`/staff/bookings/${id}?tab=artwork`);
   // the file field acts only once the page has hydrated (setInputFiles before that is lost on a fast runner)
   await page.waitForLoadState('networkidle');
   const upload = page.locator('input[type="file"]').first();
@@ -58,7 +58,7 @@ test('quote, pay, artwork, proof: the booking ends at artwork approved', async (
   await expect(page.getByRole('link', { name: 'door hanger proof.png' })).toBeVisible();
   await page.getByLabel('Note with the proof').fill('Logo on the front, offer on the back.');
   await page.getByRole('button', { name: 'Send the proof' }).click();
-  await expect(page.getByText('Sent, waiting for the advertiser')).toBeVisible();
+  await expect(page.getByRole('tabpanel').getByText('Sent, waiting for the advertiser')).toBeVisible();
 
   await page.goto(`/my-request/${token}`);
   await expect(page.getByTestId('proof-answer')).toBeVisible();
