@@ -53,6 +53,7 @@ export default async function DistributorStatement({ params, searchParams }: { p
             <div className="sm:col-span-2"><button type="submit" className={btn}>{bank ? 'Replace the bank account' : 'Save the bank account'}</button></div>
           </form>
         </section>
+        <p><a href={`/my-routes/${token}`} className="inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-4">Open your routes</a></p>
         <p className="text-sm text-mid">{DISTRIBUTOR_COPY.mismatch}</p>
       </div>
     </Page>

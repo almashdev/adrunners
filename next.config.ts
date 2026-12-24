@@ -31,6 +31,8 @@ const config: NextConfig = {
     ] },
     // the staff portal's Speak buttons (REQ-112) are the one place that may use the microphone; a later rule wins for the same header
     { source: '/staff/:path*', headers: [{ key: 'permissions-policy', value: 'camera=(), microphone=(self), geolocation=()' }] },
+    // the distributor's page (0083) stamps a photo with its place when the phone allows it
+    { source: '/my-routes/:path*', headers: [{ key: 'permissions-policy', value: 'camera=(self), microphone=(), geolocation=(self)' }, { key: 'referrer-policy', value: 'same-origin' }, { key: 'x-robots-tag', value: 'noindex, nofollow' }] },
     { source: '/(staff|sso|api|internal)/:path*', headers: [{ key: 'x-robots-tag', value: 'noindex, nofollow' }, { key: 'cache-control', value: 'no-store' }] }];
   }
 };

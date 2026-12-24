@@ -16,10 +16,10 @@ export function readInvestorLink(b: unknown): string | null {
   if (m) return m[1]!;
   return SESSION.test(v) ? v : null;
 }
-/** A partner link token from what was pasted or opened: the 64 hex characters after /my-partner/ or /my-statement/, or the bare token. */
+/** A partner link token from what was pasted or opened: the 64 hex characters after /my-partner/, /my-statement/ or /my-routes/, or the bare token. */
 export function readPartnerToken(b: unknown): string | null {
   const v = typeof obj(b).token === 'string' ? (obj(b).token as string).trim().slice(0, 600) : '';
-  const m = /\/(?:my-partner|my-statement)\/([0-9a-f]{64})(?![0-9a-f])/.exec(v);
+  const m = /\/(?:my-partner|my-statement|my-routes)\/([0-9a-f]{64})(?![0-9a-f])/.exec(v);
   if (m) return m[1]!;
   return PARTNER_TOKEN.test(v) ? v : null;
 }
@@ -30,4 +30,10 @@ export function readBank(b: unknown): { holder: string; institution_no: string; 
   const s = (k: string, n: number) => (typeof o[k] === 'string' ? (o[k] as string).trim().slice(0, n) : '');
   const f = { holder: s('holder', 120), institution_no: s('institution_no', 3), transit_no: s('transit_no', 5), account_no: s('account_no', 15) };
   return f.holder && f.institution_no && f.transit_no && f.account_no ? f : null;
+}
+/** A phone's alert registration: the FCM token, the platform and a short device name, or null. */
+export function readPush(b: unknown): { push: string; platform: 'ios' | 'android'; device: string } | null {
+  const o = obj(b);
+  if (typeof o.push !== 'string' || !/^[\w:.-]{20,400}$/.test(o.push)) return null;
+  return { push: o.push, platform: o.platform === 'android' ? 'android' : 'ios', device: (typeof o.device === 'string' ? o.device : '').replace(/[^\p{L}\p{N} ._'-]/gu, '').slice(0, 80) || 'Phone' };
 }

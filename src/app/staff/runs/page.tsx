@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { RunRoutesLink } from '@/features/routes/Staff'
 import { Act, sinput } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
 import { Badge, day, Empty, Title } from '@/features/staff/ui'
@@ -28,6 +29,7 @@ export default async function Runs() {
                 <ul className="mt-3 divide-y divide-border text-sm">
                   {r.bookings.map((b) => (<li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5"><Link className="font-semibold text-brand-dark underline underline-offset-2" href={`/staff/bookings/${b.id}`}>{b.number}</Link><span className="text-black">{b.business_name}</span><span className="text-mid">{b.industry}</span><span className="flex gap-2"><Badge status={b.status} /><Badge status={b.artwork_status} /></span></li>))}
                 </ul>)}
+              {canRun && <RunRoutesLink run={r.id} />}
               {canRun && (
                 <div className="mt-3 flex flex-wrap items-end gap-3">
                   {r.next.map((to) => <Act key={to} action="run_move" hidden={{ id: r.id, to }} label={MOVE[to] ?? to} />)}

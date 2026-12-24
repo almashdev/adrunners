@@ -4,7 +4,7 @@
 export const APP_ID = 'ca.adrunners.app';
 /** The first path segments the app opens (the whole website). The browser keeps /sso (the staff sign-in), /api and the files. Same list as
  *  apps/adrunners-native/brand.json linkPrefixes, which feeds the Android filters (tests/unit/app-links.test.ts keeps them equal). */
-export const APP_PREFIXES: readonly string[] = ['about',  'account',  'advertise',  'app',  'area-map',  'areas',  'auth',  'blog',  'bundles',  'campaign',  'cancellation',  'careers',  'compare',  'contact',  'distribution',  'faq',  'for',  'guide',  'how-it-works',  'in',  'investor',  'my-partner',  'my-request',  'my-statement',  'notes',  'notifications',  'partners',  'pay',  'pricing',  'privacy',  'request',  'reset-password',  'review',  'schedule',  'sign-in',  'sign-up',  'staff',  'terms',  'unsubscribe'];
+export const APP_PREFIXES: readonly string[] = ['about',  'account',  'advertise',  'app',  'area-map',  'areas',  'auth',  'blog',  'bundles',  'campaign',  'cancellation',  'careers',  'compare',  'contact',  'deliver',  'distribution',  'faq',  'for',  'guide',  'how-it-works',  'in',  'investor',  'my-partner',  'my-request',  'my-routes',  'my-statement',  'notes',  'notifications',  'partners',  'pay',  'pricing',  'privacy',  'request',  'reset-password',  'review',  'schedule',  'sign-in',  'sign-up',  'staff',  'terms',  'unsubscribe'];
 export const APP_PATHS: readonly string[] = ['/', ...APP_PREFIXES.flatMap((p) => [`/${p}`, `/${p}/*`])];
 
 export function appleAssociation(teamId: string | undefined): object | null {

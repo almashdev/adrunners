@@ -10,6 +10,8 @@ interface Entry { trigger: string; to: 'advertiser' | 'staff' | 'account' | 'par
 
 const req = (v: Vars, k: string): string => v[k] ?? '';
 const first = (v: Vars): string => req(v, 'name').split(' ')[0] || 'there';
+/** What every route email shows (0083). Never who the ads are for. */
+const routeRows = (v: Vars): Block => rows([['Route', v.route], ['Neighbourhood', v.hood], ['Area', v.area], ['Doors', v.doors], ['When', v.due]]);
 const rows = (pairs: Array<[string, string | undefined]>): Block => ({ rows: pairs.filter((p): p is [string, string] => !!p[1]) });
 
 export const CATALOGUE = {
@@ -164,10 +166,11 @@ export const CATALOGUE = {
       blocks: [{ p: `Our runners are out in ${req(v, 'area')} delivering request ${req(v, 'number')}. Get ready for calls and visits.` }, { note: 'Tip: tell your team about your offer so every caller hears the same deal.' }] })
   },
   advertiser_run_done: {
-    trigger: 'Staff mark a slot as delivered (with a link to the review page /review/<token>)', to: 'advertiser', category: 'transactional',
-    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', review_url: 'https://example.test/review', url: 'https://adrunners.ca/request' },
+    trigger: 'Staff mark a slot as delivered (with links to the delivery proof and the review page /review/<token>)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', review_url: 'https://example.test/review', proof_url: 'https://adrunners.ca/my-request/sample#delivery', url: 'https://adrunners.ca/request' },
     build: (v) => ({ subject: `Delivered: ${req(v, 'number')}`, preheader: 'Your ads reached the doors. Book your next run.', heading: 'Your ads are delivered',
       blocks: [{ p: `Request ${req(v, 'number')} is delivered in ${req(v, 'area')}. Thank you for running with us.` },
+        ...(v.proof_url ? [{ p: 'See the doors, the neighbourhoods, the dates and the photos from your run.' } as Block, { button: { label: 'See your delivery proof', url: req(v, 'proof_url') } } as Block] : []),
         ...(v.review_url ? [{ p: 'How did it go? One tap tells us, and helps other local businesses find us.' } as Block, { button: { label: 'Rate your delivery', url: req(v, 'review_url') } } as Block] : []),
         { button: { label: 'Book your next run', url: req(v, 'url') } }] })
   },
@@ -447,6 +450,30 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, we sent your pay for the drops below.` },
         rows([['Amount', v.amount], ['Drops', v.drops], ['Doors', v.doors], ['From', v.first_drop_on], ['To', v.last_drop_on], ['Sent on', v.paid_on], ['How', v.method]]),
         { button: { label: 'See your statement', url: req(v, 'url') } }, { note: 'Something does not match your count? Reply to this email with the date and the doors.' }] })
+  },
+  distributor_route_offered: {
+    trigger: 'Operations offer a distributor a route (0083)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `A route for you: ${req(v, 'route')}`, preheader: `${req(v, 'doors')} doors in ${req(v, 'hood')}. Accept or decline.`, heading: `A route for you, ${first(v)}`,
+      blocks: [routeRows(v), { button: { label: 'Accept or decline', url: req(v, 'url') } }, { note: 'Open it on the phone you take along: you add the photos there. The link is yours alone.' }] })
+  },
+  distributor_route_changed: {
+    trigger: 'Operations change, cancel or take back a route (0083)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '650', due: 'December 29, 2026', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `Changed: your route ${req(v, 'route')}`, preheader: v.reason ?? 'See what is new before you go.', heading: v.reason ? `Your route ${req(v, 'route')}` : 'Your route changed',
+      blocks: [...(v.reason ? [{ p: v.reason } as Block] : [{ p: `Hi ${first(v)}, here is the route as it is now.` } as Block, routeRows(v)]), { button: { label: 'Open your routes', url: req(v, 'url') } }] })
+  },
+  distributor_route_tomorrow: {
+    trigger: 'The day before a route starts (0083)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `Tomorrow: your route ${req(v, 'route')}`, preheader: `${req(v, 'doors')} doors in ${req(v, 'hood')}.`, heading: 'Your route is tomorrow',
+      blocks: [routeRows(v), { p: 'Bring a charged phone, good shoes and your door hangers. Cannot make it? Tell us today on your page.' }, { button: { label: 'Open your routes', url: req(v, 'url') } }] })
+  },
+  distributor_route_back: {
+    trigger: 'Operations send a finished route back with the reason (0083)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', reason: 'Two photos are too dark to read. Please take them again.', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `One more thing on your route ${req(v, 'route')}`, preheader: 'Fix it on your page, then finish again.', heading: 'Your route needs one more thing',
+      blocks: [{ p: `Hi ${first(v)}, we checked ${req(v, 'route')} in ${req(v, 'hood')}. Before we can confirm it:` }, { p: req(v, 'reason') }, { button: { label: 'Fix it now', url: req(v, 'url') } }, { note: 'The route goes on your pay statement once we confirm it.' }] })
   },
   distributor_data_check: {
     trigger: 'Staff send a distributor the details to fix on their record (data checks, once a day at most, 0072)', to: 'distributor', category: 'transactional',

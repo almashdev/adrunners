@@ -5,6 +5,7 @@ import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
 import { ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
 import { codeKept } from '@/features/site/pages-copy'
+import { DeliveryProof } from '@/features/routes/DeliveryProof'
 import { btn, card, h2, Page } from '@/features/site/Page'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
@@ -119,6 +120,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
           )}
         </div>
       </div>
+      <DeliveryProof token={token} status={r.status} />
       <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} Upload artwork and see every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={`mailto:${setting(site, 'support_email')}`}>{setting(site, 'support_email')}</a>.</p>
       {walletReady() && ['booked', 'artwork_ok', 'printed', 'delivered'].includes(r.status) && <a href={`/my-request/${token}/wallet`} className={`${btn} mt-6 mr-3`} data-testid="wallet-add">Add to Apple Wallet</a>}
       <Link href="/" className={`${btn} mt-6`}>Back to the AdRunners home page</Link>

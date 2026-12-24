@@ -153,7 +153,7 @@ begin
   select x.name, x.hood, x.doors_planned, x.due_from, x.due_to, a.name as area into r from app.route x join app.run u on u.id = x.run_id join app.area a on a.id = u.area_id where x.id = p_route;
   insert into app.push_outbox (token, urgent, payload)
   select t.token, false, jsonb_build_object('title', case p_code when 'distributor_route_offered' then 'A route for you' when 'distributor_route_tomorrow' then 'Route tomorrow' when 'distributor_route_back' then 'A route needs one more thing' else 'A route changed' end,
-    'body', r.name || ', ' || r.hood, 'url', '/partner', 'tag', 'route:' || p_route, 'code', p_code)
+    'body', r.name || ', ' || r.hood, 'url', '/my-routes', 'tag', 'route:' || p_route, 'code', p_code)
   from app.push_device t where t.distributor_id = d.id and t.active;
   if coalesce(d.email, d.payout_email) is null then return '[]'::jsonb; end if;
   return app.distributor_mail(d, p_code, jsonb_build_object('token', app.distributor_key_new(d.id), 'route', r.name, 'hood', r.hood, 'area', r.area, 'doors', r.doors_planned,

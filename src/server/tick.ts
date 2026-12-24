@@ -47,6 +47,8 @@ const jobs: Job[] = [
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts(sendMail) },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
+  // late routes and runs alert Operations once; a distributor hears the day before (0083)
+  { name: 'routes', dailyAt: '08:05', run: async () => sendMail((await rpc<{ mail: unknown }>('job_routes')).mail) },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },
   { name: 'notify_digests', every: 10, run: (now) => sendNotifyDigests(now) },

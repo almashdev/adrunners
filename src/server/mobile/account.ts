@@ -21,6 +21,7 @@ import { documentResponse } from '../documents';
 import { readUnsubscribe } from '../links';
 import { beginPayment, settleLink } from '../pay-core';
 import { clientIp, readJson } from '../request';
+import { deliveryPhoto, deliveryProof, deliveryReport } from '../routes';
 import { siteData, siteDataFresh } from '../site';
 import type { MobileCtx, MobileModule } from './ctx';
 
@@ -223,6 +224,10 @@ export const accountModule: MobileModule = async (ctx) => {
       const r = await rpc<(Receipt & { status?: string; number?: string }) | null>('receipt_for', { p_auth: null as unknown as string, p_token: t }).catch(() => null);
       return r ? pdfResponse(await receiptPdf(r), receiptName(r)) : ctx.fail(NO_PAGE, 'not_found', 404);
     }
+
+    case 'GET /my-request/:token/delivery': return ctx.ok(await deliveryProof(params.token ?? ''));
+    case 'GET /my-request/:token/delivery/report': return deliveryReport(params.token ?? '');
+    case 'GET /my-request/:token/delivery/photo/:photo': return deliveryPhoto(params.token ?? '', params.photo ?? '', ctx.url.searchParams.has('s'));
 
     // ---------- the slot request and the public forms ----------
     case 'GET /request/options': {

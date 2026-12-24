@@ -97,6 +97,7 @@ export const FOOTER_LINKS = [
   { href: '/guide', label: 'Advertiser Guide' },
   { href: '/sign-in', label: 'Your Account' },
   { href: '/careers', label: 'Careers' },
+  { href: '/deliver', label: 'Deliver with us' },
   { href: '/partners', label: 'Referral Program' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },

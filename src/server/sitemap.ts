@@ -7,7 +7,7 @@ import { publishedNotes } from './notes';
 import { NOTES_PATH } from '@/features/notes/config';
 
 // Every indexable public page with its own content date. Programmatic pages are listed only when they pass the gate.
-export const FIXED_PAGES = ['/', '/areas', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/careers', '/partners', '/privacy', '/terms', '/cancellation'] as const;
+export const FIXED_PAGES = ['/', '/areas', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/careers', '/deliver', '/partners', '/privacy', '/terms', '/cancellation'] as const;
 
 export async function sitemapUrls(): Promise<SitemapUrl[]> {
   const [site, gated, posts] = await Promise.all([siteData(), seoIndexable().catch(() => []),

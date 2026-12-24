@@ -12,12 +12,13 @@ export const STAFF_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/staff/do', auth: 'staff', perMinute: 30, what: 'One staff write through the same action list as the site' }
 ];
 
-export type DoorRead = 'admin_read' | 'staff_read';
+export type DoorRead = 'admin_read' | 'staff_read' | 'ops_read';
 /** Every door read the app may ask for, with its call kind. The database still decides who may (app.door). Left out on
  *  purpose: staff_read:export (a full data export stays on the site, where it is audited as an export) and
  *  staff_read:call_target (it returns a phone number; calls go through the hub phone, never through the app's API). */
 export const STAFF_READS: Readonly<Record<string, DoorRead>> = Object.fromEntries([
   ...['settings', 'terms'].map((n) => [n, 'admin_read'] as const),
+  ...['routes', 'route'].map((n) => [n, 'ops_read'] as const),
   ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'booking', 'bookings', 'calls', 'changes', 'data_checks', 'dispute_kit', 'disputes',
     'distributor', 'distributor_bank', 'distributors', 'evidence', 'incidents', 'industries', 'leads', 'logs', 'notify', 'orders', 'overview', 'places', 'promos',
     'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'runs', 'seo', 'social', 'terms_pending', 'thread', 'threads', 'todos',
