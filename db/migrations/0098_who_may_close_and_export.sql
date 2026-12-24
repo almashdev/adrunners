@@ -52,4 +52,6 @@ update app.slot_booking b set assignee_staff_id = q.id from (
   select distinct on (l.detail ->> 'id') l.detail ->> 'id' booking, s.id from app.audit_log l join app.staff s on s.id::text = l.actor and s.role = 'sales'
   where l.action = 'staff_do' and l.subject = 'booking_quote' order by l.detail ->> 'id', l.id) q
 where b.id::text = q.booking and b.assignee_staff_id is null;
+-- cards no longer run on Stripe, so the account of money at the card processor says what it is
+update app.ledger_account set name = 'Card processor balance' where code = '1000' and name = 'Stripe balance';
 update app.schema_marker set version = 98, applied_at = now();

@@ -34,7 +34,7 @@ async function byHand(page: Page, id: string, dollars: string) {
   await page.goto(`/staff/bookings/${id}`);
   await page.getByLabel('Amount received, dollars').first().fill(dollars);
   await page.getByRole('button', { name: 'Record the payment' }).click();
-  await saved(page);
+  await expect.poll(() => sql(`select count(*) from app.payment y join app.slot_booking b on b.number = y.reference where b.id = '${id}' and y.kind = 'manual' and y.captured_cents = round(${dollars} * 100)`)).toBe('1');
 }
 async function signAndPay(page: Page, token: string, cents: number) {
   await page.goto(`/my-request/${token}`);
@@ -226,4 +226,107 @@ test('sign out everywhere ends the other browser too', async ({ page, browser })
   await other.goto('/account');
   await expect(other).toHaveURL(/\/sign-in/);
   await other.context().close();
+});
+
+test('a referral partner signs up, sends a customer, is approved and paid; the distributor gives a bank account and reads the statement', async ({ page }) => {
+  const mail = `${unique('partner')}@example.test`;
+  await page.goto('/partners');
+  await page.getByLabel('What kind of business').selectOption('print_shop');
+  await page.getByLabel('Business name').fill("L'Imprimerie Ünique");
+  await page.getByLabel('Your name', { exact: true }).fill('Paulette Partner');
+  await page.getByLabel('Email', { exact: true }).fill(mail);
+  await page.getByTestId('ps-submit').dblclick();
+  await expect.poll(() => sql(`select count(*) || ':' || min(status) from app.referral_partner where email = '${mail}'`)).toBe('1:pending');
+  const pid = sql(`select id from app.referral_partner where email = '${mail}'`);
+  await as(page, 'admin');
+  await page.goto(`/staff/referral-partners/${pid}`);
+  await page.getByRole('button', { name: 'Approve and send their link' }).click();
+  await expect.poll(() => sql(`select status from app.referral_partner where id = '${pid}'`)).toBe('active');
+  const code = sql(`select code from app.referral_partner where id = '${pid}'`);
+  const b = await newRequest(page, 'referred', { referral: code });
+  expect(sql(`select referral_partner_id from app.slot_booking where id = '${b.id}'`)).toBe(pid);
+  await quote(page, b.id, '333.33');
+  await signAndPay(page, b.token, 33333 + hst(33333));
+  sql(`update app.slot_booking set artwork_status = 'received', proof_status = 'approved', status = 'artwork_ok' where id = '${b.id}'`);
+  sql(`update app.slot_booking set status = 'printed' where id = '${b.id}'`); sql(`update app.slot_booking set status = 'delivered' where id = '${b.id}'`);
+  const fee = sql(`select amount_cents || ':' || status from app.referral_earning where booking_id = '${b.id}'`);
+  expect(fee).toBe('2500:pending_approval');
+  await as(page, 'finance');
+  await page.goto(`/staff/referral-partners/${pid}`);
+  await page.getByRole('button', { name: 'Approve', exact: true }).click();
+  await page.getByRole('button', { name: 'Prepare a payout of $25.00' }).click();
+  await expect.poll(() => sql(`select amount_cents || status from app.referral_payout where partner_id = '${pid}'`)).toBe('2500prepared');
+  await as(page, 'admin');
+  await page.goto(`/staff/referral-partners/${pid}`);
+  await page.getByRole('button', { name: 'Record it as sent' }).click();
+  await expect.poll(() => sql(`select status from app.referral_payout where partner_id = '${pid}'`)).toBe('paid');
+  await snap(page, 'staff-partner'); await shape(page, 'staff partner');
+  booksBalance();
+
+  // a distributor: two drops, one confirmed; the link in the email opens the statement
+  const dmail = `${unique('dist')}@example.test`;
+  const dist = sql(`insert into app.distributor (name, email, payout_email, rate_per_1000_cents) values ('Dov Distributor', '${dmail}', '${dmail}', 7250) returning id`);
+  sql(`insert into app.distributor_drop (distributor_id, run_id, drop_on, doors, rate_per_1000_cents, proof, status, confirmed_at) values ('${dist}', '${b.run}', current_date, 2333, 7250, 'photos', 'confirmed', now()), ('${dist}', null, current_date, 100, 7250, 'photos', 'recorded', null)`);
+  const owed = Math.round(2333 * 72.5 / 1000 * 100); // 169.14
+  await page.goto(`/staff/distributors/${dist}`);
+  await page.getByRole('button', { name: 'Email a new private link' }).click();
+  await saved(page);
+  const html = sql(`select html from app.notification_outbox where to_address = '${dmail}' order by created_at desc limit 1`);
+  const link = new URL(html.match(/href="([^"]*\/my-statement\/[0-9a-f]{64})"/)![1]!).pathname;
+  await page.goto(link);
+  await expect(page.locator('main')).toContainText(money(owed));
+  await page.getByLabel('Name on the account').fill('Dov Distributor');
+  await page.getByLabel('Institution number').fill('001'); await page.getByLabel('Transit number').fill('12345'); await page.getByLabel('Account number').fill('1234567890');
+  await page.getByRole('button', { name: 'Save the bank account' }).click();
+  await expect(page.getByTestId('bank-on-file')).toContainText('7890');
+  await expect(page.locator('main')).not.toContainText('1234567890');
+  await snap(page, 'statement'); await shape(page, '/my-statement'); await axe(page, '/my-statement');
+  await page.goto(`/staff/distributors/${dist}`);
+  await page.getByRole('button', { name: `Prepare a payout of ${money(owed)}` }).click();
+  await page.getByRole('button', { name: 'Record it as sent' }).click();
+  await expect.poll(() => sql(`select amount_cents || status from app.distributor_payout where distributor_id = '${dist}'`)).toBe(`${owed}paid`);
+  await snap(page, 'staff-distributor');
+  booksBalance();
+});
+
+test('Finance matches a pasted bank line, closes last month, and the statement balances', async ({ page }) => {
+  const b = await newRequest(page, 'bank');
+  await quote(page, b.id, '411.11');
+  const total = 41111 + hst(41111); // 464.55
+  await byHand(page, b.id, (total / 100).toFixed(2));
+  expect(booking(b.id)).toBe(`booked:${total}`);
+  const today = sql(`select (now() at time zone 'America/Toronto')::date`);
+  await page.goto('/staff/reconciliation');
+  await page.locator('main textarea').first().fill(`${today}, INTERAC E-TRANSFER ${b.number}, ${(total / 100).toFixed(2)}\n${today}, Monthly fee ${b.number}, -12.95`);
+  await page.locator('form').filter({ has: page.locator('textarea') }).first().getByRole('button').click();
+  await expect.poll(() => sql(`select string_agg(amount_cents || status, ',' order by amount_cents) from app.bank_line where description like '%${b.number}%'`)).toMatch(new RegExp(`-1295open,${total}(matched|open)`));
+  await page.reload();
+  await snap(page, 'reconciliation'); await shape(page, '/staff/reconciliation'); await axe(page, '/staff/reconciliation');
+  for (const view of ['tb', 'pl', 'bs', 'gl', 'tax', 'payouts']) { await page.goto(`/staff/accounting?view=${view}`); await shape(page, `/staff/accounting ${view}`); await snap(page, `accounting-${view}`); }
+  booksBalance();
+  const last = sql(`select (date_trunc('month', now() at time zone 'America/Toronto') - interval '10 days')::date`);
+  sql(`delete from app.ledger_period where month = date_trunc('month', '${last}'::date)`);
+  await page.goto('/staff/accounting?view=journal');
+  await page.getByLabel('Month (any day in it)').fill(last);
+  await page.getByRole('button', { name: 'Close the month' }).click();
+  await expect.poll(() => sql(`select count(*) from app.ledger_period where month = date_trunc('month', '${last}'::date) and closed_at is not null`)).toBe('1');
+});
+
+test('a refund over the Finance limit waits for an Admin, who cannot be the one who asked', async ({ page }) => {
+  const b = await newRequest(page, 'limit');
+  await quote(page, b.id, '900');
+  await signAndPay(page, b.token, 90000 + hst(90000));
+  await as(page, 'finance');
+  await page.goto(`/staff/bookings/${b.id}`);
+  const ask = async (dollars: string) => { await page.getByLabel('Refund, dollars').fill(dollars); await page.getByLabel('Why').fill('Printed the wrong side'); await page.getByRole('button', { name: 'Refund', exact: true }).click(); };
+  for (const bad of ['-5', '0', '99999999999999', '1017.01', 'abc']) { await ask(bad); await expect(page.getByRole('alert').filter({ hasText: /refund/i }).first()).toBeVisible(); }
+  expect(sql(`select count(*) from app.refund_ask where booking_id = '${b.id}'`)).toBe('0');
+  await ask('500.01');
+  await expect.poll(() => sql(`select status || amount_cents from app.refund_ask where booking_id = '${b.id}'`)).toBe('waiting50001');
+  await as(page, 'admin');
+  await page.goto('/staff/approvals');
+  await page.getByTestId('approvals').getByRole('listitem').filter({ hasText: b.number }).getByRole('button', { name: /Approve/ }).click();
+  await expect.poll(() => sql(`select refunded_cents from app.payment where reference = '${b.number}' and kind = 'charge'`)).toBe('50001');
+  await snap(page, 'approvals'); await shape(page, '/staff/approvals');
+  booksBalance();
 });

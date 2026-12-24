@@ -68,7 +68,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
               <Table head={['Prepared', 'Amount', 'State', '']} label="Payouts">
                 {v.payouts.map((o) => (
                   <tr key={o.id} className="border-t border-border">
-                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.fees} fees</span></td>
+                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.fees} {o.fees === 1 ? 'fee' : 'fees'}</span></td>
                     <td className={td}>{dollarsCents(o.amount_cents)}</td>
                     <td className={td}>{o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}{o.note ? <span className="block text-xs text-mid">{o.note}</span> : null}</td>
                     <td className={td}>{o.status === 'prepared' && money && <Act action="referral_payout_cancel" hidden={{ id: o.id }} label="Cancel" quiet />}</td>

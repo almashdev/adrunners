@@ -47,7 +47,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
             <Panel title="Payouts">
               {v.payouts.length === 0 ? <P quiet>No payouts yet.</P> : v.payouts.map((o) => (
                 <View key={o.id} style={{ gap: space.xs }}>
-                  <Line sub={`${o.fees} fees${o.note ? `. ${o.note}` : ''}`}>{`${when(o.created_at)}: ${dollarsCents(o.amount_cents)}. ${o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}`}</Line>
+                  <Line sub={`${o.fees} ${o.fees === 1 ? 'fee' : 'fees'}${o.note ? `. ${o.note}` : ''}`}>{`${when(o.created_at)}: ${dollarsCents(o.amount_cents)}. ${o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}`}</Line>
                   {o.status === 'prepared' && money ? <ActButton label="Cancel the payout" name="referral_payout_cancel" p={{ id: o.id }} confirm="Cancel the prepared payout." onDone={reload} /> : null}
                 </View>))}
             </Panel>

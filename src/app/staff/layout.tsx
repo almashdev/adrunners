@@ -54,7 +54,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
         </nav>
       </header>
       <TermsPopup terms={terms} />
-      <main className="staff-main mx-auto max-w-7xl px-4 py-8">{children}</main>
+      <main className="staff-main mx-auto [&_.grid>*]:min-w-0 max-w-7xl px-4 py-8">{children}</main>
       <VoiceEnhancer buttonClass="min-h-[36px] rounded-lg border border-border px-3 text-sm font-semibold" />
       <CallerPopup canWrite={staff.role !== 'finance'} />
     </div>
