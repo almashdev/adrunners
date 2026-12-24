@@ -330,3 +330,26 @@ test('a refund over the Finance limit waits for an Admin, who cannot be the one 
   await snap(page, 'approvals'); await shape(page, '/staff/approvals');
   booksBalance();
 });
+
+test('an extra run on a close date: bundle saving and late fee together, paid to the cent', async ({ page }) => {
+  const b = await newRequest(page, 'extra');
+  await quote(page, b.id, '400');
+  await signAndPay(page, b.token, 40000 + hst(40000));
+  // a run in 10 days: 10 percent late, and two slots in the campaign: 5 percent off
+  sql(`insert into app.run (area_id, run_date, capacity) select id, (now() at time zone 'America/Toronto')::date + 10, 20 from app.area where slug = 'oakville' on conflict (area_id, run_date) do update set capacity = 20`);
+  const near = sql(`select r.id from app.run r join app.area a on a.id = r.area_id where a.slug = 'oakville' and r.run_date = (now() at time zone 'America/Toronto')::date + 10`);
+  await page.goto(`/my-request/${b.token}`);
+  await page.getByLabel('Add an extra run').check();
+  await page.getByLabel('Run date', { exact: true }).selectOption(near);
+  await page.getByRole('button', { name: 'Send my request' }).click();
+  await expect(page.getByTestId('changes')).toContainText('With our team');
+  await as(page, 'sales');
+  await page.goto(`/staff/bookings/${b.id}`);
+  await page.getByLabel(/Price of the extra run/).fill('333.35');
+  await page.getByRole('button', { name: 'Approve and send the quote' }).click();
+  await expect.poll(() => sql(`select count(*) from app.slot_booking where copied_from = '${b.id}'`)).toBe('1');
+  const price = 33335 - Math.round(33335 * 0.05) + Math.round(33335 * 0.1);
+  expect(sql(`select quote_cents || ':' || tax_cents || ':' || (assignee_staff_id is not null) from app.slot_booking where copied_from = '${b.id}'`)).toBe(`${price}:${hst(price)}:true`);
+  await signAndPay(page, sql(`select public_token from app.slot_booking where copied_from = '${b.id}'`), price + hst(price));
+  booksBalance();
+});

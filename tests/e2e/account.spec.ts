@@ -53,7 +53,7 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   expect(mine.headers()['content-disposition']).toContain('attachment');
   expect((await request.get(href!)).status()).toBe(404);
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in/);
   expect((await page.request.get('/account', { maxRedirects: 0 })).status()).toBe(307);
 
@@ -61,7 +61,7 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 
   // by emailed link
   await page.getByRole('button', { name: 'Email me a link' }).click();
@@ -73,7 +73,7 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await expect(page).toHaveURL(/\/account$/);
 
   // a used link does not work twice (signed out first: a signed-in person is sent on to their account from /sign-in)
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in/);
   await page.goto(emailLink(email, 'account_sign_in_link'));
   await page.getByRole('button', { name: 'Continue' }).click();
