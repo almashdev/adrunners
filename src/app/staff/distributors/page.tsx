@@ -1,8 +1,9 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PAYOUT_METHOD } from '@/features/partners/model'
-import { Badge, Empty, Panel, Table, td, Title } from '@/features/staff/ui'
+import { Badge, day, Empty, Panel, Table, td, Title } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
 
@@ -23,14 +24,14 @@ export default async function Distributors() {
     <>
       <Live topics={['runs', 'money']} />
       <Title sub={`${d.to_confirm} drops to confirm. Confirmed, not paid: ${dollarsCents(d.owed_cents)}. Prepared for an Admin to send: ${dollarsCents(d.prepared_cents)}.`}>Distributors</Title>
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="Distributors">
           {d.rows.length === 0 ? <Empty>No distributors yet. Add the first one here.</Empty> : (
             <Table head={['Distributor', 'State', 'Rate', 'To confirm', 'Pay']} label="Distributors">
               {d.rows.map((r) => (
                 <tr key={r.id} data-testid="distributor-row" className="border-t border-border">
                   <td className={td}><Link className="font-semibold underline" href={`/staff/distributors/${r.id}`}>{r.name}</Link><span className="block text-xs text-mid">{PAYOUT_METHOD[r.payout_method] ?? r.payout_method}</span></td>
-                  <td className={td}><Badge status={r.status === 'active' ? 'approved' : r.status} /></td>
+                  <td className={td}><Badge status={r.status} /></td>
                   <td className={td}>{dollarsCents(r.rate_per_1000_cents)} per 1,000 doors</td>
                   <td className={td}>{r.to_confirm}</td>
                   <td className={td}>{r.owed_cents ? <span className="block">Owed {dollarsCents(r.owed_cents)}</span> : null}{r.prepared ? <span className="block">Prepared {dollarsCents(r.prepared.amount_cents)}</span> : null}<span className="block text-xs text-mid">Paid {dollarsCents(r.paid_cents)}</span></td>
@@ -43,7 +44,7 @@ export default async function Distributors() {
               <Panel title="Record a drop">
                 <Act action="distributor_drop_add" label="Record the drop" className="space-y-3">
                   <div><label className={lbl} htmlFor="distributor_id">Distributor</label><select id="distributor_id" name="distributor_id" required className={sinput}>{active.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
-                  <div><label className={lbl} htmlFor="run_id">Run (optional)</label><select id="run_id" name="run_id" className={sinput} defaultValue=""><option value="">Not linked to a run</option>{d.runs.map((r) => <option key={r.id} value={r.id}>{r.run_date}, {r.area}</option>)}</select></div>
+                  <div><label className={lbl} htmlFor="run_id">Run (optional)</label><select id="run_id" name="run_id" className={sinput} defaultValue=""><option value="">Not linked to a run</option>{d.runs.map((r) => <option key={r.id} value={r.id}>{day(r.run_date)}, {r.area}</option>)}</select></div>
                   <div><label className={lbl} htmlFor="drop_on">Delivery date</label><input id="drop_on" name="drop_on" type="date" required className={sinput} /></div>
                   <div><label className={lbl} htmlFor="doors">Doors delivered</label><input id="doors" name="doors" inputMode="numeric" pattern="[0-9]*" required className={sinput} /></div>
                   <div><label className={lbl} htmlFor="proof">Where the proof is</label><input id="proof" name="proof" maxLength={1000} required placeholder="Photos in the run, GPS map, tracker sheet" className={sinput} /></div>

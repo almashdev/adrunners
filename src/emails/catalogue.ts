@@ -6,7 +6,7 @@ export interface Site { origin: string; supportEmail: string; phone?: string; pr
 export type Category = 'transactional' | 'marketing' | 'staff';
 export interface Built extends Rendered { subject: string; category: Category }
 type Vars = Record<string, string | undefined>;
-interface Entry { trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
+interface Entry { trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor' | 'supplier'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
 
 const req = (v: Vars, k: string): string => v[k] ?? '';
 const first = (v: Vars): string => req(v, 'name').split(' ')[0] || 'there';
@@ -208,6 +208,14 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `Done: your change to ${req(v, 'number')}`, preheader: v.new_run_date ? `Your slot is now on the ${req(v, 'new_run_date')} run.` : 'We made the change you asked for.', heading: 'Your change is confirmed',
       blocks: [rows([['Slot', v.number], ['Change', v.what], ['New run date', v.new_run_date]]), ...(v.answer ? [{ p: req(v, 'answer') }] : []),
         { button: { label: 'See your request', url: req(v, 'url') } }] })
+  },
+  advertiser_change_run_moved: {
+    trigger: 'Staff move a run to another date, or skip it and move its slots to another run (0092)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', old_run_date: 'January 15, 2027', new_run_date: 'January 20, 2027', answer: 'A storm is forecast that week.', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `New run date for ${req(v, 'number')}: ${req(v, 'new_run_date')}`, preheader: `Your slot is now on the ${req(v, 'new_run_date')} run.`, heading: 'Your run has a new date',
+      blocks: [{ p: `Hi ${first(v)}, we moved the ${v.area ? `${v.area} ` : ''}run your slot is on. Your slot, your industry and your price stay the same.` },
+        rows([['Slot', v.number], ['Area', v.area], ['It was', v.old_run_date], ['New run date', v.new_run_date]]), ...(v.answer ? [{ p: req(v, 'answer') }] : []),
+        { p: 'The new date does not work for you? Ask for another run on your request page.' }, { button: { label: 'See your request', url: req(v, 'url') } }] })
   },
   advertiser_change_request_declined: {
     trigger: 'Staff cannot make a change an advertiser asked for (with the reason)', to: 'advertiser', category: 'transactional',
@@ -454,6 +462,25 @@ export const CATALOGUE = {
     build: (v) => ({ subject: 'A few details to check for your AdRunners pay', preheader: 'A quick check so we can reach you and pay you on time.', heading: `A few details, ${first(v)}`,
       blocks: [{ p: 'We found details on your record to check before your next run:' }, { rows: req(v, 'items').split('\n').filter(Boolean).map((l) => [l, 'To check'] as [string, string]) },
         { p: 'Reply to this email with the right details, and we update your record.' }] })
+  },
+  printer_job_sent: {
+    trigger: 'Staff send a print order to the printer, or send its link again (0093)', to: 'supplier', category: 'transactional',
+    sample: { name: 'Pat Press', number: 'PO-1001', due_on: 'January 12, 2027', total: '12,000', files: '4', url: 'https://adrunners.ca/print-job/sample' },
+    build: (v) => ({ subject: `Print order ${req(v, 'number')} from AdRunners, due ${req(v, 'due_on')}`, preheader: `${req(v, 'total')} pieces, due ${req(v, 'due_on')}.`, heading: `A print order for you: ${req(v, 'number')}`,
+      blocks: [{ p: `Hi ${first(v)}, a new print order is ready for you. The page below has the files, the sizes, the quantities and the delivery address.` },
+        rows([['Order', v.number], ['Pieces', v.total], ['Files', v.files], ['Due', v.due_on]]), { p: 'Open it, then send us your price before tax and the day it will be ready. Print once we agree the price.' },
+        { button: { label: 'Open the print order', url: req(v, 'url') } }, { note: 'This link is private to your shop. Please do not forward it.' }] })
+  },
+  printer_job_update: {
+    trigger: 'Staff agree the price of a print order, ask for another price, or cancel it (0093)', to: 'supplier', category: 'transactional',
+    sample: { name: 'Pat Press', number: 'PO-1001', what: 'agreed', amount: '$800.00', due_on: 'January 12, 2027', url: 'https://adrunners.ca/print-job/sample' },
+    build: (v, s) => {
+      const what = req(v, 'what'), no = req(v, 'number');
+      if (what === 'cancelled') return { subject: `Print order ${no} is cancelled`, preheader: 'Please do not print it.', heading: `${no} is cancelled`, blocks: [{ p: `Hi ${first(v)}, please do not print order ${no}.` }, ...(v.answer ? [{ p: req(v, 'answer') }] : []), { p: `Already started? Reply to this email or write to ${s.supportEmail} today.` }] };
+      if (what === 'changes') return { subject: `Print order ${no}: can you change your price?`, preheader: 'We have a question about your price or date.', heading: 'A question about your price', blocks: [{ p: `Hi ${first(v)}, thank you for your price for ${no}.` }, ...(v.answer ? [{ p: req(v, 'answer') }] : []), { button: { label: 'Send a new price', url: req(v, 'url') } }] };
+      return { subject: `Go ahead: print order ${no}`, preheader: `We agree ${req(v, 'amount')} before tax. Please print.`, heading: 'We agree, please print', blocks: [{ p: `Hi ${first(v)}, we agree your price for ${no}. Please go ahead and print.` },
+        rows([['Order', v.number], ['Price before tax', v.amount], ['Due', v.due_on]]), { p: 'Mark it as printed and shipped on the same page, with a tracking number or a photo.' }, { button: { label: 'Open the print order', url: req(v, 'url') } }] };
+    }
   }
 } satisfies Record<string, Entry>;
 
@@ -473,7 +500,7 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
   advertiser_payment_received: 'Payment received', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
-  advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible',
+  advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible', advertiser_change_run_moved: 'New run date',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
   advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit'
 };

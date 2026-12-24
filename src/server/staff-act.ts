@@ -27,7 +27,16 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   data_check_answer: { call: 'staff_do', fields: ['key', 'subject_id', 'answer', 'reason'] },
   todo_add: { call: 'staff_do', fields: ['title', 'due'] },
   alert_read: { call: 'staff_do', fields: ['id'] },
-  run_move: { call: 'ops_do', fields: ['id', 'to'] },
+  run_move: { call: 'ops_do', fields: ['id', 'to', 'anyway'] },
+  run_add: { call: 'ops_do', fields: ['area_id', 'run_date', 'capacity', 'anyway'] },
+  run_date_set: { call: 'ops_do', fields: ['id', 'run_date', 'reason', 'anyway'] },
+  run_skip: { call: 'ops_do', fields: ['id', 'to_run', 'reason'] },
+  supplier_save: { call: 'ops_do', fields: ['id', 'name', 'contact_name', 'email', 'phone', 'price_notes', 'charges_hst', 'terms_days', 'status'] },
+  print_order_new: { call: 'ops_do', fields: ['run_id', 'supplier_id'] },
+  print_order_save: { call: 'ops_do', fields: ['id', 'supplier_id', 'paper', 'due_on', 'deliver_to', 'note'] },
+  print_line_set: { call: 'ops_do', fields: ['id', 'quantity'] },
+  print_order_act: { call: 'ops_do', fields: ['id', 'what', 'note', 'anyway', 'cost_cents'] },
+  supplier_bill_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
   run_set: { call: 'ops_do', fields: ['id', 'capacity', 'notes'] },
   setting_set: { call: 'admin_do', fields: ['key', 'value'] },
   rate_set: { call: 'admin_do', fields: ['kind', 'key', 'value'] },
@@ -101,7 +110,8 @@ export async function runAct(staff: DoorStaff, name: string, form: Fields): Prom
     revalidatePath('/staff', 'layout');
     // a partner or distributor email the write asked for (0055, 0056); the write stands even when queueing fails
     if (out && typeof out === 'object' && 'mail' in out && !(await sendMail(out.mail))) return { ok: true, message: 'Saved. The email did not queue: send a new link from this page.' };
-    return { ok: true, message: 'Saved.' };
+    const told = out && typeof out === 'object' && 'told' in out ? Number((out as { told: unknown }).told) : 0;
+    return { ok: true, message: told > 0 ? `Saved. ${told === 1 ? '1 advertiser is' : `${told} advertisers are`} told by email.` : 'Saved.' };
   } catch (e) {
     return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' };
   }

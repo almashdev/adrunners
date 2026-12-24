@@ -1,4 +1,5 @@
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { Panel, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
@@ -18,7 +19,7 @@ export default async function Promos() {
     <>
       <Live topics={['settings']} />
       <Title sub="Codes advertisers add to a request or to a quote before paying. Discounts apply to the slot price, never to HST, and stop at the cap in Settings.">Promo codes</Title>
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Panel title="Codes">
           {rows.length === 0 ? <p className="text-sm text-mid">No codes yet.</p> : (
             <ul className="divide-y divide-border text-sm" data-testid="promos">{rows.map((c) => (

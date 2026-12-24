@@ -3,7 +3,7 @@
 import { startTransition, useActionState, type FormEvent } from 'react'
 import { pasteBankLines } from '@/server/actions/recon'
 import type { ActState } from '@/server/actions/staff'
-import { sbtn, sinput } from '@/features/staff/Act'
+import { sbtn, sinput } from '@/features/staff/styles'
 import { Said } from '@almash/kit/ui/said'
 
 const start: ActState = { ok: true, message: '' }

@@ -493,9 +493,20 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
 @media (max-width: 47.99rem) {
   dialog, [role="dialog"], [data-testid="caller-popup"] { overflow-wrap: anywhere; }
   [data-testid="caller-popup"] { left: max(0.5rem, env(safe-area-inset-left, 0px)); right: max(0.5rem, env(safe-area-inset-right, 0px)); bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); }
-  .staff-nav a { flex: 1 0 auto; overflow-wrap: anywhere; }
+  .staff-nav a { overflow-wrap: anywhere; }
   .staff-nav, .staff-main { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
   .staff-main :is(td, th, dd, p, li) { overflow-wrap: anywhere; }
+}
+/* A staff table on a phone: each row is a card, each cell a line with its column name in front (features/staff/ui.tsx Table). */
+@media (max-width: 39.99rem) {
+  .stk thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stk :is(table, tbody, tr) { display: block; }
+  .stk tr { padding: 0.75rem 1rem; }
+  .stk td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; padding: 0.25rem 0; }
+  .stk td:empty { display: none; }
+  .stk td[data-label]:not([data-label=''])::before { content: attr(data-label); flex: 0 0 6.5rem; font-size: 0.75rem; font-weight: 600; color: var(--mid); }
+  .stk td[data-label]:not([data-label='']) > * { min-width: 0; }
+  .stk td button { flex-shrink: 0; white-space: nowrap; }
 }
 
 /* The kit's guide, academy and deck screens colour links and buttons with --accent and --accent-fg. Here --accent is the
