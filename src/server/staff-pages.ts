@@ -106,6 +106,15 @@ export async function savePage(staff: DoorStaff, f: PageForm, file?: File | null
   } catch (e) { if (key && store) await store.delete(key).catch(() => undefined); return said(e, RETRY); }
 }
 
+/** A new photo, or null to take it off; the rest of the page stays. */
+export async function setPhoto(staff: DoorStaff, file: File | null): Promise<Done> {
+  const g = (await myPage(staff)).mine.page;
+  if (!g) return { ok: false, message: 'Save your page first.' };
+  const now = new Set(pageChoices(await siteDataFresh()).map((c) => c.id));
+  const r = await savePage(staff, { name: g.name, handle: g.handle, headline: g.headline ?? '', bio: g.bio ?? '', items: g.items.filter((i) => now.has(i)) }, file);
+  return r.ok ? { ok: true, message: file ? 'Your photo is on the page.' : 'Photo removed.' } : r;
+}
+
 /** One change of the page or the plan. `go` is the pay page of a plan that needs a payment. */
 export async function pageAct(staff: DoorStaff, act: string, p: { domain?: string; plan?: string }): Promise<Done & { go?: string }> {
   try {
@@ -113,13 +122,7 @@ export async function pageAct(staff: DoorStaff, act: string, p: { domain?: strin
       case 'publish': await door(staff, 'staff_do', 'page_publish', { live: true }); return { ok: true, message: 'Your page is live.' };
       case 'unpublish': await door(staff, 'staff_do', 'page_publish', { live: false }); return { ok: true, message: 'Your page is hidden.' };
       case 'domain': await door(staff, 'staff_do', 'page_domain', { domain: (p.domain ?? '').slice(0, 300) }); return { ok: true, message: p.domain?.trim() ? 'Saved. Add the two records below where you bought the domain.' : 'Your own web address is off.' };
-      case 'photo_off': {
-        const g = (await myPage(staff)).mine.page;
-        if (!g) return { ok: false, message: 'Save your page first.' };
-        const now = new Set(pageChoices(await siteDataFresh()).map((c) => c.id));
-        const r = await savePage(staff, { name: g.name, handle: g.handle, headline: g.headline ?? '', bio: g.bio ?? '', items: g.items.filter((i) => now.has(i)) }, null);
-        return r.ok ? { ok: true, message: 'Photo removed.' } : r;
-      }
+      case 'photo_off': return setPhoto(staff, null);
       case 'cancel': await door(staff, 'staff_do', 'page_plan', { do: 'cancel' }); return { ok: true, message: 'Your plan stops at the end of the paid month.' };
       case 'resume': await door(staff, 'staff_do', 'page_plan', { do: 'resume' }); return { ok: true, message: 'Your plan goes on.' };
       case 'choose': case 'pay': {

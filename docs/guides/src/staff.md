@@ -229,6 +229,17 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 4. Press **Open the request** to go to its slot request.
 5. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
 
+## Your own page (Sales) {#my-page}
+> blurb: A page on the web with your name, what you sell and a form that comes to you.
+
+1. Open **My page** under **Sales**, on the website or in the app. Add your name, a headline and a few lines about you, then pick a page address. It is on adrunners.ca/p/ and stays yours.
+2. Add a photo, and tick the areas and runs you sell. A run that is full or over leaves the page by itself.
+3. Press **Save**, then **Publish**. Before that only you can see it. **Unpublish** hides it at any time, and you need it to change the address.
+4. Share the address. When someone writes from your page, the lead is yours and you get an email. When someone opens your page and then asks for a slot or a quote, within the days an Admin set, the request is yours too and says **Came through a staff page**.
+5. **Your plan**: Free has 10 areas and runs and a "Powered by" line. Pro is a monthly price paid by card: your own web address, no "Powered by" line and no limit. It renews by itself. Press **Go back to Free** and it stops at the end of the month you paid for.
+6. With Pro, type your domain and press **Save the domain**. Add the two records it shows where you bought the domain. We check every few minutes, and the page opens there when both are in place.
+7. When an Admin takes your page down, the reason is on **My page**. Fix it and ask for the page to be allowed again.
+
 ## Your To-dos {#todos}
 > blurb: Automatic and your own.
 

@@ -14,7 +14,7 @@ import { untilWords } from '../results/WaitlistScreen';
 import { isToken } from '../results/model';
 import { res } from '../results/native';
 import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, STATUS_WORDS } from './util';
-import type { MyRequest, TipOffer } from './api';
+import type { MyRequest, PayView, TipOffer } from './api';
 import { payWithCardSheet } from './native';
 
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
@@ -224,6 +224,7 @@ export function PayScreen({ params }: RouteProps) {
     setBusy(false);
     if (done.ok) { success(); v.load(); } else setSaid({ kind: 'bad', text: done.error });
   }
+  if (d.plan) return <PlanPay d={d} total={total} reload={v.load} pay={pay} busy={busy} said={said} />;
   const rows: Array<[string, string | null]> = [['Request', d.number], ['Area', d.area], ['Run date', d.run_date ? longDate(d.run_date) : null], ['Slot', d.slot_type ?? null], ['Doors', d.quantity ? d.quantity.toLocaleString('en-CA') : null],
     ['Price', d.quote_cents ? money(d.quote_cents) : null], ['HST', d.tax_cents ? money(d.tax_cents) : null], ['Already paid', d.paid_before_cents ? `-${money(d.paid_before_cents)}` : null], [d.tip ? 'Your tip' : d.paid_before_cents ? 'Left to pay' : 'Total', total]];
   return (
@@ -247,6 +248,23 @@ export function PayScreen({ params }: RouteProps) {
           {d.mode === 'etransfer' ? null : <P quiet>Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</P>}
         </Section>)}
       </Columns>
+    </Page>
+  );
+}
+
+/** A sales person's plan (REQ-115): paid by card only, then back to My page. */
+function PlanPay({ d, total, reload, pay, busy, said }: { d: PayView; total: string; reload: () => void; pay: () => void; busy: boolean; said: Said }) {
+  const back = <Button kind={d.mode === 'card' ? 'quiet' : 'primary'} title="Open my page" onPress={() => go('/staff/my-page')} />;
+  return (
+    <Page reload={reload}>
+      <H1>{d.mode === 'paid' ? 'Your plan is on' : 'Pay for your plan'}</H1>
+      <Section><View><KV k="Receipt" v={d.number} /><KV k="Plan" v={d.title ?? 'Plan'} /><KV k="HST in the price" v={money(d.tax_cents ?? 0)} /><KV k="Total" v={total} strong last /></View></Section>
+      <Section>
+        {d.mode === 'paid' ? <Note kind="ok">{`Paid: ${total}. Your receipt is on its way by email. The plan renews each month from this card until you stop it.`}</Note>
+          : d.mode === 'card' ? <><P quiet>Your card details open in our payment provider's secure form when you press the button. The provider keeps the card for the next months. AdRunners never sees or stores the number.</P><Says said={said} /><Button title={`Pay ${total}`} onPress={pay} busy={busy} /></>
+          : d.mode === 'unavailable' ? <Note kind="warn">Card payments are off right now. Nothing was charged. Try again later from your page.</Note> : <P>This payment link is no longer open. Start again from your page.</P>}
+        {back}
+      </Section>
     </Page>
   );
 }

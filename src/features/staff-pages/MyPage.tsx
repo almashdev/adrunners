@@ -7,7 +7,7 @@ import { PlanPicker } from '@almash/kit/plans'
 import type { PlanData } from '@almash/kit/plans/model'
 import { sbtn2 } from '@/features/staff/styles'
 import { myPageAction, type PageState } from '@/server/actions/staff-pages'
-import { CARDS_OFF, ITEMS_TITLE, WORDS, type MyPage } from './model'
+import { cardsNote, ITEMS_TITLE, WORDS, type MyPage } from './model'
 
 const start: PageState = { ok: true, message: '' }
 
@@ -43,10 +43,10 @@ export function MyPageEditor({ me, origin, choices, cname, photo }: { me: MyPage
 
 /** Free and Pro. With cards off nothing that needs a card is offered, and the page says so. */
 export function MyPlan({ plan, cards }: { plan: PlanData; cards: boolean }) {
-  const s = plan.subscription, due = s?.status === 'past_due'
+  const note = cardsNote(plan, cards)
   return (
-    <div className={!cards && due ? 'adr-nopay' : undefined}>
-      {!cards && (!s || due) && <p role="note" data-testid="cards-off" className="mb-4 rounded-xl border border-border bg-cream p-4 text-sm text-black">{due ? 'Card payments are off right now. Your plan stays on for its days of grace, and you can pay here as soon as cards are back.' : CARDS_OFF}</p>}
+    <div className={!cards && plan.subscription?.status === 'past_due' ? 'adr-nopay' : undefined}>
+      {note && <p role="note" data-testid="cards-off" className="mb-4 rounded-xl border border-border bg-cream p-4 text-sm text-black">{note}</p>}
       <Sent>{(run, message) => <PlanPicker d={cards ? plan : { ...plan, on: false }} action={run} words={WORDS} message={message} taxNote="HST is in the price." />}</Sent>
     </div>
   )

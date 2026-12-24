@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { api } from '../../session';
 import { accountApi, type AccountApi } from './api';
+import { pageRef } from '../pages/ref';
 import { Button, Card, Chip, H2, Note, Screen, Skeleton, SwitchRow, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import { useBack } from '../../Offline';
 
-/** The account area's typed calls, on the app's own client (token from the Keychain). */
-export const acct: AccountApi = accountApi(api);
+/** The account area's typed calls, on the app's own client (token from the Keychain). A form also says which staff page this person came through. */
+const calls = accountApi(api);
+export const acct: AccountApi = { ...calls, lead: async (b) => calls.lead({ ...b, page_ref: await pageRef() }) };
 
 /** One page of a form: scrolls, lifts above the keyboard, pull to refresh when a reload is given. */
 export function Page({ children, reload, narrow }: { children: ReactNode; narrow?: boolean; reload?: () => unknown; busy?: boolean }) { return <Screen onRefresh={reload} narrow={narrow}>{children}</Screen>; }

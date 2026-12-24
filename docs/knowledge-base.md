@@ -65,6 +65,7 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 | Counted QR codes, campaign pages, results | `0087` to `0089`: `app.scan_link`, `app.result_day`, `app.landing_page`, `app.landing_enquiry`; `src/server/results.ts`, `src/features/results`, `src/features/landing`; `/q/<code>`, `/c/<slug>`, `/staff/results`, the results section of `/my-request/<token>` |
 | Hanger designer | `src/features/design/engine.ts` (one layout for the preview, the app and the print PDF), `model.ts` (start designs, the reader), `src/server/design.ts`, `/design`; letter shapes made by `scripts/hanger-glyphs.py` |
 | Waitlist | `0090`: `app.waitlist`, `app.waitlist_tick`; `src/server/waitlist.ts`, `src/features/waitlist`, `/waitlist/<token>` |
+| Staff pages and plans | `0086`: `app.personal_page`, `app.plan_*`, `app.page_credit`, `app.page_route`; `src/server/staff-pages.ts`, `src/server/page-host.ts`, `src/features/staff-pages`; `/p/<handle>`, `/staff/my-page`, `/staff/staff-pages`, own domains through `src/proxy.ts` to `/own-page/<handle>` and `/internal/tls-allowed`; app: `src/server/mobile/pages.ts`, `apps/adrunners-native/src/screens/pages` |
 | Checks | `scripts/check-text.sh`, `scripts/check-migrations.mjs`, `scripts/test-db.sh`, `tests/unit`, `scripts/smoke.ts`, `tests/e2e` (Playwright, run by `scripts/e2e.ts`; both start the stack in `scripts/stack.ts`) |
 
 ## Settings (Admin > Settings; all rows of `app.setting`)
@@ -74,7 +75,7 @@ Brand (name, origin, support email, reply promise; the phone number is set by th
 ## Tables, buckets, jobs (for the cutover plan)
 
 - The old site had no database, no buckets and no scheduled jobs. It used Vercel hosting, Vercel Analytics and Speed Insights (removed), the hub contact endpoint (replaced by this app's own capture) and the hub blog feed (kept, now sanitised).
-- Now: schema `app` (platform, leads, alerts, phone, search console, settings, areas, runs, advertisers, slot bookings, notes, search terms), schema `internal_api` (views). Jobs on the tick: notices, outbox and texts every minute; notify_digests every 10 minutes; rewards 08:10, disputes 08:15, social_plan 10:00 daily; booking_followups daily at 9:30; hub_line every 15 minutes; gsc every 30; indexnow every hour; runs_plan, run_due, purges and the waiting-requests email once a day. One job by hand: `POST /api/tick?job=<name>`.
+- Now: schema `app` (platform, leads, alerts, phone, search console, settings, areas, runs, advertisers, slot bookings, notes, search terms), schema `internal_api` (views). Jobs on the tick: notices, outbox and texts every minute; notify_digests every 10 minutes; rewards 08:10, disputes 08:15, social_plan 10:00 daily; booking_followups daily at 9:30; page_plans (renewals, plans that end, their emails) and page_domains (DNS of own domains) every 5 minutes; hub_line every 15 minutes; gsc every 30; indexnow every hour; runs_plan, run_due, purges and the waiting-requests email once a day. One job by hand: `POST /api/tick?job=<name>`.
 - Buckets: none. Artwork files are in the folder `STORAGE_DIR` on the server (keys `artwork/<yyyy>/<mm>/<uuid>.<ext>`), listed in `app.artwork_file`.
 - Cutover A (domain to the Almash server): DNS only. Cutover B (data): nothing to copy, the old site kept no data.
 

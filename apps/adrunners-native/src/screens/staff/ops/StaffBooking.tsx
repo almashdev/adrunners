@@ -25,7 +25,7 @@ interface Booking { referral: { id: string; business_name: string; code: string;
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string }; steps: Array<{ id: string; label: string; state: 'done' | 'now' | 'next'; at: string | null }>; suggested: { cents: number; basis: string } | null
-  assignee_staff_id?: string | null; salesperson?: string | null; sellers?: Array<{ id: string; name: string }> }
+  assignee_staff_id?: string | null; salesperson?: string | null; via_page?: string | null; sellers?: Array<{ id: string; name: string }> }
 interface Files { id: string; label: string | null; bytes: number; created_at: string; by: string }
 
 const REFUND_WORD: Record<string, string> = { waiting: 'waits for an Admin', approved: 'approved, not sent yet', declined: 'declined', done: 'sent', failed: 'the provider refused it' };
@@ -106,6 +106,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           <ActForm title="Save the salesperson" action="booking_set" extra={{ id: b.id }} initial={{ assignee_staff_id: b.assignee_staff_id ?? '' }}
             fields={[{ name: 'assignee_staff_id', label: 'Who sold this slot', kind: 'select', options: b.sellers.map((s) => ({ value: s.id, label: s.name })), hint: 'Their half of a tip goes to this person.' }]} onDone={reload} />
         </Panel>) : b.salesperson ? <Panel title="Salesperson"><P quiet>{b.salesperson}</P></Panel> : null}
+      {b.via_page ? <Panel title="Came through a staff page"><P quiet>{`This advertiser opened /p/${b.via_page} before asking.`}</P></Panel> : null}
       <Panel title="Notes">
         <ActForm title="Add note" action="booking_note" extra={{ id: b.id }} fields={[{ name: 'note', label: 'Note', kind: 'textarea', required: true, max: 2000, hint: 'What was said, what is next' }]} onDone={reload} />
         {b.notes.map((n, i) => <Line key={i} sub={`${n.by ?? 'Staff'}, ${when(n.at)}`}>{n.body}</Line>)}

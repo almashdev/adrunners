@@ -9,7 +9,7 @@ const GLYPH: Record<string, IconName> = {
 export const iconOf = (glyph: string | null | undefined): IconName | null => (!glyph ? null : glyph in ICONS ? (glyph as IconName) : GLYPH[glyph] ?? null);
 
 const PATHS: Array<[string, IconName]> = [
-  ['/staff/bookings', 'calendar-days'], ['/staff/leads', 'user-plus'], ['/staff/unanswered', 'inbox'], ['/staff/chat', 'message-circle'], ['/staff/reviews', 'star'], ['/staff/incidents', 'siren'], ['/staff/todos', 'list-todo'],
+  ['/staff/my-page', 'circle-user'], ['/staff/staff-pages', 'user'], ['/staff/bookings', 'calendar-days'], ['/staff/leads', 'user-plus'], ['/staff/unanswered', 'inbox'], ['/staff/chat', 'message-circle'], ['/staff/reviews', 'star'], ['/staff/incidents', 'siren'], ['/staff/todos', 'list-todo'],
   ['/staff/approvals', 'clipboard-check'], ['/staff/advertisers', 'briefcase'], ['/staff/data-checks', 'file-check'], ['/staff/evidence', 'camera'], ['/staff/social', 'image'], ['/staff/promos', 'percent'], ['/staff/accounting', 'landmark'],
   ['/staff/reconciliation', 'scale'], ['/staff/distributors', 'footprints'], ['/staff/referral-partners', 'handshake'], ['/staff/runs', 'truck'], ['/staff/phone', 'phone'], ['/staff/visitors', 'globe'], ['/staff/alerts', 'bell'], ['/staff/seo', 'search'],
   ['/staff/logs', 'activity'], ['/staff/guide', 'book-open'], ['/staff/academy-setup', 'wrench'], ['/staff/academy', 'graduation-cap'], ['/staff/notifications', 'mail'], ['/staff/terms', 'file-text'], ['/staff/settings', 'settings'], ['/staff/self-healing', 'heart-pulse'],

@@ -17,7 +17,7 @@ export type DoorRead = 'admin_read' | 'staff_read' | 'ops_read';
  *  purpose: staff_read:export (a full data export stays on the site, where it is audited as an export) and
  *  staff_read:call_target (it returns a phone number; calls go through the hub phone, never through the app's API). */
 export const STAFF_READS: Readonly<Record<string, DoorRead>> = Object.fromEntries([
-  ...['settings', 'terms'].map((n) => [n, 'admin_read'] as const),
+  ...['settings', 'staff_pages', 'terms'].map((n) => [n, 'admin_read'] as const),
   ...['routes', 'route'].map((n) => [n, 'ops_read'] as const),
   ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'booking', 'booking_results', 'bookings', 'calls', 'changes', 'data_checks', 'desk', 'dispute_kit', 'disputes',
     'distributor', 'distributor_bank', 'distributors', 'evidence', 'incidents', 'industries', 'jump', 'leads', 'logs', 'nav_counts', 'notify', 'orders', 'overview', 'places', 'print_order', 'print_orders', 'promos',

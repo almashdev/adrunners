@@ -1,5 +1,5 @@
 import type { PageItem } from '@almash/kit/personal-page/model'
-import type { PlanData, PlanWords } from '@almash/kit/plans/model'
+import { planAction, planLines, planMoney, planNotice, type PlanData, type PlanDo, type PlanLine, type PlanWords } from '@almash/kit/plans/model'
 import type { PersonalPageMine } from '@almash/kit/personal-page/model'
 import type { SiteData } from '@/lib/site-types'
 import { calendarDay } from '@/lib/clock'
@@ -27,6 +27,26 @@ export const WORDS: PlanWords = {
   free: ['Your page on the AdRunners address', 'Messages go straight to your leads']
 }
 export const CARDS_OFF = 'Card payments are off right now, so Pro cannot be bought today. Your free page works as it is.'
+
+const DUE_OFF = 'Card payments are off right now. Your plan stays on for its days of grace, and you can pay here as soon as cards are back.'
+/** What to say while cards are off: nothing when no card is needed, so an included plan reads as it always does. */
+export const cardsNote = (plan: PlanData, cards: boolean): string | null => (cards || (plan.subscription && plan.subscription.status !== 'past_due') ? null : plan.subscription ? DUE_OFF : CARDS_OFF)
+
+export interface PlanCard { key: string; name: string; blurb: string; price: string; period: string; mine: boolean; lines: PlanLine[]; action: PlanDo | null; button: string | null }
+export interface PlanScreen { notice: { tone: 'info' | 'warn'; text: string } | null; cards_off: string | null; cards: PlanCard[]; receipts: Array<{ number: string; paid_at: string; price: string }> }
+/** The plans as the phone app draws them: the same lines, actions and words as the cards on the site. Nothing that needs a card is offered while cards are off. */
+export function planScreen(plan: PlanData, cards: boolean): PlanScreen {
+  const d = cards ? plan : { ...plan, on: false }
+  return {
+    notice: planNotice(d), cards_off: cardsNote(plan, cards),
+    cards: d.plans.filter((p) => p.active || p.key === d.current).map((p) => {
+      const a = planAction(d, p), action = a === 'pay' && !cards ? null : a
+      return { key: p.key, name: p.name, blurb: p.blurb, price: planMoney(p.price_cents, d.currency), period: p.price_cents ? `a ${p.period}` : 'always', mine: p.key === d.current, lines: planLines(p, d.plans, WORDS), action,
+        button: action === 'choose' ? `Upgrade to ${p.name}` : action === 'pay' ? 'Pay with another card' : action === 'cancel' ? 'Go back to Free' : action === 'resume' ? `Keep ${p.name}` : null }
+    }),
+    receipts: d.receipts.map((r) => ({ number: r.number, paid_at: r.paid_at, price: planMoney(r.amount_cents, d.currency) }))
+  }
+}
 
 const doors = (n: number) => `${n.toLocaleString('en-CA')} ${n === 1 ? 'home' : 'homes'}`
 const slots = (n: number) => `${n} open ${n === 1 ? 'slot' : 'slots'}`
