@@ -57,7 +57,7 @@ export const NOTICE_TITLE: Record<string, string> = {
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
-  advertiser_payment_received: 'Payment received', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
+  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
   advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
   advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit'

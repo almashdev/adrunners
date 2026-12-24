@@ -17,10 +17,41 @@ export function crossSite(req: Request): boolean {
   return crossSiteWriteRefused(req.method, self, req.headers.get('origin'), req.headers.get('sec-fetch-site'));
 }
 
+/** The body as bytes, read no further than maxBytes: a longer one is dropped while it arrives, whatever length it claims. */
+async function readBytes(req: Request, maxBytes: number): Promise<Uint8Array | null> {
+  if (Number(req.headers.get('content-length') ?? 0) > maxBytes) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return new Uint8Array();
+  const parts: Uint8Array[] = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > maxBytes) { await reader.cancel().catch(() => undefined); return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let at = 0;
+  for (const c of parts) { all.set(c, at); at += c.byteLength; }
+  return all;
+}
+/** The body as text, or null when it is larger than maxBytes. */
+export async function readText(req: Request, maxBytes: number): Promise<string | null> {
+  const b = await readBytes(req, maxBytes);
+  return b === null ? null : new TextDecoder().decode(b);
+}
+/** An uploaded form, or null when it is larger than maxBytes or not a form. */
+export async function readForm(req: Request, maxBytes: number): Promise<FormData | null> {
+  const type = req.headers.get('content-type') ?? '';
+  const b = await readBytes(req, maxBytes).catch(() => null);
+  return b === null ? null : new Response(b as BodyInit, { headers: { 'content-type': type } }).formData().catch(() => null);
+}
+/** Payment and email services send small events: more than this is not one. */
+export const WEBHOOK_MAX = 1_000_000;
+
 /** Reads a JSON body no larger than maxBytes. Null when it is missing, too big or not an object. */
 export async function readJson(req: Request, maxBytes = 20_000): Promise<Record<string, unknown> | null> {
-  const text = await req.text();
-  if (!text || text.length > maxBytes) return null;
+  const text = await readText(req, maxBytes).catch(() => null);
+  if (!text) return null;
   try { const v = JSON.parse(text) as unknown; return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null; } catch { return null; }
 }
 

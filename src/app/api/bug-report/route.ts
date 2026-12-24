@@ -1,11 +1,11 @@
-import { bugShotKey, readBugReport } from '@almash/kit/bug-report'
+import { bugShotKey, MAX_SHOTS, MAX_SHOT_BYTES, readBugReport } from '@almash/kit/bug-report'
 import { cookieName } from '@almash/kit/sso'
 import { SCHEMA_MARKER } from '@/lib/schema-marker'
 import { SLUG } from '@/lib/env'
 import { storage } from '@/integrations/storage'
 import { bugPicture } from '@/server/bug-picture'
 import { rpc } from '@/server/db'
-import { crossSite } from '@/server/request'
+import { crossSite, readForm } from '@/server/request'
 import { readSession } from '@/server/staff'
 
 // Report a bug (0069, kit bug-report): POST the form a BugReportButton sends (checked and cleaned again here), the pictures kept
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const { staff } = await readSession(cookie(req))
   if (!staff) return Response.json({ ok: false, message: 'Sign in again.' }, { status: 401, headers: H })
   const host = req.headers.get('host') ?? 'adrunners.ca'
-  const r = await readBugReport(await req.formData().catch(() => null), { origin: `https://${host}`, portals: ['staff'], schema: SCHEMA_MARKER, userAgent: req.headers.get('user-agent') })
+  const r = await readBugReport(await readForm(req, MAX_SHOTS * MAX_SHOT_BYTES + 1_000_000), { origin: `https://${host}`, portals: ['staff'], schema: SCHEMA_MARKER, userAgent: req.headers.get('user-agent') })
   if (!r.ok) return Response.json({ ok: false, message: r.message }, { status: r.status, headers: H })
   try {
     const store = await storage()
