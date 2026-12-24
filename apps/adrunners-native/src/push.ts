@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
-import messaging from '@react-native-firebase/messaging';
+import { getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
 import { api, platform } from './session';
 import { BRAND } from './brand';
 import { alertPath } from './alerts';
@@ -16,8 +16,8 @@ const YES = 'adrunners.alerts';
 /** Did the person turn alerts on for this phone, in this app? */
 export const alertsOn = async (): Promise<boolean> => (await SecureStore.getItemAsync(YES)) === '1' && (await Notifications.getPermissionsAsync()).granted;
 export async function fcmToken(): Promise<string> {
-  if (platform === 'ios') await messaging().registerDeviceForRemoteMessages();
-  return messaging().getToken();
+  if (platform === 'ios') await registerDeviceForRemoteMessages(getMessaging());
+  return getToken(getMessaging());
 }
 const device = () => Device.modelName ?? 'Phone';
 
@@ -40,7 +40,7 @@ export async function refreshAlerts(): Promise<void> {
   stopRefresh?.(); stopRefresh = null;
   if (!Device.isDevice || !(await alertsOn())) return;
   await api.pushRegister(await fcmToken(), platform, device());
-  stopRefresh = messaging().onTokenRefresh((t) => { void api.pushRegister(t, platform, device()); });
+  stopRefresh = onTokenRefresh(getMessaging(), (t) => { void api.pushRegister(t, platform, device()); });
 }
 /** Stops alerts on this phone. Signing out does it too, so the next person on this phone never sees them. */
 export async function turnOffAlerts(): Promise<void> {
@@ -54,8 +54,11 @@ export async function turnOffAlerts(): Promise<void> {
 export function onAlertTap(open: (path: string) => void): () => void {
   let last = '';
   const show = (data: unknown) => { const a = alertPath(data, BRAND.site); if (a && a.key !== last) { last = a.key; open(a.path); } };
-  void messaging().getInitialNotification().then((m) => { if (m) show(m.data); }).catch(() => {});
-  const a = messaging().onNotificationOpenedApp((m) => show(m.data));
+  void getInitialNotification(getMessaging()).then((m) => { if (m) show(m.data); }).catch(() => {});
+  const a = onNotificationOpenedApp(getMessaging(), (m) => show(m.data));
   const b = Notifications.addNotificationResponseReceivedListener((r) => show(r.notification.request.content.data));
+  // the tap that started the app can come before this runs (iOS hands it to the scene): ask for it too
+  const first = Notifications.getLastNotificationResponse();
+  if (first) { Notifications.clearLastNotificationResponse(); show(first.notification.request.content.data); }
   return () => { a(); b.remove(); };
 }
