@@ -28,6 +28,10 @@ Every screen takes its parts from `src/ui.tsx` (and `src/pick.tsx` for choices a
 - **States:** `Skeleton cards|rows|lines` while loading, `Empty` with an action, `Failed` with try again, `Note kind="warn"` over what loaded last. Call `useBack(load)` (`src/Offline.tsx`) to load again when the network returns.
 - **Staff pages:** `OpsPage`, `Panel`, `Facts`, `Line`, `Rows`, `ActButton`, `ActForm` in `src/screens/staff/ops/parts.tsx`; `Page` and `useRead` in `src/screens/staff/sales/shared.tsx`. Both already give columns, refresh and states.
 
+- Short forms (sign-in, one question): `<Screen narrow>`, so a tablet shows a readable column. A long form that turns into a thank-you: wrap the thank-you in `<BackInSight>`, or the person is left below it.
+- The logo is `<Wordmark />` (the website's own shapes, `src/logo.ts`). Icons, the alert icon and the splash are drawn from `public/icon.svg`; replace all of them together.
+- Store pack: `store/` (words, `privacy.json`, `review_notes.txt`, `screenshots/`). `app.json` `ios.privacyManifests` repeats the privacy answers: change both.
+
 ## Build
 
 CI type-checks the app on every run (`native` job: `npm ci`, `tsc --noEmit`, the API client tests). To build for the stores: `npm install` here, `npx expo prebuild`, `eas build --profile production`. EAS needs the Expo account and the store keys: `docs/handoff/OWNER_STEPS.md`.
