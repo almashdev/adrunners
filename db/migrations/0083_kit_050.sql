@@ -207,7 +207,7 @@ end $$;
 
 create function app.payout_awx_blocked(p_id uuid) returns void language sql security definer set search_path = pg_catalog, pg_temp as $$
   insert into app.todo (title, due, priority, source)
-  select format('The approved payout for %s is not sent: the payment behind it was refunded or is disputed. Hold it or cancel it on Payouts.', o.reference), current_date, 1, 'payout_failed:' || o.id::text || ':payment'
+  select format('The approved payout for %s is not sent: the payment behind it was refunded or is disputed. Cancel it on the distributor''s page.', o.reference), current_date, 1, 'payout_failed:' || o.id::text || ':payment'
     from app.payout o where o.id = p_id and not exists (select 1 from app.todo t where t.source = 'payout_failed:' || p_id::text || ':payment')
 $$;
 select pg_temp.patch_fn('app.payout_awx_claim(uuid)'::regprocedure,
@@ -226,8 +226,9 @@ begin
   update app.payout set status = 'failed', claimed_at = null, updated_at = now(), error = coalesce(error, 'The run stopped before Airwallex answered')
    where status = 'sending' and request_id is not null and transfer_id is null and claimed_at < now() - interval '1 hour' and (attempts >= 5 or not v_on or approved_at is null);
   insert into app.todo (title, due, priority, source)
-  select format(case when o.status = 'sent' then 'The payout for %s was sent but is not paid. Look at the transfer in Airwallex before anything is sent again.'
-      else 'The payout for %s was tried and Airwallex may hold it. Do not pay it by hand: release and approve it with Airwallex payouts on, and the first try is looked up. Or cancel it after a look in Airwallex.' end, o.reference),
+  select format(case when o.status = 'sent' and o.awx_status in ('APPROVAL_REJECTED', 'APPROVAL_BLOCKED', 'APPROVAL_RECALLED') then 'The payout for %s was not approved in Airwallex. Approve the transfer there. Or cancel it there, then an Admin cancels the payout on the distributor''s page.'
+      when o.status = 'sent' then 'The payout for %s was sent but is not paid. Look at the transfer in Airwallex before anything is sent again.'
+      else 'The payout for %s was tried and Airwallex may hold it. Do not pay it by hand: with Airwallex payouts on, press Send it through Airwallex on the distributor''s page, and the first try is looked up. Or an Admin looks in Airwallex, then cancels the payout on that page.' end, o.reference),
       current_date, 1, 'payout_failed:' || o.id::text || case when o.status = 'sent' then ':unpaid' else ':unsure' end
     from app.payout o
    where o.request_id is not null
@@ -288,9 +289,12 @@ select pg_temp.patch_fn('app.distributor_payouts_awx_settle()'::regprocedure, $o
 select pg_temp.patch_fn('app.payout_awx_no_key()'::regprocedure, $old$'{"on": false, "why": "no key"}'::jsonb); end if;$old$,
   $new$'{"on": false, "why": "no key"}'::jsonb); end if;
   perform app.payout_awx_watch();$new$);
+-- sent, and not approved in Airwallex's own approval step: it can still be approved there, or be cancelled there
+create function app.payout_awx_stopped(y app.payout) returns boolean language sql immutable set search_path = pg_catalog, pg_temp as $$
+  select y.status = 'sent' and y.transfer_id not like 'manual:%' and coalesce(y.awx_status, '') in ('APPROVAL_REJECTED', 'APPROVAL_BLOCKED', 'APPROVAL_RECALLED') $$;
 -- A payout that was tried and has no answer yet may be at Airwallex already. Sending it again keeps the same payout, so the first
--- try is looked up before anything is made. It is not recorded as paid by hand, and voiding one of its drops waits: an Admin or
--- Finance sends it again, or cancels it after a look in Airwallex.
+-- try is looked up before anything is made. It is not recorded as paid by hand, and voiding one of its drops waits: an Admin
+-- sends it again, or cancels it after a look in Airwallex.
 select pg_temp.patch_fn('app.distributor_payout_approve(jsonb, uuid)'::regprocedure, $old$    update app.payout set status = 'canceled', updated_at = now() where id = o.payout_id and$old$,
   $new$    if exists (select 1 from app.distributor_payout dpo join app.payout y on y.id = dpo.payout_id where dpo.id = o.id and y.request_id is not null and y.transfer_id is null and y.status in ('pending', 'failed', 'held')) then
       update app.payout set status = 'pending', attempts = 0, error = null, held_by = null, hold_reason = null, eligible_at = now(), updated_at = now() where id = o.payout_id;
@@ -306,15 +310,46 @@ select pg_temp.patch_fn('app.distributor_payout_paid(jsonb, uuid)'::regprocedure
   $new$      raise exception 'This payout is being sent through Airwallex. Do not pay it by hand.' using errcode = 'P0001';
     end if;
     if exists (select 1 from app.distributor_payout dpo join app.payout y on y.id = dpo.payout_id where dpo.id = (p ->> 'id')::uuid and y.request_id is not null and y.transfer_id is null and y.status in ('pending', 'failed', 'held')) then
-      raise exception 'Airwallex may already hold this payout. Send it through Airwallex again, so the first try is looked up, or cancel it after a look in Airwallex.' using errcode = 'P0001';
+      raise exception 'Airwallex may already hold this payout. Send it through Airwallex again, so the first try is looked up, or an Admin cancels it after a look in Airwallex.' using errcode = 'P0001';
     end if;$new$);
 select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $old$    if x.payout_id is not null then perform$old$,
   $new$    if exists (select 1 from app.distributor_payout dpo join app.payout y on y.id = dpo.payout_id where dpo.id = x.payout_id and y.request_id is not null and y.transfer_id is null and y.status in ('pending', 'failed', 'held')) then
-      raise exception 'Airwallex may already hold the payout this drop is in. Look in Airwallex and cancel the payout first, then void the drop.' using errcode = 'P0001';
+      raise exception 'Airwallex may already hold the payout this drop is in. An Admin looks in Airwallex and cancels the payout first, then the drop can be voided.' using errcode = 'P0001';
     end if;
     if x.payout_id is not null then perform$new$);
 select pg_temp.patch_fn('app.distributor_bank_view(jsonb)'::regprocedure, $old$'approved', y.approved_at is not null, $old$,
-  $new$'approved', y.approved_at is not null, 'tried', y.request_id is not null and y.transfer_id is null and y.status in ('pending', 'failed', 'held'), $new$);
+  $new$'approved', y.approved_at is not null, 'tried', y.request_id is not null and y.transfer_id is null and y.status in ('pending', 'failed', 'held'), 'stopped', app.payout_awx_stopped(y),
+      'ref', case when app.payout_awx_stopped(y) then y.transfer_id when y.transfer_id is null and y.status in ('pending', 'failed', 'held') then y.request_id end, $new$);
+-- Cancelling frees the drops for a new payout with a new request id. So one that was tried, or whose transfer was not approved in
+-- Airwallex, is cancelled only by an Admin who looked there: no transfer has its request id, or the transfer is cancelled.
+drop function app.distributor_payout_cancel(jsonb);
+create function app.distributor_payout_cancel(p jsonb, p_staff uuid, p_admin boolean) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
+declare o app.distributor_payout; y app.payout; v_tried boolean; v_stopped boolean;
+begin
+  select * into o from app.distributor_payout where id = (p ->> 'id')::uuid for update;
+  if o.id is null or o.status <> 'prepared' then raise exception 'Only a prepared payout can be cancelled.' using errcode = 'P0001'; end if;
+  select * into y from app.payout where id = o.payout_id for update;
+  v_tried := coalesce(y.request_id is not null and y.transfer_id is null and y.status in ('pending', 'failed', 'held'), false);
+  v_stopped := coalesce(app.payout_awx_stopped(y), false);
+  if v_tried or v_stopped then
+    if p_admin is not true then raise exception 'Airwallex may already hold this payout. An Admin looks in Airwallex first, then cancels it.' using errcode = '42501'; end if;
+    if coalesce(p ->> 'checked', '') <> 'true' then
+      if v_stopped then raise exception 'Cancel the transfer % in Airwallex first, then tick the box.', y.transfer_id using errcode = 'P0001'; end if;
+      raise exception 'Check in Airwallex that no transfer has the request id % first, then tick the box.', y.request_id using errcode = 'P0001';
+    end if;
+    if v_stopped then update app.payout set status = 'canceled', updated_at = now() where id = y.id; end if;
+    insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'payout.airwallex_checked', y.id::text,
+      jsonb_build_object('request_id', y.request_id, 'transfer_id', y.transfer_id, 'amount_cents', y.amount_cents, 'distributor_payout', o.id));
+  end if;
+  perform app.distributor_payout_cancel_(o.id, coalesce(nullif(left(btrim(p ->> 'note'), 300), ''), 'Cancelled by staff'));
+  perform app.live_bump(array['money']);
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function app.distributor_payout_cancel(jsonb, uuid, boolean), app.payout_awx_stopped(app.payout) from public, anon, authenticated;
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $old$else app.distributor_payout_cancel(p) end;$old$, $new$else app.distributor_payout_cancel(p, p_staff, v_owner or v_role = 'admin') end;$new$);
+-- The To dos name the button the distributor's page has.
+select pg_temp.patch_fn('app.payout_awx_result(uuid, jsonb)'::regprocedure, $old$Check the bank details, then release it.$old$, $new$Check the bank details, then press Send it through Airwallex on the distributor''s page.$new$);
+select pg_temp.patch_fn('app.payout_awx_result(uuid, jsonb)'::regprocedure, $old$Release it to send again after approval.$old$, $new$Press Send it through Airwallex on the distributor''s page to send it again.$new$);
 
 -- ================================================================ 4. a card payment that cannot open
 -- The card processor refused to open a payment (kit 0.50; reference platform REQ-1290). After platform.sql.tmpl and

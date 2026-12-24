@@ -113,8 +113,36 @@ set role service_role;
 select app.payout_awx_no_key();
 reset role;
 select test.eq('a run that died is told when the switch goes off', (select y.status || ':' || (select count(*) from app.todo t where t.source = 'payout_failed:' || y.id || ':unsure' and t.done_at is null) from app.payout y join app.distributor_payout o on o.payout_id = y.id where o.id = (select id from kp2)), 'failed:1');
-select pg_temp.k('k5_fin', 'staff_do', 'distributor_payout_cancel', jsonb_build_object('id', (select id from kp2), 'note', 'Not at Airwallex'));
+-- cancelling frees the drops for a new payout: only an Admin who looked in Airwallex may
+create function pg_temp.kcancel(p_who text, p jsonb) returns text language plpgsql as $$ begin return pg_temp.k(p_who, 'staff_do', 'distributor_payout_cancel', p) ->> 'ok'; exception when others then return sqlerrm; end $$;
+create temp table kref as select y.id, y.request_id from app.payout y join app.distributor_payout o on o.payout_id = y.id where o.id = (select id from kp2);
+select test.eq('Finance cannot cancel a tried payout, also with the box ticked', pg_temp.kcancel('k5_fin', jsonb_build_object('id', (select id from kp2), 'checked', 'true')), 'Airwallex may already hold this payout. An Admin looks in Airwallex first, then cancels it.');
+select test.eq('an Admin is asked to look first, with the request id', pg_temp.kcancel('k5_adm', jsonb_build_object('id', (select id from kp2))), 'Check in Airwallex that no transfer has the request id ' || (select request_id from kref) || ' first, then tick the box.');
+select test.eq('refused: the drops are still in the payout', (select o.status || ':' || (select count(*) from app.distributor_drop where payout_id = o.id) from app.distributor_payout o where o.id = (select id from kp2)), 'prepared:1');
+select test.eq('the page gets the request id to look for', pg_temp.k('k5_fin', 'staff_read', 'distributor_bank', jsonb_build_object('id', (select id from kd))) -> 'airwallex' -> (select id::text from kp2) ->> 'ref', (select request_id from kref));
+select test.ok('the To do names buttons the page has', (select title like '%press Send it through Airwallex%an Admin looks in Airwallex, then cancels%' from app.todo where source = 'payout_failed:' || (select id from kref) || ':unsure' and done_at is null));
+select test.eq('an Admin who looked cancels it', pg_temp.kcancel('k5_adm', jsonb_build_object('id', (select id from kp2), 'note', 'Not at Airwallex', 'checked', 'true')), 'true');
+select test.eq('and it is in the audit log', (select count(*) from app.audit_log where action = 'payout.airwallex_checked' and actor = test.id('staff:k5_adm')::text and subject = (select id::text from kref) and detail ->> 'request_id' = (select request_id from kref)), 1::bigint);
 select test.eq('cancelled after a look: the drops are free and the To do closes', (select count(*) from app.distributor_drop where distributor_id = (select id from kd) and status = 'confirmed' and payout_id is null) || ':' || (select count(*) from app.todo where source like 'payout_failed:%:unsure' and done_at is null), '1:0');
+-- a transfer that was not approved in Airwallex: cancelled there first, then here
+select pg_temp.k('k5_adm', 'admin_do', 'payout_switch', '{"on": true}');
+create temp table kp3 as select pg_temp.prep(3) id;
+select pg_temp.k('k5_adm', 'admin_do', 'distributor_payout_approve', jsonb_build_object('id', (select id from kp3)));
+create temp table ky3 as select payout_id id from app.distributor_payout where id = (select id from kp3);
+select app.payout_awx_claim((select id from ky3));
+select app.payout_awx_result((select id from ky3), '{"error": "timeout"}');
+select test.eq('waiting for the next try: the page still says it was tried', pg_temp.k('k5_fin', 'staff_read', 'distributor_bank', jsonb_build_object('id', (select id from kd))) -> 'airwallex' -> (select id::text from kp3) @> '{"status": "pending", "approved": true, "tried": true}', true);
+update app.payout set eligible_at = now() - interval '1 minute' where id = (select id from ky3);
+select app.payout_awx_claim((select id from ky3));
+select app.payout_awx_result((select id from ky3), '{"transfer_id": "tr_k5_3", "status": "PROCESSING"}');
+select test.eq('a transfer on its way is not cancelled', pg_temp.kcancel('k5_adm', jsonb_build_object('id', (select id from kp3), 'checked', 'true')), 'This payout is already on its way through Airwallex and cannot be cancelled.');
+select app.payout_awx_result((select id from ky3), '{"status": "APPROVAL_REJECTED"}');
+select app.payout_awx_watch();
+select test.ok('not approved in Airwallex: the To do says what the page offers', (select title like '%was not approved in Airwallex%an Admin cancels the payout on the distributor''s page.' from app.todo where source = 'payout_failed:' || (select id from ky3) || ':unpaid' and done_at is null));
+select test.eq('Finance cannot cancel it', pg_temp.kcancel('k5_fin', jsonb_build_object('id', (select id from kp3), 'checked', 'true')), 'Airwallex may already hold this payout. An Admin looks in Airwallex first, then cancels it.');
+select test.eq('the transfer is cancelled in Airwallex first', pg_temp.kcancel('k5_adm', jsonb_build_object('id', (select id from kp3))), 'Cancel the transfer tr_k5_3 in Airwallex first, then tick the box.');
+select test.eq('then here', pg_temp.kcancel('k5_adm', jsonb_build_object('id', (select id from kp3), 'checked', 'true')), 'true');
+select test.eq('the drops are free, the payout is over and its To do closes', (select status from app.payout where id = (select id from ky3)) || ':' || (select count(*) from app.distributor_drop where payout_id = (select id from kp3)) || ':' || (select count(*) from app.todo where source like 'payout_failed:%' and done_at is null), 'canceled:0:0');
 
 -- leave nothing for the files after this one
 delete from app.alert where code = 'card_payment_refused';
