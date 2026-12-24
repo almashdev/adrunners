@@ -5,5 +5,7 @@
   "/investor/updates": "InvestorUpdates",
   "/my-partner/[token]": "ReferralPartner",
   "/my-statement/[token]": "DistributorStatement",
-  "/print-job/[token]": "PrintJob"
+  "/print-job/[token]": "PrintJob",
+  "/my-routes": "DistributorRoutesHome",
+  "/my-routes/[token]": "DistributorRoutes"
 }

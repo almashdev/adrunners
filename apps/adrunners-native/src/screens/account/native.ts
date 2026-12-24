@@ -62,6 +62,9 @@ export async function uploadArtwork(bookingId: string, f: Picked): Promise<{ ok:
   } catch { return { ok: false, message: 'No connection. Check your signal and try again.' }; }
 }
 
+/** An image the server gives to anyone holding the link in its address. */
+export const publicSource = (path: string) => ({ uri: `${base()}${path}`, headers: { [BRAND.buildHeader]: build() } });
+
 interface FsModule { cacheDirectory: string | null; downloadAsync(url: string, to: string, o: { headers: Record<string, string> }): Promise<{ status: number; uri: string }> }
 interface ShareModule { isAvailableAsync(): Promise<boolean>; shareAsync(uri: string, o?: object): Promise<void> }
 

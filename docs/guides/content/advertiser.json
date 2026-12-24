@@ -88,6 +88,14 @@
       "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Status</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Received. We are on it.</td><td>We are preparing your price</td></tr><tr><td>Quote ready. Pay to book.</td><td>Your price is ready to pay</td></tr><tr><td>Paid and booked on the run.</td><td>Your slot is on the run</td></tr><tr><td>Artwork approved.</td><td>Your file is ready to print</td></tr></tbody></table></div>"
     },
     {
+      "slug": "delivery",
+      "kind": "chapter",
+      "title": "See the proof of delivery",
+      "blurb": "Doors, dates, neighbourhoods and photos.",
+      "body_md": "1. Open your request from the link in our email. Once our team has confirmed doors of your run, **Delivery proof** shows how many, where and on which days.\n2. The dots show where photos were taken, rounded to about 100 metres.\n3. Photos our team picked show below. Press one to see it larger.\n4. Press **Delivery report (PDF)** to keep a copy.\n\n> Good to know: The doors are those of the whole run your piece was on. The number can grow until the run is done.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open your request from the link in our email. Once our team has confirmed doors of your run, <b class=\"gd-ui\">Delivery proof</b> shows how many, where and on which days.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The dots show where photos were taken, rounded to about 100 metres.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Photos our team picked show below. Press one to see it larger.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Delivery report (PDF)</b> to keep a copy.</div></li></ol></div><aside class=\"gd-box\"><span class=\"gd-lbl\">Good to know</span><div>The doors are those of the whole run your piece was on. The number can grow until the run is done.</div></aside>"
+    },
+    {
       "slug": "trouble",
       "kind": "reference",
       "title": "If something goes wrong",

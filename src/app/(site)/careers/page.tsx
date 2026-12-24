@@ -1,6 +1,7 @@
+import Link from 'next/link'
 import { card, btn, cardWhite, Page } from '@/features/site/Page'
 import { meta } from '@/lib/page-meta'
-import { CAREERS as C } from '@/features/site/pages-copy'
+import { CAREERS as C, DELIVER } from '@/features/site/pages-copy'
 import { CAREERS_HOME, openRoles } from '@/server/careers'
 
 const PATH = '/careers'
@@ -30,6 +31,7 @@ export default async function CareersPage() {
           ))}
         </ul>
       )}
+      <p className="mt-8"><Link href="/deliver" className="inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-4">{DELIVER.careersLink}</Link></p>
     </Page>
   )
 }

@@ -15,7 +15,7 @@ Notifications.setNotificationHandler({ handleNotification: async () => ({ should
 const YES = 'adrunners.alerts';
 /** Did the person turn alerts on for this phone, in this app? */
 export const alertsOn = async (): Promise<boolean> => (await SecureStore.getItemAsync(YES)) === '1' && (await Notifications.getPermissionsAsync()).granted;
-async function fcmToken(): Promise<string> {
+export async function fcmToken(): Promise<string> {
   if (platform === 'ios') await messaging().registerDeviceForRemoteMessages();
   return messaging().getToken();
 }

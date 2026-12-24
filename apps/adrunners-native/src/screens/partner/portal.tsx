@@ -2,6 +2,7 @@ import type { AppPortal } from '../../Shell';
 import { DistributorHome, PartnerAccount, ReferralHome } from './Partner';
 import { InvestorAccount, InvestorDocuments, InvestorHome, InvestorUpdates } from './Investor';
 import { PrinterHome } from './PrintJob';
+import { DistributorRoutesHome } from './Routes';
 import { heldKinds } from './session';
 
 // The investor, referral partner and distributor portals. Each is shown only when this phone holds that person's session or link
@@ -19,6 +20,7 @@ export const partnerPortals = (): AppPortal[] => [
     { id: 'account', label: 'Account', icon: 'circle-user', render: () => <PartnerAccount kind="referral" /> }
   ] },
   { id: 'distributor', label: 'Distributor', role: 'distributor', icon: 'footprints', tabs: [
+    { id: 'routes', label: 'Routes', icon: 'route', render: () => <DistributorRoutesHome /> },
     { id: 'statement', label: 'Statement', icon: 'receipt', render: () => <DistributorHome part="statement" /> },
     { id: 'bank', label: 'Bank account', icon: 'landmark', render: () => <DistributorHome part="bank" /> },
     { id: 'account', label: 'Account', icon: 'circle-user', render: () => <PartnerAccount kind="distributor" /> }

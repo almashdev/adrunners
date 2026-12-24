@@ -19,7 +19,7 @@ export function readPasted(text: string): Pasted {
   const v = text.trim().slice(0, 600);
   const inv = /\/investor\/in\/([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/.exec(v);
   if (inv) return { kind: 'investor', link: inv[1]! };
-  const par = /\/(?:my-partner|my-statement|print-job)\/([0-9a-f]{64})(?![0-9a-f])/.exec(v);
+  const par = /\/(?:my-partner|my-statement|my-routes|print-job)\/([0-9a-f]{64})(?![0-9a-f])/.exec(v);
   if (par) return { kind: 'partner', token: par[1]! };
   if (/^[0-9a-f]{64}$/.test(v)) return { kind: 'partner', token: v };
   if (/^[A-Za-z0-9_-]{43}$/.test(v)) return { kind: 'investor', link: v };

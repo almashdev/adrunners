@@ -76,7 +76,7 @@ function Body({ r, printers, reload, role, start }: { r: Run; printers: Printer[
               <ActButton label={r.unready.length ? 'Send to print without them' : 'Send to print'} name="run_move" p={{ id: r.id, to: 'printing', ...(r.unready.length ? { anyway: true } : {}) }} confirm={r.unready.length ? `These have no approved proof: ${r.unready.join(', ')}. They will not be printed.` : 'The run moves to printing.'} onDone={reload} />
             </Panel>) : null}
         </>)) : null}
-      {tab === 'routes' ? <RunRoutesSlot runId={r.id} /> : null}
+      {tab === 'routes' ? <RunRoutesSlot runId={r.id} role={role} /> : null}
       {tab === 'plan' ? (!canRun ? <Panel title="Notes"><P>{r.notes || 'No notes.'}</P></Panel> : (
         <>
           <Panel title="Slots and notes"><ActForm title="Change slots and notes" action="run_set" send="Save" extra={{ id: r.id }} initial={{ capacity: String(r.capacity), notes: r.notes ?? '' }} fields={[{ name: 'capacity', label: 'Slots', kind: 'number', required: true }, { name: 'notes', label: 'Notes', kind: 'textarea', max: 1000 }]} onDone={reload} /></Panel>

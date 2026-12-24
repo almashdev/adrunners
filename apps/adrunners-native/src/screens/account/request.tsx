@@ -6,6 +6,7 @@ import { Button, Columns, Empty, Field, H1, Note, P, Row, success, useTheme } fr
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
+import { DeliveryProof } from './DeliveryProof';
 import { FileButton, ProofAnswer } from './parts';
 import { RequestForm } from './forms';
 import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, STATUS_WORDS } from './util';
@@ -143,6 +144,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           <ProofAnswer token={token} onDone={m.load} />
         </Section>) : null}
       {r.proof_status === 'approved' || r.proof_status === 'changes' ? <Section><Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{r.proof_status === 'approved' ? 'Your proof is approved and goes to print.' : 'Thank you. We are making the changes you asked for and send you a new proof.'}</Text></Section> : null}
+      <DeliveryProof token={token} delivered={r.status === 'delivered'} />
       {r.campaign ? (
         <Section title={`Campaign ${r.campaign.number}`}>
           <P quiet>Slots booked together share the bundle saving.</P>

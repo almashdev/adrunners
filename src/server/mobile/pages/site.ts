@@ -6,14 +6,17 @@ import {
 } from '@/features/site/home-copy';
 import { cancellationDoc, privacyDoc, termsDoc, type LegalDoc, type Para } from '@/features/site/legal-copy';
 import {
-  ABOUT, BUNDLES, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bundleRepeat, bpText, CAREERS, centsText, CONTACT_PAGE, FAQ_PAGE, HOW_PAGE, PARTNERS, partnerFaq, partnerLead,
+  ABOUT, BUNDLES, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bundleRepeat, bpText, CAREERS, DELIVER, deliverFaq, centsText, CONTACT_PAGE, FAQ_PAGE, HOW_PAGE, PARTNERS, partnerFaq, partnerLead,
   partnerSteps, pctText, PRICING,
 } from '@/features/site/pages-copy';
 import { campaignEstimate, nextRun, requestHref } from '@/features/request/quick';
 import { runDate } from '@/features/request/run-date';
 import { TRADES } from '@/features/site/HangerArt';
 import { flatWords } from '@/features/partners/model';
+import { payCents } from '@/features/routes/model';
+import { deliveryRole } from '@/features/routes/role';
 import { FAQ } from '@/lib/faq';
+import { dollarsCents } from '@/lib/money';
 import { calcDistPrice, calcPrintPrice, rateCard } from '@/lib/pricing';
 import { phoneDigits, setting, type SiteData } from '@/lib/site-types';
 import { guideBlocks } from './guide-html';
@@ -203,7 +206,20 @@ export function careersPage(roles: RoleData[] | null, site: SiteData, careersHom
   const body: Block[] = !roles || roles.length === 0
     ? [cta(roles ? CAREERS.none : CAREERS.failed, CAREERS.noneBody, [{ label: CAREERS.allCta, href: careersHome }])]
     : roles.map((r) => cta(r.title, [[r.type, r.location].filter(Boolean).join(' · '), r.summary].filter(Boolean).join('\n\n') || undefined, [{ label: `Apply for ${r.title}`, href: r.applyUrl }]));
-  return doc('/careers', [...home, ['Careers']], [top(CAREERS.tag, CAREERS.title, CAREERS.lead), ...body], site);
+  return doc('/careers', [...home, ['Careers']], [top(CAREERS.tag, CAREERS.title, CAREERS.lead), ...body, links([{ label: DELIVER.careersLink, href: '/deliver' }])], site);
+}
+
+/** /deliver: the website's page. The calculator is a table of examples at the public rate, by the same sum as the slider. */
+export function deliverPage(roles: RoleData[] | null, site: SiteData, careersHome: string): ViewDoc {
+  const rate = Number(setting(site, 'distributor_rate_per_1000_cents')) || 0, role = deliveryRole(roles);
+  const apply = cta(role ? role.title : DELIVER.closed, undefined, [{ label: role ? DELIVER.apply : DELIVER.closedCta, href: role?.applyUrl ?? careersHome }]);
+  return doc('/deliver', [...home, [DELIVER.tag]], [
+    top(DELIVER.tag, DELIVER.title, DELIVER.lead),
+    h2(DELIVER.calcTitle), { t: 'table', head: ['Doors', 'Pay'], rows: [250, 500, 1000, 1500, 2000].map((n) => [n.toLocaleString('en-CA'), dollarsCents(payCents(n, rate))]) }, p(DELIVER.calcNote),
+    h2(DELIVER.needTitle), bullets(DELIVER.need, 'checks'), apply,
+    h2(DELIVER.workTitle), ...cards(DELIVER.work.map(([title, body], i) => ({ number: String(i + 1), title, body }))),
+    h2(DELIVER.faqTitle), { t: 'faq', items: deliverFaq(dollarsCents(rate)).map((f) => ({ q: f.question, a: f.answer })) }
+  ], site);
 }
 
 export const privacyPage = (site: SiteData): ViewDoc => doc('/privacy', [...home, ['Privacy']], [top('Legal', 'Privacy policy'), ...asDoc(privacyDoc(setting(site, 'support_email')))], site);
@@ -243,5 +259,9 @@ registerPage('/guide', async () => {
 registerPage('/careers', async () => {
   const { openRoles, CAREERS_HOME } = await import('@/server/careers');
   return careersPage(await openRoles(), await site(), CAREERS_HOME);
+});
+registerPage('/deliver', async () => {
+  const { openRoles, CAREERS_HOME } = await import('@/server/careers');
+  return deliverPage(await openRoles(), await site(), CAREERS_HOME);
 });
 registerPage('/__menu', (ctx) => menuPage(ctx.signedIn));

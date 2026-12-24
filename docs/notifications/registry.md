@@ -32,7 +32,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_proof_ready` | advertiser | transactional | Staff send the proof of the artwork for approval | yes |
 | `advertiser_artwork_reminder` | advertiser | transactional | A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text) | yes |
 | `advertiser_run_started` | advertiser | transactional | Operations mark the run as out for delivery | yes |
-| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with a link to the review page /review/<token>) | yes |
+| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with links to the delivery proof and the review page /review/<token>) | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
 | `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |
@@ -73,6 +73,10 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `partner_payout_sent` | partner | transactional | An Admin records a referral payout as sent (0055) | yes |
 | `distributor_statement_link` | distributor | transactional | An Admin sends a distributor the link to their statement (0056) | yes |
 | `distributor_payout_sent` | distributor | transactional | An Admin records a distributor payout as sent (0056) | yes |
+| `distributor_route_offered` | distributor | transactional | Operations offer a distributor a route (0084) | yes (db/migrations/0084_routes.sql, with a phone alert) |
+| `distributor_route_changed` | distributor | transactional | Operations change, cancel or take back a route (0084) | yes (db/migrations/0084_routes.sql, with a phone alert) |
+| `distributor_route_tomorrow` | distributor | transactional | The day before a route starts (0084) | yes (db/migrations/0084_routes.sql, with a phone alert) |
+| `distributor_route_back` | distributor | transactional | Operations send a finished route back with the reason (0084) | yes (db/migrations/0084_routes.sql, with a phone alert) |
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
 | `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0093) | yes |
 | `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0093) | yes |

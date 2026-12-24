@@ -21,6 +21,7 @@ import { investorDeps } from '../investor';
 import { disputeKitPdf, type Kit } from '../pdf';
 import { storedDownload } from '../print-job';
 import { readJson } from '../request';
+import { MAP_MAX, saveRouteMap, staffRouteFile } from '../routes';
 import { door } from '../staff';
 import type { MobileCtx, MobileModule } from './ctx';
 import { BUG_SEVERITY_LABEL, BUG_STATUS_LABEL } from '@almash/kit/bug-report';
@@ -106,6 +107,16 @@ export const staffOpsModule: MobileModule = async (ctx) => {
     case 'GET /staff/ops/print/:id/photo': {
       const f = UUID.test(ctx.id ?? '') ? await door<{ storage_key: string; number: string } | null>(ds, 'staff_read', 'print_photo', { id: ctx.id }).catch(() => null) : null;
       return storedDownload(f, `${f?.number ?? 'order'}-delivery`);
+    }
+    case 'GET /staff/ops/route-photo/:id/file': return staffRouteFile(ds, 'photo', ctx.id ?? '', ctx.url.searchParams.has('s'));
+    case 'GET /staff/ops/route/:id/map': return staffRouteFile(ds, 'map', ctx.id ?? '');
+    case 'POST /staff/ops/route-map': {
+      const up = await readUpload(ctx, MAP_MAX, 'routemap');
+      if ('fail' in up) return up.fail;
+      const f = up.form.get('file'), remove = up.form.get('remove') === '1';
+      if (!remove && !(f instanceof File)) return ctx.fail('Pick a file to upload.', 'bad_request', 400);
+      const out = await saveRouteMap(ds, String(up.form.get('id') ?? ''), remove ? null : (f as File));
+      return out.ok ? ctx.ok({ message: remove ? 'Map taken off.' : 'Map saved.' }) : ctx.fail(out.message, 'refused', out.status);
     }
     case 'POST /staff/ops/artwork': {
       const maxMb = Math.min(Number(await rpc<number>('setting_int', { p_key: 'artwork_max_mb', p_default: 25 })) || 25, 25);

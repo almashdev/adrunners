@@ -41,6 +41,9 @@ Everything here is under Almash Inc., never another brand's account. Claude neve
 - **Lens replays:** a recorded visit is a web page, so staff watch it on the website. The numbers and stuck clicks are in the app.
 - **Connecting Google Search Console:** a sign-in on Google's own page that an Admin starts on the website. The figures then show in the app.
 - **Pictures with a problem report:** the app sends the words; the website also sends a picture of the page.
+Per-topic alert choices inside the app (they are on the site and apply to phones).
+
+Store privacy forms: the app collects photos and precise location from distributors only (the start of a route and each route photo, while the app is open), tied to their name, used to prove a delivery, never for ads or tracking. Say so in Apple's App Privacy answers and Google's Data safety form. The camera and location questions both come from the phone the first time a distributor starts a route.
 
 ## Apple Wallet pass (owner steps)
 

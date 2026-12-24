@@ -14,7 +14,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/staff/alerts', label: 'Alerts', group: 'today' }, { href: '/staff/approvals', label: 'Approvals', group: 'today', more: 'refund change' },
   { href: '/staff/bookings', label: 'Slot requests', group: 'sales', more: 'bookings quotes' }, { href: '/staff/leads', label: 'Leads', group: 'sales' }, { href: '/staff/chat', label: 'Live chat', group: 'sales' },
   { href: '/staff/phone', label: 'Texts and calls', group: 'sales', more: 'phone sms' }, { href: '/staff/advertisers', label: 'Advertisers', group: 'sales', more: 'customers' },
-  { href: '/staff/runs', label: 'Runs', group: 'runs', more: 'calendar dates' }, { href: '/staff/print', label: 'Print orders', group: 'runs', more: 'printer', roles: ['admin', 'ops', 'finance'] },
+  { href: '/staff/runs', label: 'Runs', group: 'runs', more: 'calendar dates' }, { href: '/staff/routes', label: 'Routes', group: 'runs', more: 'streets proof photos', roles: ['admin', 'ops'] }, { href: '/staff/print', label: 'Print orders', group: 'runs', more: 'printer', roles: ['admin', 'ops', 'finance'] },
   { href: '/staff/print/partners', label: 'Print partners', group: 'runs', more: 'printers suppliers', roles: ['admin', 'ops', 'finance'] },
   { href: '/staff/distributors', label: 'Distributors', group: 'runs', more: 'drops drivers', roles: ['admin', 'ops', 'finance'] }, { href: '/staff/incidents', label: 'Incidents', group: 'runs' },
   { href: '/staff/accounting', label: 'Accounting', group: 'money', more: 'books ledger tax', money: true }, { href: '/staff/bills', label: 'Bills to pay', group: 'money', more: 'suppliers printer', money: true },

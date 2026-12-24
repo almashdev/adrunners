@@ -31,6 +31,7 @@ Every screen takes its parts from `src/ui.tsx` (and `src/pick.tsx` for choices a
 - Short forms (sign-in, one question): `<Screen narrow>`, so a tablet shows a readable column. A long form that turns into a thank-you: wrap the thank-you in `<BackInSight>`, or the person is left below it.
 - The logo is `<Wordmark />` (the website's own shapes, `src/logo.ts`). Icons, the alert icon and the splash are drawn from `public/icon.svg`; replace all of them together.
 - Store pack: `store/` (words, `privacy.json`, `review_notes.txt`, `screenshots/`). `app.json` `ios.privacyManifests` repeats the privacy answers: change both.
+Not in version 1: per-type notification choices in the app (they are on the site), location in the background (the app reads the place of a route photo only while it is open).
 
 ## Build
 

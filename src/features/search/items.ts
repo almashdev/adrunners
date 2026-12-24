@@ -20,6 +20,7 @@ const PAGES: Item[] = [
   { t: 'Compare ad channels', s: 'Flyers, door hangers, mail and digital ads side by side', h: '/compare', g: 'pages', w: 'versus vs direct mail google' },
   { t: 'Distribution by area', s: 'Door hanger and flyer delivery, service by service', h: '/distribution', g: 'pages', w: 'delivery drop' },
   { t: 'Blog', s: 'Advice on local advertising', h: '/blog', g: 'pages', w: 'articles news' },
+  { t: 'Deliver with us', s: 'What the work is, what it pays and how to apply', h: '/deliver', g: 'pages', w: 'jobs work distributor earn flyers walking' },
   { t: 'Careers', s: 'Open roles', h: '/careers', g: 'pages', w: 'jobs work hiring' },
   { t: 'Privacy policy', s: 'What we collect and why', h: '/privacy', g: 'pages' },
   { t: 'Cancellation and refund policy', s: 'When you can cancel a slot and what you get back', h: '/cancellation', g: 'pages' },

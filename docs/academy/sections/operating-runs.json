@@ -36,6 +36,30 @@
       ]
     },
     {
+      "title": "Routes and their photos",
+      "scenes": [
+        {
+          "caption": "Split a run into routes under Routes, then offer each one to a distributor."
+        },
+        {
+          "caption": "The distributor accepts, takes photos on the way, types the doors and finishes.",
+          "points": [
+            "A route given back is unassigned again and you get an alert",
+            "A route cannot be finished without enough photos"
+          ]
+        },
+        {
+          "caption": "Check the photos, the dots and the doors. Confirm the route or send it back with what is missing."
+        },
+        {
+          "caption": "The advertiser sees only the photos you pick.",
+          "points": [
+            "Never pick one with a readable house number, face or licence plate"
+          ]
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {
@@ -161,6 +185,16 @@
       "answer": 0,
       "explain": "Run changes are for operations staff.",
       "joke": 1
+    },
+    {
+      "prompt": "What does confirming a route also do?",
+      "options": [
+        "Sends the advertiser an invoice",
+        "Confirms the distributor's drop",
+        "Pays the distributor at once"
+      ],
+      "answer": 1,
+      "explain": "The drop goes on the pay statement. An Admin still sends the money."
     }
   ]
 }
