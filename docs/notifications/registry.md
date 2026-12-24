@@ -27,12 +27,14 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
 | `advertiser_booking_confirmed` | advertiser | transactional | An advertiser pays a quote (the pay page or the payment webhook) | yes |
 | `advertiser_payment_failed` | advertiser | transactional | A card payment for a quote does not go through (urgent: also a text) | yes |
-| `advertiser_refund_issued` | advertiser | transactional | Money is given back on a card payment (refund recorded) | yes |
+| `advertiser_refund_issued` | advertiser | transactional | Money is given back on a payment: by card, by hand (0095) or on a tip (0096) | yes |
 | `advertiser_booking_cancelled_by_us` | advertiser | transactional | Staff cancel a slot request or a booked slot | yes |
 | `advertiser_proof_ready` | advertiser | transactional | Staff send the proof of the artwork for approval | yes |
 | `advertiser_artwork_reminder` | advertiser | transactional | A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text) | yes |
 | `advertiser_run_started` | advertiser | transactional | Operations mark the run as out for delivery | yes |
-| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with a link to the review page /review/<token>) | yes |
+| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with a link to the review page /review/<token>, and to leave a tip when tips are on, 0096) | yes |
+| `advertiser_payment_review` | advertiser | transactional | A card payment comes in on a payment link that had closed (0095, `app.payreq_held`): the money is safe and Finance decides | yes |
+| `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0096, `app.tip_sync`): a thank-you that is also the receipt | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
 | `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |

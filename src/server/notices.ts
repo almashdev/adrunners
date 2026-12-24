@@ -31,6 +31,7 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
     error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/review/${str(v.token)}` : str(v.review_url),
     what: str(v.what), new_run_date: longDate(v.new_run_date), answer: str(v.answer), balance: money(v.balance_cents), method: METHOD[str(v.method) ?? ''] ?? str(v.method),
     code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents),
+    tip: str(v.tip), tip_url: v.can_tip === true && str(v.token) ? `${origin}/my-request/${str(v.token)}#tip` : undefined,
     url: n.audience === 'staff' ? `${origin}/staff/bookings/${str(v.booking_id) ?? ''}`
       : `${origin}/my-request/${str(v.token) ?? ''}`
   };

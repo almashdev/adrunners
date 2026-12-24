@@ -24,6 +24,24 @@ describe('emails: every template in the AdRunners theme', () => {
     expect(m.html + m.text + m.subject).not.toMatch(/undefined|\[object/);
     expect(m.html).not.toMatch(/Unsubscribe/);
   });
+  it.each(codes)('%s has one main button at most, says why it was sent, and reads in dark mode', (code) => {
+    const m = buildEmail(code, CATALOGUE[code].sample, { ...site, prefsUrl: 'https://adrunners.ca/notifications/x' });
+    expect(m.html.split('font:700 16px/20px').length - 1).toBeLessThanOrEqual(1);
+    expect(m.text).toMatch(/You get this /);
+    expect(m.html).toContain('prefers-color-scheme:dark');
+    if (CATALOGUE[code].category === 'staff') expect(m.html).toContain('/staff/notifications');
+  });
+  it('says the truth about money after a cancellation', () => {
+    const c = (paid?: string, refund?: string) => buildEmail('advertiser_cancellation_confirmed', { number: 'AR-1', paid, refund, url: 'https://adrunners.ca/request' }, site).text;
+    expect(c()).toContain('Nothing was charged'); expect(c('$452.00', '$0.00')).not.toContain('Nothing was charged'); expect(c('$452.00', '$226.00')).toContain('$226.00');
+    const u = (paid?: string) => buildEmail('advertiser_booking_cancelled_by_us', { number: 'AR-1', paid }, site).text;
+    expect(u('$200.00')).toContain('$200.00 comes back'); expect(u('no')).toContain('Nothing was charged'); expect(u('yes')).toContain('Your payment comes back');
+  });
+  it('the delivered email offers a tip only when one can be left', () => {
+    const d = CATALOGUE.advertiser_run_done.sample;
+    expect(buildEmail('advertiser_run_done', d, site).text).toContain('Leave a tip');
+    expect(buildEmail('advertiser_run_done', { ...d, tip_url: undefined }, site).text).not.toContain('tip');
+  });
   it('staff emails carry no contact details of the advertiser', () => {
     const m = buildEmail('staff_slot_request_new', CATALOGUE.staff_slot_request_new.sample, site);
     expect(m.html).not.toMatch(/example\.test|\+1/);
