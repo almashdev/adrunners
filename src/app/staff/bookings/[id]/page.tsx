@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArtworkUpload } from '@/features/account/ArtworkUpload'
 import { fileSize } from '@/lib/file-size'
+import { rewardStaff } from '@/features/site/pages-copy'
 import { Act, sinput } from '@/features/staff/Act'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
@@ -19,7 +20,7 @@ interface Money { quote_cents: number | null; tax_cents: number | null; quote_no
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
   refunds: Array<{ id: string; amount_cents: number; reason: string; status: string; asked_by: string | null; created_at: string }>
-  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null; cancel_refund_cents: number
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
 const METHODS: Array<[string, string]> = [['etransfer', 'e-Transfer'], ['cheque', 'Cheque'], ['cash', 'Cash'], ['bank', 'Bank transfer'], ['other', 'Another way']]
@@ -82,18 +83,20 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           {['requested', 'quoted'].includes(b.status) && staff.role !== 'finance' && (
             <Panel title="Quote">
               {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(b.money.quote_expires_at.slice(0, 10))}` : ''}.
-                {b.money.base_cents && b.money.base_cents !== b.money.quote_cents ? ` Your price ${dollarsCents(b.money.base_cents)}${b.money.bundle_cents ? `, bundle saving ${dollarsCents(b.money.bundle_cents)}` : ''}${b.money.late_cents ? `, late booking ${dollarsCents(b.money.late_cents)}` : ''}${b.money.promo_cents ? `, code ${b.money.promo_code} ${dollarsCents(b.money.promo_cents)}` : ''}.` : ''}</p> : null}
+                {b.money.base_cents && b.money.base_cents !== b.money.quote_cents ? ` Your price ${dollarsCents(b.money.base_cents)}${b.money.bundle_cents ? `, bundle saving ${dollarsCents(b.money.bundle_cents)}` : ''}${b.money.late_cents ? `, late booking ${dollarsCents(b.money.late_cents)}` : ''}${b.money.reward_cents ? `, repeat advertiser saving ${dollarsCents(b.money.reward_cents)}` : ''}${b.money.promo_cents ? `, code ${b.money.promo_code} ${dollarsCents(b.money.promo_cents)}` : ''}.` : ''}</p> : null}
+              {b.money.rewards?.bp ? <p className="mb-3 text-sm text-mid" data-testid="quote-reward">{rewardStaff(b.money.rewards)}</p> : null}
               <Act action="booking_quote" guide="booking-quote" hidden={{ id: b.id }} label={b.money.quote_cents ? 'Send a new quote' : 'Send the quote'} className="space-y-3">
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_amount">Price before HST, dollars</label>
-                  <input id="quote_amount" name="amount" inputMode="decimal" required defaultValue={b.money.quote_cents ? String(b.money.quote_cents / 100) : b.estimate_cents ? String(b.estimate_cents / 100) : ''} className={sinput} /></div>
+                  <input id="quote_amount" name="amount" inputMode="decimal" required defaultValue={b.money.quote_cents ? String((b.money.base_cents ?? b.money.quote_cents) / 100) : b.estimate_cents ? String(b.estimate_cents / 100) : ''} className={sinput} /></div>
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_note">Note for the advertiser</label>
                   <textarea id="quote_note" name="note" rows={2} maxLength={1000} defaultValue={b.money.quote_note ?? ''} className={`${sinput} py-2`} /></div>
-                <p className="text-xs text-mid">The bundle saving, the late-booking extra and any promo code are worked out from the settings, then HST at {b.money.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.</p>
+                <p className="text-xs text-mid">The bundle saving, the repeat advertiser saving or a promo code (the larger one) and the late-booking extra are worked out from the settings, then HST at {b.money.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.</p>
               </Act>
             </Panel>)}
           <Panel title="Payment">
             {b.money.paid_at ? <p className="text-sm text-black">{`Paid ${when(b.money.paid_at)}${b.money.terms_version ? `, terms ${b.money.terms_version} signed` : ''}`.replace(/\.?$/, '.')}</p>
               : b.money.paid_cents > 0 ? <p className="text-sm text-black">Paid so far {dollarsCents(b.money.paid_cents)}, left to pay {dollarsCents(b.money.balance_cents)}.</p> : <p className="text-sm text-mid">Not paid yet.</p>}
+            {b.money.reward_cents > 0 && <p className="mt-1 text-sm text-mid">Repeat advertiser saving {dollarsCents(b.money.reward_cents)}, taken off before HST.</p>}
             {b.money.terms_document_id && <p className="mt-1 text-sm"><a href={`/api/documents/${b.money.terms_document_id}`} className="text-brand-dark underline underline-offset-2">Signed advertising terms (PDF)</a></p>}
             {b.money.payments.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="payments">{b.money.payments.map((y) => <li key={y.id} className="py-2"><p className="text-black">{dollarsCents(y.amount_cents)}, {PAY_WORD[y.status] ?? y.status}{y.card ? `, ${y.card}` : ''}{y.refunded_cents ? `, refunded ${dollarsCents(y.refunded_cents)}` : ''}</p><p className="text-xs text-mid">{when(y.created_at)}{y.error ? `: ${y.error}` : ''}</p></li>)}</ul>}
             {b.money.refunds.length > 0 && <ul className="mt-3 space-y-1 text-sm text-mid">{b.money.refunds.map((a) => <li key={a.id}>Refund {dollarsCents(a.amount_cents)}: {a.status}, asked by {a.asked_by ?? 'staff'} ({a.reason})</li>)}</ul>}

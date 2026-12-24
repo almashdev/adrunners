@@ -1,3 +1,4 @@
+import { rewardLines } from '@/features/site/pages-copy';
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { toBlocks } from '@almash/kit/esign';
@@ -146,6 +147,7 @@ export const accountModule: MobileModule = async (ctx) => {
       return ctx.ok({ ...rest,
         bookings: a.bookings.map((b) => ({ ...b, quote_cents: money(b.quote_cents), tax_cents: money(b.tax_cents), total_cents: b.quote_cents === null ? null : b.quote_cents + (b.tax_cents ?? 0) })),
         notices: a.notices.slice(0, 50).map((n) => ({ ...n, title: (isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update' })),
+        reward_lines: a.rewards ? rewardLines(a.rewards) : [],
         max_mb: Math.min(Number(site.settings.artwork_max_mb) || 25, 25), support_email: setting(site, 'support_email') });
     }
     case 'POST /account/profile': {

@@ -6,7 +6,7 @@ import {
 } from '@/features/site/home-copy';
 import { cancellationDoc, privacyDoc, termsDoc, type LegalDoc, type Para } from '@/features/site/legal-copy';
 import {
-  ABOUT, BUNDLES, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bpText, CAREERS, centsText, CONTACT_PAGE, FAQ_PAGE, HOW_PAGE, PARTNERS, partnerFaq, partnerLead,
+  ABOUT, BUNDLES, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bundleRepeat, bpText, CAREERS, centsText, CONTACT_PAGE, FAQ_PAGE, HOW_PAGE, PARTNERS, partnerFaq, partnerLead,
   partnerSteps, pctText, PRICING,
 } from '@/features/site/pages-copy';
 import { flatWords } from '@/features/partners/model';
@@ -119,6 +119,7 @@ export function bundlesPage(site: SiteData): ViewDoc {
     { t: 'table', head: BUNDLES.saveHead, rows: f.tiers.map(([n, bp]) => [`${n} or more`, bpText(bp)]) },
     p(BUNDLES.saveNote),
     h2(BUNDLES.waysTitle), bullets(BUNDLES.ways.map(([h, t]) => `${h} ${t}`)),
+    ...(f.repeat.length ? [h2(BUNDLES.repeatTitle), p(bundleRepeat(f.repeat))] : []),
     h2(BUNDLES.codesTitle), p(bundleCodes(f.cap)),
     h2(BUNDLES.lateTitle), p(bundleLate(f)),
     h2(BUNDLES.questionsTitle), { t: 'faq', items: bundleQuestions(f).map((q) => ({ q: q.question, a: q.answer })) },

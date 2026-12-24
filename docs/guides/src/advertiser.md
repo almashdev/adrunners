@@ -71,7 +71,7 @@ sort: 10
 > blurb: Signed terms, discounts, your saved card and deleting your account.
 
 1. **Documents** in your account holds the signed copy of the advertising terms for each slot you paid.
-2. **Your discounts** lists codes you won and when they end.
+2. **Your discounts** lists codes you won and when they end. **Repeat advertiser saving** shows your paid slots in the last 12 months, what comes off your new quotes by itself, and the next step. When you also have a code, the larger of the two counts.
 3. **Saved card** shows the card you chose to keep. Press **Remove my saved card** to forget it.
 4. **Delete my account**, at the bottom of the page: type DELETE and press the button. We erase your details. A paid run that is not delivered yet has to be delivered or cancelled first.
 

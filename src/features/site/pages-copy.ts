@@ -41,7 +41,8 @@ export const bpText = (bp: number) => `${bp / 100} percent`
 /** The bundle tiers, late-booking tiers and cap, read from the live settings (an Admin changes a number and the page follows). */
 export function bundleFacts(settings: Record<string, string | number | boolean>) {
   const list = (v: unknown) => ((Array.isArray(v) ? v : []) as Tier[]).slice().sort((a, b) => a[0] - b[0])
-  return { tiers: list(settings.bundle_tiers), late: list(settings.late_booking_tiers), lateOn: settings.late_booking_on !== false, cap: Number(settings.discount_cap_bp) || 3000 }
+  return { tiers: list(settings.bundle_tiers), late: list(settings.late_booking_tiers), lateOn: settings.late_booking_on !== false, cap: Number(settings.discount_cap_bp) || 3000, repeat: settings.reward_on !== false && Array.isArray(settings.reward_tiers)
+    ? (settings.reward_tiers as unknown[]).filter((t): t is Tier => Array.isArray(t) && t.length > 1 && t.slice(0, 2).every((n) => Number.isInteger(Number(n)) && Number(n) > 0)).map(([n, bp]): Tier => [Number(n), Math.min(Number(bp), 3000)]).sort((a, b) => a[0] - b[0]) : [] }
 }
 export const BUNDLES = {
   tag: 'Bundles', title: 'Book more runs, pay less for each',
@@ -50,10 +51,19 @@ export const BUNDLES = {
   saveNote: 'The saving shows on every quote in the campaign, before HST. Paid slots keep the price they were paid at.',
   waysTitle: 'Three ways to bundle',
   ways: [['More months.', 'Choose 2, 3, 6 or 12 months on the request form. We place one slot on the first open run of each month in your area.'], ['More areas.', 'Reach the next neighbourhood with the same piece. Ask us and we add the area to your campaign.'], ['Flyers with door hangers.', 'Run both formats on one plan and both count toward the saving.']] as Array<[string, string]>,
-  codesTitle: 'Promo codes', lateTitle: 'Book early, pay less', questionsTitle: 'Questions about bundles',
+  repeatTitle: 'Come back and save', codesTitle: 'Promo codes', lateTitle: 'Book early, pay less', questionsTitle: 'Questions about bundles',
   cta: 'Plan a multi-month campaign', ctaSecond: 'See the full rate card',
 }
 export const bundleCodes = (cap: number) => `Have a code? Type it on the request form, or add it to your quote before you pay. A code comes off the slot price after the bundle saving, and the two together take at most ${bpText(cap)} off a slot. Each code has an end date, and some are for a first run only.`
+/** The repeat advertiser saving (0080): the steps on the bundles page, where an advertiser stands, and what staff read. */
+export const bundleRepeat = (steps: Tier[]) => `Paid slots in the last 12 months lower every new quote. ${steps.map(([n, bp]) => `${n} paid slots: ${bpText(bp)} off`).join('. ')}. It comes off by itself after the bundle saving, inside the same limit. With a promo code, the larger of the two counts.`
+type Reward = { runs: number; bp: number; next_runs: number | null; next_bp: number | null }
+const slots = (n: number) => `${n} paid slot${n === 1 ? '' : 's'}`
+export const rewardLines = (r: Reward) => [
+  r.bp ? `You save ${bpText(r.bp)} on every new quote. It comes off by itself.` : 'Your saving starts with your paid slots. It comes off new quotes by itself.',
+  `${slots(r.runs)} in the last 12 months.${r.next_runs && r.next_bp ? ` ${r.next_runs - r.runs} more and you save ${bpText(r.next_bp)}.` : ''}`]
+export const rewardStaff = (r: Reward) => `Repeat advertiser: ${slots(r.runs)} in 12 months, so ${bpText(r.bp)} comes off this quote by itself. Type your full price.`
+export const codeKept = (code: string) => `Your repeat advertiser saving takes off as much as the code ${code} or more, so the code is not used here.`
 export const bundleLate = (f: ReturnType<typeof bundleFacts>) => (f.lateOn && f.late.length
   ? `Runs close to their date need rushed printing and routes. ${f.late.map(([d, bp]) => `${d} days or less before the run: plus ${bpText(bp)}`).join('. ')}. Book a few weeks ahead and there is no extra.`
   : 'There is no extra for booking close to the run date right now. Booking ahead still gives you the best choice of dates.')

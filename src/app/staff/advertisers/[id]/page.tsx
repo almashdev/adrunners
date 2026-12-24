@@ -10,7 +10,7 @@ import { door, requireStaff } from '@/server/staff'
 
 interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; created_at: string;
   bookings: Array<{ id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; proof_status: string; quote_cents: number | null; tax_cents: number | null; paid_cents: number; campaign: string | null }>;
-  notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>;
+  notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null;
   checks: Array<{ code: string; level: string; title: string }>; data_checks?: unknown; terms: Array<{ version: number; at: string }> }
 
 // View as an advertiser: what they see in their account, read only. Every view is written to the audit log.
@@ -38,7 +38,8 @@ export default async function ViewAs({ params }: { params: Promise<{ id: string 
         <Panel title="Updates they received"><ul className="space-y-1 text-sm">{a.notices.length === 0 ? <li className="text-mid">None.</li> : a.notices.map((n, i) => <li key={i}>{(isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update'}{n.number ? `, ${n.number}` : ''} <span className="text-mid">{when(n.at)}</span></li>)}</ul></Panel>
         <Panel title="Documents and discounts">
           <ul className="space-y-1 text-sm">{a.documents.map((d) => <li key={d.id}><a className="underline" href={`/api/documents/${d.id}`}>{d.kind.includes('advertising_terms') ? `Signed advertising terms, ${d.subject}` : d.subject}</a> <span className="text-mid">{when(d.created_at)}</span></li>)}
-            {a.promos.map((p) => <li key={p.code}><strong>{p.code}</strong>: {p.label}</li>)}{a.documents.length + a.promos.length === 0 && <li className="text-mid">None.</li>}</ul>
+            {a.rewards && a.rewards.bp > 0 && <li>Repeat advertiser: {a.rewards.runs} paid slots in 12 months, {a.rewards.bp / 100} percent off new quotes</li>}
+            {a.promos.map((p) => <li key={p.code}><strong>{p.code}</strong>: {p.label}</li>)}{a.documents.length + a.promos.length === 0 && !a.rewards?.bp && <li className="text-mid">None.</li>}</ul>
           <p className="mt-2 text-xs text-mid">Terms agreed: {a.terms.length ? a.terms.map((t) => `version ${t.version}`).join(', ') : 'version 1 (the starting terms)'}</p>
         </Panel>
         {staff.role === 'admin' && !a.blocked && (

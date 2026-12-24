@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { faq, service } from '@almash/kit/seo'
 import { btn, card, h2, Page } from '@/features/site/Page'
-import { BUNDLES as B, bpText as pct, bundleCodes, bundleFacts, bundleLate, bundleQuestions } from '@/features/site/pages-copy'
+import { BUNDLES as B, bpText as pct, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bundleRepeat } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
 import { siteData } from '@/server/site'
@@ -38,6 +38,10 @@ export default async function BundlesPage() {
             {B.ways.map(([h, t]) => <li key={h}><strong>{h}</strong> {t}</li>)}
           </ul>
         </section>
+        {f.repeat.length > 0 && <section className={card} aria-labelledby="repeat-h">
+          <h2 id="repeat-h" className={`${h2} text-xl`}>{B.repeatTitle}</h2>
+          <p className="mt-3 text-sm text-black">{bundleRepeat(f.repeat)}</p>
+        </section>}
         <section className={card} aria-labelledby="codes-h">
           <h2 id="codes-h" className={`${h2} text-xl`}>{B.codesTitle}</h2>
           <p className="mt-3 text-sm text-black">{bundleCodes(f.cap)}</p>

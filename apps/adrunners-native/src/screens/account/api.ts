@@ -12,7 +12,7 @@ export interface AccountBooking { id: string; number: string; status: string; cr
   quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number }
 export interface AccountView { id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[];
   notices: Array<{ code: string; at: string; number: string | null; title: string }>; saved_card: { brand: string | null; last4: string | null } | null;
-  documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>; max_mb: number; support_email: string }
+  documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>; reward_lines?: string[]; max_mb: number; support_email: string }
 
 export interface RunOpt { id: string; run_date: string; capacity: number; open_slots: number; taken: string[] }
 export interface RateCard { print_base: Record<string, number>; color_mult: Record<string, number>; sides_mult: Record<string, number>; paper_add: Record<string, number>;
@@ -25,7 +25,7 @@ export interface Estimate { printPrice: number; distPrice: number; bundleDiscoun
 export interface MyRequest { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
   artwork_status: string; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
-  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
   campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null;
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>;
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;

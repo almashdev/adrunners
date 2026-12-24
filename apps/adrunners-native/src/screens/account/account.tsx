@@ -116,6 +116,7 @@ export function AccountScreen({ path }: RouteProps) {
           <Section><P quiet>No slot requests yet. Requests sent with {d.email} appear here.</P><Button title="Send a slot request" onPress={() => go('/request')} /></Section>
         ) : d.bookings.map((b) => <BookingCard key={b.id} b={b} maxMb={d.max_mb} reload={a.load} />)}
         {d.notices.length ? <Section title="Updates">{d.notices.map((n, i) => <KV key={i} k={`${n.title}${n.number ? `, ${n.number}` : ''}`} v={dayOf(n.at)} />)}</Section> : null}
+        {d.reward_lines?.length ? <Section title="Repeat advertiser saving">{d.reward_lines.map((t, i) => (i ? <P key={t} quiet>{t}</P> : <P key={t}>{t}</P>))}</Section> : null}
         {d.promos.length ? <Section title="Your discounts">{d.promos.map((p) => <KV key={p.code} k={`${p.code}: ${p.label}`} v={p.ends_at ? `Use by ${dayOf(p.ends_at)}` : ''} />)}<P quiet>Add a code to a slot request, or to your quote before you pay.</P></Section> : null}
         <Section title="Documents">
           {d.documents.length === 0 ? <P quiet>Your signed advertising terms appear here after you pay a quote.</P> : d.documents.map((x) => (
