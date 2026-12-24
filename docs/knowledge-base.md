@@ -32,6 +32,8 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 | Thing | Place |
 |---|---|
 | Public site (imported, kept) | `src/app/(site)`, `src/features/site` |
+| Domain switch | `src/lib/domain.ts` (`DEFAULT_DOMAIN`, env `SITE_DOMAIN`), `apps/adrunners-native/brand.json`, `scripts/set-domain.mjs`, `docs/hosting/domain-switch.md`, the box in Settings |
+| Discount games | `src/features/games` (kit games, our look in `games.css`, sounds in `cues.ts`), `POST /api/game` |
 | Slot request form | `src/features/request`, `/request`, `POST /api/lead`, `src/server/capture.ts`, `app.capture` |
 | Rate card and the estimate maths | `app.rate`, `app.area.dist_mult`, `app.setting`, `src/lib/pricing.ts` (one implementation, browser and server) |
 | Runs, capacity, exclusivity, status flows | `db/migrations/0008`, `0009`; `app.run_check`, `app.slot_booking_guard`, `app.status_flow` |
@@ -59,7 +61,7 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 | Content calendar | `app.social_post`, `app.social_plan_make`, `app.social_job`; `/staff/social` (setting `social`) |
 | Birthday credit, view as, merge, exports, receipts | `app.rewards_job`, `app.advertiser_rewards`, `app.staff_advertiser`, `app.advertiser_merge`, `app.export_rows`, `app.receipt_for`; `/staff/advertisers`, `/staff/export/<kind>`, `/api/receipt`, `/api/account/export` |
 | Public keys at run time | `src/lib/public-env.ts`, `GET /api/public-config`; never `process.env.NEXT_PUBLIC_` in source (a unit test and a CI build marker check) |
-| Design kit and its check | motion tokens, press, skeleton and logo line-draw in `src/app/globals.css`, `src/features/site/Skeleton.tsx`, `LogoDraw.tsx`, `MotionToggle.tsx`, `scripts/check-design.mjs` |
+| Design kit and its check | motion tokens, press, skeleton and scroll reveals in `src/app/globals.css`, `src/features/site/Skeleton.tsx`, `Motion.tsx` (scroll reveals and counts), `MotionToggle.tsx`, `scripts/check-design.mjs` |
 | Checks | `scripts/check-text.sh`, `scripts/check-migrations.mjs`, `scripts/test-db.sh`, `tests/unit`, `scripts/smoke.ts`, `tests/e2e` (Playwright, run by `scripts/e2e.ts`; both start the stack in `scripts/stack.ts`) |
 
 ## Settings (Admin > Settings; all rows of `app.setting`)

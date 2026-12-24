@@ -1,91 +1,45 @@
-'use client'
-
 import Link from 'next/link'
-import { useFadeUp } from '@/features/site/hooks/useFadeUp'
-import { useSite } from './SiteContext'
-import { AREAS_HEADER, AREAS_MORE, AREAS_NOTE, AREAS_SUB } from './home-copy'
+import { runDate } from '@/features/request/run-date'
+import { nextRun, requestHref } from '@/features/request/quick'
+import { siteData } from '@/server/site'
+import { TradeIcon, IconTile } from './icons'
+import { AREAS_HEADER, AREAS_MORE, AREAS_NOTE } from './home-copy'
+import { Arrow, btnGhost, DateTile, Section, SectionHead, SlotMeter } from './Parts'
 
-const staggerMap = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4', 'stagger-5', 'stagger-6']
-
-export function Areas() {
-  const headerRef = useFadeUp()
-  const { site } = useSite()
-  const areasList: Array<{ icon: string; name: string; slug: string | null; sub: string }> = [
-    ...site.areas.map((a) => ({ icon: a.icon ?? '📍', name: a.name, slug: a.slug, sub: AREAS_SUB })),
-    { icon: AREAS_MORE.icon, name: AREAS_MORE.name, slug: null, sub: AREAS_MORE.sub },
-  ]
-
+// The next open run of every area, from the database: the date, the slots left, the industries already taken.
+export async function Areas() {
+  const site = await siteData()
+  const trade = new Map(site.industries.map((i) => [i.id, i.name]))
   return (
-    <section id="areas" className="bg-cream py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div ref={headerRef} className="fade-up">
-          <span className="section-tag">{AREAS_HEADER.tag}</span>
-          <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-            {AREAS_HEADER.title}
-          </h2>
-          <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
-        </div>
-
-        {/* Grid */}
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {areasList.map((area, i) => (
-            <AreaCard key={area.name} area={area} stagger={staggerMap[i] ?? ""} />
-          ))}
-        </div>
-
-        {/* Footer note */}
-        <p className="mt-8 text-sm text-mid">
-          {AREAS_NOTE}
-        </p>
-      </div>
-    </section>
-  )
-}
-
-function AreaCard({
-  area,
-  stagger,
-}: {
-  area: { icon: string; name: string; slug: string | null; sub: string }
-  stagger: string
-}) {
-  const ref = useFadeUp<HTMLAnchorElement & HTMLDivElement>()
-
-  const content = (
-    <div className="flex items-center gap-4">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-light text-2xl transition-transform duration-200 group-hover:scale-110">
-        {area.icon}
-      </div>
-      <div>
-        <h3 className="font-display text-base font-bold text-black">{area.name}</h3>
-        <p className="mt-0.5 text-sm text-mid">{area.sub}</p>
-      </div>
-      {area.slug && (
-        <span className="ml-auto text-brand opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-1" aria-hidden="true">→</span>
-      )}
-    </div>
-  )
-
-  if (area.slug) {
-    return (
-      <Link
-        href={`/areas/${area.slug}`}
-        ref={ref}
-        className={`fade-up ${stagger} group flex rounded-2xl border border-border bg-white p-6
-          transition-all duration-250 hover:border-brand hover:shadow-lg hover:shadow-brand/10 hover:-translate-y-0.5`}
-      >
-        {content}
-      </Link>
-    )
-  }
-
-  return (
-    <div
-      ref={ref}
-      className={`fade-up ${stagger} group flex rounded-2xl border border-dashed border-border bg-white p-6 opacity-55`}
-    >
-      {content}
-    </div>
+    <Section id="areas" tone="cream">
+      <SectionHead tag={AREAS_HEADER.tag} title={AREAS_HEADER.title} lead={AREAS_HEADER.lead}><Link href="/areas" className={btnGhost}>See every date<Arrow /></Link></SectionHead>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="live-runs">
+        {site.areas.map((a, n) => {
+          const run = nextRun(a)
+          return (
+            <li key={a.slug} className="rv lift relative flex flex-col rounded-2xl border border-black/10 bg-white p-4 sm:p-5" style={{ ['--i' as string]: n % 3 }}>
+              <div className="flex items-start gap-4">
+                {run ? <DateTile iso={run.run_date} /> : <IconTile name="calendar" />}
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-display text-xl font-extrabold text-black"><Link href={`/areas/${a.slug}`} className="underline-offset-4 hover:underline">{a.name}</Link></h3>
+                  <p className="text-sm text-mid">{run ? runDate(run.run_date) : 'Next date to be set'}</p>
+                </div>
+                {run && <p className="text-right text-sm font-semibold leading-tight text-black"><span className="font-display text-2xl font-extrabold">{run.open_slots}</span><br />of {run.capacity} open</p>}
+              </div>
+              {run && <div className="mt-4"><SlotMeter open={run.open_slots} capacity={run.capacity} /></div>}
+              <p className="mt-2 flex sm:mt-3 sm:min-h-[1.75rem] flex-wrap items-center gap-x-3 gap-y-1 text-sm text-mid">
+                {!run ? 'Ask and we tell you first.' : run.taken.length ? <><span>Taken:</span>{run.taken.slice(0, 3).map((t) => <span key={t} className="inline-flex items-center gap-1 text-black/75"><TradeIcon id={t} className="h-4 w-4" />{trade.get(t) ?? t}</span>)}{run.taken.length > 3 && <span>and {run.taken.length - 3} more</span>}</> : 'Every industry is still open.'}
+              </p>
+              <Link href={requestHref({ area: a.slug, run: run?.id })} className="group mt-1 inline-flex min-h-[44px] items-center gap-2 font-semibold text-brand-dark sm:mt-3"><span className="underline underline-offset-4">Request a slot<span className="sr-only"> in {a.name}</span></span><Arrow /></Link>
+            </li>
+          )
+        })}
+        <li className="rv flex flex-col justify-between rounded-2xl border border-dashed border-black/25 p-5" style={{ ['--i' as string]: site.areas.length % 3 }}>
+          <div className="flex items-start gap-4"><IconTile name={AREAS_MORE.icon} /><div><h3 className="font-display text-xl font-extrabold text-black">{AREAS_MORE.name}</h3><p className="text-sm text-mid">{AREAS_MORE.sub}</p></div></div>
+          <p className="mt-4 text-sm text-mid">{AREAS_NOTE}</p>
+          <Link href="/contact" className="group mt-3 inline-flex min-h-[44px] items-center gap-2 font-semibold text-brand-dark"><span className="underline underline-offset-4">Ask about your area</span><Arrow /></Link>
+        </li>
+      </ul>
+    </Section>
   )
 }

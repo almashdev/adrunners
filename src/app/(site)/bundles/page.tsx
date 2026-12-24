@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { faq, service } from '@almash/kit/seo'
-import { btn, card, h2, Page } from '@/features/site/Page'
+import { IconTile } from '@/features/site/icons'
+import { Page } from '@/features/site/Page'
+import { Arrow, btn, btnGhost, card, cardWhite, h2, Questions } from '@/features/site/Parts'
 import { BUNDLES as B, bpText as pct, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bundleRepeat } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
@@ -21,42 +23,27 @@ export default async function BundlesPage() {
   return (
     <Page tag={B.tag} title={B.title} trail={[['Home', '/'], ['Pricing', '/pricing'], ['Bundles']]} path={PATH}
       lead={B.lead}
+      actions={<><Link href="/request" className={btn}>{B.cta}<Arrow /></Link><Link href="/pricing" className={btnGhost}>{B.ctaSecond}</Link></>}
       nodes={[service(seo, { name: 'Multi-month door hanger campaigns', path: PATH, serviceType: 'Door hanger distribution', areaServed: site.areas.map((a) => a.name),
         description: 'Several months, areas or slot types in one campaign, with a saving on every slot.' }), faq(questions)]}>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className={card} aria-labelledby="save-h">
-          <h2 id="save-h" className={`${h2} text-xl`}>{B.saveTitle}</h2>
-          <table className="mt-4 w-full text-left text-sm" data-testid="bundle-tiers">
-            <thead><tr className="border-b border-border text-mid"><th scope="col" className="py-2 font-semibold">{B.saveHead[0]}</th><th scope="col" className="py-2 font-semibold">{B.saveHead[1]}</th></tr></thead>
-            <tbody>{tiers.map(([n, bp]) => <tr key={n} className="border-b border-border last:border-0"><td className="py-2 text-black">{n} or more</td><td className="py-2 font-semibold text-black">{pct(bp)}</td></tr>)}</tbody>
-          </table>
-          <p className="mt-3 text-sm text-mid">{B.saveNote}</p>
-        </section>
-        <section className={card} aria-labelledby="how-h">
-          <h2 id="how-h" className={`${h2} text-xl`}>{B.waysTitle}</h2>
-          <ul className="mt-4 space-y-3 text-sm text-black">
-            {B.ways.map(([h, t]) => <li key={h}><strong>{h}</strong> {t}</li>)}
-          </ul>
-        </section>
-        {f.repeat.length > 0 && <section className={card} aria-labelledby="repeat-h">
-          <h2 id="repeat-h" className={`${h2} text-xl`}>{B.repeatTitle}</h2>
-          <p className="mt-3 text-sm text-black">{bundleRepeat(f.repeat)}</p>
-        </section>}
-        <section className={card} aria-labelledby="codes-h">
-          <h2 id="codes-h" className={`${h2} text-xl`}>{B.codesTitle}</h2>
-          <p className="mt-3 text-sm text-black">{bundleCodes(f.cap)}</p>
-        </section>
-        <section className={card} aria-labelledby="late-h">
-          <h2 id="late-h" className={`${h2} text-xl`}>{B.lateTitle}</h2>
-          <p className="mt-3 text-sm text-black">{bundleLate(f)}</p>
-        </section>
+      <section aria-labelledby="save-h" className="grid gap-8 rounded-3xl bg-black p-5 text-white sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:p-10">
+        <div><h2 id="save-h" className="font-display text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">{B.saveTitle}</h2><p className="mt-3 leading-relaxed text-white/70">{B.saveNote}</p></div>
+        <table className="w-full text-left" data-testid="bundle-tiers">
+          <thead><tr className="text-sm text-white/65"><th scope="col" className="pb-2 font-semibold">{B.saveHead[0]}</th><th scope="col" className="pb-2 text-right font-semibold">{B.saveHead[1]}</th></tr></thead>
+          <tbody>{tiers.map(([n, bp]) => <tr key={n} className="border-t border-white/15"><th scope="row" className="py-3 font-display text-lg font-bold">{n} or more</th><td className="py-3 text-right font-display text-2xl font-extrabold text-brand">{pct(bp)}</td></tr>)}</tbody>
+        </table>
+      </section>
+      <section aria-labelledby="how-h" className="mt-12">
+        <h2 id="how-h" className={h2}>{B.waysTitle}</h2>
+        <ul className="mt-5 grid gap-4 md:grid-cols-3">{B.ways.map(([h, t], i) => <li key={h} className={cardWhite}><IconTile name={['calendar', 'map', 'layers'][i]!} /><h3 className="mt-4 font-display text-lg font-bold text-black">{h.replace(/\.$/, '')}</h3><p className="mt-1.5 text-[0.9375rem] leading-relaxed text-mid">{t}</p></li>)}</ul>
+      </section>
+      <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
+        {f.repeat.length > 0 && <section className={card} aria-labelledby="repeat-h"><h2 id="repeat-h" className="font-display text-lg font-bold text-black">{B.repeatTitle}</h2><p className="mt-2 text-[0.9375rem] leading-relaxed text-mid">{bundleRepeat(f.repeat)}</p></section>}
+        <section className={card} aria-labelledby="codes-h"><h2 id="codes-h" className="font-display text-lg font-bold text-black">{B.codesTitle}</h2><p className="mt-2 text-[0.9375rem] leading-relaxed text-mid">{bundleCodes(f.cap)}</p></section>
+        <section className={card} aria-labelledby="late-h"><h2 id="late-h" className="font-display text-lg font-bold text-black">{B.lateTitle}</h2><p className="mt-2 text-[0.9375rem] leading-relaxed text-mid">{bundleLate(f)}</p></section>
       </div>
       <h2 className={`${h2} mt-12`}>{B.questionsTitle}</h2>
-      <dl className="mt-4 max-w-3xl divide-y divide-border">{questions.map((q) => <div key={q.question} className="py-4"><dt className="font-semibold text-black">{q.question}</dt><dd className="mt-1 text-sm text-mid">{q.answer}</dd></div>)}</dl>
-      <div className="mt-10 flex flex-wrap gap-4">
-        <Link href="/request" className={btn}>{B.cta}</Link>
-        <Link href="/pricing" className="inline-flex min-h-[48px] items-center font-semibold text-brand-dark underline underline-offset-2">{B.ctaSecond}</Link>
-      </div>
+      <div className="mt-5"><Questions columns items={questions} /></div>
     </Page>
   )
 }

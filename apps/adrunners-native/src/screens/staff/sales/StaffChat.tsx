@@ -104,7 +104,7 @@ function Inbox() {
   return (
     <Screen onRefresh={load}>
       <H1>Live chat</H1>
-      <P quiet>Visitors from adrunners.ca. The assistant answers first and hands over when a person is needed.</P>
+      <P quiet>Visitors on the website. The assistant answers first and hands over when a person is needed.</P>
       <Picks label="Which chats" value={filter} onChange={(id) => { setFilter(id); setRows(null); }} options={CHAT_FILTERS.map(([id, label]) => ({ id: id as string, label }))} />
       {error ? <Note kind="bad">{error}</Note> : null}
       {rows === null && !error ? <Skeleton rows={5} /> : rows && rows.length === 0 ? <Empty title="No chats here." /> : (

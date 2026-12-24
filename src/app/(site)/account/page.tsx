@@ -8,6 +8,7 @@ import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { dollarsCents } from '@/lib/money'
 import { runDate } from '@/features/request/OpenRuns'
 import { btn, card, h2, Page } from '@/features/site/Page'
+import { RequestSteps } from '@/features/request/RequestSteps'
 import { rewardLines } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
@@ -35,10 +36,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       {account.bookings.length === 0 ? (
         <div className={`${card} mt-4 max-w-xl`}><p className="text-sm text-mid">No slot requests yet. Requests sent with {account.email} appear here.</p><Link href="/request" className={`${btn} mt-4`}>Send a slot request</Link></div>
       ) : (
-        <ul className="mt-4 grid gap-5 lg:grid-cols-2" data-testid="account-bookings">
+        <ul className="mt-4 grid items-start gap-5 lg:grid-cols-2" data-testid="account-bookings">
           {account.bookings.map((b) => (
             <li key={b.id} className={card}>
               <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-display text-lg font-bold text-black">Request {b.number}</h3><p className="text-sm font-semibold text-brand-dark">{WORDS[b.status] ?? b.status}</p></div>
+              <div className="mt-4 [&>div]:mb-4"><RequestSteps status={b.status} proof={b.proof_status} /></div>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 <div><dt className="font-semibold text-mid">Area</dt><dd className="text-black">{b.area ?? 'To be confirmed'}</dd></div>
                 <div><dt className="font-semibold text-mid">Run date</dt><dd className="text-black">{b.run_date ? runDate(b.run_date) : 'To be confirmed'}</dd></div>
@@ -56,6 +58,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <p className="mt-3 flex flex-wrap gap-x-4 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2" data-guide="advertiser-request-open">Open request {b.number}</Link>{b.quote_cents ? <a href={`/api/receipt?n=${b.number}`} className="text-brand-dark underline underline-offset-2">{b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'}</a> : null}</p>
             </li>))}
         </ul>)}
+      <div className="mt-4 lg:columns-2 lg:gap-8 [&>*]:break-inside-avoid [&>div]:max-w-none [&>h2]:!mt-0 [&>h2]:break-after-avoid [&>h2]:pt-8 [&>ul]:max-w-none">
       {account.notices.length > 0 && (<>
         <h2 className={`${h2} mt-12`}>Updates</h2>
         <ul className={`${card} mt-4 max-w-2xl divide-y divide-border text-sm`} data-testid="account-updates">
@@ -83,6 +86,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           : <p className="text-sm text-mid">No card is kept. When you pay a quote, you can choose to keep your card for your next campaign.</p>}
       </div>
       <AccountMore />
+      </div>
       <h2 className={`${h2} mt-12`}>Your details</h2>
       <div className={`${card} mt-4`}>
         <p className="mb-4 text-sm text-mid">Signed in as {account.email}.</p>

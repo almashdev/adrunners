@@ -24,6 +24,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 9. Email: staff digests on or off for the morning email and your end-of-day summary.
 10. Card payments switch on once the Stripe keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
 11. Accounting: the share of a slot price booked as printing (the rest is distribution), the card fee booked on each card payment, and the monthly statement email to Finance on or off. Finance and Admin use the **Accounting** page for the books.
+12. **Addresses on another domain** shows at the top only when a saved address (website, support, sender, staff alert, e-Transfer) names a domain this site does not run on. Press the button beside each one to change it, once the new email address works.
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
 

@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Text, View } from 'react-native';
+import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { Button, Pressy, useTheme } from '../ui';
 import { radius, space, type } from '../theme';
 import { BRAND } from '../brand';
-import { LOGO, STREET, WORDMARK } from './logic';
+import { HOUSES, LOGO, pickRun, requestPath, STREET, WORDMARK, type Quick } from './logic';
+import { Chips } from '../screens/account/controls';
 import { setPaused, usePaused, useStill } from './motion';
 
 // What the kit's view blocks lack, as the app's `custom` blocks (src/custom.tsx): the logo draw, the street of doors with falling
@@ -28,7 +30,7 @@ export function Logo({ size = 34 }: { size?: number }) {
   );
 }
 
-/** One door with a hanger that drops onto the knob, swings, holds, then lifts away: the site's street-drop loop. */
+/** One house of the street, drawn as on the website: the hanger drops onto the knob, swings, holds, then lifts away. */
 function House({ k }: { k: number }) {
   const still = useStill();
   const p = useRef(new Animated.Value(still ? 0.5 : 0)).current;
@@ -39,25 +41,124 @@ function House({ k }: { k: number }) {
     loop.start();
     return () => loop.stop();
   }, [still, p, k]);
-  const i = [...STREET.input];
+  const i = [...STREET.input], h = HOUSES[k % HOUSES.length]!, odd = k % 2 === 1;
   return (
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <View style={{ width: 0, height: 0, borderLeftWidth: 38, borderRightWidth: 38, borderBottomWidth: 24, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: 'rgba(255,255,255,0.1)' }} />
-      <View style={{ width: '68%', aspectRatio: 3 / 5, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: '#141d26', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', marginTop: -1 }}>
-        <View style={{ position: 'absolute', right: '14%', top: '52%', width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.55)' }} />
-        <Animated.View style={{ position: 'absolute', right: '6%', top: '54%', width: 14, height: 34, borderTopLeftRadius: 3, borderTopRightRadius: 3, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, backgroundColor: BLUE, opacity: p.interpolate({ inputRange: i, outputRange: [...STREET.fade] }), transform: [{ translateY: p.interpolate({ inputRange: i, outputRange: [...STREET.dropY] }) }, { rotate: p.interpolate({ inputRange: i, outputRange: STREET.turn.map((d) => `${d}deg`) }) }] }}>
-          <View style={{ position: 'absolute', left: '50%', top: 4, width: 5, height: 5, marginLeft: -2.5, borderRadius: 3, backgroundColor: BLACK }} />
-        </Animated.View>
+    <View style={{ flex: 1, aspectRatio: 120 / 112 }}>
+      <Svg width="100%" height="100%" viewBox="0 0 120 112">
+        <Path d={odd ? 'M6 50 60 12l54 38z' : 'M4 48 34 18h52l30 30z'} fill={h.roof} />
+        <Rect x={12} y={48} width={96} height={64} fill={h.wall} />
+        <Rect x={odd ? 20 : 72} y={60} width={28} height={22} rx={1.5} fill="#ffdf9a" opacity={k % 4 === 2 ? 0.25 : 0.85} />
+        <Path d={`M${odd ? 34 : 86} 60v22M${odd ? 20 : 72} 71h28`} stroke={h.wall} strokeWidth={2} />
+        <Rect x={odd ? 66 : 30} y={64} width={26} height={48} rx={1.5} fill={h.door} />
+        <Circle cx={odd ? 87 : 51} cy={90} r={1.8} fill="#fff" />
+      </Svg>
+      <Animated.View style={{ position: 'absolute', left: odd ? '69%' : '39%', top: '78%', width: '8%', height: '16%', borderRadius: 2, backgroundColor: '#fff', overflow: 'hidden', justifyContent: 'center', opacity: p.interpolate({ inputRange: i, outputRange: [...STREET.fade] }), transform: [{ translateY: p.interpolate({ inputRange: i, outputRange: [...STREET.dropY] }) }, { rotate: p.interpolate({ inputRange: i, outputRange: STREET.turn.map((d) => `${d}deg`) }) }] }}>
+        <View style={{ height: '38%', backgroundColor: BLUE }} />
+      </Animated.View>
+    </View>
+  );
+}
+
+export type Trade = { id: string; name: string; head: string[]; offer: string; small: string; a: string; b: string; ink: string };
+const CARD = 'M12 0H106L97.4 23.3A27 27 0 1 0 101.3 27.4L112 0H148A12 12 0 0 1 160 12V348A12 12 0 0 1 148 360H12A12 12 0 0 1 0 348V12A12 12 0 0 1 12 0Z';
+/** A 4 x 9 inch door hanger with its hook cut: the website's sample designs. */
+function Hanger({ t }: { t: Trade }) {
+  const size = Math.max(...t.head.map((h) => h.length)) > 10 ? 20 : 25;
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 160 360">
+      <Defs><LinearGradient id={`h-${t.id}`} x1="0" y1="0" x2="0.35" y2="1"><Stop offset="0" stopColor={t.a} /><Stop offset="1" stopColor={t.b} /></LinearGradient></Defs>
+      <Path d={CARD} fill={`url(#h-${t.id})`} />
+      <Path d="M0 252h160v96a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12z" fill="#fff" />
+      <G fill={t.ink}>
+        <SvgText x={16} y={92} fontSize={9.5} fontWeight="700" opacity={0.85}>YOUR BUSINESS</SvgText>
+        <SvgText x={16} y={122} fontSize={size} fontWeight="800">{t.head[0]}</SvgText>
+        <SvgText x={16} y={124 + size} fontSize={size} fontWeight="800">{t.head[1]}</SvgText>
+        <Circle cx={80} cy={204} r={30} opacity={0.18} />
+      </G>
+      <SvgText x={14} y={281} fontSize={20} fontWeight="800" fill={BLACK}>{t.offer}</SvgText>
+      <SvgText x={14} y={297} fontSize={9.5} fontWeight="600" fill="#5b5650">{t.small}</SvgText>
+      <SvgText x={14} y={338} fontSize={17} fontWeight="800" fill={t.b}>555 0100</SvgText>
+    </Svg>
+  );
+}
+
+/** The hero picture: a hanger on a front door that swings as it is hung. A tap on a trade shows that design. */
+function Door({ trades }: { trades: Trade[] }) {
+  const still = useStill();
+  const [i, setI] = useState(0); const [auto, setAuto] = useState(true);
+  const swing = useRef(new Animated.Value(still ? 1 : 0)).current;
+  useEffect(() => {
+    if (still) { swing.setValue(1); return; }
+    swing.setValue(0);
+    const a = Animated.timing(swing, { toValue: 1, duration: 1600, easing: Easing.linear, useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [i, still, swing]);
+  useEffect(() => {
+    if (still || !auto) return;
+    const t = setInterval(() => setI((n) => (n + 1) % trades.length), 4800);
+    return () => clearInterval(t);
+  }, [still, auto, trades.length]);
+  const t = trades[i] ?? trades[0];
+  if (!t) return null;
+  const at = [0, 0.18, 0.36, 0.56, 0.78, 1];
+  return (
+    <View style={{ gap: space.m }}>
+      <View accessible accessibilityRole="image" accessibilityLabel={`A front door with a 4 by 9 inch door hanger on the handle. Sample design for a ${t.name.toLowerCase()}.`} style={{ height: 330, borderRadius: 16, overflow: 'hidden', backgroundColor: '#1d303d', alignItems: 'center' }}>
+        <View style={{ position: 'absolute', left: 0, top: 18, width: '58%', height: 120, borderTopRightRadius: 6, borderBottomRightRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)', backgroundColor: '#14222d' }} />
+        <View style={{ position: 'absolute', left: 0, top: 158, width: '58%', height: 220, borderTopRightRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)', backgroundColor: '#14222d' }} />
+        <View style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '17%', backgroundColor: '#c9c2b5', borderLeftWidth: 12, borderLeftColor: '#f7f4ee' }} />
+        <View style={{ marginTop: 26, width: 128, height: 288 }}>
+          <View style={{ position: 'absolute', left: 38, top: 8, width: 38, height: 38, borderRadius: 19, backgroundColor: '#8a672a' }} />
+          <Animated.View style={{ width: 128, height: 288, transformOrigin: '45% 27px', transform: [{ rotate: swing.interpolate({ inputRange: at, outputRange: ['9deg', '-6deg', '4deg', '-2deg', '1deg', '0deg'] }) }] }}><Hanger t={t} /></Animated.View>
+          <View style={{ position: 'absolute', left: 43, top: 13, width: 28, height: 28, borderRadius: 14, backgroundColor: '#e6c36f', borderWidth: 3, borderColor: '#b98f3d' }} />
+        </View>
+      </View>
+      <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: type.small }}>Sample designs, drawn to size on a 4 x 9 inch card</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+        {trades.map((x, n) => (
+          <Pressy key={x.id} role="button" label={x.name} onPress={() => { setI(n); setAuto(false); }}>
+            <View style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: space.l, borderRadius: 999, borderWidth: 1, borderColor: n === i ? '#fff' : 'rgba(255,255,255,0.25)', backgroundColor: n === i ? '#fff' : 'transparent' }}><Text style={{ color: n === i ? BLACK : 'rgba(255,255,255,0.85)', fontWeight: '600', fontSize: type.small + 1 }}>{x.name}</Text></View>
+          </Pressy>))}
       </View>
     </View>
   );
 }
 
-/** The street under the home hero, on its own dark band. */
-export function Street({ tag }: { tag?: string }) {
+/** Area and industry in, the next open run and a price out, then the request form with both filled in (the site's quick start). */
+function QuickStart({ q, go }: { q: Quick; go: (to: string) => void }) {
+  const { c } = useTheme();
+  const [slug, setSlug] = useState(q.areas[0]?.slug ?? ''); const [industry, setIndustry] = useState('');
+  const area = q.areas.find((a) => a.slug === slug);
+  if (!area) return null;
+  const run = pickRun(area, industry);
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ gap: space.l, paddingVertical: space.xl, paddingHorizontal: space.l, backgroundColor: BLACK, borderRadius: radius.outer }}>
-      {[0, 3].map((row) => <View key={row} style={{ flexDirection: 'row', gap: space.l }}>{[0, 1, 2].map((c) => <House key={c} k={row + c} />)}</View>)}
+    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: space.l, gap: space.l }}>
+      <Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h3, fontWeight: '800' }}>{q.title}</Text>
+      <Chips label={q.area} value={slug} onChange={setSlug} options={q.areas.map((a) => ({ id: a.slug, label: a.name }))} />
+      <Chips label={q.industry} value={industry} onChange={setIndustry} options={q.industries.map((x) => ({ id: x.id, label: x.name }))} />
+      <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: space.m, alignItems: 'center', backgroundColor: c.bg, borderRadius: 12, padding: space.m }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: c.text, fontWeight: '700', fontSize: type.body }}>{run ? `Next run: ${run.day}` : `No open date in ${area.name} yet`}</Text>
+          <Text style={{ color: c.text2, fontSize: type.small + 1 }}>{run ? `${run.open} of ${run.capacity} slots open` : 'Ask and we suggest one'}</Text>
+        </View>
+        <View style={{ alignItems: 'flex-end' }}><Text style={{ color: c.text2, fontSize: type.small }}>About</Text><Text style={{ color: c.text, fontSize: 24, fontWeight: '800' }}>${area.price.toLocaleString('en-CA')}</Text></View>
+      </View>
+      <Button title={q.cta} onPress={() => go(requestPath(area.slug, run?.id, industry, q.qty))} />
+      <Text style={{ color: c.text2, fontSize: type.small, lineHeight: 18 }}>{q.line}</Text>
+    </View>
+  );
+}
+
+/** Under the home hero, on its own dark band: the quick start, the hanger on a door and the street of eight houses. */
+export function Street({ tag, trades = [], quick, go }: { tag?: string; trades?: Trade[]; quick?: Quick; go: (to: string) => void }) {
+  return (
+    <View style={{ gap: space.xl, paddingVertical: space.xl, paddingHorizontal: space.l, backgroundColor: BLACK, borderRadius: radius.outer }}>
+      {quick ? <QuickStart q={quick} go={go} /> : null}
+      {trades.length ? <Door trades={trades} /> : null}
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ gap: space.m }}>
+        {[0, 4].map((row) => <View key={row} style={{ flexDirection: 'row', gap: space.s, borderBottomWidth: 2, borderBottomColor: 'rgba(255,255,255,0.18)' }}>{[0, 1, 2, 3].map((n) => <House key={n} k={row + n} />)}</View>)}
+      </View>
       {tag ? (
         <View style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: space.s, paddingVertical: 6, paddingHorizontal: space.l, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' }}>
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: BLUE }} /><Text style={{ color: '#fff', fontSize: type.small + 1, fontWeight: '600' }}>{tag}</Text>

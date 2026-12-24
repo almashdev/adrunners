@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Text, View } from 'react-native';
 import { go } from '../../nav';
-import { BackInSight, Button, Field, H2, Note, P, success, TextLink } from '../../ui';
-import { space } from '../../theme';
+import { BackInSight, Button, Field, H2, Note, P, success, TextLink, useTheme } from '../../ui';
+import { space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { dollars, EMAIL, requestMissing } from './util';
@@ -170,11 +170,12 @@ export function RequestForm({ props }: Props) {
   const opts = useLoad(() => acct.requestOptions(), []);
   const o = opts.data;
   if (!o) return opts.error ? <Note kind="bad">{opts.error}</Note> : <Loading />;
-  return <RequestFormBody o={o} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? '') }} />;
+  return <RequestFormBody o={o} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? ''), industry: String(props?.industry ?? ''), qty: Number(props?.qty) || 0, slot: String(props?.slot ?? '') }} />;
 }
 
-export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { area: string; run: string; promo: string; ref: string } }) {
-  const [f, setF] = useState({ area: o.areas.some((a) => a.slug === initial.area) ? initial.area : '', run: initial.run, slot: o.slot_types[0]?.id ?? '', industry: '', quantity: '2500', artwork: 'ready', months: '1',
+export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { area: string; run: string; promo: string; ref: string; industry?: string; qty?: number; slot?: string } }) {
+  const [f, setF] = useState({ area: o.areas.some((a) => a.slug === initial.area) ? initial.area : '', run: initial.run, slot: (o.slot_types.find((t) => t.id === initial.slot) ?? o.slot_types[0])?.id ?? '',
+    industry: o.industries.some((i) => i.id === initial.industry) ? initial.industry! : '', quantity: String(initial.qty && initial.qty >= o.card.qty_min && initial.qty <= o.card.qty_max ? initial.qty : 2500), artwork: 'ready', months: '1',
     promo: initial.promo.toUpperCase().slice(0, 24), referral: initial.ref.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '' });
   const [consent, setConsent] = useState(false); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
@@ -184,12 +185,16 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
   const taken = !!(run && f.industry && f.industry !== 'other' && run.taken.includes(f.industry));
   const missing = requestMissing({ area: f.area, hasRuns: !!area && area.runs.length > 0, run: f.run, runFull: !!run && run.open_slots < 1, industry: f.industry, taken, qty, qtyMin: o.card.qty_min, qtyMax: o.card.qty_max, name: f.name, business: f.business, email: f.email });
   const saving = o.bundle_tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100;
-  const [delivery, setDelivery] = useState<number | null>(null);
+  const [price, setPrice] = useState<Estimate | null>(null); const [extras, setExtras] = useState(!!(initial.promo || initial.ref));
+  const pickOf = (m: Record<string, number>, want: string) => (want in m ? want : Object.keys(m)[0] ?? '');
   useEffect(() => {
-    if (!area || !Number.isFinite(qty) || qty < 1) { setDelivery(null); return; }
-    const t = setTimeout(() => { acct.estimate({ tab: 'Distribution', areas: [area.name], distQuantity: qty, frequency: Object.keys(o.card.freq_mult)[0] }).then((r) => { if (r.ok) setDelivery(r.data.distPrice); }); }, 350);
+    if (!area || !Number.isFinite(qty) || qty < o.card.qty_min || qty > o.card.qty_max) { setPrice(null); return; }
+    // The website's campaign price: 4 x 9 inch, full colour, both sides, printed and delivered once.
+    const c = o.card;
+    const t = setTimeout(() => { acct.estimate({ tab: 'Bundle Both', size: pickOf(c.print_base, '4x9'), color: pickOf(c.color_mult, 'Full Colour'), sides: pickOf(c.sides_mult, 'Double Sided'), paper: pickOf(c.paper_add, 'Standard'),
+      printQuantity: qty, distQuantity: qty, areas: [area.name], frequency: pickOf(c.freq_mult, 'One-Time') }).then((r) => { if (r.ok) setPrice(r.data); }); }, 350);
     return () => clearTimeout(t);
-  }, [area, qty, o.card.freq_mult]);
+  }, [area, qty, o.card]);
   const saved = useRef('');
   function saveDraft() {
     const email = f.email.trim();
@@ -212,40 +217,65 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
   const months = [1, 2, 3, 6, 12].filter((n) => n <= o.months_max);
   return (
     <View style={{ gap: space.l }}>
-      <Chips label="Area" value={f.area} onChange={(v) => setF((p) => ({ ...p, area: v, run: '' }))} options={o.areas.map((a) => ({ id: a.slug, label: a.name }))} />
-      {area ? <Chips label="Run date" value={f.run} onChange={set('run')} options={area.runs.map((r) => ({ id: r.id, label: runLabel(r), off: r.open_slots < 1 }))} /> : <P quiet>Choose an area first.</P>}
-      {area && area.runs.length === 0 ? <P quiet>No dates yet, we will suggest one.</P> : null}
-      <Chips label="Slot type" value={f.slot} onChange={set('slot')} options={o.slot_types.map((t) => ({ id: t.id, label: t.name }))} />
-      <Chips label="Your industry" value={f.industry} onChange={set('industry')} options={o.industries.map((i) => ({ id: i.id, label: `${i.name}${run && i.id !== 'other' && run.taken.includes(i.id) ? ' (taken on this run)' : ''}`, off: !!run && i.id !== 'other' && run.taken.includes(i.id) }))} />
-      <View style={{ gap: space.xs }}>
+      <Step n={1} title="Your run" lead="Where, when and how many doors.">
+        <Chips label="Area" value={f.area} onChange={(v) => setF((p) => ({ ...p, area: v, run: '' }))} options={o.areas.map((a) => ({ id: a.slug, label: a.name }))} />
+        <Chips label="Your industry" value={f.industry} onChange={set('industry')} options={o.industries.map((i) => ({ id: i.id, label: `${i.name}${run && i.id !== 'other' && run.taken.includes(i.id) ? ' (taken on this run)' : ''}`, off: !!run && i.id !== 'other' && run.taken.includes(i.id) }))} />
+        {area ? <Chips label="Run date" value={f.run} onChange={set('run')} options={area.runs.map((r) => ({ id: r.id, label: runLabel(r), off: r.open_slots < 1 }))} /> : <P quiet>Choose an area to see the run dates.</P>}
+        {area && area.runs.length === 0 ? <P quiet>No dates yet, we will suggest one.</P> : null}
         <Field label="How many doors" value={f.quantity} onChangeText={(v) => set('quantity')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
-        {delivery !== null && area ? <P quiet>Delivery estimate for {area.name}: {dollars(delivery)}. Printing is priced on top.</P> : null}
+      </Step>
+      <Step n={2} title="Your piece" lead="No artwork yet is fine. You approve a proof before we print.">
+        <Chips label="Slot type" value={f.slot} onChange={set('slot')} options={o.slot_types.map((t) => ({ id: t.id, label: t.name }))} />
+        <Chips label="Artwork" value={f.artwork} onChange={set('artwork')} options={[{ id: 'ready', label: 'I have print-ready artwork' }, { id: 'help', label: 'I need help with design' }]} />
+        <Check label="Add a campaign landing page for the QR code on my piece." value={f.landing} onChange={set('landing')} />
+        {extras ? (<>
+          <Chips label="How many months" value={f.months} onChange={set('months')} options={months.map((n) => ({ id: String(n), label: n === 1 ? 'One run' : `${n} months, one run a month` }))} />
+          <P quiet>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : 'Book two months or more and each slot costs less.'}</P>
+          <TextLink onPress={() => go('/bundles')}>How bundles work</TextLink>
+          <Field label="Promo code (optional)" value={f.promo} onChangeText={(v) => set('promo')(v.toUpperCase())} autoCapitalize="characters" maxLength={24} />
+          <Field label="Referral code (optional)" value={f.referral} onChangeText={set('referral')} autoCapitalize="characters" maxLength={12} />
+          <TextLink onPress={() => go('/partners')}>Our referral program</TextLink>
+        </>) : <Button kind="quiet" title="More than one month, or a code" onPress={() => setExtras(true)} />}
+      </Step>
+      <Step n={3} title="Who do we reply to" lead="A person reads this and answers. Nothing is charged now.">
+        <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
+        <Field label="Business name" value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
+        <View>
+          <Field label="Email" value={f.email} onChangeText={set('email')} onBlur={saveDraft} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
+          {isAppleRelay(f.email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
+          <P quiet>If you do not finish, we send one reminder email with a link back.</P>
+        </View>
+        <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
+        <Field label="Anything we should know (optional)" value={f.message} onChangeText={set('message')} multiline numberOfLines={3} maxLength={1500} style={{ minHeight: 88, textAlignVertical: 'top' }} />
+        <Check label={MARKETING} value={consent} onChange={setConsent} />
+      </Step>
+      <View accessibilityLiveRegion="polite" style={{ backgroundColor: '#0D0D0D', borderRadius: 24, padding: space.xl, gap: space.s }} testID="request-summary">
+        <Text style={{ color: '#fff', fontSize: type.h3, fontWeight: '800' }}>{area ? area.name : 'Your slot'}</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: type.small + 1 }}>{run ? runLabel(run) : area ? 'Pick a run date' : 'Pick an area to see dates'}</Text>
+        {price && area ? (<>
+          <Text style={{ color: '#fff', fontSize: 34, fontWeight: '800', marginTop: space.s }}>{dollars(price.total)}</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: type.small + 1 }}>{`Estimate, printed and delivered. Printing ${dollars(price.printPrice)}, delivery ${dollars(price.distPrice)}${price.bundleDiscount > 0 ? `, bundle discount -${dollars(price.bundleDiscount)}` : ''}.`}</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: type.small, lineHeight: 18 }}>{`4 x 9 inch, full colour, both sides. ${o.estimate_note}`}</Text>
+        </>) : <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: type.small + 1 }}>Pick an area and a number of doors to see a price.</Text>}
       </View>
-      <View style={{ gap: space.xs }}>
-        <Chips label="How many months" value={f.months} onChange={set('months')} options={months.map((n) => ({ id: String(n), label: n === 1 ? 'One run' : `${n} months, one run a month` }))} />
-        <P quiet>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : 'Book two months or more and each slot costs less.'}</P>
-        <TextLink onPress={() => go('/bundles')}>How bundles work</TextLink>
-      </View>
-      <Field label="Promo code (optional)" value={f.promo} onChangeText={(v) => set('promo')(v.toUpperCase())} autoCapitalize="characters" maxLength={24} />
-      <View>
-        <Field label="Referral code (optional)" value={f.referral} onChangeText={set('referral')} autoCapitalize="characters" maxLength={12} />
-        <TextLink onPress={() => go('/partners')}>Our referral program</TextLink>
-      </View>
-      <Chips label="Artwork" value={f.artwork} onChange={set('artwork')} options={[{ id: 'ready', label: 'I have print-ready artwork' }, { id: 'help', label: 'I need help with design' }]} />
-      <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
-      <Field label="Business name" value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
-      <View>
-        <Field label="Email" value={f.email} onChangeText={set('email')} onBlur={saveDraft} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
-        {isAppleRelay(f.email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
-        <P quiet>If you do not finish, we send one reminder email with a link back to this form.</P>
-      </View>
-      <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
-      <Field label="Anything we should know (optional)" value={f.message} onChangeText={set('message')} multiline numberOfLines={3} maxLength={1500} />
-      <Check label="Add a campaign landing page for the QR code on my piece." value={f.landing} onChange={set('landing')} />
-      <Check label={MARKETING} value={consent} onChange={setConsent} />
-      {tried && missing.length ? <Note kind="warn">{`Still needed: ${missing.join(', ')}.`}</Note> : null}
+      {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">Still needed:</Note>{missing.map((m) => <P key={m} quiet>{`• ${m}`}</P>)}</View> : null}
       <Says said={said} />
       <Button title={busy ? 'Sending your request' : 'Send slot request'} onPress={send} busy={busy} />
+      <P quiet>Free to send. It books nothing.</P>
+    </View>
+  );
+}
+
+/** One numbered step of the slot request: the website's step card. */
+function Step({ n, title, lead, children }: { n: number; title: string; lead: string; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ backgroundColor: c.card, borderRadius: 24, borderWidth: 1, borderColor: c.line, padding: space.l, gap: space.l }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontWeight: '800', fontSize: type.h3 }}>{n}</Text></View>
+        <View style={{ flex: 1 }}><Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h3, fontWeight: '800' }}>{title}</Text><P quiet>{lead}</P></View>
+      </View>
+      {children}
     </View>
   );
 }

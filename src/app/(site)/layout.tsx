@@ -1,9 +1,11 @@
 import { ChatWidget } from '@almash/kit/chat/widget'
+import { ActionBar } from '@/features/site/ActionBar'
 import { Beacon } from '@/features/site/Beacon'
 import { CookieNotice } from '@/features/site/CookieNotice'
 import { Lens } from '@/features/site/Lens'
 import { GamePopup } from '@/features/games/GamePopup'
 import { SiteJsonLd } from '@/features/site/JsonLd'
+import { Reveals } from '@/features/site/Motion'
 import { SiteProvider } from '@/features/site/SiteContext'
 import { siteData } from '@/server/site'
 
@@ -17,6 +19,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <SiteProvider site={site}>
       <SiteJsonLd site={site} />
       {children}
+      <Reveals />
+      <ActionBar />
       <Beacon />
       <CookieNotice />
       <Lens />

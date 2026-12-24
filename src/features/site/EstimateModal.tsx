@@ -1,8 +1,9 @@
 'use client'
 
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { Icon } from './icons'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
 
 interface EstimateConfig {
@@ -42,6 +43,14 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
   const [token, setToken] = useState('')
   const [number, setNumber] = useState('')
 
+  // Escape closes it, as on every other pop-up
+  useEffect(() => {
+    if (!open) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [open, onClose])
+
   if (!open) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,17 +77,18 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-6" data-ak-modal=""
       onClick={handleClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-8 lg:p-10"
+        role="dialog" aria-modal="true" aria-labelledby="estimate-h"
+        className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
         <button
           onClick={handleClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-cream text-black transition-colors hover:bg-border"
+          className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-cream text-black transition-colors hover:bg-border"
           aria-label="Close modal"
         >
           <X className="h-4 w-4" />
@@ -86,10 +96,8 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
 
         {isSuccess ? (
           <div className="flex flex-col items-center py-8 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl">
-              ✅
-            </div>
-            <h3 className="font-display text-xl font-bold text-black">
+            <span className="success-pop mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-700 text-white"><Icon name="check" className="h-8 w-8" /></span>
+            <h3 id="estimate-h" className="font-display text-xl font-bold text-black">
               Inquiry Sent!
             </h3>
             <p className="mt-2 text-mid">
@@ -105,7 +113,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
           </div>
         ) : (
           <>
-            <h3 className="font-display text-xl font-bold text-black">
+            <h3 id="estimate-h" className="pr-12 font-display text-xl font-bold text-black">
               Submit Your Estimate as an Inquiry
             </h3>
             <p className="mt-2 text-sm text-mid">
@@ -155,43 +163,47 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                 <input
                   type="text"
                   placeholder="Name"
+                  aria-label="Name"
                   required
                   value={formState.name}
                   onChange={(e) =>
                     setFormState({ ...formState, name: e.target.value })
                   }
-                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-base font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
                 />
                 <input
                   type="text"
                   placeholder="Business Name"
+                  aria-label="Business Name"
                   required
                   value={formState.businessName}
                   onChange={(e) =>
                     setFormState({ ...formState, businessName: e.target.value })
                   }
-                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-base font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
                 />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <input id="rl-estimate"
                   type="email"
                   placeholder="Email"
+                  aria-label="Email"
                   required
                   value={formState.email}
                   onChange={(e) =>
                     setFormState({ ...formState, email: e.target.value })
                   }
-                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-base font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
                 /><AppleRelayNote inputId="rl-estimate" className="text-xs text-gray-600" />
                 <input
                   type="tel"
                   placeholder="Phone"
+                  aria-label="Phone"
                   value={formState.phone}
                   onChange={(e) =>
                     setFormState({ ...formState, phone: e.target.value })
                   }
-                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
+                  className="w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-base font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60"
                 />
               </div>
 

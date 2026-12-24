@@ -42,7 +42,8 @@ test.describe('slot request', () => {
   test('pick an area, see open slots, send a request, staff see it within 2 seconds', async ({ page, browser }) => {
     const email = `${unique('req')}@example.test`;
     await page.goto('/areas');
-    await page.getByRole('link', { name: /Oakville/ }).first().click();
+    // the chips at the top jump down this page; the area's own name opens its page
+    await page.getByRole('heading', { name: 'Oakville' }).getByRole('link').click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Oakville/i);
     await expect(page.getByTestId('open-runs')).toContainText(/\d+ of \d+ slots open/);
     await page.goto('/request?area=oakville');

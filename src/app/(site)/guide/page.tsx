@@ -14,7 +14,7 @@ export default async function GuidePage() {
   if (!g) notFound()
   return (
     <Page tag="Guide" title={g.title} lead={g.blurb || undefined} trail={[['Home', '/'], ['Advertiser guide']]} path={PATH}>
-      <div className="lr">
+      <div className="lr guide-cols">
         <nav className="lr-toc" aria-label="Contents"><h2 className="lr-h3">Contents</h2><ol>{g.sections.map((s) => <li key={s.slug}><a href={`#${s.slug}`}>{s.title}</a></li>)}</ol></nav>
         {g.sections.map((s) => (
           <section key={s.slug} id={s.slug} className="lr-card lr-guide">

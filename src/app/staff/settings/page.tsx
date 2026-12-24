@@ -6,6 +6,7 @@ import { emailRuleSet } from '@/server/actions/heal'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { AreaMapUpload } from '@/features/staff/AreaMapUpload'
+import { DomainCheck } from '@/features/staff/DomainCheck'
 import { Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'
 
@@ -24,6 +25,7 @@ export default async function SettingsPage() {
     <>
       <Title sub="Admin only. Every change is in the audit log below.">Settings</Title>
       <div className="space-y-5">
+        <DomainCheck settings={s.settings} />
         <div className="lr"><AdminEmailRules rows={emailRules} set={emailRuleSet} /></div>
         {sections.map((sec) => (
           <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>

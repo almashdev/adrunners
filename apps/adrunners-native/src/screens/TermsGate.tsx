@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Modal, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TermsPending } from '../api';
+import { siteUrl } from '../brand';
 import { api } from '../session';
 import { Button, Header, Note, P, Screen, Small, success, useTheme } from '../ui';
 import { PageScreen } from './PageScreen';

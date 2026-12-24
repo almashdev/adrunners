@@ -5,6 +5,9 @@ import { HowItWorks } from '@/features/site/HowItWorks'
 import { WhyAdRunners } from '@/features/site/WhyAdRunners'
 import { Areas } from '@/features/site/Areas'
 import { Calculator } from '@/features/site/Calculator'
+import { CompareWays } from '@/features/site/CompareWays'
+import { HomeFaq } from '@/features/site/HomeFaq'
+import { Sizes } from '@/features/site/Sizes'
 import { WebSupport } from '@/features/site/WebSupport'
 import { ContactForm } from '@/features/site/ContactForm'
 import { FinalCTA } from '@/features/site/FinalCTA'
@@ -20,11 +23,14 @@ export default function Home() {
       <Navbar />
       <Hero />
       <ValueStrip />
+      <Areas />
       <HowItWorks />
       <WhyAdRunners />
-      <Areas />
+      <Sizes />
       <Calculator />
+      <CompareWays />
       <WebSupport />
+      <HomeFaq />
       <ContactForm />
       <FinalCTA />
       <Footer />

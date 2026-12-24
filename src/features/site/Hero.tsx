@@ -1,221 +1,33 @@
-'use client'
-
-import { useEffect, useRef, useState } from 'react'
-import { LogoDraw } from './LogoDraw'
+import { CountUp } from './Motion'
+import { DoorScene } from './DoorScene'
 import { HeroStreet } from './HeroStreet'
-import Link from 'next/link'
-import { HERO_BADGE, HERO_CTA_PRIMARY, HERO_CTA_SECOND, HERO_LEAD, HERO_STATS, HERO_TITLE } from './home-copy'
+import { QuickStart } from './QuickStart'
+import { Arrow, wrap } from './Parts'
+import { HERO_BADGE, HERO_CTA_SECOND, HERO_LEAD, HERO_STATS, HERO_TITLE } from './home-copy'
 
-const stats = HERO_STATS
-
-function AnimatedStat({ stat, delay }: { stat: typeof HERO_STATS[0]; delay: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry?.isIntersecting) { setVisible(true); observer.disconnect() } },
-      { threshold: 0.3 },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <div
-      ref={ref}
-      className="text-center lg:text-left"
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(20px)',
-        transition: `opacity 0.3s ease ${delay}ms, transform 0.3s cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
-      }}
-    >
-      <div className="font-display text-3xl font-extrabold text-white tracking-tight">
-        {stat.display}
-      </div>
-      <div className="mt-1 text-sm text-white/50 font-medium">{stat.label}</div>
-    </div>
-  )
-}
-
+// The home hero: what we sell (a door hanger on a front door), who it is for, and the first two questions of a request
+// with a date and a price. The words are there at once; only transform moves on arrival, so nothing holds the page back.
 export function Hero() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const glowRef = useRef<HTMLDivElement>(null)
-  const [badgeVisible, setBadgeVisible] = useState(false)
-  const [headlineVisible, setHeadlineVisible] = useState(false)
-
-  // Mouse-tracking glow
-  useEffect(() => {
-    const section = sectionRef.current
-    const glow = glowRef.current
-    if (!section || !glow) return
-
-    let rafId: number
-    function onMove(e: MouseEvent) {
-      cancelAnimationFrame(rafId)
-      rafId = requestAnimationFrame(() => {
-        const rect = section!.getBoundingClientRect()
-        const x = ((e.clientX - rect.left) / rect.width) * 100
-        const y = ((e.clientY - rect.top) / rect.height) * 100
-        glow!.style.left = `${x}%`
-        glow!.style.top = `${y}%`
-      })
-    }
-
-    section.addEventListener('mousemove', onMove)
-    return () => {
-      section.removeEventListener('mousemove', onMove)
-      cancelAnimationFrame(rafId)
-    }
-  }, [])
-
-  // Staggered entrance for badge → headline
-  useEffect(() => {
-    const t1 = setTimeout(() => setBadgeVisible(true), 100)
-    const t2 = setTimeout(() => setHeadlineVisible(true), 280)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [])
-
   return (
-    <section ref={sectionRef} className="relative bg-black pt-16 overflow-hidden">
-      {/* Line grid overlay */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)
-          `,
-          backgroundSize: '60px 60px',
-        }}
-      />
-
-      {/* Static corner glow */}
-      <div
-        className="pointer-events-none absolute -top-20 -right-20 h-[600px] w-[600px] rounded-full opacity-20"
-        style={{ background: 'radial-gradient(circle, rgba(43, 146, 217,0.9) 0%, transparent 68%)' }}
-      />
-
-      {/* Mouse-tracking glow */}
-      <div
-        ref={glowRef}
-        className="pointer-events-none absolute h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-300 hover:opacity-100"
-        style={{
-          background: 'radial-gradient(circle, rgba(43, 146, 217,0.18) 0%, transparent 65%)',
-          top: '30%',
-          left: '70%',
-          transition: 'left 0.12s ease-out, top 0.12s ease-out, opacity 0.3s',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Bottom fade to next section */}
-      <div
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-32"
-        style={{ background: 'linear-gradient(to bottom, transparent, rgba(13,13,13,0.6))' }}
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 pt-14 pb-14 sm:px-6 lg:px-8 lg:pt-20">
-        <div className="lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center lg:gap-10">
-        <div>
-        {/* Logo */}
-        <div
-          className="mb-8 flex justify-center lg:justify-start"
-          style={{
-            opacity: badgeVisible ? 1 : 0,
-            transform: badgeVisible ? 'translateY(0)' : 'translateY(-12px)',
-            transition: 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1)',
-          }}
-        >
-          <LogoDraw className="h-12 w-auto" />
+    <section className="hero relative overflow-hidden bg-black pt-16 text-white">
+      <div className="hero__grid" aria-hidden="true" />
+      <div className={`${wrap} relative grid gap-x-12 gap-y-8 pb-8 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:pt-12`}>
+        <div className="flex min-w-0 flex-col">
+          <p className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-sm font-semibold"><span className="hero__dot" aria-hidden="true" />{HERO_BADGE}</p>
+          <h1 className="mt-4 text-balance font-display text-[2.15rem] font-extrabold leading-[1.06] tracking-tight sm:text-5xl xl:text-[3.75rem]">{HERO_TITLE.before}<span className="text-brand">{HERO_TITLE.accent}</span>{HERO_TITLE.after}</h1>
+          <p className="order-3 mt-5 max-w-xl text-pretty text-base leading-relaxed text-white/75 sm:order-none sm:text-lg">{HERO_LEAD}</p>
+          <div className="mt-5 max-w-xl sm:mt-6"><QuickStart /></div>
+          <a href="#how-it-works" className="group order-4 mt-3 inline-flex min-h-[44px] w-fit items-center gap-2 font-semibold text-white/85 underline-offset-4 hover:underline">{HERO_CTA_SECOND}<Arrow /></a>
         </div>
-
-        {/* Badge */}
-        <div
-          className="mb-8 flex justify-center lg:justify-start"
-          style={{
-            opacity: badgeVisible ? 1 : 0,
-            transform: badgeVisible ? 'translateY(0)' : 'translateY(-12px)',
-            transition: 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1)',
-          }}
-        >
-          <div className="badge-float inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/8 px-4 py-2 shadow-lg shadow-black/20">
-            <span
-              className="h-2 w-2 rounded-full bg-brand"
-              style={{ animation: 'pulse-dot 2s ease-in-out infinite' }}
-            />
-            <span className="text-sm font-semibold text-white tracking-wide">
-              {HERO_BADGE}
-            </span>
-          </div>
-        </div>
-
-        {/* Headline */}
-        <div
-          style={{
-            opacity: headlineVisible ? 1 : 0,
-            transform: headlineVisible ? 'translateY(0)' : 'translateY(24px)',
-            transition: 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1)',
-          }}
-        >
-          <h1 className="max-w-4xl text-center font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-left lg:text-6xl xl:text-7xl">
-            {HERO_TITLE.before}
-            <span className="relative inline-block text-brand">
-              {HERO_TITLE.accent}
-              <span
-                className="absolute -inset-x-2 -inset-y-1 rounded-lg opacity-20 blur-xl"
-                style={{ background: 'rgba(43, 146, 217,0.8)' }}
-                aria-hidden="true"
-              />
-            </span>
-            {HERO_TITLE.after}
-          </h1>
-
-          {/* Subheadline */}
-          <p className="mt-6 max-w-2xl text-center text-lg leading-relaxed text-white/60 lg:text-left font-medium">
-            {HERO_LEAD}
-          </p>
-
-          {/* CTAs */}
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
-            <Link
-              href="/contact"
-              className="btn btn--primary btn-shimmer group relative rounded-xl bg-brand-dark px-8 py-4 text-base font-semibold
-                text-white transition-all duration-200 hover:bg-brand-deep
-                hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5
-                active:translate-y-0 active:shadow-none"
-            >
-              {HERO_CTA_PRIMARY}
-              <span className="ml-2 inline-block transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>
-            </Link>
-            <Link
-              href="#how-it-works"
-              className="group rounded-xl border border-white/20 px-8 py-4 text-base font-semibold
-                text-white transition-all duration-200 hover:border-white/50 hover:bg-white/8
-                hover:-translate-y-0.5"
-            >
-              {HERO_CTA_SECOND}
-              <span className="ml-2 inline-block opacity-60 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-1" aria-hidden="true">↓</span>
-            </Link>
-          </div>
-        </div>
-
-        </div>
-        <HeroStreet />
-        </div>
-
-        {/* Stats row */}
-        <div className="mt-16 border-t border-white/10 pt-10">
-          <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
-            {stats.map((stat, i) => (
-              <AnimatedStat key={stat.display} stat={stat} delay={i * 40} />
-            ))}
-          </div>
-        </div>
+        <DoorScene />
       </div>
+      <div className={`${wrap} relative`}>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/12 py-6 lg:grid-cols-4">
+          {HERO_STATS.map((s) => { const m = /^(\d+)(K\+)$/.exec(s.display); return (
+            <div key={s.label} className="flex flex-col-reverse"><dt className="mt-0.5 text-sm font-medium text-white/65">{s.label}</dt><dd className="font-display text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-3xl">{m ? <CountUp to={Number(m[1])} suffix={m[2]} /> : s.display}</dd></div>) })}
+        </dl>
+      </div>
+      <HeroStreet />
     </section>
   )
 }

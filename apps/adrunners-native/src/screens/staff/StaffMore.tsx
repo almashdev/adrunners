@@ -15,7 +15,7 @@ function More({ me: first }: { me: StaffMe }) {
   const [open, setOpen] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [found, setFound] = useState<{ q: string; hits: Hit[] } | null>(null);
-  const reload = useCallback(async () => { const m = await staffMe(true); if (m) setMe(m); }, []);
+  const reload = useCallback(async () => { const m = await staffMe(true); if (m && m !== 'away') setMe(m); }, []);
   useLive(['bookings', 'leads', 'todos', 'runs', 'money', 'alerts', 'chat', 'phone'], reload);
   const words = q.trim().toLowerCase();
   useEffect(() => {

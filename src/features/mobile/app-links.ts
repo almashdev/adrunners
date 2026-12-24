@@ -1,5 +1,5 @@
 // Universal links and app links for the native app (apps/adrunners-native, bundle and package ca.adrunners.app): the two
-// files the stores read from adrunners.ca/.well-known. Pure (tests/unit/app-links.test.ts). With no Apple Team ID or
+// files the stores read from our domain's /.well-known. Pure (tests/unit/app-links.test.ts). With no Apple Team ID or
 // Android fingerprint set the files answer 404, so the site never claims a link it cannot back.
 export const APP_ID = 'ca.adrunners.app';
 /** The first path segments the app opens (the whole website). The browser keeps /sso (the staff sign-in), /api and the files. Same list as

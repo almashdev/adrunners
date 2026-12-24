@@ -4,7 +4,7 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import Link from 'next/link'
 import { useActionState, useEffect, useState, type ReactNode } from 'react'
 import { resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
-import { btn } from '@/features/site/Page'
+import { btn } from '@/features/site/Parts'
 import { emailLink, newPassword, resetPassword, saveProfile, signIn, signUp, type FormState } from '@/server/actions/account'
 
 // The advertiser sign-in forms. Each keeps what was typed, says what is missing beside the button, and shows the

@@ -8,7 +8,7 @@ import { longDate, queue } from './capture';
 import { rpc } from './db';
 import { siteData } from './site';
 
-// Live chat on adrunners.ca (kit chat, migration 0052). The assistant runs in plain code (kit rulesAgent, REQ-086), no model. It answers
+// Live chat on the site (kit chat, migration 0052). The assistant runs in plain code (kit rulesAgent, REQ-086), no model. It answers
 // from the facts below and the open runs the site shows, never states a price (the calculator and the pricing page do),
 // and hands over to a person for anything else. A chat that leaves contact details becomes a lead, the same way the
 // contact form does.
@@ -52,7 +52,7 @@ export async function adrunnersChat(): Promise<BrandChat> {
   const phone = setting(site, 'phone');
   return {
     brand: 'AdRunners',
-    about: 'the assistant in the live chat of adrunners.ca, which sells door hanger and flyer ad slots to local businesses and prints and delivers them by area.',
+    about: 'the assistant in the live chat of AdRunners, which sells door hanger and flyer ad slots to local businesses and prints and delivers them by area.',
     facts: () => [
       `Areas we deliver to: ${areas.join(', ') || 'listed on the Areas page (/areas)'}.`,
       `Slot types: ${types.join(', ') || 'door hangers and flyers'}.`,
