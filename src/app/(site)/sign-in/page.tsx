@@ -2,8 +2,9 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { safeNext } from '@almash/kit/security'
 import { SignInForm } from '@/features/account/AuthForms'
-import { btn, card, Page } from '@/features/site/Page'
+import { btn, cardWhite, Page } from '@/features/site/Page'
 import { auth } from '@/integrations/auth'
+import { AuthFrame } from '@/features/account/AuthFrame'
 import { meta } from '@/lib/page-meta'
 import { currentAccount } from '@/server/account'
 import { googleStart } from '@/server/actions/account'
@@ -20,7 +21,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const google = !!adapter && site.settings.signin_google === true && !!adapter.googleUrl('https://adrunners.ca/auth/callback', 'x')
   return (
     <Page tag="Your account" title="Sign in" trail={[['Home', '/'], ['Sign in']]} path="/sign-in" lead="See your slot requests, your run dates and your artwork in one place.">
-      <div className={`${card} max-w-md`}>
+      <AuthFrame>
+      <div className={`${cardWhite} sm:p-8`}>
         {q.out && <p role="status" className="mb-4 text-sm font-medium text-emerald-800">You are signed out.</p>}
         {q.why === 'link' && <p role="alert" className="mb-4 text-sm font-semibold text-red-700">That link has expired or was already used. Ask for a new one below.</p>}
         {q.why === 'google' && <p role="alert" className="mb-4 text-sm font-semibold text-red-700">Google sign-in did not finish. Try again, or use your email.</p>}
@@ -32,6 +34,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       </div>
       {adapter && on('signin_password') && <p className="mt-6 text-sm text-mid">New here? <Link href="/sign-up" className="font-semibold text-brand-dark underline underline-offset-2">Create an account</Link>, or <Link href="/request" className="font-semibold text-brand-dark underline underline-offset-2">send a slot request</Link> first.</p>}
       {!adapter && <Link href="/request" className={`${btn} mt-6`}>Send a slot request</Link>}
+      </AuthFrame>
     </Page>
   )
 }

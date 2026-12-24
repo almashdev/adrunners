@@ -4,7 +4,8 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { faq, service } from '@almash/kit/seo'
 import { runDate } from '@/features/request/OpenRuns'
 import { PlaceLeadForm } from '@/features/site/PlaceLeadForm'
-import { btn, card, h2, Page } from '@/features/site/Page'
+import { btn, card, cardWhite, h2, Page } from '@/features/site/Page'
+import { DateTile, Questions } from '@/features/site/Parts'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
 import { seoIndexable, seoPage, type SeoPage } from '@/server/seo-pages'
@@ -58,7 +59,7 @@ export default async function ServiceInAreaPage({ params }: Props) {
       lead={other ? `${other} is covered by our ${p.area.name} run.` : p.area.intro ?? undefined}
       nodes={[service(seo, { name: `${p.term.name} in ${nameOf(p)}`, path: path(p), description: description(p), serviceType: p.term.name, areaServed: [nameOf(p)], fromPriceCents: p.price_per_1000_cents ?? undefined }),
         qs.filter((q) => /\d/.test(q.answer)).length >= 3 ? faq(qs) : null]}>
-      <div className="grid gap-6 md:grid-cols-[1fr_320px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
         <div>
           <h2 className={h2}>{p.area.name} at a glance</h2>
           <dl className="mt-4 divide-y divide-border" data-testid="seo-facts">
@@ -72,12 +73,10 @@ export default async function ServiceInAreaPage({ params }: Props) {
           </p>
           {p.term.synonyms.length > 0 && <p className="mt-3 text-sm text-mid">Also searched as: {p.term.synonyms.map((x) => x.replace(/-/g, ' ')).join(', ')}.</p>}
           <h2 className={`${h2} mt-10`}>Questions about {p.area.name}</h2>
-          <dl className="mt-2 divide-y divide-border">
-            {qs.map((q) => (<div key={q.question} className="py-4"><dt className="font-semibold text-black">{q.question}</dt><dd className="mt-1 text-mid">{q.answer}</dd></div>))}
-          </dl>
+          <div className="mt-4"><Questions items={qs} /></div>
         </div>
-        <aside className={`${card} h-fit`}>
-          <p className="font-display text-lg font-bold text-black">{p.run ? `Next run: ${runDate(p.run.run_date)}` : 'Ask for the next date'}</p>
+        <aside className={`${cardWhite} h-fit lg:sticky lg:top-20`}>
+          {p.run && <DateTile iso={p.run.run_date} />}<p className="mt-3 font-display text-lg font-bold text-black">{p.run ? `Next run: ${runDate(p.run.run_date)}` : 'Ask for the next date'}</p>
           <p className="mt-1 text-sm text-mid">{fact(p, 'price_per_1000')} per 1,000 doors delivered.</p>
           <Link href={`/request?area=${p.area.area_slug ?? p.area.slug}${p.run ? `&run=${p.run.id}` : ''}`} className={`${btn} mt-4 w-full`}>Request a slot in {p.area.name}</Link>
           <Link href="/#calculator" className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-dark underline underline-offset-4">Open the price calculator</Link>
@@ -85,12 +84,12 @@ export default async function ServiceInAreaPage({ params }: Props) {
       </div>
       <nav aria-label="Related pages" className="mt-12 grid gap-6 md:grid-cols-2">
         <div><h2 className="font-display text-lg font-bold text-black">More in {p.area.name}</h2>
-          <ul className="mt-2 space-y-1 text-mid">
+          <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">
             <li><Link className="underline underline-offset-2" href={`/areas/${p.area.area_slug ?? p.area.slug}`}>Door hanger campaigns in {p.area.name}</Link></li>
             {p.siblings.filter((x) => linkable(`/distribution/${x.slug}/${slugOf(p)}`)).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${x.slug}/${slugOf(p)}`}>{x.name} in {nameOf(p)}</Link></li>)}
           </ul></div>
         <div><h2 className="font-display text-lg font-bold text-black">{p.term.name} nearby</h2>
-          <ul className="mt-2 space-y-1 text-mid">{p.nearby.filter((x) => x.slug !== slugOf(p) && linkable(`/distribution/${p.term.slug}/${x.slug}`)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
+          <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">{p.nearby.filter((x) => x.slug !== slugOf(p) && linkable(`/distribution/${p.term.slug}/${x.slug}`)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
       </nav>
     </Page>
   )
@@ -110,7 +109,7 @@ function Unserved({ p }: { p: SeoPage }) {
         </div>
         <div>
           <h2 className={h2}>Where we deliver today</h2>
-          <ul className="mt-3 space-y-1 text-mid">{p.nearby.map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/areas/${x.slug}`}>Door hanger campaigns in {x.name}</Link></li>)}</ul>
+          <ul className="mt-3 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">{p.nearby.map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/areas/${x.slug}`}>Door hanger campaigns in {x.name}</Link></li>)}</ul>
           <Link href="/areas" className={`${btn} mt-6`}>See open slots by area</Link>
         </div>
       </div>

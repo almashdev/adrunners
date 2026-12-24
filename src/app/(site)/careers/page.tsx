@@ -1,4 +1,4 @@
-import { card, btn, Page } from '@/features/site/Page'
+import { card, btn, cardWhite, Page } from '@/features/site/Page'
 import { meta } from '@/lib/page-meta'
 import { CAREERS as C } from '@/features/site/pages-copy'
 import { CAREERS_HOME, openRoles } from '@/server/careers'
@@ -13,15 +13,15 @@ export default async function CareersPage() {
     <Page tag={C.tag} title={C.title} trail={[['Home', '/'], ['Careers']]} path={PATH}
       lead={C.lead}>
       {!roles || roles.length === 0 ? (
-        <div className={card}>
+        <div className={`${card} sm:p-10`}>
           <p className="font-display text-lg font-bold text-black">{roles ? C.none : C.failed}</p>
           <p className="mt-2 text-mid">{C.noneBody}</p>
           <a href={CAREERS_HOME} className={`${btn} mt-4`}>{C.allCta}</a>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {roles.map((r) => (
-            <li key={r.id} className={card}>
+            <li key={r.id} className={cardWhite}>
               <h2 className="font-display text-xl font-extrabold text-black">{r.title}</h2>
               <p className="mt-1 text-sm text-mid">{[r.type, r.location].filter(Boolean).join(' · ')}</p>
               {r.summary && <p className="mt-3 text-mid">{r.summary}</p>}

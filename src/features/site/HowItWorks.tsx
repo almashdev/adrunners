@@ -33,7 +33,7 @@ export function HowItWorks({ tag = true }: { tag?: boolean }) {
             <li key={m.href} className="rv flex gap-4 rounded-2xl p-1 md:p-2" style={{ ['--i' as string]: i }}>
               <IconTile name={m.icon} className="!bg-white" />
               <div className="min-w-0"><h3 className="font-display font-bold text-black">{m.title}</h3><p className="mt-1 text-[0.9375rem] leading-relaxed text-mid">{m.body}</p>
-                <Link href={m.href} className="group mt-0.5 inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-brand-dark"><span className="underline underline-offset-4">{m.cta}</span><Arrow /></Link></div>
+                <Link href={m.href} prefetch={false} className="group mt-0.5 inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-brand-dark"><span className="underline underline-offset-4">{m.cta}</span><Arrow /></Link></div>
             </li>
           ))}
         </ul>

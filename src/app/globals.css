@@ -513,3 +513,23 @@ html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-mo
   .ckbar .ckbar__btns button { min-height: 2.75rem; min-width: 5rem; }
   .footer-end { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* The advertiser guide: contents beside the chapters on a wide screen */
+@media (min-width: 1024px) {
+  .guide-cols { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 0 3rem; align-items: start; }
+  .guide-cols > .lr-toc { position: sticky; top: 5rem; grid-row: 1 / span 40; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+  .guide-cols > .lr-card { grid-column: 2; }
+}
+.guide-cols > .lr-card { scroll-margin-top: 5rem; }
+.gd .gd-ol > li:has(> .gd-n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; margin: 0 0 0.75rem; }
+.guide-cols .gd-ol:has(.gd-n) { list-style: none; margin-left: 0; padding: 0; }
+
+/* Search pages: cards flow in two even columns with no holes, and a figure never breaks in the middle */
+.grid-board { font-size: 1rem; }
+.grid-board .vz { margin-bottom: 1rem; }
+@media (min-width: 52rem) {
+  .grid-board .vz-board { display: block; columns: 2; column-gap: 1rem; }
+  .grid-board .vz-board > * { break-inside: avoid; margin-bottom: 1rem; }
+}
+.grid-board .vz-stat__v b { overflow-wrap: normal; white-space: nowrap; font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.5rem); }
+.grid-board .vz-stat[data-text] .vz-stat__v b { white-space: normal; }

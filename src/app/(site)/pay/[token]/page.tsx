@@ -35,7 +35,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     ['Doors', v.quantity ? v.quantity.toLocaleString('en-CA') : null], ['Price', dollarsCents(v.quote_cents)], ['HST', dollarsCents(v.tax_cents)], ['Total', total]]
   return (
     <Page tag="Payment" title={f.status === 'paid' ? 'You are booked' : 'Pay for your slot'} trail={[['Home', '/'], ['Payment']]} path="/pay">
-      <div className="grid max-w-3xl gap-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <div className={card}>
           <dl className="divide-y divide-border">{rows.filter((x): x is [string, string] => !!x[1]).map(([k, val]) => (<div key={k} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{k}</dt><dd className="text-right text-sm font-medium text-black">{val}</dd></div>))}</dl>
         </div>

@@ -3,7 +3,7 @@ import { render } from '@almash/kit/guides';
 import { bullets, card, cards, cta, custom, h2, h3, hero, links, p, page, type Block, type CardItem, type ViewDoc } from '@/features/mobile/view';
 import { htmlBlocks } from '@/features/mobile/html-blocks';
 import { boardBlocks, faqBlocks } from '@/features/mobile/seo-blocks';
-import { vizSections } from '@/features/seo/viz';
+import { vizLinks, vizSections } from '@/features/seo/viz';
 import { EXCLUSIVITY, FINAL_CTA, HOW_HEADER, HOW_STEPS, WHY_FEATURES, WHY_HEADER } from '@/features/site/home-copy';
 import { NOTES } from '@/features/notes/config';
 import { BLOG_FEED, cleanPosts, httpsOnly, postDate } from '@/lib/blog';
@@ -31,7 +31,7 @@ type Source = { name: string; licence?: string };
 export function gridDoc(pg: GridPage, tag: string, board: { sections: Parameters<typeof boardBlocks>[0]; sources: Source[] } | null): ViewDoc {
   const blocks: Block[] = [
     hero(tag, pg.h1, pg.lead, [{ label: pg.cta.label, href: pg.cta.href }]),
-    ...boardBlocks([...vizSections(pg), ...(board?.sections ?? [])]),
+    ...boardBlocks([...vizSections(pg), ...(board?.sections ?? []), ...vizLinks(pg)]),
     ...faqBlocks(pg.faqs)
   ];
   if (pg.credit) blocks.push(p(pg.credit));

@@ -6,6 +6,7 @@ import { toBlocks } from '@almash/kit/esign'
 import { ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
 import { codeKept } from '@/features/site/pages-copy'
 import { btn, card, h2, Page } from '@/features/site/Page'
+import { RequestSteps } from '@/features/request/RequestSteps'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
@@ -46,7 +47,8 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   return (
     <Page tag="Your request" title={q.sent ? 'Your request is in' : `Request ${r.number}`} trail={[['Home', '/'], ['Your request']]} path="/my-request"
       lead={q.sent ? `Thanks. ${setting(site, 'reply_promise')} We also sent this page to your email.` : undefined}>
-      <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
+      <RequestSteps status={r.status} proof={r.proof_status} />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className={card} data-testid="my-request">
           <dl className="divide-y divide-border">
             {rows.filter((x): x is [string, string] => !!x[1]).map(([k, v]) => (<div key={k} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{k}</dt><dd className="text-right text-sm font-medium text-black">{v}</dd></div>))}

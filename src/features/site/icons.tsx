@@ -1,10 +1,11 @@
-import { BadgeCheck, Building2, CalendarDays, Camera, Car, Check, Clock, Dog, Dumbbell, Eye, Flower2, GraduationCap, Hammer, HeartPulse, Home, House, Layers, Lock, Mail, MapPin, MousePointerClick, Baby, Palette, PenTool, Phone, PhoneCall, Plus, Printer, QrCode, ShieldCheck, ShoppingBag, Smile, Sparkles, Stamp, Store, Target, Thermometer, Timer, Trophy, Truck, Users, UtensilsCrossed, Wallet, Wrench, Bug, Footprints, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Building2, Calculator, ClipboardList, Coins, Share2, Upload, CalendarDays, Camera, Car, Check, Clock, Dog, Dumbbell, Eye, Flower2, GraduationCap, Hammer, HeartPulse, Home, House, Layers, Lock, Mail, MapPin, MousePointerClick, Baby, Palette, PenTool, Phone, PhoneCall, Plus, Printer, QrCode, ShieldCheck, ShoppingBag, Smile, Sparkles, Stamp, Store, Target, Thermometer, Timer, Trophy, Truck, Users, UtensilsCrossed, Wallet, Wrench, Bug, Footprints, type LucideIcon } from 'lucide-react'
 
 // The site's one icon set (lucide). The copy files name an icon by its key, never by a picture character, so the same
 // words feed the website and the phone app.
 const ICONS = {
   map: MapPin, print: Printer, walk: Footprints, phone: PhoneCall, call: Phone, mail: Mail, eye: Eye, timer: Timer, check: Check, trophy: Trophy, lock: Lock, plus: Plus, camera: Camera, scan: QrCode,
   design: PenTool, palette: Palette, calendar: CalendarDays, clock: Clock, shield: ShieldCheck, badge: BadgeCheck, users: Users, layers: Layers, target: Target, truck: Truck, wallet: Wallet, click: MousePointerClick,
+  form: ClipboardList, qr: QrCode, share: Share2, coins: Coins, upload: Upload, pen: PenTool, calculator: Calculator,
   building: Building2, stamp: Stamp, home: Home, sparkle: Sparkles, store: Store,
 } satisfies Record<string, LucideIcon>
 export type IconName = keyof typeof ICONS
