@@ -9,26 +9,28 @@ export function pageSize(room: number, width: number): { cls: Cls; columns: 1 | 
 export const PANES_AT = 760;
 export const listWidth = (width: number): number => Math.round(Math.min(400, Math.max(300, width * 0.4)));
 
-/** Cards in two columns, each keeping its own height, out of a row that wraps: how far each card moves up to close the gap over it, and
- *  the height of the whole. A part that is `whole` keeps the full width and starts new columns. Null while a height is not measured yet. */
-export function tighten(heights: Array<number | undefined>, whole: boolean[], gap: number): { up: number[]; height: number } | null {
-  const up: number[] = [];
-  let natural = 0, real = 0, col = [0, 0], line = 0, n = 0;
-  const close = () => { if (!n) return; natural += line + gap; real += Math.max(...col); col = [0, 0]; line = 0; n = 0; };
+/** Cards in two columns, each keeping its own height: the first goes left, the second right. Where each one starts, and the height of the
+ *  whole. A part that is `whole` keeps the full width and starts new columns; one that shows nothing takes no place. Null while a height is
+ *  not measured yet. */
+export function placeCards(heights: Array<number | undefined>, whole: boolean[], gap: number): { at: Array<{ top: number; side: 0 | 1 }>; height: number } | null {
+  const at: Array<{ top: number; side: 0 | 1 }> = [], col: [number, number] = [0, 0];
+  let n = 0;
   for (let i = 0; i < heights.length; i++) {
     const h = heights[i];
     if (h === undefined) return null;
-    if (whole[i]) { close(); up.push(real - natural); natural += h + gap; real += h + gap; continue; }
-    const k = n % 2;
-    if (k === 0 && n) { natural += line + gap; line = 0; }
-    up.push(real + col[k]! - natural);
-    col[k]! += h + gap; line = Math.max(line, h); n++;
+    if (h === 0) { at.push({ top: Math.min(...col), side: 0 }); continue; }
+    if (whole[i]) { const top = Math.max(...col); at.push({ top, side: 0 }); col[0] = col[1] = top + h + gap; n = 0; continue; }
+    const side = n++ % 2 === 0 ? 0 : 1;
+    at.push({ top: col[side], side });
+    col[side] += h + gap;
   }
-  close();
-  return { up, height: Math.max(0, real - gap) };
+  return { at, height: Math.max(0, Math.max(...col) - gap) };
 }
-/** Which parts take the whole width: headings and sentences (`wide`), and a card alone between them. */
-export const wholeOnes = (wide: boolean[]): boolean[] => wide.map((w, i) => w || ((wide[i - 1] ?? true) && (wide[i + 1] ?? true)));
+/** Which parts take the whole width: headings and sentences (`wide`), and a card alone between them. One that shows nothing (`none`) is no neighbour. */
+export function wholeOnes(wide: boolean[], none: boolean[] = []): boolean[] {
+  const alone = (i: number, step: 1 | -1): boolean => { let j = i + step; while (none[j]) j += step; return wide[j] ?? true; };
+  return wide.map((w, i) => w || (alone(i, -1) && alone(i, 1)));
+}
 
 /** Where to scroll after the window changed its width: the same part of the page, and the end stays the end. */
 export function samePlace(was: { y: number; content: number; view: number }, now: { content: number; view: number }): number {

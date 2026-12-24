@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { takePaths } from '../nav';
-import { Button, Empty, Panes, PickedCtx, useInFront, usePanes, useSides, useTheme } from '../ui';
+import { Button, NothingOpen, Panes, PickedCtx, useInFront, usePanes, useSides, useTheme } from '../ui';
 import { space } from '../theme';
 
 /** A list and the record picked from it. Where there is room both show; on a phone a record opens on top, as every page does. A record that
@@ -37,7 +37,7 @@ export function Split({ home, takes, show, children }: { home?: string; takes: (
         <View style={{ flex: 1, backgroundColor: c.bg, borderLeftWidth: two ? StyleSheet.hairlineWidth : 0, borderColor: c.line }}>
           <PickedCtx.Provider value={null}>
             <View style={{ display: two ? 'none' : 'flex', flexDirection: 'row', paddingLeft: side.left + space.xs }}><Button kind="ghost" small icon="chevron-left" title="Back to the list" onPress={() => { setOpen(null); setOn(null); }} /></View>
-            {open ? show(open) : <View style={{ flex: 1, justifyContent: 'center' }}><Empty icon="layers" title="Nothing open" body="Pick one from the list to see it here." /></View>}
+            {open ? show(open) : <NothingOpen icon="layers" title="Nothing open" body="Pick one from the list to see it here." />}
           </PickedCtx.Provider>
         </View>)} />
   );

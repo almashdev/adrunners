@@ -143,12 +143,12 @@ export function Picks<T extends string>({ options, value, onChange, label }: { o
 export function Chip({ label, on, onPress, disabled, role = 'button', icon }: { label: string; on?: boolean; onPress: () => void; disabled?: boolean; role?: 'button' | 'radio' | 'checkbox' | 'link'; icon?: IconName }) {
   const { c } = useTheme();
   return (
-    <Pressy role={role} label={label} selected={role === 'link' ? undefined : !!on} disabled={disabled} onPress={onPress}>
+    <View style={{ maxWidth: '100%' }}><Pressy role={role} label={label} selected={role === 'link' ? undefined : !!on} disabled={disabled} onPress={onPress}>
       <View style={{ minHeight: HIT, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.l, borderRadius: radius.pill, borderWidth: 1.5, borderColor: on ? c.ink : c.line, backgroundColor: on ? c.surface : c.card, opacity: disabled ? 0.45 : 1 }}>
         {on && role !== 'link' ? <Icon name="check" size={16} color={c.ink} stroke={2.6} /> : icon ? <Icon name={icon} size={16} color={c.text2} /> : null}
         <Text style={{ color: on ? c.ink : c.text, fontSize: type.small + 2, fontWeight: '600', flexShrink: 1 }}>{label}</Text>
       </View>
-    </Pressy>
+    </Pressy></View>
   );
 }
 
@@ -183,7 +183,7 @@ export function Screen({ children, scroll = true, pad = true, onRefresh, refresh
         contentContainerStyle={{ paddingBottom: space.xl + (foot ? 0 : side.bottom) }} refreshControl={pull ? <RefreshControl refreshing={refreshing ?? busy} onRefresh={pull} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} /> : undefined}>
         <View style={inner}>{children}</View>
       </ScrollView>
-      {foot ? <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line, backgroundColor: c.card, paddingBottom: side.bottom }}><View style={[inner, { padding: space.m, gap: space.s }]}>{foot}</View></View> : null}
+      {foot ? <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line, backgroundColor: c.card, paddingBottom: side.bottom, marginLeft: -side.left, marginRight: -side.right, paddingLeft: side.left, paddingRight: side.right }}><View style={[inner, { padding: space.m, gap: space.s }]}>{foot}</View></View> : null}
     </View></KeyboardSafe>
   );
 }
@@ -264,11 +264,14 @@ export function Row({ title, detail, trailing, onPress, icon, badge, last, outsi
   const body = (
     <View style={[s.row, { borderColor: c.line, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth }]}>
       {icon ? <IconDot name={icon} /> : null}
-      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
+      {/* a long badge goes under the words when they would be squeezed */}
+      <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s, rowGap: 4 }}>
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: badge ? 150 : 0, gap: 2, minWidth: 0 }}>
         <Text numberOfLines={3} style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '600' }}>{title}</Text>
         {detail ? <Text numberOfLines={3} style={{ color: c.text2, fontSize: type.small, lineHeight: 18 }}>{detail}</Text> : null}
       </View>
       {badge ? <View>{badge}</View> : null}
+      </View>
       {trailing ? <Text style={{ color: c.text2, fontSize: type.small + 1, fontWeight: '600', maxWidth: '45%', textAlign: 'right' }}>{trailing}</Text> : null}
       {onPress ? <Icon name={outside ? 'arrow-up-right' : 'chevron-right'} size={18} color={c.text2} /> : null}
     </View>
@@ -355,6 +358,11 @@ export function Empty({ title: words, body: more, icon = 'inbox', action, onActi
       {action && onAction ? <View style={{ marginTop: space.s, minWidth: 200 }}><Button title={action} onPress={onAction} /></View> : null}
     </View>
   );
+}
+/** What stands beside a list while nothing is picked from it. */
+export function NothingOpen(p: { icon: IconName; title: string; body: string }) {
+  const side = useSides();
+  return <View style={{ flex: 1, justifyContent: 'center', paddingRight: side.right, paddingBottom: side.bottom }}><Empty {...p} /></View>;
 }
 /** Loading failed: what happened and a way to try again. */
 export function Failed({ text, onRetry }: { text: string; onRetry: () => void }) {

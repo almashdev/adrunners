@@ -20,6 +20,6 @@ await esbuild.build({
     b.onLoad({ filter: /.*/, namespace: 'stub' }, (a) => ({ contents: STUBS[a.path] ?? 'export default {};', loader: 'jsx', resolveDir: APP }));
   } }]
 });
-fs.writeFileSync(`${OUT}/index.html`, '<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>@font-face{font-family:"PlusJakartaSans-Bold";src:url(/b.ttf)}@font-face{font-family:"PlusJakartaSans-ExtraBold";src:url(/x.ttf)}html,body,#root{height:100%;margin:0}#root{display:flex}body{font-family:-apple-system,Inter,"Helvetica Neue",Arial,sans-serif;overflow:hidden}</style></head><body><div id=root></div><script src=/app.js></script></body></html>');
+fs.writeFileSync(`${OUT}/index.html`, '<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>@font-face{font-family:"PlusJakartaSans-Bold";src:url(/b.ttf)}@font-face{font-family:"PlusJakartaSans-ExtraBold";src:url(/x.ttf)}html,body,#root{height:100%;margin:0}#root{display:flex}body{font-family:-apple-system,Inter,"Helvetica Neue",Arial,sans-serif;overflow:hidden}*{overflow-anchor:none}</style></head><body><div id=root></div><script src=/app.js></script></body></html>');
 for (const [a, f] of [['b', 'Bold'], ['x', 'ExtraBold']]) fs.copyFileSync(`${APP}/assets/fonts/PlusJakartaSans-${f}.ttf`, `${OUT}/${a}.ttf`);
 console.log(OUT, `${(fs.statSync(`${OUT}/app.js`).size / 1e6).toFixed(2)} MB`);

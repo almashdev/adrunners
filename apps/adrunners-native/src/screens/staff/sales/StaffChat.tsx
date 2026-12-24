@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Text, View, type ScrollViewInstance } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { Badge, Button, Empty, Field, Group, H1, Note, P, Pair, Panes, Picks, Row, Screen, Skeleton, success, SwitchRow, usePanes, useTheme } from '../../../ui';
+import { Badge, Button, Empty, Field, Group, H1, NothingOpen, Note, P, Pair, Panes, Picks, Row, Screen, Skeleton, success, SwitchRow, usePanes, useTheme } from '../../../ui';
 import { space, tint, type } from '../../../theme';
 import { StaffBadge } from '../StaffBadge';
 import { StaffGate } from '../StaffGate';
@@ -98,7 +98,7 @@ function Inbox() {
             </View>
           </>)}
       </Screen>
-  ) : <Screen><Empty icon="message-circle" title="No chat open" body="Pick one from the list to read and answer it here." /></Screen>;
+  ) : <NothingOpen icon="message-circle" title="No chat open" body="Pick one from the list to read and answer it here." />;
   const list = (
     <Screen onRefresh={load}>
       <H1>Live chat</H1>

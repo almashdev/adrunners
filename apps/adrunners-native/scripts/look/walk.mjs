@@ -26,6 +26,7 @@ function look({ side, dark }) {
     if (r.right > W - side[1] + 1 && side[1] && !sideways(e)) out.push(`UNDER THE SIDE BAR ${words(e)}`);
     if (r.left < side[3] - 1 && side[3] && !sideways(e)) out.push(`UNDER THE LEFT EDGE ${words(e)}`);
     if (e.scrollWidth > e.clientWidth + 2 || (s.webkitLineClamp !== 'none' && e.scrollHeight > e.clientHeight + 3)) out.push(`CUT ${words(e)}`);
+    for (const y of [r.top + 3, (r.top + r.bottom) / 2, r.bottom - 3]) { const x = r.left + Math.min(12, r.width / 2), on = y > 0 && y < innerHeight && x > 0 && x < W && r.height > 8 ? document.elementFromPoint(x, y) : null; if (on && box(on) === box(e) && !on.contains(e) && !e.contains(on) && !sideways(e)) { out.push(`COVERED ${words(e)}`); break; } }
     const longest = Math.max(...e.textContent.split(/\s+/).map((w) => w.length)); if (r.width < 26 && longest > 5) out.push(`SQUEEZED ${words(e)}`);
   }
   const groups = new Map(); for (const e of texts) { const k = box(e); groups.set(k, [...(groups.get(k) ?? []), [e, e.getBoundingClientRect()]]); }

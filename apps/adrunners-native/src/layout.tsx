@@ -2,7 +2,7 @@ import { Children, createContext, Fragment, isValidElement, useContext, useLayou
 import { Dimensions, Platform, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 import { useHinge } from 'expo-hinge';
-import { foldHalf, listWidth, pageSize, PANES_AT, samePlace, tighten, wholeOnes, type Cls } from './layout-logic';
+import { foldHalf, listWidth, pageSize, PANES_AT, placeCards, samePlace, wholeOnes, type Cls } from './layout-logic';
 import { space } from './theme';
 
 // Phones, folding phones, tablets and windows beside another app. A screen learns how wide its own part of the window is (a side bar, a
@@ -69,15 +69,16 @@ export function Columns({ children, gap = space.l }: { children: ReactNode; gap?
   const { columns } = useWide();
   const tall = useRef(new Map<string, number>()).current;
   const [, again] = useReducer((n: number) => n + 1, 0);
-  const all = flat(children), wide = wholeOnes(all.map(isWhole)), used = new Set<string>();
+  const all = flat(children), used = new Set<string>();
   const keys = all.map((x, i) => { const k = isValidElement(x) && x.key !== null ? String(x.key) : `at${i}`, own = used.has(k) ? `${k}/${i}` : k; used.add(own); return own; });
-  const fit = columns === 2 ? tighten(keys.map((k) => tall.get(k)), wide, gap) : null;
-  const measure = (k: string) => (e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; if (Math.abs((tall.get(k) ?? -9) - h) > 0.5) { tall.set(k, h); if (columns === 2) again(); } };
-  // two columns out of one row that wraps, half a gap at each side: the same tree at every width
+  const none = keys.map((k) => tall.get(k) === 0), wide = wholeOnes(all.map(isWhole), none);
+  const fit = columns === 2 ? placeCards(keys.map((k) => tall.get(k)), wide, gap) : null;
+  const measure = (k: string) => (e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; const was = tall.get(k); if (was !== undefined && (was === 0) === (h === 0) && Math.abs(was - h) <= 0.5) return; tall.set(k, h); again(); };
+  // one row that wraps until every card is measured, then each at its own place, half a gap at each side: the same tree at every width
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', alignContent: 'flex-start', marginHorizontal: -gap / 2, rowGap: gap, height: fit?.height }}>{all.map((x, i) => (
       <InColumn.Provider key={keys[i]} value={columns === 2 && !wide[i]}>
-        <View onLayout={measure(keys[i]!)} style={{ width: columns === 2 && !wide[i] ? '50%' : '100%', paddingHorizontal: gap / 2, transform: [{ translateY: fit?.up[i] ?? 0 }] }}>{x}</View>
+        <View onLayout={measure(keys[i]!)} style={{ width: columns === 2 && !wide[i] ? '50%' : '100%', paddingHorizontal: gap / 2, position: fit || none[i] ? 'absolute' : 'relative', top: fit?.at[i]?.top ?? 0, left: fit?.at[i]?.side ? '50%' : 0 }}>{x}</View>
       </InColumn.Provider>))}</View>);
 }
 /** Tiles `n` in a row, as tall as their neighbours, in the same tree for every `n`. */

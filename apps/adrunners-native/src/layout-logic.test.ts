@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { foldHalf, listWidth, pageSize, samePlace, tighten, wholeOnes } from './layout-logic.ts';
+import { foldHalf, listWidth, pageSize, placeCards, samePlace, wholeOnes } from './layout-logic.ts';
 
 test('the page size follows the room a screen really has', () => {
   assert.deepEqual(pageSize(466, 382), { cls: 'compact', columns: 1, max: undefined }); // iPhone Duo closed
@@ -12,15 +12,15 @@ test('the page size follows the room a screen really has', () => {
 });
 test('two columns close their gaps and a heading starts new ones', () => {
   // cards of 100 and 40, then 50 and 50, a heading of 20, then 30 and 10
-  const t = tighten([100, 40, 50, 50, 20, 30, 10], [false, false, false, false, true, false, false], 10)!;
-  assert.deepEqual(t.up, [0, 0, 0, -60, 0, 0, 0]);
-  assert.equal(t.height, 160 + 10 + 20 + 10 + 30);
-  const odd = tighten([100, 40, 50], [false, false, false], 10)!;
-  assert.deepEqual(odd, { up: [0, 0, 0], height: 160 });
-  const long = tighten([10, 200, 30, 5, 20], [false, false, false, false, true], 10)!;
-  assert.deepEqual(long.up, [0, 0, -190, 0, -25]);
-  assert.equal(tighten([10, undefined], [false, false], 10), null);
-  assert.deepEqual(tighten([], [], 10), { up: [], height: 0 });
+  const tops = (x: { at: Array<{ top: number; side: number }> } | null) => x!.at.map((p) => [p.side, p.top]);
+  const t = placeCards([100, 40, 50, 50, 20, 30, 10], [false, false, false, false, true, false, false], 10)!;
+  assert.deepEqual(tops(t), [[0, 0], [1, 0], [0, 110], [1, 50], [0, 170], [0, 200], [1, 200]]);
+  assert.equal(t.height, 230);
+  const none = placeCards([0, 100, 40, 0, 50], [false, false, false, false, false], 10)!; // a card that shows nothing leaves no hole
+  assert.deepEqual(tops(none).filter((_, i) => i !== 0 && i !== 3), [[0, 0], [1, 0], [0, 110]]);
+  assert.deepEqual(wholeOnes([true, false, false, true], [false, true, false, false]), [true, false, true, true]);
+  assert.equal(placeCards([10, undefined], [false, false], 10), null);
+  assert.deepEqual(placeCards([], [], 10), { at: [], height: 0 });
 });
 test('a card alone between headings takes the whole width', () => {
   assert.deepEqual(wholeOnes([true, false, true, false, false]), [true, true, true, false, false]);
