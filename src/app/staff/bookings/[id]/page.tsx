@@ -17,8 +17,11 @@ import { rateCard } from '@/lib/pricing'
 import { door, requireStaff } from '@/server/staff'
 import { StaffBookingResults } from '@/features/results/StaffResults'
 import { siteData } from '@/server/site'
+import { emailLead } from '@/server/actions/staff'
+import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
+import '@almash/kit/ui/lead-email.css'
 
-interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
+interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; lead_id: string | null; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area_id?: string | null; area: string | null; run_status: string | null; artwork_due: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
@@ -201,7 +204,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <aside aria-label="Summary" className="rounded-xl border border-border bg-white p-4 text-sm lg:sticky lg:top-4 lg:order-last" data-testid="booking-summary">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-            <div className="min-w-0"><dt className={lbl}>Contact</dt><dd className="text-black">{b.contact_name ?? 'Not given'}</dd>{b.email && <dd><a className={link} href={`mailto:${b.email}`}>{b.email}</a></dd>}{b.phone && !phone.line && <dd><a className={link} href={`tel:${b.phone}`}>{b.phone}</a></dd>}{b.phone && phone.line && <dd className="text-black">{b.phone}</dd>}</div>
+            <div className="min-w-0"><dt className={lbl}>Contact</dt><dd className="text-black">{b.contact_name ?? 'Not given'}</dd>{b.email && <dd>{b.lead_id && (staff.role === 'admin' || staff.role === 'sales') ? <LeadEmailBox to={b.email} send={emailLead.bind(null, b.lead_id)} subject={`Slot request ${b.number}`} /> : <a className={link} href={`mailto:${b.email}`}>{b.email}</a>}</dd>}{b.phone && !phone.line && <dd><a className={link} href={`tel:${b.phone}`}>{b.phone}</a></dd>}{b.phone && phone.line && <dd className="text-black">{b.phone}</dd>}</div>
             <div><dt className={lbl}>Run</dt><dd className="text-black">{b.area ?? 'No area'}</dd><dd>{b.run_id && b.run_date ? <Link className={link} href={`/staff/runs/${b.run_id}`}>{day(b.run_date)}</Link> : <span className="text-mid">No run yet</span>}</dd>{b.artwork_due && ['requested', 'quoted', 'booked'].includes(b.status) && <dd className="text-mid">Artwork by {day(b.artwork_due)}</dd>}</div>
             <div><dt className={lbl}>Money</dt><dd className="text-black">{b.money.quote_cents ? `${dollarsCents(b.money.quote_cents + (b.money.tax_cents ?? 0))} with HST` : 'No quote yet'}</dd>{b.money.quote_cents ? <dd className="text-mid">{b.money.balance_cents > 0 ? `${dollarsCents(b.money.balance_cents)} to pay` : 'Paid in full'}</dd> : null}</div>
             <div><dt className={lbl}>Proof</dt><dd className="text-black">{PROOF_WORD[b.money.proof_status] ?? b.money.proof_status}</dd></div>

@@ -3,6 +3,7 @@
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import Link from 'next/link'
 import { useState } from 'react'
+import { useKept } from '@almash/kit/forms/keep'
 import { phoneDigits, setting } from '@/lib/site-types'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
 import { useSite } from './SiteContext'
@@ -26,7 +27,7 @@ export const inputClass =
   'min-h-[48px] w-full rounded-xl border border-black/20 bg-white px-4 py-3 text-base text-black transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 hover:border-black/40'
 
 export function ContactForm({ extended = false }: ContactFormProps) {
-  const [formState, setFormState] = useState({
+  const [formState, setFormState, forget] = useKept('contact', {
     name: '',
     businessName: '',
     email: '',
@@ -57,7 +58,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
       kind: 'contact', name: formState.name, business_name: formState.businessName, email: formState.email, phone: formState.phone,
       service: formState.service, message: formState.message, consent_marketing: consent, website: trap, turnstile: token,
     })
-    if (sent.ok) setIsSuccess(true)
+    if (sent.ok) { forget(); setIsSuccess(true) }
     else setError(sent.message ?? '')
     setIsSubmitting(false)
   }

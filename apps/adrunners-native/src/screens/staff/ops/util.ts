@@ -24,6 +24,10 @@ export const METHODS: Record<string, string> = { etransfer: 'e-Transfer', cheque
 export const FEE_STATE: Record<string, string> = { accruing: 'Accruing', pending_approval: 'To approve', approved: 'Approved', paid: 'Paid', reversed: 'Not due', void: 'Not due' };
 export const DROP_WORD: Record<string, string> = { recorded: 'To confirm', confirmed: 'Confirmed', paid: 'Paid', void: 'Void' };
 export const AWX: Record<string, string> = { pending: 'Airwallex: approved, sends within minutes', held: 'Airwallex: held', sending: 'Airwallex: sending', sent: 'Airwallex: sent', failed: 'Airwallex: failed, pay it by hand or send again', canceled: 'Airwallex: cancelled', reversed: 'Airwallex: returned by the bank' };
+export const awxWord = (a: { status: string; tried?: boolean; stopped?: boolean }): string => a.tried ? 'Airwallex: tried, no answer yet' : a.stopped ? 'Airwallex: the transfer was not approved' : AWX[a.status] ?? `Airwallex: ${a.status}`;
+export const AWX_TRIED = 'Airwallex may already hold this payout, so it is not paid by hand. Send it through Airwallex again: the first try is looked up before anything is sent. Or an Admin looks in Airwallex, then cancels it here.';
+export const AWX_RETRY = 'Airwallex did not answer the last try, so it may already hold this payout. The site looks that try up and tries again within the hour. Do not pay it by hand.';
+export const AWX_STOPPED = 'This transfer was not approved in Airwallex. Approve it there, or cancel it there and then an Admin cancels the payout here.';
 export const KIND_FEE: Record<string, string> = { late_booking: 'Late-booking fee', cancellation: 'Kept on a cancellation' };
 export const EV_WORD: Record<string, string> = { terms: 'Signed terms', quote: 'Quote showing the fee', request: 'The change request', payment: 'Payment', proof: 'Approved proof', artwork: 'Artwork', note: 'Note' };
 export const EV_STATE: Record<string, string> = { ok: 'approved', blocked: 'missing', override: 'cancelled' };

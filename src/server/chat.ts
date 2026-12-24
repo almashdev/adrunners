@@ -1,6 +1,6 @@
 import 'server-only';
 import { HOLD } from '@/features/chat/topics';
-import { rulesAgent, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
+import { knownAnswer, rulesAgent, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
 import { cleanLead } from '@almash/kit/track';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
@@ -99,6 +99,8 @@ export async function visitorDeps(): Promise<VisitorDeps> {
   return {
     db: chatDb,
     greeting: () => 'Hi, this is the AdRunners assistant. Ask about areas, run dates or how it works, or ask for a person.',
-    answer: async (st, text) => rulesAgent(brand, { history: st.history, text, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone })
+    answer: async (st, text) => rulesAgent(brand, { history: st.history, text, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone }),
+    // the chat waits for a person: a question the FAQ knows is still answered at once (REQ-103)
+    known: (st, text) => knownAnswer(brand, { history: st.history, text })
   };
 }

@@ -7,6 +7,9 @@ import { Live } from '@/features/staff/Live'
 import { Badge, Empty, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 import { CallButton } from '@/features/staff/CallButton'
+import { emailLead } from '@/server/actions/staff'
+import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
+import '@almash/kit/ui/lead-email.css'
 import { LeadDashboard } from '@almash/kit/lead-dashboard/view'
 import { rangeOf, type LeadDashboardData } from '@almash/kit/lead-dashboard'
 import '@almash/kit/lead-dashboard/lead-dashboard.css'
@@ -16,6 +19,7 @@ const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estim
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ view?: string; range?: string }> }) {
   const staff = await requireStaff('/staff/leads')
+  const mayMail = staff.role === 'admin' || staff.role === 'sales'
   const q = await searchParams, mayDash = staff.role !== 'ops', dash = mayDash && q.view === 'dashboard'
   const views = mayDash && <nav aria-label="Views" className="mb-4 flex flex-wrap gap-2 text-sm font-semibold">{([['/staff/leads', 'List', !dash], ['/staff/leads?view=dashboard', 'Dashboard', dash]] as const).map(([href, label, on]) => <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`rounded-full border px-4 py-2 ${on ? 'border-black bg-black text-white' : 'border-border bg-white'}`}>{label}</Link>)}</nav>
   if (dash) {
@@ -36,9 +40,10 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         {l.booking_id && <Link className={sbtn} href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}
         {l.phone && l.owner_id && <CallButton kind="lead" id={l.id} className={sbtn2} />}
         {l.phone && line && staff.role !== 'finance' && <Link className={sbtn2} href={`/staff/phone?to=${encodeURIComponent(l.phone)}`}>Text</Link>}
-        {l.email && <a className={sbtn2} href={`mailto:${l.email}`}>Email</a>}
+        {l.email && !mayMail && <a className={sbtn2} href={`mailto:${l.email}`}>Email</a>}
         {!l.owner && staff.role !== 'finance' && <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}
       </div>
+      {l.email && mayMail && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} send={emailLead.bind(null, l.id)} /></div>}
       <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Details and status</summary>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">{([['Email', l.email], ['Phone', l.phone], ['Owner', l.owner ?? 'Nobody yet'], ['Came from', l.source_label ?? l.path]] as Array<[string, string | null | undefined]>).filter((f) => f[1]).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold text-mid">{k}</dt><dd className="break-words text-black">{v}</dd></div>)}</dl>
         {l.message && l.message.length > 180 && <p className="mt-2 whitespace-pre-wrap text-sm text-black">{l.message}</p>}

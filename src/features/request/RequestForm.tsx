@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react'
 import { setting } from '@/lib/site-types'
 import { useRouter } from 'next/navigation'
 import { emitTrack } from '@almash/kit/track/emit'
+import { useKept } from '@almash/kit/forms/keep'
 import { Consent, sendLead, Trap, Turnstile } from '@/features/site/forms'
 import { useSite } from '@/features/site/SiteContext'
 import { btn, DateTile, SlotMeter } from '@/features/site/Parts'
@@ -22,7 +23,7 @@ const label = 'mb-1.5 block text-sm font-semibold text-black'
 export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '', initialIndustry = '', initialQty = 0, initialSlot = '', initial = {}, hold = null }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string; initialIndustry?: string; initialQty?: number; initialSlot?: string; initial?: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone', string>> & { landing?: boolean }; hold?: (Hold & { token: string }) | null }) {
   const { site, card } = useSite()
   const router = useRouter()
-  const [f, setF] = useState({ area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: (site.slot_types.find((t) => t.id === initialSlot) ?? site.slot_types[0])?.id ?? '', industry: site.industries.some((i) => i.id === initialIndustry) ? initialIndustry : '',
+  const [f, setF, forget] = useKept('slot-request', { area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: (site.slot_types.find((t) => t.id === initialSlot) ?? site.slot_types[0])?.id ?? '', industry: site.industries.some((i) => i.id === initialIndustry) ? initialIndustry : '',
     quantity: String(initialQty >= card.qty_min && initialQty <= card.qty_max ? initialQty : 2500), artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '', ...initial })
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
@@ -75,6 +76,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
       service: site.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent, website: trap, turnstile: token,
     })
     setBusy(false)
+    if (sent.ok) forget()
     if (sent.ok && sent.token) router.push(`/my-request/${sent.token}?sent=1`)
     else setError(sent.message ?? 'We could not send that just now. Try again in a moment.')
   }

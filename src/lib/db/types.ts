@@ -28,7 +28,7 @@ export const FUNCTIONS = {
   alert_raise: { p_rule: 'text', p_title: 'text', p_body: 'text', p_url: 'text' },
   api_ledger_sweep: { p: 'jsonb' },
   area_map_for: { p_slug: 'text' },
-  artwork_add: { p: 'jsonb', p_auth: 'uuid', p_staff: 'uuid' },
+  artwork_add: { p: 'jsonb', p_auth: 'uuid', p_staff: 'uuid', p_token: 'text' },
   artwork_file_for: { p_id: 'uuid', p_auth: 'uuid', p_staff: 'uuid' },
   bug_report_create: { p_by: 'uuid', p: 'jsonb' },
   bug_report_row: { b: 'app.bug_report', p_full: 'boolean' },
@@ -37,6 +37,7 @@ export const FUNCTIONS = {
   bug_reports_read: { p_by: 'uuid', p: 'jsonb' },
   capture: { p: 'jsonb' },
   card_forget: { p_auth: 'uuid' },
+  card_payment_refused: { p: 'jsonb', p_now: 'timestamp with time zone' },
   change_ask_create: { p_token: 'text', p: 'jsonb' },
   chat_ai_reply: { p_token: 'text', p: 'jsonb' },
   chat_alert: { p_conv: 'uuid', p_msg: 'bigint' },
@@ -119,6 +120,11 @@ export const FUNCTIONS = {
   job_run_due: { p_today: 'date' },
   job_runs_plan: { p_today: 'date' },
   job_visitor_purge: {  },
+  landing_act: { p_token: 'text', p_what: 'text', p: 'jsonb' },
+  landing_enquire: { p_slug: 'text', p: 'jsonb', p_device: 'text', p_visitor: 'text' },
+  landing_image_key: { p_slug: 'text', p_file: 'text' },
+  landing_public: { p_slug: 'text' },
+  landing_tap: { p_slug: 'text', p_kind: 'text', p_device: 'text', p_visitor: 'text' },
   learn_admin: { p_staff: 'uuid' },
   learn_admin_save: { p_staff: 'uuid', p: 'jsonb' },
   learn_attempt: { p_staff: 'uuid', p_slug: 'text', p_answers: 'jsonb' },
@@ -144,12 +150,14 @@ export const FUNCTIONS = {
   manual_payment_limit_set: { p_staff: 'uuid', p_role: 'text', p_max_cents: 'bigint' },
   manual_payment_record: { p_staff: 'uuid', p: 'jsonb' },
   may_market: { p_email: 'text' },
+  message_is_closing: { p_body: 'text' },
   mobile_purge: {  },
   mobile_session_auth: { p_hash: 'text' },
   mobile_session_create: { p_auth: 'uuid', p_hash: 'text', p_platform: 'text', p_device: 'text' },
   mobile_session_end: { p_hash: 'text' },
   mobile_sessions_end_all: { p_auth: 'uuid' },
   my_request: { p_token: 'text' },
+  my_results: { p_token: 'text' },
   my_tip: { p_token: 'text' },
   note_get: { p_slug: 'text' },
   note_list: {  },
@@ -163,6 +171,7 @@ export const FUNCTIONS = {
   notify_token: { p_audience: 'text', p_email: 'text' },
   outbox_due: { p_limit: 'integer' },
   outbox_result: { p: 'jsonb' },
+  outcome_set: { p_token: 'text', p: 'jsonb' },
   pay_begin: { p: 'jsonb' },
   pay_view: { p_token_sha256: 'text' },
   payment_customer_set: { p_party: 'uuid', p_customer: 'text' },
@@ -178,6 +187,7 @@ export const FUNCTIONS = {
   payout_awx_beneficiary: { p_id: 'uuid', p_beneficiary: 'text' },
   payout_awx_claim: { p_id: 'uuid' },
   payout_awx_due: {  },
+  payout_awx_fit: { p: 'jsonb' },
   payout_awx_no_key: {  },
   payout_awx_result: { p_id: 'uuid', p: 'jsonb' },
   payout_cancel: { p_staff: 'uuid', p_id: 'uuid', p_reason: 'text' },
@@ -224,10 +234,12 @@ export const FUNCTIONS = {
   reply_unanswered: { p_now: 'timestamp with time zone', channel: 'undefined', ref: 'undefined', received_at: 'undefined' },
   reply_watch: { p_now: 'timestamp with time zone' },
   reply_watch_row: {  },
+  request_again: { p_token: 'text' },
   request_draft_save: { p: 'jsonb' },
   request_draft_sent: { p_id: 'uuid' },
   request_drafts_due: {  },
   requests_waiting: { p_hours: 'integer' },
+  results_job: {  },
   review_get: { p_token: 'text' },
   review_submit: { p_token: 'text', p: 'jsonb' },
   rewards_job: { p_today: 'date' },
@@ -235,6 +247,7 @@ export const FUNCTIONS = {
   route_my_file: { p_token: 'text', p_what: 'text', p_id: 'uuid' },
   route_photo_add: { p_token: 'text', p: 'jsonb' },
   route_photo_ask: { p_token: 'text', p_route: 'uuid', p_id: 'uuid' },
+  scan_go: { p_code: 'text', p_count: 'boolean', p_device: 'text', p_visitor: 'text' },
   seo_indexable_json: {  },
   seo_page: { p_family: 'text', p_term: 'text', p_place: 'text' },
   seo_terms_json: {  },
@@ -263,7 +276,13 @@ export const FUNCTIONS = {
   texts_result: { p: 'jsonb' },
   tip_begin: { p: 'jsonb' },
   track: { p_visitor: 'text', p_kind: 'text', p_path: 'text', p_referrer: 'text', p_utm: 'jsonb', p_detail: 'jsonb' },
+  tracking_set: { p_token: 'text', p: 'jsonb' },
   unsubscribe: { p_email: 'text' },
+  waitlist_join: { p: 'jsonb' },
+  waitlist_leave: { p_token: 'text' },
+  waitlist_mailed: { p_id: 'uuid' },
+  waitlist_tick: {  },
+  waitlist_view: { p_token: 'text' },
 } as const;
 export type FnName = keyof typeof FUNCTIONS;
 
@@ -291,7 +310,7 @@ export interface FnArgs {
   alert_raise: { p_rule: string; p_title: string; p_body: string; p_url: string };
   api_ledger_sweep: { p: Json };
   area_map_for: { p_slug: string };
-  artwork_add: { p: Json; p_auth?: string | null; p_staff?: string | null };
+  artwork_add: { p: Json; p_auth?: string | null; p_staff?: string | null; p_token?: string | null };
   artwork_file_for: { p_id: string; p_auth?: string | null; p_staff?: string | null };
   bug_report_create: { p_by: string; p: Json };
   bug_report_row: { b: unknown; p_full: boolean };
@@ -300,6 +319,7 @@ export interface FnArgs {
   bug_reports_read: { p_by: string; p?: Json | null };
   capture: { p: Json };
   card_forget: { p_auth: string };
+  card_payment_refused: { p: Json; p_now?: string | null };
   change_ask_create: { p_token: string; p: Json };
   chat_ai_reply: { p_token: string; p: Json };
   chat_alert: { p_conv: string; p_msg: number };
@@ -382,6 +402,11 @@ export interface FnArgs {
   job_run_due: { p_today?: string | null };
   job_runs_plan: { p_today?: string | null };
   job_visitor_purge: {  };
+  landing_act: { p_token: string; p_what: string; p: Json };
+  landing_enquire: { p_slug: string; p: Json; p_device: string; p_visitor: string };
+  landing_image_key: { p_slug: string; p_file: string };
+  landing_public: { p_slug: string };
+  landing_tap: { p_slug: string; p_kind: string; p_device: string; p_visitor: string };
   learn_admin: { p_staff: string };
   learn_admin_save: { p_staff: string; p: Json };
   learn_attempt: { p_staff: string; p_slug: string; p_answers: Json };
@@ -407,12 +432,14 @@ export interface FnArgs {
   manual_payment_limit_set: { p_staff: string; p_role: string; p_max_cents: number };
   manual_payment_record: { p_staff: string; p: Json };
   may_market: { p_email: string };
+  message_is_closing: { p_body: string };
   mobile_purge: {  };
   mobile_session_auth: { p_hash: string };
   mobile_session_create: { p_auth: string; p_hash: string; p_platform: string; p_device: string };
   mobile_session_end: { p_hash: string };
   mobile_sessions_end_all: { p_auth: string };
   my_request: { p_token: string };
+  my_results: { p_token: string };
   my_tip: { p_token: string };
   note_get: { p_slug: string };
   note_list: {  };
@@ -426,6 +453,7 @@ export interface FnArgs {
   notify_token: { p_audience: string; p_email: string };
   outbox_due: { p_limit?: number | null };
   outbox_result: { p: Json };
+  outcome_set: { p_token: string; p: Json };
   pay_begin: { p: Json };
   pay_view: { p_token_sha256: string };
   payment_customer_set: { p_party: string; p_customer: string };
@@ -441,6 +469,7 @@ export interface FnArgs {
   payout_awx_beneficiary: { p_id: string; p_beneficiary: string };
   payout_awx_claim: { p_id: string };
   payout_awx_due: {  };
+  payout_awx_fit: { p: Json };
   payout_awx_no_key: {  };
   payout_awx_result: { p_id: string; p: Json };
   payout_cancel: { p_staff: string; p_id: string; p_reason: string };
@@ -487,10 +516,12 @@ export interface FnArgs {
   reply_unanswered: { p_now: string; channel: unknown; ref: unknown; received_at?: unknown | null };
   reply_watch: { p_now?: string | null };
   reply_watch_row: {  };
+  request_again: { p_token: string };
   request_draft_save: { p: Json };
   request_draft_sent: { p_id: string };
   request_drafts_due: {  };
   requests_waiting: { p_hours?: number | null };
+  results_job: {  };
   review_get: { p_token: string };
   review_submit: { p_token: string; p: Json };
   rewards_job: { p_today?: string | null };
@@ -498,6 +529,7 @@ export interface FnArgs {
   route_my_file: { p_token: string; p_what: string; p_id: string };
   route_photo_add: { p_token: string; p: Json };
   route_photo_ask: { p_token: string; p_route: string; p_id: string };
+  scan_go: { p_code: string; p_count: boolean; p_device: string; p_visitor: string };
   seo_indexable_json: {  };
   seo_page: { p_family: string; p_term: string; p_place: string };
   seo_terms_json: {  };
@@ -526,7 +558,13 @@ export interface FnArgs {
   texts_result: { p: Json };
   tip_begin: { p: Json };
   track: { p_visitor: string; p_kind: string; p_path: string; p_referrer: string; p_utm: Json; p_detail: Json };
+  tracking_set: { p_token: string; p: Json };
   unsubscribe: { p_email: string };
+  waitlist_join: { p: Json };
+  waitlist_leave: { p_token: string };
+  waitlist_mailed: { p_id: string };
+  waitlist_tick: {  };
+  waitlist_view: { p_token: string };
 }
 export interface FnReturns {
   account_data: Json;
@@ -561,6 +599,7 @@ export interface FnReturns {
   bug_reports_read: Json;
   capture: Json;
   card_forget: null;
+  card_payment_refused: Json;
   change_ask_create: Json;
   chat_ai_reply: Json;
   chat_alert: boolean;
@@ -643,6 +682,11 @@ export interface FnReturns {
   job_run_due: number;
   job_runs_plan: number;
   job_visitor_purge: number;
+  landing_act: Json;
+  landing_enquire: Json;
+  landing_image_key: string;
+  landing_public: Json;
+  landing_tap: null;
   learn_admin: Json;
   learn_admin_save: Json;
   learn_attempt: Json;
@@ -668,12 +712,14 @@ export interface FnReturns {
   manual_payment_limit_set: null;
   manual_payment_record: string;
   may_market: boolean;
+  message_is_closing: boolean;
   mobile_purge: number;
   mobile_session_auth: string;
   mobile_session_create: null;
   mobile_session_end: null;
   mobile_sessions_end_all: number;
   my_request: Json;
+  my_results: Json;
   my_tip: Json;
   note_get: Json;
   note_list: Json;
@@ -687,6 +733,7 @@ export interface FnReturns {
   notify_token: string;
   outbox_due: Json;
   outbox_result: number;
+  outcome_set: Json;
   pay_begin: Json;
   pay_view: Json;
   payment_customer_set: null;
@@ -702,6 +749,7 @@ export interface FnReturns {
   payout_awx_beneficiary: null;
   payout_awx_claim: Json;
   payout_awx_due: Json;
+  payout_awx_fit: Json;
   payout_awx_no_key: null;
   payout_awx_result: string;
   payout_cancel: null;
@@ -748,10 +796,12 @@ export interface FnReturns {
   reply_unanswered: unknown;
   reply_watch: number;
   reply_watch_row: unknown;
+  request_again: Json;
   request_draft_save: null;
   request_draft_sent: null;
   request_drafts_due: Json;
   requests_waiting: Json;
+  results_job: Json;
   review_get: Json;
   review_submit: Json;
   rewards_job: Json;
@@ -759,6 +809,7 @@ export interface FnReturns {
   route_my_file: Json;
   route_photo_add: Json;
   route_photo_ask: string;
+  scan_go: Json;
   seo_indexable_json: Json;
   seo_page: Json;
   seo_terms_json: Json;
@@ -787,11 +838,18 @@ export interface FnReturns {
   texts_result: number;
   tip_begin: Json;
   track: null;
+  tracking_set: Json;
   unsubscribe: null;
+  waitlist_join: Json;
+  waitlist_leave: Json;
+  waitlist_mailed: null;
+  waitlist_tick: Json;
+  waitlist_view: Json;
 }
 
 export interface Tables {
   academy_attempt: { id: string; staff_id: string; section_id: string; correct: number; total: number; score_bps: number; passed: boolean; answers: Json; created_at: string };
+  academy_excused: { staff_id: string; section_id: string; created_at: string };
   academy_lesson: { id: string; section_id: string; sort: number; title: string; scenes: Json };
   academy_lesson_view: { staff_id: string; lesson_id: string; viewed_at: string };
   academy_path: { code: string; title: string; blurb: string; roles: string[]; sort: number };
@@ -816,11 +874,13 @@ export interface Tables {
   audit_log: { id: number; at: string; actor: string; action: string; subject: string | null; detail: Json };
   bank_line: { id: string; created_at: string; line_on: string; amount_cents: number; description: string; fingerprint: string; status: string; match_kind: string | null; match_id: string | null; note: string | null; added_by: string | null; matched_by: string | null; matched_at: string | null };
   booking_fee: { id: string; booking_id: string; kind: string; amount_cents: number; change_ask_id: string | null; evidence_state: string; override_reason: string | null; override_by: string | null; created_at: string };
+  booking_outcome: { booking_id: string; jobs: number; job_value_cents: number; updated_at: string };
   brand: { id: string; name: string; hours_line: string | null; active: boolean };
   bug_report: { id: string; number: number; reporter_id: string; portal: string; happened: string; expected: string | null; steps: string | null; severity: string; page_path: string; context: Json; client_logs: Json; screenshots: Json; status: string; admin_notes: string | null; fixed_in: string | null; status_changed_at: string | null; status_changed_by: string | null; created_at: string; updated_at: string };
   bug_report_old: { id: string; staff_id: string | null; page: string | null; body: string; status: string; created_at: string; closed_at: string | null };
   call_script: { id: string; brand_id: string | null; kind: string; code: string; title: string; body: Json };
   campaign: { id: string; number: string; advertiser_id: string; created_at: string };
+  card_refused: { key: string; title: string; reason: string; times: number; first_at: string; last_at: string; alerted_at: string | null };
   change_ask: { id: string; booking_id: string; kind: string; run_id: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_booking_id: string | null; decided_by: string | null; decided_at: string | null; created_at: string };
   chat_conversation: { id: string; number: number; token: string; visitor_id: string | null; name: string | null; email: string | null; phone: string | null; status: string; assigned_to: string | null; page: string | null; item: string | null; lead_ref: string | null; human_requested_at: string | null; human_reason: string | null; first_human_reply_at: string | null; last_message_at: string; last_visitor_at: string | null; visitor_seen_at: string | null; staff_read_id: number; visitor_read_id: number; visitor_typing_at: string | null; staff_typing_at: string | null; ai_replies: number; alerted_msg_id: number; closed_at: string | null; closed_by: string | null; closed_reason: string | null; created_at: string };
   chat_message: { id: number; conversation_id: string; at: string; sender: string; staff_id: string | null; body: string; meta: Json };
@@ -875,7 +935,10 @@ export interface Tables {
   investor_session: { token_sha256: string; investor_id: string; expires_at: string; ended_at: string | null; created_at: string };
   journal: { id: number; source_key: string; kind: string; posted_on: string; event_on: string; ref: string | null; memo: string; created_by: string | null; created_at: string };
   journal_line: { id: number; journal_id: number; account_code: string; debit_cents: number; credit_cents: number; party_id: string | null };
+  landing_enquiry: { id: string; booking_id: string; name: string; email: string | null; phone: string | null; message: string | null; consent_text: string; created_at: string };
+  landing_page: { booking_id: string; slug: string; status: string; business: string; headline: string; offer: string; points: Json; offer_code: string | null; hours: string | null; phone: string | null; address: string | null; colour: string; notify_email: string | null; ends_on: string | null; logo_key: string | null; photo_key: string | null; staff_note: string | null; approved_at: string | null; approved_by: string | null; created_at: string; updated_at: string };
   lead: { id: string; created_at: string; name: string | null; email: string | null; phone: string | null; message: string | null; source: string; path: string | null; visitor: string | null; status: string; owner_id: string | null; brand_id: string | null; business_name: string | null; kind: string; advertiser_id: string | null; form_data: Json; last_contact_at: string | null; source_label: string | null; source_detail: Json; repeat_of: string | null };
+  lead_email_sent: { id: number; lead_id: string; staff_id: string | null; subject: string; body_hash: string; sent_at: string };
   learn_setting: { id: boolean; pass_bps: number; gate: boolean; updated_at: string; updated_by: string | null };
   ledger_account: { code: string; name: string; type: string; cra_line: string | null; note: string | null; active: boolean };
   ledger_period: { month: string; closed_at: string | null; closed_by: string | null; statement_at: string | null };
@@ -906,7 +969,7 @@ export interface Tables {
   payment_part: { payment_id: string; part: string; amount_cents: number };
   payment_request: { id: string; created_at: string; created_by: string | null; token_sha256: string; reference: string; party_id: string | null; kind: string; amount_cents: number; reason: string | null; status: string; expires_at: string; opened_at: string | null; settled_at: string | null; intent_id: string | null; payment_id: string | null };
   payment_unlinked: { intent_id: string; seen_at: string; amount_cents: number; currency: string; status: string; description: string | null; email: string | null; resolution: string | null; payment_id: string | null; resolved_by: string | null; resolved_at: string | null };
-  payout: { id: string; created_at: string; updated_at: string; party_id: string; reference: string; source_payment: string | null; amount_cents: number; reversed_cents: number; currency: string; eligible_at: string; status: string; transfer_id: string | null; attempts: number; claimed_at: string | null; sent_at: string | null; error: string | null; held_by: string | null; hold_reason: string | null; approved_by: string | null; approved_at: string | null; bank_id: string | null; request_id: string | null; awx_status: string | null; checked_at: string | null };
+  payout: { id: string; created_at: string; updated_at: string; party_id: string; reference: string; source_payment: string | null; amount_cents: number; reversed_cents: number; currency: string; eligible_at: string; status: string; transfer_id: string | null; attempts: number; claimed_at: string | null; sent_at: string | null; error: string | null; held_by: string | null; hold_reason: string | null; approved_by: string | null; approved_at: string | null; bank_id: string | null; request_id: string | null; awx_status: string | null; checked_at: string | null; awx_gen: number };
   payout_bank: { id: string; created_at: string; party_id: string; account_holder: string; institution_no: string; transit_no: string; account_no: string; account_last4: string; beneficiary_id: string | null; is_current: boolean; verified_at: string | null; verified_by: string | null };
   payout_switch: { one: boolean; on_: boolean };
   pdf_job: { id: string; created_at: string; kind: string; ref: string; payload: Json; status: string; attempts: number; run_after: string; claimed_at: string | null; done_at: string | null; document_id: string | null; error: string | null };
@@ -931,6 +994,8 @@ export interface Tables {
   reply_channel: { channel: string; label: string; sort: number; enabled: boolean; connected: boolean; missing: string | null; window_minutes: number };
   reply_event: { id: number; channel: string; ref: string; received_at: string; replied_at: string | null; replied_by: string | null; alerted: boolean };
   request_draft: { id: string; created_at: string; updated_at: string; email: string; name: string | null; area: string | null; run_id: string | null; promo: string | null; reminded_at: string | null };
+  result_day: { booking_id: string; day: string; kind: string; device: string; hits: number; visitors: number };
+  result_seen: { booking_id: string; day: string; kind: string; visitor: string };
   review: { id: string; booking_id: string; advertiser_id: string | null; rating: number; body: string | null; status: string; created_at: string };
   revoked_sessions: { sid: string; revoked_at: string; reason: string | null };
   route: { id: string; created_at: string; updated_at: string; run_id: string; name: string; hood: string; instructions: string | null; streets: string | null; map_key: string | null; map_type: string | null; doors_planned: number; due_from: string; due_to: string; distributor_id: string | null; status: string; started_at: string | null; start_lat: number | null; start_lng: number | null; finished_at: string | null; doors_done: number | null; finish_note: string | null; drop_id: string | null; back_reason: string | null; late_at: string | null; reminded_at: string | null; created_by: string | null };
@@ -938,6 +1003,7 @@ export interface Tables {
   route_photo: { id: string; created_at: string; route_id: string; taken_at: string; lat: number | null; lng: number | null; accuracy_m: number | null; storage_key: string; bytes: number; sha256: string; shared: boolean; shared_by: string | null };
   route_problem: { id: string; at: string; route_id: string; kind: string; note: string | null; lat: number | null; lng: number | null };
   run: { id: string; area_id: string; run_date: string; status: string; capacity: number; notes: string | null; created_at: string; plan_date: string | null };
+  scan_link: { booking_id: string; code: string; target: string; url: string | null; updated_at: string };
   schema_marker: { id: boolean; version: number; applied_at: string };
   seo_term: { slug: string; family: string; name: string; noun: string; slot_type_id: string | null; synonyms: string[]; active: boolean; sort: number };
   setting: { key: string; value: Json; label: string; section: string; is_public: boolean; updated_at: string; updated_by: string | null };
@@ -966,4 +1032,5 @@ export interface Tables {
   tip_share: { id: string; created_at: string; tip_id: string; staff_id: string | null; distributor_id: string | null; amount_cents: number; status: string; payout_id: string | null; tip_payout_id: string | null };
   todo: { id: string; title: string; due: string | null; priority: number; done_at: string | null; snoozed_until: string | null; source: string | null; created_at: string; kind: string; subject_id: string | null; detail: string | null; role: string | null; assignee_staff_id: string | null; url: string | null; subject: string | null };
   visitor_signal: { id: number; at: string; visitor: string; kind: string; path: string; referrer: string | null; utm: Json; detail: Json; brand_id: string | null };
+  waitlist: { id: string; place: number; run_id: string; industry_id: string; business_name: string | null; contact_name: string; email: string; phone: string | null; status: string; token_sha256: string | null; offered_at: string | null; mailed_at: string | null; hold_until: string | null; booking_id: string | null; created_at: string };
 }

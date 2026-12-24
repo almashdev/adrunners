@@ -3,7 +3,10 @@
 import { redirect } from 'next/navigation';
 import { runAct, runRefund, type ActState } from '../staff-act';
 import { lineCall } from '../staff-call';
-import { currentStaff } from '../staff';
+import { sendLeadEmail, type LeadEmailResult } from '@almash/kit/email';
+import { currentStaff, door } from '../staff';
+import { investorDeps } from '../investor';
+import { Refusal } from '../db';
 
 // Every staff write goes through one action and then through the door (the list and the rules: src/server/staff-act.ts,
 // shared with the native app). The database decides who may do what and says no in plain words.
@@ -32,4 +35,12 @@ export async function refundAct(_prev: ActState, form: FormData): Promise<ActSta
   const staff = await currentStaff();
   if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
   return runRefund(staff, form);
+}
+
+/** Email a lead from the site (kit lead-email): the email is made here, never in the browser. */
+export async function emailLead(id: string, v: { subject: string; body: string }): Promise<LeadEmailResult> {
+  const staff = await currentStaff();
+  if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
+  const me = await door<{ name: string }>(staff, 'staff_read', 'whoami');
+  return sendLeadEmail({ brand: investorDeps().brand, id, subject: v.subject, body: v.body, from: me.name, send: (p) => door(staff, 'staff_do', 'lead_email', p), refusal: (e) => (e instanceof Refusal ? e.message : null) });
 }

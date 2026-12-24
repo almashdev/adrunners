@@ -310,6 +310,8 @@ try {
   // staff tools
   const cerr = await fetch(`${BASE}/api/client-error`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ message: 'x is not a function for pat@example.test 4165550101', path: '/pricing' }) });
   ok('a browser error is recorded without the address or the number in it', cerr.status === 200 && sql(`select message from app.client_error`) === 'x is not a function for [email] [number]');
+  const appErr = await fetch(`${BASE}/api/client-error`, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'okhttp/4.12.0' }, body: JSON.stringify({ message: 'App 1.0.0 android: y is undefined', path: '/app/staff', stack: 'at f (index.bundle:1:1)\n'.repeat(160) }) });
+  ok('the phone app reports an error with a full stack', appErr.status === 200 && sql(`select count(*) from app.client_error where message = 'App 1.0.0 android: y is undefined'`) === '1');
   sql(`select app.bug_report_create((select id from app.staff where email = 'finance@example.test'), '{"page_path":"/staff/runs","happened":"Smoke report: the runs list is empty","severity":"annoying"}')`);
   const logs = await (await get('/staff/logs', { cookie: admin })).text();
   ok('the Logs page shows the report, the browser error and the email outbox without addresses', logs.includes('Smoke report: the runs list') && logs.includes('x is not a function') && logs.includes('advertiser_request_received') && !logs.includes('pat@example.test'));

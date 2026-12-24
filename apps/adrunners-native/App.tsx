@@ -5,17 +5,16 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Linking from 'expo-linking';
+import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { BRAND } from './src/brand';
 import { adrunnersTheme } from './src/theme';
 import { Button, Empty, IconButton, P, Screen, Sheet, Skeleton, ThemeProvider, useTheme, type IconName } from './src/ui';
 import { api, BUILD, getToken, lastPortal, onSessionEnded, sendSignOuts, setToken, unlock } from './src/session';
 import { onAlertTap, refreshAlerts } from './src/push';
 import { gate, tooOld } from './src/gate';
-import { reportCrash } from './src/crash';
 import { statePath } from './src/routing';
 import { go, navigationRef, onAuthChanged } from './src/nav';
 import { buildPortals } from './src/portals';
-import { ErrorBoundary } from './src/ErrorBoundary';
 import { Offline } from './src/Offline';
 import { Shell, Wordmark } from './src/Shell';
 import { RouteView } from './src/screens/RouteView';
@@ -39,10 +38,10 @@ function Main({ roles, first, signedOut }: { roles: string[]; first: string | nu
   useEffect(() => onAlertTap(go), []);
   return (
     <NavigationContainer ref={navigationRef} linking={linking} theme={{ ...base, colors: { ...base.colors, primary: c.ink, background: c.bg, card: c.bg, text: c.text, border: c.line } }}>
-      <S.Navigator screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: c.bg }, headerTintColor: c.ink, headerBackButtonDisplayMode: 'minimal' }}>
-        <S.Screen name="Portal" options={{ headerShown: false, title: 'Back' }}>{() => <ErrorBoundary onError={reportCrash}><Shell portals={buildPortals(signedOut, { advertiser: roles.includes('advertiser') })} roles={roles} first={first} onPortal={(id) => { void lastPortal.set(id); }} /></ErrorBoundary>}</S.Screen>
+      <S.Navigator screenLayout={({ children }) => <ScreenGuard>{children}</ScreenGuard>} screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: c.bg }, headerTintColor: c.ink, headerBackButtonDisplayMode: 'minimal' }}>
+        <S.Screen name="Portal" options={{ headerShown: false, title: 'Back' }}>{() => <Shell portals={buildPortals(signedOut, { advertiser: roles.includes('advertiser') })} roles={roles} first={first} onPortal={(id) => { void lastPortal.set(id); }} />}</S.Screen>
         <S.Screen name="Route" options={({ navigation }) => ({ title: '', headerRight: navigation.getState().routes.length > 3 ? () => <IconButton icon="house" label="Back to the start" color={c.ink} onPress={() => navigation.popToTop()} /> : undefined })}>
-          {({ route }) => <ErrorBoundary key={route.params.path} onError={reportCrash}><Offline /><RouteView path={route.params.path} /></ErrorBoundary>}
+          {({ route }) => <><Offline /><RouteView path={route.params.path} /></>}
         </S.Screen>
       </S.Navigator>
       {roles.includes('advertiser') ? <TermsGate /> : null}
@@ -113,5 +112,5 @@ function Ended({ onClose }: { onClose: () => void }) {
 }
 
 export default function App() {
-  return <SafeAreaProvider><ThemeProvider theme={adrunnersTheme}><StatusBar style="auto" /><ErrorBoundary onError={reportCrash}><Root /></ErrorBoundary></ThemeProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><ThemeProvider theme={adrunnersTheme}><StatusBar style="auto" /><ScreenGuard><Root /></ScreenGuard></ThemeProvider></SafeAreaProvider>;
 }

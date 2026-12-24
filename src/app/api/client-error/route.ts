@@ -6,10 +6,10 @@ import { rpc } from '@/server/db';
 import { clientIp, crossSite, json, readJson } from '@/server/request';
 
 export const dynamic = 'force-dynamic';
-// Errors the browser caught on our pages (the error page sends them). Words only, capped per visitor and per hour.
+// Errors the browser caught on our pages (the error page sends them) and the phone app's own reports (kit startErrorReports). Words only, capped per visitor and per hour.
 export async function POST(req: Request) {
   if (crossSite(req)) return json({ ok: false }, 403);
-  const body = await readJson(req, 4000);
+  const body = await readJson(req, 12_000);   // the phone app sends up to 4,000 characters of stack
   if (!body || typeof body.message !== 'string') return json({ ok: false }, 400);
   const key = await addressKey(clientIp(req), env.visitorSalt);
   if ((await rpc<boolean>('rate_check', { p_key: `cerr:${key ?? 'x'}`, p_max: 10, p_window: '1 hour' }).catch(() => false)) === false) return json({ ok: true });
