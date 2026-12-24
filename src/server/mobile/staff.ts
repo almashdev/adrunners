@@ -1,11 +1,14 @@
 import 'server-only';
 import { addressKey } from '@almash/kit/security';
 import { readDoorBody, readStaffSignIn, STAFF_EXTRA_WRITES, STAFF_READS, type Prim } from '@/features/mobile/routes-staff';
-import { NAV, navFor } from '@/features/staff/nav';
+import { staffView } from '@/features/mobile/staff-view';
+import { groupsFor, NAV, navFor } from '@/features/staff/nav';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
+import { rateCard } from '@/lib/pricing';
 import { Refusal, rpc } from '../db';
 import { readJson } from '../request';
+import { siteData } from '../site';
 import { door, ROLE_LABEL, type Role } from '../staff';
 import { ACTIONS, runAct, runBankPaste, runRefund, type Fields } from '../staff-act';
 import type { MobileModule } from './ctx';
@@ -42,9 +45,9 @@ export const staffModule: MobileModule = async (ctx) => {
       return ctx.ok({});
     }
     case 'GET /staff/me': {
-      const who = await door<{ id: string; role: string; owner: boolean }>(ds, 'staff_read', 'whoami');
+      const [who, counts] = await Promise.all([door<{ id: string; role: string; owner: boolean }>(ds, 'staff_read', 'whoami'), door<Record<string, number>>(ds, 'staff_read', 'nav_counts').catch(() => ({} as Record<string, number>))]);
       const role = s.role as Role;
-      return ctx.ok({ id: s.id, role, role_label: ROLE_LABEL[role], owner: who.owner === true, nav: navFor(role).map((n) => ({ href: n.href, label: n.label })),
+      return ctx.ok({ id: s.id, role, role_label: ROLE_LABEL[role], owner: who.owner === true, nav: navFor(role).map((n) => ({ href: n.href, label: n.label })), groups: groupsFor(role, counts),
         admin_paths: NAV.filter((n) => n.admin).map((n) => n.href) });
     }
     case 'GET /staff/overview': {
@@ -61,7 +64,7 @@ export const staffModule: MobileModule = async (ctx) => {
       const b = readDoorBody(await readJson(ctx.req));
       const call = b && Object.hasOwn(STAFF_READS, b.name) ? STAFF_READS[b.name] : undefined;
       if (!b || !call) return ctx.fail('That is not available.', 'not_found', 404);
-      try { return ctx.ok(await door(ds, call, b.name, b.p)); }
+      try { return ctx.ok(await staffView(b.name, await door(ds, call, b.name, b.p), async () => rateCard(await siteData()))); }
       catch (e) { const m = said(e); return m ? ctx.fail(m, 'refused', 403) : ctx.fail('That did not load. Try again in a moment.', 'refused', 500); }
     }
     case 'POST /staff/do': {

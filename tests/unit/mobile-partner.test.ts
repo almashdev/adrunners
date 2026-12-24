@@ -30,6 +30,7 @@ describe('partner input', () => {
   it('reads a partner link from either page or the bare token, never a short or non-hex one', () => {
     expect(readPartnerToken({ token: `https://example.test/my-partner/${T64}` })).toBe(T64);
     expect(readPartnerToken({ token: `https://example.test/my-statement/${T64}?bank=saved` })).toBe(T64);
+    expect(readPartnerToken({ token: `https://example.test/print-job/${T64}` })).toBe(T64);
     expect(readPartnerToken({ token: T64 })).toBe(T64);
     expect(readPartnerToken({ token: 'g'.repeat(64) })).toBeNull();
     expect(readPartnerToken({ token: T64 + 'a' })).toBeNull();

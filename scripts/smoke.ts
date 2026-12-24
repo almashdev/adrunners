@@ -169,7 +169,7 @@ try {
   ok('the artwork To-do closed itself', sql(`select count(*) from app.todo where kind = 'artwork_missing' and done_at is null`) === '0');
 
   // ---- every staff page as every role
-  const NAV = ['/staff', '/staff/bookings', `/staff/bookings/${bookingId}`, '/staff/leads', '/staff/todos', '/staff/runs', '/staff/visitors', '/staff/alerts', '/staff/guide', '/staff/academy'];
+  const NAV = ['/staff', '/staff/bookings', `/staff/bookings/${bookingId}`, '/staff/leads', '/staff/todos', '/staff/runs', '/staff/print', '/staff/print/partners', '/staff/bills', '/staff/disputes', '/staff/distributors', '/staff/visitors', '/staff/alerts', '/staff/guide', '/staff/academy'];
   for (const role of ['admin', 'sales', 'operations', 'finance']) {
     const cookie = role === 'admin' ? admin : await signIn(role);
     for (const p of NAV) { const r = await get(p, { cookie }); const body = await r.text(); ok(`${role}: ${p} answers 200 without an error`, r.status === 200 && !/Application error|Internal Server Error/.test(body), String(r.status)); ok(`${role}: ${p} is noindex`, /noindex/.test(r.headers.get('x-robots-tag') ?? '')); }

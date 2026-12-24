@@ -10,6 +10,7 @@ test('a pasted link or token is told apart', () => {
   assert.deepEqual(readPasted(` https://example.test/investor/in/${T43} `), { kind: 'investor', link: T43 });
   assert.deepEqual(readPasted(`https://example.test/my-partner/${T64}`), { kind: 'partner', token: T64 });
   assert.deepEqual(readPasted(`https://example.test/my-statement/${T64}?bank=saved`), { kind: 'partner', token: T64 });
+  assert.deepEqual(readPasted(`https://example.test/print-job/${T64}`), { kind: 'partner', token: T64 });
   assert.deepEqual(readPasted(T64), { kind: 'partner', token: T64 });
   assert.deepEqual(readPasted(T43), { kind: 'investor', link: T43 });
   assert.equal(readPasted('hello'), null);

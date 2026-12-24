@@ -493,9 +493,23 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
 @media (max-width: 47.99rem) {
   dialog, [role="dialog"], [data-testid="caller-popup"] { overflow-wrap: anywhere; }
   [data-testid="caller-popup"] { left: max(0.5rem, env(safe-area-inset-left, 0px)); right: max(0.5rem, env(safe-area-inset-right, 0px)); bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); }
-  .staff-nav a { flex: 1 0 auto; overflow-wrap: anywhere; }
+  .staff-nav a { overflow-wrap: anywhere; }
   .staff-nav, .staff-main { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
   .staff-main :is(td, th, dd, p, li) { overflow-wrap: anywhere; }
+  .staff-main :is(.lr-table, .rw__table) { display: block; overflow-x: auto; }
+  .staff-main :is(.lr-table, .rw__table) :is(th, td) { white-space: nowrap; overflow-wrap: normal; }
+  .staff-main input[type=file] { width: 100%; max-width: 100%; min-width: 0; }
+}
+/* A staff table on a phone: each row is a card, each cell a line with its column name in front (features/staff/ui.tsx Table). */
+@media (max-width: 39.99rem) {
+  .stk thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stk :is(table, tbody, tr) { display: block; }
+  .stk tr { padding: 0.75rem 1rem; }
+  .stk td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; padding: 0.25rem 0; }
+  .stk td:empty { display: none; }
+  .stk td[data-label]:not([data-label=''])::before { content: attr(data-label); flex: 0 0 6.5rem; font-size: 0.75rem; font-weight: 600; color: var(--mid); }
+  .stk td[data-label]:not([data-label='']) > * { min-width: 0; }
+  .stk td button { flex-shrink: 0; white-space: nowrap; }
 }
 
 /* The kit's guide, academy and deck screens colour links and buttons with --accent and --accent-fg. Here --accent is the
@@ -573,11 +587,16 @@ html[data-motion="reduced"] .hs__hanger { opacity: 1; }
 /* Live chat: the kit reads these tokens; the brand blue is too light for white text, so the deep blue is used. */
 .akch,.akch-inbox{--brand:var(--brand-deep);--on-brand:#fff;--text:var(--black);--surface:#fff;--soft:var(--cream);--muted:var(--mid);--focus:var(--brand-dark)}
 
+/* Kit screens: a short button never breaks into two lines, and the four chat filters fit one row. */
+.lr-row button { white-space: nowrap; flex-shrink: 0; }
+.akch-tabs button { padding-inline: 0.7rem; }
+
 /* The kit What's new pop-up: its button uses --accent with white text; the bright brand blue fails contrast, so use the deep one. */
 .aknew{--accent:var(--brand-deep);--on-brand:#fff}
 
 /* Button motion (kit, REQ-075): the brand's colours for the ledge under a primary button and the pointer glow. */
-:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-ghost: rgb(24 114 173 / 0.1); --bm-switch-on: #125C8C; --bm-switch-off: #6b7280; --bm-focus: #125C8C; }
+/* html:root, not :root: the kit's own sheet loads after this one, and at equal weight it left a switch that is on without a colour. */
+html:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-ghost: rgb(24 114 173 / 0.1); --bm-switch-on: #125C8C; --bm-switch-off: #6b7280; --bm-focus: #125C8C; }
 
 /* REQ-081: the SEO data cards use the brand colour */
 :root { --vz-brand: var(--brand-dark); }
@@ -588,3 +607,8 @@ html[data-motion="reduced"] .hs__hanger { opacity: 1; }
   --akal-ink: var(--black); --akal-line: var(--border-color); --akal-muted: var(--mid); --akal-surface: #ffffff; --akal-accent: var(--brand-dark); --akal-urgent: #b91c1c; --akal-radius: 12px;
   --akld-ink: var(--black); --akld-line: var(--border-color); --akld-muted: var(--mid); --akld-surface: #ffffff; --akld-accent: var(--brand-dark); --akld-second: #b45309; --akld-third: #15803d; --akld-radius: 12px;
 }
+
+/* The kit's Speak button hangs under a focused text box, where it covered the form's own button. In the staff portal it sits
+   inside the box, and every box keeps room for it, so nothing moves when the box gains or loses focus. */
+.staff-main textarea:not([data-voice='off'], [data-voice='own']) { padding-bottom: 3.5rem; }
+[data-voice-button] { transform: translate(6px, -54px); }

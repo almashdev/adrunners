@@ -3,7 +3,8 @@ import { CallButton } from './CallButton'
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Act, sbtn2, sinput } from './Act'
+import { Act } from './Act'
+import { sbtn2, sinput } from './styles'
 
 // The shared phone line in the staff portal: the caller pop-up and the text box. Calls and texts run through the
 // Almash hub; this app shows what the hub forwards and never holds a phone key. The greeting is the staff member's

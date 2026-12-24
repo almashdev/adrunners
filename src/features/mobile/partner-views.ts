@@ -1,6 +1,7 @@
 import { fileSize, longDate, shownKinds, versionLine, type FeedItem, type InvestorMe, type Library } from '@almash/kit/investor';
 import { calendarDay } from '@/lib/clock';
 import { dollarsCents } from '@/lib/money';
+import { lineSpec, PRINT_COPY, printPrice, printStatus, printStep, type PrintJob } from '@/features/print/copy';
 import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD, METHOD_WORD, REFERRAL_COPY, REFERRAL_TILES, REFERRAL_WORD, bankOnFile, distributorLead, distributorTitle, referralLead } from '@/features/partner/copy';
 
 // What the native partner screens draw, built from the same data and words as the website pages (investor portal, /my-partner, /my-statement).
@@ -52,5 +53,18 @@ export function distributorView(d: DistributorData, bank: BankData | null) {
     paidHeading: C.paidHeading, payouts: d.payouts.map((o) => `${calendarDay(o.paid_on)}: ${dollarsCents(o.amount_cents)} by ${METHOD_WORD[o.method] ?? o.method}, for drops from ${calendarDay(o.first_drop_on)} to ${calendarDay(o.last_drop_on)}`),
     bankHeading: C.bankHeading, bankIntro: C.bankIntro, bankHelp: C.bankHelp, bankSaved: C.bankSaved, bankOnFile: bank ? bankOnFile(bank) : null, mismatch: C.mismatch };
 }
+/** The printer's page (/print-job/[token]): the same words, files and one next step as the site. */
+export function printView(j: PrintJob) {
+  const C = PRINT_COPY, step = printStep(j), price = printPrice(j);
+  return { kind: 'printer' as const, tag: C.tag, title: `${j.number} for ${j.printer}`, step, cancelled: step === 'cancelled',
+    lead: step === 'cancelled' ? printStatus(j) : `${j.total.toLocaleString('en-CA')} pieces for the ${j.area} run, due ${calendarDay(j.due_on)}.`,
+    nextHeading: step === 'accept' ? C.accept : 'What is next', status: step === 'accept' ? null : printStatus(j), acceptHelp: C.acceptHelp, late: C.late,
+    price: price ? `${price}${j.ready_on ? `, ready ${calendarDay(j.ready_on)}` : ''}${j.tracking ? `, tracking ${j.tracking}` : ''}` : null,
+    initial: { cost: j.cost_cents ? (j.cost_cents / 100).toFixed(2) : '', ready_on: j.ready_on ?? j.due_on, note: j.printer_note ?? '' },
+    filesHeading: C.filesHeading, paper: j.paper ? `Paper and finish: ${j.paper}` : null,
+    lines: j.lines.map((l) => ({ label: l.label, spec: lineSpec(l) || 'Size as in the file', quantity: l.quantity.toLocaleString('en-CA'), file: l.file, file_name: `${l.label}.${({ 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg' } as Record<string, string>)[l.file_type ?? ''] ?? 'pdf'}`, file_size: l.file_bytes ? fileSize(l.file_bytes) : null })),
+    deliverHeading: C.deliverHeading, deliverTo: j.deliver_to, note: j.note };
+}
+export type PrintView = ReturnType<typeof printView>;
 export type ReferralView = ReturnType<typeof referralView>;
 export type DistributorView = ReturnType<typeof distributorView>;

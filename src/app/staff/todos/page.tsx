@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { day, Empty, Panel, Title, when } from '@/features/staff/ui'
 import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'
@@ -14,9 +15,9 @@ export default async function Todos() {
     <>
       <Live topics={['todos']} />
       <Title sub="Automatic To-dos close themselves when the work is done.">To do</Title>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-5">
-          {open.length === 0 ? <Empty>Nothing is waiting. New To-dos appear here on their own.</Empty> : (
+          {open.length === 0 ? <Empty>Nothing is waiting. New To-dos appear here on their own. <Link href="/staff" className="font-semibold text-brand-dark underline underline-offset-2">Overview</Link> shows what is next.</Empty> : (
             <ul className="space-y-2">
               {open.map((t) => (
                 <li key={t.id} data-testid="todo-row" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-4">

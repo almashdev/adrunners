@@ -38,6 +38,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |
 | `advertiser_change_request_received` | advertiser | transactional | An advertiser asks to move a slot, add an extra run, cancel, or change something | yes |
 | `advertiser_change_request_approved` | advertiser | transactional | Staff approve a change (a new run date or another change) | yes |
+| `advertiser_change_run_moved` | advertiser | transactional | Staff move a run to another date, or skip it and move its slots to another run (0092) | yes |
 | `advertiser_change_request_declined` | advertiser | transactional | Staff cannot make a change an advertiser asked for (with the reason) | yes |
 | `advertiser_extension_approved` | advertiser | transactional | Staff approve an extra run: a new slot in the campaign with its own quote | yes |
 | `advertiser_cancellation_confirmed` | advertiser | transactional | A slot is cancelled at the advertiser's request (at once when nothing was paid, or when staff approve it) | yes |
@@ -73,6 +74,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `distributor_statement_link` | distributor | transactional | An Admin sends a distributor the link to their statement (0056) | yes |
 | `distributor_payout_sent` | distributor | transactional | An Admin records a distributor payout as sent (0056) | yes |
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
+| `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0093) | yes |
+| `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0093) | yes |
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |

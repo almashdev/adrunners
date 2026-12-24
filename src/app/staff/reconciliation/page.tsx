@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PasteLines } from '@/features/recon/Paste'
 import { day, Empty, Panel, Table, td, Title } from '@/features/staff/ui'
@@ -33,7 +34,7 @@ export default async function Reconciliation() {
     <>
       <Live topics={['money']} />
       <Title sub={`${v.open_lines} bank lines to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}>Reconciliation</Title>
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           <Panel title="Bank lines">
             {v.lines.length === 0 ? <Empty>Paste the bank&apos;s lines to start. Each line is matched to a payment, a refund or a payout.</Empty> : (

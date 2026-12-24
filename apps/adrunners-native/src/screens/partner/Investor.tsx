@@ -66,7 +66,7 @@ export function SignInForm({ note }: { note?: 'sent' | 'out' | 'link' | null }) 
         <Button kind="quiet" title="Sign in with the link" onPress={() => acceptLink(pasted)} disabled={!pasted.trim()} />
       </Card>
       <Card>
-        <P>Referral partner or distributor? Paste the link from your email to keep your page in the app.</P>
+        <P>Referral partner, distributor or printer? Paste the link from your email to keep your page in the app.</P>
         <Field label="Paste your page link" value={partnerPaste} onChangeText={setPartnerPaste} autoCapitalize="none" autoCorrect={false} maxLength={600} />
         <Button kind="quiet" title="Open my page" onPress={() => acceptLink(partnerPaste)} disabled={!partnerPaste.trim()} />
       </Card>

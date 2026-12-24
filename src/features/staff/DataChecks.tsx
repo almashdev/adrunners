@@ -2,7 +2,8 @@ import '@almash/kit/data-checks/data-checks.css'
 import { readIssues, type DataIssue } from '@almash/kit/data-checks'
 import { DataCheckPopup } from '@almash/kit/data-checks/popup'
 import { RemindForm } from '@/features/choices/StaffForms'
-import { Act, sinput } from './Act'
+import { Act } from './Act'
+import { sinput } from './styles'
 
 // Data checks (REQ-029, kit data-checks): a warning is put off (Remind me later) or marked correct with the reason; a
 // blocking one has to be fixed. The reminder emails the person what to fix, once a day at most.

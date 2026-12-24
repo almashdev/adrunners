@@ -10,6 +10,16 @@
           "caption": "A run moves from Planned to Printing (Send to print), Out for delivery and Done (Mark as done)."
         },
         {
+          "caption": "Make the print order on the run's Print tab. It lists each approved proof, and the printer answers with a price on a private page.",
+          "points": [
+            "Agree the price, or ask for another",
+            "Press The prints are here when they arrive"
+          ]
+        },
+        {
+          "caption": "A date can move or be skipped under Date and notes. Every business on the run gets an email."
+        },
+        {
           "caption": "A run that is close and has bookings opens the To-do Run due.",
           "points": [
             "Check every slot has approved artwork"
@@ -99,14 +109,14 @@
   ],
   "questions": [
     {
-      "prompt": "What do you press when the pieces go to the printer?",
+      "prompt": "How do the approved proofs get to the printer?",
       "options": [
-        "Mark as done",
-        "Out for delivery",
-        "Send to print"
+        "By a text to the driver",
+        "With Out for delivery",
+        "On the run's print order"
       ],
       "answer": 2,
-      "explain": "Planned becomes Printing."
+      "explain": "Make the order on the run's Print tab and send it."
     },
     {
       "prompt": "What opens the Run due To-do?",
@@ -141,7 +151,7 @@
       "explain": "Only approved artwork is printed."
     },
     {
-      "prompt": "Who may press Save slots on a run?",
+      "prompt": "Who may change how many slots a run has?",
       "options": [
         "Operations and Admins",
         "The neighbourhood cat, if it asks nicely",

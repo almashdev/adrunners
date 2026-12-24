@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { NotForRole } from '@/features/staff/NotForRole'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PARTNER_KINDS, PAYOUT_METHOD } from '@/features/partners/model'
 import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
@@ -16,13 +18,14 @@ const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 // sets the rate, Finance approves the fees and prepares payouts, and an Admin records each payout sent by hand.
 export default async function ReferralPartners() {
   const staff = await requireStaff('/staff/referral-partners')
+  if (staff.role === 'ops') return <NotForRole title="Referral partners" who="Sales and Finance" />
   const d = await door<List>(staff, 'staff_read', 'referral_partners')
   const admin = staff.role === 'admin'
   return (
     <>
       <Live topics={['leads', 'money']} />
       <Title sub={`${d.pending} waiting for approval. Fees waiting for approval: ${dollarsCents(d.to_approve_cents)}. Approved, to pay: ${dollarsCents(d.owed_cents)}.`}>Referral partners</Title>
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="Partners">
           {d.rows.length === 0 ? <Empty>No referral partners yet. Businesses sign up on the Referral program page, or add one here.</Empty> : (
             <Table head={['Partner', 'State', 'Code and rate', 'Slots', 'Fees']} label="Referral partners">

@@ -12,14 +12,14 @@ import { getSecret, partnerApi, setSecret, type PartnerKind } from './session';
 // or from the partner portal; a page that loads is kept on the phone (Keychain or Keystore) so the portal is there next time.
 const BAD = 'This link has expired. Ask us for a new link.';
 
-function useToken(kind: PartnerKind, fromLink?: string) {
+export function useToken(kind: PartnerKind, fromLink?: string) {
   const [token, setToken] = useState<string | null | undefined>(fromLink);
   useEffect(() => { if (!fromLink) getSecret(kind).then(setToken); }, [kind, fromLink]);
   return token;
 }
-const keep = (kind: PartnerKind, token: string, fromLink?: string) => { if (fromLink) getSecret(kind).then((cur) => { if (cur !== token) setSecret(kind, token); }); };
+export const keep = (kind: PartnerKind, token: string, fromLink?: string) => { if (fromLink) getSecret(kind).then((cur) => { if (cur !== token) setSecret(kind, token); }); };
 
-function Expired({ kind }: { kind: PartnerKind }) {
+export function Expired({ kind }: { kind: PartnerKind }) {
   return <Screen><Empty title="This page is not available" body={BAD} /><Button kind="quiet" title="Remove it from this phone" onPress={() => setSecret(kind, null)} /></Screen>;
 }
 

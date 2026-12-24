@@ -2,6 +2,15 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25', date: '2026-12-25', summary: 'A tidier portal, a run calendar and print orders.',
+    items: [
+      'The menu has up to seven groups with a number for what waits. Search finds a booking number, a business or a page.',
+      'Overview starts with what to do next, most urgent first. Each row opens the exact place.',
+      'A booking shows how far it is, its one next step and the price filled in.',
+      'Runs is a calendar. Add, move or skip a date, and the businesses on it are told by email.',
+      'Print orders go to your printer with a private link. They send a price, you agree it, and the bill waits for an Admin.',
+      'Leads are listed hottest first with the reason.'
+    ] },
   { release: 'p2026-12-24', date: '2026-12-24', summary: 'Repeat advertisers save on new quotes by themselves.',
     items: [
       'Three paid slots in 12 months take 5 percent off each new quote, six take 8 percent. Admin changes the steps in Settings.',

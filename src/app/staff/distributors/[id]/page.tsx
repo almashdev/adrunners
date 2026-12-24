@@ -1,6 +1,8 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { notFound } from 'next/navigation'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PAYOUT_METHOD } from '@/features/partners/model'
 import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
@@ -25,6 +27,7 @@ const DROP: Record<string, string> = { recorded: 'To confirm', confirmed: 'Confi
 export default async function DistributorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const staff = await requireStaff(`/staff/distributors/${id}`)
+  if (staff.role === 'sales') return <NotForRole title="Distributor" who="Operations and Finance" />
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
   const v = await door<View>(staff, 'staff_read', 'distributor', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
   if (!v) notFound()
@@ -41,7 +44,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
       <p className="mb-2 text-sm"><Link href="/staff/distributors" className="text-brand-dark underline underline-offset-2">All distributors</Link></p>
       <Title sub={<span className="flex items-center gap-2"><Badge status={d.status === 'active' ? 'approved' : d.status} /> {dollarsCents(d.rate_per_1000_cents)} per 1,000 doors</span>}>{d.name}</Title>
       <StaffDataChecks issues={v.data_checks} who={d.name} subject="distributor" subjectId={d.id} canRemind={!!(d.email || d.payout_email)} />
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           <Panel title="Details">
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{facts.filter((f): f is [string, string] => !!f[1]).map(([k, val]) => <div key={k}><dt className={lbl}>{k}</dt><dd className="text-sm text-black break-words">{val}</dd></div>)}</dl>

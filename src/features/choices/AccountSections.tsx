@@ -5,7 +5,8 @@ import { saveExtras } from '@/server/actions/choices'
 import { rpc } from '@/server/db'
 import { dollarsCents } from '@/lib/money'
 import { DataChecks, TermsPopup, type DataCheck, type TermsPending } from './Popups'
-import { field, SelfForm } from './SelfForm'
+import { SelfForm } from './SelfForm'
+import { field } from './styles'
 
 /** The pop-ups at the top of an account page: the updated terms first, then the details to fix. Nothing for a visitor. */
 export async function AccountTop() {

@@ -2,10 +2,11 @@ import { createHash } from 'node:crypto';
 import { documentGet, investorCookie, investorMe, investorLibrary, investorNoticesRead, linkGet, signInPost, signOutPost, type InvestorMe } from '@almash/kit/investor';
 import { bearerToken } from '@/features/mobile/contract';
 import { PARTNER_TOKEN, readBank, readDocumentId, readInvestorEmail, readInvestorLink, readPartnerToken } from '@/features/mobile/partner-input';
-import { distributorView, investorDocuments, investorHome, investorUpdates, referralView, type BankData, type DistributorData, type ReferralData } from '@/features/mobile/partner-views';
+import { distributorView, investorDocuments, investorHome, investorUpdates, printView, referralView, type BankData, type DistributorData, type ReferralData } from '@/features/mobile/partner-views';
 import { BUSINESS, investorDeps, investorFeedItems } from '../investor';
 import { saveDistributorBank } from '../distributor-bank';
 import { rpc } from '../db';
+import { printJob, printJobAct } from '../print-job';
 import { readJson } from '../request';
 import type { MobileCtx, MobileModule } from './ctx';
 
@@ -30,6 +31,18 @@ const location = (r: Response) => r.headers.get('location') ?? '';
 export const partnerModule: MobileModule = async (ctx) => {
   const key = `${ctx.route.method} ${ctx.route.path}`;
   if (!key.includes(' /investor/') && !key.includes(' /partner/')) return null;
+  if (key === 'POST /partner/print/act') {
+    // a form with an optional photo: its size is checked before any byte is read, the rest in src/server/print-job.ts
+    const size = Number(ctx.req.headers.get('content-length') ?? '0');
+    if (!size || size > 12 * 1024 * 1024 + 64 * 1024) return ctx.fail('The photo is larger than 12 MB.', 'bad_request', 413);
+    if (!(ctx.req.headers.get('content-type') ?? '').startsWith('multipart/form-data')) return ctx.fail('That could not be read. Try again.', 'bad_request', 400);
+    const form = await ctx.req.formData().catch(() => null);
+    if (!form) return ctx.fail('That could not be read. Try again.', 'bad_request', 400);
+    const get = (k: string) => { const v = form.get(k); return typeof v === 'string' ? v : ''; };
+    const photo = form.get('photo');
+    const r = await printJobAct(readPartnerToken({ token: get('token') }) ?? '', get, photo instanceof File ? photo : null, ctx.req.headers);
+    return r.ok ? ctx.ok({}) : ctx.fail(r.message, r.status === 404 ? 'not_found' : r.status === 429 ? 'rate' : 'refused', r.status);
+  }
   const body = ctx.route.method === 'POST' ? await readJson(ctx.req) : null;
   switch (key) {
     case 'POST /investor/link': {
@@ -85,12 +98,18 @@ export const partnerModule: MobileModule = async (ctx) => {
       if (!token) return ctx.fail(TOKEN_BAD, 'not_found', 404);
       if (await rpc('referral_portal', { p_token: token })) return ctx.ok({ kind: 'referral' });
       if (await rpc('distributor_portal', { p_token: token })) return ctx.ok({ kind: 'distributor' });
+      if (await printJob(token)) return ctx.ok({ kind: 'printer' });
       return ctx.fail(TOKEN_BAD, 'not_found', 404);
     }
     case 'POST /partner/referral': {
       const token = readPartnerToken(body);
       const d = token ? await rpc<ReferralData | null>('referral_portal', { p_token: token }) : null;
       return d ? ctx.ok(referralView(d, ctx.origin)) : ctx.fail(TOKEN_BAD, 'not_found', 404);
+    }
+    case 'POST /partner/print': {
+      const token = readPartnerToken(body);
+      const j = token ? await printJob(token) : null;
+      return j ? ctx.ok(printView(j)) : ctx.fail(TOKEN_BAD, 'not_found', 404);
     }
     case 'POST /partner/distributor': {
       const token = readPartnerToken(body);

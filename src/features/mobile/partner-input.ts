@@ -16,10 +16,10 @@ export function readInvestorLink(b: unknown): string | null {
   if (m) return m[1]!;
   return SESSION.test(v) ? v : null;
 }
-/** A partner link token from what was pasted or opened: the 64 hex characters after /my-partner/ or /my-statement/, or the bare token. */
+/** A partner link token from what was pasted or opened: the 64 hex characters after /my-partner/, /my-statement/ or /print-job/, or the bare token. */
 export function readPartnerToken(b: unknown): string | null {
   const v = typeof obj(b).token === 'string' ? (obj(b).token as string).trim().slice(0, 600) : '';
-  const m = /\/(?:my-partner|my-statement)\/([0-9a-f]{64})(?![0-9a-f])/.exec(v);
+  const m = /\/(?:my-partner|my-statement|print-job)\/([0-9a-f]{64})(?![0-9a-f])/.exec(v);
   if (m) return m[1]!;
   return PARTNER_TOKEN.test(v) ? v : null;
 }

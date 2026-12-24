@@ -45,5 +45,6 @@ export const FILES = {
   disputeKit: (id: string) => `/staff/ops/dispute/${seg(id)}/kit`,
   flyer: (id: string) => `/staff/ops/partner/${seg(id)}/flyer`,
   artwork: (id: string) => `/staff/ops/artwork/${seg(id)}/file`,
+  printPhoto: (id: string) => `/staff/ops/print/${seg(id)}/photo`,
   document: (id: string) => `/staff/ops/document/${seg(id)}/file`
 };
