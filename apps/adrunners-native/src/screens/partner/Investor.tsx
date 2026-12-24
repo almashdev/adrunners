@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { BRAND } from '../../brand';
 import { go, goBack } from '../../nav';
-import { Badge, Button, Card, Field, H1, Note, P, Pressy, Screen, success, useTheme } from '../../ui';
+import { Badge, Button, Card, Field, Group, H1, Header, Note, P, Pressy, Row, Screen, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { DocSection, FeedRow } from './api';
@@ -140,15 +140,13 @@ export function InvestorHome(_p: RouteProps) {
   const o = useDocOpener();
   if (token === null || (err && err.code === 'auth')) return <SignInForm />;
   const rows: PageRow[] = data ? [
-    { key: 'hi', node: <View style={{ gap: space.s }}><H1>{data.title}</H1><P quiet>{data.lead}</P></View> },
     ...(o.err ? [{ key: 'oe', node: <Note kind="bad">{o.err}</Note> }] : []),
-    { key: 'docs-h', node: <Heading>Latest documents</Heading> },
     ...sectionRows(limitSections(data.sections, data.latestLimit), o, 'The documents are being prepared. Each one is emailed to you as it is added.'),
     { key: 'all', node: <Button kind="quiet" title="Every document" onPress={() => go('/investor/documents')} /> },
     ...feedRows(data.feedHeading, null, data.feed, FEED_EMPTY),
     { key: 'every', node: <Button kind="quiet" title="Every update" onPress={() => go('/investor/updates')} /> }
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={data ? <Header title={data.title} lead={'lead' in data ? String(data.lead) : undefined} /> : null} rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /investor/documents */
@@ -157,18 +155,15 @@ export function InvestorDocuments(_p: RouteProps) {
   const fn = useCallback(() => partnerApi.investorDocuments(), []);
   const { data, err, reload } = useLoad(fn, endSession);
   const o = useDocOpener();
-  const [q, setQ] = useState<string | null>(null);
+  const [q, setQ] = useState('');
   if (token === null || (err && err.code === 'auth')) return <SignInForm />;
-  const needle = (q ?? '').trim().toLowerCase();
+  const needle = q.trim().toLowerCase();
   const sections = data ? data.sections.map((s) => ({ ...s, items: s.items.filter((i) => !needle || i.title.toLowerCase().includes(needle)) })).filter((s) => s.items.length) : [];
   const rows: PageRow[] = data ? [
-    { key: 'h', node: <View style={{ gap: space.s }}><H1>{data.title}</H1><P quiet>{data.lead}</P></View> },
-    ...(q !== null ? [{ key: 'q', node: <Field label="Search documents" value={q} onChangeText={setQ} autoFocus autoCapitalize="none" /> }] : []),
     ...(o.err ? [{ key: 'oe', node: <Note kind="bad">{o.err}</Note> }] : []),
     ...sectionRows(sections, o, data.empty)
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload}
-    hasSearch onSearch={() => setQ((v) => v ?? '')} actions={[{ id: 'search', label: 'Search' }]} onAction={(id) => { if (id === 'search') setQ((v) => v ?? ''); }} />;
+  return <PullPage header={data ? <Header title={data.title} lead={'lead' in data ? String(data.lead) : undefined} /> : null} rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} hasSearch search={q} onSearch={setQ} />;
 }
 
 /** /investor/updates */
@@ -179,7 +174,6 @@ export function InvestorUpdates(_p: RouteProps) {
   const o = useDocOpener();
   if (token === null || (err && err.code === 'auth')) return <SignInForm />;
   const rows: PageRow[] = data ? [
-    { key: 'h', node: <H1>{data.title}</H1> },
     ...(o.err ? [{ key: 'oe', node: <Note kind="bad">{o.err}</Note> }] : []),
     ...(data.notices.length ? [{ key: 'n', node: (
       <Card><Heading>{data.noticesHeading}</Heading>
@@ -190,7 +184,7 @@ export function InvestorUpdates(_p: RouteProps) {
       </Card>) }] : []),
     ...feedRows(data.feedHeading, data.feedLead, data.feed, data.empty)
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={data ? <Header title={data.title} lead={'lead' in data ? String(data.lead) : undefined} /> : null} rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** The investor's account tab: who is signed in and sign out. */
@@ -198,11 +192,12 @@ export function InvestorAccount() {
   const [busy, setBusy] = useState(false);
   return (
     <Screen>
-      <H1>Account</H1>
-      <Card>
-        <P>You are signed in to the {BRAND.name} investor portal on this phone.</P>
-        <Button kind="quiet" title="Sign out" busy={busy} onPress={async () => { setBusy(true); await partnerApi.investorSignOut(); await setSecret('investor', null); setBusy(false); }} />
-      </Card>
+      <Header title="Account" lead={`You are signed in to the ${BRAND.name} investor portal on this phone.`} />
+      <Group>
+        <Row icon="file-text" title="Documents" onPress={() => go('/investor/documents')} />
+        <Row icon="newspaper" title="Updates" onPress={() => go('/investor/updates')} last />
+      </Group>
+      <Button kind="quiet" icon="log-out" title="Sign out" busy={busy} onPress={async () => { setBusy(true); await partnerApi.investorSignOut(); await setSecret('investor', null); setBusy(false); }} />
     </Screen>
   );
 }

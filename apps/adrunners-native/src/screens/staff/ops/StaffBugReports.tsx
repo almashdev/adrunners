@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Badge, Button, Card, Field, H2, Note, P, success } from '../../../ui';
+import { Badge, Button, Card, Columns, Field, H2, Note, P, Picks, success } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { when } from '../words';
@@ -27,9 +27,7 @@ function Triage({ r, statuses, done }: { r: Report; statuses: Record<string, str
   }
   return (
     <Panel title="Triage">
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-        {Object.entries(statuses).map(([k, label]) => <Button key={k} title={label} kind={status === k ? 'primary' : 'quiet'} onPress={() => setStatus(k)} />)}
-      </View>
+      <Picks label="Status" value={status} onChange={setStatus} options={Object.entries(statuses).map(([id, label]) => ({ id, label }))} />
       <Field label="Notes" value={note} onChangeText={setNote} multiline maxLength={8000} />
       <Field label="Fixed in" value={fixed} onChangeText={setFixed} maxLength={40} />
       <Button title="Save" busy={busy} onPress={save} />
@@ -58,7 +56,7 @@ export function StaffBugReports({ path }: RouteProps) {
         );
         const r = d as Report & Data;
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <P quiet>{`${r.number}: ${d.severities[r.severity] ?? r.severity}, from ${r.reporter?.name ?? 'staff'}, ${when(r.created_at)}, on ${r.page_path}`}</P>
             <Badge>{d.statuses[r.status] ?? r.status}</Badge>
             <Panel title="What happened">
@@ -73,7 +71,7 @@ export function StaffBugReports({ path }: RouteProps) {
             </Panel>
             <Panel title="Browser"><Facts rows={Object.entries(r.context ?? {}).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)])} /></Panel>
             {d.can_triage ? <Triage r={r} statuses={d.statuses} done={reload} /> : null}
-          </View>
+          </Columns>
         );
       }}
     </OpsPage>

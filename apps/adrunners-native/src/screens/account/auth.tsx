@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import * as Device from 'expo-device';
 import { go } from '../../nav';
 import { authChanged } from '../../nav';
 import { api, platform, setToken } from '../../session';
-import { Button, Field, H1, Note, P, success, useTheme } from '../../ui';
-import { space, type } from '../../theme';
+import { Button, Field, H1, Note, P, Segmented, success, TextLink } from '../../ui';
+import { space } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Loading, Missing, Page, Says, useLoad, type Said } from './controls';
 import { queryOf, safeNext, signUpMissing, EMAIL } from './util';
@@ -23,8 +23,6 @@ function useFinish() {
     nav.dispatch(StackActions.replace('Route', { path: next }));
   };
 }
-
-const LinkText = ({ children, onPress }: { children: string; onPress: () => void }) => { const { c } = useTheme(); return <Text accessibilityRole="link" onPress={onPress} style={{ color: c.ink, fontSize: type.body, fontWeight: '600', textDecorationLine: 'underline', minHeight: 44, paddingVertical: 10 }}>{children}</Text>; };
 
 export function SignInScreen({ path }: RouteProps) {
   const q = queryOf(path), next = safeNext(q.next);
@@ -60,19 +58,16 @@ export function SignInScreen({ path }: RouteProps) {
       {opts.busy && !o ? <Loading /> : o && !o.open ? <Note kind="warn">Accounts open soon. Until then, follow your request with the link in your confirmation email.</Note> : (
         <View style={{ gap: space.m }}>
           {o?.password && o.link ? (
-            <View style={{ flexDirection: 'row', gap: space.s }}>
-              <View style={{ flex: 1 }}><Button kind={mode === 'password' ? 'primary' : 'quiet'} title="Password" onPress={() => setMode('password')} /></View>
-              <View style={{ flex: 1 }}><Button kind={mode === 'link' ? 'primary' : 'quiet'} title="Email me a link" onPress={() => setMode('link')} /></View>
-            </View>) : null}
+            <Segmented label="How to sign in" value={mode} onChange={setMode} options={[{ id: 'password', label: 'Password' }, { id: 'link', label: 'Email me a link' }]} />) : null}
           <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} inputMode="email" maxLength={254} enterKeyHint={mode === 'password' ? 'next' : 'go'} />
           {mode === 'password' ? <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" maxLength={200} enterKeyHint="go" onSubmitEditing={signIn} /> : null}
           <Says said={said} />
           <Button title={mode === 'password' ? 'Sign in' : 'Email me a sign-in link'} onPress={mode === 'password' ? signIn : sendLink} busy={busy} />
-          {mode === 'password' ? <LinkText onPress={() => go('/reset-password')}>Forgot your password</LinkText> : null}
+          {mode === 'password' ? <TextLink onPress={() => go('/reset-password')}>Forgot your password</TextLink> : null}
         </View>)}
       <P quiet>New here?</P>
-      <LinkText onPress={() => go('/sign-up')}>Create an account</LinkText>
-      <LinkText onPress={() => go('/request')}>Send a slot request first</LinkText>
+      <TextLink onPress={() => go('/sign-up')}>Create an account</TextLink>
+      <TextLink onPress={() => go('/request')}>Send a slot request first</TextLink>
     </Page>
   );
 }
@@ -108,7 +103,7 @@ export function SignUpScreen(_: RouteProps) {
           <Button title="Create my account" onPress={send} busy={busy} />
         </View>)}
       <P quiet>Already have an account?</P>
-      <LinkText onPress={() => go('/sign-in')}>Sign in</LinkText>
+      <TextLink onPress={() => go('/sign-in')}>Sign in</TextLink>
     </Page>
   );
 }
@@ -130,7 +125,7 @@ export function ResetPasswordScreen(_: RouteProps) {
       <Says said={said} />
       <Button title="Send the link" onPress={send} busy={busy} />
       <P quiet>Remembered it?</P>
-      <LinkText onPress={() => go('/sign-in')}>Sign in</LinkText>
+      <TextLink onPress={() => go('/sign-in')}>Sign in</TextLink>
     </Page>
   );
 }

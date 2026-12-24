@@ -1,52 +1,55 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { Linking } from 'react-native';
 import { go } from '../nav';
-import { api, biometricOn, setBiometric, setToken } from '../session';
-import { turnOffAlerts, turnOnAlerts } from '../push';
-import { Button, Card, H1, Note, P, Screen, success, useTheme } from '../ui';
-import { space } from '../theme';
-import { Choices } from './Choices';
+import { api, biometricOn, BUILD, setBiometric, setToken } from '../session';
+import { alertsOn, turnOffAlerts, turnOnAlerts } from '../push';
+import { Button, Card, Columns, Group, Header, Note, Row, Screen, Small, success, SwitchRow } from '../ui';
 import { Details } from './Details';
 
 // Settings: phone alerts, the email, alert and text choices, details to fix and rewards, unlock, the staff portal for team
 // members, delete my account (a native screen, as the stores require it to be reachable from the app), sign out.
 export function Settings({ signedOut }: { signedOut: () => void }) {
-  const { c } = useTheme();
   const [bio, setBio] = useState(false);
-  const [msg, setMsg] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
-  const [sub, setSub] = useState<'main' | 'choices' | 'details'>('main');
-  useEffect(() => { biometricOn().then(setBio); }, []);
-  if (sub === 'choices') return <Choices back={() => setSub('main')} />;
-  if (sub === 'details') return <Details back={() => setSub('main')} />;
+  const [alerts, setAlerts] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'bad'; text: string; settings?: boolean } | null>(null);
+  const [details, setDetails] = useState(false);
+  useEffect(() => { biometricOn().then(setBio); alertsOn().then(setAlerts).catch(() => {}); }, []);
+  if (details) return <Details back={() => setDetails(false)} />;
+  async function flip(v: boolean) {
+    if (busy) return;
+    setBusy(true); setAlerts(v); setMsg(null);
+    if (v) { const r = await turnOnAlerts(); setAlerts(r.ok); setMsg({ kind: r.ok ? 'ok' : 'bad', text: r.message, settings: r.settings }); if (r.ok) success(); }
+    else { await turnOffAlerts(); setMsg({ kind: 'ok', text: 'Alerts are off for this phone.' }); }
+    setBusy(false);
+  }
+  async function signOut() { setBusy(true); await turnOffAlerts().catch(() => {}); await api.signOut(); await setToken(null); signedOut(); }
   return (
-    <ScrollView>
-      <Screen scroll={false}>
-        <H1>Settings</H1>
+    <Screen>
+      <Header title="Settings" />
+      {msg ? <Note kind={msg.kind}>{msg.text}</Note> : null}
+      {msg?.settings ? <Button kind="quiet" icon="settings" title="Open the phone settings" onPress={() => Linking.openSettings()} /> : null}
+      <Columns>
         <Card>
-          <P>Phone alerts</P>
-          <Button title="Turn alerts on" onPress={async () => { const r = await turnOnAlerts(); setMsg({ kind: r.ok ? 'ok' : 'bad', text: r.message }); if (r.ok) success(); }} />
-          <Button kind="quiet" title="Stop alerts on this phone" onPress={async () => { await turnOffAlerts(); setMsg({ kind: 'ok', text: 'Alerts are off for this phone.' }); }} />
+          <SwitchRow icon="bell-ring" label="Alerts on this phone" detail="Quotes, proofs and run updates as they happen" value={alerts} disabled={busy} onChange={(v) => void flip(v)} />
+          <SwitchRow icon="fingerprint" label="Unlock with Face ID or fingerprint" detail="Asks again after a minute away" value={bio} onChange={async (v) => { if (await setBiometric(v)) setBio(v); else setMsg({ kind: 'bad', text: 'Set up Face ID or a fingerprint in your phone settings first.' }); }} />
         </Card>
-        <Card>
-          <Button kind="quiet" title="What we send you: email, alerts, texts" onPress={() => setSub('choices')} />
-          <Button kind="quiet" title="Details to fix and rewards" onPress={() => setSub('details')} />
-        </Card>
-        <Card>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>
-            <Text style={{ flex: 1, fontSize: 16, color: c.text }}>Unlock with Face ID or fingerprint</Text>
-            <Switch value={bio} onValueChange={async (v) => { if (await setBiometric(v)) setBio(v); }} accessibilityLabel="Unlock with Face ID or fingerprint" />
-          </View>
-        </Card>
-        {msg ? <Note kind={msg.kind}>{msg.text}</Note> : null}
-        <Card>
-          <Button kind="quiet" title="Help and the advertiser guide" onPress={() => go('/guide')} />
-          <Button kind="quiet" title="Privacy" onPress={() => go('/privacy')} />
-          <Button kind="quiet" title="Terms" onPress={() => go('/terms')} />
-          <Button kind="quiet" title="Team members: open the staff portal" onPress={() => go('/staff')} />
-          <Button kind="quiet" title="Delete my account" onPress={() => go('/account')} />
-          <Button kind="quiet" title="Sign out" onPress={async () => { await api.signOut(); await setToken(null); signedOut(); }} />
-        </Card>
-      </Screen>
-    </ScrollView>
+        <Group title="Your account">
+          <Row icon="circle-user" title="Account" detail="Your details, artwork, receipts and documents" onPress={() => go('/account')} />
+          <Row icon="sliders-horizontal" title="What we send you" detail="Email, alerts and texts by topic" onPress={() => go('/account/notifications')} />
+          <Row icon="gift" title="Details to fix and rewards" onPress={() => setDetails(true)} />
+          <Row icon="trash-2" title="Delete my account" onPress={() => go('/account?delete=1')} last />
+        </Group>
+        <Group title="Help">
+          <Row icon="book-open" title="Advertiser guide" onPress={() => go('/guide')} />
+          <Row icon="mail" title="Contact us" onPress={() => go('/contact')} />
+          <Row icon="shield-check" title="Privacy" onPress={() => go('/privacy')} />
+          <Row icon="file-text" title="Terms" onPress={() => go('/terms')} />
+          <Row icon="lock" title="Team members: staff portal" onPress={() => go('/staff')} last />
+        </Group>
+      </Columns>
+      <Button kind="quiet" icon="log-out" title="Sign out" busy={busy} onPress={signOut} />
+      <Small>{`App build ${BUILD}`}</Small>
+    </Screen>
   );
 }

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Button, Columns, P, Pair } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -23,7 +23,7 @@ export function StaffApprovals({ path }: RouteProps) {
       {({ rows, changes }, reload, me) => {
         const waiting = rows.filter((a) => a.status === 'waiting'), past = rows.filter((a) => a.status !== 'waiting');
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <Panel title="Changes asked by advertisers">
               {changes.length === 0 ? <P quiet>Nothing is waiting. New requests appear here on their own.</P> : changes.map((c) => (
                 <View key={c.id} style={{ gap: space.xs }}>
@@ -37,14 +37,14 @@ export function StaffApprovals({ path }: RouteProps) {
                   <Line sub={`${a.reason}. Asked by ${a.asked_by ?? 'staff'}, ${when(a.created_at)}`}>{`${a.number}${a.business_name ? `, ${a.business_name}` : ''}: refund ${dollarsCents(a.amount_cents)}`}</Line>
                   <Button kind="quiet" title="Open the slot booking" onPress={() => go(`/staff/bookings/${a.booking_id}`)} />
                   {me.role === 'admin' && a.asked_by_id !== me.id ? (
-                    <>
+                    <Pair>
                       <ActButton kind="primary" label="Approve and refund" name="refund_decide" p={{ id: a.id, approve: 'true' }} confirm={`Refund ${dollarsCents(a.amount_cents)} to the card now.`} onDone={reload} />
                       <ActButton label="Decline" name="refund_decide" p={{ id: a.id, approve: 'false' }} confirm="Decline this refund." onDone={reload} />
-                    </>) : <P quiet>{a.asked_by_id === me.id ? 'You asked: another Admin approves it.' : 'An Admin decides.'}</P>}
+                    </Pair>) : <P quiet>{a.asked_by_id === me.id ? 'You asked: another Admin approves it.' : 'An Admin decides.'}</P>}
                 </View>))}
             </Panel>
             {past.length > 0 ? <Panel title="Decided">{past.map((a) => <P key={a.id} quiet>{`${a.number}: ${dollarsCents(a.amount_cents)}, ${APPROVAL_WORD[a.status] ?? a.status}${a.decided_by ? ` by ${a.decided_by}` : ''}${a.error ? ` (${a.error})` : ''}`}</P>)}</Panel> : null}
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

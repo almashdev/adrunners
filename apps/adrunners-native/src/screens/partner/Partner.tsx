@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Share, View } from 'react-native';
-import { Button, Card, Empty, Field, H1, Note, P, Screen, success } from '../../ui';
+import { Button, Card, Empty, Field, H1, Header, Note, P, Screen, success } from '../../ui';
 import { space } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { DistributorPage, ReferralPage } from './api';
@@ -30,11 +30,9 @@ export function ReferralBody({ token, fromLink }: { token: string; fromLink?: st
   if (err?.code === 'not_found') return <Expired kind="referral" />;
   const d: ReferralPage | null = data;
   const rows: PageRow[] = d ? [
-    { key: 'h', node: <View style={{ gap: space.s }}><P quiet>{d.tag}</P><H1>{d.title}</H1><P>{d.lead}</P></View> },
-    { key: 't', node: <Tiles tiles={d.tiles} /> },
     { key: 'share', node: (
       <Card><Heading>{d.shareHeading}</Heading><P>{d.shareText}</P>
-        <Button title="Share my link" onPress={() => { Share.share({ message: d.link }).catch(() => undefined); }} /></Card>) },
+        <Button icon="share-2" title="Share my link" onPress={() => { Share.share({ message: d.link }).catch(() => undefined); }} /></Card>) },
     { key: 'refs', node: (
       <Card><Heading>{d.referralsHeading}</Heading>
         {d.rows.length === 0 ? <P quiet>{d.noReferrals}</P> : d.rows.map((r, i) => (
@@ -42,7 +40,7 @@ export function ReferralBody({ token, fromLink }: { token: string; fromLink?: st
       </Card>) },
     ...(d.payouts.length ? [{ key: 'paid', node: <Card><Heading>{d.paidHeading}</Heading><Lines lines={d.payouts} /></Card> }] : [])
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} /><Tiles tiles={d.tiles} /></> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /my-partner/[token] */
@@ -84,7 +82,6 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
   if (err?.code === 'not_found') return <Expired kind="distributor" />;
   const d: DistributorPage | null = data;
   const statement: PageRow[] = d ? [
-    { key: 't', node: <Tiles tiles={d.tiles} /> },
     { key: 'drops', node: (
       <Card><Heading>{d.dropsHeading}</Heading>
         {d.drops.length === 0 ? <P quiet>{d.noDrops}</P> : d.drops.map((r, i) => (
@@ -104,10 +101,9 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
       </Card>) }
   ] : [];
   const rows: PageRow[] = d ? [
-    { key: 'h', node: <View style={{ gap: space.s }}><P quiet>{d.tag}</P><H1>{d.title}</H1><P>{d.lead}</P></View> },
     ...(part !== 'bank' ? statement : []), ...(part !== 'statement' ? bank : [])
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} />{part !== 'bank' ? <Tiles tiles={d.tiles} /> : null}</> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /my-statement/[token] */

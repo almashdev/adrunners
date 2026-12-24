@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P, Photo, success, useTheme } from '../../../ui';
+import { Button, Note, P, Photo, Picks, success, useTheme } from '../../../ui';
 import { BRAND } from '../../../brand';
 import { radius, space, type } from '../../../theme';
 import type { AttemptResult, Scene, StudySection, Visual } from '@almash/kit/learn';
@@ -53,9 +53,9 @@ function Section({ slug }: { slug: string }) {
                 {s.questions.map((q, i) => {
                   const r = last?.results?.[i];
                   return (
-                    <View key={q.id} style={{ gap: space.xs }}>
-                      <Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{i + 1}. {q.prompt}</Text>
-                      {q.options.map((o, k) => <Button key={k} kind={pick[i] === k ? 'primary' : 'quiet'} title={o} onPress={() => setPick((p) => p.map((x, n) => (n === i ? k : x)))} />)}
+                    <View key={q.id} style={{ gap: space.s }}>
+                      <Text style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '700' }}>{i + 1}. {q.prompt}</Text>
+                      <Picks label={q.prompt} value={String(pick[i] ?? -1)} onChange={(k) => setPick((p) => p.map((x, n) => (n === i ? Number(k) : x)))} options={q.options.map((o, k) => ({ id: String(k), label: o }))} />
                       {r ? <Text style={{ color: r.right ? c.ok : c.bad, fontSize: type.small }}>{r.right ? 'Right last time.' : 'Wrong last time.'}{r.explain ? ` ${r.explain}` : ''}</Text> : null}
                     </View>);
                 })}

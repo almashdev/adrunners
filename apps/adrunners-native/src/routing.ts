@@ -37,3 +37,12 @@ export function resolveRoute(path: string, table: Table): Resolved {
 
 /** An address that leaves the app (another site, a phone number, a mail address), or null for a site path. */
 export const outside = (href: string): string | null => (/^(https?:|tel:|mailto:|sms:)/.test(href) ? href : null);
+
+/** The screen path of a link that opened the app, or null when it opens the app's start: the home page, and the staff sign-in's return (src/screens/staff/session.ts reads that one itself). */
+export function statePath(p: string): string | null {
+  const path = (p.split('#')[0] || '/').replace(/^(?!\/)/, '/');
+  const bare = path.split('?')[0]!;
+  if (bare === '/app/staff-callback') return null;
+  if (bare === '/' || bare === '') return p.includes('#') ? `/#${p.split('#')[1]}` : null;
+  return p.includes('#') ? `${path}#${p.split('#')[1]}` : path;
+}

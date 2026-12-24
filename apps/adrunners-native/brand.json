@@ -3,6 +3,7 @@
   "domain": "adrunners.ca",
   "scheme": "adrunners",
   "bundleId": "ca.adrunners.app",
+  "appleId": "",
   "buildHeader": "x-adrunners-build",
   "color": "#1872AD",
   "linkPrefixes": [

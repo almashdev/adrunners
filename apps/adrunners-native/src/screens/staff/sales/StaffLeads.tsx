@@ -1,6 +1,6 @@
 import { Linking, Text, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P, useTheme } from '../../../ui';
+import { Button, Note, P, Pair, useTheme } from '../../../ui';
 import { space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { StaffDetail } from '../StaffDetail';
@@ -58,9 +58,11 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
           <Text style={{ color: c.warn, fontSize: type.body, fontWeight: '600' }}>Repeat of {l.repeat_of_name ?? 'an open lead'}</Text>
           <ActButton label="Merge" name="lead_merge" p={{ id: l.id }} onDone={reload} />
         </View>) : null}
-      {l.email ? <Button kind="quiet" title="Email" onPress={() => Linking.openURL(`mailto:${l.email}`)} /> : null}
-      {l.phone && l.owner_id ? <Button kind="primary" title="Call on the shared line" onPress={call} /> : null}
-      {l.phone && line && role !== 'finance' ? <Button kind="quiet" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
+      <Pair>
+      {l.email ? <Button kind="quiet" icon="mail" title="Email" onPress={() => Linking.openURL(`mailto:${l.email}`)} /> : null}
+      {l.phone && l.owner_id ? <Button kind="quiet" icon="phone" title="Call" onPress={call} /> : null}
+      {l.phone && line && role !== 'finance' ? <Button kind="quiet" icon="message-circle" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
+      </Pair>
       {l.booking_id ? <Button kind="quiet" title="Open the request" onPress={() => go(`/staff/bookings/${l.booking_id}`)} /> : null}
       {said ? <Note kind="bad">{said}</Note> : null}
     </StaffDetail>

@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { P, Pressy } from '../../../ui';
+import { Card, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -18,15 +18,15 @@ export function StaffReferralPartners({ path }: RouteProps) {
   return (
     <OpsPage path={path.split('?')[0]!} title="Referral partners" topics={['leads', 'money']} load={load}>
       {(d, reload, me) => (
-        <View style={{ gap: space.m }}>
+        <Columns gap={space.m}>
           <P quiet>{`${d.pending} waiting for approval. Fees waiting for approval: ${dollarsCents(d.to_approve_cents)}. Approved, to pay: ${dollarsCents(d.owed_cents)}.`}</P>
           <Rows rows={d.rows} empty="No referral partners yet. Businesses sign up on the Referral program page, or add one here." render={(r) => (
-            <Pressy label={`Open ${r.business_name}`} onPress={() => go(`/staff/referral-partners/${r.id}`)}>
-              <View style={{ gap: space.xs, paddingVertical: space.s }}>
+            <Card label={`Open ${r.business_name}`} onPress={() => go(`/staff/referral-partners/${r.id}`)}>
+              <View style={{ gap: space.s }}>
                 <Line sub={`${PARTNER_KINDS[r.kind] ?? r.kind}${r.city ? `, ${r.city}` : ''}. ${r.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(r.created_at)}. Code ${r.code}, ${r.rate_text}. Slots ${r.slots}.${r.to_approve_cents ? ` To approve ${dollarsCents(r.to_approve_cents)}.` : ''}${r.owed_cents ? ` Owed ${dollarsCents(r.owed_cents)}.` : ''} Paid ${dollarsCents(r.paid_cents)}`}>{r.business_name}</Line>
                 <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(r.status)} /></View>
               </View>
-            </Pressy>)} />
+            </Card>)} />
           {me.role !== 'finance' ? (
             <Panel title="Add a partner">
               <ActForm title="Add the partner" action="referral_partner_save" onDone={reload} initial={{ kind: 'business', payout_method: 'etransfer', ...(me.role === 'admin' ? { flat: centsToDollars(d.defaults.flat_cents) } : {}) }}
@@ -35,7 +35,7 @@ export function StaffReferralPartners({ path }: RouteProps) {
                   { name: 'payout_method', label: 'Paid by', kind: 'select', options: opts(PAYOUT_METHOD) }, ...(me.role === 'admin' ? [{ name: 'flat', label: 'Fee per slot, dollars', kind: 'money' as const }] : [])]} />
               <P quiet>{me.role === 'admin' ? 'An Admin adds the partner as active and they get their link by email at once.' : 'The partner waits for an Admin to approve them and set the rate.'}</P>
             </Panel>) : null}
-        </View>)}
+        </Columns>)}
     </OpsPage>
   );
 }

@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Note, P } from '../../../ui';
+import { Columns, Note, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -34,7 +34,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
   const prepared = v.payouts.find((o) => o.status === 'prepared');
   const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0);
   return (
-    <View style={{ gap: space.m }}>
+    <Columns gap={space.m}>
       <View style={{ flexDirection: 'row' }}><StaffBadge status={d.status === 'active' ? 'approved' : d.status} /></View>
       <DataCheckCard issues={v.data_checks} subject="distributor" id={d.id} canRemind={!!(d.email || d.payout_email)} reload={reload} />
       <Panel title={d.name}>
@@ -105,6 +105,6 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
               { name: 'note', label: 'Staff note', kind: 'textarea', max: 2000 }]} />
         </Panel>) : null}
       {!ops && !money ? <Note kind="warn">You can read this page. Ask Operations or an Admin to change it.</Note> : null}
-    </View>
+    </Columns>
   );
 }

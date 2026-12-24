@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Field, Note, P } from '../../../ui';
+import { Button, Columns, Field, H3, Note, P, Pair } from '../../../ui';
+import { Choice } from '../../../pick';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { openInvestorVersion, opsApi, pickArtwork, uploadFile } from './native';
@@ -30,10 +31,7 @@ function DocForm({ item, kinds, next, onDone }: { item?: LibraryItem; kinds: Arr
     <View style={{ gap: space.s }}>
       {item ? null : (
         <>
-          <P quiet>Section</P>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-            {[...kinds, { key: '_new', label: 'A new section' }].map((k) => <Button key={k.key} kind={kind === k.key ? 'primary' : 'quiet'} title={k.label} onPress={() => setKind(k.key)} />)}
-          </View>
+          <Choice label="Section" value={kind} onChange={setKind} options={[...kinds, { key: '_new', label: 'A new section' }].map((k) => ({ id: k.key, label: k.label }))} />
           {kind === '_new' ? <Field label="New section name" value={kindLabel} onChangeText={setKindLabel} maxLength={60} /> : null}
           <Field label="Title" value={title} onChangeText={setTitle} maxLength={120} />
         </>)}
@@ -73,8 +71,10 @@ function Person({ v, onDone }: { v: InvestorAdmin['investors'][number]; onDone: 
     <View style={{ gap: space.xs }}>
       <Line sub={`${v.email}${v.last_seen_at ? `, last seen ${longDate(v.last_seen_at)}` : ', not signed in yet'}`}>{v.name}</Line>
       <View style={{ flexDirection: 'row' }}><StaffBadge status={v.status === 'active' ? 'approved' : v.status} /></View>
-      {v.status === 'active' ? <Button kind="quiet" title="Send sign-in link" onPress={() => run({ what: 'send_link', id: v.id, name: v.name })} /> : null}
-      <Button kind="quiet" title={v.status === 'active' ? 'Pause' : 'Let in again'} onPress={() => run({ what: 'save_investor', id: v.id, status: v.status === 'active' ? 'paused' : 'active' })} />
+      <Pair>
+        {v.status === 'active' ? <Button kind="quiet" title="Send sign-in link" onPress={() => run({ what: 'send_link', id: v.id, name: v.name })} /> : null}
+        <Button kind="quiet" title={v.status === 'active' ? 'Pause' : 'Let in again'} onPress={() => run({ what: 'save_investor', id: v.id, status: v.status === 'active' ? 'paused' : 'active' })} />
+      </Pair>
       <Said s={said} />
     </View>
   );
@@ -104,22 +104,22 @@ export function StaffInvestors({ path }: RouteProps) {
       {(d, reload) => {
         const kinds = d.library.kinds;
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <Panel title="Documents">
               <P quiet>A replacement is a new version: every earlier one stays here. Every active investor is emailed once per version.</P>
               {kinds.map((k) => (
                 <View key={k.key} style={{ gap: space.s }}>
-                  <P>{k.label}</P>
+                  <H3>{k.label}</H3>
                   {k.items.length ? k.items.map((i) => <Item key={i.id} i={i} kinds={kinds} onDone={reload} />) : <P quiet>Nothing in this section yet.</P>}
                 </View>))}
-              <Disclose title="Add a document" open={kinds.every((k) => !k.items.length)}><DocForm kinds={kinds} onDone={reload} /></Disclose>
+              <Disclose title="Add a document"><DocForm kinds={kinds} onDone={reload} /></Disclose>
             </Panel>
             <Panel title="People">
               <P quiet>An investor signs in with a one-time link emailed to them. Pausing or ending an investor signs them out at once.</P>
               {d.investors.map((v) => <Person key={v.id} v={v} onDone={reload} />)}
               <Disclose title="Add an investor"><AddInvestor onDone={reload} /></Disclose>
             </Panel>
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

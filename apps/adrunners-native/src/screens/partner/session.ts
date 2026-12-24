@@ -1,10 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
-import Constants from 'expo-constants';
 import { BRAND } from '../../brand';
 import { createPartnerApi } from './api';
 import { authChanged } from '../../nav';
-
-const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
+import { API_BASE, BUILD, transport } from '../../session';
 
 // The investor session and the referral partner and distributor links live in the Keychain or Keystore, each under its own key
 // (never the advertiser's). They are separate people with separate links: one phone can hold all three.
@@ -29,4 +27,4 @@ export async function heldKinds(): Promise<PartnerKind[]> {
   return out;
 }
 
-export const partnerApi = createPartnerApi(extra.apiBase ?? `${BRAND.site}/api/m/v1`, extra.build ?? 1, BRAND.buildHeader, () => getSecret('investor'));
+export const partnerApi = createPartnerApi(API_BASE, BUILD, BRAND.buildHeader, () => getSecret('investor'), transport(() => getSecret('investor'), () => setSecret('investor', null)));

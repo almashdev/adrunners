@@ -1,14 +1,13 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { H2, P } from '../../../ui';
+import { Card, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day } from '../words';
 import { ActForm, Line, OpsPage, Panel, Rows, StaffBadge } from './parts';
 import { centsToDollars, dollarsCents, opts, PAYOUT_METHOD } from './util';
-import { Pressy } from '../../../ui';
 
 interface Row { id: string; name: string; status: string; rate_per_1000_cents: number; payout_method: string; to_confirm: number; owed_cents: number; prepared: { id: string; amount_cents: number } | null; paid_cents: number }
 interface List { to_confirm: number; owed_cents: number; prepared_cents: number; default_rate: number; runs: Array<{ id: string; run_date: string; area: string }>; rows: Row[] }
@@ -27,16 +26,15 @@ function Body({ d, reload, role }: { d: List; reload: () => void; role: string }
   const admin = role === 'admin', ops = admin || role === 'ops';
   const active = d.rows.filter((r) => r.status !== 'ended');
   return (
-    <View style={{ gap: space.m }}>
-      <P quiet>{`${d.to_confirm} drops to confirm. Confirmed, not paid: ${dollarsCents(d.owed_cents)}. Prepared for an Admin to send: ${dollarsCents(d.prepared_cents)}.`}</P>
-      <H2>Distributors</H2>
+    <Columns gap={space.m}>
+      <P quiet>{`${d.to_confirm} ${d.to_confirm === 1 ? 'drop' : 'drops'} to confirm. Confirmed, not paid: ${dollarsCents(d.owed_cents)}. Prepared for an Admin to send: ${dollarsCents(d.prepared_cents)}.`}</P>
       <Rows rows={d.rows} empty="No distributors yet. Add the first one here." render={(r) => (
-        <Pressy label={`Open ${r.name}`} onPress={() => go(`/staff/distributors/${r.id}`)}>
-          <View style={{ gap: space.xs, paddingVertical: space.s }}>
+        <Card label={`Open ${r.name}`} onPress={() => go(`/staff/distributors/${r.id}`)}>
+          <View style={{ gap: space.s }}>
             <Line sub={`${PAYOUT_METHOD[r.payout_method] ?? r.payout_method}. ${dollarsCents(r.rate_per_1000_cents)} per 1,000 doors. To confirm ${r.to_confirm}.${r.owed_cents ? ` Owed ${dollarsCents(r.owed_cents)}.` : ''}${r.prepared ? ` Prepared ${dollarsCents(r.prepared.amount_cents)}.` : ''} Paid ${dollarsCents(r.paid_cents)}`}>{r.name}</Line>
             <View style={{ flexDirection: 'row' }}><StaffBadge status={r.status === 'active' ? 'approved' : r.status} /></View>
           </View>
-        </Pressy>)} />
+        </Card>)} />
       {ops ? (
         <>
           {active.length > 0 ? (
@@ -56,6 +54,6 @@ function Body({ d, reload, role }: { d: List; reload: () => void; role: string }
           </Panel>
         </>) : null}
       <P quiet>{d.runs.length ? `Next run: ${d.runs[0]!.area}, ${day(d.runs[0]!.run_date)}` : ''}</P>
-    </View>
+    </Columns>
   );
 }

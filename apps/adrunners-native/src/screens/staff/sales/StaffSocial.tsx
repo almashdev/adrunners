@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, channelName, formatName, monthName, planSummary, postActions, type SocialPlan, type SocialPost } from '@almash/kit/social/model';
-import { Button, Card, Empty, Enter, H2, P } from '../../../ui';
-import { space } from '../../../theme';
+import { Button, Card, Empty, Enter, H2, P, Picks } from '../../../ui';
 import { StaffBadge } from '../StaffBadge';
 import { StaffForm } from '../StaffForm';
 import { StaffGate } from '../StaffGate';
@@ -24,9 +23,7 @@ function Body() {
     <Page title="Content calendar" sub={SOCIAL_INTRO} busy={busy} onRefresh={reload} err={err} loaded={!!v}>
       {v ? (
         <>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-            {v.months.map((m) => <Button key={m} kind={m === v.month ? 'primary' : 'quiet'} title={monthName(m)} onPress={() => setMonth(m)} />)}
-          </View>
+          <Picks label="Month" value={v.month} onChange={setMonth} options={v.months.map((m) => ({ id: m, label: monthName(m) }))} />
           <ActButton label="Write next month's plan" name="social_act" p={{ what: 'plan', month: nextMonthFirst(new Date()) }} onDone={reload} />
           <H2>{monthName(v.month)}</H2>
           <Small>{planSummary(v)}</Small>

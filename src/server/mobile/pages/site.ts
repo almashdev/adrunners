@@ -193,7 +193,7 @@ export function menuPage(signedIn: boolean): ViewDoc {
   const account: Block = signedIn
     ? links([{ label: 'My account', href: '/account' }, { label: 'Notifications', href: '/account/notifications' }, { label: 'Password', href: '/account/password' }], 'My account')
     : links([{ label: 'Sign in', href: '/sign-in' }, { label: 'Create an account', href: '/sign-up' }], 'Your account');
-  return { title: '', path: signedIn ? '/__menu?in=1' : '/__menu', blocks: [account, ...groups, links(more, 'More')] };
+  return { title: '', path: signedIn ? '/__menu?in=1' : '/__menu', blocks: [account, ...groups, links(more, 'More'), links([{ label: 'Investor sign-in', href: '/investor/sign-in' }, { label: 'Staff portal', href: '/staff' }], 'Partners and team')] };
 }
 
 const site = async () => (await import('@/server/site')).siteData();

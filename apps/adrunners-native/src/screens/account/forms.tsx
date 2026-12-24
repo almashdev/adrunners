@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { go } from '../../nav';
-import { Button, Field, H2, Note, P, success, useTheme } from '../../ui';
-import { space, type } from '../../theme';
+import { Button, Field, H2, Note, P, success, TextLink } from '../../ui';
+import { space } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { dollars, EMAIL, requestMissing } from './util';
@@ -37,7 +37,6 @@ export function ContactForm(_: Props) {
   const [service, setService] = useState(''); const [message, setMessage] = useState(''); const [consent, setConsent] = useState(false);
   const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
   const all = [...missing, ...(service ? [] : ['the service you need'])];
-  const { c } = useTheme();
   async function send() {
     setTried(true);
     if (all.length) return;
@@ -52,7 +51,7 @@ export function ContactForm(_: Props) {
       <P quiet>Tell us about your business and the neighbourhoods you want to reach. We'll follow up with availability, campaign options, and pricing.</P>
       {fields}
       <Chips label="Service needed" value={service} onChange={setService} options={SERVICES.map((s) => ({ id: s, label: s }))} />
-      <Field label="Message (optional)" value={message} onChangeText={setMessage} multiline numberOfLines={4} maxLength={2000} style={{ minHeight: 100, textAlignVertical: 'top', color: c.text }} />
+      <Field label="Message (optional)" value={message} onChangeText={setMessage} multiline numberOfLines={4} maxLength={2000} />
       <Check label={MARKETING} value={consent} onChange={setConsent} />
       <Missing items={all} tried={tried} />
       <Says said={said} />
@@ -77,9 +76,9 @@ export function EstimateForm({ config, summary, onDone }: { config: EstimateConf
   return (
     <Section title="Submit Your Estimate as an Inquiry">
       <P quiet>We'll review your campaign configuration and follow up with confirmed pricing and availability.</P>
-      <KV k="Service Type" v={config.tab} /><KV k="Size" v={config.size} /><KV k="Colour" v={config.color} /><KV k="Sides" v={config.sides} /><KV k="Paper" v={config.paper} />
+      <View><KV k="Service Type" v={config.tab} /><KV k="Size" v={config.size} /><KV k="Colour" v={config.color} /><KV k="Sides" v={config.sides} /><KV k="Paper" v={config.paper} />
       <KV k="Print Quantity" v={config.printQuantity?.toLocaleString('en-CA')} /><KV k="Areas" v={config.areas?.join(', ')} /><KV k="Door Quantity" v={config.distQuantity?.toLocaleString('en-CA')} /><KV k="Frequency" v={config.frequency} />
-      {summary ? <KV k="Estimated total" v={dollars(summary.total)} strong /> : null}
+      {summary ? <KV k="Estimated total" v={dollars(summary.total)} strong /> : null}</View>
       {fields}
       <Check label={MARKETING} value={consent} onChange={setConsent} />
       <Missing items={missing} tried={tried} />
@@ -211,7 +210,6 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
     if (r.ok && r.data.token) { success(); go(`/my-request/${r.data.token}?sent=1`); } else setSaid({ kind: 'bad', text: r.ok ? 'We could not send that just now. Try again in a moment.' : r.error });
   }
   const months = [1, 2, 3, 6, 12].filter((n) => n <= o.months_max);
-  const { c } = useTheme();
   return (
     <View style={{ gap: space.l }}>
       <Chips label="Area" value={f.area} onChange={(v) => setF((p) => ({ ...p, area: v, run: '' }))} options={o.areas.map((a) => ({ id: a.slug, label: a.name }))} />
@@ -226,12 +224,12 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
       <View style={{ gap: space.xs }}>
         <Chips label="How many months" value={f.months} onChange={set('months')} options={months.map((n) => ({ id: String(n), label: n === 1 ? 'One run' : `${n} months, one run a month` }))} />
         <P quiet>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : 'Book two months or more and each slot costs less.'}</P>
-        <Text accessibilityRole="link" onPress={() => go('/bundles')} style={{ color: c.ink, fontWeight: '600', minHeight: 44, paddingVertical: 10 }}>How bundles work</Text>
+        <TextLink onPress={() => go('/bundles')}>How bundles work</TextLink>
       </View>
       <Field label="Promo code (optional)" value={f.promo} onChangeText={(v) => set('promo')(v.toUpperCase())} autoCapitalize="characters" maxLength={24} />
       <View>
         <Field label="Referral code (optional)" value={f.referral} onChangeText={set('referral')} autoCapitalize="characters" maxLength={12} />
-        <Text accessibilityRole="link" onPress={() => go('/partners')} style={{ color: c.ink, fontWeight: '600', minHeight: 44, paddingVertical: 10 }}>Our referral program</Text>
+        <TextLink onPress={() => go('/partners')}>Our referral program</TextLink>
       </View>
       <Chips label="Artwork" value={f.artwork} onChange={set('artwork')} options={[{ id: 'ready', label: 'I have print-ready artwork' }, { id: 'help', label: 'I need help with design' }]} />
       <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
@@ -242,12 +240,42 @@ export function RequestFormBody({ o, initial }: { o: RequestOptions; initial: { 
         <P quiet>If you do not finish, we send one reminder email with a link back to this form.</P>
       </View>
       <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
-      <Field label="Anything we should know (optional)" value={f.message} onChangeText={set('message')} multiline numberOfLines={3} maxLength={1500} style={{ minHeight: 88, textAlignVertical: 'top' }} />
+      <Field label="Anything we should know (optional)" value={f.message} onChangeText={set('message')} multiline numberOfLines={3} maxLength={1500} />
       <Check label="Add a campaign landing page for the QR code on my piece." value={f.landing} onChange={set('landing')} />
       <Check label={MARKETING} value={consent} onChange={setConsent} />
-      {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">Still needed:</Note>{missing.map((m) => <P key={m} quiet>{`• ${m}`}</P>)}</View> : null}
+      {tried && missing.length ? <Note kind="warn">{`Still needed: ${missing.join(', ')}.`}</Note> : null}
       <Says said={said} />
       <Button title={busy ? 'Sending your request' : 'Send slot request'} onPress={send} busy={busy} />
     </View>
+  );
+}
+
+const PARTNER_KINDS = [['print_shop', 'Print shop'], ['agency', 'Marketing agency'], ['association', 'Business association or BIA'], ['business', 'Local business'], ['other', 'Other']] as const;
+/** The referral program's sign-up of /partners: a pending partner for an Admin to approve. Same fields, same words as the website. */
+export function PartnerSignupForm(_: Props) {
+  const { f, fields, missing } = useContactFields(true);
+  const [kind, setKind] = useState<string>(''); const [city, setCity] = useState(''); const [message, setMessage] = useState('');
+  const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
+  const all = [...(kind ? [] : ['what kind of business']), ...missing];
+  async function send() {
+    setTried(true); setSaid(null);
+    if (all.length) return;
+    setBusy(true);
+    const r = await acct.lead({ kind: 'partner_signup', partner_kind: kind, business_name: f.business, name: f.name, email: f.email, phone: f.phone, city, message });
+    setBusy(false);
+    if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
+  }
+  if (done) return <Section title="Thank you. We have your details."><P quiet>A person on our team checks every sign-up and writes to you by email. Once we approve your business, you get your link, your code, a flyer with a QR code and a private page for your referrals.</P></Section>;
+  return (
+    <Section>
+      <Chips label="What kind of business" value={kind} onChange={setKind} options={PARTNER_KINDS.map(([id, label]) => ({ id: id as string, label }))} />
+      {fields}
+      <Field label="City (optional)" value={city} onChangeText={setCity} autoComplete="postal-address-locality" maxLength={80} />
+      <Field label="Anything we should know (optional)" value={message} onChangeText={setMessage} multiline numberOfLines={3} maxLength={1000} />
+      <Missing items={all} tried={tried} />
+      <Says said={said} />
+      <Button title="Send my sign-up" onPress={send} busy={busy} />
+      <P quiet>Signing up is free. Nothing is earned until we approve your business, and a slot earns only once it has run and is paid in full.</P>
+    </Section>
   );
 }

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Field, Note } from '../../../ui';
+import { Button, Columns, Field, Note, Segmented } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -17,12 +17,8 @@ function Publish({ onDone }: { onDone: () => void }) {
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
   return (
     <View style={{ gap: space.m }}>
-      <View style={{ flexDirection: 'row', gap: space.s }}>
-        <Button kind={audience === 'advertiser' ? 'primary' : 'quiet'} title="Advertisers" onPress={() => setAudience('advertiser')} />
-        <Button kind={audience === 'staff' ? 'primary' : 'quiet'} title="Staff" onPress={() => setAudience('staff')} />
-      </View>
+      <Segmented label="Who it is for" value={audience} onChange={setAudience} options={[{ id: 'advertiser', label: 'Advertisers' }, { id: 'staff', label: 'Staff' }]} />
       <FieldBox value={summary} onChange={setSummary} />
-      {summary.trim().length < 3 ? <Note kind="warn">Add what changed.</Note> : null}
       {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
       <Button title="Publish and email everyone" busy={busy} disabled={summary.trim().length < 3}
         onPress={async () => { setBusy(true); setSaid(null); const r = await opsApi.termsPublish(audience, summary.trim()); setBusy(false); if (r.ok) { setSaid({ ok: true, m: r.data.message }); setSummary(''); onDone(); } else setSaid({ ok: false, m: r.error }); }} />
@@ -39,10 +35,10 @@ export function StaffTerms({ path }: RouteProps) {
   return (
     <OpsPage path={path.split('?')[0]!} title="Updated terms" sub="The one-click pop-up for advertisers and staff. Each agreement is logged with the version and the time." load={load}>
       {(rows, reload) => (
-        <View style={{ gap: space.m }}>
+        <Columns gap={space.m}>
           <Panel title="Publish new terms"><Publish onDone={reload} /></Panel>
           <Rows rows={rows} empty="No versions yet." render={(r) => <Panel><Line sub={`${r.summary}. Published ${when(r.published_at)}. Agreed ${r.accepted}`}>{`${r.audience === 'staff' ? 'Staff' : 'Advertisers'}, version ${r.version}`}</Line></Panel>} />
-        </View>)}
+        </Columns>)}
     </OpsPage>
   );
 }

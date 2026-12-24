@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
 import { money, longDate } from '../../api';
-import { Button, Empty, Field, H1, Note, P, success, useTheme } from '../../ui';
+import { Button, Empty, Field, H1, Note, P, Row, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
@@ -87,7 +87,7 @@ function ChangeForm({ token, runs, paid, refund, onDone }: { token: string; runs
       <Chips label="What would you like?" value={kind} onChange={setKind} options={CHANGE_KINDS.filter(([k]) => k !== 'extra_run' || paid).map(([id, label]) => ({ id, label }))} />
       {kind === 'move_run' || kind === 'extra_run' ? (runs.length ? <Chips label="Run date" value={run} onChange={setRun} options={runs.map((x) => ({ id: x.id, label: x.label }))} /> : <P quiet>No other run in your area has room right now. Tell us under Something else and we find a date.</P>) : null}
       {kind === 'cancel' ? <P>{refund ? `By our cancellation terms, ${refund} comes back to you.` : 'Nothing was paid, so your request is cancelled at once.'}</P> : null}
-      <Field label={kind === 'other' ? 'What should we change?' : 'Anything we should know (optional)'} value={note} onChangeText={setNote} multiline numberOfLines={3} maxLength={1000} style={{ minHeight: 80, textAlignVertical: 'top' }} />
+      <Field label={kind === 'other' ? 'What should we change?' : 'Anything we should know (optional)'} value={note} onChangeText={setNote} multiline numberOfLines={3} maxLength={1000} />
       <Says said={said} />
       <Button kind={kind === 'cancel' ? 'quiet' : 'primary'} title={kind === 'cancel' ? 'Cancel this slot' : 'Send my request'} onPress={send} busy={busy} />
     </View>
@@ -111,9 +111,10 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
     <Page reload={m.load} busy={m.busy}>
       <H1>{sent ? 'Your request is in' : `Request ${r.number}`}</H1>
       {sent ? <Note kind="ok">Thanks. {r.reply_promise} We also sent this page to your email.</Note> : null}
-      <Section>{rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}</Section>
+      <Section><View>{rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}</View></Section>
       {r.quote_cents ? (
         <Section title={r.paid_at ? 'Your receipt' : 'Your quote'}>
+          <View>
           {r.base_cents && r.base_cents !== r.quote_cents ? <KV k="Slot price" v={money(r.base_cents)} /> : null}
           {r.bundle_cents > 0 ? <KV k="Bundle saving" v={`-${money(r.bundle_cents)}`} /> : null}
           {r.late_cents > 0 ? <KV k="Late booking" v={money(r.late_cents)} /> : null}
@@ -123,6 +124,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {r.paid_at ? <KV k="Paid" v={dayOf(r.paid_at)} /> : r.quote_expires_at ? <KV k="Pay by" v={dayOf(r.quote_expires_at)} /> : null}
           {!r.paid_at && r.paid_cents > 0 ? <><KV k="Paid so far" v={money(r.paid_cents)} /><KV k="Left to pay" v={money(r.balance_cents)} strong /></> : null}
           {r.refunded_cents > 0 ? <KV k="Refunded" v={money(r.refunded_cents)} /> : null}
+          </View>
           {r.quote_note && !r.paid_at ? <P>{r.quote_note}</P> : null}
           {r.promo_problem ? <Note kind="bad">Your code {r.promo_code}: {r.promo_problem} Take it off to pay the new total.</Note> : null}
           {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <P quiet>{`Your repeat advertiser saving takes off as much as the code ${r.promo_code} or more, so the code is not used here.`}</P> : null}
@@ -144,9 +146,8 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
         <Section title={`Campaign ${r.campaign.number}`}>
           <P quiet>Slots booked together share the bundle saving.</P>
           {r.campaign.slots.map((s) => (
-            <View key={s.number} style={{ paddingVertical: space.xs }}>
-              {s.token === token ? <Text style={{ color: c.text, fontWeight: '700' }}>{s.number} (this slot)</Text> : <Button kind="quiet" title={s.number} onPress={() => go(`/my-request/${s.token}`)} />}
-              <P quiet>{`${s.area ?? ''}${s.run_date ? `, ${longDate(s.run_date)}` : ''}, ${STATUS_WORDS[s.status] ?? s.status}`}</P>
+            <View key={s.number}>
+              <Row title={s.token === token ? `${s.number} (this slot)` : s.number} detail={[s.area, s.run_date ? longDate(s.run_date) : null, STATUS_WORDS[s.status] ?? s.status].filter(Boolean).join(', ')} last onPress={s.token === token ? undefined : () => go(`/my-request/${s.token}`)} />
             </View>))}
         </Section>) : null}
       {open || r.changes.length > 0 ? (
@@ -159,7 +160,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
             </View>))}
           {open && !waiting ? <ChangeForm token={token} paid={!!r.paid_at} refund={r.cancel_refund_cents ? money(r.cancel_refund_cents) : r.paid_cents > 0 ? money(0) : null} runs={r.runs.map((x) => ({ id: x.id, label: longDate(x.run_date) }))} onDone={m.load} /> : null}
         </Section>) : null}
-      {r.notices.length ? <Section title="Updates">{r.notices.map((n, i) => <KV key={i} k={n.title} v={dayOf(n.at)} />)}</Section> : null}
+      {r.notices.length ? <Section title="Updates"><View>{r.notices.map((n, i) => <KV key={i} k={n.title} v={dayOf(n.at)} />)}</View></Section> : null}
       <P quiet>{r.estimate_note} Upload artwork and see every request in your account. Questions? Write to {r.support_email}.</P>
       <Button kind="quiet" title="Your account" onPress={() => go('/account')} />
       <Button kind="quiet" title="Back to the AdRunners home page" onPress={() => go('/')} />
@@ -192,7 +193,7 @@ export function PayScreen({ params }: RouteProps) {
   return (
     <Page reload={v.load} busy={v.busy}>
       <H1>{d.mode === 'paid' ? 'You are booked' : 'Pay for your slot'}</H1>
-      <Section>{rows.map(([k, x]) => <KV key={k} k={k} v={x} strong={k === 'Total'} />)}</Section>
+      <Section><View>{rows.map(([k, x]) => <KV key={k} k={k} v={x} strong={k === 'Total'} />)}</View></Section>
       {d.mode === 'paid' ? (
         <Section><Note kind="ok">Paid: {total}. Slot {d.number} is booked on the run.</Note><P>Your receipt is on its way by email. Next, upload your artwork and approve the proof.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
       ) : d.mode === 'closed' ? (
@@ -233,7 +234,7 @@ export function ReviewScreen({ params }: RouteProps) {
           : !d.delivered ? <P>Your slot is not delivered yet. We email you the moment it is, with a link to come back here.</P>
           : said?.kind === 'ok' ? (<><Says said={said} />{url ? <Button kind="quiet" title="Share it publicly too" onPress={() => go(url)} /> : null}</>) : (<>
             <Chips label="How did the delivery go?" value={rating ? String(rating) : ''} onChange={(x) => setRating(Number(x))} options={[1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: `${n} ${n === 1 ? 'star' : 'stars'}` }))} />
-            <Field label="Anything to add? (optional)" value={body} onChangeText={setBody} multiline numberOfLines={4} maxLength={2000} style={{ minHeight: 100, textAlignVertical: 'top' }} />
+            <Field label="Anything to add? (optional)" value={body} onChangeText={setBody} multiline numberOfLines={4} maxLength={2000} />
             <Says said={said} />
             <Button title="Send my review" onPress={send} busy={busy} />
           </>)}

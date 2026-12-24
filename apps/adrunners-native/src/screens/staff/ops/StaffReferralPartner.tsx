@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Button, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -26,7 +26,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
         const prepared = v.payouts.find((o) => o.status === 'prepared');
         const toPay = v.earnings.filter((e) => e.status === 'approved' && !e.payout_id).reduce((s, e) => s + e.amount_cents, 0);
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(p.status)} /></View>
             <Panel title={p.business_name}>
               <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code], ['Link', `adrunners.ca/r/${p.code}`], ['Rate', p.rate_text],
@@ -82,7 +82,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
                     { name: 'staff_note', label: 'Staff note', kind: 'textarea', max: 2000 }]} />
                 {admin ? <P quiet>A new rate counts for new slots. A slot keeps the rate it was credited at.</P> : null}
               </Panel>) : null}
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

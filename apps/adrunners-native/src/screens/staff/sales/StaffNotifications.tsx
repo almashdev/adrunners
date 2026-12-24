@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Switch, Text, View } from 'react-native';
-import { Button, Card, Field, H2, Note, P, success, useTheme } from '../../../ui';
-import { space } from '../../../theme';
+import { Button, Card, Field, H2, Note, P, Pair, success, SwitchRow } from '../../../ui';
+import { Choice } from '../../../pick';
 import { StaffGate } from '../StaffGate';
 import { staffApi } from '../session';
 import { hhmm, notifyBody, notifyStart, timeOk, type NotifyView } from './sales';
@@ -15,7 +14,6 @@ export function StaffNotifications() {
   return <StaffGate path="/staff/notifications">{() => <Body />}</StaffGate>;
 }
 function Body() {
-  const { c } = useTheme();
   const { data: view, err, busy, reload } = useRead<NotifyView>('notify');
   const [on, setOn] = useState<Record<string, boolean>>({});
   const [pace, setPace] = useState<string>('instant');
@@ -44,24 +42,19 @@ function Body() {
               <H2>{t.label}</H2>
               <P quiet>{t.hint}{t.locked ? ' Always on: we must be able to reach you about this.' : ''}</P>
               {t.channels.map((ch) => (
-                <View key={ch} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m, minHeight: 44 }}>
-                  <Text style={{ color: c.text, fontSize: 16 }}>{CH[ch] ?? ch}</Text>
-                  <Switch value={!!on[`${t.topic}_${ch}`]} disabled={t.locked} onValueChange={(v) => setOn((o) => ({ ...o, [`${t.topic}_${ch}`]: v }))} accessibilityLabel={`${t.label} by ${(CH[ch] ?? ch).toLowerCase()}`} />
-                </View>))}
+                <SwitchRow key={ch} label={CH[ch] ?? ch} value={!!on[`${t.topic}_${ch}`]} disabled={t.locked} onChange={(v) => setOn((o) => ({ ...o, [`${t.topic}_${ch}`]: v }))} />))}
             </Card>))}
           <Card>
-            <H2>How often</H2>
-            {PACE.map(([v, l]) => <Button key={v} kind={pace === v ? 'primary' : 'quiet'} title={l} onPress={() => setPace(v)} />)}
+            <Choice label="How often" value={pace} onChange={setPace} options={PACE.map(([id, label]) => ({ id: id as string, label }))} />
             <P quiet>A digest holds the emails you may switch off. Receipts, security notices and anything urgent still come at once.</P>
           </Card>
           <Card>
             <H2>Quiet hours (Toronto time)</H2>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-              <Text style={{ color: c.text, fontSize: 16, flex: 1 }}>No texts or phone alerts</Text>
-              <Switch value={quiet} onValueChange={setQuiet} accessibilityLabel="Quiet hours" />
-            </View>
+            <SwitchRow label="No texts or phone alerts" value={quiet} onChange={setQuiet} />
+            <Pair>
             <Field label="From (like 22:00)" value={from} onChangeText={setFrom} keyboardType="numbers-and-punctuation" maxLength={5} />
             <Field label="Until (like 07:00)" value={until} onChangeText={setUntil} keyboardType="numbers-and-punctuation" maxLength={5} />
+            </Pair>
           </Card>
           {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.m}</Note> : null}
           <Button title="Save my choices" busy={saving} onPress={save} />

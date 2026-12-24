@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
-import { Button, Card, H1, H2, Note, P, Screen, Sheet, success, useTheme } from '../../ui';
-import { space, type } from '../../theme';
+import { View } from 'react-native';
+import { Button, Card, Columns, H1, H2, KV, Note, P, Screen, Sheet, success } from '../../ui';
+import { space } from '../../theme';
 import type { Value } from './api';
 import { staffApi } from './session';
 import { StaffBadge } from './StaffBadge';
@@ -11,7 +11,6 @@ export interface DetailSection { title: string; rows: Array<[string, string | nu
 
 /** A staff record: title, status, sections of label and value rows, and actions that run a site write after a confirm sheet. */
 export function StaffDetail({ title, sub, status, sections, actions = [], onChanged, children }: { title: string; sub?: string; status?: string; sections: DetailSection[]; actions?: DetailAction[]; onChanged?: () => void; children?: ReactNode }) {
-  const { c } = useTheme();
   const [ask, setAsk] = useState<DetailAction | null>(null);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
@@ -22,25 +21,16 @@ export function StaffDetail({ title, sub, status, sections, actions = [], onChan
     if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onChanged?.(); } else setSaid({ ok: false, m: r.error });
   }
   return (
-    <Screen>
+    <Screen onRefresh={onChanged}>
       <H1>{title}</H1>
       {sub ? <P quiet>{sub}</P> : null}
       {status ? <View style={{ flexDirection: 'row' }}><StaffBadge status={status} /></View> : null}
       {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
-      {sections.map((s) => (
-        <Card key={s.title}>
-          <H2>{s.title}</H2>
-          {s.rows.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => (
-            <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m, paddingVertical: space.xs }}>
-              <Text style={{ color: c.text2, fontSize: type.small, flexShrink: 0 }}>{k}</Text>
-              <Text selectable style={{ color: c.text, fontSize: type.body, flex: 1, textAlign: 'right' }}>{String(v)}</Text>
-            </View>
-          ))}
-          {s.children}
-        </Card>
-      ))}
-      {children}
-      {actions.map((a) => <Button key={`${a.name}:${a.label}`} kind={a.kind ?? 'quiet'} title={a.label} busy={busy && ask === a} onPress={() => (a.confirm ? setAsk(a) : run(a))} />)}
+      <Columns>
+        {sections.map((s) => { const rows = s.rows.filter(([, v]) => v !== null && v !== undefined && v !== ''); return <Card key={s.title}><H2>{s.title}</H2>{rows.length ? <View>{rows.map(([k, v], i) => <KV key={k} k={k} v={v} last={i === rows.length - 1} />)}</View> : null}{s.children}</Card>; })}
+        {children}
+      </Columns>
+      <View style={{ gap: space.s }}>{actions.map((a) => <Button key={`${a.name}:${a.label}`} kind={a.kind ?? 'quiet'} title={a.label} busy={busy && ask === a} onPress={() => (a.confirm ? setAsk(a) : run(a))} />)}</View>
       <Sheet open={ask !== null} onClose={() => setAsk(null)} title={ask?.label ?? ''}>
         <P>{ask?.confirm ?? ''}</P>
         <Button title={ask?.label ?? 'Confirm'} busy={busy} onPress={() => (ask ? run(ask) : undefined)} />

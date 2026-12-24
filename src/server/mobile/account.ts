@@ -247,7 +247,7 @@ export const accountModule: MobileModule = async (ctx) => {
     }
     case 'POST /forms/lead': {
       const body = await readJson(req);
-      if (!body || !['contact', 'estimate', 'slot_request', 'place_lead'].includes(String(body.kind))) return ctx.fail('The form could not be read. Try again.', 'bad_request', 400);
+      if (!body || !['contact', 'estimate', 'slot_request', 'place_lead', 'partner_signup'].includes(String(body.kind))) return ctx.fail('The form could not be read. Try again.', 'bad_request', 400);
       if (typeof body.website === 'string' && body.website.trim()) return ctx.ok({});
       // the website's own per-address bucket, shared with the web forms
       const key = await addressKey(clientIp(req), env.visitorSalt);

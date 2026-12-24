@@ -4,6 +4,8 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { createApi } from './api';
 import { BRAND } from './brand';
+import { steadyFetch } from './net';
+import { gate, watchAnswers } from './gate';
 
 // The token lives in the Keychain or Keystore only (never AsyncStorage), readable only while the phone is unlocked.
 const KEY = 'adrunners.token';
@@ -14,7 +16,15 @@ export async function getToken(): Promise<string | null> { if (cached === undefi
 export async function setToken(t: string | null): Promise<void> { cached = t; if (t) await SecureStore.setItemAsync(KEY, t, opts); else await SecureStore.deleteItemAsync(KEY, opts); }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
-export const api = createApi(extra.apiBase ?? `${BRAND.site}/api/m/v1`, extra.build ?? 1, getToken, undefined, BRAND.buildHeader);
+export const BUILD = extra.build ?? 1;
+export const API_BASE = extra.apiBase ?? `${BRAND.site}/api/m/v1`;
+/** The transport under every client in the app: a time limit, a second try for reads, and an eye on the answers. An 'auth' answer to a
+ *  call that carried `held()` ends that session (`ended`); 'update_app' closes the app until it is updated. */
+export const transport = (held: () => Promise<string | null>, ended: () => Promise<void> | void) => watchAnswers(steadyFetch(fetch as never), { held, ended, old: () => gate.set(true) });
+let endedHere: () => void = () => {};
+/** The shell hears when the advertiser's session ended by itself (90 days over, or signed out elsewhere). */
+export const onSessionEnded = (f: () => void) => { endedHere = f; };
+export const api = createApi(API_BASE, BUILD, getToken, transport(getToken, async () => { await setToken(null); endedHere(); }), BRAND.buildHeader);
 export const platform: 'ios' | 'android' = Platform.OS === 'android' ? 'android' : 'ios';
 
 /** Face ID or fingerprint unlock, when the member turned it on in Settings. */
@@ -34,3 +44,7 @@ export async function unlock(): Promise<boolean> {
   const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock AdRunners', fallbackLabel: 'Use passcode' });
   return r.success;
 }
+
+/** The portal that was open last, so the app starts there. */
+const PORTAL = 'adrunners.portal';
+export const lastPortal = { get: () => SecureStore.getItemAsync(PORTAL), set: (id: string) => SecureStore.setItemAsync(PORTAL, id) };

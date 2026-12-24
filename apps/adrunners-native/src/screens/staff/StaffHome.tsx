@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
-import { Button, Card, Empty, Enter, H1, H2, Note, P, Pressy, Row, Screen, Skeleton, useTheme } from '../../ui';
+import { Button, Card, Columns, Empty, Failed, Grid, H1, H2, Note, P, Row, Screen, Skeleton, Stat, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { Home, StaffMe } from './api';
@@ -22,30 +22,19 @@ function Overview({ me }: { me: StaffMe }) {
   const load = useCallback(async () => { const r = await staffApi.home(); if (r.ok) { setH(r.data); setErr(null); } else setErr(r.error); }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   useLive(['bookings', 'leads', 'todos', 'runs', 'alerts'], load);
-  if (!h) return <Screen><H1>Overview</H1>{err ? <><Note kind="bad">{err}</Note><Button title="Try again" onPress={load} /></> : <Skeleton rows={6} />}</Screen>;
+  if (!h) return <Screen><H1>Overview</H1>{err ? <><Failed text={err} onRetry={load} /></> : <Skeleton rows={6} />}</Screen>;
   const o = h.overview ?? { requests_open: 0, booked: 0, artwork_missing: 0, leads_new: 0, todos_open: 0, visitors_today: 0, visitors_live: 0, runs_next: [] };
   const tiles: Array<[string, number, string]> = [['Slot requests to answer', o.requests_open, '/staff/bookings?status=requested'], ['New leads', o.leads_new, '/staff/leads'], ['Open To-dos', o.todos_open, '/staff/todos'],
     ['Booked slots', o.booked, '/staff/bookings?status=booked'], ['Artwork missing', o.artwork_missing, '/staff/bookings?status=booked'], ['Visitors now', o.visitors_live, '/staff/visitors']];
   const todos = (h.todos ?? []).filter((t) => !t.done_at).slice(0, 5);
   const alerts = (h.alerts ?? []).filter((a) => !a.read_at).slice(0, 5);
   return (
-    <Screen>
+    <Screen onRefresh={load}>
       <H1>Overview</H1>
       <P quiet>What needs a person right now.</P>
       {h.overview ? null : <Note kind="warn">The counts did not load this time. The page tries again in a moment.</Note>}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-        {tiles.map(([label, n, href], i) => (
-          <View key={label} style={{ width: '31.5%' }}>
-            <Enter index={i}>
-              <Pressy role="link" label={`${n} ${label}`} onPress={() => go(href)}>
-                <View style={{ borderWidth: 1, borderColor: c.line, backgroundColor: c.card, borderRadius: 12, padding: space.m, minHeight: 88 }}>
-                  <Text style={{ fontSize: type.h1, fontWeight: '800', color: c.text }}>{n}</Text>
-                  <Text style={{ fontSize: type.small, color: c.text2 }}>{label}</Text>
-                </View>
-              </Pressy>
-            </Enter>
-          </View>))}
-      </View>
+      <Grid min={150}>{tiles.map(([label, n, href]) => <Stat key={label} label={label} value={n} onPress={() => go(href)} />)}</Grid>
+      <Columns>
       <Card>
         <H2>Next runs</H2>
         {o.runs_next.length === 0 ? <P quiet>No runs are planned yet. They are planned each night.</P> : o.runs_next.map((r) => (
@@ -67,6 +56,7 @@ function Overview({ me }: { me: StaffMe }) {
           <H2>Almash hub numbers</H2>
           {HUB.map(([k, label]) => <Row key={k} title={label} trailing={String(h.hub?.[k] ?? 0)} />)}
         </Card>) : null}
+      </Columns>
       <P quiet>Signed in as {me.role_label}.</P>
       <Button kind="quiet" title="Sign out" onPress={staffSignOut} />
     </Screen>

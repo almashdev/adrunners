@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
-import { Button, Field, Note, P, success, useTheme } from '../../../ui';
-import { space, type } from '../../../theme';
+import { View } from 'react-native';
+import { Button, Columns, Field, H3, Note, P, Picks, success, SwitchRow } from '../../../ui';
+import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { when } from '../words';
@@ -19,7 +19,6 @@ const WORD = { now: 'At once', digest: 'Daily email', off: 'Off' } as const;
 
 /** One setting: its own value, its own Save, with the type it already has (the database refuses a change of type). */
 function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: () => void }) {
-  const { c } = useTheme();
   const [v, setV] = useState(String(s.value));
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
@@ -32,14 +31,11 @@ function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: ()
   return (
     <View style={{ gap: space.xs }}>
       {typeof s.value === 'boolean' ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-          <Text style={{ color: c.text, fontSize: type.body, flex: 1 }}>{s.label}</Text>
-          <Switch accessibilityLabel={s.label} value={v === 'true'} disabled={busy} onValueChange={(on) => { setV(String(on)); save(String(on)); }} />
-        </View>
+        <SwitchRow label={s.label} value={v === 'true'} disabled={busy} onChange={(on) => { setV(String(on)); save(String(on)); }} />
       ) : (
         <>
           <Field label={s.label} value={v} onChangeText={setV} keyboardType={typeof s.value === 'number' ? 'decimal-pad' : 'default'} />
-          <Button kind="quiet" title="Save" busy={busy} onPress={() => save(v)} />
+          {v === String(s.value) ? null : <Button small title="Save" busy={busy} onPress={() => save(v)} />}
         </>)}
       {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
     </View>
@@ -47,13 +43,13 @@ function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: ()
 }
 
 function RateRow({ r }: { r: Settings['rates'][number] }) {
-  const [v, setV] = useState(String(r.value));
+  const [v, setV] = useState(String(r.value)); const [was, setWas] = useState(String(r.value));
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
   return (
     <View style={{ gap: space.xs }}>
       <Field label={`${RATE_KIND[r.kind] ?? r.kind}: ${r.key}`} value={v} onChangeText={setV} keyboardType="decimal-pad" />
-      <Button kind="quiet" title="Save" busy={busy} onPress={async () => { setBusy(true); const a = await staffApi.act('rate_set', { kind: r.kind, key: r.key, value: v.trim() }); setBusy(false); setSaid(a.ok ? { ok: true, m: a.data.message } : { ok: false, m: a.error }); }} />
+      {v === was ? null : <Button small title="Save" busy={busy} onPress={async () => { setBusy(true); const a = await staffApi.act('rate_set', { kind: r.kind, key: r.key, value: v.trim() }); setBusy(false); setSaid(a.ok ? { ok: true, m: a.data.message } : { ok: false, m: a.error }); if (a.ok) setWas(v); }} />}
       {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
     </View>
   );
@@ -70,11 +66,9 @@ function EmailRules() {
       <P quiet>Staff emails to an Admin come in one daily email at 07:00, except those you choose to get at once (at most 3 an hour; more wait for the daily email). Security codes, legal notices, pay and receipts always come at once. Everything still shows in the bell.</P>
       {rows === null ? <Button kind="quiet" title="Show my email settings" onPress={open} /> : rows.length === 0 ? <P quiet>No staff emails yet.</P> : rows.map((r) => (
         <View key={r.template} style={{ gap: space.xs }}>
-          <Text selectable style={{ fontSize: type.body }}>{r.label ?? r.template.replace(/^staff_/, '').replace(/_/g, ' ')}</Text>
+          <H3>{r.label ?? r.template.replace(/^staff_/, '').replace(/_/g, ' ')}</H3>
           {r.locked ? <P quiet>Always at once</P> : (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-              {(['', 'now', 'digest', 'off'] as const).map((m) => <Button key={m} kind={(r.mine ?? '') === m ? 'primary' : 'quiet'} title={m === '' ? `Default (${WORD[r.default]})` : WORD[m]} onPress={() => set(r.template, m)} />)}
-            </View>)}
+            <Picks label="When it comes" value={r.mine ?? ''} onChange={(m) => set(r.template, m)} options={(['', 'now', 'digest', 'off'] as const).map((m) => ({ id: m as string, label: m === '' ? `Default (${WORD[r.default]})` : WORD[m] }))} />)}
         </View>))}
       {err ? <Note kind="bad">{err}</Note> : null}
       {said ? <Note kind="ok">{said}</Note> : null}
@@ -89,7 +83,7 @@ export function StaffSettings({ path }: RouteProps) {
       {(s, reload, me) => {
         const sections = [...new Set(s.settings.map((x) => x.section))];
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <EmailRules />
             {sections.map((sec) => (
               <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>
@@ -117,7 +111,7 @@ export function StaffSettings({ path }: RouteProps) {
             <Panel title="Audit log (last 100)">
               {s.audit.map((l, i) => <P key={i} quiet>{`${when(l.at)}: ${l.by}, ${l.action.replace('_', ' ')}${l.subject ? `, ${l.subject.replace(/_/g, ' ')}` : ''}`}</P>)}
             </Panel>
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

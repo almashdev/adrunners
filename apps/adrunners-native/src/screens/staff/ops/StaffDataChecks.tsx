@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P } from '../../../ui';
+import { Button, Columns, H2, H3, Note, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -51,22 +51,22 @@ export function StaffDataChecks({ path }: RouteProps) {
     <OpsPage path={path.split('?')[0]!} title="Details to fix" sub="Advertisers see these as a pop-up in their account and fix them there. Distributors fix theirs by replying to the reminder. Blocking ones are shown first." topics={['bookings']}
       load={async () => { const r = await staffApi.read<{ advertisers: Row[]; distributors?: Row[] }>('data_checks'); return r; }}>
       {({ advertisers, distributors = [] }, reload) => (
-        <View style={{ gap: space.m }}>
-          <P>{`Advertisers (${advertisers.length})`}</P>
+        <Columns gap={space.m}>
+          <H2>{`Advertisers (${advertisers.length})`}</H2>
           <Rows rows={blockingFirst(advertisers)} empty="Every advertiser has the details we need." render={(a) => (
-            <View style={{ gap: space.xs }}>
-              <P>{a.name}</P>
+            <View style={{ gap: space.s }}>
+              <H3>{a.name}</H3>
               <DataCheckCard issues={a.issues} subject="advertiser" id={a.id} canRemind={!!a.email} reload={reload} />
               <Button kind="quiet" title="Open the record" onPress={() => go(`/staff/advertisers/${a.id}`)} />
             </View>)} />
-          <P>{`Distributors (${distributors.length})`}</P>
+          <H2>{`Distributors (${distributors.length})`}</H2>
           <Rows rows={blockingFirst(distributors)} empty="Every distributor can be reached and paid." render={(a) => (
-            <View style={{ gap: space.xs }}>
-              <P>{a.name}</P>
+            <View style={{ gap: space.s }}>
+              <H3>{a.name}</H3>
               <DataCheckCard issues={a.issues} subject="distributor" id={a.id} canRemind={!!a.email} reload={reload} />
               <Button kind="quiet" title="Open the record" onPress={() => go(`/staff/distributors/${a.id}`)} />
             </View>)} />
-        </View>)}
+        </Columns>)}
     </OpsPage>
   );
 }

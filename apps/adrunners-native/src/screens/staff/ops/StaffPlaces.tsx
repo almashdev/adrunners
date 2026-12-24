@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P, Sheet } from '../../../ui';
+import { Button, Columns, P, Sheet } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { StaffForm } from '../StaffForm';
@@ -28,7 +27,7 @@ export function StaffPlaces({ path }: RouteProps) {
           onOpen={setOpen} empty={{ title: 'No places yet' }} />
         <Sheet open={open !== null} onClose={() => setOpen(null)} title={open?.name ?? ''}>
           {open ? (
-            <View style={{ gap: space.m }}>
+            <Columns gap={space.m}>
               <P quiet>{`${open.kind}, ${open.region}. ${meta.current ? `${meta.current.counts.all} on the list, ${meta.current.counts.in_scope} in scope, ${meta.current.counts.served} with a delivery area, ${meta.current.counts.with_facts} with sourced figures.` : ''}`}</P>
               <Button kind="quiet" title="Open the place page" onPress={() => { setOpen(null); go(`/distribution/door-hangers/${open.slug}`); }} />
               {me.role === 'admin' ? (
@@ -39,7 +38,7 @@ export function StaffPlaces({ path }: RouteProps) {
                     initial={{ population: open.population === null ? '' : String(open.population), lat: open.lat === null ? '' : String(open.lat), lng: open.lng === null ? '' : String(open.lng), facts_source: open.facts_source ?? '' }}
                     fields={[{ name: 'population', label: 'Population', kind: 'number' }, { name: 'lat', label: 'Latitude', kind: 'number' }, { name: 'lng', label: 'Longitude', kind: 'number' }, { name: 'facts_source', label: 'Source, for example Statistics Canada, 2021 Census', max: 200 }]} />
                 </>) : <P quiet>An Admin links delivery areas and records the figures.</P>}
-            </View>) : null}
+            </Columns>) : null}
         </Sheet>
       </>)}
     </StaffGate>

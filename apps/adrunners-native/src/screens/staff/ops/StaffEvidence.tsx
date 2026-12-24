@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Button, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -19,7 +19,7 @@ export function StaffEvidence({ path }: RouteProps) {
     <OpsPage path={path.split('?')[0]!} title="Fee evidence" topics={['todos']} load={load}
       sub="Each fee needs proof the advertiser agreed to it. The signed terms, the quote or request, the payment and the artwork are added by themselves. A fee with no proof waits here.">
       {({ rows }, reload, me) => (
-        <View style={{ gap: space.m }}>
+        <Columns gap={space.m}>
           <Button kind="quiet" title="Card disputes and the dispute kit" onPress={() => go('/staff/disputes')} />
           <Rows rows={rows} empty="No fees yet. Late-booking fees and the part kept on a cancellation appear here." render={(f) => (
             <Panel title={`${f.number}, ${KIND_FEE[f.kind] ?? f.kind} ${dollarsCents(f.amount_cents)}`}>
@@ -32,7 +32,7 @@ export function StaffEvidence({ path }: RouteProps) {
               <ActForm title="Add a note" action="fee_evidence_act" extra={{ what: 'note', id: f.id }} fields={[{ name: 'note', label: 'What is the evidence', required: true, max: 1000 }]} onDone={reload} />
               {f.evidence_state === 'blocked' && me.role === 'admin' ? <ActForm title="Let it through" action="fee_evidence_act" extra={{ what: 'override', id: f.id }} fields={[{ name: 'note', label: 'Reason', required: true, max: 300 }]} onDone={reload} /> : null}
             </Panel>)} />
-        </View>)}
+        </Columns>)}
     </OpsPage>
   );
 }

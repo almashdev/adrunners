@@ -11,6 +11,8 @@ export const statusTone = (s: string): 'warn' | 'quiet' | 'ok' | 'accent' => TON
 
 /** "Nov 8, 3:05 p.m." in Toronto time, as the site writes it. */
 export const when = (iso: string | null | undefined) => (iso ? dayClockTo(iso) : '');
+/** One full stop where a time that ends in "p.m." meets the end of its sentence. */
+export const dots = (s: string) => s.replace(/\.\.(?!\.)/g, '.');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** A calendar date ("2026-11-15") as "Nov 15, 2026". */
 export function day(iso: string | null | undefined): string {

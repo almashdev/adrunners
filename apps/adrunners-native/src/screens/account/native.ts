@@ -1,16 +1,25 @@
 // REQ-094 account area: the phone-only pieces behind one small door each (photo picker, file download, card sheet). They load
 // on first use, so a build without the package still starts, and each says so in plain words instead of failing.
 import { Platform } from 'react-native';
-import { getToken } from '../../session';
+import { API_BASE, BUILD, getToken } from '../../session';
 import { BRAND } from '../../brand';
-import Constants from 'expo-constants';
 
-const base = () => ((Constants.expoConfig?.extra ?? {}) as { apiBase?: string }).apiBase ?? `${BRAND.site}/api/m/v1`;
-const build = () => String(((Constants.expoConfig?.extra ?? {}) as { build?: number }).build ?? 1);
+const base = () => API_BASE;
+const build = () => String(BUILD);
 export const platformName: 'ios' | 'android' = Platform.OS === 'android' ? 'android' : 'ios';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const load = <T,>(name: string): T | null => { try { return require(name) as T; } catch { return null; } };
+/** The phone packages, loaded on first use. Each name is written out in full: the bundler follows a written name only, so a name in a
+ *  variable would build and then never load on the phone. */
+/* eslint-disable @typescript-eslint/no-require-imports */
+const PACKAGES = {
+  documents: () => require('expo-document-picker') as unknown,
+  photos: () => require('expo-image-picker') as unknown,
+  files: () => require('expo-file-system/legacy') as unknown,
+  share: () => require('expo-sharing') as unknown,
+  card: () => require('airwallex-payment-react-native') as unknown
+};
+/* eslint-enable @typescript-eslint/no-require-imports */
+const load = <T,>(name: keyof typeof PACKAGES): T | null => { try { return PACKAGES[name]() as T; } catch { return null; } };
 
 interface Picked { uri: string; name: string; type: string; size?: number }
 interface PickerModule {
@@ -23,13 +32,13 @@ interface DocModule { getDocumentAsync(o: object): Promise<{ canceled: boolean; 
 /** Pick artwork: the photo library, the camera or a PDF from Files. Null when the person cancels. Throws plain words. */
 export async function pickArtwork(from: 'library' | 'camera' | 'files'): Promise<Picked | null> {
   if (from === 'files') {
-    const d = load<DocModule>('expo-document-picker');
+    const d = load<DocModule>('documents');
     if (!d) throw new Error('Choosing a file is not available in this build. Use the photo library instead.');
     const r = await d.getDocumentAsync({ type: ['application/pdf', 'image/png', 'image/jpeg'], copyToCacheDirectory: true });
     const a = r.assets?.[0];
     return r.canceled || !a ? null : { uri: a.uri, name: a.name, type: a.mimeType ?? 'application/pdf', size: a.size };
   }
-  const p = load<PickerModule>('expo-image-picker');
+  const p = load<PickerModule>('photos');
   if (!p) throw new Error('The photo picker is not available in this build.');
   const perm = from === 'camera' ? await p.requestCameraPermissionsAsync() : await p.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) throw new Error(from === 'camera' ? 'Allow the camera in Settings to take a photo of your artwork.' : 'Allow photo access in Settings to pick your artwork.');
@@ -58,7 +67,7 @@ interface ShareModule { isAvailableAsync(): Promise<boolean>; shareAsync(uri: st
 
 /** Download a file the member may open (artwork, proof, signed document, receipt) and open the phone's share sheet. `path` is under /api/m/v1. */
 export async function openFile(path: string, filename: string, signedIn = true): Promise<string | null> {
-  const fs = load<FsModule>('expo-file-system/legacy'), share = load<ShareModule>('expo-sharing');
+  const fs = load<FsModule>('files'), share = load<ShareModule>('share');
   if (!fs || !share || !fs.cacheDirectory) return 'Opening files is not available in this build.';
   const token = signedIn ? await getToken() : null;
   const safe = filename.replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 80) || 'file';
@@ -75,7 +84,7 @@ interface AwxModule {
 }
 /** The card sheet of the payment provider (Airwallex's own native form: AdRunners never sees the card). */
 export async function payWithCardSheet(card: { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; customer: string | null; save: boolean }, totalCents: number, title: string): Promise<{ ok: boolean; message?: string; pending?: boolean }> {
-  const m = load<AwxModule>('airwallex-payment-react-native');
+  const m = load<AwxModule>('card');
   if (!m) return { ok: false, message: 'The card form is not available in this build. Update the app and try again: nothing was charged.' };
   try {
     m.initialize(card.env === 'prod' ? 'production' : 'demo');

@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
-import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Button, Columns, P, Pair } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -19,16 +18,18 @@ export function StaffTodos({ path }: RouteProps) {
       {(rows, reload) => {
         const open = rows.filter((t) => !t.done_at), done = rows.filter((t) => t.done_at);
         return (
-          <View style={{ gap: space.m }}>
-            <Panel title="Add a To-do"><ActForm title="Add" action="todo_add" open fields={[{ name: 'title', label: 'What needs doing', required: true, max: 200 }, { name: 'due', label: 'Due (optional)', kind: 'date' }]} onDone={reload} /></Panel>
+          <Columns gap={space.m}>
+            <ActForm title="Add a To-do" action="todo_add" send="Add" fields={[{ name: 'title', label: 'What needs doing', required: true, max: 200 }, { name: 'due', label: 'Due (optional)', kind: 'date' }]} onDone={reload} />
             <Rows rows={open} empty="Nothing is waiting. New To-dos appear here on their own." render={(t) => (
               <Panel>
                 <Line sub={[t.role ? ROLE_LABEL[t.role] ?? t.role : null, t.due ? `due ${day(t.due)}` : null, t.auto ? 'automatic' : 'added by staff', when(t.created_at)].filter(Boolean).join(', ')}>{t.title}</Line>
-                {t.url ? <Button kind="quiet" title="Open" onPress={() => go(t.url!)} /> : null}
-                <ActButton label="Done" name="todo_close" p={{ id: t.id }} onDone={reload} />
+                <Pair>
+                  {t.url ? <Button kind="quiet" title="Open" onPress={() => go(t.url!)} /> : null}
+                  <ActButton label="Done" name="todo_close" p={{ id: t.id }} onDone={reload} />
+                </Pair>
               </Panel>)} />
             {done.length > 0 ? <Panel title="Closed in the last two days">{done.map((t) => <P key={t.id} quiet>{`${t.title}, closed ${when(t.done_at)}`}</P>)}</Panel> : null}
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

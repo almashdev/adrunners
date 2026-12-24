@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P } from '../../../ui';
+import { Button, Columns, Note, P, Pair, Row } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import type { FieldSpec } from '../form';
 import { staffApi } from '../session';
-import { day, dollars, statusWord, when } from '../words';
+import { day, dollars, dots, statusWord, when } from '../words';
 import { FILES } from './api';
 import { opsApi, pickArtwork, uploadFile } from './native';
 import { ActButton, ActForm, Facts, FileButton, Line, OpsPage, Panel, StaffBadge } from './parts';
@@ -60,7 +60,7 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
   }
   const pay: FieldSpec[] = [{ name: 'amount', label: 'Amount received, dollars', kind: 'money', required: true }, { name: 'method', label: 'How', kind: 'select', options: opts(METHODS), required: true }, { name: 'note', label: 'Reference', max: 500 }];
   return (
-    <View style={{ gap: space.m }}>
+    <Columns gap={space.m}>
       <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}><StaffBadge status={b.status} /><StaffBadge status={b.artwork_status} /></View>
       <Panel title={`Details, ${b.number}`}>
         <Facts rows={[['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', b.phone], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'], ['Slot', b.slot_type], ['Industry', b.industry],
@@ -68,7 +68,7 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
       <Panel title="Next step">
-        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} kind={to === 'cancelled' ? 'quiet' : 'primary'} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
+        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} kind={to === 'cancelled' ? 'danger' : 'primary'} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
       </Panel>
       <Panel title="Notes">
         <ActForm title="Add note" action="booking_note" extra={{ id: b.id }} fields={[{ name: 'note', label: 'Note', kind: 'textarea', required: true, max: 2000, hint: 'What was said, what is next' }]} onDone={reload} />
@@ -89,7 +89,7 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
           <P quiet>{`The bundle saving, the repeat advertiser saving or a promo code (the larger one) and the late-booking extra are worked out from the settings, then HST at ${m.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.`}</P>
         </Panel>) : null}
       <Panel title="Payment">
-        <P quiet={!m.paid_at}>{m.paid_at ? `Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.` : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, left to pay ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
+        <P quiet={!m.paid_at}>{m.paid_at ? dots(`Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.`) : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, left to pay ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
         {m.reward_cents ? <P quiet>{`Repeat advertiser saving ${money(m.reward_cents)}, taken off before HST.`}</P> : null}
         {m.terms_document_id ? <FileButton label="Signed advertising terms (PDF)" path={FILES.document(m.terms_document_id)} filename="advertising-terms.pdf" /> : null}
         {m.payments.map((y) => <Line key={y.id} sub={`${when(y.created_at)}${y.error ? `: ${y.error}` : ''}`}>{`${money(y.amount_cents)}, ${PAY_WORD[y.status] ?? y.status}${y.card ? `, ${y.card}` : ''}${y.refunded_cents ? `, refunded ${money(y.refunded_cents)}` : ''}`}</Line>)}
@@ -121,7 +121,7 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
           {m.campaign ? (
             <View>
               <Line>{`Campaign ${m.campaign.number}`}</Line>
-              {m.campaign.slots.map((x) => x.id === b.id ? <P key={x.id} quiet>{`${x.number} (this one)`}</P> : <Button key={x.id} kind="quiet" title={`${x.number}${x.area ? `, ${x.area}` : ''}${x.run_date ? `, ${day(x.run_date)}` : ''}, ${statusWord(x.status)}`} onPress={() => go(`/staff/bookings/${x.id}`)} />)}
+              {m.campaign.slots.map((x) => x.id === b.id ? <Row key={x.id} title={`${x.number} (this one)`} /> : <Row key={x.id} title={x.number} detail={[x.area, x.run_date ? day(x.run_date) : null].filter(Boolean).join(', ')} badge={<StaffBadge status={x.status} />} onPress={() => go(`/staff/bookings/${x.id}`)} />)}
             </View>) : null}
         </Panel>) : null}
       {!finance && b.status !== 'cancelled' ? (
@@ -141,9 +141,12 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
         {files.map((f) => <View key={f.id}><FileButton label={f.label || 'Artwork file'} path={FILES.artwork(f.id)} filename={f.label || `artwork-${f.id.slice(0, 8)}`} /><P quiet>{`${fileSize(f.bytes)}, ${f.by}, ${when(f.created_at)}`}</P></View>)}
         {!finance && open ? (
           <View style={{ gap: space.s }}>
-            <Button kind="quiet" title="Upload from photos" busy={busy} onPress={() => upload('library')} />
-            <Button kind="quiet" title="Take a photo" busy={busy} onPress={() => upload('camera')} />
-            <Button kind="quiet" title="Upload a PDF or image from Files" busy={busy} onPress={() => upload('files')} />
+            <P quiet>Upload a file</P>
+            <Pair>
+              <Button kind="quiet" icon="image" title="Photos" busy={busy} onPress={() => upload('library')} />
+              <Button kind="quiet" icon="camera" title="Camera" disabled={busy} onPress={() => upload('camera')} />
+              <Button kind="quiet" icon="folder" title="Files" disabled={busy} onPress={() => upload('files')} />
+            </Pair>
             {up ? <Note kind={up.ok ? 'ok' : 'bad'}>{up.m}</Note> : null}
           </View>) : null}
         <P>{`Proof: ${PROOF_WORD[m.proof_status] ?? m.proof_status}`}</P>
@@ -158,6 +161,6 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
         {b.history.map((h, i) => <P key={i} quiet>{`${when(h.at)}: ${statusWord(h.from ?? '')} to ${statusWord(h.to)}${h.by ? `, by ${h.by}` : ''}`}</P>)}
         <P quiet>{`${when(b.created_at)}: request sent from the website`}</P>
       </Panel>
-    </View>
+    </Columns>
   );
 }
