@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { HANDLE_RE, pageRefCookie } from '@almash/kit/personal-page/model';
 import { createShield, crossSiteWriteRefused, shieldResponse, unusedFrameworkPath } from '@almash/kit/security';
+import { foreignHost } from '@/features/staff-pages/model';
+import { DEFAULT_DOMAIN, SITE_DOMAIN } from '@/lib/domain';
+import { ORIGIN } from '@/lib/seo';
+import { pageRoute } from '@/server/page-host';
 
 // Before every page and route: the bot shield (blocked crawlers, no crawler in the portals), the cross-site write
 // guard, and a per-request nonce for the content security policy. Signed senders (/internal, webhooks, one-click
@@ -8,9 +13,32 @@ const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request',
 // a route's photos and map (0084), for its distributor, staff and the advertiser
 const ROUTE_FILE = /^\/(my-routes\/[^/]+\/file|my-request\/[^/]+\/delivery|api\/route-file)\//;
 const TURNSTILE = 'https://challenges.cloudflare.com';
+// this site's own names: never looked up as somebody's own domain (0086)
+const OURS = [SITE_DOMAIN, DEFAULT_DOMAIN, new URL(ORIGIN).hostname];
+const PAGE_PHOTO = /^\/p\/[^/]+\/photo\/[^/]+$/;
 
-export function proxy(req: NextRequest) {
+/** What a sales person's own domain answers: their page at /, its photo, and nothing else of this site. Every other address goes to
+ *  the same address on this site, with the page named so the visit still counts. Null: this host is nobody's page. */
+async function ownDomain(req: NextRequest, host: string): Promise<{ answer: Response } | { page: string } | null> {
+  let handle: string | null;
+  // no answer about a name that is not ours: say so, so Caddy and the visitor try again, and never show another site there
+  try { handle = (await pageRoute(host)).handle; } catch { return { answer: new NextResponse('Back in a moment. Try again.', { status: 503, headers: { 'retry-after': '30' } }) }; }
+  if (!handle) return null;
   const path = req.nextUrl.pathname;
+  if (path === '/' || (PAGE_PHOTO.test(path) && path.startsWith(`/p/${handle}/`))) return { page: handle };
+  if (path === `/p/${handle}`) return { answer: NextResponse.redirect(`https://${host}/`, 308) };
+  if (req.method !== 'GET' && req.method !== 'HEAD') return { answer: new NextResponse('Not found', { status: 404 }) };
+  const to = new URL(path, ORIGIN);
+  to.searchParams.set('via', handle);
+  return { answer: NextResponse.redirect(to, 307) };
+}
+
+export async function proxy(req: NextRequest) {
+  const path = req.nextUrl.pathname;
+  // Caddy's question about a name and the health checks come from inside, on whatever name the caller used
+  const other = path.startsWith('/internal/') || path === '/healthz' || path.startsWith('/api/health') ? null : foreignHost(req.headers.get('host'), OURS);
+  const own = other ? await ownDomain(req, other) : null;
+  if (own && 'answer' in own) return own.answer;
   if (unusedFrameworkPath(path)) return new NextResponse('Not found', { status: 404 });
   const verdict = shield(req.method, req.url, req.headers.get('user-agent'));
   if (verdict.kind !== 'pass') return shieldResponse(verdict, {});
@@ -19,7 +47,7 @@ export function proxy(req: NextRequest) {
     return new NextResponse('This form was sent from another website, so it was not accepted. Open the site and try again.', { status: 403 });
   }
   // Uploaded files carry their own stricter policy (no scripts at all, sandboxed); the page policy must not replace it.
-  if ((path.startsWith('/api/artwork/') || path.startsWith('/api/print-job/') || path.startsWith('/api/staff/print-photo/') || path.startsWith('/area-map/') || ROUTE_FILE.test(path) || /^\/c\/[^/]+\/[^/]+$/.test(path)) && req.method === 'GET') {
+  if ((path.startsWith('/api/artwork/') || path.startsWith('/api/print-job/') || path.startsWith('/api/staff/print-photo/') || path.startsWith('/area-map/') || ROUTE_FILE.test(path) || PAGE_PHOTO.test(path) || /^\/c\/[^/]+\/[^/]+$/.test(path)) && req.method === 'GET') {
     const res = NextResponse.next();
     res.headers.set('content-security-policy', "default-src 'none'; sandbox");
     return res;
@@ -37,8 +65,18 @@ export function proxy(req: NextRequest) {
   h.set('x-nonce', nonce);
   h.set('x-path', path); // the page asked for, set here (never taken from the request) for the academy gate in the staff layout
   h.set('content-security-policy', csp);
+  if (own) {
+    const res = NextResponse.rewrite(new URL(`/own-page/${own.page}`, req.url), { request: { headers: h } });
+    res.headers.set('content-security-policy', csp);
+    return res;
+  }
+  // the page behind an own domain has no address of its own on this site
+  if (path === '/own-page' || path.startsWith('/own-page/')) return new NextResponse('Not found', { status: 404 });
   const res = NextResponse.next({ request: { headers: h } });
   res.headers.set('content-security-policy', csp);
+  // a visit to a staff page, or from one on its own domain (?via=): the next form this visitor sends is that person's
+  const from = /^\/p\/([^/]+)$/.exec(path)?.[1] ?? req.nextUrl.searchParams.get('via') ?? '';
+  if (req.method === 'GET' && HANDLE_RE.test(from)) res.headers.append('set-cookie', pageRefCookie(from, (await pageRoute(null).catch(() => null))?.ref_days ?? 30));
   return res;
 }
 

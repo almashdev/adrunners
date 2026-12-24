@@ -1,4 +1,5 @@
 import { ContactForm } from '@/features/site/ContactForm'
+import { SalesPeople } from '@/features/staff-pages/SalesPeople'
 import { Footer } from '@/features/site/Footer'
 import { PageJsonLd } from '@/features/site/JsonLd'
 import { Navbar } from '@/features/site/Navbar'
@@ -19,6 +20,7 @@ export default function ContactPage() {
       <PageJsonLd trail={[['Home', '/'], ['Contact']]} path="/contact" />
       <PageHeader tag={C.tag} title={C.title} trail={[['Home', '/'], ['Contact']]} />
       <ContactForm extended />
+      <SalesPeople />
       <Footer />
     </main>
   )

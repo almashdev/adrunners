@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Pay for Your AdRunners Slot', description: 'Pay for your AdRunners slot securely by card. Your card details go straight to our payment provider and your slot is booked at once.', path: '/pay', noindex: true })
 
 interface View { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number
-  tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number }
+  /** a staff page plan (0086) */ plan?: boolean; title?: string; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number }
 
 // The card page. The pay link is the key: it lasts two hours and shows no contact details. Paying books the slot.
 export default async function PayPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ back?: string }> }) {
@@ -26,7 +26,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   if (!f) notFound()
   // back from the bank's own check (3-D Secure): read the payment again
   if (sp.back && f.status === 'open') { await settlePayment(token); f = (await payLinkFacts(payDb, token)) ?? f }
-  const v = await rpc<View | null>('pay_view', { p_token_sha256: await linkTokenHash(token) })
+  const hash = await linkTokenHash(token)
+  const v = (await rpc<View | null>('pay_view', { p_token_sha256: hash })) ?? (await rpc<View | null>('plan_pay_view', { p_token_sha256: hash }))
   if (!v) notFound()
   let setup: ReturnType<typeof payments> | null = null
   try { setup = payments() } catch { setup = null }
@@ -36,6 +37,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     ['Doors', v.quantity ? v.quantity.toLocaleString('en-CA') : null], ['Price', v.quote_cents ? dollarsCents(v.quote_cents) : null], ['HST', v.tax_cents ? dollarsCents(v.tax_cents) : null],
     ['Already paid', v.paid_before_cents ? `-${dollarsCents(v.paid_before_cents)}` : null], [v.tip ? 'Your tip' : v.paid_before_cents ? 'Left to pay' : 'Total', total]]
   const off = !setup || setup.provider === 'off'
+  if (v.plan) return <PlanPay v={v} status={f.status} total={total} token={token} setup={setup} secret={intent?.clientSecret ?? null} />
   return (
     <Page tag="Payment" title={v.tip ? (f.status === 'paid' ? 'Thank you' : 'Leave your tip') : f.status === 'paid' ? 'You are booked' : v.held ? 'We have your payment' : 'Pay for your slot'} trail={[['Home', '/'], ['Payment']]} path="/pay">
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
@@ -66,6 +68,31 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             {!off && <p className="mt-4 text-xs text-mid">Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</p>}
           </div>
         )}
+      </div>
+    </Page>
+  )
+}
+
+// The first month of a staff page plan, or an overdue one with another card. The month is on as soon as it is paid.
+function PlanPay({ v, status, total, token, setup, secret }: { v: View; status: string; total: string; token: string; setup: ReturnType<typeof payments> | null; secret: string | null }) {
+  const back = <Link href="/staff/my-page#plan" className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open my page</Link>
+  const rows: Array<[string, string]> = [['Receipt', v.number], ['Plan', v.title ?? 'Plan'], ['HST in the price', dollarsCents(v.tax_cents ?? 0)], ['Total', total]]
+  return (
+    <Page tag="Payment" title={status === 'paid' ? 'Your plan is on' : 'Pay for your plan'} trail={[['Home', '/'], ['Payment']]} path="/pay">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <div className={card}><dl className="divide-y divide-border">{rows.map(([k, val]) => (<div key={k} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{k}</dt><dd className="text-right text-sm font-medium text-black">{val}</dd></div>))}</dl></div>
+        {status === 'paid' ? <div role="status" data-testid="paid" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-900"><p className="font-semibold">Paid: {total}. Your plan is on.</p><p className="mt-2">Your receipt is on its way by email. It renews each month from this card until you stop it.</p>{back}</div>
+          : status !== 'open' ? <div role="status" className={card}><p className="text-sm text-black">This payment link is no longer open. Start again from your page.</p>{back}</div>
+          : (
+            <div className={card}>
+              <h2 className="font-display text-xl font-bold text-black">Card</h2>
+              <div className="mt-4">
+                {setup?.mode === 'fake' ? <TestCard link={token} total={total} />
+                  : setup?.provider === 'airwallex' && secret ? <AirwallexCard checkoutToken={secret} link={token} total={total} />
+                  : <p role="alert" className="text-sm font-semibold text-red-700">Card payments are off right now. Nothing was charged. Try again later from your page.</p>}
+              </div>
+              <p className="mt-4 text-xs text-mid">The card is kept by our payment provider for the next months. AdRunners never sees or stores the card number.</p>
+            </div>)}
       </div>
     </Page>
   )

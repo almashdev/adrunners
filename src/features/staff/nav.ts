@@ -14,6 +14,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/staff/alerts', label: 'Alerts', group: 'today' }, { href: '/staff/approvals', label: 'Approvals', group: 'today', more: 'refund change' },
   { href: '/staff/bookings', label: 'Slot requests', group: 'sales', more: 'bookings quotes' }, { href: '/staff/leads', label: 'Leads', group: 'sales' }, { href: '/staff/chat', label: 'Live chat', group: 'sales' },
   { href: '/staff/phone', label: 'Texts and calls', group: 'sales', more: 'phone sms' }, { href: '/staff/advertisers', label: 'Advertisers', group: 'sales', more: 'customers' },
+  { href: '/staff/my-page', label: 'My page', group: 'sales', more: 'personal page plan pro domain', roles: ['sales'] },
   { href: '/staff/runs', label: 'Runs', group: 'runs', more: 'calendar dates' }, { href: '/staff/routes', label: 'Routes', group: 'runs', more: 'streets proof photos', roles: ['admin', 'ops'] }, { href: '/staff/print', label: 'Print orders', group: 'runs', more: 'printer', roles: ['admin', 'ops', 'finance'] },
   { href: '/staff/print/partners', label: 'Print partners', group: 'runs', more: 'printers suppliers', roles: ['admin', 'ops', 'finance'] },
   { href: '/staff/distributors', label: 'Distributors', group: 'runs', more: 'drops drivers', roles: ['admin', 'ops', 'finance'] }, { href: '/staff/incidents', label: 'Incidents', group: 'runs' },
@@ -25,7 +26,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/staff/data-checks', label: 'Details to fix', group: 'records', more: 'missing' }, { href: '/staff/logs', label: 'Logs', group: 'records', more: 'activity audit' }, { href: '/staff/bug-reports', label: 'Bug reports', group: 'records' },
   { href: '/staff/guide', label: 'Guide', group: 'records', more: 'help how to' }, { href: '/staff/academy', label: 'Academy', group: 'records', more: 'training' },
   { href: '/staff/notifications', label: 'Email choices', group: 'settings', more: 'notifications' }, { href: '/staff/terms', label: 'Updated terms', group: 'settings', admin: true }, { href: '/staff/settings', label: 'Settings', group: 'settings', more: 'prices rates areas staff', admin: true },
-  { href: '/staff/self-healing', label: 'Self-healing', group: 'settings', admin: true }, { href: '/staff/reply-channels', label: 'Reply channels', group: 'settings', admin: true }, { href: '/staff/lens', label: 'Lens', group: 'settings', admin: true },
+  { href: '/staff/staff-pages', label: 'Staff pages', group: 'settings', more: 'personal pages pro plan take down', admin: true }, { href: '/staff/self-healing', label: 'Self-healing', group: 'settings', admin: true }, { href: '/staff/reply-channels', label: 'Reply channels', group: 'settings', admin: true }, { href: '/staff/lens', label: 'Lens', group: 'settings', admin: true },
   { href: '/staff/academy-setup', label: 'Academy setup', group: 'settings', admin: true }, { href: '/staff/deck', label: 'Investor deck', group: 'settings', admin: true }, { href: '/staff/investors', label: 'Investors', group: 'settings', admin: true }
 ];
 

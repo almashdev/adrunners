@@ -1,6 +1,7 @@
 import 'server-only';
 import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
 import { cleanLead, pageField } from '@almash/kit/track';
+import { readPageRef } from '@almash/kit/personal-page/model';
 import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
 import { env } from '@/lib/env';
 import { estimate, rateCard, type EstimateConfig, type EstimateTab } from '@/lib/pricing';
@@ -63,7 +64,8 @@ export async function captureForm(req: Request): Promise<Response> {
   if (key && (await rpc<boolean>('rate_check', { p_key: `capture:${key}`, p_max: LIMITS.visitorWrite.limit, p_window: LIMITS.visitorWrite.window }).catch(() => false)) === false) {
     return json({ ok: false, message: 'That is a lot of requests in a short time. Wait a little and try again, or email us.' }, 429);
   }
-  return captureBody(body, key);
+  // the staff page this visitor came through (0086): the cookie, never the form
+  return captureBody({ ...body, page_ref: readPageRef(req.headers.get('cookie')) }, key);
 }
 
 /** The rest of a public form, after the caller's own guards (same-site and bot check on the web, the app's limits in
@@ -87,7 +89,7 @@ export async function captureBody(body: Record<string, unknown>, key: string | n
       kind, name, business_name: s(body.business_name, 160), email: lead.lead.email, phone: lead.lead.phone, message: lead.lead.message,
       service: s(body.service, 120) ?? (config ? config.tab : undefined), area: areaSlug, slot_type: s(body.slot_type, 30), industry: s(body.industry, 40), run_id: s(body.run_id, 36),
       quantity: quantity ? String(Math.round(quantity)) : undefined, config: config ? { ...config, ...est } : {}, estimate_cents: est ? String(est.total * 100) : undefined,
-      months: s(body.months, 2), promo: s(body.promo, 24), referral: s(body.referral, 12), landing_page: body.landing_page === true, hold: s(body.hold, 64), consent_marketing: lead.lead.consent_marketing, path: pageField(body.path, 500), visitor: key ?? undefined, source: 'website',
+      months: s(body.months, 2), promo: s(body.promo, 24), referral: s(body.referral, 12), page_ref: s(body.page_ref, 30), landing_page: body.landing_page === true, hold: s(body.hold, 64), consent_marketing: lead.lead.consent_marketing, path: pageField(body.path, 500), visitor: key ?? undefined, source: 'website',
       form_data: { service: s(body.service, 120), areas: config?.areas }
     } });
     if (!out.repeat) {

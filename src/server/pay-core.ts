@@ -1,6 +1,7 @@
 import 'server-only';
 import { completeSignature, createSignRequest, signPage, type EsignDb } from '@almash/kit/esign';
 import { ensureCustomer, linkTokenHash, newLinkToken, payLinkFacts, settlePayLink } from '@almash/kit/payments';
+import { planPaid } from '@almash/kit/plans/run';
 import type { FnName } from '@/lib/db/types';
 import { payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from './db';
@@ -82,6 +83,7 @@ export async function settleLink(link: string): Promise<PayCore> {
     if (f.status === 'paid') return { ok: true, message: '' };
     if (f.status !== 'open') return { ok: false, message: 'This payment link has expired. Start again from your request.' };
     const r = await settlePayLink(payments().adapter, payDb, f);
+    if (r.ok) await planPaid(payDb, f.reference); // a staff page plan (0086): the month is on as soon as it is paid
     return r.ok ? { ok: true, message: '' } : { ok: false, message: r.reason === 'held' ? 'Your payment came in after this link closed. It is safe with us: a person books your slot or sends it back today.' : r.message };
   } catch (e) { return { ok: false, message: said(e, 'The payment could not be confirmed. Nothing was charged twice: try again.') }; }
 }

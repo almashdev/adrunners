@@ -1,0 +1,25 @@
+/* Staff pages and plans (REQ-115): the kit's page, editor and plan cards in the AdRunners colours. */
+.adr-pages {
+  --pp-accent: var(--brand-dark); --pp-on-accent: #fff; --pp-text: var(--black); --pp-muted: var(--mid); --pp-line: var(--border-color); --pp-line-strong: #8a847d; --pp-chip: var(--brand-light); --pp-surface: #fff;
+  --pp-focus: var(--brand); --pp-info-bg: var(--brand-light); --pl-accent: var(--brand-dark); --pl-on-accent: #fff; --pl-text: var(--black); --pl-muted: var(--mid); --pl-line: var(--border-color); --pl-line-strong: #8a847d;
+  --pl-chip: var(--brand-light); --pl-chip-text: var(--brand-deep); --pl-focus: var(--brand); --pl-info-bg: var(--brand-light);
+}
+.adr-pages h1, .adr-pages h2, .adr-pages h3 { font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; }
+.adr-pages .akpp-btn, .adr-pages .akpl-btn { border-radius: 0.75rem; transition: background-color 180ms var(--ease-out); }
+.adr-pages .akpp-btn:not(.akpp-btn--quiet):hover { background: var(--brand-deep); }
+.adr-pages .akpp-items a { min-height: 44px; transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.adr-pages .akpp-items a:hover { border-color: var(--brand); transform: translateY(-2px); }
+.adr-pages .akpp-items strong { font-size: 1.0625rem; }
+.adr-pages .akpp-photo { border: 4px solid #fff; box-shadow: 0 0 0 1px var(--border-color); }
+.adr-pages .akpp-photo--none { color: var(--brand-deep); }
+/* the editor inside a staff panel */
+.adr-pages .akpp-edit { max-width: none; margin: 0; padding: 0; gap: 1.5rem; }
+.adr-pages .akpp-edit .akpp-form { max-width: 44rem; }
+.adr-pages .akpp-edit fieldset { max-height: 22rem; overflow-y: auto; padding-right: 0.5rem; }
+@media (min-width: 640px) { .adr-pages .akpp-edit fieldset { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; } .adr-pages .akpp-edit legend, .adr-pages .akpp-edit fieldset > p { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .adr-pages .akpp-items a, .adr-pages .akpp-btn, .adr-pages .akpl-btn { transition: none; } .adr-pages .akpp-items a:hover { transform: none; } }
+/* cards are off and a month is open: no pay button that cannot work */
+.adr-nopay .akpl-card--paid form { display: none; }
+.adr-pages .akpp p a, .adr-pages .akpp-state a { text-decoration: underline; text-underline-offset: 0.2em; }
+.adr-pages .akpp-btn { text-decoration: none; }
+.adr-pages .akpp .akpl-badge a { text-decoration: none; }
