@@ -7,7 +7,7 @@ import { currentAccount } from '@/server/account'
 
 const PATH = '/design'
 export const metadata = meta({ title: 'Design Your Own Door Hanger, Free', path: PATH,
-  description: 'Make a print-ready door hanger or flyer in your browser. Pick a layout for your trade, add your offer, logo and QR code, and download the print file. No account needed.' })
+  description: 'Make a print-ready door hanger or flyer in minutes. Pick your trade, change the words, add your logo and download the print file. Free, no account.' })
 
 // Works without an account. Signed in, the requests that still need artwork are offered as places to put the design.
 export default async function DesignPage() {
