@@ -501,6 +501,8 @@ html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-mo
 .fan--top .fan__card { bottom: auto; top: 1.5rem; }
 
 /* The action bar at the foot of a phone. While it is up, the chat, the game and the cookie bar sit above it. */
+:root { --ck-accent: var(--brand); --ck-accent-fg: var(--black); }
+html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
 .abar { display: none; }
 @media (max-width: 767px) {
   .abar { position: fixed; inset: auto 0 0; z-index: 53; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem max(0.6rem, env(safe-area-inset-bottom)); background: var(--black); box-shadow: 0 -12px 30px -18px rgb(0 0 0 / 0.7); transform: translateY(110%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base); }
@@ -508,6 +510,8 @@ html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-mo
   body:has(.abar[data-on]) :is([data-ak-float], [data-ak-card], .ckbar, .ckbar-chip) { margin-bottom: 4.25rem; }
   /* the cookie bar on a phone: one short line and two buttons, so the page's own button stays in view */
   .ckbar { padding: 0.35rem 0.5rem 0.35rem 0.85rem !important; flex-wrap: nowrap !important; }
+  body:has(.ckbar) [data-ak-card] { bottom: 6.75rem !important; }
+  body:has(.ckbar) [data-ak-card] > * { max-height: calc(100dvh - 11.5rem); }
   .ckbar .ckbar__text { font-size: 0.75rem; flex: 1 1 0; }
   .ckbar .ckbar__btns { width: auto; flex-direction: column; gap: 0; }
   .ckbar .ckbar__btns button { min-height: 2.75rem; min-width: 5rem; }
