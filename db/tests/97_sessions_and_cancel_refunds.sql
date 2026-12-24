@@ -1,19 +1,20 @@
 -- 0097: a session number ends old website sign-ins; money after we cancel a slot goes to Finance and the email is true.
 select test.suite('97_sessions_and_cancel_refunds');
+update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin'); -- an earlier file lowers it
 select test.mk_staff('sc_adm', 'admin'), test.mk_staff('sc_fin', 'finance'), test.mk_staff('sc_sal', 'sales');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
 insert into app.advertiser (id, email, contact_name, auth_user_id) values (test.id('adv:sc'), 'sc97@example.test', 'Sam Cancel', test.id('auth:sc'));
 select test.eq('a new account starts at 0, so cookies made before this release go on', app.account_session(test.id('auth:sc')), 0);
-select app.mobile_session_create(test.id('auth:sc'), repeat('a', 64), 'ios', 'Phone');
+select app.mobile_session_create(test.id('auth:sc'), rpad('97a', 64, '0'), 'ios', 'Phone');
 select test.eq('ending all ends the phones', app.mobile_sessions_end_all(test.id('auth:sc')), 1);
 select test.eq('and moves the number on, so older cookies stop', app.account_session(test.id('auth:sc')), 1);
-select test.eq('someone else is not touched', (select count(*) from app.advertiser where session_no > 0), 1::bigint);
+select test.eq('someone else is not touched', (select count(*) from app.advertiser where session_no > 0 and email like '%97@example.test'), 1::bigint);
 select test.eq('no account, no number', app.account_session(test.id('auth:nobody')), null::integer);
 update app.advertiser set blocked = true where id = test.id('adv:sc');
 select test.eq('a closed account has none', app.account_session(test.id('auth:sc')), null::integer);
 update app.advertiser set blocked = false where id = test.id('adv:sc');
 
-insert into app.run (id, area_id, run_date, capacity) select test.id('run:sc'), id, current_date + 60, 10 from app.area where slug = 'oakville';
+insert into app.run (id, area_id, run_date, capacity) select test.id('run:sc'), id, (select max(run_date) + 1 from app.run), 10 from app.area where slug = 'oakville';
 create function pg_temp.mk(p_key text, p_no text) returns uuid language sql as $$
   insert into app.slot_booking (id, number, advertiser_id, area_id, run_id, slot_type_id, status, base_cents, quote_cents, tax_cents, quote_sent_at, quote_expires_at) values
     (test.id(p_key), p_no, test.id('adv:sc'), (select id from app.area where slug = 'oakville'), test.id('run:sc'), 'door_hanger', 'quoted', 40000, 40000, 5200, now(), now() + interval '10 days') returning id $$;

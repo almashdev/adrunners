@@ -107,7 +107,7 @@ update app.payment_unlinked u set resolution = 'linked', payment_id = y.id, reso
 -- What was paid before a slot is booked is what is still held: money given back in full can be asked for again. Once the slot
 -- is booked a refund never reopens the balance (as before).
 create function app.booking_net_cents(p_booking uuid) returns bigint language sql stable security definer set search_path = app, pg_temp as $$
-  select app.booking_paid_cents(b.number) - case when b.paid_at is null then coalesce((select sum(y.refunded_cents) from app.payment y where y.reference = b.number and y.kind in ('charge', 'manual')), 0) else 0 end
+  select app.booking_paid_cents(b.number) - case when b.paid_at is null and b.status in ('requested', 'quoted') then coalesce((select sum(y.refunded_cents) from app.payment y where y.reference = b.number and y.kind in ('charge', 'manual')), 0) else 0 end
   from app.slot_booking b where b.id = p_booking $$;
 select pg_temp.patch_fn('app.booking_balance(uuid)'::regprocedure, 'app.booking_paid_cents(b.number)', 'app.booking_net_cents(b.id)');
 select pg_temp.patch_fn('app.booking_money_public(uuid)'::regprocedure, $o$'paid_cents', app.booking_paid_cents(b.number)$o$, $n$'paid_cents', app.booking_net_cents(b.id)$n$);

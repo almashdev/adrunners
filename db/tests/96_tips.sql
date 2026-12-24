@@ -1,5 +1,6 @@
 -- 0096: tips after a delivered run. The split, the rounding, refunds, payouts, the statement and the books, to the cent.
 select test.suite('96_tips');
+update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin'); -- an earlier file lowers it
 select test.mk_staff('tp_adm', 'admin'), test.mk_staff('tp_fin', 'finance'), test.mk_staff('tp_sal', 'sales'), test.mk_staff('tp_ops', 'ops'), test.mk_staff('tp_ops2', 'ops');
 update app.setting set value = 'true' where key = 'ledger_on';
 select app.api_ledger_sweep('{}');
@@ -12,7 +13,7 @@ insert into app.advertiser (id, email, contact_name) values (test.id('adv:tip'),
 insert into app.slot_booking (id, number, advertiser_id, area_id, run_id, slot_type_id, status, quote_cents, tax_cents, assignee_staff_id) values
   (test.id('book:tip'), 'AR-TP001', test.id('adv:tip'), (select id from app.area where slug = 'oakville'), test.id('run:tip'), 'door_hanger', 'printed', 33335, 4334, test.id('staff:tp_sal'));
 create function pg_temp.tok() returns text language sql as $$ select public_token from app.slot_booking where id = test.id('book:tip') $$;
-create function pg_temp.begin_tip(p_cents text, p_hash text, p_bp text default null) returns jsonb language sql as $$ select app.tip_begin(jsonb_build_object('token', pg_temp.tok(), 'amount_cents', p_cents, 'percent_bp', p_bp, 'token_sha256', repeat(p_hash, 64))) $$;
+create function pg_temp.begin_tip(p_cents text, p_hash text, p_bp text default null) returns jsonb language sql as $$ select app.tip_begin(jsonb_build_object('token', pg_temp.tok(), 'amount_cents', p_cents, 'percent_bp', p_bp, 'token_sha256', rpad('96' || p_hash, 64, '0'))) $$;
 create function pg_temp.taken(p_req jsonb, p_id text) returns jsonb language sql as $$
   update app.payment_request set intent_id = p_id where id = (p_req ->> 'payreq_id')::uuid;
   select app.payreq_settle((p_req ->> 'payreq_id')::uuid, jsonb_build_object('id', p_id, 'status', 'succeeded', 'amount', (p_req ->> 'amount_cents')::bigint, 'amount_received', (p_req ->> 'amount_cents')::bigint, 'currency', 'cad')) $$;
@@ -36,7 +37,7 @@ select test.throws('and words', $$select pg_temp.begin_tip('ten', 'd')$$, 'in do
 create temp table t1 as select pg_temp.begin_tip('5000', 'd', '1500') r;
 create temp table t2 as select pg_temp.begin_tip('3335', 'e') r;
 select test.eq('starting again keeps one tip and closes the first link', (select string_agg(status || ' ' || amount_cents, ', ' order by status) from app.payment_request where reference = 'AR-TP001-TIP1'), 'canceled 5000, open 3335');
-select test.eq('the pay page knows it is a tip', app.pay_view(repeat('e', 64)) ->> 'tip', 'true');
+select test.eq('the pay page knows it is a tip', app.pay_view(rpad('96e', 64, '0')) ->> 'tip', 'true');
 select test.ok('paid', (pg_temp.taken((select r from t2), 'int_96a') ->> 'ok')::boolean);
 select test.ok('reported again it is a repeat', (pg_temp.taken((select r from t2), 'int_96a') ->> 'repeat')::boolean);
 select test.eq('the tip is what was paid', (select status || ' ' || amount_cents from app.tip where reference = 'AR-TP001-TIP1'), 'paid 3335');
@@ -47,7 +48,7 @@ select test.eq('and Operations is asked', (select count(*) from app.todo where k
 select test.eq('the advertiser is thanked once', (select count(*) from app.notice where code = 'advertiser_tip_received'), 1::bigint);
 
 -- two distributors, 1,000 and 2,000 doors: 1667 is 555.67 and 1111.33
-insert into app.distributor (id, name, email, rate_per_1000_cents, link_hash) values (test.id('dist:a'), 'Ada Drops', 'ada96@example.test', 7000, encode(sha256(convert_to(repeat('7', 64), 'UTF8')), 'hex')), (test.id('dist:b'), 'Ben Doors', 'ben96@example.test', 7000, null);
+insert into app.distributor (id, name, email, rate_per_1000_cents, link_hash) values (test.id('dist:a'), 'Ada Drops', 'ada96@example.test', 7000, encode(sha256(convert_to(rpad('967', 64, '0'), 'UTF8')), 'hex')), (test.id('dist:b'), 'Ben Doors', 'ben96@example.test', 7000, null);
 select pg_temp.d('tp_ops', 'ops_do', 'distributor_drop_add', jsonb_build_object('distributor_id', test.id('dist:a'), 'run_id', test.id('run:tip'), 'doors', '1000', 'drop_on', (current_date - 2)::text, 'proof', 'Photos')),
   pg_temp.d('tp_ops', 'ops_do', 'distributor_drop_add', jsonb_build_object('distributor_id', test.id('dist:b'), 'run_id', test.id('run:tip'), 'doors', '2000', 'drop_on', (current_date - 2)::text, 'proof', 'Photos'));
 create function pg_temp.conf(p_dist text) returns jsonb language sql as $$ select pg_temp.d('tp_ops2', 'ops_do', 'distributor_drop_act', jsonb_build_object('id', (select id from app.distributor_drop where distributor_id = test.id(p_dist)), 'what', 'confirm')) $$;
@@ -67,8 +68,8 @@ select test.eq('the distributor is owed doors plus tip (70.00 + 5.56)', pg_temp.
 select test.eq('no HST and no income from a tip', (select count(*) from app.journal j join app.journal_line l on l.journal_id = j.id where j.ref like 'AR-TP001-TIP%' and l.account_code in ('2100', '4000', '4010')), 0::bigint);
 
 -- the distributor's statement and payout
-select test.eq('the statement counts the tip as owed', (app.distributor_portal(repeat('7', 64)) ->> 'owed_cents')::int, 7556);
-select test.ok('and names the run, never the advertiser', app.distributor_portal(repeat('7', 64)) #>> '{tips,0,area}' = 'Oakville' and position('AR-TP001' in app.distributor_portal(repeat('7', 64))::text) = 0);
+select test.eq('the statement counts the tip as owed', (app.distributor_portal(rpad('967', 64, '0')) ->> 'owed_cents')::int, 7556);
+select test.ok('and names the run, never the advertiser', app.distributor_portal(rpad('967', 64, '0')) #>> '{tips,0,area}' = 'Oakville' and position('AR-TP001' in app.distributor_portal(rpad('967', 64, '0'))::text) = 0);
 select test.eq('the staff list too', (select (x ->> 'owed_cents')::int from jsonb_array_elements(pg_temp.d('tp_fin', 'staff_read', 'distributors') -> 'rows') x where x ->> 'id' = test.id('dist:a')::text), 7556);
 select pg_temp.d('tp_fin', 'staff_do', 'distributor_payout_prepare', jsonb_build_object('id', test.id('dist:a')));
 select test.eq('the payout holds the drop and the tip', (select amount_cents from app.distributor_payout where distributor_id = test.id('dist:a') and status = 'prepared'), 7556::bigint);

@@ -65,7 +65,14 @@ sort: 10
 2. Pick **Move to another run date** or **Add an extra run** and choose an open date in your area, or write what you need under **Something else**.
 3. We answer by email and on the same page. An extra run comes with its own quote to pay.
 4. To cancel, pick **Cancel this slot**. The page shows what comes back by our terms: everything before you approve your proof, the distribution part after it, nothing once the run is out. A request not paid yet is cancelled at once.
-5. You get an email when a refund is sent. Banks take 5 to 10 business days to show it.
+5. You get an email when a refund is sent. Banks take 5 to 10 business days to show it. A payment you made by e-Transfer or cheque comes back by hand.
+
+## Leave a tip {#tip}
+> blurb: Only if you want to, after your run is delivered.
+
+1. Once your run is delivered, open your request and find **Leave a tip**.
+2. Pick a percentage or **Other** and type an amount, then pay by card. If cards are paused, the page shows how to send it by e-Transfer.
+3. All of it goes to your salesperson and the distributor who delivered your run. No HST is added.
 
 ## Your documents, card and account {#account-tools}
 > blurb: Signed terms, discounts, your saved card and deleting your account.
@@ -74,6 +81,7 @@ sort: 10
 2. **Your discounts** lists codes you won and when they end. **Repeat advertiser saving** shows your paid slots in the last 12 months, what comes off your new quotes by itself, and the next step. When you also have a code, the larger of the two counts.
 3. **Saved card** shows the card you chose to keep. Press **Remove my saved card** to forget it.
 4. **Delete my account**, at the bottom of the page: type DELETE and press the button. We erase your details. A paid run that is not delivered yet has to be delivered or cancelled first.
+5. Lost a phone, or signed in on a shared computer? Press **Sign out everywhere**. Every browser and phone is signed out. A new password does the same.
 
 ## Email choices, details and rewards {#choices}
 > blurb: Choose what we send you, keep your details right and use your birthday credit.

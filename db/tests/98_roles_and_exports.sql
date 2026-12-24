@@ -1,5 +1,6 @@
 -- 0098: who may close a To do, who may export contacts, and the role of every staff action kept as a list.
 select test.suite('98_roles_and_exports');
+update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin'); -- an earlier file lowers it
 select test.mk_staff('ro_admin', 'admin'), test.mk_staff('ro_finance', 'finance'), test.mk_staff('ro_sales', 'sales'), test.mk_staff('ro_ops', 'ops');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:ro_' || p_who), 'aal2', p_call, p_name, p) $$;
 insert into app.todo (id, title, kind, role, source) values
@@ -19,7 +20,7 @@ select test.eq('Finance closes the what is new panel', pg_temp.d('finance', 'sta
 
 -- the salesperson who sends the first quote sold the slot; only an Admin changes it
 insert into app.advertiser (id, email) values (test.id('adv:ro'), 'ro98@example.test');
-insert into app.run (id, area_id, run_date, capacity) select test.id('run:ro'), id, current_date + 60, 10 from app.area where slug = 'oakville';
+insert into app.run (id, area_id, run_date, capacity) select test.id('run:ro'), id, (select max(run_date) + 1 from app.run), 10 from app.area where slug = 'oakville';
 insert into app.slot_booking (id, number, advertiser_id, area_id, run_id, slot_type_id) values (test.id('book:ro'), 'AR-RO001', test.id('adv:ro'), (select id from app.area where slug = 'oakville'), test.id('run:ro'), 'door_hanger');
 select pg_temp.d('ops', 'staff_do', 'booking_quote', jsonb_build_object('id', test.id('book:ro'), 'amount', '100'));
 select test.eq('a quote by Operations names no salesperson', (select assignee_staff_id from app.slot_booking where id = test.id('book:ro')), null::uuid);
@@ -47,7 +48,7 @@ create temp table mx (role text, call text, name text, let_in boolean);
 do $$ declare r record; ro text; st text; begin
   foreach ro in array array['admin', 'finance', 'sales', 'ops'] loop
     for r in select distinct m[1] call, m[2] name from regexp_matches(pg_get_functiondef('app.door(uuid,text,text,text,jsonb)'::regprocedure), '''((?:staff|admin|ops)_(?:read|do)):([a-z_]+)''', 'g') m loop
-      begin perform app.door(test.id('staff:ro_' || ro), 'aal2', r.call, r.name, '{"id":"00000000-0000-4000-8000-00000000dead","key":"x"}'); st := 'ok';
+      begin perform app.door(test.id('staff:ro_' || ro), 'aal2', r.call, r.name, '{"id":"00000000-0000-4000-8000-00000000dead","key":"x"}'); raise exception 'undo' using errcode = 'P0099'; -- nothing a role tries here is kept
       exception when others then get stacked diagnostics st = returned_sqlstate; end;
       insert into mx values (ro, r.call, r.name, st <> '42501');
     end loop;

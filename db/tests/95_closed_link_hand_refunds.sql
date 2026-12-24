@@ -1,6 +1,7 @@
 -- 0095: money on a closed card link is recorded and handed to Finance, never booked by itself; money taken by hand can be
 -- refunded on the record.
 select test.suite('95_closed_link_hand_refunds');
+update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin'); -- an earlier file lowers it
 select test.mk_staff('cl_adm', 'admin'), test.mk_staff('cl_fin', 'finance'), test.mk_staff('cl_sal', 'sales');
 update app.setting set value = 'false' where key = 'terms_esign';
 update app.setting set value = 'true' where key = 'ledger_on';
@@ -13,7 +14,7 @@ create function pg_temp.mk(p_mail text) returns uuid language sql as $$
   insert into app.slot_booking (advertiser_id, area_id, run_id, slot_type_id, status) select a.id, r.area_id, r.id, 'door_hanger', 'requested'
     from a, app.run r where r.run_date = current_date + 95 and r.area_id = (select id from app.area where slug = 'oakville') returning id $$;
 create function pg_temp.pay(p_booking uuid, p_hash text) returns uuid language sql as $$
-  select (app.pay_begin(jsonb_build_object('token', (select public_token from app.slot_booking where id = p_booking), 'terms', true, 'token_sha256', repeat(p_hash, 64))) ->> 'payreq_id')::uuid $$;
+  select (app.pay_begin(jsonb_build_object('token', (select public_token from app.slot_booking where id = p_booking), 'terms', true, 'token_sha256', rpad('95' || p_hash, 64, '0'))) ->> 'payreq_id')::uuid $$;
 create function pg_temp.intent(p_id text, p_status text, p_cents bigint) returns jsonb language sql as $$
   select jsonb_build_object('id', p_id, 'status', p_status, 'amount', p_cents, 'amount_received', case when p_status = 'succeeded' then p_cents else 0 end, 'currency', 'cad') $$;
 
@@ -36,7 +37,7 @@ select test.eq('Finance has one To do, however often it is reported', (select co
 select test.eq('and one payment', (select count(*) from app.payment where intent_id = 'int_95a'), 1::bigint);
 select test.eq('the advertiser is told once', (select count(*) from app.notice where code = 'advertiser_payment_review'), 1::bigint);
 select test.throws('the advertiser cannot pay a second time', $$select pg_temp.pay((select id from b), 'b')$$, 'already paid');
-select test.ok('the pay page knows the money is held', (app.pay_view(repeat('a', 64)) ->> 'held')::boolean);
+select test.ok('the pay page knows the money is held', (app.pay_view(rpad('95a', 64, '0')) ->> 'held')::boolean);
 select test.eq('staff see it on the booking', (pg_temp.d('cl_fin', 'staff_read', 'booking', jsonb_build_object('id', (select id from b))) #>> '{money,held,0,cents}')::int, 45200);
 update app.slot_booking set quote_expires_at = now() - interval '1 day' where id = (select id from b);
 select app.job_promo_balance();
