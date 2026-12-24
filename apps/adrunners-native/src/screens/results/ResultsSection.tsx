@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 import { money } from '../../api';
 import { go } from '../../nav';
 import { Button, Field, P, success, useTheme } from '../../ui';
-import { space, type } from '../../theme';
+import { paper, space, type } from '../../theme';
 import { Chips, KV, Says, Section, useLoad, type Said } from '../account/controls';
 import { FileButton } from '../account/parts';
 import { DayBars } from './DayBars';
@@ -79,7 +79,7 @@ export function ResultsSection({ token, artwork }: { token: string; artwork: boo
             {e.email ? <Button kind="quiet" title={`Email ${e.email}`} onPress={() => { Linking.openURL(`mailto:${encodeURIComponent(e.email!)}`).catch(() => undefined); }} /> : null}
           </View>))}</Section>) : null}
       <Section title="Your QR code">
-        <View accessible accessibilityRole="image" accessibilityLabel="QR code for this request" style={{ alignSelf: 'center', backgroundColor: '#FFFFFF', borderRadius: 12, padding: space.s }}><SvgXml xml={r.qr_svg} width={168} height={168} /></View>
+        <View accessible accessibilityRole="image" accessibilityLabel="QR code for this request" style={{ alignSelf: 'center', backgroundColor: paper.white, borderRadius: 12, padding: space.s }}><SvgXml xml={r.qr_svg} width={168} height={168} /></View>
         <P>{`Print it on your piece and each scan is counted.${!r.url && r.page?.status !== 'live' ? ' First tell us where it should lead.' : ''}`}</P>
         <Button kind="quiet" title="Share the link" onPress={() => { Share.share({ message: r.scan_url }).catch(() => undefined); }} />
         <FileButton title="QR code for print (PDF)" path={`/qr/${r.code}/pdf`} filename={`adrunners-qr-${r.code}.pdf`} signedIn={false} />

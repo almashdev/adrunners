@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
 import { BackInSight, Button, Field, H2, Note, P, success, TextLink, useTheme } from '../../ui';
-import { space, type } from '../../theme';
+import { brandInk, space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { dollars, EMAIL, requestMissing } from './util';
@@ -253,14 +253,14 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
         <Field label="Anything we should know (optional)" value={f.message} onChangeText={set('message')} multiline numberOfLines={3} maxLength={1500} style={{ minHeight: 88, textAlignVertical: 'top' }} />
         <Check label={MARKETING} value={consent} onChange={setConsent} />
       </Step>
-      <View accessibilityLiveRegion="polite" style={{ backgroundColor: '#0D0D0D', borderRadius: 24, padding: space.xl, gap: space.s }} testID="request-summary">
-        <Text style={{ color: '#fff', fontSize: type.h3, fontWeight: '800' }}>{area ? area.name : 'Your slot'}</Text>
-        <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: type.small + 1 }}>{run ? runLabel(run) : area ? 'Pick a run date' : 'Pick an area to see dates'}</Text>
+      <View accessibilityLiveRegion="polite" style={{ backgroundColor: brandInk.black, borderRadius: 24, padding: space.xl, gap: space.s }} testID="request-summary">
+        <Text style={{ color: brandInk.onDark, fontSize: type.h3, fontWeight: '700' }}>{area ? area.name : 'Your slot'}</Text>
+        <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>{run ? runLabel(run) : area ? 'Pick a run date' : 'Pick an area to see dates'}</Text>
         {price && area ? (<>
-          <Text style={{ color: '#fff', fontSize: 34, fontWeight: '800', marginTop: space.s }}>{dollars(price.total)}</Text>
-          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: type.small + 1 }}>{`Estimate, printed and delivered. Printing ${dollars(price.printPrice)}, delivery ${dollars(price.distPrice)}${price.bundleDiscount > 0 ? `, bundle discount -${dollars(price.bundleDiscount)}` : ''}.`}</Text>
-          <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: type.small, lineHeight: 18 }}>{`4 x 9 inch, full colour, both sides. ${o.estimate_note}`}</Text>
-        </>) : <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: type.small + 1 }}>Pick an area and a number of doors to see a price.</Text>}
+          <Text style={{ color: brandInk.onDark, fontSize: 34, fontWeight: '700', marginTop: space.s }}>{dollars(price.total)}</Text>
+          <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>{`Estimate, printed and delivered. Printing ${dollars(price.printPrice)}, delivery ${dollars(price.distPrice)}${price.bundleDiscount > 0 ? `, bundle discount -${dollars(price.bundleDiscount)}` : ''}.`}</Text>
+          <Text style={{ color: brandInk.onDark2, fontSize: type.small, lineHeight: 18 }}>{`4 x 9 inch, full colour, both sides. ${o.estimate_note}`}</Text>
+        </>) : <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>Pick an area and a number of doors to see a price.</Text>}
       </View>
       {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">Still needed:</Note>{missing.map((m) => <P key={m} quiet>{`• ${m}`}</P>)}</View> : null}
       <Says said={said} />
@@ -276,8 +276,8 @@ function Step({ n, title, lead, children }: { n: number; title: string; lead: st
   return (
     <View style={{ backgroundColor: c.card, borderRadius: 24, borderWidth: 1, borderColor: c.line, padding: space.l, gap: space.l }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontWeight: '800', fontSize: type.h3 }}>{n}</Text></View>
-        <View style={{ flex: 1 }}><Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h3, fontWeight: '800' }}>{title}</Text><P quiet>{lead}</P></View>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontWeight: '700', fontSize: type.h3 }}>{n}</Text></View>
+        <View style={{ flex: 1 }}><Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>{title}</Text><P quiet>{lead}</P></View>
       </View>
       {children}
     </View>

@@ -9,11 +9,13 @@ import { PageScreen } from './PageScreen';
 
 /** "We have updated our terms": what changed, the terms themselves behind a tap, one button. The answer is logged on the account. */
 export function TermsGate() {
+  const { reduce } = useTheme();
+  const enter = reduce ? 'none' : 'slide';
   const [t, setT] = useState<TermsPending | null>(null);
   const load = useCallback(async () => { const r = await api.terms(); if (r.ok) setT(r.data.pending); }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   if (!t) return null;
-  return <Modal animationType="slide" visible onRequestClose={() => {}} supportedOrientations={['portrait', 'landscape']}><SafeAreaProvider><Ask t={t} done={() => setT(null)} /></SafeAreaProvider></Modal>;
+  return <Modal animationType={enter} visible onRequestClose={() => {}} supportedOrientations={['portrait', 'landscape']}><SafeAreaProvider><Ask t={t} done={() => setT(null)} /></SafeAreaProvider></Modal>;
 }
 function Ask({ t, done }: { t: TermsPending; done: () => void }) {
   const { c } = useTheme();

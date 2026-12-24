@@ -7,12 +7,14 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { FakeHub, type FakeStaff } from '@almash/kit/src/sso/fake-hub.ts';
+import { FakeHub, type FakeCustomer, type FakeStaff } from '@almash/kit/src/sso/fake-hub.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 export interface Stack {
   BASE: string; ADMIN: string; DB: string; DB_ADMIN: string; KEY: { id: string; secret: string }; TICK: string; hub: FakeHub; people: Record<string, FakeStaff>;
-  sql(q: string): string; become(role: string): void; log(): string; stop(): Promise<void>;
+  sql(q: string): string; become(role: string): void;
+  /** who signs in with Almash as a customer next, or the reason the hub sends them back with */
+  customer(email: string, refusal?: 'switched_off' | 'cancelled'): void; log(): string; stop(): Promise<void>;
   /** what the fake phone gateway of the hub was asked to send, and the shared number it gives out ('' = none yet) */
   texts: Array<{ to: string; body: string; signed: boolean }>; line: { number: string };
 }
@@ -49,7 +51,10 @@ const people: Record<string, FakeStaff> = { admin: staffOf('admin', 1), sales: s
 let current: FakeStaff = people.admin!;
 // one listener whose signed-in person can be switched: the kit's listen() takes the staff object by reference
 const live: FakeStaff = { ...current };
-const hubServer = await hub.listen({ staff: live, redirects: { adrunners: `${BASE}/sso/callback` } });
+// (and the customer of an Almash login the same way: listen() reads its options at each request)
+const hubOptions: Parameters<FakeHub['listen']>[0] = { staff: live, redirects: { adrunners: `${BASE}/sso/callback` }, customerRedirects: { adrunners: `${BASE}/account/almash/callback` } };
+const customer = (email: string, refusal?: 'switched_off' | 'cancelled') => { hubOptions.customer = { id: crypto.randomUUID(), email } satisfies FakeCustomer; hubOptions.customerRefusal = refusal; };
+const hubServer = await hub.listen(hubOptions);
 const become = (role: string) => { current = people[role]!; Object.assign(live, current); };
 
 // careers feed lives on the hub's public address in production; here a tiny proxy in front of the fake hub adds it
@@ -93,5 +98,5 @@ server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (lo
 const stop = async () => { server.kill('SIGTERM'); fs.rmSync(storageDir, { recursive: true, force: true }); await hubServer.close(); feeds.close(); front.close(); try { execFileSync('psql', ['-X', '-q', ADMIN, '-c', `drop database if exists ${DB} with (force)`], { stdio: 'ignore' }); } catch { /* left for the next run to drop */ } };
 
 for (let i = 0; i < 80; i++) { try { if ((await fetch(`${BASE}/api/health`)).status > 0) break; } catch { await sleep(500); } }
-return { BASE, ADMIN, DB, DB_ADMIN, KEY, TICK, hub, people, sql, become, log: () => log, stop, texts, line };
+return { BASE, ADMIN, DB, DB_ADMIN, KEY, TICK, hub, people, sql, become, customer, log: () => log, stop, texts, line };
 }

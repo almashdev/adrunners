@@ -65,6 +65,8 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 | Counted QR codes, campaign pages, results | `0087` to `0089`: `app.scan_link`, `app.result_day`, `app.landing_page`, `app.landing_enquiry`; `src/server/results.ts`, `src/features/results`, `src/features/landing`; `/q/<code>`, `/c/<slug>`, `/staff/results`, the results section of `/my-request/<token>` |
 | Hanger designer | `src/features/design/engine.ts` (one layout for the preview, the app and the print PDF), `model.ts` (start designs, the reader), `src/server/design.ts`, `/design`; letter shapes made by `scripts/hanger-glyphs.py` |
 | Waitlist | `0090`: `app.waitlist`, `app.waitlist_tick`; `src/server/waitlist.ts`, `src/features/waitlist`, `/waitlist/<token>` |
+| Sign in with Almash (advertisers) | kit `customer-login`; `src/server/almash-login.ts`, `/account/almash/start` and `/callback`, `/app/account-callback` and `POST /api/m/v1/auth/almash` for the app. It opens the session the way the emailed link does; an address first proven by a sign-in gets a random password and its other sessions end (`firstProof` in `src/integrations/auth`) |
+| Distributor links and phones | `0099`: `app.push_device.link_hash`; a replaced, revoked or closed private link takes its phones off the alerts |
 | Checks | `scripts/check-text.sh`, `scripts/check-migrations.mjs`, `scripts/test-db.sh`, `tests/unit`, `scripts/smoke.ts`, `tests/e2e` (Playwright, run by `scripts/e2e.ts`; both start the stack in `scripts/stack.ts`) |
 
 ## Settings (Admin > Settings; all rows of `app.setting`)

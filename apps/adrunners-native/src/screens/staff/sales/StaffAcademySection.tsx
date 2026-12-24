@@ -102,7 +102,7 @@ function VisualView({ v }: { v: Visual }) {
     <View style={{ gap: space.xs }}>{head}
       <View>
         <Photo uri={`${BRAND.site}${v.src}`} alt={v.alt} ratio={v.w / v.h} />
-        {v.pins?.map((p) => <View key={p.n} accessible={false} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, width: 22, height: 22, borderRadius: 11, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontSize: 12, fontWeight: '700' }}>{p.n}</Text></View>)}
+        {v.pins?.map((p) => <View key={p.n} accessible={false} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, width: 22, height: 22, borderRadius: 11, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontSize: type.tiny, fontWeight: '700' }}>{p.n}</Text></View>)}
       </View>
       {v.pins?.map((p) => <Text key={p.n} style={{ color: c.text, fontSize: type.small }}>{p.n}. {p.label}</Text>)}
       {v.text ? <Text style={{ color: c.text2, fontSize: type.small }}>{v.text}</Text> : null}

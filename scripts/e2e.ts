@@ -12,6 +12,7 @@ S.line.number = '+1 555 0100';
 const control = createServer(async (req, res) => {
   const body = await new Promise<string>((r) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => r(b)); });
   if (req.url === '/become') { S.become(String((JSON.parse(body || '{}') as { role?: string }).role ?? 'admin')); res.end('{}'); return; }
+  if (req.url === '/customer') { const c = JSON.parse(body || '{}') as { email: string; refusal?: 'switched_off' | 'cancelled' }; S.customer(c.email, c.refusal); res.end('{}'); return; }
   if (req.url === '/tick') { for (const job of (JSON.parse(body || '{}') as { jobs?: string[] }).jobs ?? ['documents', 'notices', 'texts', 'outbox']) await fetch(`${S.BASE}/api/tick?job=${job}`, { method: 'POST', headers: { 'x-tick-secret': S.TICK } }); res.end('{}'); return; }
   res.statusCode = 404; res.end('{}');
 });

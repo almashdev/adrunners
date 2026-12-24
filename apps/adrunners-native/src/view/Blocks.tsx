@@ -8,7 +8,7 @@ import { drawMarketing } from '@almash/kit/native-app/Marketing';
 import { Badge, Button, Card, Chip, Empty, Eyebrow, Field, Fold, Grid, Group, H1, H2, H3, Icon, IconDot, KV, Note, P, Photo, Reveal, Row, Small, Stat, SwitchRow, useTheme, useWide, type Kind } from '../ui';
 import { Choice, DateField } from '../pick';
 import { iconOf, pathIcon } from '../icon-names';
-import { brandInk, font, radius, space, tint, type } from '../theme';
+import { brandInk, font, paper, radius, space, tint, type } from '../theme';
 import { chunk, tableWidths, type CardBlock, type RowItem } from './rows';
 
 // Draws the server's view document (@almash/kit/native-app/view) in AdRunners' own components. The kit has a plain drawing of the same
@@ -25,7 +25,7 @@ function CopyButton({ value }: { value: string }) {
 /** A QR code from its rows of modules, on white with a border (scanners need both). */
 function Qr({ rows, alt }: { rows: string[]; alt: string }) {
   const cell = Math.max(2, Math.floor(200 / Math.max(rows.length, 1)));
-  return <View accessible accessibilityRole="image" accessibilityLabel={alt} style={{ alignSelf: 'center', backgroundColor: '#FFFFFF', padding: cell * 3, borderRadius: radius.inner }}>{rows.map((r, y) => <View key={y} style={{ flexDirection: 'row' }}>{[...r].map((m, x) => <View key={x} style={{ width: cell, height: cell, backgroundColor: m === '1' ? '#000000' : '#FFFFFF' }} />)}</View>)}</View>;
+  return <View accessible accessibilityRole="image" accessibilityLabel={alt} style={{ alignSelf: 'center', backgroundColor: paper.white, padding: cell * 3, borderRadius: radius.inner }}>{rows.map((r, y) => <View key={y} style={{ flexDirection: 'row' }}>{[...r].map((m, x) => <View key={x} style={{ width: cell, height: cell, backgroundColor: m === '1' ? paper.black : paper.white }} />)}</View>)}</View>;
 }
 function FileField({ f, value, set }: { f: Extract<F, { kind: 'file' }>; value: unknown; set: (v: unknown) => void }) {
   const [problem, setProblem] = useState<string | null>(null);
@@ -99,7 +99,7 @@ function CardBody({ b, ctx, custom }: { b: CardBlock; ctx: Ctx; custom?: CustomB
       {b.icon || b.number ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           {icon ? <IconDot name={icon} size={44} /> : b.icon ? <Text accessible={false} style={{ fontSize: 26 }}>{b.icon}</Text> : <View />}
-          {b.number ? <Text accessible={false} style={{ fontFamily: font.heavy, color: tint(c.ink, 0.55), fontSize: 22 }}>{b.number}</Text> : null}
+          {b.number ? <Text accessible={false} style={{ fontFamily: font.heavy, color: tint(c.ink, 0.55), fontSize: type.h2 }}>{b.number}</Text> : null}
         </View>) : null}
       <View style={{ gap: 6 }}><Draw blocks={b.blocks} ctx={ctx} custom={custom} tight /></View>
       {b.to ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 'auto' }}><Text style={{ color: c.ink, fontSize: type.small + 1, fontWeight: '700' }}>Open</Text><Icon name="arrow-right" size={15} color={c.ink} stroke={2.4} /></View> : null}
@@ -131,7 +131,7 @@ function One({ b, ctx, custom, tight }: { b: Block; ctx: Ctx; custom?: CustomBlo
     case 'steps': return (
       <Card>{b.items.map((x, j) => (
         <View key={j} style={{ flexDirection: 'row', gap: space.m }}>
-          <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(c.ink, 0.13) }}><Text style={{ color: c.ink, fontWeight: '800', fontSize: type.small }}>{j + 1}</Text></View>
+          <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(c.ink, 0.13) }}><Text style={{ color: c.ink, fontWeight: '700', fontSize: type.small }}>{j + 1}</Text></View>
           <View style={{ flex: 1, gap: 2, paddingTop: 3 }}><Text style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '600' }}>{x.title}</Text>{x.text ? <P quiet>{x.text}</P> : null}</View>
         </View>))}</Card>);
     case 'stats': return <Grid min={cls === 'compact' ? 140 : 170}>{b.items.map((x, j) => <Stat key={j} label={x.label} value={x.value} unit={x.unit} tone={x.tone} />)}</Grid>;
@@ -141,7 +141,7 @@ function One({ b, ctx, custom, tight }: { b: Block; ctx: Ctx; custom?: CustomBlo
     case 'hero': return (
       <View style={{ gap: space.m, paddingTop: space.xs }}>
         {b.eyebrow ? <Eyebrow>{b.eyebrow}</Eyebrow> : null}
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={{ fontFamily: font.heavy, color: c.text, letterSpacing: -0.8, fontSize: cls === 'compact' ? 32 : type.display + 4, lineHeight: cls === 'compact' ? 38 : 47 }}>{b.title}</Text>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={{ fontFamily: font.heavy, color: c.text, letterSpacing: -0.8, fontSize: cls === 'compact' ? 34 : type.display + 4, lineHeight: cls === 'compact' ? 40 : 47 }}>{b.title}</Text>
         {b.lead ? <Text style={{ color: c.text2, fontSize: type.body + 1, lineHeight: 26, maxWidth: 680 }}>{b.lead}</Text> : null}
         {b.image ? <Photo uri={b.image} alt={b.alt ?? ''} ratio={cls === 'compact' ? 4 / 3 : 16 / 7} /> : null}
         {b.ctas?.length ? <Ctas list={b.ctas} go={go} /> : null}
@@ -150,7 +150,7 @@ function One({ b, ctx, custom, tight }: { b: Block; ctx: Ctx; custom?: CustomBlo
       <View style={{ gap: space.l, padding: cls === 'compact' ? space.xl : space.xxl, borderRadius: radius.outer + 6, overflow: 'hidden', backgroundColor: b.dark ? brandInk.black : c.card, borderWidth: b.dark ? 0 : 1, borderColor: c.line }}>
         {b.dark ? <View pointerEvents="none" style={{ position: 'absolute', top: -120, right: -100, width: 280, height: 280, borderRadius: 140, backgroundColor: brandInk.blue, opacity: 0.22 }} /> : null}
         {b.badge ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, alignSelf: 'flex-start', paddingVertical: 7, paddingHorizontal: space.m, borderRadius: 999, borderWidth: 1, borderColor: b.dark ? brandInk.lineDark : c.line }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: brandInk.blue }} /><Text style={{ color: b.dark ? brandInk.onDark : c.text, fontSize: type.small, fontWeight: '600' }}>{b.badge}</Text></View> : null}
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.4} style={{ fontFamily: font.heavy, letterSpacing: -1, color: b.dark ? brandInk.onDark : c.text, fontSize: cls === 'compact' ? 36 : 52, lineHeight: cls === 'compact' ? 42 : 58, maxWidth: 720 }}>{b.title.before}<Text style={{ color: brandInk.blue }}>{b.title.accent}</Text>{b.title.after}</Text>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.4} style={{ fontFamily: font.heavy, letterSpacing: -1, color: b.dark ? brandInk.onDark : c.text, fontSize: cls === 'compact' ? type.display : type.hero, lineHeight: cls === 'compact' ? 42 : 58, maxWidth: 720 }}>{b.title.before}<Text style={{ color: brandInk.blue }}>{b.title.accent}</Text>{b.title.after}</Text>
         <Text style={{ color: b.dark ? brandInk.onDark2 : c.text2, fontSize: type.body + 1, lineHeight: 26, maxWidth: 620 }}>{b.lead}</Text>
         <Ctas list={b.ctas} go={go} onDark={b.dark} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.l, columnGap: space.xl, paddingTop: space.l, borderTopWidth: 1, borderColor: b.dark ? brandInk.lineDark : c.line }}>{b.stats.map((x, j) => (
@@ -169,7 +169,7 @@ function One({ b, ctx, custom, tight }: { b: Block; ctx: Ctx; custom?: CustomBlo
     case 'rich': return <Text style={{ fontSize: type.body, lineHeight: 25, color: b.quiet ? c.text2 : c.text }}>{b.parts.map((x, j) => (x.to
       ? <Text key={j} accessibilityRole="link" onPress={() => (outside(x.to!) ? void Linking.openURL(x.to!).catch(() => {}) : go(x.to!))} style={{ color: c.ink, fontWeight: x.bold ? '700' : '600', textDecorationLine: 'underline' }}>{x.text}</Text>
       : <Text key={j} style={{ fontWeight: x.bold ? '700' : '400' }}>{x.text}</Text>))}</Text>;
-    case 'section': return <View style={{ gap: space.s, paddingTop: space.xl }}>{b.eyebrow ? <Eyebrow>{b.eyebrow}</Eyebrow> : null}<Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={{ fontFamily: font.heavy, letterSpacing: -0.5, color: c.text, fontSize: cls === 'compact' ? 26 : 32, lineHeight: cls === 'compact' ? 32 : 40 }}>{b.title}</Text>{b.lead ? <P quiet>{b.lead}</P> : null}</View>;
+    case 'section': return <View style={{ gap: space.s, paddingTop: space.xl }}>{b.eyebrow ? <Eyebrow>{b.eyebrow}</Eyebrow> : null}<Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={{ fontFamily: font.heavy, letterSpacing: -0.5, color: c.text, fontSize: cls === 'compact' ? 26 : 34, lineHeight: cls === 'compact' ? 32 : 42 }}>{b.title}</Text>{b.lead ? <P quiet>{b.lead}</P> : null}</View>;
     case 'panel': return (
       <View style={{ gap: space.m, padding: space.l + 4, borderRadius: radius.outer, backgroundColor: b.tone && b.tone !== 'accent' ? tint(c[b.tone], 0.08) : c.surface }}>{b.title ? <H2>{b.title}</H2> : null}<Draw blocks={b.blocks} ctx={ctx} custom={custom} tight /></View>);
     case 'bullets': return <View style={{ gap: space.s }}>{b.items.map((x, j) => <View key={j} style={{ flexDirection: 'row', gap: space.m }}><View style={{ width: 18, paddingTop: b.style === 'checks' ? 3 : 9, alignItems: 'center' }}>{b.style === 'checks' ? <Icon name="check" size={18} color={c.ink} stroke={2.6} /> : <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.ink }} />}</View><Text style={{ flex: 1, color: c.text, fontSize: type.body, lineHeight: 24 }}>{x}</Text></View>)}</View>;

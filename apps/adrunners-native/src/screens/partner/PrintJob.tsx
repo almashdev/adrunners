@@ -58,7 +58,7 @@ function FileRow({ token, l }: { token: string; l: PrintPage['lines'][number] })
   const [busy, setBusy] = useState(false), [bad, setBad] = useState<string | null>(null);
   return (
     <View style={{ gap: space.xs, paddingVertical: space.s }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: '600', flexShrink: 1 }}>{l.label}</Text><Text style={{ color: c.text, fontSize: type.body, fontWeight: '800' }}>{l.quantity}</Text></View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: '600', flexShrink: 1 }}>{l.label}</Text><Text style={{ color: c.text, fontSize: type.body, fontWeight: '700' }}>{l.quantity}</Text></View>
       <Text style={{ color: c.text2, fontSize: type.small }}>{l.spec}</Text>
       {l.file ? <Button kind="quiet" title={`Open the file${l.file_size ? `, ${l.file_size}` : ''}`} busy={busy} onPress={async () => { setBusy(true); setBad(await openPrintFile(token, l.file!, l.file_name)); setBusy(false); }} /> : null}
       {bad ? <Note kind="bad">{bad}</Note> : null}

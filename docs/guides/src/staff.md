@@ -12,7 +12,8 @@ sort: 1
 2. You land on **Overview**. **Do this next** lists what needs a person, most urgent first, and each row opens the exact place. Below it are the coming runs with how full they are, and the last 30 days beside the 30 before.
 3. The menu has up to seven groups: **Today**, **Sales**, **Runs**, **Money**, **Growth**, **Records** and **Settings**. Press a group to see its pages. A number shows what waits. On a phone, press **Menu**. You see the pages your role may open.
 4. Press **Search** (or the / key) and type a booking number, a business, a person, an area or a page.
-5. Press **Sign out** (at the top on a computer, at the foot on a phone) when you finish on a shared computer.
+5. **Download leads (CSV)**, **Download advertisers (CSV)** and **Download slot requests (CSV)** save the whole list as a file for a spreadsheet. Finance also gets **Download payments (CSV)** on Accounting and **Download fees (CSV)** on the evidence page. Each download is logged. You see the ones your role may use.
+6. Press **Sign out** (at the top on a computer, at the foot on a phone) when you finish on a shared computer.
 
 | Role | Mostly works in |
 | --- | --- |
@@ -170,7 +171,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 3. Finance opens the distributor and prepares the payout in **Pay**. It adds up every confirmed drop. An Admin gets a To-do to send the money.
 4. The Admin sends it by hand, then presses **Record it as sent** with the date and reference. The distributor gets an email with their statement link.
 5. Or, when the distributor has a verified bank account and Airwallex payouts are on, the Admin presses **Send it through Airwallex**. The site sends it within minutes and records it as paid (by bank, with the Airwallex reference) when Airwallex confirms. If it fails, pay it by hand as in step 4.
-6. **Email a new private link** sends the distributor a page with every drop, its amount and what was paid. On that page they can add a bank account for payments.
+6. **Email a new private link** sends the distributor a page with every drop, its amount and what was paid. On that page they can add a bank account for payments. The old link stops working, and phones that opened it get no more route alerts. A payout email does not change the link.
 7. A new bank account gives the Admins a To-do. The Admin calls the distributor, reads back the institution, transit and last four digits, then presses **Verified with the distributor** under **Bank account**.
 
 > Watch out: A confirmed drop cannot be changed. Void it and record it again. A payout Airwallex is sending cannot be recorded by hand or cancelled.
