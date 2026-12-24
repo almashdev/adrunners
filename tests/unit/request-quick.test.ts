@@ -5,7 +5,7 @@ import { estimate, rateCard } from '@/lib/pricing'
 import type { SiteArea, SiteData } from '@/lib/site-types'
 
 const run = (id: string, open_slots: number, taken: string[] = []) => ({ id, run_date: '2027-01-10', capacity: 8, open_slots, taken })
-const area = { slug: 'oakville', name: 'Oakville', runs: [run('full', 0), run('a', 3, ['dental']), run('b', 8)] } as unknown as SiteArea
+const area = { slug: 'oakville', name: 'Oakville', dist_mult: 1.2, runs: [run('full', 0), run('a', 3, ['dental']), run('b', 8)] } as unknown as SiteArea
 const site = { settings: { bundle_discount_pct: 10 }, areas: [area], slot_types: [], industries: [], rates: [
   { kind: 'print_base', key: '4x9', value: 0.08 }, { kind: 'color_mult', key: 'Full Colour', value: 1 }, { kind: 'sides_mult', key: 'Double Sided', value: 1.2 }, { kind: 'paper_add', key: 'Standard', value: 0 },
   { kind: 'qty_break', key: '1000', value: 1 }, { kind: 'dist_base', key: 'base', value: 0.1 }, { kind: 'freq_mult', key: 'One-Time', value: 1 }] } as unknown as SiteData
