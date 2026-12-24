@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
@@ -16,6 +17,7 @@ const STATE: Record<string, string> = { ok: 'approved', blocked: 'missing', over
 // Finance, and an Admin may let it through with a reason.
 export default async function Evidence() {
   const staff = await requireStaff('/staff/evidence')
+  if (staff.role !== 'admin' && staff.role !== 'finance') return <NotForRole title="Fee evidence" who="Finance" />
   const { rows } = await door<{ rows: Fee[] }>(staff, 'staff_read', 'evidence')
   return (
     <>

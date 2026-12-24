@@ -11,6 +11,7 @@ export const STAFF_OPS_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/staff/ops/partner/:id/flyer', auth: 'staff', perMinute: 20, what: 'A referral partner\'s QR flyer as a PDF' },
   { method: 'GET', path: '/staff/ops/artwork/:id/file', auth: 'staff', perMinute: 60, what: 'One artwork or proof file of a slot booking' },
   { method: 'GET', path: '/staff/ops/document/:id/file', auth: 'staff', perMinute: 60, what: 'One signed document (the advertising terms)' },
+  { method: 'GET', path: '/staff/ops/print/:id/photo', auth: 'staff', perMinute: 60, what: 'The printer photo of a delivery' },
   { method: 'POST', path: '/staff/ops/artwork', auth: 'staff', perMinute: 20, what: 'Upload artwork or a proof for a slot booking' },
   { method: 'POST', path: '/staff/ops/area-map', auth: 'staff', perMinute: 20, what: 'Admin: upload, replace or take off an area coverage map' },
   { method: 'POST', path: '/staff/ops/terms-publish', auth: 'staff', perMinute: 10, what: 'Admin: publish new terms and email everyone' },

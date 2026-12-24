@@ -10,7 +10,7 @@ export type GroupId = (typeof GROUPS)[number]['id'];
 export interface NavItem { href: string; label: string; group: GroupId; more?: string; admin?: boolean; money?: boolean; sales?: boolean; roles?: string[] }
 
 export const NAV: readonly NavItem[] = [
-  { href: '/staff', label: 'Overview', group: 'today', more: 'home next' }, { href: '/staff/todos', label: 'To do', group: 'today', more: 'tasks' }, { href: '/staff/unanswered', label: 'Unanswered', group: 'today', more: 'waiting reply' },
+  { href: '/staff', label: 'Overview', group: 'today', more: 'home next' }, { href: '/staff/todos', label: 'To do', group: 'today', more: 'tasks' }, { href: '/staff/unanswered', label: 'Unanswered', group: 'today', more: 'waiting reply', roles: ['admin', 'sales', 'ops'] },
   { href: '/staff/alerts', label: 'Alerts', group: 'today' }, { href: '/staff/approvals', label: 'Approvals', group: 'today', more: 'refund change' },
   { href: '/staff/bookings', label: 'Slot requests', group: 'sales', more: 'bookings quotes' }, { href: '/staff/leads', label: 'Leads', group: 'sales' }, { href: '/staff/chat', label: 'Live chat', group: 'sales' },
   { href: '/staff/phone', label: 'Texts and calls', group: 'sales', more: 'phone sms' }, { href: '/staff/advertisers', label: 'Advertisers', group: 'sales', more: 'customers' },
@@ -21,7 +21,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/staff/reconciliation', label: 'Reconciliation', group: 'money', more: 'bank', money: true }, { href: '/staff/evidence', label: 'Fee evidence', group: 'money', money: true }, { href: '/staff/disputes', label: 'Card disputes', group: 'money', more: 'chargeback', money: true },
   { href: '/staff/visitors', label: 'Visitors', group: 'growth', more: 'traffic' }, { href: '/staff/seo', label: 'SEO', group: 'growth', more: 'google search' }, { href: '/staff/places', label: 'Places', group: 'growth', more: 'cities' },
   { href: '/staff/social', label: 'Content', group: 'growth', more: 'social posts', sales: true }, { href: '/staff/promos', label: 'Promo codes', group: 'growth', more: 'discount' },
-  { href: '/staff/referral-partners', label: 'Referral partners', group: 'growth', roles: ['admin', 'sales', 'finance'] }, { href: '/staff/reviews', label: 'Reviews', group: 'growth' },
+  { href: '/staff/referral-partners', label: 'Referral partners', group: 'growth', roles: ['admin', 'sales', 'finance'] }, { href: '/staff/reviews', label: 'Reviews', group: 'growth', roles: ['admin', 'sales', 'ops'] },
   { href: '/staff/data-checks', label: 'Details to fix', group: 'records', more: 'missing' }, { href: '/staff/logs', label: 'Logs', group: 'records', more: 'activity audit' }, { href: '/staff/bug-reports', label: 'Bug reports', group: 'records' },
   { href: '/staff/guide', label: 'Guide', group: 'records', more: 'help how to' }, { href: '/staff/academy', label: 'Academy', group: 'records', more: 'training' },
   { href: '/staff/notifications', label: 'Email choices', group: 'settings', more: 'notifications' }, { href: '/staff/terms', label: 'Updated terms', group: 'settings', admin: true }, { href: '/staff/settings', label: 'Settings', group: 'settings', more: 'prices rates areas staff', admin: true },

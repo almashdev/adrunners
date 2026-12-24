@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { Live } from '@/features/staff/Live'
 import { Empty, Table, td, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
@@ -9,6 +10,7 @@ interface Row { id: string; status: string; amount_cents: number | null; reason:
 // Card disputes from the payment provider. The kit is everything that answers one in a single PDF, ready to send.
 export default async function Disputes() {
   const staff = await requireStaff('/staff/disputes')
+  if (staff.role !== 'admin' && staff.role !== 'finance') return <NotForRole title="Card disputes" who="Finance" />
   const { rows } = await door<{ rows: Row[] }>(staff, 'staff_read', 'disputes')
   return (
     <>

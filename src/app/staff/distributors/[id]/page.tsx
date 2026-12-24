@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
@@ -26,6 +27,7 @@ const DROP: Record<string, string> = { recorded: 'To confirm', confirmed: 'Confi
 export default async function DistributorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const staff = await requireStaff(`/staff/distributors/${id}`)
+  if (staff.role === 'sales') return <NotForRole title="Distributor" who="Operations and Finance" />
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
   const v = await door<View>(staff, 'staff_read', 'distributor', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
   if (!v) notFound()

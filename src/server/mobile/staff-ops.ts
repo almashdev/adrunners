@@ -19,6 +19,7 @@ import { Refusal, rpc } from '../db';
 import { documentResponse } from '../documents';
 import { investorDeps } from '../investor';
 import { disputeKitPdf, type Kit } from '../pdf';
+import { storedDownload } from '../print-job';
 import { readJson } from '../request';
 import { door } from '../staff';
 import type { MobileCtx, MobileModule } from './ctx';
@@ -102,6 +103,10 @@ export const staffOpsModule: MobileModule = async (ctx) => {
     }
     case 'GET /staff/ops/artwork/:id/file': return artworkResponse({ staffId: s.id }, ctx.id ?? '');
     case 'GET /staff/ops/document/:id/file': return documentResponse({ staffId: s.id }, ctx.id ?? '');
+    case 'GET /staff/ops/print/:id/photo': {
+      const f = UUID.test(ctx.id ?? '') ? await door<{ storage_key: string; number: string } | null>(ds, 'staff_read', 'print_photo', { id: ctx.id }).catch(() => null) : null;
+      return storedDownload(f, `${f?.number ?? 'order'}-delivery`);
+    }
     case 'POST /staff/ops/artwork': {
       const maxMb = Math.min(Number(await rpc<number>('setting_int', { p_key: 'artwork_max_mb', p_default: 25 })) || 25, 25);
       const up = await readUpload(ctx, maxMb * MB, 'artwork');

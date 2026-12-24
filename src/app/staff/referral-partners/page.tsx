@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
@@ -17,6 +18,7 @@ const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 // sets the rate, Finance approves the fees and prepares payouts, and an Admin records each payout sent by hand.
 export default async function ReferralPartners() {
   const staff = await requireStaff('/staff/referral-partners')
+  if (staff.role === 'ops') return <NotForRole title="Referral partners" who="Sales and Finance" />
   const d = await door<List>(staff, 'staff_read', 'referral_partners')
   const admin = staff.role === 'admin'
   return (

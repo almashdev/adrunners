@@ -13,16 +13,16 @@ import { salesApi } from './salesSession';
 import { ActButton, useRead } from './shared';
 import { useState } from 'react';
 
-interface Lead { source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[] }
+interface Lead { source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat?: number; why?: string[]; heat_word?: string }
 
-/** Leads: one list for every form on the site, newest first. Open one to take it, move it on, merge a repeat, call, text or email. */
+/** Leads: one list for every form on the site, hottest first with the reason. Open one to take it, move it on, merge a repeat, call, text or email. */
 export function StaffLeads({ path }: RouteProps) {
   const id = queryOf(path).id;
   return (
     <StaffGate path="/staff/leads">{(me) => (id ? <LeadDetail id={id} role={me.role} /> : (
-    <StaffList<Lead> title="Leads" sub="One list for every form on the site, newest first. A lead without an owner is open to anyone in Sales."
-      load={() => staffApi.read<Lead[]>('leads')} rowKey={(l) => l.id} topics={['leads']}
-      row={(l) => ({ title: l.name ?? l.email ?? 'Lead', detail: [l.business_name, LEAD_KIND[l.kind] ?? l.kind, l.owner ? `Owner: ${l.owner}` : 'No owner'].filter(Boolean).join(', '), trailing: when(l.created_at), status: l.status })}
+    <StaffList<Lead> title="Leads" sub="Hottest first, with the reason. A lead without an owner is open to anyone in Sales."
+      load={() => staffApi.read<Lead[]>('leads')} rowKey={(l) => l.id} keepOrder topics={['leads']}
+      row={(l) => ({ title: l.business_name ?? l.name ?? l.email ?? 'Lead', detail: [l.heat_word ? `${l.heat_word}: ${(l.why ?? []).join(', ') || 'no sign yet'}` : null, l.business_name ? l.name : null, LEAD_KIND[l.kind] ?? l.kind, l.owner ? `Owner: ${l.owner}` : 'No owner'].filter(Boolean).join(', '), trailing: when(l.created_at), status: l.status })}
       filters={[{ id: 'new', label: STATUS_WORD.new!, test: (l) => l.status === 'new' }, { id: 'open', label: 'No owner', test: (l) => !l.owner_id }, { id: 'contacted', label: STATUS_WORD.contacted!, test: (l) => l.status === 'contacted' }]}
       onOpen={(l) => go(`/staff/leads?id=${l.id}`)} empty={{ title: 'No leads yet', body: 'Every form on the site lands here.' }} />))}
     </StaffGate>
@@ -47,7 +47,7 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
     <StaffDetail title={l.name ?? 'Lead'} sub={l.business_name ?? undefined} status={l.status} onChanged={reload}
       sections={[
         { title: 'Reach them', rows: [['Email', l.email], ['Phone', l.phone]] },
-        { title: 'The lead', rows: [['From', LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
+        { title: 'The lead', rows: [['From', LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
       ]}
       actions={[
         ...(l.owner ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),

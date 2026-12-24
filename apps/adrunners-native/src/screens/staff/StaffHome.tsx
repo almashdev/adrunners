@@ -4,69 +4,63 @@ import { go } from '../../nav';
 import { Button, Card, Empty, Enter, H1, H2, Note, P, Pressy, Row, Screen, Skeleton, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
-import type { Home, StaffMe } from './api';
+import type { Desk, StaffMe } from './api';
 import { useLive } from './live';
+import { Fill } from './ops/parts';
 import { staffApi, staffSignOut } from './session';
 import { StaffBadge } from './StaffBadge';
 import { StaffGate } from './StaffGate';
-import { day, when } from './words';
+import { day } from './words';
 
-// The staff home (the site's /staff Overview): the same six tiles and next runs, then open To-dos, unread alerts and the
-// numbers the Almash hub reads. Live as the site: bookings, leads, To-dos, runs (and alerts for the alert list).
-const HUB: Array<[string, string]> = [['leads_new', 'New leads'], ['todos_open', 'Open To-dos'], ['alerts_open', 'Open alerts'], ['slot_requests_open', 'Slot requests to answer'], ['slots_sold', 'Slots sold'], ['runs_due', 'Runs in the next 7 days']];
-
+// The staff home (the site's /staff Overview): what to do next, the coming runs with how full they are, then the last 30
+// days. The server works out the words (src/features/mobile/staff-view.ts), so the app and the site always say the same.
 function Overview({ me }: { me: StaffMe }) {
   const { c } = useTheme();
-  const [h, setH] = useState<Home | null>(null);
+  const [d, setD] = useState<Desk | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const load = useCallback(async () => { const r = await staffApi.home(); if (r.ok) { setH(r.data); setErr(null); } else setErr(r.error); }, []);
+  const load = useCallback(async () => { const r = await staffApi.read<Desk>('desk'); if (r.ok) { setD(r.data); setErr(null); } else setErr(r.error); }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
-  useLive(['bookings', 'leads', 'todos', 'runs', 'alerts'], load);
-  if (!h) return <Screen><H1>Overview</H1>{err ? <><Note kind="bad">{err}</Note><Button title="Try again" onPress={load} /></> : <Skeleton rows={6} />}</Screen>;
-  const o = h.overview ?? { requests_open: 0, booked: 0, artwork_missing: 0, leads_new: 0, todos_open: 0, visitors_today: 0, visitors_live: 0, runs_next: [] };
-  const tiles: Array<[string, number, string]> = [['Slot requests to answer', o.requests_open, '/staff/bookings?status=requested'], ['New leads', o.leads_new, '/staff/leads'], ['Open To-dos', o.todos_open, '/staff/todos'],
-    ['Booked slots', o.booked, '/staff/bookings?status=booked'], ['Artwork missing', o.artwork_missing, '/staff/bookings?status=booked'], ['Visitors now', o.visitors_live, '/staff/visitors']];
-  const todos = (h.todos ?? []).filter((t) => !t.done_at).slice(0, 5);
-  const alerts = (h.alerts ?? []).filter((a) => !a.read_at).slice(0, 5);
+  useLive(['bookings', 'leads', 'todos', 'runs', 'money', 'alerts', 'chat', 'phone'], load);
+  if (!d) return <Screen><H1>Overview</H1>{err ? <><Note kind="bad">{err}</Note><Button title="Try again" onPress={load} /></> : <Skeleton rows={6} />}</Screen>;
+  const week = d.runs.some((r) => r.this_week);
   return (
     <Screen>
       <H1>Overview</H1>
-      <P quiet>What needs a person right now.</P>
-      {h.overview ? null : <Note kind="warn">The counts did not load this time. The page tries again in a moment.</Note>}
+      <P quiet>What needs a person, most urgent first.</P>
+      {err ? <Note kind="warn">Your list did not load this time. The page shows what loaded last.</Note> : null}
+      <Card>
+        <H2>Do this next</H2>
+        {d.next.length === 0 ? <Empty title="Nothing is waiting for you" body="Good time to look at the runs with open slots." /> : d.next.map((x, i) => (
+          <Enter key={`${x.url}-${x.title}`} index={i}>
+            <Row title={x.title} detail={x.note} trailing={x.late ? 'Late' : undefined} onPress={() => go(x.url)} />
+            {x.more_label && x.more_url ? <Button kind="quiet" title={x.more_label} onPress={() => go(x.more_url!)} /> : null}
+          </Enter>))}
+      </Card>
+      <Card>
+        <H2>{week ? "This week's runs" : 'Next runs'}</H2>
+        {d.runs.length === 0 ? <P quiet>No runs are planned yet. They are planned each night.</P> : d.runs.slice(0, week ? 8 : 4).map((r) => (
+          <Pressy key={r.id} role="link" label={`${r.area}, ${day(r.run_date)}, ${r.booked} of ${r.capacity} booked`} onPress={() => go(`/staff/runs/${r.id}`)}>
+            <View style={{ gap: space.xs, paddingVertical: space.s, minHeight: 44 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.s }}><Text style={{ fontWeight: '600', color: c.text, fontSize: type.body, flexShrink: 1 }}>{r.area}, {day(r.run_date)}</Text><StaffBadge status={r.status} /></View>
+              <Fill booked={r.booked} capacity={r.capacity} />
+              {r.status === 'planned' && r.unready > 0 ? <Text style={{ color: c.text, fontSize: type.small, fontWeight: '600' }}>{`${r.unready} ${r.unready === 1 ? 'proof' : 'proofs'} to finish`}</Text> : null}
+            </View>
+          </Pressy>))}
+        <Button kind="quiet" title="All runs" onPress={() => go('/staff/runs')} />
+      </Card>
+      <H2>Last 30 days</H2>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-        {tiles.map(([label, n, href], i) => (
-          <View key={label} style={{ width: '31.5%' }}>
-            <Enter index={i}>
-              <Pressy role="link" label={`${n} ${label}`} onPress={() => go(href)}>
-                <View style={{ borderWidth: 1, borderColor: c.line, backgroundColor: c.card, borderRadius: 12, padding: space.m, minHeight: 88 }}>
-                  <Text style={{ fontSize: type.h1, fontWeight: '800', color: c.text }}>{n}</Text>
-                  <Text style={{ fontSize: type.small, color: c.text2 }}>{label}</Text>
-                </View>
-              </Pressy>
-            </Enter>
+        {d.numbers.map((n) => (
+          <View key={n.key} style={{ width: '48%' }}>
+            <Pressy role="link" label={`${n.label}: ${n.text}. ${n.compare}`} onPress={() => go(n.url)}>
+              <View style={{ borderWidth: 1, borderColor: c.line, backgroundColor: c.card, borderRadius: 12, padding: space.m, minHeight: 100 }}>
+                <Text style={{ fontSize: type.small, color: c.text2 }}>{n.label}</Text>
+                <Text style={{ fontSize: type.h1, fontWeight: '800', color: c.text }}>{n.text}</Text>
+                <Text style={{ fontSize: type.small, color: c.text2 }}>{n.compare}</Text>
+              </View>
+            </Pressy>
           </View>))}
       </View>
-      <Card>
-        <H2>Next runs</H2>
-        {o.runs_next.length === 0 ? <P quiet>No runs are planned yet. They are planned each night.</P> : o.runs_next.map((r) => (
-          <View key={r.id} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.s, paddingVertical: space.xs }}>
-            <Text style={{ fontWeight: '600', color: c.text, fontSize: type.body }}>{r.area}, {day(r.run_date)}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}><Text style={{ color: c.text2, fontSize: type.small }}>{r.open_slots} of {r.capacity} open</Text><StaffBadge status={r.status} /></View>
-          </View>))}
-      </Card>
-      <Card>
-        <H2>To do</H2>
-        {todos.length === 0 ? <Empty title="Nothing open" /> : todos.map((t) => <Row key={t.id} title={t.title} detail={t.due ? `Due ${day(t.due)}` : undefined} onPress={() => go('/staff/todos')} />)}
-      </Card>
-      <Card>
-        <H2>Alerts</H2>
-        {alerts.length === 0 ? <Empty title="No unread alerts" /> : alerts.map((a) => <Row key={a.id} title={a.title} detail={when(a.created_at)} onPress={() => go('/staff/alerts')} />)}
-      </Card>
-      {h.hub ? (
-        <Card>
-          <H2>Almash hub numbers</H2>
-          {HUB.map(([k, label]) => <Row key={k} title={label} trailing={String(h.hub?.[k] ?? 0)} />)}
-        </Card>) : null}
       <P quiet>Signed in as {me.role_label}.</P>
       <Button kind="quiet" title="Sign out" onPress={staffSignOut} />
     </Screen>

@@ -496,6 +496,9 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
   .staff-nav a { overflow-wrap: anywhere; }
   .staff-nav, .staff-main { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
   .staff-main :is(td, th, dd, p, li) { overflow-wrap: anywhere; }
+  .staff-main :is(.lr-table, .rw__table) { display: block; overflow-x: auto; }
+  .staff-main :is(.lr-table, .rw__table) :is(th, td) { white-space: nowrap; overflow-wrap: normal; }
+  .staff-main input[type=file] { width: 100%; max-width: 100%; min-width: 0; }
 }
 /* A staff table on a phone: each row is a card, each cell a line with its column name in front (features/staff/ui.tsx Table). */
 @media (max-width: 39.99rem) {
@@ -584,11 +587,16 @@ html[data-motion="reduced"] .hs__hanger { opacity: 1; }
 /* Live chat: the kit reads these tokens; the brand blue is too light for white text, so the deep blue is used. */
 .akch,.akch-inbox{--brand:var(--brand-deep);--on-brand:#fff;--text:var(--black);--surface:#fff;--soft:var(--cream);--muted:var(--mid);--focus:var(--brand-dark)}
 
+/* Kit screens: a short button never breaks into two lines, and the four chat filters fit one row. */
+.lr-row button { white-space: nowrap; flex-shrink: 0; }
+.akch-tabs button { padding-inline: 0.7rem; }
+
 /* The kit What's new pop-up: its button uses --accent with white text; the bright brand blue fails contrast, so use the deep one. */
 .aknew{--accent:var(--brand-deep);--on-brand:#fff}
 
 /* Button motion (kit, REQ-075): the brand's colours for the ledge under a primary button and the pointer glow. */
-:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-ghost: rgb(24 114 173 / 0.1); --bm-switch-on: #125C8C; --bm-switch-off: #6b7280; --bm-focus: #125C8C; }
+/* html:root, not :root: the kit's own sheet loads after this one, and at equal weight it left a switch that is on without a colour. */
+html:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-ghost: rgb(24 114 173 / 0.1); --bm-switch-on: #125C8C; --bm-switch-off: #6b7280; --bm-focus: #125C8C; }
 
 /* REQ-081: the SEO data cards use the brand colour */
 :root { --vz-brand: var(--brand-dark); }

@@ -4,5 +4,6 @@
   "/investor/sign-in": "InvestorSignIn",
   "/investor/updates": "InvestorUpdates",
   "/my-partner/[token]": "ReferralPartner",
-  "/my-statement/[token]": "DistributorStatement"
+  "/my-statement/[token]": "DistributorStatement",
+  "/print-job/[token]": "PrintJob"
 }

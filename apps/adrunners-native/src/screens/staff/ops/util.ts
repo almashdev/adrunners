@@ -16,7 +16,7 @@ export const PARTNER_KINDS: Record<string, string> = { print_shop: 'Print shop',
 export const PAYOUT_METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' };
 export const BOOKING_STATUSES = ['requested', 'quoted', 'booked', 'artwork_ok', 'printed', 'delivered', 'cancelled'];
 export const MOVE_LABEL: Record<string, string> = { quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' };
-export const RUN_MOVE: Record<string, string> = { printing: 'Send to print', out: 'Out for delivery', done: 'Mark as done' };
+export const RUN_MOVE: Record<string, string> = { planned: 'Put it back', printing: 'Send to print', out: 'Out for delivery', done: 'Mark as done' };
 export const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' };
 export const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' };
 export const FEE_WORD: Record<string, string> = { accruing: 'earned once the slot runs and is paid', pending_approval: 'waiting for approval', approved: 'approved', paid: 'paid', reversed: 'not due', void: 'not due' };
@@ -63,3 +63,17 @@ export const NOTICE_TITLE: Record<string, string> = {
 };
 
 export const ROLE_WORD: Record<string, string> = { admin: 'Admin', sales: 'Sales', ops: 'Operations', finance: 'Finance' };
+
+/** One run of the calendar (read 'runs_plan'; fill, fill_word and open_proofs are added by src/features/mobile/staff-view.ts). */
+export interface PlanRun { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; booked: number; asked: number; fill: string; fill_word: string; open_proofs: number; print: { status: string; late: boolean } | null }
+export const RUN_SHOW: ReadonlyArray<readonly [string, string]> = [['', 'All runs'], ['open', 'With open slots'], ['full', 'Full'], ['proofs', 'Proofs to finish'], ['print', 'At the printer']];
+/** The site's run filters (src/features/staff/runs-view.ts filterRuns). */
+export const runShown = (r: PlanRun, show: string): boolean => (show === 'open' ? r.status === 'planned' && r.booked < r.capacity : show === 'full' ? r.status === 'planned' && r.booked >= r.capacity
+  : show === 'proofs' ? r.open_proofs > 0 : show === 'print' ? !!r.print && ['sent', 'accepted', 'printed', 'shipped'].includes(r.print.status) : true);
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const monthName = (ym: string): string => `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ''} ${ym.slice(0, 4)}`;
+export function addMonths(ym: string, n: number): string {
+  const t = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + n;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`;
+}
+export const PROOF_SHORT: Record<string, string> = { none: 'Proof not sent', sent: 'Waiting for their approval', approved: 'Proof approved', changes: 'Changes asked' };

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
@@ -17,6 +18,7 @@ const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 // else confirms it, Finance prepares the payout and an Admin sends the money by hand and records it.
 export default async function Distributors() {
   const staff = await requireStaff('/staff/distributors')
+  if (staff.role === 'sales') return <NotForRole title="Distributors" who="Operations and Finance" />
   const d = await door<List>(staff, 'staff_read', 'distributors')
   const ops = staff.role === 'admin' || staff.role === 'ops'
   const active = d.rows.filter((r) => r.status !== 'ended')

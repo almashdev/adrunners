@@ -1,37 +1,59 @@
-import { useCallback } from 'react';
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button } from '../../../ui';
-import { space } from '../../../theme';
+import { Button, Empty, H2, Pressy, useTheme } from '../../../ui';
+import { radius, space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day } from '../words';
-import { ActButton, ActForm, Line, OpsPage, Panel, Rows, StaffBadge } from './parts';
-import { RUN_MOVE } from './util';
+import { ActForm, Fill, OpsPage, Pick } from './parts';
+import { addMonths, monthName, pathQuery, RUN_SHOW, runShown, type PlanRun } from './util';
 
-interface Run { id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; next: string[]
-  bookings: Array<{ id: string; number: string; status: string; business_name: string | null; industry: string | null; artwork_status: string }> }
+interface Plan { from: string; areas: Array<{ id: string; name: string; active: boolean }>; runs: PlanRun[] }
 
-/** /staff/runs: one shared run per area per month. Admin and Operations move a run along and set its slots. */
+/** /staff/runs: six months of runs by month, each with how full it is. Filter by area and by what needs work; open one for its page. */
 export function StaffRuns({ path }: RouteProps) {
-  const load = useCallback(() => staffApi.read<Run[]>('runs'), []);
+  const asked = pathQuery(path, 'from');
+  const [from, setFrom] = useState<string | null>(/^20\d{2}-(0[1-9]|1[0-2])$/.test(asked) ? asked : null);
+  const [area, setArea] = useState('');
+  const [show, setShow] = useState('');
   return (
-    <OpsPage path={path.split('?')[0]!} title="Runs" sub="One shared run per area per month. One business per industry on each run." topics={['runs', 'bookings']} load={load}>
-      {(runs, reload, me) => (
-        <Rows rows={runs} empty="No runs yet. The coming months are planned each night." render={(r) => (
-          <Panel title={`${r.area}, ${day(r.run_date)}`}>
-            <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}><StaffBadge status={r.status} /><Line>{`${r.capacity - r.open_slots} of ${r.capacity} slots booked`}</Line></View>
-            {r.bookings.map((b) => (
-              <View key={b.id} style={{ gap: space.xs }}>
-                <Button kind="quiet" title={`${b.number}, ${b.business_name ?? ''}${b.industry ? `, ${b.industry}` : ''}`} onPress={() => go(`/staff/bookings/${b.id}`)} />
-                <View style={{ flexDirection: 'row', gap: space.s }}><StaffBadge status={b.status} /><StaffBadge status={b.artwork_status} /></View>
-              </View>))}
+    <OpsPage key={from ?? 'now'} path="/staff/runs" title="Runs" sub="One shared run per area per month. One business per industry on each run." topics={['runs', 'bookings']} load={() => staffApi.read<Plan>('runs_plan', from ? { from } : {})}>
+      {(p, reload, me) => {
+        const runs = p.runs.filter((r) => (!area || r.area_id === area) && runShown(r, show)), months = Array.from({ length: 6 }, (_, i) => addMonths(p.from, i));
+        return (
+          <View style={{ gap: space.m }}>
+            <Pick label="Area" on={area} onPick={setArea} items={[{ id: '', label: 'All areas' }, ...p.areas.map((a) => ({ id: a.id, label: a.name }))]} />
+            <Pick label="Show" on={show} onPick={setShow} items={RUN_SHOW.map(([id, label]) => ({ id, label }))} />
             {me.role === 'admin' || me.role === 'ops' ? (
-              <>
-                {r.next.map((to) => <ActButton key={to} kind="primary" label={RUN_MOVE[to] ?? to} name="run_move" p={{ id: r.id, to }} confirm="Move this run to the next step." onDone={reload} />)}
-                <ActForm title="Save slots" action="run_set" extra={{ id: r.id }} initial={{ capacity: String(r.capacity), notes: r.notes ?? '' }} fields={[{ name: 'capacity', label: 'Slots', kind: 'number', required: true }, { name: 'notes', label: 'Notes', kind: 'textarea', max: 1000 }]} onDone={reload} />
-              </>) : null}
-          </Panel>)} />)}
+              <ActForm title="Add a run" action="run_add" send="Add the run" initial={{ area_id: area }} onDone={reload}
+                fields={[{ name: 'area_id', label: 'Area', kind: 'select', required: true, options: p.areas.filter((a) => a.active).map((a) => ({ value: a.id, label: a.name })) }, { name: 'run_date', label: 'Run date', kind: 'date', required: true, hint: '2027-02-15' },
+                  { name: 'capacity', label: 'Slots (empty uses the usual number)', kind: 'number' }, { name: 'anyway', label: 'Add it even when the area has a run that month', kind: 'switch' }]} />) : null}
+            {runs.length === 0 ? <Empty title="No run matches" body={area || show ? 'Pick another area, or show all runs.' : 'The coming months are planned each night, or add one above.'} /> : months.map((m) => {
+              const mine = runs.filter((r) => r.run_date.startsWith(m));
+              return mine.length ? <View key={m} style={{ gap: space.s }}><H2>{monthName(m)}</H2>{mine.map((r) => <RunRow key={r.id} r={r} />)}</View> : null;
+            })}
+            <View style={{ flexDirection: 'row', gap: space.s }}>
+              <View style={{ flex: 1 }}><Button kind="quiet" title="Six months back" onPress={() => setFrom(addMonths(p.from, -6))} /></View>
+              <View style={{ flex: 1 }}><Button kind="quiet" title="Six months ahead" onPress={() => setFrom(addMonths(p.from, 6))} /></View>
+            </View>
+          </View>);
+      }}
     </OpsPage>
+  );
+}
+
+function RunRow({ r }: { r: PlanRun }) {
+  const { c } = useTheme();
+  const words = [r.print?.late ? 'Prints late' : '', r.open_proofs > 0 ? `${r.open_proofs} ${r.open_proofs === 1 ? 'proof' : 'proofs'} to finish` : '', r.asked > 0 ? `${r.asked} asked` : ''].filter(Boolean).join(', ');
+  const edge = r.fill === 'full' ? c.ok : r.fill === 'filling' ? c.accent : r.fill === 'printing' || r.fill === 'out' ? c.warn : c.line;
+  return (
+    <Pressy role="link" label={`${r.area}, ${day(r.run_date)}, ${r.fill_word}, ${r.booked} of ${r.capacity} booked${words ? `, ${words}` : ''}`} onPress={() => go(`/staff/runs/${r.id}`)}>
+      <View style={{ borderWidth: 1, borderColor: edge, borderStyle: r.fill === 'skipped' ? 'dashed' : 'solid', backgroundColor: c.card, borderRadius: radius.outer, padding: space.m, gap: space.s }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.s }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: '700', flexShrink: 1 }}>{r.area}, {day(r.run_date)}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{r.fill_word}</Text></View>
+        {r.fill === 'skipped' ? null : <Fill booked={r.booked} capacity={r.capacity} />}
+        {words ? <Text style={{ color: c.text, fontSize: type.small, fontWeight: '600' }}>{words}</Text> : null}
+      </View>
+    </Pressy>
   );
 }

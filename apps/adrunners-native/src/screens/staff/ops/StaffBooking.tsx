@@ -1,16 +1,16 @@
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P } from '../../../ui';
-import { space } from '../../../theme';
+import { Button, Note, P, useTheme } from '../../../ui';
+import { space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import type { FieldSpec } from '../form';
 import { staffApi } from '../session';
 import { day, dollars, statusWord, when } from '../words';
 import { FILES } from './api';
 import { opsApi, pickArtwork, uploadFile } from './native';
-import { ActButton, ActForm, Facts, FileButton, Line, OpsPage, Panel, StaffBadge } from './parts';
-import { centsToDollars, dollarsCents, fileSize, FEE_WORD, METHODS, MOVE_LABEL, opts, PAY_WORD, PROOF_WORD } from './util';
+import { ActButton, ActForm, Facts, FileButton, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
+import { centsToDollars, dollarsCents, fileSize, FEE_WORD, METHODS, MOVE_LABEL, opts, pathQuery, PAY_WORD, PROOF_WORD } from './util';
 
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
   proof_status: string; proof_note: string | null; refund_limit_cents: number; tax_rate_bp: number
@@ -21,7 +21,8 @@ interface Money { quote_cents: number | null; tax_cents: number | null; quote_no
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
-  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }> }
+  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
+  next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string }; steps: Array<{ id: string; label: string; state: 'done' | 'now' | 'next'; at: string | null }>; suggested: { cents: number; basis: string } | null }
 interface Files { id: string; label: string | null; bytes: number; created_at: string; by: string }
 
 const money = (v: number | null | undefined) => dollarsCents(v);
@@ -37,13 +38,28 @@ export function StaffBooking({ path, params }: RouteProps) {
   }, [id]);
   return (
     <OpsPage path={path.split('?')[0]!} title="Slot request" topics={['bookings', 'runs']} load={load}>
-      {({ b, industries, files, slots }, reload, me) => <Body b={b} industries={industries} files={files} slots={slots} reload={reload} role={me.role} />}
+      {({ b, industries, files, slots }, reload, me) => <Body b={b} industries={industries} files={files} slots={slots} reload={reload} role={me.role} start={pathQuery(path, 'tab')} />}
     </OpsPage>
   );
 }
 
-function Body({ b, industries, files, slots, reload, role }: { b: Booking; industries: Array<{ id: string; name: string }>; files: Files[]; slots: Array<{ id: string; name: string }>; reload: () => void; role: string }) {
-  const m = b.money;
+const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'money', label: 'Quote and payment' }, { id: 'artwork', label: 'Artwork and proof' }, { id: 'run', label: 'Run' }, { id: 'history', label: 'History' }];
+
+/** The six steps from request to delivery: a bar each, and the step it is on in words. */
+function Steps({ steps }: { steps: Booking['steps'] }) {
+  const { c } = useTheme();
+  const at = Math.max(0, steps.findIndex((s) => s.state === 'now')), on = steps.find((s) => s.state === 'now') ?? steps[steps.length - 1];
+  return (
+    <View accessible accessibilityLabel={`Step ${steps.some((s) => s.state === 'now') ? at + 1 : steps.length} of ${steps.length}: ${on?.label ?? ''}`} style={{ gap: space.xs }}>
+      <View style={{ flexDirection: 'row', gap: 4 }}>{steps.map((s) => <View key={s.id} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: s.state === 'next' ? c.line : c.accent }} />)}</View>
+      <Text style={{ color: c.text2, fontSize: type.small }}>{`${on?.label ?? ''}${on?.at ? `, ${when(on.at)}` : ''}`}</Text>
+    </View>
+  );
+}
+
+function Body({ b, industries, files, slots, reload, role, start }: { b: Booking; industries: Array<{ id: string; name: string }>; files: Files[]; slots: Array<{ id: string; name: string }>; reload: () => void; role: string; start: string }) {
+  const m = b.money, n = b.next_step;
+  const [tab, setTab] = useState<string>(TABS.some((t) => t.id === start) ? start : 'overview');
   const finance = role === 'finance', money$ = role === 'finance' || role === 'admin', sales = role === 'admin' || role === 'sales';
   const open = !['printed', 'delivered', 'cancelled'].includes(b.status);
   const [up, setUp] = useState<{ ok: boolean; m: string } | null>(null);
@@ -61,19 +77,30 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
   const pay: FieldSpec[] = [{ name: 'amount', label: 'Amount received, dollars', kind: 'money', required: true }, { name: 'method', label: 'How', kind: 'select', options: opts(METHODS), required: true }, { name: 'note', label: 'Reference', max: 500 }];
   return (
     <View style={{ gap: space.m }}>
-      <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}><StaffBadge status={b.status} /><StaffBadge status={b.artwork_status} /></View>
-      <Panel title={`Details, ${b.number}`}>
+      <Panel title={`${b.number}${b.business_name ? `, ${b.business_name}` : ''}`}>
+        <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}><StaffBadge status={b.status} /><StaffBadge status={b.artwork_status} /></View>
+        <Steps steps={b.steps} />
+      </Panel>
+      <NextStep title={n.title} detail={n.detail}>
+        {n.to ? (finance ? null : <ActButton label={n.label ?? 'Next'} name="booking_move" kind="primary" p={{ id: b.id, to: n.to }} confirm={n.detail} onDone={reload} />)
+          : n.url ? <Button title={n.label ?? 'Open'} onPress={() => go(n.url!)} /> : n.tab && n.tab !== tab ? <Button title={n.label ?? 'Open'} onPress={() => setTab(n.tab!)} /> : null}
+      </NextStep>
+      <Pick label="Parts of this request" on={tab} onPick={setTab} items={TABS.map((t) => ({ ...t, dot: n.tab === t.id }))} />
+      {tab === 'overview' ? <>
+      <Panel title="Details">
         <Facts rows={[['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', b.phone], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'], ['Slot', b.slot_type], ['Industry', b.industry],
           ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]} />
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
-      <Panel title="Next step">
-        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} kind={to === 'cancelled' ? 'quiet' : 'primary'} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
+      <Panel title="Change the status">
+        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
       </Panel>
       <Panel title="Notes">
         <ActForm title="Add note" action="booking_note" extra={{ id: b.id }} fields={[{ name: 'note', label: 'Note', kind: 'textarea', required: true, max: 2000, hint: 'What was said, what is next' }]} onDone={reload} />
         {b.notes.map((n, i) => <Line key={i} sub={`${n.by ?? 'Staff'}, ${when(n.at)}`}>{n.body}</Line>)}
       </Panel>
+      </> : null}
+      {tab === 'money' ? <>
       {(b.referral || sales) ? (
         <Panel title="Referral partner">
           {b.referral ? <P>{`Credited to ${b.referral.business_name} (${b.referral.code})${b.referral.fee ? `. Fee ${dollarsCents(b.referral.fee.amount_cents)}, ${FEE_WORD[b.referral.fee.status] ?? b.referral.fee.status}.` : '.'}`}</P> : <P quiet>No referral partner. Add one when a partner sent this advertiser.</P>}
@@ -84,7 +111,8 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
         <Panel title="Quote">
           {m.quote_cents ? <P quiet>{`Sent ${when(m.quote_sent_at)}: ${money(m.quote_cents)} plus HST ${money(m.tax_cents)}${m.quote_expires_at ? `, pay by ${day(m.quote_expires_at.slice(0, 10))}` : ''}.${m.base_cents && m.base_cents !== m.quote_cents ? ` Your price ${money(m.base_cents)}${m.bundle_cents ? `, bundle saving ${money(m.bundle_cents)}` : ''}${m.late_cents ? `, late booking ${money(m.late_cents)}` : ''}${m.reward_cents ? `, repeat advertiser saving ${money(m.reward_cents)}` : ''}${m.promo_cents ? `, code ${m.promo_code} ${money(m.promo_cents)}` : ''}.` : ''}`}</P> : null}
           {m.rewards?.bp ? <P quiet>{`Repeat advertiser: ${m.rewards.runs} paid slots in 12 months, so ${m.rewards.bp / 100} percent comes off this quote by itself. Type your full price.`}</P> : null}
-          <ActForm title={m.quote_cents ? 'Send a new quote' : 'Send the quote'} action="booking_quote" extra={{ id: b.id }} initial={{ amount: m.quote_cents ? centsToDollars(m.base_cents ?? m.quote_cents) : centsToDollars(b.estimate_cents), note: m.quote_note ?? '' }}
+          {b.suggested ? <P quiet>{`Rate card today: ${dollarsCents(b.suggested.cents)} for ${b.suggested.basis}.${b.estimate_cents !== null && b.estimate_cents !== b.suggested.cents ? ` The price on the request is ${dollarsCents(b.estimate_cents)}.` : ''}`}</P> : null}
+          <ActForm open title={m.quote_cents ? 'Send a new quote' : 'Send the quote'} action="booking_quote" extra={{ id: b.id }} initial={{ amount: m.quote_cents ? centsToDollars(m.base_cents ?? m.quote_cents) : centsToDollars(b.estimate_cents ?? b.suggested?.cents), note: m.quote_note ?? '' }}
             fields={[{ name: 'amount', label: 'Price before HST, dollars', kind: 'money', required: true }, { name: 'note', label: 'Note for the advertiser', kind: 'textarea', max: 1000 }]} onDone={reload} />
           <P quiet>{`The bundle saving, the repeat advertiser saving or a promo code (the larger one) and the late-booking extra are worked out from the settings, then HST at ${m.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.`}</P>
         </Panel>) : null}
@@ -105,6 +133,8 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
             <P quiet>Paid in full books the slot and emails the receipt. A part payment is acknowledged and the rest stays open.</P>
           </>) : null}
       </Panel>
+      </> : null}
+      {tab === 'run' ? <>
       {(m.changes.length > 0 || m.campaign) ? (
         <Panel title="Changes and campaign">
           {m.changes.map((c) => (
@@ -134,6 +164,8 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
           fields={[{ name: 'run_id', label: 'Run', kind: 'select', options: [...b.runs.map((r) => ({ value: r.id, label: `${day(r.run_date)} (${r.open_slots} open)` })), ...(b.run_id && !b.runs.some((r) => r.id === b.run_id) ? [{ value: b.run_id, label: day(b.run_date) }] : [])] },
             { name: 'industry_id', label: 'Industry', kind: 'select', options: industries.map((i) => ({ value: i.id, label: i.name })) }, { name: 'estimate_cents', label: 'Price, dollars', kind: 'money' }]} onDone={reload} />
       </Panel>
+      </> : null}
+      {tab === 'artwork' ? (
       <Panel title="Artwork">
         {b.artwork_status === 'approved' ? <P quiet>Artwork is approved.</P> : (
           <ActForm title={b.artwork_status === 'missing' ? 'Mark artwork as received' : 'Mark artwork as missing'} action="booking_set" extra={{ id: b.id, artwork_status: b.artwork_status === 'missing' ? 'received' : 'missing' }}
@@ -154,10 +186,12 @@ function Body({ b, industries, files, slots, reload, role }: { b: Booking; indus
             <P quiet>Upload the proof file above first. The advertiser downloads it from their account and approves it.</P>
           </>) : null}
       </Panel>
+      ) : null}
+      {tab === 'history' ? (
       <Panel title="History">
         {b.history.map((h, i) => <P key={i} quiet>{`${when(h.at)}: ${statusWord(h.from ?? '')} to ${statusWord(h.to)}${h.by ? `, by ${h.by}` : ''}`}</P>)}
         <P quiet>{`${when(b.created_at)}: request sent from the website`}</P>
-      </Panel>
+      </Panel>) : null}
     </View>
   );
 }

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
@@ -24,6 +25,7 @@ const FEE: Record<string, string> = { accruing: 'Accruing', pending_approval: 'T
 export default async function ReferralPartner({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const staff = await requireStaff(`/staff/referral-partners/${id}`)
+  if (staff.role === 'ops') return <NotForRole title="Referral partner" who="Sales and Finance" />
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
   const v = await door<View>(staff, 'staff_read', 'referral_partner', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
   if (!v) notFound()

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { Button, Card, Empty, Enter, H1, H2, Note, P, Screen, Sheet, Skeleton, success, useTheme } from '../../../ui';
-import { space, type } from '../../../theme';
+import { Button, Card, Empty, Enter, H1, H2, Note, P, Pressy, Screen, Sheet, Skeleton, success, useTheme } from '../../../ui';
+import { radius, space, type } from '../../../theme';
 import type { Answer, StaffMe, Value } from '../api';
 import { useLive } from '../live';
 import { staffApi } from '../session';
@@ -14,6 +14,40 @@ import { openStaffFile } from './native';
 /** A card with a heading. */
 export function Panel({ title, children }: { title?: string; children: ReactNode }) {
   return <Card><View style={{ gap: space.s }}>{title ? <H2>{title}</H2> : null}{children}</View></Card>;
+}
+
+/** The one next step at the top of a page, with its button when there is something to press. */
+export function NextStep({ title, detail, children }: { title: string; detail: string; children?: ReactNode }) {
+  const { c } = useTheme();
+  return <View style={{ borderWidth: 2, borderColor: c.accent, borderRadius: radius.outer, backgroundColor: c.card, padding: space.l, gap: space.s }}><H2>{title}</H2><P quiet>{detail}</P>{children}</View>;
+}
+
+/** Choices on one line that wraps: the parts of a page, or a filter. A dot marks the part that holds the next step. */
+export function Pick({ items, on, onPick, label }: { items: Array<{ id: string; label: string; dot?: boolean }>; on: string; onPick: (id: string) => void; label: string }) {
+  const { c } = useTheme();
+  return (
+    <View accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+      {items.map((t) => (
+        <Pressy key={t.id} role="tab" label={`${t.label}${t.id === on ? ', open' : ''}${t.dot ? ', next step is here' : ''}`} onPress={() => onPick(t.id)}>
+          <View style={{ flexDirection: 'row', gap: space.xs, paddingHorizontal: space.m, minHeight: 44, alignItems: 'center', borderRadius: radius.inner, borderWidth: 1, borderColor: t.id === on ? c.ink : c.line, backgroundColor: t.id === on ? c.ink : c.card }}>
+            <Text style={{ color: t.id === on ? c.onInk : c.text, fontSize: type.body, fontWeight: '600' }}>{t.label}</Text>
+            {t.dot ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent }} /> : null}
+          </View>
+        </Pressy>))}
+    </View>
+  );
+}
+
+/** How full a run is. */
+export function Fill({ booked, capacity }: { booked: number; capacity: number }) {
+  const { c } = useTheme();
+  const pct = capacity > 0 ? Math.min(100, Math.round((booked / capacity) * 100)) : 0;
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: c.line, overflow: 'hidden' }}><View style={{ width: `${pct}%`, height: 8, backgroundColor: c.accent }} /></View>
+      <Text style={{ color: c.text2, fontSize: type.small }}>{`${booked} of ${capacity} booked`}</Text>
+    </View>
+  );
 }
 
 /** Label and value rows (empty values are left out, as the site does). */
