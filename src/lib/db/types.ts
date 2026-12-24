@@ -184,6 +184,7 @@ export const FUNCTIONS = {
   payreq_create: { p_staff: 'uuid', p: 'jsonb' },
   payreq_facts: { p_token_sha256: 'text' },
   payreq_settle: { p_id: 'uuid', p_intent: 'jsonb' },
+  payreq_status: { p_id: 'uuid' },
   pdf_job_claim: { p_limit: 'integer' },
   pdf_job_done: { p_id: 'uuid', p_document: 'uuid' },
   pdf_job_enqueue: { p_kind: 'text', p_ref: 'text', p_payload: 'jsonb' },
@@ -430,6 +431,7 @@ export interface FnArgs {
   payreq_create: { p_staff: string; p: Json };
   payreq_facts: { p_token_sha256: string };
   payreq_settle: { p_id: string; p_intent: Json };
+  payreq_status: { p_id: string };
   pdf_job_claim: { p_limit?: number | null };
   pdf_job_done: { p_id: string; p_document?: string | null };
   pdf_job_enqueue: { p_kind: string; p_ref: string; p_payload?: Json | null };
@@ -674,6 +676,7 @@ export interface FnReturns {
   payreq_create: string;
   payreq_facts: Json;
   payreq_settle: Json;
+  payreq_status: string;
   pdf_job_claim: Json;
   pdf_job_done: null;
   pdf_job_enqueue: string;

@@ -18,4 +18,19 @@ select pg_temp.patch_fn('app.quote_reprice(uuid)'::regprocedure, $o$app.setting_
   perform app.pay_links_follow(b.id);$n$);
 select pg_temp.patch_fn('app.slot_manual_payment(jsonb)'::regprocedure, $o$  if app.booking_balance(b.id) = 0 then$o$, $n$  perform app.pay_links_follow(b.id);
   if app.booking_balance(b.id) = 0 then$n$);
+
+-- Money taken on a link that had already closed (the card form was open at that moment) is recorded and books the slot, never
+-- left out. The booking is locked before the link, the order every other money path uses.
+select pg_temp.patch_fn('app.payreq_settle(uuid, jsonb)'::regprocedure, $o$  select * into r from app.payment_request where id = p_id for update;$o$,
+  $n$  perform 1 from app.slot_booking where number = (select reference from app.payment_request where id = p_id) for update;
+  select * into r from app.payment_request where id = p_id for update;$n$);
+select pg_temp.patch_fn('app.payreq_settle(uuid, jsonb)'::regprocedure, $o$  if r.status <> 'open' then return$o$,
+  $n$  if r.status in ('canceled', 'expired') and r.kind = 'charge' and p_intent ->> 'status' = 'succeeded' then
+    r.intent_id := coalesce(r.intent_id, p_intent ->> 'id');
+  elsif r.status <> 'open' then return$n$);
+-- What the webhook asks before it takes the money: a closed link is let go, not captured.
+create function app.payreq_status(p_id uuid) returns text language sql stable security definer set search_path = app, pg_temp as $$
+  select case when status = 'open' and expires_at <= now() then 'expired' else status end from app.payment_request where id = p_id $$;
+revoke all on function app.payreq_status(uuid) from public, anon, authenticated;
+grant execute on function app.payreq_status(uuid) to service_role;
 update app.schema_marker set version = 82, applied_at = now();

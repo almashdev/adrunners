@@ -1,7 +1,8 @@
-import { paymentEventCalls, readWebhook, settlePayLink } from '@almash/kit/payments';
+import { paymentEventCalls, readWebhook } from '@almash/kit/payments';
 import type { FnName } from '@/lib/db/types';
-import { payDb, payments } from '@/integrations/payments';
+import { payments } from '@/integrations/payments';
 import { rpc } from '@/server/db';
+import { settleFromWebhook } from '@/server/pay-webhook';
 
 // The payment provider's webhook. The signature is checked on the raw body and anything else is refused (fails
 // closed); an event is applied once, and one that fails part way is answered 500 so the provider retries it. A paid link books its slot here too, so an advertiser who closed the tab is booked.
@@ -36,6 +37,6 @@ async function applyEvent(setup: ReturnType<typeof payments>, e: { id: string; t
   const link = o.object === 'payment_intent' ? o.metadata?.payment_request_id : undefined;
   if (link && /^[0-9a-f-]{36}$/.test(link) && typeof o.id === 'string' && ['payment_intent.amount_capturable_updated', 'payment_intent.succeeded'].includes(e.type)) {
     // a paid link that could not be settled fails the event, so it is retried rather than left unbooked
-    await settlePayLink(setup.adapter, payDb, { id: link, kind: 'charge', intent_id: o.id });
+    await settleFromWebhook(setup.adapter, link, o.id);
   }
 }
