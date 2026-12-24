@@ -15,6 +15,14 @@
     "android-tablet": [
       1600,
       2560
+    ],
+    "iphone-duo-outer": [
+      1398,
+      2034
+    ],
+    "iphone-duo-inner": [
+      2007,
+      2853
     ]
   },
   "how": "Drawn from this app's own screens running in a browser, with sample data and made-up business names. Files are 01.png, 02.png and so on in store/screenshots/<device>/, in the order below. Compare them with the first test build on a real phone; take a screen again on the device if it looks different there.",
