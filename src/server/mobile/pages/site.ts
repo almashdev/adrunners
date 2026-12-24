@@ -37,8 +37,8 @@ const doc = (path: string, trail: Trail | undefined, blocks: Block[], site: Site
 const asDoc = (d: LegalDoc): Block[] => [p(`Last updated ${d.updated}.`), ...d.sections.flatMap((s): Block[] => [h2(s.title), ...s.paras.map(para)])];
 const how = HOW_STEPS.map((s) => ({ number: s.number, title: s.title, body: s.body }));
 const why = WHY_FEATURES.map((f) => ({ title: f.title, body: f.body }));
-const exclusive = brandPanel({ dark: true, title: EXCLUSIVITY.title, accent: EXCLUSIVITY.accent, body: EXCLUSIVITY.body, points: EXCLUSIVITY.points.map((x) => ({ icon: '✓', text: x.text })), ctas: [{ label: EXCLUSIVITY.cta, href: '/request' }] });
-const webSupport = brandPanel({ tag: WEB_SUPPORT.tag, title: WEB_SUPPORT.title, body: WEB_SUPPORT.lead, points: WEB_SUPPORT.points.map((text) => ({ icon: '✓', text })), ctas: [{ label: WEB_SUPPORT.cta, href: '/contact', kind: 'quiet' }], note: WEB_SUPPORT.side });
+const exclusive = brandPanel({ dark: true, title: EXCLUSIVITY.title, accent: EXCLUSIVITY.accent, body: EXCLUSIVITY.body, points: EXCLUSIVITY.points.map((x) => ({ icon: 'check', text: x.text })), ctas: [{ label: EXCLUSIVITY.cta, href: '/request' }] });
+const webSupport = brandPanel({ tag: WEB_SUPPORT.tag, title: WEB_SUPPORT.title, body: WEB_SUPPORT.lead, points: WEB_SUPPORT.points.map((text) => ({ icon: 'check', text })), ctas: [{ label: WEB_SUPPORT.cta, href: '/contact', kind: 'quiet' }], note: WEB_SUPPORT.side });
 const proof: Block[] = [section(PROOF_HEADER.tag, PROOF_HEADER.title, PROOF_HEADER.lead), ...cards(PROOF.map((x) => ({ title: x.title, body: x.body }))),
   links(MORE_WAYS.map((x) => ({ label: x.title, href: x.href, detail: x.body })))];
 const closing = (second: string) => brandPanel({ dark: true, logo: true, tag: FINAL_CTA.tag, title: FINAL_CTA.title, body: FINAL_CTA.lead, ctas: [{ label: FINAL_CTA.primary, href: '/request' }, { label: FINAL_CTA.second, href: second, kind: 'quiet' }] });

@@ -1,7 +1,10 @@
 // Advertiser sign-in: the interface every adapter fills (the real one talks to the business's own auth service, the
 // fake keeps people in memory for the local stack and the tests).
 export interface AuthUser { id: string; email: string; name?: string }
-export interface AuthSession { accessToken: string; user: AuthUser }
+/** `firstProof`: this sign-in was the first proof that the person owns the address. Any password on the account was set before
+ *  that, possibly by someone else, so the adapter has already replaced it; the caller ends every older session. Never set for the
+ *  confirmation link of a sign-up, which keeps the password that was just chosen. */
+export interface AuthSession { accessToken: string; user: AuthUser; firstProof?: true }
 export type AuthFail = { ok: false; reason: 'invalid' | 'exists' | 'weak' | 'expired' | 'down'; message: string };
 export type AuthResult<T> = { ok: true; value: T } | AuthFail;
 export type LinkKind = 'signup' | 'magiclink' | 'recovery';
@@ -13,7 +16,7 @@ export interface AuthAdapter {
   magicLink(email: string): Promise<AuthResult<{ tokenHash: string; kind: LinkKind }>>;
   /** A one-time token to choose a new password. `value` is null when no account has this address (the caller answers the same either way). */
   recovery(email: string): Promise<AuthResult<{ tokenHash: string } | null>>;
-  /** Trades a one-time token for a session. Each token works once. */
+  /** Trades a one-time token for a session. Each token works once. An address proven here for the first time by a sign-in or reset link loses the password it had. */
   verify(tokenHash: string, kind: LinkKind): Promise<AuthResult<AuthSession>>;
   password(email: string, password: string): Promise<AuthResult<AuthSession>>;
   setPassword(accessToken: string, password: string): Promise<AuthResult<true>>;

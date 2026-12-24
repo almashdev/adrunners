@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ExportLink } from '@/features/staff/ExportLink'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
@@ -24,6 +25,7 @@ export default async function Evidence() {
       <Live topics={['todos']} />
       <Title sub="Each fee needs proof the advertiser agreed to it. The signed terms, the quote or request, the payment and the artwork are added by themselves. A fee with no proof waits here.">Fee evidence</Title>
       <p className="mb-4 text-sm"><Link href="/staff/disputes" className="font-semibold text-brand-dark underline underline-offset-2">Card disputes and the dispute kit</Link></p>
+      {rows.length > 0 && <ExportLink kind="fees" role={staff.role} />}
       {rows.length === 0 ? <Empty>No fees yet. Late-booking fees and the part kept on a cancellation appear here, from the <Link href="/staff/bookings" className="font-semibold text-brand-dark underline underline-offset-2">slot requests</Link>.</Empty> : (
         <Table head={['Booking', 'Fee', 'Evidence', 'State', 'Add or decide']}>
           {rows.map((f) => (

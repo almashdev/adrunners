@@ -8,7 +8,7 @@ export interface Delivery { number: string; area: string | null; doors: number; 
 export interface Client { get: <T>(path: string) => Promise<Answer<T>>; post: <T>(path: string, body: unknown) => Promise<Answer<T>> }
 type Msg = { message: string };
 
-export interface AuthOptions { open: boolean; password: boolean; link: boolean; google: boolean }
+export interface AuthOptions { open: boolean; password: boolean; link: boolean; google: boolean; almash?: boolean }
 export interface AccountFile { id: string; label: string | null; content_type: string; bytes: number; created_at: string }
 export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null;
   estimate_cents: number | null; artwork_status: string; token: string; files: AccountFile[]; quote_cents: number | null; tax_cents: number | null; total_cents: number | null;
@@ -50,6 +50,7 @@ export function accountApi(c: Client) {
     emailLink: (email: string) => c.post<Msg>('/auth/email-link', { email, website: '' }),
     reset: (email: string) => c.post<Msg>('/auth/reset', { email, website: '' }),
     confirm: (token: string, kind: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string; reset: string | null }>('/auth/confirm', { t: token, k: kind, platform, device }),
+    almash: (code: string, verifier: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string }>('/auth/almash', { code, verifier, platform, device }),
     account: () => c.get<AccountView>('/account'),
     saveProfile: (p: { name: string; business_name: string; phone: string }) => c.post<Msg>('/account/profile', p),
     saveExtras: (b: { postal_code: string; birth_month: string; birth_day: string }) => c.post<Msg>('/account/extras', b),

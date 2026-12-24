@@ -37,5 +37,6 @@ test('every link the app claims opens its page, with its token kept', () => {
   }
   assert.deepEqual(resolveRoute(statePath('/investor/in/tok_1-2')!, site).params, { token: 'tok_1-2' });
   assert.equal(statePath('/app/staff-callback?code=x'), null);
+  assert.equal(statePath('/app/account-callback?error=closed'), null);
   assert.equal(statePath('/'), null);
 });

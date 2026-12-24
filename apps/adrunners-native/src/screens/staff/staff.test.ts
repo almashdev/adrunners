@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createStaffApi, guardPath, movedTopics } from './api.ts';
-import { b64u, readReturn, startUrl, verifierFrom, verifierFresh, VERIFIER_TTL_MS } from './sso.ts';
+import { b64u, readReturn, startUrl, verifierFrom, verifierFresh, VERIFIER_TTL_MS } from '@almash/kit/native-app/signin';
 import { fieldProblem, formValues, matches, newestFirst, whatIsMissing } from './form.ts';
 import { day, dollars, SSO_DENIED, STATUS_WORD, statusTone } from './words.ts';
 

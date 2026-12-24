@@ -49,3 +49,19 @@ test('the new password key works once and for 15 minutes', () => {
   setReset('k'.repeat(30), 1000);
   assert.equal(takeReset(1000 + 16 * 60_000), null);
 });
+
+import { readReturn, startUrl } from '@almash/kit/native-app/signin';
+import { ALMASH_WORDS, almashWords } from './almash-words.ts';
+test('the Almash login goes to its own start page and comes back by its own link', async () => {
+  const site = 'https://adrunners.example.test', code = 'c'.repeat(43);
+  assert.equal(startUrl(site, 'x-y_z', '/account/almash/start'), `${site}/account/almash/start?app=1&challenge=x-y_z`);
+  assert.deepEqual(readReturn(`${site}/app/account-callback?code=${code}`, site, '/app/account-callback'), { code });
+  assert.equal(readReturn(`${site}/app/staff-callback?code=${code}`, site, '/app/account-callback'), null);
+  calls.length = 0; await accountApi(client as never).almash(code, 'v'.repeat(43), 'ios', 'Phone');
+  assert.deepEqual(calls[0], ['POST', '/auth/almash', { code, verifier: 'v'.repeat(43), platform: 'ios', device: 'Phone' }]);
+});
+test('every refusal has plain words, and an unknown one says to try again', () => {
+  assert.equal(almashWords('closed'), ALMASH_WORDS.closed);
+  assert.equal(almashWords('token'), ALMASH_WORDS.expired);
+  assert.equal(almashWords('constructor'), ALMASH_WORDS.expired);
+});

@@ -5,7 +5,12 @@ export interface LegalSection { title: string; id?: string; paras: Para[] }
 export interface LegalDoc { updated: string; sections: LegalSection[] }
 const mail = (email: string): Part => ({ href: `mailto:${email}`, text: email })
 
+/** Who runs AdRunners (REQ-040): one sentence, the same on the terms and the privacy page, on the website and in the app. */
+export const RUN_BY = 'AdRunners is run by Almash Corp, Toronto, Ontario, Canada.'
+const whoWeAre: LegalSection = { title: 'Who we are', paras: [RUN_BY] }
+
 export const privacyDoc = (email: string): LegalDoc => ({ updated: 'December 24, 2026', sections: [
+  whoWeAre,
   { title: 'What we collect', paras: [
     'When you send a form we keep what you typed: your name, business name, email address, phone number, your message and the campaign you set up (area, run date, quantity, estimate).',
     'When you browse the site we record page views and a few actions, such as opening the calculator. We do not set a tracking cookie and we do not store your IP address. A visit is tied to a short code that changes every day.',
@@ -20,7 +25,8 @@ export const privacyDoc = (email: string): LegalDoc => ({ updated: 'December 24,
   { title: 'Your choices', paras: [['You can delete your account yourself from the bottom of your account page: we erase your name, email address, phone number and saved card, and keep past payment records without your name for as long as tax law asks. You can also ask to see, correct or delete your information. Write to ', mail(email), ' and we will answer within 30 days.']] },
 ] })
 
-export const termsDoc = (email: string, estimateNote: string): LegalDoc => ({ updated: 'November 15, 2026', sections: [
+export const termsDoc = (email: string, estimateNote: string): LegalDoc => ({ updated: 'December 24, 2026', sections: [
+  whoWeAre,
   { title: 'Estimates and requests', paras: [`${estimateNote} Sending a request does not book a slot and does not hold one. A slot is booked when we confirm it with you.`] },
   { title: 'Runs and exclusivity', paras: ['Each shared run in an area takes one business per industry and a set number of advertisers. A run that is full, or that already has a business in your industry, cannot take your campaign. We will offer you another date.'] },
   { id: 'advertising', title: 'Advertising terms: quotes and payment', paras: [

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { Badge, day, dollars, Empty, STATUS_WORD, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
@@ -18,6 +19,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
         <Link href="/staff/bookings" className={`rounded-lg border px-3 py-1.5 ${!status ? 'border-brand bg-brand-light' : 'border-border bg-white'}`}>All</Link>
         {STATUSES.map((s) => <Link key={s} href={`/staff/bookings?status=${s}`} className={`rounded-lg border px-3 py-1.5 ${status === s ? 'border-brand bg-brand-light' : 'border-border bg-white'}`}>{STATUS_WORD[s]}</Link>)}
       </nav>
+      {rows.length > 0 && <ExportLink kind="bookings" role={staff.role} />}
       {rows.length === 0 ? <Empty>Nothing here yet. New slot requests appear at the top.</Empty> : (
         <Table head={['Request', 'Business', 'Area and run', 'Slot', 'Estimate', 'Artwork', 'Status', 'Sent']}>
           {rows.map((r) => (

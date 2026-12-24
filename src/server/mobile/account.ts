@@ -2,19 +2,21 @@ import { tipWords, type TipOffer } from '@/features/pay/tip-words';
 import { rewardLines } from '@/features/site/pages-copy';
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
+import { customerSignInNotice } from '@almash/kit/customer-login';
 import { toBlocks } from '@almash/kit/esign';
 import { eTransferSteps, isLinkToken, linkTokenHash, payLinkFacts, readDropInToken } from '@almash/kit/payments';
 import { addressKey } from '@almash/kit/security';
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue';
-import { auth, WORDS } from '@/integrations/auth';
+import { auth, WORDS, type AuthSession } from '@/integrations/auth';
 import { payDb, payments } from '@/integrations/payments';
 import { env } from '@/lib/env';
 import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting } from '@/lib/site-types';
-import { PAY_TOKEN, REQUEST_TOKEN, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readUnsub } from '@/features/mobile/account-input';
+import { PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork } from '../artwork';
 import { queueAccountEmail, type Account } from '../account';
+import { almashApp, provenSession } from '../almash-login';
 import { captureBody, cleanConfig } from '../capture';
 import { Refusal, rpc } from '../db';
 import { receiptPdf } from '../pdf';
@@ -40,6 +42,7 @@ const SENT = 'If that address can sign in, a link is on its way. Check your emai
 const RESET_SENT = 'If that address has an account, a link to choose a new password is on its way.';
 const CONFIRM_SENT = 'Check your email for the link that confirms your address.';
 const BAD_LINK = 'That link has expired or was already used. Ask for a new one.';
+const ALMASH_AGAIN = customerSignInNotice('expired')!;
 const NO_PAGE = 'This link is not valid any more. Open the link in a newer email from us.';
 const money = (c: number | null | undefined) => (typeof c === 'number' ? c : null);
 
@@ -64,9 +67,10 @@ async function account(authId: string): Promise<Account | null> {
 }
 
 /** After the auth service proved the person: link or make the account, mint a phone session. */
-async function startSession(user: { id: string; email: string; name?: string }, platform: 'ios' | 'android', device: string): Promise<string> {
+async function startSession({ user, firstProof }: AuthSession, platform: 'ios' | 'android', device: string): Promise<string> {
   const a = await rpc<{ id: string; new: boolean; name: string | null }>('advertiser_link', { p_auth: user.id, p_email: user.email, p_name: user.name ?? null });
   if (a.new) await queueAccountEmail('advertiser_account_created', user.email, { name: a.name ?? user.name ?? '', url: `${setting(await siteData(), 'site_origin')}/account` }, `acct:${a.id}`).catch(() => undefined);
+  if (firstProof) await rpc('mobile_sessions_end_all', { p_auth: user.id });
   const t = randomBytes(32).toString('base64url');
   await rpc('mobile_session_create', { p_auth: user.id, p_hash: sha(t), p_platform: platform, p_device: device });
   return t;
@@ -87,7 +91,7 @@ export const accountModule: MobileModule = async (ctx) => {
       const [site, a] = await Promise.all([siteData(), auth()]);
       const on = (k: string) => site.settings[k] !== false;
       // Google sign-in needs the platform's own Google SDK (no browser page is allowed in the app): not offered until that is built.
-      return ctx.ok({ open: !!a, password: !!a && on('signin_password'), link: !!a && on('signin_email_link'), google: false });
+      return ctx.ok({ open: !!a, password: !!a && on('signin_password'), link: !!a && on('signin_email_link'), google: false, almash: !!a });
     }
     case 'POST /auth/sign-up': {
       const r = readSignUp(await readJson(req));
@@ -136,9 +140,22 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!a) return ctx.fail(WORDS.down, 'refused', 503);
       const v = await a.verify(c.t, c.k);
       if (!v.ok) return ctx.fail(BAD_LINK, 'refused', 422);
-      const token = await startSession(v.value.user, c.platform, c.device);
+      const token = await startSession(v.value, c.platform, c.device);
       // a recovery link goes on to the new password step, which needs the auth service's short-lived token (kept in memory in the app)
       return ctx.ok({ token, expires_in_days: 90, reset: c.k === 'recovery' ? v.value.accessToken : null });
+    }
+
+    case 'POST /auth/almash': {
+      // the Almash login (REQ-114): the phone's browser went to the hub; the app trades its one-time code and verifier here
+      const c = readAlmash(await readJson(req));
+      if (!c) return ctx.fail(ALMASH_AGAIN, 'bad_request', 400);
+      if (await tooMany(ctx, 'almash', '', 20)) return ctx.fail(BUSY, 'rate', 429);
+      const who = await almashApp(c);
+      if (!who) return ctx.fail(ALMASH_AGAIN, 'auth', 401);
+      const s = await provenSession(who.email);
+      if (!s.ok) return ctx.fail(customerSignInNotice(s.reason)!, 'refused', 503);
+      try { return ctx.ok({ token: await startSession(s.session, c.platform, c.device), expires_in_days: 90 }); }
+      catch (e) { if (e instanceof Refusal) return ctx.fail(customerSignInNotice('closed')!, 'refused', 403); throw e; }
     }
 
     // ---------- my account ----------
