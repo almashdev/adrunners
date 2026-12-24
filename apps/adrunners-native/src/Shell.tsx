@@ -29,9 +29,9 @@ export function Wordmark({ size = 20 }: { size?: number }) {
 export function Shell({ portals, roles, first, onPortal }: { portals: AppPortal[]; roles: string[]; first?: string | null; onPortal?: (id: string) => void }) {
   const { c } = useTheme();
   const inset = useSafeAreaInsets();
-  const { cls, width, height } = useWide();
+  const { width, height } = useWide();
   // a phone on its side is wide but too short for a column of tabs
-  const side = cls !== 'compact' && width >= 768 && height >= 500, roomy = width >= 1100;
+  const side = width >= 768 && height >= 500, roomy = width >= 1100;
   const shown = visiblePortals(portals as Portal[], roles) as AppPortal[];
   const [pid, setPid] = useState(() => (shown.some((p) => p.id === first) ? first! : shown[0]?.id ?? ''));
   const [tids, setTids] = useState<Record<string, string>>({});
@@ -68,7 +68,7 @@ export function Shell({ portals, roles, first, onPortal }: { portals: AppPortal[
             <Icon name={t.icon ?? 'layers'} size={21} color={on ? c.ink : c.text2} stroke={on ? 2.4 : 2} />
             {t.badge ? <View style={{ position: 'absolute', top: -3, left: 28, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bad }}><Text style={{ color: c.bg, fontSize: type.tiny, fontWeight: '800' }}>{t.badge > 99 ? '99+' : t.badge}</Text></View> : null}
           </View>
-          <Text numberOfLines={side ? 2 : 1} maxFontSizeMultiplier={1.3} style={{ color: on ? c.ink : c.text2, fontSize: side && roomy ? type.body - 1 : type.tiny + 0.5, fontWeight: on ? '700' : '600', textAlign: side && roomy ? 'left' : 'center', flexShrink: 1 }}>{t.label}</Text>
+          <Text numberOfLines={side ? 2 : 1} adjustsFontSizeToFit={!side} minimumFontScale={0.8} maxFontSizeMultiplier={1.3} style={{ color: on ? c.ink : c.text2, fontSize: side && roomy ? type.body - 1 : type.tiny + 0.5, fontWeight: on ? '700' : '600', textAlign: side && roomy ? 'left' : 'center', flexShrink: 1 }}>{t.label}</Text>
         </View>
       </Pressy>
     );

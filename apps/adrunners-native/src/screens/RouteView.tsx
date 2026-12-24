@@ -1,9 +1,12 @@
-import { resolve } from '../routes';
+import { isList, recordOf } from '../routing';
+import { resolve, TABLE } from '../routes';
 import { SCREENS } from './registry';
+import { Split } from './Split';
 
-/** The screen for a site path, from parity.json. Used by tabs and by the Route stack screen. */
+/** The screen for a site path, from parity.json. Used by tabs and by the Route stack screen. A staff list keeps the record picked from it beside it where there is room. */
 export function RouteView({ path }: { path: string }) {
   const r = resolve(path);
   const S = SCREENS[r.screen] ?? SCREENS.PageScreen!;
-  return <S key={path} path={path} params={r.params} />;
+  const page = <S key={path} path={path} params={r.params} />;
+  return isList(path, TABLE) ? <Split key={path} home={r.pattern} takes={(href) => recordOf(r.pattern, href, TABLE)} show={(p) => <RouteView path={p} />}>{page}</Split> : page;
 }

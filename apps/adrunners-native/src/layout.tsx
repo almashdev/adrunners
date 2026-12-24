@@ -1,24 +1,53 @@
-import { Children, createContext, Fragment, isValidElement, useContext, type ReactNode } from 'react';
-import { useWindowDimensions, View } from 'react-native';
-import { HingeProvider } from '@almash/kit/native-app/Layout';
-import { widthClass, type WidthClass } from '@almash/kit/native-app/layout';
+import { Children, createContext, Fragment, isValidElement, useContext, useLayoutEffect, useReducer, useRef, type ReactNode } from 'react';
+import { Dimensions, Platform, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { SafeAreaInsetsContext, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
+import { useHinge } from 'expo-hinge';
+import { foldHalf, listWidth, pageSize, PANES_AT, samePlace, tighten, wholeOnes, type Cls } from './layout-logic';
 import { space } from './theme';
 
-// Phones, tablets, split view and folding phones. The kit owns the width classes (768 and 1100, as the website) and the hinge;
-// here a screen learns how wide its own part of the window is (the tablet side bar takes some), and gets columns to use it.
-const TakenCtx = createContext(0);
+// Phones, folding phones, tablets and windows beside another app. A screen learns how wide its own part of the window is (a side bar, a
+// list beside it and both safe areas take some) and gets columns to use it. Folding or opening the phone only changes numbers here, never
+// the tree: what was typed, opened or scrolled stays. No device names and no orientation: only width decides (layout-logic.ts).
+const Taken = createContext({ bar: 0, pane: 0 });
 /** Inside a column there is no room for more columns. */
 const InColumn = createContext(false);
 /** The shell says how much of the window its side bar takes. */
-export const TakenWidth = TakenCtx.Provider;
+export function TakenWidth({ value, children }: { value: number; children: ReactNode }) { return <Taken.Provider value={{ bar: value, pane: 0 }}>{children}</Taken.Provider>; }
 
-export function useWide(): { width: number; height: number; cls: WidthClass; columns: 1 | 2; max: number | undefined } {
+/** The safe areas of the whole window. A tab or a pane only sees the ones at its own edges; a pop-up covers the window. */
+const EdgesCtx = createContext<EdgeInsets | null>(null);
+export function WindowEdges({ children }: { children: ReactNode }) { return <EdgesCtx.Provider value={useSafeAreaInsets()}>{children}</EdgesCtx.Provider>; }
+export function useWindowEdges(): EdgeInsets { const own = useSafeAreaInsets(); return useContext(EdgesCtx) ?? own; }
+
+export function useWide(): { width: number; height: number; cls: Cls; columns: 1 | 2; max: number | undefined } {
   const { width: w, height } = useWindowDimensions();
-  const width = w - useContext(TakenCtx);
-  // two columns want about 340 points each; the window's class still decides the most a page grows to
-  const cls = widthClass(w), narrow = useContext(InColumn);
-  return { width, height, cls, columns: width >= 720 && !narrow ? 2 : 1, max: cls === 'compact' ? undefined : cls === 'medium' ? 760 : 1080 };
+  const taken = useContext(Taken), side = useSafeAreaInsets(), narrow = useContext(InColumn);
+  const width = w - taken.bar - taken.pane - side.left - side.right;
+  const p = pageSize(w - taken.pane, width);
+  return { width, height, ...p, columns: narrow ? 1 : p.columns };
 }
+/** Half open: the half of the screen a pop-up belongs in. iPhone Duo only: Android's own folds can lie the other way and do not say so. */
+export function useFoldHalf(): 'right' | 'bottom' | null {
+  const win = useWindowDimensions(), hinge = useHinge();
+  return foldHalf(Platform.OS === 'ios' && hinge?.status === 'partiallyOpen', win, Dimensions.get('screen'));
+}
+
+/** A list, with the record picked from it beside it where there is room, else over it. Both stay as they were when the phone folds. */
+export function Panes({ list, detail, open }: { list: ReactNode; detail: ReactNode; open: boolean }) {
+  const { width } = useWide(), taken = useContext(Taken), side = useSafeAreaInsets();
+  const two = width >= PANES_AT, mine = listWidth(width);
+  return (
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+      <View style={{ display: open && !two ? 'none' : 'flex', flexGrow: two ? 0 : 1, flexShrink: two ? 0 : 1, flexBasis: two ? mine + side.left : 0, minWidth: 0 }}>
+        <Taken.Provider value={two ? { bar: taken.bar, pane: taken.pane + width - mine } : taken}><SafeAreaInsetsContext.Provider value={two ? { ...side, right: 0 } : side}>{list}</SafeAreaInsetsContext.Provider></Taken.Provider>
+      </View>
+      <View style={{ display: open || two ? 'flex' : 'none', flex: 1, minWidth: 0 }}>
+        <Taken.Provider value={two ? { bar: taken.bar, pane: taken.pane + mine } : taken}><SafeAreaInsetsContext.Provider value={two ? { ...side, left: 0 } : side}>{open || two ? detail : null}</SafeAreaInsetsContext.Provider></Taken.Provider>
+      </View>
+    </View>
+  );
+}
+export const usePanes = (): boolean => useWide().width >= PANES_AT;
 
 /** Two or three buttons beside each other, each as wide as the next; one under the other when there is no room. */
 export function Pair({ children }: { children: ReactNode }) {
@@ -34,21 +63,48 @@ export function flat(children: ReactNode): ReactNode[] {
 const WHOLE = new WeakSet<object>([View]);
 export const whole = <T extends object>(...parts: T[]) => parts.forEach((x) => WHOLE.add(x));
 const isWhole = (x: ReactNode) => !isValidElement(x) || (typeof x.type !== 'string' && WHOLE.has(x.type as unknown as object));
-/** Cards in one column on a phone and two on a tablet, each keeping its own height. The first goes left, the second right; a heading
+/** Cards in one column on a phone and two where there is room, each keeping its own height. The first goes left, the second right; a heading
  *  or a sentence between them keeps the whole width and starts a new pair of columns. */
 export function Columns({ children, gap = space.l }: { children: ReactNode; gap?: number }) {
   const { columns } = useWide();
-  const all = flat(children);
-  if (columns === 1 || all.length < 2) return <View style={{ gap }}>{all}</View>;
-  const runs: ReactNode[][] = [];
-  let open = false;
-  for (const x of all) { if (isWhole(x)) { runs.push([x]); open = false; } else if (open) runs[runs.length - 1]!.push(x); else { runs.push([x]); open = true; } }
+  const tall = useRef(new Map<string, number>()).current;
+  const [, again] = useReducer((n: number) => n + 1, 0);
+  const all = flat(children), wide = wholeOnes(all.map(isWhole)), used = new Set<string>();
+  const keys = all.map((x, i) => { const k = isValidElement(x) && x.key !== null ? String(x.key) : `at${i}`, own = used.has(k) ? `${k}/${i}` : k; used.add(own); return own; });
+  const fit = columns === 2 ? tighten(keys.map((k) => tall.get(k)), wide, gap) : null;
+  const measure = (k: string) => (e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; if (Math.abs((tall.get(k) ?? -9) - h) > 0.5) { tall.set(k, h); if (columns === 2) again(); } };
+  // two columns out of one row that wraps, half a gap at each side: the same tree at every width
   return (
-    <View style={{ gap }}>{runs.map((run, r) => (run.length < 2 ? run[0] : (
-      <InColumn.Provider key={r} value><View style={{ flexDirection: 'row', gap, alignItems: 'flex-start' }}>{[0, 1].map((k) => <View key={k} style={{ flex: 1, minWidth: 0, gap }}>{run.filter((_, i) => i % 2 === k)}</View>)}</View></InColumn.Provider>)))}</View>);
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', alignContent: 'flex-start', marginHorizontal: -gap / 2, rowGap: gap, height: fit?.height }}>{all.map((x, i) => (
+      <InColumn.Provider key={keys[i]} value={columns === 2 && !wide[i]}>
+        <View onLayout={measure(keys[i]!)} style={{ width: columns === 2 && !wide[i] ? '50%' : '100%', paddingHorizontal: gap / 2, transform: [{ translateY: fit?.up[i] ?? 0 }] }}>{x}</View>
+      </InColumn.Provider>))}</View>);
+}
+/** Tiles `n` in a row, as tall as their neighbours, in the same tree for every `n`. */
+export function Tiles({ children, n, gap = space.m }: { children: ReactNode; n: number; gap?: number }) {
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -gap / 2, rowGap: gap }}>{flat(children).map((x, i) => <View key={i} style={{ width: `${100 / n}%`, paddingHorizontal: gap / 2 }}>{x}</View>)}</View>;
 }
 /** Equal boxes side by side: `min` is the narrowest one may be. Rows share their height. */
 export function Grid({ children, min = 150, gap = space.m }: { children: ReactNode; min?: number; gap?: number }) {
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>{flat(children).map((x, i) => <View key={i} style={{ flexGrow: 1, flexBasis: min, minWidth: 0 }}>{x}</View>)}</View>;
 }
-export { HingeProvider };
+
+/** Keeps the place on a scrolled page when the phone folds or opens. Give the answer to a ScrollView or FlatList; `scrollTo` moves it without motion. */
+export function useKeepPlace(scrollTo: (y: number) => void) {
+  const { width } = useWide();
+  const s = useRef({ y: 0, content: 0, view: 0, width, until: 0, was: { y: 0, content: 0, view: 0 } }).current;
+  useLayoutEffect(() => {
+    if (s.width === width) return;
+    s.width = width;
+    if (Date.now() > s.until) s.was = { y: s.y, content: s.content, view: s.view };
+    s.until = Date.now() + 900; // the page settles in a few steps: cards are measured, long lists draw more rows
+  }, [s, width]);
+  const settle = () => { if (Date.now() < s.until && s.was.y > 1 && s.view > 0) scrollTo(samePlace(s.was, s)); };
+  return {
+    scrollEventThrottle: 32,
+    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => { s.y = e.nativeEvent.contentOffset.y; },
+    onContentSizeChange: (_w: number, h: number) => { s.content = h; settle(); },
+    onLayout: (e: LayoutChangeEvent) => { s.view = e.nativeEvent.layout.height; settle(); },
+    onScrollBeginDrag: () => { s.until = 0; }
+  };
+}

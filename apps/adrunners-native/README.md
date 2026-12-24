@@ -8,10 +8,12 @@ The store app for iOS and Android, bundle and package id `ca.adrunners.app`, one
 | Request, pay, proof, artwork (camera, photos, files), account, sign-in, reviews, email choices | `src/screens/account/`, `src/screens/{Bookings,Updates,Settings,Details,Choices}.tsx` |
 | Distributor statement, referral partner page, investor portal | `src/screens/partner/` |
 | Staff portals: Admin, Sales, Operations, Finance | `src/screens/staff/` |
-| Tab bar on a phone, side bar on a tablet, portal switcher | `src/Shell.tsx`, `src/portals.tsx` |
+| Tab bar when narrow, side bar when wide, portal switcher | `src/Shell.tsx`, `src/portals.tsx` |
+| Sizes for phones, iPhone Duo, tablets and Split View | `src/layout.tsx`, rules in `src/layout-logic.ts` |
+| A list with its record beside it | `src/screens/Split.tsx`, `src/routing.ts` (`isList`) |
 | Phone alerts, only after a yes, opened on their page | `src/push.ts`, `src/alerts.ts` |
 | Links into the app (`brand.json` linkPrefixes) | `App.tsx`, `src/routing.ts`, `app.config.js` |
-| Slow and offline network, session ended, version gate, crash screen | `src/net.ts`, `src/Offline.tsx`, `src/gate.ts`, `src/ErrorBoundary.tsx` |
+| Slow and offline network, session ended, version gate, crash screen | `src/net.ts`, `src/Offline.tsx`, `src/gate.ts`, `@almash/kit/native-app/problem` |
 | Tokens in the Keychain or Keystore only, this device only | `src/session.ts`, `src/screens/staff/session.ts` |
 
 A card is typed into the payment provider's own native sheet, so the app never sees its number.
@@ -20,8 +22,10 @@ A card is typed into the payment provider's own native sheet, so the app never s
 
 Every screen takes its parts from `src/ui.tsx` (and `src/pick.tsx` for choices and dates). No own buttons, inputs or colours; space and type sizes come from `src/theme.ts`.
 
-- **Page:** `<Screen onRefresh={load} foot={mainAction}>` gives the readable width, notch and home bar, keyboard and pull to refresh. Start with `<Header eyebrow title lead side />`. A long list goes in `<Screen scroll={false} pad={false}>` with its own `FlatList` (see `Bookings.tsx`), or for staff in `StaffList`.
-- **Tablets:** wrap cards in `<Columns>`: two columns from 720 points, one on a phone. Headings and sentences between cards keep the whole width by themselves (`whole()` in `src/layout.tsx` adds a part of yours). `<Grid min={150}>` for equal tiles, `<Pair>` for two or three buttons beside each other, `useWide()` for the numbers.
+- **Page:** `<Screen onRefresh={load} foot={mainAction}>` gives the readable width, notch and home bar, keyboard and pull to refresh. Start with `<Header eyebrow title lead side />`. A long list goes in `CardList` (see `Bookings.tsx`), or for staff in `StaffList`.
+- **Folding:** a phone can fold on any screen, so a width may change numbers and styles, never the tree: no `key={columns}`, no other component for wide windows. `Columns`, `Tiles`, `Panes` and `useKeepPlace` do this for you. Never read `Dimensions` when a file loads, and never ask for the device or its orientation.
+- **A list with records:** a staff route `/staff/x` with `/staff/x/[id]` gets its record beside it by itself; a screen that keeps its own choice uses `<Panes>` (see `StaffChat.tsx`).
+- **Tablets and an open iPhone Duo:** wrap cards in `<Columns>`: two columns where the screen's own part is 720 points or more, one on a phone. Headings and sentences between cards keep the whole width by themselves (`whole()` in `src/layout.tsx` adds a part of yours). `<Grid min={150}>` for equal tiles, `<Pair>` for two or three buttons beside each other, `useWide()` for the numbers.
 - **Content:** `Card`, `Group` with `Row` (icon, title, detail, badge, chevron) for anything that opens, `KV` for label and value, `Stat` for one number, `Fold` for what can stay closed, `Badge`, `Note`, `Photo`.
 - **Actions:** one `Button` of kind `primary` per screen; `quiet`, `ghost` and `danger` for the rest; `icon="..."` takes a name from `src/icons-data.ts` (lucide, no emoji). `Pressy` makes anything else tappable.
 - **Choices:** `Choice` (pills up to six, else a sheet with search), `Picks` and `Segmented` for the views of one screen, `SwitchRow`, `DateField`, `SearchField`, `Field` (a password gets show and hide).

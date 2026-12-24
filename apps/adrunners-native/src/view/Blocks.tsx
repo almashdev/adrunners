@@ -7,9 +7,10 @@ import { VisitorMap } from '@almash/kit/native-app/VisitorMap';
 import { drawMarketing } from '@almash/kit/native-app/Marketing';
 import { Badge, Button, Card, Chip, Empty, Eyebrow, Field, Fold, Grid, Group, H1, H2, H3, Icon, IconDot, KV, Note, P, Photo, Reveal, Row, Small, Stat, SwitchRow, useTheme, useWide, type Kind } from '../ui';
 import { Choice, DateField } from '../pick';
+import { Tiles } from '../layout';
 import { iconOf, pathIcon } from '../icon-names';
 import { brandInk, font, radius, space, tint, type } from '../theme';
-import { chunk, tableWidths, type CardBlock, type RowItem } from './rows';
+import { tableWidths, type CardBlock, type RowItem } from './rows';
 
 // Draws the server's view document (@almash/kit/native-app/view) in AdRunners' own components. The kit has a plain drawing of the same
 // document; this one adds the brand look, icons for the site's glyphs, folded answers, and tablet columns.
@@ -191,9 +192,5 @@ export function PageRow({ row, ctx, custom }: { row: RowItem; ctx: Ctx; custom?:
   const { columns } = useWide();
   if (!row.cards) return row.block ? <One b={row.block} ctx={ctx} custom={custom} /> : null;
   const n = Math.min(columns === 1 ? 1 : row.cards.length % 3 === 0 ? 3 : 2, row.cards.length);
-  return <View style={{ gap: space.m }}>{chunk(row.cards, n).map((line, y) => (
-    <View key={y} style={{ flexDirection: 'row', gap: space.m, alignItems: 'stretch' }}>
-      {line.map((b, x) => <Reveal key={x} i={y * n + x} style={{ flex: 1, minWidth: 0 }}><CardBody b={b} ctx={ctx} custom={custom} /></Reveal>)}
-      {n > 1 ? Array.from({ length: n - line.length }, (_, k) => <View key={`pad${k}`} style={{ flex: 1 }} />) : null}
-    </View>))}</View>;
+  return <Tiles n={n}>{row.cards.map((b, i) => <Reveal key={i} i={i} style={{ flexGrow: 1 }}><CardBody b={b} ctx={ctx} custom={custom} /></Reveal>)}</Tiles>;
 }
