@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Navbar } from '@/features/site/Navbar'
-import { Footer } from '@/features/site/Footer'
-import { PageJsonLd } from '@/features/site/JsonLd'
+import { Newspaper } from 'lucide-react'
+import { Page } from '@/features/site/Page'
+import { Arrow, btn, btnGhost, card } from '@/features/site/Parts'
 import { postDate, BLOG_FEED, cleanPosts } from '@/lib/blog'
 import { meta } from '@/lib/page-meta'
 
@@ -44,26 +44,16 @@ export default async function BlogPage() {
   const posts = await getPosts()
 
   return (
-    <main>
-      <Navbar />
-      <PageJsonLd trail={[['Home', '/'], ['Blog']]} path="/blog" />
-      <section className="bg-cream pt-32 pb-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="section-tag">Blog</span>
-          <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-black sm:text-5xl">
-            Insights &amp; Updates
-          </h1>
-          <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
-          <p className="mt-5 max-w-xl text-mid">
-            Tips, strategies, and updates on door hanger marketing and local advertising.
-          </p>
-
+    <Page tag="Blog" title="Insights &amp; Updates" trail={[['Home', '/'], ['Blog']]} path="/blog"
+      lead="Tips, strategies, and updates on door hanger marketing and local advertising.">
           {posts.length === 0 ? (
-            <div className="mt-16 rounded-2xl border border-border bg-white p-12 text-center">
-              <p className="text-mid">No posts yet. Check back soon.</p>
+            <div className={`${card} sm:p-10`}>
+              <p className="font-display text-xl font-bold text-black">No posts yet. Check back soon.</p>
+              <p className="mt-2 max-w-2xl text-mid">The advertiser guide walks through a campaign step by step, and the calculator gives you a price in a minute.</p>
+              <div className="mt-5 flex flex-wrap gap-3"><Link href="/guide" className={btn}>Read the guide<Arrow /></Link><Link href="/#calculator" className={btnGhost}>Open the calculator</Link></div>
             </div>
           ) : (
-            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
                 <Link
                   key={post.id}
@@ -83,7 +73,7 @@ export default async function BlogPage() {
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center">
-                          <span className="text-4xl opacity-20">📰</span>
+                          <Newspaper className="h-12 w-12 text-brand-dark/40" strokeWidth={1.5} aria-hidden="true" />
                         </div>
                       )}
                     </div>
@@ -102,7 +92,7 @@ export default async function BlogPage() {
                       )}
                       <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-dark">
                         Read More
-                        <span className="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>
+                        <Arrow />
                       </span>
                     </div>
                   </article>
@@ -110,9 +100,6 @@ export default async function BlogPage() {
               ))}
             </div>
           )}
-        </div>
-      </section>
-      <Footer />
-    </main>
+    </Page>
   )
 }

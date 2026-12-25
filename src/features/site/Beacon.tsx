@@ -22,5 +22,15 @@ export function Beacon() {
     window.addEventListener('almash:track', on)
     return () => window.removeEventListener('almash:track', on)
   }, [])
+  useEffect(() => {
+    // still here: every 45 seconds while the page is on screen, and when a person comes back to it (the staff Live map).
+    // app.visit_live counts a page as open for 2 minutes after its last sign.
+    const beat = () => { if (document.visibilityState === 'visible') send({ k: 'beat' }, window.location.pathname, false) }
+    const bye = () => send({ k: 'end' }, window.location.pathname, false)
+    const shown = (e: PageTransitionEvent) => { if (e.persisted) beat() }
+    const timer = setInterval(beat, 45_000)
+    window.addEventListener('pagehide', bye); window.addEventListener('pageshow', shown); document.addEventListener('visibilitychange', beat)
+    return () => { clearInterval(timer); window.removeEventListener('pagehide', bye); window.removeEventListener('pageshow', shown); document.removeEventListener('visibilitychange', beat) }
+  }, [])
   return null
 }

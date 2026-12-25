@@ -1,13 +1,15 @@
 'use client'
 
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
+import Link from 'next/link'
 import { useState } from 'react'
 import { useKept } from '@almash/kit/forms/keep'
-import { useFadeUp } from '@/features/site/hooks/useFadeUp'
 import { phoneDigits, setting } from '@/lib/site-types'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
 import { useSite } from './SiteContext'
 import { CONTACT_COPY as C } from './home-copy'
+import { Icon, IconTile } from './icons'
+import { Arrow, btn, Section, SectionHead } from './Parts'
 
 const serviceOptions = [
   'Door Hanger Printing + Distribution',
@@ -21,8 +23,8 @@ interface ContactFormProps {
   extended?: boolean
 }
 
-const inputClass =
-  'w-full rounded-xl border-[1.5px] border-border bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-mid/70 transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 hover:border-mid/60'
+export const inputClass =
+  'min-h-[48px] w-full rounded-xl border border-black/20 bg-white px-4 py-3 text-base text-black transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 hover:border-black/40'
 
 export function ContactForm({ extended = false }: ContactFormProps) {
   const [formState, setFormState, forget] = useKept('contact', {
@@ -42,13 +44,10 @@ export function ContactForm({ extended = false }: ContactFormProps) {
   const { site } = useSite()
   const phone = setting(site, 'phone'), digits = phoneDigits(site), email = setting(site, 'support_email')
   const contactDetails = [
-    ...(digits ? [{ icon: '📞', label: 'Phone', value: phone, href: `tel:${digits}` }] : []),
-    { icon: '📧', label: 'Email', value: email, href: `mailto:${email}` },
-    { icon: '📍', label: 'Service Area', value: C.area, href: null as string | null },
+    ...(digits ? [{ icon: 'call', label: 'Phone', value: phone, href: `tel:${digits}` }] : []),
+    { icon: 'mail', label: 'Email', value: email, href: `mailto:${email}` },
+    { icon: 'map', label: 'Service Area', value: C.area, href: null as string | null },
   ]
-
-  const headerRef = useFadeUp()
-  const formRef = useFadeUp()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -64,171 +63,52 @@ export function ContactForm({ extended = false }: ContactFormProps) {
     setIsSubmitting(false)
   }
 
+  const set = (k: keyof typeof formState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setFormState((p) => ({ ...p, [k]: e.target.value }))
+  const text = (k: 'name' | 'businessName' | 'email' | 'phone', label: string, more: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div className="min-w-0"><label htmlFor={`ct-${k}`} className="mb-1.5 block text-sm font-semibold text-black">{label}{more.required ? '' : ' (optional)'}</label><input id={`ct-${k}`} value={formState[k]} onChange={set(k)} aria-label={label} className={inputClass} {...more} />{k === 'email' && <AppleRelayNote inputId="ct-email" className="mt-1 text-xs text-mid" />}</div>
+  )
+
   return (
-    <section id="contact" className="bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
-          {/* Left */}
-          <div ref={headerRef} className="fade-up">
-            <span className="section-tag">{C.tag}</span>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-              {C.title}
-            </h2>
-            <div className="mt-4 h-[3px] w-12 rounded-full bg-brand" />
-            <p className="mt-6 leading-relaxed text-mid">
-              {C.lead}
-            </p>
-
-            {extended && (
-              <div className="mt-8 space-y-3 rounded-2xl border border-border bg-cream p-6">
-                <h3 className="font-display font-bold text-black">
-                  {C.expectTitle}
-                </h3>
-                <ul className="space-y-2.5 text-sm text-mid">
-                  {C.expect.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <span className="text-brand font-bold">✓</span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Contact details */}
-            <div className="mt-8 space-y-3">
-              {contactDetails.map((detail) => {
-                const inner = (
-                  <>
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm text-xl">
-                      {detail.icon}
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold uppercase tracking-wide text-mid">{detail.label}</span>
-                      <p className="font-semibold text-black">{detail.value}</p>
-                    </div>
-                  </>
-                )
-                return detail.href ? (
-                  <a
-                    key={detail.label}
-                    href={detail.href}
-                    className="flex items-center gap-3 rounded-xl bg-cream p-4 border border-border/50 transition-colors hover:border-border"
-                  >
-                    {inner}
-                  </a>
-                ) : (
-                  <div
-                    key={detail.label}
-                    className="flex items-center gap-3 rounded-xl bg-cream p-4 border border-border/50"
-                  >
-                    {inner}
-                  </div>
-                )
-              })}
-            </div>
+    <Section id="contact" tone={extended ? 'white' : 'cream'}>
+      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14" data-noabar="">
+        <div>
+          <SectionHead tag={C.tag} title={C.title} lead={C.lead} />
+          <div className="rv mt-6 rounded-2xl border border-black/10 bg-white p-5">
+            <h3 className="font-display font-bold text-black">{C.expectTitle}</h3>
+            <ul className="mt-3 space-y-2.5">{C.expect.map((item) => <li key={item} className="flex gap-3 text-[0.9375rem] text-black/80"><Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" />{item}</li>)}</ul>
           </div>
-
-          {/* Right - Form */}
-          <div ref={formRef} className="fade-right">
-            {isSuccess ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-cream p-12 text-center">
-                <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl shadow-sm">
-                  ✅
-                </div>
-                <h3 className="font-display text-xl font-bold text-black">
-                  Message Received
-                </h3>
-                <p className="mt-2 text-mid">
-                  We&apos;ll be in touch within 1 business day.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    placeholder="Name"
-                    aria-label="Name"
-                    required
-                    value={formState.name}
-                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    className={inputClass}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Business Name"
-                    aria-label="Business Name"
-                    required
-                    value={formState.businessName}
-                    onChange={(e) => setFormState({ ...formState, businessName: e.target.value })}
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <input id="rl-contact"
-                    type="email"
-                    placeholder="Email"
-                    aria-label="Email"
-                    required
-                    value={formState.email}
-                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                    className={inputClass}
-                  /><AppleRelayNote inputId="rl-contact" className="text-xs text-gray-600" />
-                  <input
-                    type="tel"
-                    placeholder="Phone"
-                    aria-label="Phone"
-                    value={formState.phone}
-                    onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                    className={inputClass}
-                  />
-                </div>
-
-                <select
-                  aria-label="Service Needed"
-                  required
-                  value={formState.service}
-                  onChange={(e) => setFormState({ ...formState, service: e.target.value })}
-                  className={inputClass}
-                >
-                  <option value="">Service Needed</option>
-                  {serviceOptions.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-
-                <textarea
-                  placeholder="Message (optional)"
-                    aria-label="Message (optional)"
-                  rows={4}
-                  value={formState.message}
-                  onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                  className={`${inputClass} resize-none`}
-                />
-
-                <Trap value={trap} onChange={setTrap} />
-                <Consent id="contact-consent" checked={consent} onChange={setConsent} />
-                <Turnstile onToken={setToken} />
-                {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting} title={isSubmitting ? 'One moment: this is still working.' : undefined}
-                  className="btn btn--primary btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-4
-                    font-semibold text-white transition-all duration-200 hover:bg-brand-deep
-                    hover:shadow-lg hover:shadow-brand/25 hover:-translate-y-0.5
-                    disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-                >
-                  {isSubmitting ? 'Sending...' : 'Request a Campaign'}
-                  {!isSubmitting && <span aria-hidden="true">→</span>}
-                </button>
-              </form>
-            )}
-          </div>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            {contactDetails.map((d) => {
+              const inner = <><IconTile name={d.icon} /><span className="min-w-0"><span className="block text-xs font-semibold uppercase tracking-wide text-mid">{d.label}</span><span className="block break-words font-semibold text-black">{d.value}</span></span></>
+              const cls = 'flex items-center gap-4 rounded-2xl border border-black/10 bg-white p-3.5'
+              return <li key={d.label}>{d.href ? <a href={d.href} className={`${cls} transition-colors hover:border-brand-dark`}>{inner}</a> : <div className={cls}>{inner}</div>}</li>
+            })}
+          </ul>
         </div>
+
+        {isSuccess ? (
+          <div role="status" className="flex h-fit flex-col items-center rounded-3xl border border-black/10 bg-white p-8 text-center sm:p-12">
+            <span className="success-pop flex h-16 w-16 items-center justify-center rounded-full bg-emerald-700 text-white"><Icon name="check" className="h-8 w-8" /></span>
+            <h3 className="mt-5 font-display text-2xl font-extrabold text-black">Message Received</h3>
+            <p className="mt-2 text-mid">We&apos;ll be in touch within 1 business day.</p>
+            <Link href="/areas" className={`${btn} mt-6`}>See the open runs<Arrow /></Link>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="relative h-fit space-y-4 rounded-3xl border border-black/10 bg-white p-5 shadow-[0_30px_60px_-45px_rgb(0_0_0/0.5)] sm:p-8">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{text('name', 'Name', { required: true, autoComplete: 'name' })}{text('businessName', 'Business Name', { required: true, autoComplete: 'organization' })}</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{text('email', 'Email', { required: true, type: 'email', autoComplete: 'email' })}{text('phone', 'Phone', { type: 'tel', autoComplete: 'tel' })}</div>
+            <div><label htmlFor="ct-service" className="mb-1.5 block text-sm font-semibold text-black">Service Needed</label>
+              <select id="ct-service" required value={formState.service} onChange={set('service')} className={inputClass}><option value="">Choose one</option>{serviceOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}</select></div>
+            <div><label htmlFor="ct-message" className="mb-1.5 block text-sm font-semibold text-black">Message (optional)</label><textarea id="ct-message" rows={4} value={formState.message} onChange={set('message')} className={inputClass} /></div>
+            <Trap value={trap} onChange={setTrap} />
+            <Consent id="contact-consent" checked={consent} onChange={setConsent} />
+            <Turnstile onToken={setToken} />
+            {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} title={isSubmitting ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{isSubmitting ? 'Sending your message' : 'Request a Campaign'}{!isSubmitting && <Arrow />}</button>
+            <p className="text-center text-sm text-mid">Know your area already? <Link href="/request" className="font-semibold text-brand-dark underline underline-offset-4">Request a slot</Link> and see the price first.</p>
+          </form>
+        )}
       </div>
-    </section>
+    </Section>
   )
 }

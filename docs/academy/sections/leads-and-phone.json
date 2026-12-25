@@ -12,6 +12,19 @@
       ]
     },
     {
+      "title": "Your own page",
+      "scenes": [
+        {
+          "caption": "My page gives you a page on the web: your name, the areas and runs you sell, and a form. Save it, publish it, share the address.",
+          "points": [
+            "A message from your page is your lead",
+            "A request after a visit to your page is yours too",
+            "A full run leaves the page by itself"
+          ]
+        }
+      ]
+    },
+    {
       "title": "The shared line",
       "scenes": [
         {
@@ -152,6 +165,16 @@
       ],
       "answer": 1,
       "explain": "STOP ends marketing texts; answering their own request is still fine."
+    },
+    {
+      "prompt": "Someone opens your page and asks for a slot the next day. Whose request is it?",
+      "options": [
+        "Anyone in Sales",
+        "Yours",
+        "The Admin's"
+      ],
+      "answer": 1,
+      "explain": "A visit to your page counts for the days an Admin set."
     }
   ]
 }

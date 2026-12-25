@@ -21,7 +21,7 @@ export async function eventCalls(api: Pick<AirwallexApi, 'refunds' | 'disputes'>
     if (!r) throw new Error('refund not found at Airwallex');
     const s = String(r.status).toUpperCase();
     const status = s === 'ACCEPTED' || s === 'SETTLED' ? 'succeeded' : s === 'FAILED' ? 'failed' : 'pending';
-    return [{ fn: 'refund_event', args: { refund_id: r.id, status, amount: cents(r.amount), intent_id: r.payment_intent_id ?? intent ?? null, charge_id: null, failure_reason: status === 'failed' ? r.failure_details?.message ?? 'Airwallex could not refund it' : null } }];
+    return [{ fn: 'refund_event', args: { refund_id: r.id, status, amount: cents(r.amount), intent_id: r.payment_intent_id ?? intent ?? null, charge_id: null, ask_id: r.metadata?.refund_ask_id ?? null, failure_reason: status === 'failed' ? r.failure_details?.message ?? 'Airwallex could not refund it' : null } }];
   }
   const page = await api.disputes(intent ? { payment_intent_id: intent, size: 100 } : { from_created_at: since(), to_created_at: new Date().toISOString(), size: 100 });
   const d = page.items.find((x) => x.id === id);

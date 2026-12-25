@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Note, P } from '../../../ui';
+import { Columns, Note, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -12,7 +12,8 @@ interface Distributor { id: string; name: string; email: string | null; phone: s
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
-interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; data_checks?: unknown }
+interface TipShare { on: string; area: string | null; run_date: string | null; amount_cents: number; status: string }
+interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips?: TipShare[]; tips_owed_cents?: number; data_checks?: unknown }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null; airwallex: Record<string, { status: string; approved: boolean; tried?: boolean; stopped?: boolean; ref?: string | null; error: string | null }> }
 
 /** /staff/distributors/[id]: drops from recorded to paid, payouts (prepared as a To do, an Admin sends), bank and the statement link. */
@@ -33,9 +34,9 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
   const admin = role === 'admin', money = admin || role === 'finance', ops = admin || role === 'ops';
   const prepared = v.payouts.find((o) => o.status === 'prepared');
   const awx = prepared ? bv?.airwallex[prepared.id] : undefined, tried = !!awx?.tried, stopped = !!awx?.stopped, retry = tried && awx?.status === 'pending' && awx.approved && !!bv?.on;
-  const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0);
+  const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0) + (prepared ? 0 : v.tips_owed_cents ?? 0);
   return (
-    <View style={{ gap: space.m }}>
+    <Columns gap={space.m}>
       <View style={{ flexDirection: 'row' }}><StaffBadge status={d.status === 'active' ? 'approved' : d.status} /></View>
       <DataCheckCard issues={v.data_checks} subject="distributor" id={d.id} canRemind={!!(d.email || d.payout_email)} reload={reload} />
       <Panel title={d.name}>
@@ -51,6 +52,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
             {ops && ['recorded', 'confirmed'].includes(x.status) ? <ActForm title="Void" action="distributor_drop_act" extra={{ id: x.id, what: 'void' }} send="Void the drop" fields={[{ name: 'reason', label: 'Why it is void', required: true, max: 500 }]} onDone={reload} /> : null}
           </View>))}
       </Panel>
+      {v.tips?.length ? <Panel title="Tips">{v.tips.map((t, i) => <P key={i}>{`${day(t.on)}: ${dollarsCents(t.amount_cents)}${t.area ? `, run in ${t.area}` : ''}${t.run_date ? ` on ${day(t.run_date)}` : ''}. ${t.status === 'paid' ? 'Paid' : 'To be paid'}.`}</P>)}</Panel> : null}
       <Panel title="Payouts">
         {v.payouts.length === 0 ? <P quiet>No payouts yet.</P> : v.payouts.map((o) => {
           const a = bv?.airwallex[o.id];
@@ -104,7 +106,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
         </Panel>) : null}
       {ops ? (
         <Panel title="Edit">
-          <ActForm title="Save" action="distributor_save" extra={{ id: d.id }} onDone={reload}
+          <ActForm title="Change the details" send="Save" action="distributor_save" extra={{ id: d.id }} onDone={reload}
             initial={{ name: d.name, email: d.email ?? '', phone: d.phone ?? '', status: d.status, payout_method: d.payout_method, payout_email: d.payout_email ?? '', rate: centsToDollars(d.rate_per_1000_cents), note: d.note ?? '' }}
             fields={[{ name: 'name', label: 'Name', max: 120 }, { name: 'email', label: 'Email', kind: 'email', max: 200 }, { name: 'phone', label: 'Phone', kind: 'phone', max: 40 },
               { name: 'status', label: 'State', kind: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }, { value: 'ended', label: 'Ended' }] },
@@ -112,6 +114,6 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
               { name: 'note', label: 'Staff note', kind: 'textarea', max: 2000 }]} />
         </Panel>) : null}
       {!ops && !money ? <Note kind="warn">You can read this page. Ask Operations or an Admin to change it.</Note> : null}
-    </View>
+    </Columns>
   );
 }

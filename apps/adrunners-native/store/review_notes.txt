@@ -1,5 +1,17 @@
-AdRunners prints and delivers door hangers and flyers to homes in areas the customer chooses. The app shows the customer's bookings, run dates, proofs and updates. Paying and approving a proof open the same secure pages as the website. The service is a real-world delivery, so in-app purchase does not apply.
+AdRunners prints door hangers and flyers and delivers them by hand to homes in areas the customer chooses. The app is a fully native app with no website pages shown inside it. The service is a physical, real-world delivery, so in-app purchase does not apply (guideline 3.1.5a): a card is typed into our payment provider's own native sheet.
 
-Native features to try: Bookings and a booking's page, Updates, phone alerts (Settings, Turn alerts on, Send a test alert), face or fingerprint unlock and account deletion (Settings, Delete my account).
+WITHOUT AN ACCOUNT: Home, Advertise, Pricing with the price calculator, Request (choose an area, a run date and an industry; sending is free) and Menu (areas, guide, questions, contact).
 
-A demo account for the review goes in the stores' sign-in fields at submission. Export compliance: the app uses only standard HTTPS (the build sets ITSAppUsesNonExemptEncryption to false).
+WITH THE DEMO ACCOUNT (its email and sign-in are in the sign-in fields of this submission): open Menu, Sign in, then Your slots.
+1. Open the slot marked "Check your proof": see the receipt, approve the proof or ask for a change.
+2. Open the slot marked "Quote ready": read the quote and the advertising terms, sign with a typed name. The payment sheet opens; please do not send a real payment.
+3. Open the slot marked "Received": send artwork from photos, the camera or files. The phone asks for camera access only when Camera is pressed.
+4. Settings: switch on "Alerts on this phone" (the phone asks then, never at the start; a test alert arrives), switch on Face ID or fingerprint unlock, open "What we send you".
+5. Settings, Delete my account: type DELETE. This erases the demo account, so please do it last.
+
+A new account can also be made in the app: Menu, Create an account. A confirmation email opens the app.
+
+OTHER PORTALS: referral partners, distributors and investors open a private page with a link we email them. Staff sign in at our company sign-in page with two steps; it is for our own team and holds no customer features.
+
+Tablets: the app has its own two-column layout with a side bar, in both directions.
+Export compliance: only standard HTTPS is used (ITSAppUsesNonExemptEncryption is false). No tracking and no advertising identifier.

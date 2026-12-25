@@ -20,18 +20,24 @@ const DAYS = 30;
 const sign = (payload: string) => createHmac('sha256', env.sessionSecret).update(`account|${payload}`).digest('base64url');
 const secure = () => (env.raw('APP_URL') || '').startsWith('https://');
 
-export function sealAccount(authId: string, now = Date.now()): string {
-  const payload = Buffer.from(JSON.stringify({ u: authId, x: Math.floor(now / 1000) + DAYS * 86400 })).toString('base64url');
+export function sealAccount(authId: string, session: number, now = Date.now()): string {
+  const payload = Buffer.from(JSON.stringify({ u: authId, n: session, x: Math.floor(now / 1000) + DAYS * 86400 })).toString('base64url');
   return `${payload}.${sign(payload)}`;
 }
-export function openAccount(value: string | undefined, now = Date.now()): string | null {
+/** Reads the signed cookie. `accountFrom` below also checks that its session has not been ended. */
+export function openAccount(value: string | undefined, now = Date.now()): { id: string; session: number } | null {
   if (!value || !env.sessionSecret) return null;
   const [payload, mac] = value.split('.');
   if (!payload || !mac || !constantTimeEqual(sign(payload), mac)) return null;
   try {
-    const p = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { u?: unknown; x?: unknown };
-    return typeof p.u === 'string' && /^[0-9a-f-]{36}$/i.test(p.u) && typeof p.x === 'number' && p.x * 1000 > now ? p.u : null;
+    const p = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { u?: unknown; x?: unknown; n?: unknown };
+    return typeof p.u === 'string' && /^[0-9a-f-]{36}$/i.test(p.u) && typeof p.x === 'number' && p.x * 1000 > now ? { id: p.u, session: typeof p.n === 'number' ? p.n : 0 } : null;
   } catch { return null; }
+}
+/** The signed-in advertiser's id: a good cookie whose session was not ended (a new password, "Sign out everywhere", a closed account). */
+export async function accountFrom(value: string | undefined): Promise<string | null> {
+  const c = openAccount(value);
+  return c && (await rpc<number | null>('account_session', { p_auth: c.id })) === c.session ? c.id : null;
 }
 
 export interface RewardStatus { runs: number; bp: number; next_runs: number | null; next_bp: number | null }
@@ -44,7 +50,7 @@ export interface Account { authId: string; id: string; email: string; name: stri
   rewards: RewardStatus | null }
 
 export const currentAccount = cache(async (): Promise<Account | null> => {
-  const authId = openAccount((await cookies()).get(ACCOUNT_COOKIE)?.value);
+  const authId = await accountFrom((await cookies()).get(ACCOUNT_COOKIE)?.value);
   if (!authId) return null;
   const data = await rpc<Omit<Account, 'authId'> | null>('account_data', { p_auth: authId });
   return data ? { ...data, authId } : null;
@@ -62,10 +68,21 @@ export async function queueAccountEmail(code: EmailCode, to: string, vars: Recor
   await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
 }
 
+async function setAccountCookie(authId: string): Promise<void> {
+  const session = (await rpc<number | null>('account_session', { p_auth: authId })) ?? 0;
+  (await cookies()).set(ACCOUNT_COOKIE, sealAccount(authId, session), { httpOnly: true, sameSite: 'lax', secure: secure(), path: '/', maxAge: DAYS * 86400 });
+}
+/** Ends every sign-in of this person, on the website and in the app; `keep` gives this browser a new one. */
+export async function endAllSessions(authId: string, keep: boolean): Promise<void> {
+  await rpc('mobile_sessions_end_all', { p_auth: authId });
+  if (keep) await setAccountCookie(authId); else await endAccountSession();
+}
+
 /** After the auth service proved the person: link or make the account, set the cookie. Throws a Refusal when the account is closed. */
 export async function startAccountSession(s: AuthSession): Promise<{ isNew: boolean }> {
   const a = await rpc<{ id: string; new: boolean; name: string | null }>('advertiser_link', { p_auth: s.user.id, p_email: s.user.email, p_name: s.user.name ?? null });
-  (await cookies()).set(ACCOUNT_COOKIE, sealAccount(s.user.id), { httpOnly: true, sameSite: 'lax', secure: secure(), path: '/', maxAge: DAYS * 86400 });
+  if (s.firstProof) await rpc('mobile_sessions_end_all', { p_auth: s.user.id });
+  await setAccountCookie(s.user.id);
   if (a.new) {
     const site = await siteData();
     await queueAccountEmail('advertiser_account_created', s.user.email, { name: a.name ?? s.user.name ?? '', url: `${setting(site, 'site_origin')}/account` }, `acct:${a.id}`);

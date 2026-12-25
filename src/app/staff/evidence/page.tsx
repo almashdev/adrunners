@@ -1,5 +1,8 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { ExportLink } from '@/features/staff/ExportLink'
+import { NotForRole } from '@/features/staff/NotForRole'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Table, td, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
@@ -15,13 +18,15 @@ const STATE: Record<string, string> = { ok: 'approved', blocked: 'missing', over
 // Finance, and an Admin may let it through with a reason.
 export default async function Evidence() {
   const staff = await requireStaff('/staff/evidence')
+  if (staff.role !== 'admin' && staff.role !== 'finance') return <NotForRole title="Fee evidence" who="Finance" />
   const { rows } = await door<{ rows: Fee[] }>(staff, 'staff_read', 'evidence')
   return (
     <>
       <Live topics={['todos']} />
       <Title sub="Each fee needs proof the advertiser agreed to it. The signed terms, the quote or request, the payment and the artwork are added by themselves. A fee with no proof waits here.">Fee evidence</Title>
       <p className="mb-4 text-sm"><Link href="/staff/disputes" className="font-semibold text-brand-dark underline underline-offset-2">Card disputes and the dispute kit</Link></p>
-      {rows.length === 0 ? <Empty>No fees yet. Late-booking fees and the part kept on a cancellation appear here.</Empty> : (
+      {rows.length > 0 && <ExportLink kind="fees" role={staff.role} />}
+      {rows.length === 0 ? <Empty>No fees yet. Late-booking fees and the part kept on a cancellation appear here, from the <Link href="/staff/bookings" className="font-semibold text-brand-dark underline underline-offset-2">slot requests</Link>.</Empty> : (
         <Table head={['Booking', 'Fee', 'Evidence', 'State', 'Add or decide']}>
           {rows.map((f) => (
             <tr key={f.id} data-testid="fee-row">

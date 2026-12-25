@@ -6,11 +6,24 @@ export interface Site { origin: string; supportEmail: string; phone?: string; pr
 export type Category = 'transactional' | 'marketing' | 'staff';
 export interface Built extends Rendered { subject: string; category: Category }
 type Vars = Record<string, string | undefined>;
-interface Entry { trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
+interface Entry { /** the line at the foot when the usual one for these readers does not fit */ why?: string; trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor' | 'supplier'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
 
 const req = (v: Vars, k: string): string => v[k] ?? '';
 const first = (v: Vars): string => req(v, 'name').split(' ')[0] || 'there';
+/** What every route email shows (0086). Never who the ads are for. */
+const routeRows = (v: Vars): Block => rows([['Route', v.route], ['Neighbourhood', v.hood], ['Area', v.area], ['Doors', v.doors], ['When', v.due]]);
 const rows = (pairs: Array<[string, string | undefined]>): Block => ({ rows: pairs.filter((p): p is [string, string] => !!p[1]) });
+
+// The one line at the foot that says why this person gets the email.
+const WHY: Record<Entry['to'], string> = {
+  advertiser: 'You get this because you asked AdRunners for a slot, a price or help.', account: 'You get this because this address has an AdRunners account.',
+  staff: 'You get this as part of the AdRunners team.', partner: 'You get this because your business signed up as a referral partner.', distributor: 'You get this because you deliver for AdRunners.', supplier: 'You get this because you print for AdRunners.'
+};
+const WHY_CODE = 'You get this because you have a discount code from AdRunners. Turn these emails off in your email choices.';
+const WHY_PLAN = 'You get this because you have a page with AdRunners.';
+const PLAN_SAMPLE: Vars = { name: 'Sam Sample', plan: 'Pro', number: 'PLAN-1001', amount: '$15.00', tax: '$1.73', until: 'January 24, 2027', url: 'https://adrunners.ca/staff/my-page#plan' };
+/** The receipt of one month of a page plan (0088). The price has its HST inside. */
+const planReceipt = (v: Vars): Block => rows([['Receipt', v.number], ['Plan', v.plan ? `${v.plan}, one month` : undefined], ['Paid', v.amount], ['HST inside the price', v.tax], ['Paid until', v.until]]);
 
 export const CATALOGUE = {
   advertiser_request_received: {
@@ -58,18 +71,21 @@ export const CATALOGUE = {
       blocks: [{ p: 'Your AdRunners account is ready. Sign in to see your requests, your runs and your artwork in one place.' }, { button: { label: 'Open your account', url: req(v, 'url') } }] })
   },
   account_confirm_email: {
-    trigger: 'An advertiser signs up with an email address and a password (one email per sign-up)', to: 'account', category: 'transactional',
-    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/auth/confirm?t=sample&k=signup', minutes: '60' },
+    why: 'You get this because someone signed up with this address.',
+    trigger: 'An advertiser signs up with an email address (one email per sign-up)', to: 'account', category: 'transactional',
+    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/auth/confirm?t=sample&k=signup&next=/account/password', minutes: '60' },
     build: (v) => ({ subject: 'Confirm your email for AdRunners', preheader: 'One tap confirms your address and opens your account.', heading: `Almost there, ${req(v, 'name').split(' ')[0] || 'there'}`,
-      blocks: [{ p: `Confirm your email address to open your AdRunners account. The link works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Confirm my email', url: req(v, 'url') } }, { note: 'If you did not sign up, you can ignore this email. No account is opened without this step.' }] })
+      blocks: [{ p: `Confirm your email address, then choose your password. The link works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Confirm my email', url: req(v, 'url') } }, { note: 'If you did not sign up, you can ignore this email. No account is opened without this step.' }] })
   },
   account_password_reset: {
+    why: 'You get this because someone asked for a new password for this address.',
     trigger: 'A password reset is asked for ', to: 'account', category: 'transactional',
     sample: { url: 'https://adrunners.ca/update-password?t=sample', minutes: '60' },
     build: (v) => ({ subject: 'Reset your AdRunners password', preheader: 'Use this link to choose a new password.', heading: 'Choose a new password',
       blocks: [{ p: `Use the button to choose a new password. The link works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Choose a new password', url: req(v, 'url') } }, { note: 'If you did not ask for this, you can ignore this email. Your password stays the same.' }] })
   },
   account_sign_in_link: {
+    why: 'You get this because someone asked to sign in with this address.',
     trigger: 'A sign-in link is asked for ', to: 'account', category: 'transactional',
     sample: { url: 'https://adrunners.ca/continue?t=sample', minutes: '15' },
     build: (v) => ({ subject: 'Your AdRunners sign-in link', preheader: 'One tap signs you in.', heading: 'Sign in to AdRunners',
@@ -92,6 +108,52 @@ export const CATALOGUE = {
     sample: { url: 'https://adrunners.ca/staff/leads' },
     build: (v) => ({ subject: 'New enquiry from the website', preheader: 'Reply the same hour.', heading: 'New enquiry from the website',
       blocks: [{ p: 'Someone sent the contact form. Their message and details are in the portal.' }, { button: { label: 'Open leads', url: req(v, 'url') } }] })
+  },
+  staff_page_message: {
+    trigger: 'Someone sends the form of a sales person\'s page (0088)', to: 'staff', category: 'staff',
+    sample: { url: 'https://adrunners.ca/staff/leads' },
+    build: (v) => ({ subject: 'New message from your page', preheader: 'Reply the same hour.', heading: 'Someone wrote to you',
+      blocks: [{ p: 'A visitor sent the form on your page. The lead is yours: the message and the details are in the portal.' }, { button: { label: 'Open the lead', url: req(v, 'url') } }] })
+  },
+  staff_plan_started: {
+    trigger: 'A sales person pays the first month of a page plan (0088)', to: 'staff', category: 'staff', why: WHY_PLAN, sample: PLAN_SAMPLE,
+    build: (v) => ({ subject: `${req(v, 'plan')} is on. Receipt ${req(v, 'number')}`, preheader: `Paid until ${req(v, 'until')}.`, heading: `Your ${req(v, 'plan')} plan is on`,
+      blocks: [{ p: `Hi ${first(v)}, thank you. You can now use your own web address on your page.` }, planReceipt(v), { p: `It renews on ${req(v, 'until')} from the same card. You can stop it at any time.` }, { button: { label: 'Open your plan', url: req(v, 'url') } }] })
+  },
+  staff_plan_renewed: {
+    trigger: 'A page plan renews from the card on file, or an overdue month is paid (0088)', to: 'staff', category: 'staff', why: WHY_PLAN, sample: PLAN_SAMPLE,
+    build: (v) => ({ subject: `${req(v, 'plan')} renewed. Receipt ${req(v, 'number')}`, preheader: `Paid until ${req(v, 'until')}.`, heading: `Your ${req(v, 'plan')} plan is renewed`,
+      blocks: [{ p: `Hi ${first(v)}, here is the receipt for this month.` }, planReceipt(v), { button: { label: 'Open your plan', url: req(v, 'url') } }] })
+  },
+  staff_plan_payment_failed: {
+    trigger: 'The card on file refuses a page plan\'s renewal (0088)', to: 'staff', category: 'staff', why: WHY_PLAN, sample: { ...PLAN_SAMPLE, error: 'The card was declined.', grace: 'January 31, 2027' },
+    build: (v) => ({ subject: `Your ${req(v, 'plan')} payment did not go through`, preheader: `${req(v, 'plan')} stays on until ${req(v, 'grace')}.`, heading: 'Your payment did not go through',
+      blocks: [{ p: `Hi ${first(v)}, we could not take ${req(v, 'amount')} for your ${req(v, 'plan')} plan. ${req(v, 'error')}` }, { p: `Your plan stays on until ${req(v, 'grace')}. Pay with another card before then to keep it.` }, { button: { label: 'Pay with another card', url: req(v, 'url') } }] })
+  },
+  staff_plan_last_days: {
+    trigger: 'The days of grace of an unpaid page plan are almost over (0088)', to: 'staff', category: 'staff', why: WHY_PLAN, sample: { ...PLAN_SAMPLE, grace: 'January 31, 2027' },
+    build: (v) => ({ subject: `Your ${req(v, 'plan')} plan ends on ${req(v, 'grace')}`, preheader: 'Pay with another card to keep it.', heading: `${req(v, 'plan')} ends on ${req(v, 'grace')}`,
+      blocks: [{ p: `Hi ${first(v)}, ${req(v, 'amount')} is still open. Pay with another card by ${req(v, 'grace')} to keep your own web address.` }, { p: 'After that, your page stays up on its free address.' }, { button: { label: 'Pay with another card', url: req(v, 'url') } }] })
+  },
+  staff_plan_canceling: {
+    trigger: 'A sales person stops a page plan, or leaves Sales (0088)', to: 'staff', category: 'staff', why: WHY_PLAN, sample: PLAN_SAMPLE,
+    build: (v) => ({ subject: `Your ${req(v, 'plan')} plan ends on ${req(v, 'until')}`, preheader: 'Nothing more is charged.', heading: `${req(v, 'plan')} stays on until ${req(v, 'until')}`,
+      blocks: [{ p: `Hi ${first(v)}, your ${req(v, 'plan')} plan is set to stop. You paid until ${req(v, 'until')}, and nothing more is charged.` }, { p: 'Changed your mind? You can keep the plan until that day.' }, { button: { label: 'Open your plan', url: req(v, 'url') } }] })
+  },
+  staff_plan_resumed: {
+    trigger: 'A sales person keeps a page plan that was set to stop (0088)', to: 'staff', category: 'staff', why: WHY_PLAN, sample: PLAN_SAMPLE,
+    build: (v) => ({ subject: `Your ${req(v, 'plan')} plan stays on`, preheader: `It renews on ${req(v, 'until')}.`, heading: `Your ${req(v, 'plan')} plan stays on`,
+      blocks: [{ p: `Hi ${first(v)}, your ${req(v, 'plan')} plan renews on ${req(v, 'until')}, as before.` }, { button: { label: 'Open your plan', url: req(v, 'url') } }] })
+  },
+  staff_plan_granted: {
+    trigger: 'An Admin includes a page plan for a sales person (0088)', to: 'staff', category: 'staff', why: WHY_PLAN, sample: { name: 'Sam Sample', plan: 'Pro', until: 'June 30, 2027', url: 'https://adrunners.ca/staff/my-page#plan' },
+    build: (v) => ({ subject: `${req(v, 'plan')} is included for you`, preheader: 'There is nothing to pay.', heading: `${req(v, 'plan')} is on, at no charge`,
+      blocks: [{ p: `Hi ${first(v)}, the ${req(v, 'plan')} plan is included for your page${v.until ? ` until ${v.until}` : ''}. There is nothing to pay.` }, { p: 'You can now use your own web address and show as many areas and runs as you like.' }, { button: { label: 'Open your plan', url: req(v, 'url') } }] })
+  },
+  staff_plan_ended: {
+    trigger: 'A page plan ends (0088)', to: 'staff', category: 'staff', why: WHY_PLAN, sample: { name: 'Sam Sample', plan: 'Pro', url: 'https://adrunners.ca/staff/my-page#plan' },
+    build: (v) => ({ subject: 'Your page is on the free plan', preheader: 'Your page stays up on its free address.', heading: 'Your page is on the free plan',
+      blocks: [{ p: `Hi ${first(v)}, your ${req(v, 'plan')} plan has ended. Your page stays up on its free address.` }, { button: { label: 'See the plans', url: req(v, 'url') } }] })
   },
   advertiser_quote_ready: {
     trigger: 'Staff send the price of a slot request (R2)', to: 'advertiser', category: 'transactional',
@@ -136,19 +198,20 @@ export const CATALOGUE = {
         { button: { label: 'Try the payment again', url: req(v, 'url') } }, { note: 'If the card keeps being declined, reply to this email and we find another way to pay.' }] })
   },
   advertiser_refund_issued: {
-    trigger: 'Money is given back on a card payment (refund recorded)', to: 'advertiser', category: 'transactional',
-    sample: { name: 'Sam Sample', number: 'AR-10001', refund: '$100.00', card: '4242' },
-    build: (v) => ({ subject: `Refund of ${req(v, 'refund')} for ${req(v, 'number')}`, preheader: 'It reaches your card in 5 to 10 business days.', heading: 'Your refund is on its way',
-      blocks: [{ p: `We refunded ${req(v, 'refund')} for request ${req(v, 'number')}.` }, rows([['Refund', v.refund], ['Card ending', v.card]]),
-        { note: 'Banks take 5 to 10 business days to show a refund on the card statement.' }] })
+    trigger: 'Money is given back on a payment: by card, by hand (0097) or on a tip (0098)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', refund: '$100.00', card: '4242', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `Refund of ${req(v, 'refund')} for ${req(v, 'number')}`, preheader: v.card ? 'It reaches your card in 5 to 10 business days.' : 'We sent the money back to you.', heading: 'Your refund is on its way',
+      blocks: [{ p: v.tip === 'yes' ? `We refunded ${req(v, 'refund')} of your tip on request ${req(v, 'number')}.` : `We refunded ${req(v, 'refund')} for request ${req(v, 'number')}.` }, rows([['Refund', v.refund], ['Card ending', v.card], ['How', v.card ? undefined : v.method]]),
+        ...(v.url ? [{ button: { label: 'See your request', url: req(v, 'url') } }] : []),
+        { note: v.card ? 'Banks take 5 to 10 business days to show a refund on the card statement.' : 'Not there in 2 business days? Reply to this email.' }] })
   },
   advertiser_booking_cancelled_by_us: {
     trigger: 'Staff cancel a slot request or a booked slot', to: 'advertiser', category: 'transactional',
-    sample: { name: 'Sam Sample', number: 'AR-10001', paid: 'yes' },
-    build: (v, s) => ({ subject: `Request ${req(v, 'number')} is cancelled`, preheader: 'Here is what happens next.', heading: 'Your request is cancelled',
-      blocks: [{ p: `Request ${req(v, 'number')} is cancelled.` },
-        { p: v.paid === 'yes' ? 'Your payment is refunded to your card. You get a separate email when the refund is sent.' : 'Nothing was charged.' },
-        { p: `Questions, or want another run date? Write to ${s.supportEmail}.` }] })
+    sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$452.00' },
+    build: (v, s) => ({ subject: `Request ${req(v, 'number')} is cancelled`, preheader: v.paid && v.paid !== 'no' ? 'Your payment is coming back to you.' : 'Nothing was charged.', heading: 'Your request is cancelled',
+      blocks: [{ p: `We cancelled request ${req(v, 'number')}.` },
+        { p: v.paid && v.paid !== 'no' ? `${v.paid === 'yes' ? 'Your payment' : req(v, 'paid')} comes back to you the way you paid. We email you when it is sent.` : 'Nothing was charged.' },
+        { p: `Want another run date? Reply to this email or write to ${s.supportEmail}.` }] })
   },
   advertiser_proof_ready: {
     trigger: 'Staff send the proof of the artwork for approval', to: 'advertiser', category: 'transactional',
@@ -171,12 +234,72 @@ export const CATALOGUE = {
       blocks: [{ p: `Our runners are out in ${req(v, 'area')} delivering request ${req(v, 'number')}. Get ready for calls and visits.` }, { note: 'Tip: tell your team about your offer so every caller hears the same deal.' }] })
   },
   advertiser_run_done: {
-    trigger: 'Staff mark a slot as delivered (with a link to the review page /review/<token>)', to: 'advertiser', category: 'transactional',
-    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', review_url: 'https://example.test/review', url: 'https://adrunners.ca/request' },
+    trigger: 'Staff mark a slot as delivered (with links to the delivery proof, the review page /review/<token>, and the tip form when tips are on)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', review_url: 'https://example.test/review', proof_url: 'https://adrunners.ca/my-request/sample#delivery', tip_url: 'https://adrunners.ca/my-request/sample#tip', url: 'https://adrunners.ca/request' },
     build: (v) => ({ subject: `Delivered: ${req(v, 'number')}`, preheader: 'Your ads reached the doors. Book your next run.', heading: 'Your ads are delivered',
       blocks: [{ p: `Request ${req(v, 'number')} is delivered in ${req(v, 'area')}. Thank you for running with us.` },
-        ...(v.review_url ? [{ p: 'How did it go? One tap tells us, and helps other local businesses find us.' } as Block, { button: { label: 'Rate your delivery', url: req(v, 'review_url') } } as Block] : []),
-        { button: { label: 'Book your next run', url: req(v, 'url') } }] })
+        ...(v.proof_url ? [{ p: 'See the doors, the neighbourhoods, the dates and the photos from your run.' } as Block, { button: { label: 'See your delivery proof', url: req(v, 'proof_url') } } as Block] : []),
+        ...(v.review_url ? [{ p: 'How did it go? One tap tells us, and helps other local businesses find us.' } as Block, (v.proof_url ? { link: { label: 'Rate your delivery', url: req(v, 'review_url') } } : { button: { label: 'Rate your delivery', url: req(v, 'review_url') } }) as Block] : []),
+        ...(v.tip_url ? [{ link: { label: 'Leave a tip for the people who did the work', url: req(v, 'tip_url') } } as Block] : []),
+        v.proof_url || v.review_url ? { link: { label: 'Book your next run', url: req(v, 'url') } } : { button: { label: 'Book your next run', url: req(v, 'url') } }] })
+  },
+  advertiser_payment_review: {
+    trigger: 'A card payment comes in on a payment link that had closed (0097): the money is safe and Finance decides', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$452.00', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `We have your payment for ${req(v, 'number')}`, preheader: `${req(v, 'paid')} came in after the payment link closed. A person is on it.`, heading: 'We have your payment, and we are checking it',
+      blocks: [{ p: `Your ${req(v, 'paid')} for request ${req(v, 'number')} came in after the payment link had closed, so the slot is not booked yet.` },
+        { p: 'Your money is safe. A person on our team books your slot with it or sends it back, and writes to you either way. Please do not pay again.' },
+        { button: { label: 'Open your request', url: req(v, 'url') } }] })
+  },
+  advertiser_tip_received: {
+    trigger: 'An advertiser leaves a tip after delivery (0098): a thank-you that is also the receipt', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$60.00', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `Thank you for your ${req(v, 'paid')} tip`, preheader: 'All of it goes to the people who worked on your run.', heading: `Thank you, ${first(v)}`,
+      blocks: [{ p: 'Your tip made someone\'s day. All of it goes to the people who worked on your run.' }, rows([['Tip', v.paid], ['Request', v.number]]),
+        { button: { label: 'See your request', url: req(v, 'url') } }, { note: 'This email is your receipt. A tip is a gift, so no HST is added.' }] })
+  },
+  advertiser_landing_live: {
+    trigger: 'Staff check a campaign page and it goes live (once)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', url: 'https://adrunners.ca/c/sample', manage_url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: 'Your campaign page is live', preheader: 'Open it, check it on your phone and share the link.', heading: 'Your campaign page is live',
+      blocks: [{ p: `Hi ${first(v)}, your campaign page for request ${req(v, 'number')} is open to everyone who has the link.` }, { button: { label: 'Open your page', url: req(v, 'url') } },
+        { p: `Changes you make from now on show at once. Edit the page and see your scans here: ${req(v, 'manage_url')}` }] })
+  },
+  advertiser_landing_changes: {
+    trigger: 'Staff send a campaign page back with a note', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', note: 'The end date of the offer is missing.', url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: 'One change before your campaign page goes live', preheader: 'We checked your page and have a note for you.', heading: 'One change before your page goes live',
+      blocks: [{ p: `Hi ${first(v)}, we checked the campaign page of request ${req(v, 'number')}. Please change this and send it again:` }, { p: req(v, 'note') }, { button: { label: 'Edit your page', url: req(v, 'url') } }] })
+  },
+  advertiser_landing_enquiry: {
+    trigger: 'Someone sends the form on an advertiser\'s campaign page (/c/<name>)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', enquirer: 'Jo Example', enquirer_email: 'jo@example.test', enquirer_phone: '905 555 0142', note: 'Can you come on Saturday?', url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: `New enquiry from ${req(v, 'enquirer')}`, preheader: 'Someone wrote to you through your campaign page.', heading: 'You have a new enquiry',
+      blocks: [{ p: 'Someone wrote to you through your campaign page. Answer them directly: they are waiting for you, not for us.' }, rows([['Name', v.enquirer], ['Email', v.enquirer_email], ['Phone', v.enquirer_phone]]),
+        ...(v.note ? [{ p: req(v, 'note') } as Block] : []), { button: { label: 'See all your enquiries', url: req(v, 'url') } }] })
+  },
+  advertiser_results_first: {
+    trigger: 'A set number of days after delivery (Settings, 7 at the start), once, when the QR code or campaign page was in use', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', scans: '42', visitors: '35', enquiries: '4', calls: '6', per_scan: '$9.83', days: '7', url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: `Your first results from ${v.area ?? 'your run'}`, preheader: `${req(v, 'scans')} scans in the first ${req(v, 'days')} days.`, heading: `Your first ${req(v, 'days')} days`,
+      blocks: [{ p: `Hi ${first(v)}, here is what your door hangers did so far.` }, rows([['Scans', v.scans], ['Visitors', v.visitors], ['Enquiries', v.enquiries], ['Taps on call', v.calls], ['Cost per scan', v.per_scan]]),
+        { p: v.scans === '0' ? 'No scans yet. People also call or walk in, so ask new customers how they found you.' : 'Some people call or walk in without scanning, so ask new customers how they found you.' },
+        { button: { label: 'See your results', url: req(v, 'url') } }] })
+  },
+  advertiser_results_second: {
+    trigger: 'A set number of days after delivery (Settings, 21 at the start), once, when the QR code or campaign page was in use', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', scans: '61', visitors: '50', enquiries: '7', calls: '9', per_scan: '$6.77', days: '21', url: 'https://adrunners.ca/my-request/sample#results' },
+    build: (v) => ({ subject: `Was it worth it? Your results after ${req(v, 'days')} days`, preheader: 'Add the jobs you won and see what each dollar brought back.', heading: `Your results after ${req(v, 'days')} days`,
+      blocks: [{ p: `Hi ${first(v)}, most of the calls from a run have come in by now.` }, rows([['Scans', v.scans], ['Visitors', v.visitors], ['Enquiries', v.enquiries], ['Taps on call', v.calls], ['Cost per scan', v.per_scan]]),
+        { p: 'Add how many jobs you won and we work out what each dollar brought back. You can book the next run from the same page with your details filled in.' },
+        { button: { label: 'Work out your return', url: req(v, 'url') } }] })
+  },
+  advertiser_waitlist_open: {
+    trigger: 'A place opens on a run and this business is next on the waitlist (one email per place held)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', area: 'Oakville', run_date: 'December 15, 2026', industry: 'Plumbing', expires: 'December 1 at 4:00 p.m.', url: 'https://adrunners.ca/waitlist/sample' },
+    build: (v) => ({ subject: `A place opened in ${req(v, 'area')}`, preheader: `We hold it for you until ${req(v, 'expires')}.`, heading: 'A place opened for you',
+      blocks: [{ p: `Hi ${first(v)}, you asked us to tell you when a place opens. One is free now and we hold it for you.` }, rows([['Area', v.area], ['Run date', v.run_date], ['Industry', v.industry], ['Held until', v.expires]]),
+        { button: { label: 'Take this place', url: req(v, 'url') } }, { note: 'After that time it goes to the next business in line. If you do not need it any more, the same page lets you give it back.' }] })
   },
   advertiser_payment_received: {
     trigger: 'Finance records part of a payment made another way (e-Transfer, cheque, cash)', to: 'advertiser', category: 'transactional',
@@ -216,6 +339,14 @@ export const CATALOGUE = {
       blocks: [rows([['Slot', v.number], ['Change', v.what], ['New run date', v.new_run_date]]), ...(v.answer ? [{ p: req(v, 'answer') }] : []),
         { button: { label: 'See your request', url: req(v, 'url') } }] })
   },
+  advertiser_change_run_moved: {
+    trigger: 'Staff move a run to another date, or skip it and move its slots to another run (0094)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', old_run_date: 'January 15, 2027', new_run_date: 'January 20, 2027', answer: 'A storm is forecast that week.', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `New run date for ${req(v, 'number')}: ${req(v, 'new_run_date')}`, preheader: `Your slot is now on the ${req(v, 'new_run_date')} run.`, heading: 'Your run has a new date',
+      blocks: [{ p: `Hi ${first(v)}, we moved the ${v.area ? `${v.area} ` : ''}run your slot is on. Your slot, your industry and your price stay the same.` },
+        rows([['Slot', v.number], ['Area', v.area], ['It was', v.old_run_date], ['New run date', v.new_run_date]]), ...(v.answer ? [{ p: req(v, 'answer') }] : []),
+        { p: 'The new date does not work for you? Ask for another run on your request page.' }, { button: { label: 'See your request', url: req(v, 'url') } }] })
+  },
   advertiser_change_request_declined: {
     trigger: 'Staff cannot make a change an advertiser asked for (with the reason)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', what: 'Move to another run date', answer: 'That run is full in your industry. The next open date is February 15.', url: 'https://adrunners.ca/my-request/sample' },
@@ -234,13 +365,14 @@ export const CATALOGUE = {
   advertiser_cancellation_confirmed: {
     trigger: 'A slot is cancelled at the advertiser\'s request (at once when nothing was paid, or when staff approve it)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', refund: '$226.00', url: 'https://adrunners.ca/request' },
-    build: (v) => ({ subject: `Request ${req(v, 'number')} is cancelled`, preheader: v.refund && v.refund !== '$0.00' ? `${req(v, 'refund')} is coming back to you.` : 'Nothing was charged.', heading: 'Your cancellation is done',
+    build: (v) => ({ subject: `Request ${req(v, 'number')} is cancelled`, preheader: v.refund && v.refund !== '$0.00' ? `${req(v, 'refund')} is coming back to you.` : v.paid ? 'Here is how our cancellation terms apply.' : 'Nothing was charged.', heading: 'Your cancellation is done',
       blocks: [{ p: `Request ${req(v, 'number')} is cancelled as you asked.` },
-        { p: v.refund && v.refund !== '$0.00' ? `By our cancellation terms, ${req(v, 'refund')} is refunded to you. You get a separate email when it is sent.` : 'Nothing was charged, so there is nothing to refund.' },
+        { p: v.refund && v.refund !== '$0.00' ? `By our cancellation terms, ${req(v, 'refund')} is refunded to you. You get a separate email when it is sent.` : v.paid ? 'By our cancellation terms, no refund is due this late before the run.' : 'Nothing was charged, so there is nothing to refund.' },
         ...(v.answer ? [{ p: req(v, 'answer') }] : []),
-        { p: 'Whenever you are ready for your next run, we would love to have you back.' }, { button: { label: 'Plan a new run', url: req(v, 'url') } }] })
+        { button: { label: 'Plan a new run', url: req(v, 'url') } }] })
   },
   advertiser_game_code: {
+    why: WHY_CODE,
     trigger: 'A visitor wins a code in the discount game on the site', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', code: 'WIN-4F2A9C', prize: '10% off your first run', ends: 'November 29, 2026', url: 'https://adrunners.ca/request?promo=WIN-4F2A9C' },
     build: (v) => ({ subject: `Your AdRunners code: ${req(v, 'prize')}`, preheader: `Use ${req(v, 'code')} by ${req(v, 'ends')}.`, heading: 'You won. Here is your code',
@@ -249,6 +381,7 @@ export const CATALOGUE = {
         { button: { label: 'Use my code', url: req(v, 'url') } }] })
   },
   advertiser_game_code_reminder: {
+    why: WHY_CODE,
     trigger: 'A code won in the game ends in 3 days and is not used (daily job, once, when the player asked for reminders)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', code: 'WIN-4F2A9C', prize: '10% off your first run', ends: 'November 29, 2026', url: 'https://adrunners.ca/request?promo=WIN-4F2A9C' },
     build: (v) => ({ subject: `3 days left on your code ${req(v, 'code')}`, preheader: `${req(v, 'prize')} until ${req(v, 'ends')}.`, heading: 'Your code ends soon',
@@ -256,6 +389,7 @@ export const CATALOGUE = {
         { button: { label: 'Send a slot request', url: req(v, 'url') } }] })
   },
   advertiser_promo_last_day: {
+    why: WHY_CODE,
     trigger: 'A code won in the game ends within a day and is not used (daily job, once)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', code: 'WIN-4F2A9C', prize: '10% off your first run', ends: 'November 29, 2026', url: 'https://adrunners.ca/request?promo=WIN-4F2A9C' },
     build: (v) => ({ subject: `Last day for your code ${req(v, 'code')}`, preheader: `${req(v, 'prize')} ends ${req(v, 'ends')}.`, heading: 'Last day for your code',
@@ -263,6 +397,7 @@ export const CATALOGUE = {
         { button: { label: 'Use my code today', url: req(v, 'url') } }] })
   },
   account_deleted: {
+    why: 'You get this once, because this address had an AdRunners account.',
     trigger: 'An advertiser deletes their own account', to: 'account', category: 'transactional',
     sample: { name: 'Sam Sample' },
     build: (v, s) => ({ subject: 'Your AdRunners account is deleted', preheader: 'Your contact details and saved card are erased.', heading: `Goodbye for now, ${first(v)}`,
@@ -311,7 +446,7 @@ export const CATALOGUE = {
   staff_digest_morning: {
     trigger: 'Every morning at 7:40 for each staff member with something waiting for their role (setting digests_on)', to: 'staff', category: 'staff',
     sample: { name: 'Sol Sales', role: 'Sales', lines: 'Requests with no quote yet|3\nQuotes waiting for payment|5', url: 'https://adrunners.ca/staff' },
-    build: (v) => ({ subject: `Your AdRunners morning: ${(req(v, 'lines').split('\n').filter(Boolean)).length} things waiting`, preheader: 'What waits for you today, in one place.', heading: `Good morning, ${first(v)}`,
+    build: (v) => ({ subject: ((n) => `Your AdRunners morning: ${n} ${n === 1 ? 'thing' : 'things'} waiting`)(req(v, 'lines').split('\n').filter(Boolean).length), preheader: 'What waits for you today, in one place.', heading: `Good morning, ${first(v)}`,
       blocks: [{ p: `Here is what waits for ${req(v, 'role')} today.` }, { rows: req(v, 'lines').split('\n').filter(Boolean).map((l) => l.split('|') as [string, string]) },
         { button: { label: 'Open the staff portal', url: req(v, 'url') } }] })
   },
@@ -343,6 +478,7 @@ export const CATALOGUE = {
       blocks: [{ p: req(v, 'summary') }, { button: { label: 'Read the terms', url: req(v, 'url') } }, { note: 'The next time you open your account, one button confirms you have read them.' }] })
   },
   advertiser_birthday_credit: {
+    why: 'You get this because you saved your birthday in your AdRunners account. Turn it off in your email choices.',
     trigger: 'An advertiser who gave their birthday has it today (daily job, once a year)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', code: 'BDAY-4F2A9C', credit: '$25.00', ends: 'December 20, 2026', url: 'https://adrunners.ca/account#rewards' },
     build: (v) => ({ subject: `A birthday credit from AdRunners: ${req(v, 'credit')}`, preheader: `Use ${req(v, 'code')} by ${req(v, 'ends')}.`, heading: `Happy birthday, ${first(v)}`,
@@ -360,7 +496,7 @@ export const CATALOGUE = {
     trigger: 'Staff send a reminder naming what to fix on an advertiser account (once a day at most)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', items: 'Add a phone number\nCheck your postal code', url: 'https://adrunners.ca/account' },
     build: (v) => ({ subject: 'A few details to check on your AdRunners account', preheader: 'It takes a minute and keeps your run on track.', heading: `A few details, ${first(v)}`,
-      blocks: [{ p: 'These details help us deliver your run and reach you when something needs a quick answer:' }, { rows: req(v, 'items').split('\n').filter(Boolean).map((l) => [l, 'To check'] as [string, string]) },
+      blocks: [{ p: 'These details help us deliver your run and reach you when something needs a quick answer:' }, { list: req(v, 'items').split('\n').filter(Boolean) },
         { button: { label: 'Fix them in your account', url: req(v, 'url') } }] })
   },
   staff_terms_updated: {
@@ -368,21 +504,6 @@ export const CATALOGUE = {
     sample: { summary: 'Staff must close their To-dos before the end of the week.', url: 'https://adrunners.ca/terms' },
     build: (v) => ({ subject: 'We have updated the staff rules', preheader: 'One click in the portal confirms you have read them.', heading: 'We have updated the staff rules',
       blocks: [{ p: req(v, 'summary') }, { button: { label: 'Read them', url: req(v, 'url') } }] })
-  },
-  staff_site_alert: {
-    trigger: 'The site check fails', to: 'staff', category: 'staff',
-    sample: { what: 'The database did not answer', when: 'November 13, 2026 at 2:10 PM' },
-    build: (v) => ({ subject: 'AdRunners site check failed', preheader: req(v, 'what'), heading: 'The site check failed', blocks: [rows([['What', v.what], ['When', v.when]]), { p: 'The outage runbook is docs/runbook-outage.md.' }] })
-  },
-  staff_site_recovered: {
-    trigger: 'The site check passes again', to: 'staff', category: 'staff',
-    sample: { when: 'November 13, 2026 at 2:25 PM', minutes: '15' },
-    build: (v) => ({ subject: 'AdRunners site is back', preheader: `Down for about ${req(v, 'minutes')} minutes.`, heading: 'The site is back', blocks: [rows([['Back at', v.when], ['Down for', `${req(v, 'minutes')} minutes`]])] })
-  },
-  staff_job_failed: {
-    trigger: 'A scheduled job fails three runs in a row', to: 'staff', category: 'staff',
-    sample: { job: 'outbox', when: 'November 13, 2026 at 2:10 PM' },
-    build: (v) => ({ subject: `Scheduled job failed: ${req(v, 'job')}`, preheader: 'It will be tried again on the next run.', heading: 'A scheduled job failed', blocks: [rows([['Job', v.job], ['When', v.when]]), { p: 'It runs again on its next turn. If it keeps failing, check the logs for that job name.' }] })
   },
   // The Admin's daily email (0045, kit sql/admin-email-quiet.sql.tmpl): the staff emails held back since the last one,
   // one line per kind with how many more like it.
@@ -392,8 +513,8 @@ export const CATALOGUE = {
     build: (v) => {
       const n = Number(req(v, 'count')) || 0, updates = `${n} ${n === 1 ? 'update' : 'updates'}`;
       return { subject: `Your AdRunners daily summary: ${updates}`, preheader: 'Nothing here needed you at once.', heading: `Good morning, ${first(v)}`,
-        blocks: [{ p: `${updates} since the last summary. Nothing here needed you at once.` }, ...req(v, 'lines').split('\n').filter(Boolean).map((l) => ({ p: l })),
-          { note: 'Choose which emails come at once under Settings, Emails to you.' }, { button: { label: 'Open Settings', url: req(v, 'url') } }] };
+        blocks: [{ p: `${updates} since the last summary. Nothing here needed you at once.` }, { list: req(v, 'lines').split('\n').filter(Boolean) },
+          { button: { label: 'Open Settings', url: req(v, 'url') } }, { note: 'Choose which emails come at once under Settings, Emails to you.' }] };
     }
   },
   partner_signup_received: {
@@ -449,18 +570,61 @@ export const CATALOGUE = {
   },
   distributor_payout_sent: {
     trigger: 'An Admin records a distributor payout as sent (0056)', to: 'distributor', category: 'transactional',
-    sample: { name: 'Sam Sample', amount: '$306.97', paid_on: 'December 5, 2026', method: 'e-Transfer', drops: '3', doors: '4,234', first_drop_on: 'December 1, 2026', last_drop_on: 'December 3, 2026', url: 'https://adrunners.ca/my-statement/sample' },
-    build: (v) => ({ subject: `Your AdRunners pay: ${req(v, 'amount')} sent`, preheader: `${req(v, 'amount')} for ${req(v, 'drops')} drops, sent by ${req(v, 'method')}.`, heading: `${req(v, 'amount')} is on its way`,
-      blocks: [{ p: `Hi ${first(v)}, we sent your pay for the drops below.` },
-        rows([['Amount', v.amount], ['Drops', v.drops], ['Doors', v.doors], ['From', v.first_drop_on], ['To', v.last_drop_on], ['Sent on', v.paid_on], ['How', v.method]]),
+    sample: { name: 'Sam Sample', amount: '$306.97', paid_on: 'December 5, 2026', method: 'e-Transfer', drops: '3', doors: '4,234', tips: '$12.50', first_drop_on: 'December 1, 2026', last_drop_on: 'December 3, 2026', url: 'https://adrunners.ca/my-statement/sample' },
+    build: (v) => ({ subject: `Your AdRunners pay: ${req(v, 'amount')} sent`, preheader: v.drops ? `${req(v, 'amount')} for ${req(v, 'drops')} ${v.drops === '1' ? 'drop' : 'drops'}, sent by ${req(v, 'method')}.` : `${req(v, 'amount')} sent by ${req(v, 'method')}.`, heading: `${req(v, 'amount')} is on its way`,
+      blocks: [{ p: `Hi ${first(v)}, we sent your pay.` },
+        rows([['Amount', v.amount], ['Tips in it', v.tips], ['Drops', v.drops], ['Doors', v.doors], ['From', v.first_drop_on], ['To', v.last_drop_on], ['Sent on', v.paid_on], ['How', v.method]]),
         { button: { label: 'See your statement', url: req(v, 'url') } }, { note: 'Something does not match your count? Reply to this email with the date and the doors.' }] })
+  },
+  distributor_route_offered: {
+    trigger: 'Operations offer a distributor a route (0086)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `A route for you: ${req(v, 'route')}`, preheader: `${req(v, 'doors')} doors in ${req(v, 'hood')}. Accept or decline.`, heading: `A route for you, ${first(v)}`,
+      blocks: [routeRows(v), { button: { label: 'Accept or decline', url: req(v, 'url') } }, { note: 'Open it on the phone you take along: you add the photos there. The link is yours alone.' }] })
+  },
+  distributor_route_changed: {
+    trigger: 'Operations change, cancel or take back a route (0086)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '650', due: 'December 29, 2026', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `Changed: your route ${req(v, 'route')}`, preheader: v.reason ?? 'See what is new before you go.', heading: v.reason ? `Your route ${req(v, 'route')}` : 'Your route changed',
+      blocks: [...(v.reason ? [{ p: v.reason } as Block] : [{ p: `Hi ${first(v)}, here is the route as it is now.` } as Block, routeRows(v)]), { button: { label: 'Open your routes', url: req(v, 'url') } }] })
+  },
+  distributor_route_tomorrow: {
+    trigger: 'The day before a route starts (0086)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `Tomorrow: your route ${req(v, 'route')}`, preheader: `${req(v, 'doors')} doors in ${req(v, 'hood')}.`, heading: 'Your route is tomorrow',
+      blocks: [routeRows(v), { p: 'Bring a charged phone, good shoes and your door hangers. Cannot make it? Tell us today on your page.' }, { button: { label: 'Open your routes', url: req(v, 'url') } }] })
+  },
+  distributor_route_back: {
+    trigger: 'Operations send a finished route back with the reason (0086)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', reason: 'Two photos are too dark to read. Please take them again.', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `One more thing on your route ${req(v, 'route')}`, preheader: 'Fix it on your page, then finish again.', heading: 'Your route needs one more thing',
+      blocks: [{ p: `Hi ${first(v)}, we checked ${req(v, 'route')} in ${req(v, 'hood')}. Before we can confirm it:` }, { p: req(v, 'reason') }, { button: { label: 'Fix it now', url: req(v, 'url') } }, { note: 'The route goes on your pay statement once we confirm it.' }] })
   },
   distributor_data_check: {
     trigger: 'Staff send a distributor the details to fix on their record (data checks, once a day at most, 0072)', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', items: 'No phone number for this distributor.\nPaid by e-Transfer, but no e-Transfer email is saved.' },
     build: (v) => ({ subject: 'A few details to check for your AdRunners pay', preheader: 'A quick check so we can reach you and pay you on time.', heading: `A few details, ${first(v)}`,
-      blocks: [{ p: 'We found details on your record to check before your next run:' }, { rows: req(v, 'items').split('\n').filter(Boolean).map((l) => [l, 'To check'] as [string, string]) },
+      blocks: [{ p: 'We found details on your record to check before your next run:' }, { list: req(v, 'items').split('\n').filter(Boolean) },
         { p: 'Reply to this email with the right details, and we update your record.' }] })
+  },
+  printer_job_sent: {
+    trigger: 'Staff send a print order to the printer, or send its link again (0095)', to: 'supplier', category: 'transactional',
+    sample: { name: 'Pat Press', number: 'PO-1001', due_on: 'January 12, 2027', total: '12,000', files: '4', url: 'https://adrunners.ca/print-job/sample' },
+    build: (v) => ({ subject: `Print order ${req(v, 'number')} from AdRunners, due ${req(v, 'due_on')}`, preheader: `${req(v, 'total')} pieces, due ${req(v, 'due_on')}.`, heading: `A print order for you: ${req(v, 'number')}`,
+      blocks: [{ p: `Hi ${first(v)}, a new print order is ready for you. The page below has the files, the sizes, the quantities and the delivery address.` },
+        rows([['Order', v.number], ['Pieces', v.total], ['Files', v.files], ['Due', v.due_on]]), { p: 'Open it, then send us your price before tax and the day it will be ready. Print once we agree the price.' },
+        { button: { label: 'Open the print order', url: req(v, 'url') } }, { note: 'This link is private to your shop. Please do not forward it.' }] })
+  },
+  printer_job_update: {
+    trigger: 'Staff agree the price of a print order, ask for another price, or cancel it (0095)', to: 'supplier', category: 'transactional',
+    sample: { name: 'Pat Press', number: 'PO-1001', what: 'agreed', amount: '$800.00', due_on: 'January 12, 2027', url: 'https://adrunners.ca/print-job/sample' },
+    build: (v, s) => {
+      const what = req(v, 'what'), no = req(v, 'number');
+      if (what === 'cancelled') return { subject: `Print order ${no} is cancelled`, preheader: 'Please do not print it.', heading: `${no} is cancelled`, blocks: [{ p: `Hi ${first(v)}, please do not print order ${no}.` }, ...(v.answer ? [{ p: req(v, 'answer') }] : []), { p: `Already started? Reply to this email or write to ${s.supportEmail} today.` }] };
+      if (what === 'changes') return { subject: `Print order ${no}: can you change your price?`, preheader: 'We have a question about your price or date.', heading: 'A question about your price', blocks: [{ p: `Hi ${first(v)}, thank you for your price for ${no}.` }, ...(v.answer ? [{ p: req(v, 'answer') }] : []), { button: { label: 'Send a new price', url: req(v, 'url') } }] };
+      return { subject: `Go ahead: print order ${no}`, preheader: `We agree ${req(v, 'amount')} before tax. Please print.`, heading: 'We agree, please print', blocks: [{ p: `Hi ${first(v)}, we agree your price for ${no}. Please go ahead and print.` },
+        rows([['Order', v.number], ['Price before tax', v.amount], ['Due', v.due_on]]), { p: 'Mark it as printed and shipped on the same page, with a tracking number or a photo.' }, { button: { label: 'Open the print order', url: req(v, 'url') } }] };
+    }
   }
 } satisfies Record<string, Entry>;
 
@@ -479,14 +643,16 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
-  advertiser_payment_received: 'Payment received', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
-  advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible',
+  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
+  advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible', advertiser_change_run_moved: 'New run date',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
-  advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit'
+  advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit',
+  advertiser_landing_live: 'Your campaign page is live', advertiser_landing_changes: 'Your campaign page needs a change', advertiser_landing_enquiry: 'New enquiry from your page',
+  advertiser_results_first: 'Your first results', advertiser_results_second: 'Your results after three weeks'
 };
 export const isEmailCode = (c: string): c is EmailCode => c in CATALOGUE;
 export function buildEmail(code: EmailCode, vars: Vars, site: Site): Built {
   const e: Entry = CATALOGUE[code];
   const b = e.build(vars, site);
-  return { subject: b.subject, category: e.category, ...renderEmail({ preheader: b.preheader, heading: b.heading, blocks: b.blocks, site, staff: e.category === 'staff' }) };
+  return { subject: b.subject, category: e.category, ...renderEmail({ preheader: b.preheader, heading: b.heading, blocks: b.blocks, site, why: e.why ?? WHY[e.to], staff: e.category === 'staff' }) };
 }

@@ -1,0 +1,28 @@
+import { notFound } from 'next/navigation'
+import { PORTAL } from '@/features/routes/model'
+import { RoutePortal, StatementLink } from '@/features/routes/RoutePortal'
+import { meta } from '@/lib/page-meta'
+import { myRoutes } from '@/server/routes'
+
+export const dynamic = 'force-dynamic'
+export const metadata = meta({ title: 'Your Routes', description: 'Your AdRunners routes: accept a route, start it, add photos as you go and finish with your door count.', path: '/my-routes', noindex: true })
+
+// The distributor's own page (0086), opened by the link in their email. It sits outside the site's frame on purpose: no menu,
+// no chat and no tracking, so it is light on a weak connection and nothing covers the camera button.
+export default async function MyRoutesPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params
+  const d = await myRoutes(token)
+  if (!d) notFound()
+  return (
+    <main className="min-h-dvh bg-cream pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto max-w-xl px-4 pb-16 pt-6">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="AdRunners" className="h-8 w-auto" />
+        <p className="mt-6 text-sm font-semibold text-mid">{PORTAL.tag}</p>
+        <h1 className="font-display text-2xl font-extrabold text-black">Hi {d.name.split(' ')[0]}</h1>
+        <p className="mb-6"><StatementLink token={token} /></p>
+        <RoutePortal token={token} first={d} />
+      </div>
+    </main>
+  )
+}

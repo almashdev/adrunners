@@ -4,7 +4,7 @@ insert into app.staff (id, email, name, role, owner, active) values
   ('00000000-0000-4000-8000-0000000007a1', 'wire-admin@example.test', 'Wren Admin', 'admin', false, true),
   ('00000000-0000-4000-8000-0000000007a2', 'wire-sales@example.test', 'Sol Sales', 'sales', false, true);
 select test.eq('the urgent AdRunners kinds go at once', (select count(*)::int from app.admin_email_rule where mode = 'now'
-  and template in ('staff_payment_failed', 'staff_approval_needed', 'staff_site_alert', 'staff_digest_morning', 'staff_digest_eod_admin')), 5);
+  and template in ('staff_payment_failed', 'staff_approval_needed', 'staff_digest_morning', 'staff_digest_eod_admin')), 4);
 set role service_role;
 select app.email_queue('wire-admin@example.test', 'staff_lead_new', 'New lead: Wire Test', 'x', 'x', 'staff') is not null as ok \gset
 select app.email_queue('wire-sales@example.test', 'staff_lead_new', 'New lead: Wire Test 2', 'x', 'x', 'staff') is not null as ok2 \gset

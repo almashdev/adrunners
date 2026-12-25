@@ -36,9 +36,10 @@ Server env file `/opt/almash/env/adrunners.env` (names in `.env.example`). Statu
 | `SESSION_SECRET`, `LINK_SECRET`, `VISITOR_SALT`, `TICK_SECRET` | Random values | Claude: generated on the server |
 | `HUB_INTERNAL_URL`, `HUB_PUBLIC_URL`, `HUB_ISSUER` | The hub on the private network and its public address | Hub live on the server |
 | `HUB_KEY_ID`, `HUB_KEY_SECRET`, `BIZ_KEY_ID`, `BIZ_KEY_SECRET`, `INTERNAL_API_HOSTS` | The keys between the hub and AdRunners, and the hostname the hub calls | Step 2 |
-| `TURNSTILE_SECRET`, `TURNSTILE_SITE_KEY` | Bot check on the public forms. In production a form is refused without them. The site key is public and read at run time | Step 1 |
+| `TURNSTILE_SECRET`, `TURNSTILE_SITE_KEY` | Bot check on the public forms. Until both are set, only a form sent from our own pages is accepted (src/server/person.ts), on top of the hidden field and the limits. The site key is public and read at run time | Step 1 |
 | `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY`, `AWS_SES_REGION` (`ca-central-1`), `AWS_SES_CONFIGURATION_SET`, `AWS_SES_SNS_TOPIC_ARN` | Advertiser, account and staff email, bounce handling | Step 4 |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY`, `PAYMENTS_PROVIDER` (`stripe`) | Card payments and refunds. The publishable key is public and read at run time | Step 3 |
+| `AIRWALLEX_CLIENT_ID`, `AIRWALLEX_API_KEY`, `AIRWALLEX_WEBHOOK_SECRET` | Card payments and refunds. Cards stay off, and the pay page shows e-Transfer, until they are set | The note at the top |
+| `FIELD_KEY_1` | 32 random bytes in base64: locks the bank details distributors give | Claude: generated on the server |
 | `AUTH_URL`, `AUTH_SERVICE_KEY` | The advertiser sign-in service (slim GoTrue) on the private network | Claude: started on the server |
 | `STORAGE_DIR` | The artwork folder on the server | Claude |
 

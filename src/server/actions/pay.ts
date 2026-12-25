@@ -8,7 +8,8 @@ import { payLinkFacts, type FakePayments } from '@almash/kit/payments';
 import { env } from '@/lib/env';
 import { payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
-import { beginPayment, settleLink, type Who } from '../pay-core';
+import { readTip } from '@/features/mobile/account-input';
+import { beginPayment, beginTip, settleLink, type Who } from '../pay-core';
 
 // Signing the advertising terms and paying a quote, adding a promo code, asking for a change and answering a proof,
 // all from the advertiser's request page (the long request link is the key, as in
@@ -42,6 +43,17 @@ export async function startPayment(_p: PayState, f: FormData): Promise<PayState>
   const r = await beginPayment({ token, signer, saved, keepCard: f.get('keep_card') === 'on' }, await who());
   if (r.ok && !r.link) revalidatePath(`/my-request/${token}`);
   return r.link ? { ok: true, message: '', go: `/pay/${r.link}` } : { ok: r.ok, message: r.message };
+}
+
+/** Leave a tip on a delivered run: a pay link for the amount picked, then the pay page. */
+export async function startTip(_p: PayState, f: FormData): Promise<PayState> {
+  const token = String(f.get('token') ?? '');
+  if (!TOKEN.test(token)) return { ok: false, message: 'That request was not found.' };
+  const t = readTip({ pick: f.get('pick'), amount: f.get('amount') });
+  if (!t) return { ok: false, message: 'Pick an amount, or type one in dollars.' };
+  if (await busy('pay', 20)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
+  const r = await beginTip({ token, ...t });
+  return r.link ? { ok: true, message: '', go: `/pay/${r.link}` } : { ok: false, message: r.message };
 }
 
 /** Add a promo code to an unpaid quote, or take it off. */
@@ -82,7 +94,7 @@ export async function payWithTestCard(_p: PayState, f: FormData): Promise<PaySta
   if (mode !== 'fake') return { ok: false, message: 'That action is not available.' };
   const link = String(f.get('link') ?? '');
   const facts = await payLinkFacts(payDb, link);
-  if (!facts?.intent_id || facts.status !== 'open') return { ok: false, message: 'This payment link is not open.' };
+  if (!facts?.intent_id || facts.status !== 'open') return { ok: false, message: 'This is paid already or the link is closed. Nothing more was charged.' };
   await (adapter as FakePayments).confirm(facts.intent_id, { number: String(f.get('card') ?? '4242424242424242') });
   const r = await settlePayment(link);
   revalidatePath(`/pay/${link}`);

@@ -3,12 +3,15 @@
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
+import { useInFront } from '../../ui';
+import { useBack } from '../../Offline';
 import { movedTopics } from './api';
 import { staffApi } from './session';
 
 export const LIVE_EVERY_MS = 20_000;
 export function useLive(topics: string[], reload: () => void): void {
-  const focused = useIsFocused();
+  const shown = useInFront(), focused = useIsFocused() && shown; // a tab kept open behind another one stays quiet
+  useBack(reload);
   const last = useRef<Record<string, number> | null>(null);
   const key = topics.join(',');
   useEffect(() => {

@@ -3,7 +3,12 @@
 import { createApi, type Answer } from '../../api.ts';
 
 export interface NavLink { href: string; label: string }
-export interface StaffMe { id: string; role: 'admin' | 'sales' | 'ops' | 'finance'; role_label: string; owner: boolean; nav: NavLink[]; admin_paths: string[] }
+/** One part of the menu with its pages and what waits behind them (src/features/staff/nav.ts groupsFor). */
+export interface NavGroup { id: string; label: string; count: number; items: Array<NavLink & { count: number }> }
+export interface StaffMe { id: string; role: 'admin' | 'sales' | 'ops' | 'finance'; role_label: string; owner: boolean; nav: NavLink[]; groups?: NavGroup[]; admin_paths: string[] }
+/** The staff desk (read 'desk', src/features/mobile/staff-view.ts deskView). */
+export interface Desk { next: Array<{ title: string; note: string; url: string; late: boolean; more_label: string | null; more_url: string | null }>;
+  runs: Array<{ id: string; area: string; run_date: string; status: string; capacity: number; booked: number; this_week: boolean; unready: number }>; numbers: Array<{ key: string; label: string; url: string; text: string; compare: string }> }
 export interface Overview { requests_open: number; booked: number; artwork_missing: number; leads_new: number; todos_open: number; visitors_today: number; visitors_live: number
   runs_next: Array<{ id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number }> }
 export interface Todo { id: string; title: string; due: string | null; done_at: string | null; created_at?: string; [k: string]: unknown }

@@ -1,6 +1,9 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
+import { SITE_DOMAIN } from '@/lib/domain'
 import { notFound } from 'next/navigation'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PARTNER_KINDS, PAYOUT_METHOD } from '@/features/partners/model'
 import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
@@ -23,6 +26,7 @@ const FEE: Record<string, string> = { accruing: 'Accruing', pending_approval: 'T
 export default async function ReferralPartner({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const staff = await requireStaff(`/staff/referral-partners/${id}`)
+  if (staff.role === 'ops') return <NotForRole title="Referral partner" who="Sales and Finance" />
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
   const v = await door<View>(staff, 'staff_read', 'referral_partner', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
   if (!v) notFound()
@@ -31,14 +35,14 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
   const prepared = v.payouts.find((o) => o.status === 'prepared')
   const toPay = v.earnings.filter((e) => e.status === 'approved' && !e.payout_id).reduce((s, e) => s + e.amount_cents, 0)
   const facts: Array<[string, string | null]> = [['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code],
-    ['Link', `adrunners.ca/r/${p.code}`], ['Rate', p.rate_text], ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`],
+    ['Link', `${SITE_DOMAIN}/r/${p.code}`], ['Rate', p.rate_text], ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`],
     ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]
   return (
     <>
       <Live topics={['leads', 'money']} />
       <p className="mb-2 text-sm"><Link href="/staff/referral-partners" className="text-brand-dark underline underline-offset-2">All referral partners</Link></p>
       <Title sub={<span className="flex items-center gap-2"><Badge status={p.status === 'active' ? 'approved' : p.status === 'pending' ? 'new' : p.status} /> {p.rate_text}</span>}>{p.business_name}</Title>
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           <Panel title="Details">
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{facts.filter((f): f is [string, string] => !!f[1]).map(([k, val]) => <div key={k}><dt className={lbl}>{k}</dt><dd className="text-sm text-black break-words">{val}</dd></div>)}</dl>
@@ -68,7 +72,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
               <Table head={['Prepared', 'Amount', 'State', '']} label="Payouts">
                 {v.payouts.map((o) => (
                   <tr key={o.id} className="border-t border-border">
-                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.fees} fees</span></td>
+                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.fees} {o.fees === 1 ? 'fee' : 'fees'}</span></td>
                     <td className={td}>{dollarsCents(o.amount_cents)}</td>
                     <td className={td}>{o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}{o.note ? <span className="block text-xs text-mid">{o.note}</span> : null}</td>
                     <td className={td}>{o.status === 'prepared' && money && <Act action="referral_payout_cancel" hidden={{ id: o.id }} label="Cancel" quiet />}</td>

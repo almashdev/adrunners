@@ -16,24 +16,25 @@ import { runDocumentJobs } from './documents';
 import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
 import { setting } from '@/lib/site-types';
+import { torontoOffset } from '@/lib/toronto';
 import { sendLedgerNotices } from './ledger';
 import { sendNotifyDigests } from './choices';
 import { sendDraftReminders } from './request-draft';
 import { runNotes } from './notes';
+import { waitlistTick } from './waitlist';
+import { domainsTick, plansTick } from './staff-pages';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
-// Times are Toronto time (offset from the server's clock).
-const torontoOffset = (now: Date): number => {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour12: false, hour: '2-digit', minute: '2-digit' }).formatToParts(now);
-  const h = Number(parts.find((p) => p.type === 'hour')?.value) % 24, m = Number(parts.find((p) => p.type === 'minute')?.value);
-  let diff = h * 60 + m - (now.getUTCHours() * 60 + now.getUTCMinutes());
-  if (diff > 720) diff -= 1440; if (diff < -720) diff += 1440;
-  return diff;
-};
+// Times are Toronto time (src/lib/toronto.ts).
 
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   { name: 'outbox', every: 1, run: () => sendDue() },
+  { name: 'waitlist', every: 1, run: () => waitlistTick() },
+  // staff pages (0088): plan renewals, ends and their emails; the DNS records of own domains
+  { name: 'page_plans', every: 5, run: () => plansTick() },
+  { name: 'page_domains', every: 5, run: () => domainsTick() },
+  { name: 'results', dailyAt: '10:10', run: () => rpc('results_job') },
   { name: 'push', every: 1, run: () => runPush() },
   { name: 'request_drafts', every: 5, run: () => sendDraftReminders() },
   { name: 'ledger', every: 1, run: () => sendLedgerNotices() },
@@ -47,6 +48,10 @@ const jobs: Job[] = [
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts(sendMail) },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
+  { name: 'print_late', dailyAt: '08:05', run: () => rpc('job_print_late') },
+  // late routes and runs alert Operations once; a distributor hears the day before (0086)
+  { name: 'routes', dailyAt: '08:10', run: async () => sendMail((await rpc<{ mail: unknown }>('job_routes')).mail) },
+  { name: 'route_places', dailyAt: '03:35', run: () => rpc('job_route_places_clear') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },
   { name: 'notify_digests', every: 10, run: (now) => sendNotifyDigests(now) },

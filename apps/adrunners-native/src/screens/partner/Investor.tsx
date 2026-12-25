@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { BRAND } from '../../brand';
 import { go, goBack } from '../../nav';
-import { Badge, Button, Card, Field, H1, Note, P, Pressy, Screen, success, useTheme } from '../../ui';
+import { Badge, Button, Card, Field, Group, H1, Header, Note, P, Pressy, Row, Screen, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { DocSection, FeedRow } from './api';
@@ -52,7 +52,7 @@ export function SignInForm({ note }: { note?: 'sent' | 'out' | 'link' | null }) 
     }
   }
   return (
-    <Screen>
+    <Screen narrow>
       <H1>{SIGN_IN.title(BRAND.name)}</H1>
       {shown ? <Note kind={shown.kind}>{shown.text}</Note> : null}
       <Card>
@@ -66,7 +66,7 @@ export function SignInForm({ note }: { note?: 'sent' | 'out' | 'link' | null }) 
         <Button kind="quiet" title="Sign in with the link" onPress={() => acceptLink(pasted)} disabled={!pasted.trim()} />
       </Card>
       <Card>
-        <P>Referral partner or distributor? Paste the link from your email to keep your page in the app.</P>
+        <P>Referral partner, distributor or printer? Paste the link from your email to keep your page in the app.</P>
         <Field label="Paste your page link" value={partnerPaste} onChangeText={setPartnerPaste} autoCapitalize="none" autoCorrect={false} maxLength={600} />
         <Button kind="quiet" title="Open my page" onPress={() => acceptLink(partnerPaste)} disabled={!partnerPaste.trim()} />
       </Card>
@@ -92,7 +92,7 @@ export function InvestorLink({ params }: RouteProps) {
   }, [params.token]);
   if (state === 'bad') return <SignInForm note="link" />;
   return (
-    <Screen>
+    <Screen narrow>
       <H1>{SIGN_IN.title(BRAND.name)}</H1>
       {state === 'busy' ? <P quiet>Signing you in</P> : <><Note kind="ok">You are signed in.</Note><Button title="Open my portal" onPress={goBack} /></>}
     </Screen>
@@ -119,12 +119,12 @@ function useDocOpener() {
 }
 
 function sectionRows(sections: DocSection[], o: ReturnType<typeof useDocOpener>, empty: string): PageRow[] {
-  if (!sections.length) return [{ key: 'empty', node: <P quiet>{empty}</P> }];
+  if (!sections.length) return [{ key: 'empty', wide: true, node: <P quiet>{empty}</P> }];
   return sections.map((s) => ({ key: `s-${s.key}`, node: (
     <Card><Heading>{s.label}</Heading>{s.items.map((d) => <DocRow key={d.id} d={d} busy={o.busy === d.id} onOpen={() => o.open(d.id)} />)}</Card>) }));
 }
 function feedRows(heading: string, lead: string | null, feed: FeedRow[], empty: string, key = 'feed'): PageRow[] {
-  return [{ key, node: (
+  return [{ key, wide: true, node: (
     <Card><Heading>{heading}</Heading>
       {lead ? <P quiet>{lead}</P> : null}
       {feed.length ? feed.map((f) => <View key={f.id} style={{ gap: space.xs, paddingVertical: space.xs }}><P>{f.title}</P><P quiet>{f.when}</P><Lines lines={f.points} /></View>) : <P quiet>{empty}</P>}
@@ -140,15 +140,13 @@ export function InvestorHome(_p: RouteProps) {
   const o = useDocOpener();
   if (token === null || (err && err.code === 'auth')) return <SignInForm />;
   const rows: PageRow[] = data ? [
-    { key: 'hi', node: <View style={{ gap: space.s }}><H1>{data.title}</H1><P quiet>{data.lead}</P></View> },
     ...(o.err ? [{ key: 'oe', node: <Note kind="bad">{o.err}</Note> }] : []),
-    { key: 'docs-h', node: <Heading>Latest documents</Heading> },
     ...sectionRows(limitSections(data.sections, data.latestLimit), o, 'The documents are being prepared. Each one is emailed to you as it is added.'),
-    { key: 'all', node: <Button kind="quiet" title="Every document" onPress={() => go('/investor/documents')} /> },
+    { key: 'all', wide: true, node: <Button kind="quiet" title="Every document" onPress={() => go('/investor/documents')} /> },
     ...feedRows(data.feedHeading, null, data.feed, FEED_EMPTY),
-    { key: 'every', node: <Button kind="quiet" title="Every update" onPress={() => go('/investor/updates')} /> }
+    { key: 'every', wide: true, node: <Button kind="quiet" title="Every update" onPress={() => go('/investor/updates')} /> }
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={data ? <Header title={data.title} lead={'lead' in data ? String(data.lead) : undefined} /> : null} rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /investor/documents */
@@ -157,18 +155,15 @@ export function InvestorDocuments(_p: RouteProps) {
   const fn = useCallback(() => partnerApi.investorDocuments(), []);
   const { data, err, reload } = useLoad(fn, endSession);
   const o = useDocOpener();
-  const [q, setQ] = useState<string | null>(null);
+  const [q, setQ] = useState('');
   if (token === null || (err && err.code === 'auth')) return <SignInForm />;
-  const needle = (q ?? '').trim().toLowerCase();
+  const needle = q.trim().toLowerCase();
   const sections = data ? data.sections.map((s) => ({ ...s, items: s.items.filter((i) => !needle || i.title.toLowerCase().includes(needle)) })).filter((s) => s.items.length) : [];
   const rows: PageRow[] = data ? [
-    { key: 'h', node: <View style={{ gap: space.s }}><H1>{data.title}</H1><P quiet>{data.lead}</P></View> },
-    ...(q !== null ? [{ key: 'q', node: <Field label="Search documents" value={q} onChangeText={setQ} autoFocus autoCapitalize="none" /> }] : []),
     ...(o.err ? [{ key: 'oe', node: <Note kind="bad">{o.err}</Note> }] : []),
     ...sectionRows(sections, o, data.empty)
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload}
-    hasSearch onSearch={() => setQ((v) => v ?? '')} actions={[{ id: 'search', label: 'Search' }]} onAction={(id) => { if (id === 'search') setQ((v) => v ?? ''); }} />;
+  return <PullPage header={data ? <Header title={data.title} lead={'lead' in data ? String(data.lead) : undefined} /> : null} rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} hasSearch search={q} onSearch={setQ} />;
 }
 
 /** /investor/updates */
@@ -179,7 +174,6 @@ export function InvestorUpdates(_p: RouteProps) {
   const o = useDocOpener();
   if (token === null || (err && err.code === 'auth')) return <SignInForm />;
   const rows: PageRow[] = data ? [
-    { key: 'h', node: <H1>{data.title}</H1> },
     ...(o.err ? [{ key: 'oe', node: <Note kind="bad">{o.err}</Note> }] : []),
     ...(data.notices.length ? [{ key: 'n', node: (
       <Card><Heading>{data.noticesHeading}</Heading>
@@ -190,19 +184,20 @@ export function InvestorUpdates(_p: RouteProps) {
       </Card>) }] : []),
     ...feedRows(data.feedHeading, data.feedLead, data.feed, data.empty)
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={data ? <Header title={data.title} lead={'lead' in data ? String(data.lead) : undefined} /> : null} rows={rows} loading={!data} err={err && err.code !== 'auth' ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** The investor's account tab: who is signed in and sign out. */
 export function InvestorAccount() {
   const [busy, setBusy] = useState(false);
   return (
-    <Screen>
-      <H1>Account</H1>
-      <Card>
-        <P>You are signed in to the {BRAND.name} investor portal on this phone.</P>
-        <Button kind="quiet" title="Sign out" busy={busy} onPress={async () => { setBusy(true); await partnerApi.investorSignOut(); await setSecret('investor', null); setBusy(false); }} />
-      </Card>
+    <Screen narrow>
+      <Header title="Account" lead={`You are signed in to the ${BRAND.name} investor portal on this phone.`} />
+      <Group>
+        <Row icon="file-text" title="Documents" onPress={() => go('/investor/documents')} />
+        <Row icon="newspaper" title="Updates" onPress={() => go('/investor/updates')} last />
+      </Group>
+      <Button kind="quiet" icon="log-out" title="Sign out" busy={busy} onPress={async () => { setBusy(true); await partnerApi.investorSignOut(); await setSecret('investor', null); setBusy(false); }} />
     </Screen>
   );
 }

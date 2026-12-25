@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ExportLink } from '@/features/staff/ExportLink'
 import { Empty, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
@@ -11,8 +12,9 @@ export default async function Advertisers({ searchParams }: { searchParams: Prom
   return (
     <>
       <Title sub="Open an advertiser to see their account the way they see it (read only), or merge a duplicate (Admin).">Advertisers</Title>
-      <form method="get" className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Business, name or email" aria-label="Search advertisers" className="min-h-[40px] w-full max-w-sm rounded-lg border border-border bg-white px-3" /><button className="inline-flex min-h-[40px] items-center rounded-lg bg-brand-dark px-4 text-sm font-semibold text-white">Search</button></form>
-      {rows.length === 0 ? <Empty>No advertisers match.</Empty> : (
+      <form method="get" className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Business, name or email" aria-label="Search advertisers" className="min-h-[40px] w-full max-w-sm rounded-lg border border-mid/50 bg-white px-3 text-base" /><button className="inline-flex min-h-[40px] items-center rounded-lg bg-brand-dark px-4 text-sm font-semibold text-white">Search</button></form>
+      {rows.length > 0 && <ExportLink kind="advertisers" role={staff.role} />}
+      {rows.length === 0 ? <Empty>No advertisers match. <Link href="/staff/advertisers" className="font-semibold text-brand-dark underline underline-offset-2">Show all</Link>, or try a part of the name.</Empty> : (
         <Table head={['Business', 'Contact', 'Slot requests', 'Account', 'Since']}>
           {rows.map((a) => (
             <tr key={a.id} data-testid="advertiser-row">

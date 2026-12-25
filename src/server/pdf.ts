@@ -1,4 +1,5 @@
 import 'server-only';
+import type { DeliveryProofData } from '@/features/routes/model';
 
 // Receipts, invoices and the card dispute kit as PDF, made on request from one database read (no file is stored: the
 // signed terms copy has its own stored PDF). pdf-lib is loaded only when a PDF is asked for. Text is plain Helvetica, so
@@ -9,7 +10,7 @@ const money = (c: unknown): string => (typeof c === 'number' ? `$${(c / 100).toL
 const when = (v: unknown): string => (typeof v === 'string' && v ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T12:00:00Z` : v).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : 'America/Toronto' }) : '');
 
 type Row = [string, string];
-interface Section { title: string; rows?: Row[]; lines?: string[] }
+interface Section { title: string; rows?: Row[]; lines?: string[]; points?: Array<[number, number]>; photos?: Array<{ bytes: Uint8Array; line: string }> }
 
 /** A small document writer: a title block, then sections of label and value rows or plain lines, flowing over pages. */
 async function write(title: string, sub: string, sections: Section[], foot: string): Promise<Uint8Array> {
@@ -44,6 +45,23 @@ async function write(title: string, sub: string, sections: Section[], foot: stri
       y -= LH * parts.length;
     }
     for (const l of s.lines ?? []) { for (const p of wrap(l, W - M * 2, 10)) { room(LH); text(p, M, 10); y -= LH; } }
+    if (s.points?.length) {
+      const S = 200; room(S + 10); const top = y + 8;
+      page.drawRectangle({ x: M, y: top - S, width: S, height: S, color: rgb(0.96, 0.95, 0.93), borderColor: rgb(0.88, 0.87, 0.85), borderWidth: 0.6 });
+      for (const [px, py] of s.points) page.drawCircle({ x: M + (px / 100) * S, y: top - (py / 100) * S, size: 4, color: rgb(0.09, 0.45, 0.68), opacity: 0.75 });
+      y = top - S - 6;
+    }
+    // two photos a row, each inside the same box
+    const BW = (W - M * 2 - 16) / 2, BH = 170;
+    for (let i = 0; i < (s.photos ?? []).length; i += 2) {
+      room(BH + 24);
+      for (const [j, ph] of s.photos!.slice(i, i + 2).entries()) {
+        const img = await doc.embedJpg(ph.bytes), k = Math.min(BW / img.width, BH / img.height), x = M + j * (BW + 16);
+        page.drawImage(img, { x, y: y + 8 - img.height * k, width: img.width * k, height: img.height * k });
+        page.drawText(clean(ph.line), { x, y: y - BH - 4, size: 8, font, color: mid });
+      }
+      y -= BH + 24;
+    }
     y -= 12;
   }
   for (const p of doc.getPages()) p.drawText(clean(foot), { x: M, y: 30, size: 8, font, color: mid });
@@ -112,4 +130,18 @@ export function disputeKitPdf(k: Kit): Promise<Uint8Array> {
   if (k.fees.length) sections.push({ title: 'Fees and their evidence', lines: k.fees.flatMap((f) => [`${f.kind.replace(/_/g, ' ')} ${money(f.amount_cents)}: evidence ${f.evidence_state}${f.override_reason ? ` (${f.override_reason})` : ''}`, ...f.evidence.map((e) => `   ${e.kind}${e.note ? `: ${e.note}` : ''}`)]) });
   sections.push({ title: 'Payments', lines: k.payments.length ? k.payments.map((p) => `${when(p.at)}: ${p.kind} by ${p.method}, ${p.status}, ${money(p.captured_cents || p.amount_cents)}${p.refunded_cents ? `, refunded ${money(p.refunded_cents)}` : ''}`) : ['None.'] });
   return write(`Dispute kit ${k.dispute.id}`, `${k.business.name}, ${k.business.origin.replace(/^https?:\/\//, '')}. Made ${when(new Date().toISOString())}.`, sections, `${k.business.name}. Contact ${k.business.support_email}`);
+}
+
+/** The advertiser's delivery report (0086): doors, neighbourhoods and dates, the picture of where photos were taken (rounded, no
+ *  addresses) and the photos staff picked. */
+export function deliveryPdf(d: DeliveryProofData, photos: Array<{ bytes: Uint8Array; line: string }>, site: { origin: string; support_email: string }): Promise<Uint8Array> {
+  const n = (v: number) => v.toLocaleString('en-CA'), span = (a: string, b: string) => (a === b ? when(a) : `${when(a)} to ${when(b)}`);
+  const hoods: Row[] = d.hoods.map((h) => [h.hood, `${n(h.doors)} doors, ${span(h.first_on, h.last_on)}`]);
+  if (d.other_doors > 0) hoods.push([d.hoods.length ? 'Rest of the area' : d.area ?? 'The area', `${n(d.other_doors)} doors`]);
+  return write(`Delivery report ${d.number}`, `AdRunners, ${site.origin.replace(/^https?:\/\//, '')}`, [
+    { title: 'Delivered', rows: [['Area', d.area ?? ''], ['Doors', n(d.doors)], ['Dates', span(d.first_on, d.last_on)], ['Photos on file', n(d.photo_count)]] },
+    { title: 'By neighbourhood', rows: hoods },
+    ...(d.points.length ? [{ title: 'Where photos were taken', lines: ['Each dot is rounded to about 100 metres. North is up.'], points: d.points }] : []),
+    ...(photos.length ? [{ title: 'Photos from the run', photos }] : [])
+  ], `AdRunners. Doors are the drops our team checked and confirmed. Questions? ${site.support_email}`);
 }

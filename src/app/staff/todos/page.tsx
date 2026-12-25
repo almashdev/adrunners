@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { day, Empty, Panel, Title, when } from '@/features/staff/ui'
 import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'
@@ -14,15 +15,15 @@ export default async function Todos() {
     <>
       <Live topics={['todos']} />
       <Title sub="Automatic To-dos close themselves when the work is done.">To do</Title>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-5">
-          {open.length === 0 ? <Empty>Nothing is waiting. New To-dos appear here on their own.</Empty> : (
+          {open.length === 0 ? <Empty>Nothing is waiting. New To-dos appear here on their own. <Link href="/staff" className="font-semibold text-brand-dark underline underline-offset-2">Overview</Link> shows what is next.</Empty> : (
             <ul className="space-y-2">
               {open.map((t) => (
                 <li key={t.id} data-testid="todo-row" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-4">
                   <div><p className="font-semibold text-black">{t.url ? <Link className="underline underline-offset-2" href={t.url}>{t.title}</Link> : t.title}</p>
                     <p className="text-xs text-mid">{[t.role ? ROLE_LABEL[t.role as Role] ?? t.role : null, t.due ? `due ${day(t.due)}` : null, t.auto ? 'automatic' : 'added by staff', when(t.created_at)].filter(Boolean).join(', ')}</p></div>
-                  <Act action="todo_close" hidden={{ id: t.id }} label="Done" quiet />
+                  {(!t.role || t.role === staff.role || staff.role === 'admin') && <Act action="todo_close" hidden={{ id: t.id }} label="Done" quiet />}
                 </li>
               ))}
             </ul>)}

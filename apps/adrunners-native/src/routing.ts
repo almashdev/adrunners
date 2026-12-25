@@ -35,5 +35,25 @@ export function resolveRoute(path: string, table: Table): Resolved {
   return { screen: FALLBACK, pattern: '', params: {} };
 }
 
+/** The staff lists and the advertiser's slots whose records may open beside them: "/staff/bookings" and "/staff/bookings/<id>", or "/staff/leads" and "?id=". */
+const byQuery = (href: string) => /[?&](id|thread)=[^&]/.test(href);
+export function recordOf(list: string, href: string, table: Table): boolean {
+  const { pattern } = resolveRoute(href, table);
+  return pattern.startsWith(`${list}/[`) || (pattern === list && byQuery(href));
+}
+export const isList = (path: string, table: Table): boolean => {
+  const { pattern } = resolveRoute(path, table);
+  return pattern.startsWith('/staff/') && !byQuery(path) && !pattern.includes('[') && (['/staff/leads', '/staff/phone', '/staff/bug-reports'].includes(pattern) || Object.keys(table).some((p) => p.startsWith(`${pattern}/[`)));
+};
+
 /** An address that leaves the app (another site, a phone number, a mail address), or null for a site path. */
 export const outside = (href: string): string | null => (/^(https?:|tel:|mailto:|sms:)/.test(href) ? href : null);
+
+/** The screen path of a link that opened the app, or null when it opens the app's start: the home page, and the return of a browser sign-in (src/browser-signin.ts reads those itself). */
+export function statePath(p: string): string | null {
+  const path = (p.split('#')[0] || '/').replace(/^(?!\/)/, '/');
+  const bare = path.split('?')[0]!;
+  if (bare === '/app/staff-callback' || bare === '/app/account-callback') return null;
+  if (bare === '/' || bare === '') return p.includes('#') ? `/#${p.split('#')[1]}` : null;
+  return p.includes('#') ? `${path}#${p.split('#')[1]}` : path;
+}

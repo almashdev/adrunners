@@ -12,7 +12,7 @@ import { report, runConformance } from '@almash/kit/src/internal/conformance.ts'
 import { auditPage, titleOf } from '@almash/kit/src/seo/quality.ts';
 import { runAudit } from '@almash/kit/src/seo/audit.ts';
 
-const S = await startStack({ port: Number(process.env.SMOKE_PORT ?? 3104), db: 'adrunners_smoke' });
+const S = await startStack({ port: Number(process.env.SMOKE_PORT ?? 3104), db: process.env.SMOKE_DB ?? 'adrunners_smoke' });
 const { BASE, KEY, TICK, hub, people, sql, become, stop } = S;
 let failed = 0, passed = 0;
 const ok = (name: string, cond: unknown, detail = '') => { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${detail ? `  (${detail})` : ''}`); } };
@@ -28,7 +28,7 @@ try {
   ok('every response carries x-almash-schema', h.headers.get('x-almash-schema') === hj.schema && (await get('/')).headers.get('x-almash-schema') === hj.schema);
 
   // ---- public pages
-  const PAGES = ['/', '/areas', '/areas/mississauga', '/areas/oakville', '/areas/etobicoke', '/areas/brampton', '/areas/burlington', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/blog/how-door-hangers-get-read', '/careers', '/privacy', '/terms'];
+  const PAGES = ['/', '/areas', '/areas/mississauga', '/areas/oakville', '/areas/etobicoke', '/areas/brampton', '/areas/burlington', '/pricing', '/bundles', '/how-it-works', '/about', '/faq', '/guide', '/request', '/contact', '/blog', '/blog/how-door-hangers-get-read', '/careers', '/deliver', '/privacy', '/terms'];
   const titles = new Map<string, string>(), descs = new Map<string, string>();
   for (const p of PAGES) {
     const r = await get(p); const html = await r.text();
@@ -169,15 +169,19 @@ try {
   ok('the artwork To-do closed itself', sql(`select count(*) from app.todo where kind = 'artwork_missing' and done_at is null`) === '0');
 
   // ---- every staff page as every role
-  const NAV = ['/staff', '/staff/bookings', `/staff/bookings/${bookingId}`, '/staff/leads', '/staff/todos', '/staff/runs', '/staff/visitors', '/staff/alerts', '/staff/guide', '/staff/academy'];
+  const NAV = ['/staff', '/staff/bookings', `/staff/bookings/${bookingId}`, '/staff/leads', '/staff/todos', '/staff/runs', '/staff/print', '/staff/print/partners', '/staff/bills', '/staff/disputes', '/staff/distributors', '/staff/alerts', '/staff/guide', '/staff/academy'];
   for (const role of ['admin', 'sales', 'operations', 'finance']) {
     const cookie = role === 'admin' ? admin : await signIn(role);
     for (const p of NAV) { const r = await get(p, { cookie }); const body = await r.text(); ok(`${role}: ${p} answers 200 without an error`, r.status === 200 && !/Application error|Internal Server Error/.test(body), String(r.status)); ok(`${role}: ${p} is noindex`, /noindex/.test(r.headers.get('x-robots-tag') ?? '')); }
+    const vis = await get('/staff/visitors', { cookie }), map = await get('/api/staff/live-map', { cookie });
+    if (role === 'admin' || role === 'sales') ok(`${role}: the visitors page and its map open`, vis.status === 200 && /class="lm/.test(await vis.text()) && map.status === 200 && Array.isArray((await map.json() as { pins: unknown }).pins), `${vis.status} ${map.status}`);
+    else ok(`${role}: the visitors page and its map are closed`, vis.status === 307 && vis.headers.get('location') === '/staff' && map.status === 403, `${vis.status} ${map.status}`);
     const s = await get('/staff/settings', { cookie });
     if (role === 'admin') ok('admin: settings opens with the rate card and the audit log', s.status === 200 && /Rate card/.test(await s.text()));
     else ok(`${role}: settings is closed`, s.status === 307 && s.headers.get('location') === '/staff');
     for (const p of ['/staff/academy-setup', '/staff/deck']) { const r = await get(p, { cookie }); if (role === 'admin') ok(`admin: ${p} opens`, r.status === 200 && /<h1/.test(await r.text()), String(r.status)); else ok(`${role}: ${p} is closed`, r.status === 307 && r.headers.get('location') === '/staff'); }
   }
+  ok('the live map is closed without a sign-in, and its files are served', (await get('/api/staff/live-map')).status === 401 && (await get('/live-map/world.geojson')).status === 200);
   ok('roles from the hub are mapped (operations is Operations here)', sql(`select role from app.staff where email = 'operations@example.test'`) === 'ops');
 
   // ---- suspension ends access at once
@@ -314,7 +318,7 @@ try {
   ok('the phone app reports an error with a full stack', appErr.status === 200 && sql(`select count(*) from app.client_error where message = 'App 1.0.0 android: y is undefined'`) === '1');
   sql(`select app.bug_report_create((select id from app.staff where email = 'finance@example.test'), '{"page_path":"/staff/runs","happened":"Smoke report: the runs list is empty","severity":"annoying"}')`);
   const logs = await (await get('/staff/logs', { cookie: admin })).text();
-  ok('the Logs page shows the report, the browser error and the email outbox without addresses', logs.includes('Smoke report: the runs list') && logs.includes('x is not a function') && logs.includes('advertiser_request_received') && !logs.includes('pat@example.test'));
+  ok('the Logs page shows the report, the browser error and the email outbox without addresses', logs.includes('Smoke report: the runs list') && logs.includes('x is not a function') && logs.includes('A slot request or an estimate is sent from the site') && !logs.includes('pat@example.test'));
   for (const p of ['/staff/phone', '/staff/seo', '/staff/places', '/staff/logs']) for (const [role, cookie] of [['admin', admin], ['finance', finance0]] as const) { const r = await get(p, { cookie }); ok(`${role}: ${p} answers 200 without an error`, r.status === 200 && !/Application error|Internal Server Error/.test(await r.text()), String(r.status)); }
 
   // ---- the beacon

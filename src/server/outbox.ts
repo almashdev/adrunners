@@ -1,6 +1,7 @@
 import 'server-only';
 import { FakeSender, runOutbox, sesConfig, sesSender, type MailSender, type Outcome, type OutboxRow } from '@almash/kit/email';
 import { env } from '@/lib/env';
+import { torontoOffset } from '@/lib/toronto';
 import { rpc } from './db';
 
 // The minute tick sends what is due (kit runOutbox, kit 0.3.0): every category goes through Amazon SES; daily caps,
@@ -19,7 +20,7 @@ export async function sendDue(now = Date.now()): Promise<{ sent: number; held: n
   const used = Number(due.sent_today.ses ?? 0);
   const outcomes: Outcome[] = await runOutbox(due.rows, due.from, { ses: primary }, {
     now, suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: used, sesDailyCap: due.daily_cap, sesEnabled: !!primary,
-    quiet: { from: 21, until: 8, offsetMinutes: -300 }
+    quiet: { from: 21, until: 8, offsetMinutes: torontoOffset(new Date(now)) }
   });
   await rpc('outbox_result', { p: outcomes.filter((o) => o.status !== 'held').map((o) => ({
     id: o.id, status: o.status, ...(o.status === 'sent' ? { provider: o.provider, message_id: o.messageId } : {}),

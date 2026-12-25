@@ -4,7 +4,7 @@ Shared by staff-core, staff-sales and staff-ops. Server: `src/server/mobile/staf
 
 ## Sign-in and the token
 - `StaffSignIn` opens the phone's own browser at `/sso/start?app=1&challenge=<S256>`. The hub signs the person in with two steps.
-  The site sends the browser to `adrunners://staff-sso?code=...`; `session.ts` trades code and verifier for a staff token.
+  The site sends the browser to `/app/staff-callback?code=...`, a link the app owns; `src/browser-signin.ts` (shared with the advertiser's Almash login) trades code and verifier for a staff token.
 - The token is in the Keychain or Keystore under `adrunners.staff.token`, apart from the advertiser token. It lasts 12 hours and
   ends at sign-out, when an Admin switches the person off, or when the hub says the person is no longer active.
 
@@ -24,7 +24,7 @@ import { dollars, day, when, statusWord } from './words';
 - `staffApi.read<T>(name, p)`: one door read by name (`STAFF_READS` in routes-staff.ts lists them, with admin_read or staff_read).
 - `staffApi.act(name, p)`: one write by the site's action name (`ACTIONS` in `src/server/staff-act.ts`, plus refund_ask,
   refund_decide, bank_lines_add, notify_save, terms_accept, release_seen_mark). The answer carries the site's own words.
-  For setting_set, send `kind` ('string', 'number' or 'boolean') as the site's form sends `_kind`.
+  For setting_set, send `kind` ('string', 'number', 'boolean' or 'object' for a list or group, as JSON text) as the site's form sends `_kind`.
 - `staffApi.me()`, `staffApi.home()`, `staffApi.live()`. The database decides who may do what (app.door).
 
 ## Example: a list screen and a detail screen

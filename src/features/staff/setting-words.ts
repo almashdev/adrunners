@@ -1,0 +1,149 @@
+/** Settings in the words an Admin uses: dollars and percents, one line per step, never cents, hundredths of a percent or JSON.
+ *  The app keeps the same file (apps/adrunners-native/src/screens/staff/ops/setting-words.ts); a test compares the two. */
+type Way = 'money' | 'percent' | 'percents' | 'tiers' | 'late' | 'prizes' | 'plan' | 'lines';
+const WAY: Record<string, Way> = {
+  referral_flat_cents: 'money', refund_finance_limit_cents: 'money', tip_min_cents: 'money', tip_max_cents: 'money', ledger_card_fee_cents: 'money', birthday_credit_cents: 'money', distributor_rate_per_1000_cents: 'money',
+  referral_percent_bp: 'percent', cancel_after_proof_refund_bp: 'percent', ledger_card_fee_bps: 'percent', ledger_print_share_bp: 'percent', tax_rate_bp: 'percent', tip_sales_share_bp: 'percent', discount_cap_bp: 'percent', route_doors_over_bp: 'percent',
+  tip_percents_bp: 'percents', bundle_tiers: 'tiers', reward_tiers: 'tiers', late_booking_tiers: 'late', game_prizes: 'prizes', social: 'plan', scan_blocked_hosts: 'lines'
+};
+const LABEL: Record<string, string> = {
+  referral_flat_cents: 'Referral partner fee per delivered and paid slot (new partners start with it)',
+  referral_percent_bp: 'Referral partner share, when an Admin picks a percentage',
+  cancel_after_proof_refund_bp: 'Refund on a cancellation after the proof is approved: the distribution part of what was paid',
+  ledger_card_fee_bps: 'Accounting: card processing fee booked on each card payment, as a percent',
+  ledger_card_fee_cents: 'Accounting: fixed card processing fee booked on each card payment',
+  ledger_print_share_bp: 'Accounting: the part of a slot price booked as printing revenue (the rest is distribution)',
+  refund_finance_limit_cents: 'Refunds above this amount wait for an Admin approval',
+  tax_rate_bp: 'Sales tax (HST) on slot bookings',
+  tip_max_cents: 'Largest tip',
+  tip_min_cents: 'Smallest tip',
+  tip_percents_bp: 'Tip choices, of the slot price before HST',
+  tip_sales_share_bp: 'Share of a tip for the salesperson (the distributors get the rest)',
+  bundle_tiers: 'Bundle saving by the number of slots in one campaign',
+  discount_cap_bp: 'Most a quote can be lowered by the bundle saving and a promo code together',
+  late_booking_tiers: 'Late booking: extra by the number of days left before the run',
+  reward_tiers: 'Repeat advertiser saving by paid slots in the last 12 months (30% at most)',
+  birthday_credit_cents: 'Rewards: the birthday credit ($0 for none)',
+  distributor_rate_per_1000_cents: 'Distributor pay per 1,000 doors delivered (new distributors start with it)',
+  route_doors_over_bp: 'How far the doors on a finished route may pass the plan',
+  game_prizes: 'Prizes of the discount game',
+  social: 'Content calendar: posts a week on each channel. Every post waits for a staff approval',
+  scan_blocked_hosts: 'Web addresses a QR code may not lead to, with everything under them. Short links hide where they go'
+};
+const HINT: Partial<Record<Way, string>> = {
+  percents: 'With a comma between them.',
+  tiers: 'One step on each line: slots or more = saving.',
+  late: 'One step on each line: days or fewer = extra.',
+  prizes: 'One prize on each line: words = value, chance. A higher chance is drawn more often.',
+  plan: 'One on each line. The plan day is the day of the month the next plan is written.',
+  lines: 'One address on each line.'
+};
+const LONG: readonly Way[] = ['tiers', 'late', 'prizes', 'plan', 'lines'];
+
+const pct = (bp: number): string => `${bp / 100}%`;
+const usd = (c: number): string => `$${c % 100 === 0 ? c / 100 : (c / 100).toFixed(2)}`;
+function toBp(s: string): number | null {
+  const m = /^(\d{1,3}(?:\.\d{1,2})?)\s*%?$/.exec(s.trim());
+  return m ? Math.round(Number(m[1]) * 100) : null;
+}
+function toCents(s: string): number | null {
+  const m = /^\$?\s*(\d[\d,]*(?:\.\d{1,2})?)$/.exec(s.trim());
+  return m ? Math.round(Number(m[1]!.replace(/,/g, '')) * 100) : null;
+}
+const rows = (s: string): string[] => s.split('\n').map((x) => x.trim()).filter(Boolean);
+/** "words = value", split at the last sign, so the words may hold one. */
+function pair(s: string): [string, string] | null {
+  const i = s.lastIndexOf('=');
+  return i > 0 ? [s.slice(0, i).trim(), s.slice(i + 1).trim()] : null;
+}
+const whole = (s: string, digits: number): number | null => (/^\d+$/.test(s) && s.length <= digits ? Number(s) : null);
+
+export const hasWords = (key: string): boolean => Object.hasOwn(WAY, key);
+export const settingLabel = (key: string, label: string): string => (Object.hasOwn(LABEL, key) ? LABEL[key]! : label);
+export const settingHint = (key: string): string | null => (hasWords(key) ? (HINT[WAY[key]!] ?? null) : null);
+export const manyLines = (key: string): boolean => hasWords(key) && LONG.includes(WAY[key]!);
+
+interface Prize { label: string; weight: number; percent_bp?: number; amount_cents?: number }
+interface Plan { enabled: boolean; per_week: Record<string, number>; plan_day: number }
+
+/** The saved value as the text in its field. */
+export function settingWords(key: string, v: unknown): string {
+  switch (WAY[key]) {
+    case 'money': return usd(Number(v));
+    case 'percent': return pct(Number(v));
+    case 'percents': return (v as number[]).map(pct).join(', ');
+    case 'tiers':
+    case 'late': return (v as Array<[number, number]>).map(([n, bp]) => `${n} = ${pct(bp)}`).join('\n');
+    case 'prizes': return (v as Prize[]).map((p) => `${p.label} = ${p.percent_bp !== undefined ? pct(p.percent_bp) : usd(p.amount_cents ?? 0)}, ${p.weight}`).join('\n');
+    case 'plan': {
+      const p = v as Plan;
+      return [`on = ${p.enabled ? 'yes' : 'no'}`, ...Object.entries(p.per_week).map(([c, n]) => `${c} = ${n}`), `plan day = ${p.plan_day}`].join('\n');
+    }
+    case 'lines': return (v as string[]).join('\n');
+    default: return String(v ?? '');
+  }
+}
+
+function readPrize(line: string): Prize | null {
+  const p = pair(line), i = p ? p[1].lastIndexOf(',') : -1;
+  if (!p || i < 1) return null;
+  const amount = p[1].slice(0, i).trim(), weight = whole(p[1].slice(i + 1).trim(), 4);
+  if (!weight) return null;
+  if (amount.startsWith('$')) { const c = toCents(amount); return c ? { label: p[0], weight, amount_cents: c } : null; }
+  const b = toBp(amount);
+  return b ? { label: p[0], weight, percent_bp: b } : null;
+}
+
+function readPlan(list: string[]): { value: unknown } | { error: string } {
+  const per: Record<string, number> = {};
+  let on = '', day = 0;
+  for (const l of list) {
+    const p = pair(l);
+    if (!p) return { error: 'Write one on each line, such as instagram = 3.' };
+    const k = p[0].toLowerCase(), n = whole(p[1], 2);
+    if (k === 'on') on = p[1].toLowerCase();
+    else if (k === 'plan day') day = n ?? 0;
+    else if (n === null) return { error: `${p[0]} needs a number of posts a week.` };
+    else per[k] = n;
+  }
+  if (on !== 'yes' && on !== 'no') return { error: 'Keep the line "on = yes" or "on = no".' };
+  if (day < 1 || day > 28) return { error: 'The plan day is a day of the month from 1 to 28.' };
+  return { value: { enabled: on === 'yes', per_week: per, plan_day: day } };
+}
+
+/** The text of a field back to the value the setting holds, or what is wrong with it in one sentence. */
+export function readWords(key: string, raw: string): { value: unknown } | { error: string } {
+  const list = rows(raw);
+  switch (WAY[key]) {
+    case 'money': { const c = toCents(raw); return c === null ? { error: 'Write an amount in dollars, such as $25 or $25.50.' } : { value: c }; }
+    case 'percent': { const b = toBp(raw); return b === null ? { error: 'Write a percent, such as 13% or 2.9%.' } : { value: b }; }
+    case 'percents': { const b = raw.split(',').map(toBp); return b.some((x) => !x) ? { error: 'Write percents with a comma between them, such as 10%, 15%, 20%.' } : { value: b }; }
+    case 'tiers':
+    case 'late': {
+      const out = list.map((l) => { const p = pair(l), n = p ? whole(p[0], 4) : null, b = p ? toBp(p[1]) : null; return n === null || b === null ? null : [n, b]; });
+      return out.length === 0 || out.includes(null) ? { error: 'Write one step on each line, such as 3 = 10%.' } : { value: out };
+    }
+    case 'prizes': {
+      const out = list.map(readPrize);
+      return out.length === 0 || out.includes(null) ? { error: 'Write one prize on each line, such as 10% off your first run = 10%, 35.' } : { value: out };
+    }
+    case 'plan': return readPlan(list);
+    case 'lines': {
+      const bad = list.length === 0 || list.some((x) => !/^[a-z0-9.-]+\.[a-z0-9-]+$/i.test(x));
+      return bad ? { error: 'Write one web address on each line, such as example.com.' } : { value: list.map((x) => x.toLowerCase()) };
+    }
+    default: return { error: 'That setting is not edited here.' };
+  }
+}
+
+/** One audit line in plain words: what was done, without ids or the name of the door it went through. */
+export function auditWords(action: string, subject: string | null): string {
+  const said = (s: string): string => s.replace(/[._]/g, ' ').trim();
+  const isId = subject !== null && (/^[0-9a-f-]{36}$/i.test(subject) || /^\d+$/.test(subject));
+  const thing = subject && !isId ? said(subject) : '';
+  const words = action.endsWith('_do') && thing ? thing : [said(action), thing].filter(Boolean).join(', ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Who did it: an investor signs in by a link, and the log keeps only an id for them. */
+export const auditWho = (by: string): string => (by.startsWith('investor:') ? 'An investor' : by);

@@ -1,3 +1,4 @@
+import { CATALOGUE, isEmailCode } from '@/emails/catalogue'
 import Link from 'next/link'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
@@ -36,7 +37,7 @@ export default async function LogsPage() {
         </Panel>
         <Panel title="Email outbox">
           {l.emails.length === 0 ? <p className="text-sm text-mid">No email yet.</p> : (
-            <Table head={['When', 'Email', 'Status', 'Sent by', 'Tries']}>{l.emails.map((e, i) => <tr key={i}><td className={td}>{when(e.at)}</td><td className={td}>{e.code ?? ''}</td><td className={td}>{e.status}{e.error ? `: ${e.error}` : ''}</td><td className={td}>{e.provider ?? ''}</td><td className={td}>{e.attempts}</td></tr>)}</Table>)}
+            <Table head={['When', 'Email', 'Status', 'Sent by', 'Tries']}>{l.emails.map((e, i) => <tr key={i}><td className={td}>{when(e.at)}</td><td className={td}>{e.code && isEmailCode(e.code) ? CATALOGUE[e.code].trigger : e.code ?? ''}</td><td className={td}>{e.status}{e.error ? `: ${e.error}` : ''}</td><td className={td}>{e.provider ?? ''}</td><td className={td}>{e.attempts}</td></tr>)}</Table>)}
         </Panel>
       </div>
     </>

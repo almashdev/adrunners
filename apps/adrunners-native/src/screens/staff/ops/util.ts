@@ -7,7 +7,7 @@ export function pathQuery(path: string, name: string): string {
   return '';
 }
 /** "$1,234.56" as the site's dollarsCents writes it (src/lib/money.ts). */
-export const dollarsCents = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${(cents / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+export const dollarsCents = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 export const centsToDollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : String(cents / 100));
 export const fileSize = (n: number): string => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`);
 export const opts = (o: Record<string, string>): Array<{ value: string; label: string }> => Object.entries(o).map(([value, label]) => ({ value, label }));
@@ -15,8 +15,8 @@ export const opts = (o: Record<string, string>): Array<{ value: string; label: s
 export const PARTNER_KINDS: Record<string, string> = { print_shop: 'Print shop', agency: 'Marketing agency', association: 'Business association or BIA', business: 'Local business', other: 'Other' };
 export const PAYOUT_METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' };
 export const BOOKING_STATUSES = ['requested', 'quoted', 'booked', 'artwork_ok', 'printed', 'delivered', 'cancelled'];
-export const MOVE_LABEL: Record<string, string> = { quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' };
-export const RUN_MOVE: Record<string, string> = { printing: 'Send to print', out: 'Out for delivery', done: 'Mark as done' };
+export const MOVE_LABEL: Record<string, string> = { requested: 'Back to requested', quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' };
+export const RUN_MOVE: Record<string, string> = { planned: 'Put it back', printing: 'Send to print', out: 'Out for delivery', done: 'Mark as done' };
 export const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' };
 export const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' };
 export const FEE_WORD: Record<string, string> = { accruing: 'earned once the slot runs and is paid', pending_approval: 'waiting for approval', approved: 'approved', paid: 'paid', reversed: 'not due', void: 'not due' };
@@ -36,7 +36,10 @@ export const RATE_KIND: Record<string, string> = { print_base: 'Print, dollars p
 export const partnerStatus = (s: string): string => (s === 'active' ? 'approved' : s === 'pending' ? 'new' : s);
 
 /** The setting's type, as the site's form sends it with setting_set. */
-export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' => (typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : 'string');
+export const settingKind = (v: unknown): 'string' | 'number' | 'boolean' | 'list' | 'object' =>
+  typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'number') ? 'list' : v !== null && typeof v === 'object' ? 'object' : 'string';
+/** A setting as the text in its field. A list of numbers is shown with commas, any other list or group of values as JSON, as on the site. */
+export const settingText = (v: unknown): string => (settingKind(v) === 'list' ? (v as number[]).join(', ') : settingKind(v) === 'object' ? JSON.stringify(v) : String(v ?? ''));
 /** The advertiser rows' title, as the site picks it. */
 export const advertiserName = (a: { business_name: string | null; contact_name: string | null; email: string | null }): string => a.business_name ?? a.contact_name ?? a.email ?? 'Closed account';
 /** Blocking details first (the site's sort on /staff/data-checks). */
@@ -60,10 +63,26 @@ export const NOTICE_TITLE: Record<string, string> = {
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
-  advertiser_payment_received: 'Payment received', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
-  advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible',
+  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
+  advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible', advertiser_change_run_moved: 'New run date',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
-  advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit'
+  advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit',
+  advertiser_landing_live: 'Your campaign page is live', advertiser_landing_changes: 'Your campaign page needs a change', advertiser_landing_enquiry: 'New enquiry from your page',
+  advertiser_results_first: 'Your first results', advertiser_results_second: 'Your results after three weeks'
 };
 
 export const ROLE_WORD: Record<string, string> = { admin: 'Admin', sales: 'Sales', ops: 'Operations', finance: 'Finance' };
+
+/** One run of the calendar (read 'runs_plan'; fill, fill_word and open_proofs are added by src/features/mobile/staff-view.ts). */
+export interface PlanRun { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; booked: number; asked: number; fill: string; fill_word: string; open_proofs: number; print: { status: string; late: boolean } | null }
+export const RUN_SHOW: ReadonlyArray<readonly [string, string]> = [['', 'All runs'], ['open', 'With open slots'], ['full', 'Full'], ['proofs', 'Proofs to finish'], ['print', 'At the printer']];
+/** The site's run filters (src/features/staff/runs-view.ts filterRuns). */
+export const runShown = (r: PlanRun, show: string): boolean => (show === 'open' ? r.status === 'planned' && r.booked < r.capacity : show === 'full' ? r.status === 'planned' && r.booked >= r.capacity
+  : show === 'proofs' ? r.open_proofs > 0 : show === 'print' ? !!r.print && ['sent', 'accepted', 'printed', 'shipped'].includes(r.print.status) : true);
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const monthName = (ym: string): string => `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ''} ${ym.slice(0, 4)}`;
+export function addMonths(ym: string, n: number): string {
+  const t = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + n;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`;
+}
+export const PROOF_SHORT: Record<string, string> = { none: 'Proof not sent', sent: 'Waiting for their approval', approved: 'Proof approved', changes: 'Changes asked' };

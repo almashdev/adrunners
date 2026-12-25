@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { matchRoute, MOBILE_ROUTES } from '@/features/mobile/contract';
 import { appFlowCookieName, readAppFlowCookie, readDoorBody, readStaffSignIn, STAFF_EXTRA_WRITES, STAFF_READS, STAFF_ROUTES, staffSsoReturn } from '@/features/mobile/routes-staff';
-import { adminOnlyBlocked, NAV, navFor } from '@/features/staff/nav';
+import { NAV, navFor, roleBlocked } from '@/features/staff/nav';
 import { SLUG } from '@/lib/env';
 
 const eq = (a: string, b: string) => a === b;
@@ -18,7 +18,7 @@ describe('native staff API (REQ-094)', () => {
     expect(STAFF_READS.call_target).toBeUndefined();
     expect(STAFF_READS.settings).toBe('admin_read');
     const all = ['0002_door', '0012_door_r1', '0015_advertiser_accounts_artwork', '0016_phone_texts', '0017_seo_admin', '0018_staff_tools', '0020_places', '0021_r44_port', '0026_quotes_pay_proofs', '0029_campaigns_terms_changes',
-      '0032_ledger', '0035_r48b_every_brand', '0047_unanswered_desk', '0048_reviews', '0049_incidents', '0055_referral_partners', '0056_distributor_payouts', '0057_reconciliation', '0060_whats_new_seen', '0063_payouts_airwallex']
+      '0032_ledger', '0035_r48b_every_brand', '0047_unanswered_desk', '0048_reviews', '0049_incidents', '0055_referral_partners', '0056_distributor_payouts', '0057_reconciliation', '0060_whats_new_seen', '0063_payouts_airwallex', '0093_lead_heat_jump', '0094_run_planning', '0095_print_partner', '0086_routes', '0091_results', '0092_waitlist', '0096_staff_desk', '0097_closed_link_and_hand_refunds', '0098_tips', '0088_staff_pages']
       .map((f) => readFileSync(`db/migrations/${f}.sql`, 'utf8')).join('\n');
     for (const [n, call] of Object.entries(STAFF_READS)) expect(all.includes(`'${call}:${n}'`), `${call}:${n}`).toBe(true);
     for (const n of STAFF_EXTRA_WRITES) expect(all.includes(`_do:${n}'`), n).toBe(true);
@@ -56,15 +56,18 @@ describe('native staff API (REQ-094)', () => {
     expect(staffSsoReturn('https://adrunners.example.test', { error: 'role' })).toBe('https://adrunners.example.test/app/staff-callback?error=role');
   });
   it('the staff menu is one list for the site and the app', () => {
-    expect(navFor('admin').length).toBe(NAV.length);
+    expect(navFor('admin').length).toBe(NAV.filter((n) => !n.roles || n.roles.includes('admin')).length);
     expect(navFor('sales').some((n) => n.admin)).toBe(false);
     expect(navFor('sales').map((n) => n.href)).toContain('/staff/social');
     expect(navFor('ops').map((n) => n.href)).not.toContain('/staff/accounting');
+    expect(STAFF_READS.print_photo).toBeUndefined();
     expect(navFor('finance').map((n) => n.href)).toContain('/staff/evidence');
-    expect(adminOnlyBlocked('sales', '/staff/settings')).toBe(true);
-    expect(adminOnlyBlocked('sales', '/staff/settings/x')).toBe(true);
-    expect(adminOnlyBlocked('admin', '/staff/settings')).toBe(false);
-    expect(adminOnlyBlocked('sales', '/staff/leads')).toBe(false);
+    expect(roleBlocked('sales', '/staff/settings')).toBe(true);
+    expect(roleBlocked('sales', '/staff/settings/x')).toBe(true);
+    expect(roleBlocked('admin', '/staff/settings')).toBe(false);
+    expect(roleBlocked('sales', '/staff/leads')).toBe(false);
+    for (const r of ['ops', 'finance']) { expect(roleBlocked(r, '/staff/visitors')).toBe(true); expect(navFor(r).map((n) => n.href)).not.toContain('/staff/visitors'); }
+    expect(roleBlocked('sales', '/staff/visitors')).toBe(false);
     expect(readFileSync('src/app/staff/layout.tsx', 'utf8')).toContain("from '@/features/staff/nav'");
   });
 });

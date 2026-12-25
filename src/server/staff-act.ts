@@ -1,11 +1,13 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
 import { e164 } from '@almash/kit/comms';
-import { payments } from '@/integrations/payments';
+import { payments, refundSent } from '@/integrations/payments';
 import { parseBankLines } from '@/lib/bank-lines';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
 import { door, type DoorCall, type DoorStaff } from './staff';
+import { readWords } from '@/features/staff/setting-words';
+import { sameShape } from '@/server/setting-shape';
 
 // The staff writes, shared by the site's form actions (src/server/actions/staff.ts, recon.ts) and the native app
 // (POST /api/m/v1/staff/do, src/server/mobile/staff.ts), so a rule lives in one place.
@@ -13,25 +15,47 @@ import { door, type DoorCall, type DoorStaff } from './staff';
 // form can ask for; the database decides who may do what and says no in plain words.
 export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbers?: readonly string[] }> = {
   booking_move: { call: 'staff_do', fields: ['id', 'to'] },
-  booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents'] },
+  booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents', 'assignee_staff_id'] },
   booking_note: { call: 'staff_do', fields: ['id', 'note'] },
   booking_quote: { call: 'staff_do', fields: ['id', 'amount', 'note'] },
   proof_send: { call: 'staff_do', fields: ['id', 'note'] },
   payment_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note'] },
+  held_payment_book: { call: 'staff_do', fields: ['id'] },
+  tip_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note'] },
+  tip_no_distributor: { call: 'staff_do', fields: ['id'] },
+  tip_staff_paid: { call: 'admin_do', fields: ['id', 'amount_cents', 'method', 'reference', 'paid_on'] },
+  refund_sent: { call: 'admin_do', fields: ['id', 'method', 'reference'] },
   change_decide: { call: 'staff_do', fields: ['id', 'approve', 'answer', 'amount', 'refund'] },
   booking_copy: { call: 'staff_do', fields: ['id', 'area_id', 'run_id', 'slot_type'] },
   promo_save: { call: 'admin_do', fields: ['id', 'active', 'code', 'label', 'percent', 'amount', 'ends', 'max_uses', 'first_run_only'] },
+  tracking_set: { call: 'staff_do', fields: ['id', 'url', 'target'] },
+  landing_move: { call: 'staff_do', fields: ['id', 'to', 'note'] },
+  waitlist_remove: { call: 'staff_do', fields: ['id'] },
   lead_status: { call: 'staff_do', fields: ['id', 'to'] },
   lead_take: { call: 'staff_do', fields: ['id'] },
   todo_close: { call: 'staff_do', fields: ['id'] },
   data_check_answer: { call: 'staff_do', fields: ['key', 'subject_id', 'answer', 'reason'] },
   todo_add: { call: 'staff_do', fields: ['title', 'due'] },
   alert_read: { call: 'staff_do', fields: ['id'] },
-  run_move: { call: 'ops_do', fields: ['id', 'to'] },
+  run_move: { call: 'ops_do', fields: ['id', 'to', 'anyway'] },
+  run_add: { call: 'ops_do', fields: ['area_id', 'run_date', 'capacity', 'anyway'] },
+  run_date_set: { call: 'ops_do', fields: ['id', 'run_date', 'reason', 'anyway'] },
+  run_skip: { call: 'ops_do', fields: ['id', 'to_run', 'reason'] },
+  supplier_save: { call: 'ops_do', fields: ['id', 'name', 'contact_name', 'email', 'phone', 'price_notes', 'charges_hst', 'terms_days', 'status'] },
+  print_order_new: { call: 'ops_do', fields: ['run_id', 'supplier_id'] },
+  print_order_save: { call: 'ops_do', fields: ['id', 'supplier_id', 'paper', 'due_on', 'deliver_to', 'note'] },
+  print_line_set: { call: 'ops_do', fields: ['id', 'quantity'] },
+  print_order_act: { call: 'ops_do', fields: ['id', 'what', 'note', 'anyway', 'cost_cents'] },
+  supplier_bill_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
   run_set: { call: 'ops_do', fields: ['id', 'capacity', 'notes'] },
   setting_set: { call: 'admin_do', fields: ['key', 'value'] },
   rate_set: { call: 'admin_do', fields: ['kind', 'key', 'value'] },
   area_set: { call: 'admin_do', fields: ['id', 'dist_mult', 'households', 'dwellings_houses', 'data_source', 'active'] },
+  page_publish: { call: 'staff_do', fields: ['live'] },
+  page_takedown: { call: 'admin_do', fields: ['id', 'on', 'reason'] },
+  plan_grant: { call: 'admin_do', fields: ['id', 'until', 'note'] },
+  plan_grant_end: { call: 'admin_do', fields: ['id'] },
+  page_settings: { call: 'admin_do', fields: ['price', 'items', 'ref_days', 'plans_on', 'pages_on', 'reserved', 'blocked_words'] },
   staff_active: { call: 'admin_do', fields: ['id', 'active'] },
   text_send: { call: 'staff_do', fields: ['thread', 'phone', 'body'] },
   thread_read: { call: 'staff_do', fields: ['id'] },
@@ -60,6 +84,10 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   distributor_link: { call: 'admin_do', fields: ['id'] },
   distributor_drop_add: { call: 'ops_do', fields: ['distributor_id', 'run_id', 'drop_on', 'doors', 'proof'] },
   distributor_drop_act: { call: 'ops_do', fields: ['id', 'what', 'reason'] },
+  route_save: { call: 'ops_do', fields: ['id', 'run_id', 'name', 'hood', 'instructions', 'streets', 'doors_planned', 'due_from', 'due_to', 'distributor_id'] },
+  route_cancel: { call: 'ops_do', fields: ['id'] },
+  route_review: { call: 'ops_do', fields: ['id', 'what', 'reason'] },
+  route_photo_share: { call: 'ops_do', fields: ['id', 'on'] },
   distributor_payout_prepare: { call: 'staff_do', fields: ['id', 'note'] },
   distributor_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
   distributor_payout_approve: { call: 'admin_do', fields: ['id'] },
@@ -93,43 +121,74 @@ export async function runAct(staff: DoorStaff, name: string, form: Fields): Prom
   if (name === 'setting_set') {
     // the value keeps the type the setting already has; the database refuses a change of type
     const raw = String(p.value ?? ''), kind = String(form.get('_kind') ?? 'string');
-    p.value = kind === 'number' ? Number(raw) : kind === 'boolean' ? raw === 'true' : raw;
-    if (kind === 'number' && !Number.isFinite(p.value as number)) return { ok: false, message: 'That setting needs a number.' };
+    p.value = kind === 'list' ? raw.split(',').map((x) => Number(x.trim() || NaN)) : kind === 'number' ? Number(raw) : kind === 'boolean' ? raw === 'true' : raw;
+    if (kind === 'words') { const r = readWords(String(p.key), raw); if ('error' in r) return { ok: false, message: r.error }; p.value = r.value; }
+    if (kind === 'number' && (!raw.trim() || !Number.isFinite(p.value as number))) return { ok: false, message: 'That setting needs a number.' };
+    if (kind === 'list' && !(p.value as number[]).every((x) => Number.isInteger(x) && x > 0)) return { ok: false, message: 'Write whole numbers with a comma between them.' };
+    if (kind === 'object') {
+      // a list or a group of values: it must read as JSON and keep the form it has now
+      try { p.value = JSON.parse(raw); } catch { return { ok: false, message: 'That list does not read. Check the brackets, commas and quotes.' }; }
+      try {
+        const old = (await door<{ settings: Array<{ key: string; value: unknown }> }>(staff, 'admin_read', 'settings')).settings.find((x) => x.key === p.key);
+        if (!old || !sameShape(old.value, p.value)) return { ok: false, message: 'Keep the same form as before: the same number of values in each line and the same names.' };
+      } catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
+    }
   }
   try {
     const out = await door<{ mail?: unknown } | null>(staff, spec.call, name, p);
     revalidatePath('/staff', 'layout');
     // a partner or distributor email the write asked for (0055, 0056); the write stands even when queueing fails
     if (out && typeof out === 'object' && 'mail' in out && !(await sendMail(out.mail))) return { ok: true, message: 'Saved. The email did not queue: send a new link from this page.' };
-    return { ok: true, message: 'Saved.' };
+    const told = out && typeof out === 'object' && 'told' in out ? Number((out as { told: unknown }).told) : 0;
+    return { ok: true, message: told > 0 ? `Saved. ${told === 1 ? '1 advertiser is' : `${told} advertisers are`} told by email.` : 'Saved.' };
   } catch (e) {
     return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' };
   }
 }
 
-interface Ready { ready: boolean; declined?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
+/** A lost connection, a timeout or a fault on the provider's side: nobody knows what happened to the request. */
+export const noAnswer = (e: unknown): boolean => {
+  const x = e as { name?: string; status?: number } | null, s = x?.status;
+  return typeof s === 'number' ? s >= 500 || s === 408 || s === 409 || s === 429 : ['TypeError', 'AbortError', 'TimeoutError'].includes(x?.name ?? '');
+};
+interface Ready { ready: boolean; declined?: boolean; by_hand?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
 
 /** Refunds: Finance or an Admin asks (within the Finance limit it goes at once); above the limit an Admin who did not
  *  ask approves. The database decides who may and how much; then the processor is asked and its answer recorded. */
 export async function runRefund(staff: DoorStaff, form: Fields): Promise<ActState> {
-  const decide = form.get('_action') === 'refund_decide';
-  const p = decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true' }
-    : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500) };
+  const act = String(form.get('_action') ?? ''), decide = act === 'refund_decide', again = act === 'refund_retry';
+  const p = again ? { id: String(form.get('id') ?? '') } : decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true' }
+    : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
   let r: Ready;
-  try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : 'refund_ask', p); }
+  try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : again ? 'refund_retry' : 'refund_ask', p); }
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
   revalidatePath('/staff', 'layout');
-  if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
-  try {
-    const out = await payments().adapter.refund({ paymentIntentId: r.intent_id ?? null, chargeId: r.charge_id ?? null, amountCents: r.amount_cents ?? 0, idempotencyKey: r.key ?? `refund:${r.ask_id}`, metadata: { reference: r.number ?? '', refund_ask_id: r.ask_id ?? '' } });
-    if (out.status !== 'failed' && out.status !== 'canceled') await rpc('refund_event', { p: { refund_id: out.id, status: out.status, amount: out.amountCents, intent_id: r.intent_id ?? null, charge_id: r.charge_id ?? null } });
-    await rpc('refund_result', { p: { id: r.ask_id, ok: out.status !== 'failed' && out.status !== 'canceled', error: out.failureReason } });
-    revalidatePath('/staff', 'layout');
-    return out.status === 'failed' || out.status === 'canceled' ? { ok: false, message: 'The payment provider refused the refund. Nothing was refunded.' } : { ok: true, message: 'Refund sent. The advertiser is emailed.' };
-  } catch {
-    await rpc('refund_result', { p: { id: r.ask_id, ok: false, error: 'The payment provider did not answer.' } }).catch(() => undefined);
-    return { ok: false, message: 'The payment provider did not answer, so nothing was refunded. Ask again in a moment.' };
+  if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : r.by_hand ? 'This was paid by hand, so an Admin sends the money back and records it here. The To do is made.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
+  const refused = async (why: string): Promise<ActState> => {
+    await rpc('refund_result', { p: { id: r.ask_id, ok: false, error: why } }).catch(() => undefined);
+    return { ok: false, message: 'The payment provider refused the refund. Nothing was refunded.' };
+  };
+  const unsure = { ok: false, message: 'The payment provider did not answer, so this refund may have gone out. Press Try the refund again: it is never made twice.' };
+  let out: Awaited<ReturnType<ReturnType<typeof payments>['adapter']['refund']>>;
+  // a second try first looks for the first one at the provider: a used request id can be answered with a refusal
+  const sent = again ? await refundSent(r.intent_id, r.ask_id, r.amount_cents ?? 0) : 'none';
+  const LOOK = { ok: false, message: 'This refund may have gone out the first time. Look at the payment in Airwallex: this page updates by itself when Airwallex reports the refund.' };
+  if (sent === 'unknown') return LOOK;
+  try { out = sent !== 'none' ? sent : await payments().adapter.refund({ paymentIntentId: r.intent_id ?? null, chargeId: r.charge_id ?? null, amountCents: r.amount_cents ?? 0, idempotencyKey: r.key ?? `refund:${r.ask_id}`, metadata: { reference: r.number ?? '', refund_ask_id: r.ask_id ?? '' } }); }
+  catch (e) {
+    // no answer is not a refusal: the money may be on its way, so the ask stays open and is sent again with the same key. On a
+    // second try a refusal made here and not by the provider ("greater than the charge") can mean that the first one went out.
+    if (noAnswer(e)) return unsure;
+    const x = e as { status?: unknown; code?: unknown } | null;
+    if (again && (typeof x?.status !== 'number' || x.code === 'duplicate_request')) return LOOK;
+    return refused('The payment provider refused it.');
   }
+  if (out.status === 'failed' || out.status === 'canceled') return refused(out.failureReason ?? 'The payment provider refused it.');
+  // the provider has it: a fault on our side now must not read as a refusal (its webhook records the refund as well)
+  try { await rpc('refund_event', { p: { refund_id: out.id, status: out.status, amount: out.amountCents, intent_id: r.intent_id ?? null, charge_id: r.charge_id ?? null, ask_id: r.ask_id ?? null } }); }
+  catch { return { ok: true, message: 'Refund sent. This page shows it in a few minutes.' }; }
+  revalidatePath('/staff', 'layout');
+  return { ok: true, message: out.status === 'succeeded' ? 'Refund sent. The advertiser is emailed.' : 'Refund sent. It waits for the bank, and this page updates when it goes through.' };
 }
 
 /** Paste bank statement lines (0057): read here, matched by the database. A row that cannot be read stops the paste. */

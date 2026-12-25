@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { buildEmail } from '@/emails/catalogue';
 import { NOTICE_TITLE } from '@/emails/catalogue';
 import { setting } from '@/lib/site-types';
+import { prefsLink } from './capture';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
 import { siteData } from './site';
@@ -33,8 +34,10 @@ export async function queueTermsEmails(audience: 'advertiser' | 'staff', version
   const site = await siteData();
   const origin = setting(site, 'site_origin');
   const code = audience === 'staff' ? 'staff_terms_updated' : 'advertiser_terms_updated';
-  const mail = buildEmail(code, { summary, url: `${origin}/terms` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
-  for (const to of emails) await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `terms:${audience}:${version}:${to}` });
+  for (const to of emails) {
+    const mail = buildEmail(code, { summary, url: `${origin}/terms` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: await prefsLink(code, to, origin) });
+    await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `terms:${audience}:${version}:${to}` });
+  }
 }
 
 export interface ChoiceResult { ok: boolean; message: string }
@@ -66,7 +69,7 @@ export async function remindDetailsAs(s: DoorStaff, id: string, subject: 'advert
     try {
       const site = await siteData();
       const origin = setting(site, 'site_origin');
-      const mail = buildEmail('advertiser_data_check', { name: r.name, items: r.items.join('\n'), url: `${origin}/account` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
+      const mail = buildEmail('advertiser_data_check', { name: r.name, items: r.items.join('\n'), url: `${origin}/account` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: await prefsLink('advertiser_data_check', r.to, origin) });
       queued = await rpc<string | null>('email_queue', { p_to: r.to, p_code: 'advertiser_data_check', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `datacheck:${createHash('sha256').update(r.to).digest('hex').slice(0, 16)}:${r.day}` });
     } catch {
       await undoReminder(s, id, subject);

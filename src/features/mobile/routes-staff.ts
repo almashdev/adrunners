@@ -12,20 +12,21 @@ export const STAFF_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/staff/do', auth: 'staff', perMinute: 30, what: 'One staff write through the same action list as the site' }
 ];
 
-export type DoorRead = 'admin_read' | 'staff_read';
+export type DoorRead = 'admin_read' | 'staff_read' | 'ops_read';
 /** Every door read the app may ask for, with its call kind. The database still decides who may (app.door). Left out on
  *  purpose: staff_read:export (a full data export stays on the site, where it is audited as an export) and
  *  staff_read:call_target (it returns a phone number; calls go through the hub phone, never through the app's API). */
 export const STAFF_READS: Readonly<Record<string, DoorRead>> = Object.fromEntries([
-  ...['settings', 'terms'].map((n) => [n, 'admin_read'] as const),
-  ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'booking', 'bookings', 'calls', 'changes', 'data_checks', 'dispute_kit', 'disputes',
-    'distributor', 'distributor_bank', 'distributors', 'evidence', 'incidents', 'industries', 'leads', 'logs', 'notify', 'orders', 'overview', 'places', 'promos',
-    'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'runs', 'seo', 'social', 'terms_pending', 'thread', 'threads', 'todos',
-    'unanswered', 'versions', 'visitors', 'whoami'].map((n) => [n, 'staff_read'] as const)
+  ...['settings', 'staff_pages', 'terms'].map((n) => [n, 'admin_read'] as const),
+  ...['routes', 'route'].map((n) => [n, 'ops_read'] as const),
+  ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'booking', 'booking_results', 'bookings', 'calls', 'changes', 'data_checks', 'desk', 'dispute_kit', 'disputes',
+    'distributor', 'distributor_bank', 'distributors', 'evidence', 'incidents', 'industries', 'jump', 'leads', 'logs', 'nav_counts', 'notify', 'orders', 'overview', 'places', 'print_order', 'print_orders', 'promos',
+    'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'results', 'run', 'runs', 'runs_plan', 'seo', 'social', 'supplier_bills', 'suppliers', 'terms_pending', 'thread', 'threads', 'tips', 'todos',
+    'unanswered', 'versions', 'visitors', 'waitlist', 'whoami'].map((n) => [n, 'staff_read'] as const)
 ]);
 
 /** Writes that are not in the site's form action list (src/server/staff-act.ts ACTIONS) but that staff pages make. */
-export const STAFF_EXTRA_WRITES = ['refund_ask', 'refund_decide', 'bank_lines_add', 'notify_save', 'terms_accept', 'release_seen_mark'] as const;
+export const STAFF_EXTRA_WRITES = ['refund_ask', 'refund_decide', 'refund_retry', 'bank_lines_add', 'notify_save', 'terms_accept', 'release_seen_mark'] as const;
 
 export type Prim = string | number | boolean | null;
 /** `{ name, p }` for /staff/read and /staff/do: a short snake_case name and a flat object of at most 60 plain values. Strings

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import brand from '../../apps/adrunners-native/brand.json'
-import { APP_ID, APP_PREFIXES, appleAssociation, assetLinks } from '@/features/mobile/app-links'
+import { APP_EXACT, APP_ID, APP_PREFIXES, appleAssociation, assetLinks } from '@/features/mobile/app-links'
 
 test('the Apple file needs a real ten character Team ID and names the app', () => {
   expect(appleAssociation(undefined)).toBeNull()
@@ -20,4 +20,8 @@ test('the Android file needs well formed SHA-256 fingerprints', () => {
   expect(l[0]!.target.sha256_cert_fingerprints).toEqual([fp])
 })
 
-test('the Android prefixes in brand.json are the same list', () => { expect([...APP_PREFIXES]).toEqual(brand.linkPrefixes) })
+test('the Android prefixes in brand.json are the same list', () => { expect([...APP_PREFIXES]).toEqual(brand.linkPrefixes); expect([...APP_EXACT]).toEqual(brand.linkExact) })
+test('the Almash login stays in the browser that began it: the app opens /account, never /account/almash', () => {
+  expect(APP_EXACT).toContain('account')
+  expect(APP_PREFIXES.some((p) => '/account/almash/callback'.startsWith(`/${p}`))).toBe(false)
+})

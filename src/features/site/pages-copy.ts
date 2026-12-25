@@ -102,4 +102,26 @@ export const CAREERS = {
   none: 'No AdRunners roles are open right now.', failed: 'The list of open roles could not be loaded just now.',
   noneBody: 'Roles across the Almash group are listed on the central careers page.', allCta: 'See all Almash careers',
 }
+export const DELIVER = {
+  tag: 'Deliver with us', title: 'Get paid to walk your neighbourhood',
+  lead: 'Hang door hangers and flyers on a route near you. You see the doors and the pay before you say yes.',
+  calcTitle: 'What could you earn?', calcNote: 'An example at our standard rate, not a promise. Your own rate is agreed before you start, and you are paid for the doors we confirm.',
+  workTitle: 'What the work is', needTitle: 'What you need', faqTitle: 'Questions', apply: 'Apply to deliver', closed: 'No delivery roles are open right now. The central careers page lists every role.', closedCta: 'See all careers',
+  work: [
+    ['Say yes to a route', 'We email you a route with its streets, its doors and its days. Accept it, or give it back with a reason.'],
+    ['Walk it', 'Hang one piece on each door handle. Skip every door with a no flyers or no junk mail sign.'],
+    ['Take photos as you go', 'Your phone page counts them for you and keeps them safe when the signal drops.'],
+    ['Finish and get paid', 'Type your door count. We check the route, then it goes on your pay statement.'],
+  ] as Array<[string, string]>,
+  need: ['A phone with a camera and an email address', 'Good shoes and a bag for the door hangers', 'Care with people\'s homes: walkways only, gates closed behind you', 'An honest count: every route is checked against its photos'],
+  careersLink: 'Want to deliver door hangers? See what it pays',
+}
+export const deliverFaq = (rate: string) => [
+  { question: 'How much does it pay?', answer: `Our standard rate is ${rate} for 1,000 doors. Your own rate is agreed before you start and shown on your private page.` },
+  { question: 'When am I paid?', answer: 'After each route a person checks your photos and your count, and the doors go on your pay statement. We then pay you by e-Transfer, cheque or bank transfer.' },
+  { question: 'Can I say no to a route?', answer: 'Yes. You see the area, the doors, the days and the pay first. Tell us why you cannot do it and it goes to someone else.' },
+  { question: 'What about doors with a no flyers sign?', answer: 'Skip them, always. The same goes for no junk mail and no soliciting signs. Do not count those doors.' },
+  { question: 'Do you follow where I am?', answer: 'No. Your phone notes the place when you start a route and when you take a photo, and only if you allow it. Nothing is noted in between.' },
+  { question: 'Do I need an app?', answer: 'No. Your route opens in the browser on your phone from the link in your email.' },
+]
 export const CONTACT_PAGE = { tag: 'Contact', title: 'Contact AdRunners' }

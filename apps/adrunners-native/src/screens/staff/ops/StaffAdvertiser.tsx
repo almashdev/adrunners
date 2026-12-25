@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P } from '../../../ui';
+import { Columns, Note, P, Row } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -21,7 +21,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
   return (
     <OpsPage path={`/staff/advertisers/${id}`} title="Advertiser" load={() => staffApi.read<Adv>('advertiser', { id })}>
       {(a, reload, me) => (
-        <View style={{ gap: space.m }}>
+        <Columns gap={space.m}>
           <Note kind="warn">You are viewing this account as the advertiser sees it. Nothing here can be changed, and this view is logged.</Note>
           <Panel title={advertiserName({ business_name: a.business_name, contact_name: a.name, email: a.email })}>
             <Facts rows={[['Name', a.name], ['Email', a.email], ['Phone', a.phone], ['Postal code', a.postal_code], ['Account', a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'], ['Since', when(a.created_at)]]} />
@@ -29,11 +29,8 @@ export function StaffAdvertiser({ params }: RouteProps) {
           <DataCheckCard issues={a.data_checks} subject="advertiser" id={a.id} canRemind={!!a.email && !a.blocked} reload={reload} />
           <Panel title="Slot requests">
             {a.bookings.length === 0 ? <P quiet>No slot requests.</P> : a.bookings.map((b) => (
-              <View key={b.id} style={{ gap: space.xs }}>
-                <Button kind="quiet" title={`${b.number}, ${b.area ?? ''} ${b.run_date ? day(b.run_date) : ''}`.trim()} onPress={() => go(`/staff/bookings/${b.id}`)} />
-                <View style={{ flexDirection: 'row' }}><StaffBadge status={b.status} /></View>
-                <P quiet>{`${b.slot_type}${b.quantity ? `, ${b.quantity}` : ''}. ${b.quote_cents ? `Price ${dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}. ` : ''}Paid ${dollarsCents(b.paid_cents)}. ${when(b.created_at)}`}</P>
-              </View>))}
+              <Row key={b.id} title={[b.number, b.area, b.run_date ? day(b.run_date) : null].filter(Boolean).join(', ')} badge={<StaffBadge status={b.status} />} onPress={() => go(`/staff/bookings/${b.id}`)}
+                detail={`${b.slot_type}${b.quantity ? `, ${b.quantity}` : ''}. ${b.quote_cents ? `Price ${dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}. ` : ''}Paid ${dollarsCents(b.paid_cents)}. ${when(b.created_at)}`} />))}
           </Panel>
           <Panel title="Updates they received">
             {a.notices.length === 0 ? <P quiet>None.</P> : a.notices.map((n, i) => <Line key={i} sub={when(n.at)}>{`${NOTICE_TITLE[n.code] ?? 'Update'}${n.number ? `, ${n.number}` : ''}`}</Line>)}
@@ -50,7 +47,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
               <P quiet>Paste the id of this business's other record. Its slot requests, payments and documents move here, and the other record is closed.</P>
               <ActForm title="Merge it into this one" action="advertiser_merge" extra={{ into: a.id }} fields={[{ name: 'from', label: 'Id of the duplicate', required: true, max: 36 }]} onDone={reload} />
             </Panel>) : null}
-        </View>)}
+        </Columns>)}
     </OpsPage>
   );
 }

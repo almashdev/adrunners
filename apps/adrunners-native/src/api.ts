@@ -26,6 +26,7 @@ export function createApi(base: string, build: number, getToken: () => Promise<s
     meta: () => get<Meta>('/meta'),
     signIn: (email: string, password: string, platform: 'ios' | 'android', device: string) => post<{ token: string; expires_in_days: number }>('/auth/sign-in', { email, password, platform, device }),
     signOut: () => post<Record<string, never>>('/auth/sign-out', {}),
+    signOutEverywhere: () => post<Record<string, never>>('/account/sign-out-everywhere', {}),
     me: () => get<Me>('/me'),
     bookings: () => get<{ rows: Booking[] }>('/bookings'),
     booking: (number: string) => get<Booking>(`/bookings/${seg(number)}`),

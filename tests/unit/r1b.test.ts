@@ -30,8 +30,8 @@ describe('advertiser session cookie', () => {
   it('opens what it sealed, and nothing that was changed or has expired', async () => {
     const { sealAccount, openAccount } = await import('@/server/account');
     const id = '00000000-0000-4000-8000-000000000001';
-    const v = sealAccount(id, Date.parse('2026-11-13T00:00:00Z'));
-    expect(openAccount(v, Date.parse('2026-11-14T00:00:00Z'))).toBe(id);
+    const v = sealAccount(id, 3, Date.parse('2026-11-13T00:00:00Z'));
+    expect(openAccount(v, Date.parse('2026-11-14T00:00:00Z'))).toEqual({ id, session: 3 });
     expect(openAccount(v, Date.parse('2027-01-01T00:00:00Z'))).toBeNull();
     const [payload, mac] = v.split('.');
     const forged = Buffer.from(JSON.stringify({ u: '00000000-0000-4000-8000-000000000002', x: 9999999999 })).toString('base64url');
@@ -45,19 +45,19 @@ describe('advertiser session cookie', () => {
 describe('advertiser sign-in adapters', () => {
   it('fake: sign up, confirm once, password, reset', async () => {
     const a = new FakeAuth();
-    expect((await a.signUp('pat@example.test', 'short', 'Pat')).ok).toBe(false);
-    const up = await a.signUp('pat@example.test', 'a-long-password', 'Pat');
+    const up = await a.signUp('pat@example.test', 'Pat');
     expect(up.ok).toBe(true);
     expect((await a.password('pat@example.test', 'a-long-password')).ok).toBe(false);   // not confirmed yet
     const token = up.ok ? up.value.tokenHash : '';
     expect((await a.verify(token, 'recovery')).ok).toBe(false);                          // wrong kind spends the token
-    const up2 = await a.signUp('pat@example.test', 'a-long-password', 'Pat');
+    const up2 = await a.signUp('pat@example.test', 'Pat');
     const s = await a.verify(up2.ok ? up2.value.tokenHash : '', 'signup');
     expect(s.ok).toBe(true);
     expect((await a.verify(up2.ok ? up2.value.tokenHash : '', 'signup')).ok).toBe(false); // once only
+    if (s.ok) { expect(s.value.firstProof).toBe(true); expect((await a.setPassword(s.value.accessToken, 'a-long-password')).ok).toBe(true); }
     expect((await a.password('pat@example.test', 'a-long-password')).ok).toBe(true);
     expect((await a.password('pat@example.test', 'wrong')).ok).toBe(false);
-    expect((await a.signUp('pat@example.test', 'another-long-one', 'Pat')).ok).toBe(false);
+    expect((await a.signUp('pat@example.test', 'Pat')).ok).toBe(false);
     expect((await a.recovery('nobody@example.test'))).toEqual({ ok: true, value: null });
     if (s.ok) { expect((await a.setPassword(s.value.accessToken, 'brand-new-password')).ok).toBe(true); expect((await a.password('pat@example.test', 'brand-new-password')).ok).toBe(true); }
   });
@@ -67,8 +67,9 @@ describe('advertiser sign-in adapters', () => {
       [200, { access_token: 'at', user: { id: 'u1', email: 'Pat@Example.test', email_confirmed_at: '2026-11-01T00:00:00Z', user_metadata: { name: 'Pat' } } }], [400, { error_code: 'invalid_credentials' }], [403, { error_code: 'otp_expired' }]];
     const f = (async (url: string, init: RequestInit) => { seen.push({ url, auth: (init.headers as Record<string, string>).authorization!, body: JSON.parse(String(init.body ?? '{}')) as Record<string, unknown> }); const [status, body] = answers.shift()!; return new Response(JSON.stringify(body), { status }); }) as unknown as typeof fetch;
     const a = goTrue({ url: 'http://auth.internal:9999/', serviceKey: 'service-key', google: true }, f);
-    expect(await a.signUp('pat@example.test', 'a-long-password', 'Pat')).toEqual({ ok: true, value: { tokenHash: 'h1' } });
+    expect(await a.signUp('pat@example.test', 'Pat')).toEqual({ ok: true, value: { tokenHash: 'h1' } });
     expect(seen[0]).toMatchObject({ url: 'http://auth.internal:9999/admin/generate_link', auth: 'Bearer service-key', body: { type: 'signup', email: 'pat@example.test' } });
+    expect(String(seen[0]!.body.password).length).toBeGreaterThan(40);   // a password nobody knows
     expect(await a.magicLink('new@example.test')).toEqual({ ok: true, value: { tokenHash: 'h2', kind: 'signup' } });   // no account yet: made, confirmed by the link
     const s = await a.password('pat@example.test', 'x');
     expect(s).toMatchObject({ ok: true, value: { accessToken: 'at', user: { id: 'u1', email: 'pat@example.test', name: 'Pat' } } });

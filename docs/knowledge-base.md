@@ -20,8 +20,8 @@ AdRunners sells door hanger and flyer ad slots to local businesses in the Greate
 |---|---|---|
 | Admin | Everything, Settings | Everything |
 | Sales | Overview, slot requests, leads, To do, runs, visitors, alerts, guide | Slot bookings, leads, To-dos |
-| Operations | Same pages as Sales | Also moves runs and sets run capacity |
-| Finance | Same pages as Sales | Reads only (closes To-dos and alerts) |
+| Operations | Same pages as Sales, without Visitors | Also moves runs and sets run capacity |
+| Finance | Same pages as Sales, without Visitors | Reads only (closes To-dos and alerts) |
 
 Staff sign in at the Almash hub with two steps (`/sso/start`, `/sso/callback`, `/sso/logout`). Hub role `operations` maps to `ops` here. Switching a person off in Settings ends access on the next request.
 
@@ -32,6 +32,8 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 | Thing | Place |
 |---|---|
 | Public site (imported, kept) | `src/app/(site)`, `src/features/site` |
+| Domain switch | `src/lib/domain.ts` (`DEFAULT_DOMAIN`, env `SITE_DOMAIN`), `apps/adrunners-native/brand.json`, `scripts/set-domain.mjs`, `docs/hosting/domain-switch.md`, the box in Settings |
+| Discount games | `src/features/games` (kit games, our look in `games.css`, sounds in `cues.ts`), `POST /api/game` |
 | Slot request form | `src/features/request`, `/request`, `POST /api/lead`, `src/server/capture.ts`, `app.capture` |
 | Rate card and the estimate maths | `app.rate`, `app.area.dist_mult`, `app.setting`, `src/lib/pricing.ts` (one implementation, browser and server) |
 | Runs, capacity, exclusivity, status flows | `db/migrations/0008`, `0009`; `app.run_check`, `app.slot_booking_guard`, `app.status_flow` |
@@ -60,7 +62,14 @@ Advertisers sign in at `/sign-in` (password, emailed link, Google once switched 
 | Content calendar | `app.social_post`, `app.social_plan_make`, `app.social_job`; `/staff/social` (setting `social`) |
 | Birthday credit, view as, merge, exports, receipts | `app.rewards_job`, `app.advertiser_rewards`, `app.staff_advertiser`, `app.advertiser_merge`, `app.export_rows`, `app.receipt_for`; `/staff/advertisers`, `/staff/export/<kind>`, `/api/receipt`, `/api/account/export` |
 | Public keys at run time | `src/lib/public-env.ts`, `GET /api/public-config`; never `process.env.NEXT_PUBLIC_` in source (a unit test and a CI build marker check) |
-| Design kit and its check | motion tokens, press, skeleton and logo line-draw in `src/app/globals.css`, `src/features/site/Skeleton.tsx`, `LogoDraw.tsx`, `MotionToggle.tsx`, `scripts/check-design.mjs` |
+| Design kit and its check | motion tokens, press, skeleton and scroll reveals in `src/app/globals.css`, `src/features/site/Skeleton.tsx`, `Motion.tsx` (scroll reveals and counts), `MotionToggle.tsx`, `scripts/check-design.mjs` |
+| Counted QR codes, campaign pages, results | `0089` to `0091`: `app.scan_link`, `app.result_day`, `app.landing_page`, `app.landing_enquiry`; `src/server/results.ts`, `src/features/results`, `src/features/landing`; `/q/<code>`, `/c/<slug>`, `/staff/results`, the results section of `/my-request/<token>` |
+| Hanger designer | `src/features/design/engine.ts` (one layout for the preview, the app and the print PDF), `model.ts` (start designs, the reader), `src/server/design.ts`, `/design`; letter shapes made by `scripts/hanger-glyphs.py` |
+| Waitlist | `0092`: `app.waitlist`, `app.waitlist_tick`; `src/server/waitlist.ts`, `src/features/waitlist`, `/waitlist/<token>` |
+| Sign in with Almash (advertisers) | kit `customer-login`; `src/server/almash-login.ts`, `/account/almash/start` and `/callback`, `/app/account-callback` and `POST /api/m/v1/auth/almash` for the app. It opens the session the way the emailed link does; an address first proven by a sign-in gets a random password and its other sessions end (`firstProof` in `src/integrations/auth`) |
+| Distributor links and phones | `0101`: `app.push_device.link_hash`; a replaced, revoked or closed private link takes its phones off the alerts |
+| Staff pages and plans | `0088`: `app.personal_page`, `app.plan_*`, `app.page_credit`, `app.page_route`; `src/server/staff-pages.ts`, `src/server/page-host.ts`, `src/features/staff-pages`; `/p/<handle>`, `/staff/my-page`, `/staff/staff-pages`, own domains through `src/proxy.ts` to `/own-page/<handle>` and `/internal/tls-allowed`; app: `src/server/mobile/pages.ts`, `apps/adrunners-native/src/screens/pages` |
+| Staff changes pushed by the hub | `POST /internal/v1/staff/sync` and `/staff/revoke` (`src/server/internal.ts`, `app.staff_sync`, `app.staff_revoke`, `0099`) |
 | Checks | `scripts/check-text.sh`, `scripts/check-migrations.mjs`, `scripts/test-db.sh`, `tests/unit`, `scripts/smoke.ts`, `tests/e2e` (Playwright, run by `scripts/e2e.ts`; both start the stack in `scripts/stack.ts`) |
 
 ## Settings (Admin > Settings; all rows of `app.setting`)
@@ -70,7 +79,7 @@ Brand (name, origin, support email, reply promise; the phone number is set by th
 ## Tables, buckets, jobs (for the cutover plan)
 
 - The old site had no database, no buckets and no scheduled jobs. It used Vercel hosting, Vercel Analytics and Speed Insights (removed), the hub contact endpoint (replaced by this app's own capture) and the hub blog feed (kept, now sanitised).
-- Now: schema `app` (platform, leads, alerts, phone, search console, settings, areas, runs, advertisers, slot bookings, notes, search terms), schema `internal_api` (views). Jobs on the tick: notices, outbox and texts every minute; notify_digests every 10 minutes; rewards 08:10, disputes 08:15, social_plan 10:00 daily; booking_followups daily at 9:30; hub_line every 15 minutes; gsc every 30; indexnow every hour; runs_plan, run_due, purges and the waiting-requests email once a day. One job by hand: `POST /api/tick?job=<name>`.
+- Now: schema `app` (platform, leads, alerts, phone, search console, settings, areas, runs, advertisers, slot bookings, notes, search terms), schema `internal_api` (views). Jobs on the tick: notices, outbox and texts every minute; notify_digests every 10 minutes; rewards 08:10, disputes 08:15, social_plan 10:00 daily; booking_followups daily at 9:30; page_plans (renewals, plans that end, their emails) and page_domains (DNS of own domains) every 5 minutes; hub_line every 15 minutes; gsc every 30; indexnow every hour; runs_plan, run_due, purges and the waiting-requests email once a day. One job by hand: `POST /api/tick?job=<name>`.
 - Buckets: none. Artwork files are in the folder `STORAGE_DIR` on the server (keys `artwork/<yyyy>/<mm>/<uuid>.<ext>`), listed in `app.artwork_file`.
 - Cutover A (domain to the Almash server): DNS only. Cutover B (data): nothing to copy, the old site kept no data.
 
@@ -82,4 +91,5 @@ Brand (name, origin, support email, reply promise; the phone number is set by th
 | R2 part 1 | Quotes paid online (kit payments, Stripe), proofs, refunds with Admin approval, notices by email with urgent texts and in-page updates | `docs/releases/r2.md` |
 | R48 port | In-house ledger and Accounting, native app and its API, run-time public keys, design kit and check, skeleton screens, sign-in hardening, BIMI logo | `docs/releases/r48-port.md`; schema 0034; next: `docs/handoff/NEXT.md` |
 | R48b | Email choices, updated terms, data checks, fee evidence and dispute kit, content calendar, birthday credit, view as, merge, exports, receipts | `docs/releases/r48b.md`; schema 0036; not built: tips and staff perks (R3), web push |
+| Dec 25 | Routes, QR codes, campaign pages, designer, waitlist, run calendar, print partner, staff desk, tips, staff pages and plans, Almash login, live map, agents | `docs/releases/2026-12-25-complete.md`; migrations 0084 to 0103 |
 | R2 part 2 | Campaigns and bundles, late booking, promo codes, e-signed terms and the document store, saved cards, payments by hand with a balance chase, change requests, extra runs and cancellations by tier, delete my account, discount game, staff digests, `/bundles` | `docs/releases/r2.md`; schema 0030; next: the rest of R2 (view-as, account merge, exports, PDF invoices, web push), then R2a apps |

@@ -1,27 +1,33 @@
-import type { Portal } from '@almash/kit/native-app/PortalShell';
-import { BRAND } from '../../brand';
+import type { AppPortal } from '../../Shell';
 import { DistributorHome, PartnerAccount, ReferralHome } from './Partner';
 import { InvestorAccount, InvestorDocuments, InvestorHome, InvestorUpdates } from './Investor';
+import { PrinterHome } from './PrintJob';
+import { DistributorRoutesHome } from './Routes';
 import { heldKinds } from './session';
 
 // The investor, referral partner and distributor portals. Each is shown only when this phone holds that person's session or link
 // (src/screens/partner/session.ts), so one phone can switch between them without signing out.
 const NO_ROUTE = { path: '', params: {} };
-export const partnerPortals = (): Portal[] => [
-  { id: 'investor', label: 'Investor', role: 'investor', tabs: [
-    { id: 'home', label: 'Dashboard', render: () => <InvestorHome {...NO_ROUTE} /> },
-    { id: 'documents', label: 'Documents', render: () => <InvestorDocuments {...NO_ROUTE} /> },
-    { id: 'updates', label: 'Updates', render: () => <InvestorUpdates {...NO_ROUTE} /> },
-    { id: 'account', label: 'Account', render: () => <InvestorAccount /> }
+export const partnerPortals = (): AppPortal[] => [
+  { id: 'investor', label: 'Investor', role: 'investor', icon: 'trending-up', tabs: [
+    { id: 'home', label: 'Dashboard', icon: 'layout-grid', render: () => <InvestorHome {...NO_ROUTE} /> },
+    { id: 'documents', label: 'Documents', icon: 'folder', render: () => <InvestorDocuments {...NO_ROUTE} /> },
+    { id: 'updates', label: 'Updates', icon: 'bell', render: () => <InvestorUpdates {...NO_ROUTE} /> },
+    { id: 'account', label: 'Account', icon: 'circle-user', render: () => <InvestorAccount /> }
   ] },
-  { id: 'referral', label: 'Referral partner', role: 'referral', tabs: [
-    { id: 'page', label: `${BRAND.name} page`, render: () => <ReferralHome /> },
-    { id: 'account', label: 'Account', render: () => <PartnerAccount kind="referral" /> }
+  { id: 'referral', label: 'Referral partner', role: 'referral', icon: 'handshake', tabs: [
+    { id: 'page', label: 'My page', icon: 'handshake', render: () => <ReferralHome /> },
+    { id: 'account', label: 'Account', icon: 'circle-user', render: () => <PartnerAccount kind="referral" /> }
   ] },
-  { id: 'distributor', label: 'Distributor', role: 'distributor', tabs: [
-    { id: 'statement', label: 'Statement', render: () => <DistributorHome part="statement" /> },
-    { id: 'bank', label: 'Bank account', render: () => <DistributorHome part="bank" /> },
-    { id: 'account', label: 'Account', render: () => <PartnerAccount kind="distributor" /> }
+  { id: 'distributor', label: 'Distributor', role: 'distributor', icon: 'footprints', tabs: [
+    { id: 'routes', label: 'Routes', icon: 'route', render: () => <DistributorRoutesHome /> },
+    { id: 'statement', label: 'Statement', icon: 'receipt', render: () => <DistributorHome part="statement" /> },
+    { id: 'bank', label: 'Bank account', icon: 'landmark', render: () => <DistributorHome part="bank" /> },
+    { id: 'account', label: 'Account', icon: 'circle-user', render: () => <PartnerAccount kind="distributor" /> }
+  ] },
+  { id: 'printer', label: 'Printer', role: 'printer', icon: 'printer', tabs: [
+    { id: 'order', label: 'Print order', icon: 'file-text', render: () => <PrinterHome /> },
+    { id: 'account', label: 'Account', icon: 'circle-user', render: () => <PartnerAccount kind="printer" /> }
   ] }
 ];
 /** Partner roles this phone holds a session or link for. */

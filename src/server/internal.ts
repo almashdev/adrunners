@@ -3,7 +3,8 @@ import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, createInternalHandler, par
 import { env, SLUG } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
 import { rpc, Refusal } from './db';
-import { hubKeys, ROLE_LABEL, ROLES } from './staff';
+import { liveMap } from './live-map';
+import { HUB_ROLE_MAP, hubKeys, ROLE_LABEL, ROLES } from './staff';
 
 // Internal API v1 for the Almash hub (kit internal: signature, actor, rate limit, envelope). The reads are the views
 // of schema internal_api, one page per call. No payments yet in R1, so the money reads answer with zeros.
@@ -19,6 +20,7 @@ const list = (view: string, filter: (ctx: RouteContext) => Record<string, unknow
   }
 });
 const pad = (n: number) => String(n).padStart(4, '0');
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const zeroMoney = { currency: 'CAD', gross_cents: 0, refunds_cents: 0, fees_cents: 0, net_cents: 0, payouts_cents: 0, outstanding_cents: 0, orders_count: 0, average_order_cents: 0, by_method: {} };
 const day = (v: string | null): string => { if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new ApiFailure(400, 'bad_request', 'from and to are days: YYYY-MM-DD.'); return v; };
 
@@ -51,6 +53,8 @@ const routes: Record<string, Route> = {
   'GET /alerts': list('alerts', (c) => ({ open: c.url.searchParams.get('open') ?? undefined })),
   'GET /activity': list('activity'),
   // r44 port (0021): a Sales actor reads their own leads and the open pool, never another person's
+  // the hub's map of every business: places, pages and what was asked for only (kit live-map), for an administrator there
+  'GET /live-map': { actor: true, roles: ['admin'], async handle() { return { data: await liveMap.read(null) }; } },
   'GET /leads': list('leads', (c) => ({ status: c.url.searchParams.get('status') ?? undefined, ...(c.actor?.role === 'sales' ? { only_owner: c.actor.staff_id } : {}) })),
   'GET /orders': list('orders', (c) => ({ status: c.url.searchParams.get('status') ?? undefined })),
   'GET /staff': list('staff'),
@@ -80,9 +84,17 @@ const routes: Record<string, Route> = {
     }
     return { data: { ok: true, taken, refused: events.length - taken } };
   } },
+  // the hub's word on a person: role, name, and active or ended (hub push.ts)
+  'POST /staff/sync': { async handle(ctx) {
+    const b = ctx.body as { staff_id?: unknown; email?: unknown; name?: unknown; role?: unknown; status?: unknown } | null;
+    if (typeof b?.staff_id !== 'string' || !UUID.test(b.staff_id) || (b.status !== 'active' && b.status !== 'ended')) throw new ApiFailure(400, 'bad_request', 'staff_id and status are required.');
+    const word = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : null);
+    return { data: await rpc('staff_sync', { p: { staff_id: b.staff_id, status: b.status, role: HUB_ROLE_MAP[word(b.role, 40) ?? ''] ?? null, name: word(b.name, 120), email: word(b.email, 254) } }) };
+  } },
   'POST /staff/revoke': { async handle(ctx) {
-    const sid = (ctx.body as { sid?: unknown } | null)?.sid;
-    if (typeof sid !== 'string' || !sid || sid.length > 100) throw new ApiFailure(400, 'bad_request', 'sid is required.');
+    const { sid, staff_id } = (ctx.body ?? {}) as { sid?: unknown; staff_id?: unknown };
+    if (typeof staff_id === 'string' && UUID.test(staff_id)) { await rpc('staff_revoke', { p_staff: staff_id }); return { data: { ok: true } }; }
+    if (typeof sid !== 'string' || !sid || sid.length > 100) throw new ApiFailure(400, 'bad_request', 'sid or staff_id is required.');
     await rpc('session_revoke', { p_sid: sid, p_reason: 'hub' });
     return { data: { ok: true } };
   } },

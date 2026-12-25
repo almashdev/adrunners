@@ -1,0 +1,168 @@
+{
+  "about": "The answers for App Store Connect (App Privacy) and Google Play (Data safety). app.json, ios.privacyManifests says the same to iPhones. Change both together.",
+  "tracking": false,
+  "advertising_id": false,
+  "sold_or_shared_for_ads": false,
+  "encrypted_in_transit": true,
+  "deletion": {
+    "in_app": "Settings, Delete my account",
+    "web": "https://adrunners.ca/account",
+    "kept_after": "Past payments, without the name, as tax law asks"
+  },
+  "shared_with_processors": [
+    "Payment provider (card details)",
+    "Email and text delivery",
+    "Google Firebase (alert delivery)"
+  ],
+  "not_collected": [
+    "Precise or coarse location",
+    "Contacts",
+    "Health",
+    "Browsing history",
+    "Search history",
+    "Audio"
+  ],
+  "collected": [
+    {
+      "type": "Name",
+      "group": "contact info",
+      "why": "Sign-up, slot request and contact forms",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Email address",
+      "group": "contact info",
+      "why": "Account, receipts and updates; tips and offers only after a yes",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality",
+        "Developer's own marketing (opt in)"
+      ]
+    },
+    {
+      "type": "Phone number",
+      "group": "contact info",
+      "why": "Optional: calls and texts about a run",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Postal code (physical address)",
+      "group": "contact info",
+      "why": "Optional, in the account",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Card details (payment info)",
+      "group": "financial info",
+      "why": "Typed into the payment provider's sheet; AdRunners keeps only the brand, last four digits and expiry when the person saves a card",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Bank account (other financial info)",
+      "group": "financial info",
+      "why": "Distributors only, to be paid; kept encrypted",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Photos and files",
+      "group": "user content",
+      "why": "Only the artwork a person picks or photographs",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Messages to us (customer support)",
+      "group": "user content",
+      "why": "Contact form, change requests, reviews",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Business details and typed signature (other user content)",
+      "group": "user content",
+      "why": "Requests and signed advertising terms",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "User ID",
+      "group": "identifiers",
+      "why": "The account",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Device ID",
+      "group": "identifiers",
+      "why": "The phone's alert token, only after alerts are switched on",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Purchase history",
+      "group": "purchases",
+      "why": "Slots, quotes and receipts",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Birthday, month and day (other data)",
+      "group": "other data",
+      "why": "Optional, for the yearly credit",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "type": "Crash data",
+      "group": "diagnostics",
+      "why": "The words of the error, the phone system and the app build; not tied to a person",
+      "linked_to_the_person": false,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    }
+  ]
+}

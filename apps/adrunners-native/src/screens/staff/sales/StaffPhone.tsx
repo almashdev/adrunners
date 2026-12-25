@@ -1,6 +1,6 @@
 import { Linking, Text, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Card, Empty, Enter, H2, Note, P, Row, useTheme } from '../../../ui';
+import { Badge, Button, Card, Empty, Group, H2, Note, P, Pair, Row, useTheme } from '../../../ui';
 import { space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { StaffForm } from '../StaffForm';
@@ -38,7 +38,7 @@ function Body({ thread, to, canSend }: { thread?: string; to: string | null; can
       {ringing.data?.calls.length ? ringing.data.calls.map((c) => (
         <Card key={c.id}>
           <H2>{c.live ? 'Ringing now' : c.missed ? 'Missed call' : 'Call'}</H2>
-          <Text selectable style={{ fontSize: type.body }}>{c.person.name ?? c.number}</Text>
+          <P>{c.person.name ?? c.number}</P>
           <Small>{c.person.business_name ? `${c.person.business_name}, ` : ''}{c.say}</Small>
           {c.person.items.slice(0, 3).map((i) => <Row key={i.id} title={i.label} detail={i.status} onPress={() => go(i.url)} />)}
           <Button kind="quiet" title="Open the thread" onPress={() => go(`/staff/phone?thread=${c.thread_id}`)} />
@@ -48,10 +48,8 @@ function Body({ thread, to, canSend }: { thread?: string; to: string | null; can
           {canSend && lineOn ? <StaffForm action="text_send" send="Send text" extra={{ phone: to }} fields={[{ name: 'body', label: 'Text', kind: 'textarea', required: true, max: 600, hint: 'Your first name is added at the end.' }]} onDone={() => go('/staff/phone')} />
             : <P quiet>{lineOn ? 'Finance staff read here.' : 'Texts can be sent once the shared line is connected.'}</P>}
         </Panel>) : null}
-      {(threads.data ?? []).length === 0 ? <Empty title="No calls or texts yet." /> : (threads.data ?? []).map((t, i) => (
-        <Enter key={t.id} index={i}>
-          <Row title={t.name ?? t.phone} detail={`${t.missed ? 'Missed call. ' : ''}${t.last ? `${t.last.direction === 'out' ? 'You: ' : ''}${t.last.body}` : t.phone}`} trailing={t.unread > 0 ? `${t.unread} unread` : when(t.last_at)} onPress={() => go(`/staff/phone?thread=${t.id}`)} />
-        </Enter>))}
+      {(threads.data ?? []).length === 0 ? <Empty title="No calls or texts yet." /> : <Group>{(threads.data ?? []).map((t, i, all) => (
+        <Row key={t.id} icon={t.missed ? 'phone' : 'message-circle'} title={t.name ?? t.phone} detail={[t.missed ? 'Missed call' : null, t.last ? `${t.last.direction === 'out' ? 'You: ' : ''}${t.last.body}` : t.name ? t.phone : 'Call', when(t.last_at)].filter(Boolean).join(', ')} badge={t.unread > 0 ? <Badge kind="warn">{`${t.unread} unread`}</Badge> : undefined} last={i === all.length - 1} onPress={() => go(`/staff/phone?thread=${t.id}`)} />))}</Group>}
     </Page>
   );
 }
@@ -63,12 +61,12 @@ function ThreadView({ id, canSend, lineOn }: { id: string; canSend: boolean; lin
     <Page title={d?.person.name ?? d?.phone ?? 'Thread'} busy={busy} onRefresh={reload} err={err} loaded={d !== null}>
       {d ? (
         <>
-          <P quiet>{[d.person.business_name, d.phone].filter(Boolean).join(', ')}{d.opted_out ? '. Opted out of marketing texts (STOP).' : ''}</P>
-          <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}>
-            <Button kind="primary" title="Call" onPress={() => Linking.openURL(`tel:${d.phone}`)} />
+          <P quiet>{[d.person.business_name, d.person.name ? d.phone : null].filter(Boolean).join(', ')}{d.opted_out ? ' Opted out of marketing texts (STOP).' : ''}</P>
+          <Pair>
+            <Button icon="phone" title="Call" onPress={() => Linking.openURL(`tel:${d.phone}`)} />
             <Button kind="quiet" title="All threads" onPress={() => go('/staff/phone')} />
-          </View>
-          {d.person.items.length > 0 ? d.person.items.map((i) => <Row key={i.id} title={i.label} detail={i.kind} trailing={i.status} onPress={() => go(i.url)} />) : null}
+          </Pair>
+          {d.person.items.length > 0 ? <Group>{d.person.items.map((i, n, all) => <Row key={i.id} title={i.label} detail={i.kind} trailing={i.status} last={n === all.length - 1} onPress={() => go(i.url)} />)}</Group> : null}
           {!d.person.known ? <P quiet>No AdRunners record has this number yet.</P> : null}
           <Panel title="Conversation">
             {d.events.length === 0 ? <P quiet>Nothing yet.</P> : (
@@ -76,7 +74,7 @@ function ThreadView({ id, canSend, lineOn }: { id: string; canSend: boolean; lin
                 {d.events.map((e) => e.type === 'call' ? (
                   <Text key={`c${e.id}`} style={{ textAlign: 'center', color: c.text2, fontSize: type.small }}>{e.missed ? 'Missed call' : e.direction === 'in' ? 'Call in' : 'Call out'}{e.seconds ? `, ${Math.ceil(e.seconds / 60)} min` : ''}, {when(e.at)}</Text>
                 ) : (
-                  <View key={`t${e.id}`} style={{ alignSelf: e.direction === 'out' ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 14, padding: space.m, backgroundColor: e.direction === 'out' ? c.accent : c.card, borderWidth: 1, borderColor: c.line }}>
+                  <View key={`t${e.id}`} style={{ alignSelf: e.direction === 'out' ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 14, padding: space.m, backgroundColor: e.direction === 'out' ? c.surface : c.card, borderWidth: 1, borderColor: c.line }}>
                     <Text selectable style={{ color: c.text, fontSize: type.body }}>{e.body}</Text>
                     <Small>{e.direction === 'out' ? `${e.by ?? 'Staff'}, ` : ''}{when(e.at)}{e.status === 'queued' ? ', waiting to send' : e.status === 'failed' ? ', not sent' : ''}</Small>
                   </View>))}

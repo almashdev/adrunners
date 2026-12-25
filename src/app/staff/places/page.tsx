@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { Panel, Table, td, Title } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
@@ -21,7 +22,7 @@ export default async function PlacesPage() {
       <Title sub={`${d.counts.all} Ontario municipalities on the list, ${d.counts.in_scope} in the ${d.scope === 'full' ? 'Full' : 'Core (Greater Toronto Area)'} scope, ${d.counts.served} with a delivery area, ${d.counts.with_facts} with sourced figures.`}>Places</Title>
       <Panel>
         <p className="mb-4 text-sm text-mid">A page for a place without a delivery area asks visitors if they want a run there. A page with a delivery area shows that area's runs and prices. Neither is listed in search until the place has a population and coordinates with their source named, and the page passes the quality gate in Settings.</p>
-        <Table head={admin ? ['Place', 'Region', 'Delivery area', 'Population, latitude, longitude, source'] : ['Place', 'Region', 'Delivery area', 'Figures']}>
+        <Table head={admin ? ['Place', 'Region', 'Delivery area', 'Figures'] : ['Place', 'Region', 'Delivery area', 'Figures']}>
           {d.places.map((p) => (
             <tr key={p.slug}>
               <td className={td}><Link href={`/distribution/door-hangers/${p.slug}`} className="font-medium underline underline-offset-2">{p.name}</Link><span className="block text-xs text-mid">{p.kind}</span></td>
@@ -31,13 +32,13 @@ export default async function PlacesPage() {
                   <label className="sr-only" htmlFor={`a-${p.slug}`}>Delivery area for {p.name}</label>
                   <select id={`a-${p.slug}`} name="area_id" defaultValue={p.area_id ?? ''} className={sinput}><option value="">No run here yet</option>{d.areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
                 </Act>) : p.area ?? 'No run here yet'}</td>
-              <td className={td}>{admin ? (
-                <Act action="place_set" hidden={{ slug: p.slug }} label="Save" quiet className="grid gap-2 sm:grid-cols-[90px_90px_90px_1fr_auto]">
+              <td className={td}>{admin ? (<details><summary className="min-h-[40px] cursor-pointer py-2 text-sm">{p.population ? `${p.population.toLocaleString('en-CA')} people` : 'No figures yet'}, <span className="font-semibold text-brand-dark underline underline-offset-2">{p.population ? 'change' : 'add'}</span></summary>
+                <Act action="place_set" hidden={{ slug: p.slug }} label="Save" quiet className="grid gap-2 sm:grid-cols-3">
                   <input aria-label={`Population of ${p.name}`} name="population" inputMode="numeric" defaultValue={p.population ?? ''} placeholder="Population" className={sinput} />
                   <input aria-label={`Latitude of ${p.name}`} name="lat" inputMode="decimal" defaultValue={p.lat ?? ''} placeholder="Latitude" className={sinput} />
                   <input aria-label={`Longitude of ${p.name}`} name="lng" inputMode="decimal" defaultValue={p.lng ?? ''} placeholder="Longitude" className={sinput} />
-                  <input aria-label={`Source of the figures for ${p.name}`} name="facts_source" defaultValue={p.facts_source ?? ''} maxLength={200} placeholder="Source, for example Statistics Canada, 2021 Census" className={sinput} />
-                </Act>) : p.facts_source ? `${p.population?.toLocaleString('en-CA') ?? ''} people (${p.facts_source})` : 'None yet'}</td>
+                  <input aria-label={`Source of the figures for ${p.name}`} name="facts_source" defaultValue={p.facts_source ?? ''} maxLength={200} placeholder="Source, for example Statistics Canada, 2021 Census" className={`${sinput} sm:col-span-3`} />
+                </Act></details>) : p.facts_source ? `${p.population?.toLocaleString('en-CA') ?? ''} people (${p.facts_source})` : 'None yet'}</td>
             </tr>))}
         </Table>
       </Panel>

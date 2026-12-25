@@ -1,6 +1,7 @@
 import { View } from 'react-native';
+import { BRAND } from '../../../brand';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Button, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -26,10 +27,10 @@ export function StaffReferralPartner({ params }: RouteProps) {
         const prepared = v.payouts.find((o) => o.status === 'prepared');
         const toPay = v.earnings.filter((e) => e.status === 'approved' && !e.payout_id).reduce((s, e) => s + e.amount_cents, 0);
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(p.status)} /></View>
             <Panel title={p.business_name}>
-              <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code], ['Link', `adrunners.ca/r/${p.code}`], ['Rate', p.rate_text],
+              <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code], ['Link', `${BRAND.domain}/r/${p.code}`], ['Rate', p.rate_text],
                 ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`], ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]} />
               {p.signup_note ? <P>{p.signup_note}</P> : null}
               {p.status === 'active' ? <FileButton label="Download the flyer with the QR code (PDF)" path={FILES.flyer(p.id)} filename={`adrunners-flyer-${p.code.toLowerCase()}.pdf`} /> : null}
@@ -47,7 +48,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
             <Panel title="Payouts">
               {v.payouts.length === 0 ? <P quiet>No payouts yet.</P> : v.payouts.map((o) => (
                 <View key={o.id} style={{ gap: space.xs }}>
-                  <Line sub={`${o.fees} fees${o.note ? `. ${o.note}` : ''}`}>{`${when(o.created_at)}: ${dollarsCents(o.amount_cents)}. ${o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}`}</Line>
+                  <Line sub={`${o.fees} ${o.fees === 1 ? 'fee' : 'fees'}${o.note ? `. ${o.note}` : ''}`}>{`${when(o.created_at)}: ${dollarsCents(o.amount_cents)}. ${o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}`}</Line>
                   {o.status === 'prepared' && money ? <ActButton label="Cancel the payout" name="referral_payout_cancel" p={{ id: o.id }} confirm="Cancel the prepared payout." onDone={reload} /> : null}
                 </View>))}
             </Panel>
@@ -72,7 +73,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
               </Panel>) : null}
             {admin || me.role === 'sales' ? (
               <Panel title="Edit">
-                <ActForm title="Save" action="referral_partner_save" extra={{ id: p.id }} onDone={reload}
+                <ActForm title="Change the details" send="Save" action="referral_partner_save" extra={{ id: p.id }} onDone={reload}
                   initial={{ kind: p.kind, business_name: p.business_name, contact_name: p.contact_name ?? '', email: p.email ?? '', phone: p.phone ?? '', city: p.city ?? '', payout_method: p.payout_method, payout_email: p.payout_email ?? '', rate_kind: p.rate_kind, flat: centsToDollars(p.flat_cents), percent: String(p.rate_bp / 100), staff_note: p.staff_note ?? '' }}
                   fields={[{ name: 'kind', label: 'Kind', kind: 'select', options: opts(PARTNER_KINDS) }, { name: 'business_name', label: 'Business name', max: 120 }, { name: 'contact_name', label: 'Contact name', max: 120 }, { name: 'email', label: 'Email', kind: 'email', max: 200 },
                     { name: 'phone', label: 'Phone', kind: 'phone', max: 40 }, { name: 'city', label: 'City', max: 80 },
@@ -82,7 +83,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
                     { name: 'staff_note', label: 'Staff note', kind: 'textarea', max: 2000 }]} />
                 {admin ? <P quiet>A new rate counts for new slots. A slot keeps the rate it was credited at.</P> : null}
               </Panel>) : null}
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

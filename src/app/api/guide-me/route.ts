@@ -1,6 +1,7 @@
 import { guideMeBody } from '@almash/kit/guide-me'
 import { rpc } from '@/server/db'
 import { currentAccount } from '@/server/account'
+import { readJson } from '@/server/request'
 import { currentStaff } from '@/server/staff'
 
 // Guide me (0042; kit guide-me, as the Almash site has it) for the signed-in person: staff, or an advertiser with
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const p = await who(req)
   if (!p) return Response.json({ error: 'Sign in again.' }, { status: 401, headers: H })
-  const b = guideMeBody(await req.json().catch(() => null))
+  const b = guideMeBody(await readJson(req))
   if (!b) return Response.json({ error: 'Unknown operation' }, { status: 400, headers: H })
   const r = await rpc('guide_me_do', { p_kind: p.kind, p_id: p.id, p: b }).catch(() => null)
   return r ? Response.json(r, { headers: H }) : Response.json({ ok: false }, { status: 400, headers: H })

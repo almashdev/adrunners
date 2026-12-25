@@ -3,8 +3,9 @@ import 'server-only';
 // Server-side settings from the environment. Nothing here reaches the browser.
 const v = (k: string): string => (process.env[k] ?? '').trim();
 export const env = {
-  get appEnv() { return v('APP_ENV') || 'development'; },
-  get isProduction() { return v('APP_ENV') === 'production'; },
+  /** Which site this is. A built server that was not told counts as the live one, so test providers can never run there by mistake. */
+  get appEnv() { return v('APP_ENV') || (process.env.NODE_ENV === 'production' ? 'production' : 'development'); },
+  get isProduction() { return this.appEnv === 'production'; },
   get databaseUrl() { return v('DATABASE_URL'); },
   get sessionSecret() { return v('SESSION_SECRET'); },
   get hubInternalUrl() { return v('HUB_INTERNAL_URL'); },

@@ -1,26 +1,30 @@
+import { tipWords, type TipOffer } from '@/features/pay/tip-words';
 import { rewardLines } from '@/features/site/pages-copy';
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
+import { customerSignInNotice } from '@almash/kit/customer-login';
 import { toBlocks } from '@almash/kit/esign';
 import { eTransferSteps, isLinkToken, linkTokenHash, payLinkFacts, readDropInToken } from '@almash/kit/payments';
 import { addressKey } from '@almash/kit/security';
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue';
-import { auth, WORDS } from '@/integrations/auth';
+import { auth, WORDS, type AuthSession } from '@/integrations/auth';
 import { payDb, payments } from '@/integrations/payments';
 import { env } from '@/lib/env';
 import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting } from '@/lib/site-types';
-import { PAY_TOKEN, REQUEST_TOKEN, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readUnsub } from '@/features/mobile/account-input';
+import { PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork } from '../artwork';
 import { queueAccountEmail, type Account } from '../account';
+import { almashApp, provenSession } from '../almash-login';
 import { captureBody, cleanConfig } from '../capture';
 import { Refusal, rpc } from '../db';
 import { receiptPdf } from '../pdf';
 import { documentResponse } from '../documents';
 import { readUnsubscribe } from '../links';
-import { beginPayment, settleLink } from '../pay-core';
+import { beginPayment, beginTip, settleLink } from '../pay-core';
 import { clientIp, readJson } from '../request';
+import { deliveryPhoto, deliveryProof, deliveryReport } from '../routes';
 import { siteData, siteDataFresh } from '../site';
 import type { MobileCtx, MobileModule } from './ctx';
 
@@ -38,6 +42,7 @@ const SENT = 'If that address can sign in, a link is on its way. Check your emai
 const RESET_SENT = 'If that address has an account, a link to choose a new password is on its way.';
 const CONFIRM_SENT = 'Check your email for the link that confirms your address.';
 const BAD_LINK = 'That link has expired or was already used. Ask for a new one.';
+const ALMASH_AGAIN = customerSignInNotice('expired')!;
 const NO_PAGE = 'This link is not valid any more. Open the link in a newer email from us.';
 const money = (c: number | null | undefined) => (typeof c === 'number' ? c : null);
 
@@ -62,9 +67,10 @@ async function account(authId: string): Promise<Account | null> {
 }
 
 /** After the auth service proved the person: link or make the account, mint a phone session. */
-async function startSession(user: { id: string; email: string; name?: string }, platform: 'ios' | 'android', device: string): Promise<string> {
+async function startSession({ user, firstProof }: AuthSession, platform: 'ios' | 'android', device: string): Promise<string> {
   const a = await rpc<{ id: string; new: boolean; name: string | null }>('advertiser_link', { p_auth: user.id, p_email: user.email, p_name: user.name ?? null });
   if (a.new) await queueAccountEmail('advertiser_account_created', user.email, { name: a.name ?? user.name ?? '', url: `${setting(await siteData(), 'site_origin')}/account` }, `acct:${a.id}`).catch(() => undefined);
+  if (firstProof) await rpc('mobile_sessions_end_all', { p_auth: user.id });
   const t = randomBytes(32).toString('base64url');
   await rpc('mobile_session_create', { p_auth: user.id, p_hash: sha(t), p_platform: platform, p_device: device });
   return t;
@@ -85,7 +91,7 @@ export const accountModule: MobileModule = async (ctx) => {
       const [site, a] = await Promise.all([siteData(), auth()]);
       const on = (k: string) => site.settings[k] !== false;
       // Google sign-in needs the platform's own Google SDK (no browser page is allowed in the app): not offered until that is built.
-      return ctx.ok({ open: !!a, password: !!a && on('signin_password'), link: !!a && on('signin_email_link'), google: false });
+      return ctx.ok({ open: !!a, password: !!a && on('signin_password'), link: !!a && on('signin_email_link'), google: false, almash: !!a });
     }
     case 'POST /auth/sign-up': {
       const r = readSignUp(await readJson(req));
@@ -94,11 +100,11 @@ export const accountModule: MobileModule = async (ctx) => {
       const [a, site] = await Promise.all([auth(), siteData()]);
       if (!a || site.settings.signin_password === false) return ctx.fail(WORDS.down, 'refused', 503);
       if (await tooMany(ctx, 'up', r.v.email, 5)) return ctx.fail(BUSY, 'rate', 429);
-      const s = await a.signUp(r.v.email, r.v.password, r.v.name);
+      const s = await a.signUp(r.v.email, r.v.name);
       if (!s.ok && s.reason !== 'exists') return ctx.fail(s.message, 'refused', 422);
       // one confirmation email per sign-up; an address that already has an account gets a sign-in link instead, and the answer is the same
       const base = setting(site, 'site_origin');
-      if (s.ok) await queueAccountEmail('account_confirm_email', r.v.email, { name: r.v.name, url: `${base}/auth/confirm?t=${s.value.tokenHash}&k=signup`, minutes: '60' }, `confirm:${s.value.tokenHash.slice(0, 24)}`);
+      if (s.ok) await queueAccountEmail('account_confirm_email', r.v.email, { name: r.v.name, url: `${base}/auth/confirm?t=${s.value.tokenHash}&k=signup&next=/account/password`, minutes: '60' }, `confirm:${s.value.tokenHash.slice(0, 24)}`);
       else { const m = await a.magicLink(r.v.email); if (m.ok) await queueAccountEmail('account_sign_in_link', r.v.email, { url: `${base}/auth/confirm?t=${m.value.tokenHash}&k=${m.value.kind}`, minutes: '60' }, `magic:${m.value.tokenHash.slice(0, 24)}`); }
       return ctx.ok({ message: CONFIRM_SENT });
     }
@@ -134,9 +140,22 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!a) return ctx.fail(WORDS.down, 'refused', 503);
       const v = await a.verify(c.t, c.k);
       if (!v.ok) return ctx.fail(BAD_LINK, 'refused', 422);
-      const token = await startSession(v.value.user, c.platform, c.device);
-      // a recovery link goes on to the new password step, which needs the auth service's short-lived token (kept in memory in the app)
-      return ctx.ok({ token, expires_in_days: 90, reset: c.k === 'recovery' ? v.value.accessToken : null });
+      const token = await startSession(v.value, c.platform, c.device);
+      // a recovery link and the link of a sign-up go on to the password step, which needs the auth service's short-lived token (kept in memory in the app)
+      return ctx.ok({ token, expires_in_days: 90, reset: c.k !== 'magiclink' ? v.value.accessToken : null });
+    }
+
+    case 'POST /auth/almash': {
+      // the Almash login (REQ-114): the phone's browser went to the hub; the app trades its one-time code and verifier here
+      const c = readAlmash(await readJson(req));
+      if (!c) return ctx.fail(ALMASH_AGAIN, 'bad_request', 400);
+      if (await tooMany(ctx, 'almash', '', 20)) return ctx.fail(BUSY, 'rate', 429);
+      const who = await almashApp(c);
+      if (!who) return ctx.fail(ALMASH_AGAIN, 'auth', 401);
+      const s = await provenSession(who.email);
+      if (!s.ok) return ctx.fail(customerSignInNotice(s.reason)!, 'refused', 503);
+      try { return ctx.ok({ token: await startSession(s.session, c.platform, c.device), expires_in_days: 90 }); }
+      catch (e) { if (e instanceof Refusal) return ctx.fail(customerSignInNotice('closed')!, 'refused', 403); throw e; }
     }
 
     // ---------- my account ----------
@@ -156,6 +175,11 @@ export const accountModule: MobileModule = async (ctx) => {
     }
     case 'POST /account/card/forget': {
       await rpc('card_forget', { p_auth: authId! });
+      return ctx.ok({});
+    }
+    case 'POST /account/sign-out-everywhere': {
+      await rpc('mobile_sessions_end_all', { p_auth: authId! });
+      await rpc('push_device_remove', { p_auth: authId!, p_token: null }).catch(() => undefined);
       return ctx.ok({});
     }
     case 'POST /account/extras': {
@@ -224,12 +248,16 @@ export const accountModule: MobileModule = async (ctx) => {
       return r ? pdfResponse(await receiptPdf(r), receiptName(r)) : ctx.fail(NO_PAGE, 'not_found', 404);
     }
 
+    case 'GET /my-request/:token/delivery': return ctx.ok(await deliveryProof(params.token ?? ''));
+    case 'GET /my-request/:token/delivery/report': return deliveryReport(params.token ?? '');
+    case 'GET /my-request/:token/delivery/photo/:photo': return deliveryPhoto(params.token ?? '', params.photo ?? '', ctx.url.searchParams.has('s'));
+
     // ---------- the slot request and the public forms ----------
     case 'GET /request/options': {
       const site = await siteDataFresh();
       const card = rateCard(site);
       return ctx.ok({
-        areas: site.areas.map((a) => ({ slug: a.slug, name: a.name, runs: a.runs })), slot_types: site.slot_types, industries: site.industries, card,
+        areas: site.areas.map((a) => ({ slug: a.slug, name: a.name, runs: a.runs, near: a.near })), slot_types: site.slot_types, industries: site.industries, card, waitlist: site.settings.waitlist_on !== false,
         bundle_tiers: Array.isArray(site.settings.bundle_tiers) ? site.settings.bundle_tiers : [], months_max: Number(site.settings.campaign_months_max) || 12,
         reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email'), phone: setting(site, 'phone') });
     }
@@ -247,7 +275,7 @@ export const accountModule: MobileModule = async (ctx) => {
     }
     case 'POST /forms/lead': {
       const body = await readJson(req);
-      if (!body || !['contact', 'estimate', 'slot_request', 'place_lead'].includes(String(body.kind))) return ctx.fail('The form could not be read. Try again.', 'bad_request', 400);
+      if (!body || !['contact', 'estimate', 'slot_request', 'place_lead', 'partner_signup'].includes(String(body.kind))) return ctx.fail('The form could not be read. Try again.', 'bad_request', 400);
       if (typeof body.website === 'string' && body.website.trim()) return ctx.ok({});
       // the website's own per-address bucket, shared with the web forms
       const key = await addressKey(clientIp(req), env.visitorSalt);
@@ -262,11 +290,11 @@ export const accountModule: MobileModule = async (ctx) => {
     case 'GET /my-request/:token': {
       const t = params.token ?? '';
       if (!REQUEST_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
-      const [r, agreement, site] = await Promise.all([rpc<Mine | null>('my_request', { p_token: t }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' }), siteData()]);
+      const [r, tip, agreement, site] = await Promise.all([rpc<Mine | null>('my_request', { p_token: t }), rpc<TipOffer | null>('my_tip', { p_token: t }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' }), siteData()]);
       if (!r) return ctx.fail(NO_PAGE, 'not_found', 404);
       const terms = toBlocks(agreement?.body ?? '').filter((b) => b.t !== 'title').map((b) => ({ t: b.t, text: b.text }));
       const notices = ((r.notices as Array<{ code: string; at: string }>) ?? []).map((n) => ({ at: n.at, title: isEmailCode(n.code) ? NOTICE_TITLE[n.code] ?? 'Update' : 'Update' }));
-      return ctx.ok({ ...r, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email') });
+      return ctx.ok({ ...r, tip: tip ? { ...tip, ...tipWords(tip) } : null, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email') });
     }
     case 'POST /my-request/:token/pay': {
       const t = params.token ?? '';
@@ -277,6 +305,15 @@ export const accountModule: MobileModule = async (ctx) => {
       const ip = clientIp(req);
       const r = await beginPayment({ token: t, signer: p.v.signer, saved: p.v.saved, keepCard: p.v.keepCard }, { ip: ip === 'unknown' ? null : ip, ua: req.headers.get('user-agent')?.slice(0, 400) ?? null });
       return r.ok ? ctx.ok({ message: r.message, link: r.link ?? null }) : ctx.fail(r.message, 'refused', 422);
+    }
+    case 'POST /my-request/:token/tip': {
+      const t = params.token ?? '';
+      const p = readTip((await readJson(req)) ?? {});
+      if (!REQUEST_TOKEN.test(t)) return ctx.fail('That request was not found.', 'not_found', 404);
+      if (!p) return ctx.fail('Pick an amount, or type one in dollars.', 'bad_request', 400);
+      if (await busy(ctx, 'pay', 20)) return slow(ctx);
+      const r = await beginTip({ token: t, ...p });
+      return r.link ? ctx.ok({ link: r.link }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'POST /my-request/:token/promo': {
       const t = params.token ?? '';
@@ -312,20 +349,20 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!isLinkToken(t) || !PAY_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
       const f = await payLinkFacts(payDb, t);
       if (!f) return ctx.fail(NO_PAGE, 'not_found', 404);
-      const v = await rpc<{ number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number; tax_cents: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) });
+      const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; paid_before_cents?: number; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
       if (!v) return ctx.fail(NO_PAGE, 'not_found', 404);
       let setup: ReturnType<typeof payments> | null = null;
       try { setup = payments(); } catch { setup = null; }
       const intent = setup && f.status === 'open' && f.intent_id ? await setup.adapter.retrieveIntent(f.intent_id).catch(() => null) : null;
-      let mode: 'paid' | 'closed' | 'card' | 'etransfer' | 'unavailable' = f.status === 'paid' ? 'paid' : f.status !== 'open' ? 'closed' : 'unavailable';
+      let mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable' = f.status === 'paid' ? 'paid' : v.held ? 'held' : f.status !== 'open' ? 'closed' : 'unavailable';
       let card: ReturnType<typeof readDropInToken> = null;
       let transfer: { steps: string[] | null; email: string; reference: string } | null = null;
       if (mode === 'unavailable') {
         if (setup?.provider === 'airwallex' && intent?.clientSecret) { card = readDropInToken(intent.clientSecret); if (card) mode = 'card'; }
-        else if (!setup || setup.provider === 'off') {
+        else if (!v.plan && (!setup || setup.provider === 'off')) {
           const site = await siteData();
-          const steps = eTransferSteps({ email: setting(site, 'etransfer_email'), reference: v.number, amountCents: v.total_cents });
-          mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: setting(site, 'support_email'), reference: v.number };
+          const steps = eTransferSteps({ email: setting(site, 'etransfer_email'), reference: v.reference ?? v.number, amountCents: v.total_cents });
+          mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: setting(site, 'support_email'), reference: v.reference ?? v.number };
         }
       }
       return ctx.ok({ ...v, mode, card, etransfer: transfer });

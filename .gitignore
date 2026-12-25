@@ -14,3 +14,6 @@ apps/*/node_modules
 apps/adrunners-native/google-services.json
 apps/adrunners-native/GoogleService-Info.plist
 .lighthouseci/
+
+# the Live map's files, copied from the kit before each build
+/public/live-map/

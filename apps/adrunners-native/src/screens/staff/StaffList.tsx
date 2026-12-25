@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
-import { PullActionsList } from '@almash/kit/native-app/PullActions';
-import type { PullAction } from '@almash/kit/native-app/pull-actions';
-import { Button, Empty, Enter, H1, Note, P, Row, Screen, Sheet, Skeleton, useTheme } from '../../ui';
+import { ScrollView, Text, View } from 'react-native';
+import { Button, Card, CardList, Chip, Empty, Failed, H1, Icon, Note, P, Screen, SearchField, Skeleton, useTheme, type IconName } from '../../ui';
 import { space, type } from '../../theme';
 import type { Answer } from './api';
 import { matches, newestFirst } from './form';
@@ -18,58 +16,59 @@ export interface StaffListProps<T> {
   row: (row: T) => { title: string; detail?: string; trailing?: string; status?: string };
   onOpen?: (row: T) => void;
   filters?: ListFilter<T>[];
-  /** Shows "New" in the pull tray. */
-  onNew?: () => void;
+  /** Shows a "New" button (its words: newLabel). */
+  onNew?: () => void; newLabel?: string;
   /** Live topics (the site's Live topics for the same page), polled every 20 seconds while the screen is open. */
   topics?: string[];
-  empty: { title: string; body?: string };
+  empty: { title: string; body?: string; icon?: IconName };
   /** Keep the order the server gives (for lists the database already sorts), instead of newest first. */
   keepOrder?: boolean;
+  /** The filter that is on when the list opens. */
+  first?: string | null;
 }
 
-/** A staff list: pull to refresh, short pull for search, long pull for New and Filter; newest first; live refresh. */
+/** A staff list: search and filters in sight, New at the top right, pull to refresh, newest first, live, two columns where there is room. */
 export function StaffList<T>(p: StaffListProps<T>) {
   const { c } = useTheme();
   const [rows, setRows] = useState<T[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [q, setQ] = useState(''); const [searching, setSearching] = useState(false);
-  const [filter, setFilter] = useState<string | null>(null); const [picking, setPicking] = useState(false);
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<string | null>(p.first ?? null);
   const { load, keepOrder } = p;
   const reload = useCallback(async () => {
     const r = await load();
     if (!r.ok) { setErr(r.error); return; }
-    const list = Array.isArray(r.data) ? r.data : (r.data?.rows ?? []);
+    const got = Array.isArray(r.data) ? r.data : r.data?.rows;
+    const list = Array.isArray(got) ? got.filter((x) => x !== null && x !== undefined) : [];
     setErr(null); setRows(keepOrder ? list : newestFirst(list));
   }, [load, keepOrder]);
   useEffect(() => { Promise.resolve().then(reload); }, [reload]);
   useLive(p.topics ?? [], reload);
-  const actions: PullAction[] = [...(p.onNew ? [{ id: 'new', label: 'New' }] : []), ...(p.filters?.length ? [{ id: 'filter', label: 'Filter' }] : [])];
   const f = p.filters?.find((x) => x.id === filter);
   const shown = (rows ?? []).filter((r) => (!f || f.test(r)) && matches(r, q));
-  return (
-    <Screen scroll={false}>
-      <H1>{p.title}</H1>
+  const head = (
+    <View style={{ gap: space.m, paddingBottom: space.xs }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><View style={{ flex: 1 }}><H1>{p.title}</H1></View>{p.onNew ? <Button small icon="plus" title={p.newLabel ?? 'New'} onPress={p.onNew} /> : null}</View>
       {p.sub ? <P quiet>{p.sub}</P> : null}
-      {err ? <Note kind="bad">{rows ? `${err} The list shows what loaded last.` : err}</Note> : null}
-      {searching ? <TextInput autoFocus value={q} onChangeText={setQ} placeholder="Search" placeholderTextColor={c.text2} accessibilityLabel="Search" returnKeyType="search"
-        style={{ minHeight: 44, fontSize: type.input, color: c.text, borderWidth: 1, borderColor: c.line, borderRadius: 10, paddingHorizontal: space.m, backgroundColor: c.card }} /> : null}
-      {f ? <Button kind="quiet" title={`Showing: ${f.label}. Show all`} onPress={() => setFilter(null)} /> : null}
-      {rows === null && !err ? <Skeleton rows={6} /> : (
-        <PullActionsList<T> data={shown} keyExtractor={p.rowKey} actions={actions} hasSearch onSearch={() => setSearching(true)} onRefresh={reload}
-          onAction={(id) => { if (id === 'new') p.onNew?.(); if (id === 'filter') setPicking(true); }}
-          contentContainerStyle={{ gap: space.s, paddingBottom: space.xl }}
-          ListEmptyComponent={<Empty title={q || f ? 'Nothing matches' : p.empty.title} body={q || f ? 'Try another search or filter.' : p.empty.body} />}
-          renderItem={({ item, index }) => { const v = p.row(item); return (
-            <Enter index={index}>
-              <View style={{ gap: space.xs }}>
-                <Row title={v.title} detail={v.detail} trailing={v.trailing} onPress={p.onOpen ? () => p.onOpen!(item) : undefined} />
-                {v.status ? <View style={{ flexDirection: 'row' }}><StaffBadge status={v.status} /></View> : null}
-              </View>
-            </Enter>); }} />
-      )}
-      <Sheet open={picking} onClose={() => setPicking(false)} title="Filter">
-        {(p.filters ?? []).map((x) => <Button key={x.id} kind={x.id === filter ? 'primary' : 'quiet'} title={x.label} onPress={() => { setFilter(x.id); setPicking(false); }} />)}
-      </Sheet>
-    </Screen>
+      {err && rows ? <Note kind="warn">{`${err} The list shows what loaded last.`}</Note> : null}
+      {rows && (rows.length > 6 || q) ? <SearchField value={q} onChange={setQ} label={`Search ${p.title.toLowerCase()}`} /> : null}
+      {p.filters?.length && rows?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -space.l }} contentContainerStyle={{ gap: space.s, paddingHorizontal: space.l }}><Chip label={`All ${rows.length}`} on={!f} onPress={() => setFilter(null)} />{p.filters.map((x) => <Chip key={x.id} label={`${x.label} ${rows.filter(x.test).length}`} on={x.id === filter} onPress={() => setFilter(x.id === filter ? null : x.id)} />)}</ScrollView> : null}
+    </View>);
+  if (rows === null) return <Screen>{head}{err ? <Failed text={err} onRetry={reload} /> : <Skeleton rows={6} />}</Screen>;
+  return (
+    <CardList<T> rows={shown} keyOf={p.rowKey} head={head} onRefresh={reload}
+      empty={q || f ? <Empty icon="search" title="Nothing matches" body="Try another search or filter." /> : <Empty icon={p.empty.icon} title={p.empty.title} body={p.empty.body} />}
+      card={(item) => { const v = p.row(item); return (
+        <Card onPress={p.onOpen ? () => p.onOpen!(item) : undefined} label={[v.title, v.detail, v.trailing].filter(Boolean).join(', ')} style={{ padding: space.m + 2, gap: space.s }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+              <Text numberOfLines={2} style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '700' }}>{v.title}</Text>
+              {v.detail ? <Text numberOfLines={3} style={{ color: c.text2, fontSize: type.small + 1, lineHeight: 20 }}>{v.detail}</Text> : null}
+            </View>
+            {p.onOpen ? <Icon name="chevron-right" size={18} color={c.text2} /> : null}
+          </View>
+          {v.status || v.trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>{v.status ? <StaffBadge status={v.status} /> : <View />}{v.trailing ? <Text style={{ flexShrink: 1, color: c.text, fontSize: type.small + 1, fontWeight: '600', textAlign: 'right' }}>{v.trailing}</Text> : null}</View> : null}
+        </Card>);
+      }} />
   );
 }

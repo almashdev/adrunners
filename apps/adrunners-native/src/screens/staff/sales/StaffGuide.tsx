@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
-import { Button, Card, Empty, H2, P } from '../../../ui';
-import { space } from '../../../theme';
+import { Card, Empty, H2, P, Picks } from '../../../ui';
 import type { RouteProps } from '../../registry';
 import { StaffGate } from '../StaffGate';
 import { GuideHtml } from './GuideHtml';
@@ -21,7 +19,7 @@ function Body({ portal }: { portal?: string }) {
   return (
     <Page title={g?.title ?? 'Guide'} sub={g?.blurb || undefined} busy={busy} onRefresh={reload} err={err} loaded={!!data}>
       {data && !g ? <Empty title="Guide" body="The guide for your portal is being written. It shows here once it is ready." /> : null}
-      {data && data.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{data.map((x) => <Button key={x.portal} kind={x.portal === g?.portal ? 'primary' : 'quiet'} title={x.title} onPress={() => setPick(x.portal)} />)}</View> : null}
+      {data && data.length > 1 ? <Picks label="Which guide" value={g?.portal ?? ''} onChange={setPick} options={data.map((x) => ({ id: x.portal as string, label: x.title }))} /> : null}
       {g && g.sections.length === 0 ? <P quiet>This guide has no sections yet.</P> : null}
       {g?.sections.map((s) => (
         <Card key={s.slug}>

@@ -32,10 +32,12 @@ export function createOpsApi({ get, post }: Client) {
     heal: () => get<Record<string, unknown>>('/staff/ops/heal'),
     healAct: (b: { what: 'resolve' | 'save_fix' | 'toggle'; incident?: string; note?: string; action?: string; id?: string; enabled?: boolean }) => post<Msg>('/staff/ops/heal-act', b),
     bugReports: <T>(id?: string) => get<T>(`/staff/ops/bug-reports${query({ id })}`),
+    bugReportNew: (b: { happened: string; expected: string; steps: string; severity: string; screen: string; platform: string }) => post<Msg>('/staff/ops/bug-report-new', b),
     bugReportSave: (b: { id: string; status: string; note: string; fixed_in: string }) => post<Msg>('/staff/ops/bug-report', b),
     deck: () => get<{ deck: unknown; updates: unknown[] }>('/staff/ops/deck'),
     investors: () => get<Record<string, unknown>>('/staff/ops/investors'),
     investorsAct: (b: Record<string, Value> & { what: 'save_investor' | 'send_link' | 'archive' }) => post<Msg>('/staff/ops/investors-act', b),
+    bookingResults: (id: string, act: string, p: Record<string, unknown>) => post<Msg>(`/staff/results/${seg(id)}`, { do: act, p }),
     investorVersion: (id: string) => get<{ url: string; pdf: boolean; filename: string | null }>(`/staff/ops/investor-version/${seg(id)}`)
   };
 }
@@ -46,6 +48,9 @@ export const FILES = {
   ledgerExport: (q: LedgerQuery, format: 'csv' | 'pdf') => `/staff/ops/ledger-export${query({ view: q.view, from: q.from, to: q.to, account: q.account, format })}`,
   disputeKit: (id: string) => `/staff/ops/dispute/${seg(id)}/kit`,
   flyer: (id: string) => `/staff/ops/partner/${seg(id)}/flyer`,
+  routePhoto: (id: string, small = false) => `/staff/ops/route-photo/${seg(id)}/file${small ? '?s=1' : ''}`,
+  routeMap: (id: string) => `/staff/ops/route/${seg(id)}/map`,
   artwork: (id: string) => `/staff/ops/artwork/${seg(id)}/file`,
+  printPhoto: (id: string) => `/staff/ops/print/${seg(id)}/photo`,
   document: (id: string) => `/staff/ops/document/${seg(id)}/file`
 };

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { go } from '../../nav';
-import { authChanged } from '../../nav';
-import { api, setToken } from '../../session';
+import { authChanged, go, goBack } from '../../nav';
+import { api, setToken, signOut as endMember } from '../../session';
+import { turnOffAlerts } from '../../push';
 import { money, longDate } from '../../api';
-import { Button, Empty, Field, H1, Note, P, success, useTheme } from '../../ui';
+import { Badge, Button, Columns, Failed, Field, H1, H2, Note, P, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { Details } from '../Details';
@@ -23,13 +23,15 @@ function BookingCard({ b, maxMb, reload }: { b: AccountBooking; maxMb: number; r
     <Section>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.s }}>
         <Text style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>Request {b.number}</Text>
-        <Text style={{ color: c.ink, fontSize: type.body - 1, fontWeight: '600' }}>{STATUS_WORDS[b.status] ?? b.status}</Text>
+        <Badge kind={b.status === 'delivered' ? 'ok' : b.status === 'cancelled' ? 'quiet' : b.status === 'quoted' ? 'warn' : 'accent'}>{STATUS_WORDS[b.status] ?? b.status}</Badge>
       </View>
+      <View>
       <KV k="Area" v={b.area ?? 'To be confirmed'} /><KV k="Run date" v={b.run_date ? longDate(b.run_date) : 'To be confirmed'} /><KV k="Slot" v={b.slot_type} />
       <KV k="Artwork" v={ARTWORK_WORDS[b.artwork_status] ?? b.artwork_status} />
       {b.quote_cents ? <KV k={b.paid_at ? 'Paid' : 'Quote, with HST'} v={money(total)} /> : null}
       {!b.paid_at && b.quote_cents && b.balance_cents < total ? <KV k="Left to pay" v={money(b.balance_cents)} /> : null}
       <KV k="Campaign" v={b.campaign} />
+      </View>
       {b.status === 'quoted' && !b.paid_at ? <Button title={`Pay and book ${b.number}`} onPress={() => go(`/my-request/${b.token}`)} /> : null}
       {b.proof_status === 'sent' ? <View style={{ gap: space.s }}><P>Your proof is ready. Download it below, check it, then answer.</P><ProofAnswer token={b.token} onDone={reload} /></View> : null}
       {b.files.map((f) => <FileButton key={f.id} title={`${f.label || 'Artwork file'} (${fileSize(f.bytes)})`} path={`/artwork/${f.id}/file`} filename={`${b.number}-${f.label || 'artwork'}`} />)}
@@ -80,8 +82,8 @@ function Extras() {
   );
 }
 
-function Delete({ onGone }: { onGone: () => void }) {
-  const [open, setOpen] = useState(false); const [confirm, setConfirm] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+function Delete({ onGone, start }: { onGone: () => void; start: boolean }) {
+  const [open, setOpen] = useState(start); const [confirm, setConfirm] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   return (
     <Section title="Delete my account">
       {!open ? <Button kind="quiet" title="Delete my account" onPress={() => setOpen(true)} /> : (
@@ -89,7 +91,7 @@ function Delete({ onGone }: { onGone: () => void }) {
           <P>This erases your name, email address, phone number and saved card, cancels your open requests and signs you out. Past payments stay on record without your name, as tax law asks.</P>
           <Field label="Type DELETE to confirm" value={confirm} onChangeText={setConfirm} autoCapitalize="characters" autoCorrect={false} maxLength={20} />
           <Says said={said} />
-          <Button title="Delete my account" busy={busy} onPress={async () => { setBusy(true); const r = await acct.deleteAccount(confirm); setBusy(false); if (r.ok) onGone(); else setSaid({ kind: 'bad', text: r.error }); }} />
+          <Button kind="danger" title="Delete my account" busy={busy} onPress={async () => { setBusy(true); const r = await acct.deleteAccount(confirm); setBusy(false); if (r.ok) onGone(); else setSaid({ kind: 'bad', text: r.error }); }} />
         </View>)}
     </Section>
   );
@@ -103,18 +105,22 @@ export function AccountScreen({ path }: RouteProps) {
   const [said, setSaid] = useState<Said>(null);
   const d = a.data;
   if (sub === 'details') return <Details back={() => setSub('main')} />;
-  async function signOut() { await api.signOut(); await setToken(null); authChanged(); go('/sign-in?out=1'); }
+  async function signOut() { await turnOffAlerts().catch(() => {}); await endMember(); authChanged(); go('/sign-in?out=1'); }
+  const gone = async () => { await turnOffAlerts().catch(() => {}); await setToken(null); authChanged(); setSaid(null); go('/?account=deleted'); };
+  // "Delete my account" in Settings lands on the one thing asked for
+  if (d && q.delete === '1') return <Page narrow><H1>Delete my account</H1><P quiet>Signed in as {d.email}.</P><Delete start onGone={gone} /><Button kind="quiet" title="Keep my account" onPress={goBack} /></Page>;
+  if (!d && a.auth) return <Page narrow reload={a.load}><H1>Your account</H1><P quiet>{a.error}</P><Button icon="log-in" title="Sign in" onPress={() => go('/sign-in')} /><Button kind="quiet" title="Create an account" onPress={() => go('/sign-up')} /></Page>;
+  async function everywhere() { const r = await api.signOutEverywhere(); if (!r.ok) return setSaid({ kind: 'bad', text: r.error }); await setToken(null); authChanged(); go('/sign-in?out=1'); }
   return (
     <Page reload={a.load} busy={a.busy}>
-      {a.error && !d ? (a.missing ? <Empty title="Sign in to see your account" /> : <Note kind="bad">{a.error}</Note>) : null}
-      {!d ? (a.error ? <Button title="Sign in" onPress={() => go('/sign-in')} /> : <Loading />) : (<>
+      {!d ? (a.error ? <Failed text={a.error} onRetry={a.load} /> : <Loading />) : (<>
         <H1>{d.name ? `Hello, ${d.name.split(' ')[0]}` : 'Your account'}</H1>
-        <Button kind="quiet" title="Help and the advertiser guide" onPress={() => go('/guide')} />
         {q.saved === 'password' ? <Note kind="ok">Your new password is saved.</Note> : null}
-        <Text accessibilityRole="header" style={{ fontSize: type.h2, fontWeight: '700' }}>Your slot requests</Text>
+        <H2>Your slot requests</H2>
         {d.bookings.length === 0 ? (
           <Section><P quiet>No slot requests yet. Requests sent with {d.email} appear here.</P><Button title="Send a slot request" onPress={() => go('/request')} /></Section>
-        ) : d.bookings.map((b) => <BookingCard key={b.id} b={b} maxMb={d.max_mb} reload={a.load} />)}
+        ) : <Columns>{d.bookings.map((b) => <BookingCard key={b.id} b={b} maxMb={d.max_mb} reload={a.load} />)}</Columns>}
+        <Columns>
         {d.notices.length ? <Section title="Updates">{d.notices.map((n, i) => <KV key={i} k={`${n.title}${n.number ? `, ${n.number}` : ''}`} v={dayOf(n.at)} />)}</Section> : null}
         {d.reward_lines?.length ? <Section title="Repeat advertiser saving">{d.reward_lines.map((t, i) => (i ? <P key={t} quiet>{t}</P> : <P key={t}>{t}</P>))}</Section> : null}
         {d.promos.length ? <Section title="Your discounts">{d.promos.map((p) => <KV key={p.code} k={`${p.code}: ${p.label}`} v={p.ends_at ? `Use by ${dayOf(p.ends_at)}` : ''} />)}<P quiet>Add a code to a slot request, or to your quote before you pay.</P></Section> : null}
@@ -138,11 +144,14 @@ export function AccountScreen({ path }: RouteProps) {
           <P quiet>Signed in as {d.email}.</P>
           <ProfileForm name={d.name ?? ''} business={d.business_name ?? ''} phone={d.phone ?? ''} reload={a.load} />
         </Section>
+        </Columns>
         <Says said={said} />
         <Button kind="quiet" title="Sign out" onPress={signOut} />
+        <Button kind="quiet" title="Sign out everywhere" onPress={everywhere} />
         <Button kind="quiet" title="Change my password" onPress={() => go('/reset-password')} />
+        <Button kind="quiet" title="Help and the advertiser guide" onPress={() => go('/guide')} />
         <P quiet>Questions? Write to {d.support_email}.</P>
-        <Delete onGone={async () => { await setToken(null); authChanged(); setSaid(null); go('/?account=deleted'); }} />
+        <Delete start={false} onGone={gone} />
       </>)}
     </Page>
   );

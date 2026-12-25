@@ -10,6 +10,16 @@
           "caption": "A run moves from Planned to Printing (Send to print), Out for delivery and Done (Mark as done)."
         },
         {
+          "caption": "Make the print order on the run's Print tab. It lists each approved proof, and the printer answers with a price on a private page.",
+          "points": [
+            "Agree the price, or ask for another",
+            "Press The prints are here when they arrive"
+          ]
+        },
+        {
+          "caption": "A date can move or be skipped under Date and notes. Every business on the run gets an email."
+        },
+        {
           "caption": "A run that is close and has bookings opens the To-do Run due.",
           "points": [
             "Check every slot has approved artwork"
@@ -22,6 +32,41 @@
       "scenes": [
         {
           "caption": "Mark each booking printed and delivered as the run goes out, so the advertiser sees where it is."
+        }
+      ]
+    },
+    {
+      "title": "Routes and their photos",
+      "scenes": [
+        {
+          "caption": "Split a run into routes under Routes, then offer each one to a distributor."
+        },
+        {
+          "caption": "The distributor accepts, takes photos on the way, types the doors and finishes.",
+          "points": [
+            "A route given back is unassigned again and you get an alert",
+            "A route cannot be finished without enough photos"
+          ]
+        },
+        {
+          "caption": "Check the photos, the dots and the doors. Confirm the route or send it back with what is missing."
+        },
+        {
+          "caption": "The advertiser sees only the photos you pick.",
+          "points": [
+            "Never pick one with a readable house number, face or licence plate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The waitlist",
+      "scenes": [
+        {
+          "caption": "When a place opens on a run, the first business in line gets one email with a link that holds the place. If the time runs out, the next one gets it."
+        },
+        {
+          "caption": "Runs shows who waits. A held place counts as taken, so quote a waitlist request soon."
         }
       ]
     },
@@ -99,14 +144,14 @@
   ],
   "questions": [
     {
-      "prompt": "What do you press when the pieces go to the printer?",
+      "prompt": "How do the approved proofs get to the printer?",
       "options": [
-        "Mark as done",
-        "Out for delivery",
-        "Send to print"
+        "By a text to the driver",
+        "With Out for delivery",
+        "On the run's print order"
       ],
       "answer": 2,
-      "explain": "Planned becomes Printing."
+      "explain": "Make the order on the run's Print tab and send it."
     },
     {
       "prompt": "What opens the Run due To-do?",
@@ -141,7 +186,7 @@
       "explain": "Only approved artwork is printed."
     },
     {
-      "prompt": "Who may press Save slots on a run?",
+      "prompt": "Who may change how many slots a run has?",
       "options": [
         "Operations and Admins",
         "The neighbourhood cat, if it asks nicely",
@@ -151,6 +196,26 @@
       "answer": 0,
       "explain": "Run changes are for operations staff.",
       "joke": 1
+    },
+    {
+      "prompt": "What does confirming a route also do?",
+      "options": [
+        "Sends the advertiser an invoice",
+        "Confirms the distributor's drop",
+        "Pays the distributor at once"
+      ],
+      "answer": 1,
+      "explain": "The drop goes on the pay statement. An Admin still sends the money."
+    },
+    {
+      "prompt": "A slot is cancelled on a run with a waitlist. Who gets the place?",
+      "options": [
+        "Whoever calls first",
+        "The first in line, by email",
+        "The biggest business"
+      ],
+      "answer": 1,
+      "explain": "The place is offered in order, one business at a time."
     }
   ]
 }

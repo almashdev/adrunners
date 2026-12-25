@@ -6,8 +6,7 @@ import { ledgerPdf } from '@almash/kit/ledger/pdf';
 import type { HealStatus } from '@almash/kit/heal';
 import type { LensOverview } from '@/features/mobile/lens-overview';
 import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
-import type { DeckUpdate } from '@almash/kit/learn';
-import updates from '@/content/deck-updates.json';
+import { investorUpdates } from '@/content/investor-updates';
 import { deck } from '@/content/deck';
 import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/staff/ledger';
 import { agentForm, healBody, investorForm, readLedgerQuery } from '@/features/mobile/routes-staff-ops';
@@ -18,10 +17,13 @@ import { saveArtwork, artworkResponse } from '../artwork';
 import { clearAreaMap, saveAreaMap } from '../area-map';
 import { publishTermsAs, remindDetailsAs } from '../choices';
 import { Refusal, rpc } from '../db';
+import { emailRules } from '../email-rules';
 import { documentResponse } from '../documents';
 import { investorDeps } from '../investor';
 import { disputeKitPdf, type Kit } from '../pdf';
+import { storedDownload } from '../print-job';
 import { readJson } from '../request';
+import { MAP_MAX, saveRouteMap, staffRouteFile } from '../routes';
 import { door } from '../staff';
 import type { MobileCtx, MobileModule } from './ctx';
 import { BUG_SEVERITY_LABEL, BUG_STATUS_LABEL } from '@almash/kit/bug-report';
@@ -104,6 +106,20 @@ export const staffOpsModule: MobileModule = async (ctx) => {
     }
     case 'GET /staff/ops/artwork/:id/file': return artworkResponse({ staffId: s.id }, ctx.id ?? '');
     case 'GET /staff/ops/document/:id/file': return documentResponse({ staffId: s.id }, ctx.id ?? '');
+    case 'GET /staff/ops/print/:id/photo': {
+      const f = UUID.test(ctx.id ?? '') ? await door<{ storage_key: string; number: string } | null>(ds, 'staff_read', 'print_photo', { id: ctx.id }).catch(() => null) : null;
+      return storedDownload(f, `${f?.number ?? 'order'}-delivery`);
+    }
+    case 'GET /staff/ops/route-photo/:id/file': return staffRouteFile(ds, 'photo', ctx.id ?? '', ctx.url.searchParams.has('s'));
+    case 'GET /staff/ops/route/:id/map': return staffRouteFile(ds, 'map', ctx.id ?? '');
+    case 'POST /staff/ops/route-map': {
+      const up = await readUpload(ctx, MAP_MAX, 'routemap');
+      if ('fail' in up) return up.fail;
+      const f = up.form.get('file'), remove = up.form.get('remove') === '1';
+      if (!remove && !(f instanceof File)) return ctx.fail('Pick a file to upload.', 'bad_request', 400);
+      const out = await saveRouteMap(ds, String(up.form.get('id') ?? ''), remove ? null : (f as File));
+      return out.ok ? ctx.ok({ message: remove ? 'Map taken off.' : 'Map saved.' }) : ctx.fail(out.message, 'refused', out.status);
+    }
     case 'POST /staff/ops/artwork': {
       const maxMb = Math.min(Number(await rpc<number>('setting_int', { p_key: 'artwork_max_mb', p_default: 25 })) || 25, 25);
       const up = await readUpload(ctx, maxMb * MB, 'artwork');
@@ -139,7 +155,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'GET /staff/ops/email-rules': {
-      try { return ctx.ok({ rows: await rpc('admin_email_rules_read', { p_by: s.id }) }); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+      try { return ctx.ok({ rows: await emailRules(s.id) }); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
     }
     case 'POST /staff/ops/email-rule': {
       const b = await readJson(ctx.req);
@@ -189,7 +205,16 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       try { await rpc('bug_report_update', { p_by: s.id, p: { id: text('id', 36), status: text('status', 20), note: text('note', 8000), fixed_in: text('fixed_in', 40) } }); return ctx.ok({ message: 'Saved.' }); }
       catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
     }
-    case 'GET /staff/ops/deck': return ctx.ok({ deck, updates: updates as DeckUpdate[] });
+    case 'POST /staff/ops/bug-report-new': {
+      const b = await readJson(ctx.req);
+      const text = (k: string, max: number) => (typeof b?.[k] === 'string' ? (b[k] as string).trim().slice(0, max) : '');
+      try {
+        const out = await rpc<{ number: string }>('bug_report_create', { p_by: s.id, p: { portal: 'staff', page_path: '/staff', happened: text('happened', 4000), expected: text('expected', 2000), steps: text('steps', 2000), severity: text('severity', 20),
+          context: { app: text('platform', 10) || 'phone', screen: text('screen', 80), build: ctx.req.headers.get('x-adrunners-build')?.slice(0, 10) ?? '' } } });
+        return ctx.ok({ message: `Sent as ${out.number}. An Admin looks at it next.` });
+      } catch (e) { return ctx.fail(said(e, 'The report was not sent. Try again.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/deck': return ctx.ok({ deck, updates: investorUpdates });
     case 'GET /staff/ops/investors': {
       try { return ctx.ok(await adminRead(investorDeps(), s.id)); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
     }

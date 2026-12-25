@@ -20,8 +20,8 @@ export function safeNext(next: string | undefined, fallback = '/account'): strin
 export const EMAIL = /^[^@\s,;<>()]+@[^@\s,;<>()]+\.[^@\s,;<>()]{2,}$/;
 
 /** What is still missing from the sign-up form, in the website's words (empty when it can be sent). */
-export function signUpMissing(f: { name: string; email: string; password: string }): string[] {
-  return [!f.name.trim() && 'your name', !EMAIL.test(f.email.trim()) && 'a valid email address', f.password.length < 10 && 'a password of at least 10 characters'].filter((x): x is string => !!x);
+export function signUpMissing(f: { name: string; email: string }): string[] {
+  return [!f.name.trim() && 'your name', !EMAIL.test(f.email.trim()) && 'a valid email address'].filter((x): x is string => !!x);
 }
 
 /** What is still missing from the slot request form (the website's list, in its words). */
@@ -29,9 +29,9 @@ export function requestMissing(f: { area: string; hasRuns: boolean; run: string;
   const m: string[] = [];
   if (!f.area) m.push('Pick an area');
   if (f.area && f.hasRuns && !f.run) m.push('Pick a run date');
-  if (f.run && f.runFull) m.push('That run is full, pick another date');
+  if (f.run && f.runFull) m.push('That run is full, pick another date or join its waitlist');
   if (!f.industry) m.push('Pick your industry');
-  if (f.taken) m.push('Your industry is taken on that run, pick another date');
+  if (f.taken) m.push('Your industry is taken on that run, pick another date or join its waitlist');
   if (!Number.isFinite(f.qty) || f.qty < f.qtyMin || f.qty > f.qtyMax) m.push(`Quantity between ${f.qtyMin.toLocaleString('en-CA')} and ${f.qtyMax.toLocaleString('en-CA')}`);
   if (!f.name.trim()) m.push('Your name');
   if (!f.business.trim()) m.push('Your business name');
@@ -60,3 +60,7 @@ export function artworkProblem(type: string | undefined, bytes: number | undefin
   return null;
 }
 export const fileSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+/** "Nov 3, 2026" or "Nov 3, 2026 to Nov 5, 2026". */
+export const spanWords = (from: string, to: string): string => (from === to ? day(from) : `${day(from)} to ${day(to)}`);

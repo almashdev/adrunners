@@ -13,12 +13,11 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await page.goto('/sign-up');
   await page.getByLabel('Your name').fill('Avery Account');
   await page.getByLabel('Email address').fill(email);
-  await page.getByLabel(/^Password/).fill(password);
   await page.getByRole('button', { name: 'Create my account' }).click();
   await expect(page.getByRole('status')).toContainText(/check your email/i);
   expect(sql(`select count(*) from app.notification_outbox where to_address = '${email}' and code = 'account_confirm_email'`)).toBe('1');
 
-  // not confirmed yet: the password alone does not sign in
+  // not confirmed yet: no password signs in
   await page.goto('/sign-in');
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
@@ -30,7 +29,12 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await shape(page, '/auth/confirm');
   await axe(page, '/auth/confirm');
   await page.getByRole('button', { name: 'Confirm my email' }).click();
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/account\/password$/);
+  await shape(page, '/account/password after sign-up');
+  await page.getByLabel(/^Password/).fill(password);
+  await page.getByRole('button', { name: 'Save my password' }).click();
+  await expect(page).toHaveURL(/\/account\?saved=password$/);
+  await page.goto('/account');
   await expect(page.getByTestId('account-bookings')).toContainText(/Request AR-\d+/);
   await shape(page, '/account');
   await axe(page, '/account');
@@ -53,7 +57,7 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   expect(mine.headers()['content-disposition']).toContain('attachment');
   expect((await request.get(href!)).status()).toBe(404);
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in/);
   expect((await page.request.get('/account', { maxRedirects: 0 })).status()).toBe(307);
 
@@ -61,7 +65,7 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 
   // by emailed link
   await page.getByRole('button', { name: 'Email me a link' }).click();
@@ -73,7 +77,7 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await expect(page).toHaveURL(/\/account$/);
 
   // a used link does not work twice (signed out first: a signed-in person is sent on to their account from /sign-in)
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in/);
   await page.goto(emailLink(email, 'account_sign_in_link'));
   await page.getByRole('button', { name: 'Continue' }).click();
