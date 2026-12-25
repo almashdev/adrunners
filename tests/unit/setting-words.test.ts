@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { auditWords, readWords, settingLabel, settingWords } from '@/features/staff/setting-words'
 
@@ -27,9 +27,17 @@ describe('settings in plain words', () => {
     expect(settingLabel('brand_name', 'Business name')).toBe('Business name')
   })
   it('an audit line says what was done, without ids', () => {
-    expect(auditWords('staff_do', 'booking_quote')).toBe('Booking quote')
-    expect(auditWords('payment.manual', 'f67a6a1e-6551-40f4-9af2-942632080039')).toBe('Payment manual')
-    expect(auditWords('sign_in', 'sso')).toBe('Sign in, sso')
+    expect(auditWords('staff_do', 'todo_close')).toBe('Closed a To do')
+    expect(auditWords('ops_do', 'distributor_link')).toBe('Made a private link for a distributor')
+    expect(auditWords('payment.manual', 'f67a6a1e-6551-40f4-9af2-942632080039')).toBe('Recorded a payment by hand')
+    expect(auditWords('sign_in', 'sso')).toBe('Signed in')
+    expect(auditWords('something_else', 'hub')).toBe('Something else, hub')
+  })
+  it('every action staff can take reads as a sentence, never as its code name', () => {
+    const sql = readdirSync('db/migrations').map((f) => readFileSync(`db/migrations/${f}`, 'utf8')).join('\n').replace(/^\s*--.*$/gm, '')
+    const names = [...new Set([...sql.matchAll(/(?:admin|staff|ops)_do:([a-z0-9_]+)/g)].map((m) => m[1]!))]
+    expect(names.length).toBeGreaterThan(90)
+    expect(names.filter((n) => auditWords('staff_do', n).toLowerCase() === n.replace(/_/g, ' '))).toEqual([])
   })
   it('the app holds the same file', () => {
     expect(readFileSync('apps/adrunners-native/src/screens/staff/ops/setting-words.ts', 'utf8')).toBe(readFileSync('src/features/staff/setting-words.ts', 'utf8'))
