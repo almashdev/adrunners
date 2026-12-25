@@ -1,5 +1,5 @@
 import 'server-only';
-import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
+import { addressKey, LIMITS } from '@almash/kit/security';
 import { cleanLead, pageField } from '@almash/kit/track';
 import { readPageRef } from '@almash/kit/personal-page/model';
 import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
@@ -7,6 +7,7 @@ import { env } from '@/lib/env';
 import { estimate, rateCard, type EstimateConfig, type EstimateTab } from '@/lib/pricing';
 import { setting, type SiteData } from '@/lib/site-types';
 import { rpc, Refusal } from './db';
+import { isPerson } from './person';
 import { clientIp, crossSite, json, readJson } from './request';
 import { siteDataFresh } from './site';
 
@@ -56,7 +57,7 @@ export async function captureForm(req: Request): Promise<Response> {
   // A filled honeypot is a bot: answer as if it worked and record nothing.
   if (s(body.website, 200)) return json({ ok: true });
   const ip = clientIp(req);
-  if (!(await verifyTurnstile({ secret: env.turnstileSecret, token: s(body.turnstile, 2048), ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction }))) {
+  if (!(await isPerson(req.headers, s(body.turnstile, 2048)))) {
     return json({ ok: false, message: 'We could not confirm you are a person. Tick the check again and send once more.' }, 400);
   }
   // the limit fails closed: when the check cannot run, the form is refused rather than left open

@@ -23,7 +23,7 @@ export function StaffPlaces({ path }: RouteProps) {
       <>
         <StaffList<Place> key={bump} title="Places" keepOrder topics={['seo']} load={load} rowKey={(p) => p.slug}
           sub="A page for a place without a delivery area asks visitors if they want a run there. A page with a delivery area shows that area's runs and prices. Neither is listed in search until the place has a population and coordinates with their source named."
-          row={(p) => ({ title: p.name, detail: `${p.kind}, ${p.region}. ${p.area ?? 'No run here yet'}. ${p.facts_source ? `${p.population?.toLocaleString('en-CA') ?? ''} people (${p.facts_source})` : 'No figures yet'}` })}
+          row={(p) => ({ title: p.name, detail: `${p.kind}, ${p.region}. ${p.area ?? 'No run here yet'}. ${p.facts_source ? `${p.population?.toLocaleString('en-CA') ?? ''} people` : 'No figures yet'}` })}
           onOpen={setOpen} empty={{ title: 'No places yet' }} />
         <Sheet open={open !== null} onClose={() => setOpen(null)} title={open?.name ?? ''}>
           {open ? (

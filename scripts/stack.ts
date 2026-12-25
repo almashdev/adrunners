@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { startAuthService } from './auth-service.ts';
 import { FakeHub, type FakeCustomer, type FakeStaff } from '@almash/kit/src/sso/fake-hub.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -90,12 +91,16 @@ fs.cpSync(path.join(ROOT, '.next/static'), path.join(standalone, '.next/static')
 fs.cpSync(path.join(ROOT, 'public'), path.join(standalone, 'public'), { recursive: true });
 const KEY = { id: 'hub-to-adrunners-smoke', secret: 'smoke-secret-' + crypto.randomUUID() };
 const TICK = 'tick-' + crypto.randomUUID();
-const server = spawn('node', ['server.js'], { cwd: standalone, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PORT: String(PORT), HOSTNAME: '0.0.0.0' /* as in infra/Dockerfile: Next answers a rewrite for another host only when these agree */, NODE_ENV: 'production', APP_ENV: 'test', APP_URL: BASE,
+// E2E_LIVE=1: as the live server runs it (infra/Dockerfile) before any outside account exists: no Turnstile key, no card processor, no test adapters
+const AUTH_KEY = 'auth-' + crypto.randomUUID();
+const authService = process.env.E2E_LIVE === '1' ? await startAuthService(AUTH_KEY) : null;
+const mode = authService ? { APP_ENV: 'production', PAYMENTS_PROVIDER: '', AUTH_URL: authService.url, AUTH_SERVICE_KEY: AUTH_KEY } : { APP_ENV: 'test', PAYMENTS_PROVIDER: 'fake' };
+const server = spawn('node', ['server.js'], { cwd: standalone, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PORT: String(PORT), HOSTNAME: '0.0.0.0' /* as in infra/Dockerfile: Next answers a rewrite for another host only when these agree */, NODE_ENV: 'production', ...mode, APP_URL: BASE,
   DATABASE_URL: dbUrl, SESSION_SECRET: 'session-' + crypto.randomUUID(), HUB_INTERNAL_URL: HUB, HUB_PUBLIC_URL: HUB, HUB_ISSUER: hub.issuer, HUB_KEY_ID: KEY.id, HUB_KEY_SECRET: KEY.secret,
-  BIZ_KEY_ID: 'adrunners-to-hub-smoke', BIZ_KEY_SECRET: 'x'.repeat(32), TICK_SECRET: TICK, EMAIL_PROVIDER: 'log', AUTH_PROVIDER: 'fake', STORAGE_DIR: storageDir, SEARCH_PROVIDER: 'fake', CAREERS_FEED_URL: HUB, BLOG_FEED_URL: `${FEEDS}/api/blogs?source=adrunners`, TURNSTILE_SECRET: '', PAYMENTS_PROVIDER: 'fake', FIELD_KEY_1: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64') } });
+  BIZ_KEY_ID: 'adrunners-to-hub-smoke', BIZ_KEY_SECRET: 'x'.repeat(32), TICK_SECRET: TICK, EMAIL_PROVIDER: 'log', AUTH_PROVIDER: 'fake', STORAGE_DIR: storageDir, SEARCH_PROVIDER: 'fake', CAREERS_FEED_URL: HUB, BLOG_FEED_URL: `${FEEDS}/api/blogs?source=adrunners`, TURNSTILE_SECRET: '', FIELD_KEY_1: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64') } });
 let log = '';
 server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (log += d));
-const stop = async () => { server.kill('SIGTERM'); fs.rmSync(storageDir, { recursive: true, force: true }); await hubServer.close(); feeds.close(); front.close(); try { execFileSync('psql', ['-X', '-q', ADMIN, '-c', `drop database if exists ${DB} with (force)`], { stdio: 'ignore' }); } catch { /* left for the next run to drop */ } };
+const stop = async () => { server.kill('SIGTERM'); fs.rmSync(storageDir, { recursive: true, force: true }); await hubServer.close(); feeds.close(); front.close(); authService?.close(); try { execFileSync('psql', ['-X', '-q', ADMIN, '-c', `drop database if exists ${DB} with (force)`], { stdio: 'ignore' }); } catch { /* left for the next run to drop */ } };
 
 for (let i = 0; i < 80; i++) { try { if ((await fetch(`${BASE}/api/health`)).status > 0) break; } catch { await sleep(500); } }
 return { BASE, ADMIN, DB, DB_ADMIN, KEY, TICK, hub, people, sql, become, customer, log: () => log, stop, texts, line };

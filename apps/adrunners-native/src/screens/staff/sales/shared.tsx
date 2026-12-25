@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Button, Card, Columns, Empty, Enter, Failed, H1, H2, Note, P, Screen, Skeleton, success } from '../../../ui';
 import { space } from '../../../theme';
@@ -23,17 +23,20 @@ export function useRead<T>(name: string, p: Record<string, Value> = {}, topics: 
   return { data, err, busy, reload };
 }
 
-/** The same for any call that answers an Answer (the sales API). */
-export function useCall<T>(load: () => Promise<Answer<T>>, topics: string[] = []) {
+/** The same for any call that answers an Answer (the sales API). It loads again when `key` changes, never because `load` is a new function on each draw. */
+export function useCall<T>(load: () => Promise<Answer<T>>, topics: string[] = [], key = '') {
+  const latest = useRef(load);
+  latest.current = load;
   const [data, setData] = useState<T | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const reload = useCallback(async () => {
     setBusy(true);
-    const r = await load();
+    const r = await latest.current();
     setBusy(false);
     if (r.ok) { setData(r.data); setErr(null); } else setErr(r.error);
-  }, [load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   useEffect(() => { Promise.resolve().then(reload); }, [reload]);
   useLive(topics, reload);
   return { data, err, busy, reload };

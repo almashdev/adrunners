@@ -13,7 +13,7 @@ export async function Areas() {
   return (
     <Section id="areas" tone="cream">
       <SectionHead tag={AREAS_HEADER.tag} title={AREAS_HEADER.title} lead={AREAS_HEADER.lead}><Link href="/areas" className={btnGhost}>See every date<Arrow /></Link></SectionHead>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="live-runs">
+      <ul className="mt-8 grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] lg:grid-cols-3" data-testid="live-runs">
         {site.areas.map((a, n) => {
           const run = nextRun(a)
           return (

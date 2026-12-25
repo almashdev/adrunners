@@ -78,7 +78,7 @@ export function Columns({ children, gap = space.l }: { children: ReactNode; gap?
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', alignContent: 'flex-start', marginHorizontal: -gap / 2, rowGap: gap, height: fit?.height }}>{all.map((x, i) => (
       <InColumn.Provider key={keys[i]} value={columns === 2 && !wide[i]}>
-        <View onLayout={measure(keys[i]!)} style={{ width: columns === 2 && !wide[i] ? '50%' : '100%', paddingHorizontal: gap / 2, position: fit || none[i] ? 'absolute' : 'relative', top: fit?.at[i]?.top ?? 0, left: fit?.at[i]?.side ? '50%' : 0 }}>{x}</View>
+        <View onLayout={measure(keys[i]!)} style={{ width: columns === 2 && !wide[i] ? '50%' : '100%', paddingHorizontal: gap / 2, gap, position: fit || none[i] ? 'absolute' : 'relative', top: fit?.at[i]?.top ?? 0, left: fit?.at[i]?.side ? '50%' : 0 }}>{x}</View>
       </InColumn.Provider>))}</View>);
 }
 /** Tiles `n` in a row, as tall as their neighbours, in the same tree for every `n`. */

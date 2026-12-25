@@ -18,7 +18,7 @@ export function StaffDeck({ path }: RouteProps) {
             <Panel key={i}>
               <P quiet>{`${deck.business} | ${i + 1} of ${deck.slides.length}`}</P>
               <H2>{s.title}</H2>
-              {slideLines(s, updates).map((l, k) => <Line key={k} sub={l.sub}>{l.text}</Line>)}
+              {slideLines(s, updates).map((l, k) => (l.sub ? <Line key={k} sub={l.sub}>{l.text}</Line> : <P key={k}>{l.text}</P>))}
               {s.note ? <P quiet>{`Notes: ${s.note}`}</P> : null}
             </Panel>))}
           <Panel title="Investor updates">

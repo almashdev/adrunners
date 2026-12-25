@@ -59,7 +59,7 @@ export function Shell({ groups, roleLabel, tools, children }: { groups: NavGroup
         </nav>
       </header>
       <div className="flex min-w-0 flex-col">
-        <div className="flex flex-wrap items-center gap-2 px-4 py-3 text-sm max-lg:order-last max-lg:justify-center max-lg:border-t max-lg:border-border max-lg:pb-20 lg:justify-end lg:px-8">
+        <div className="staff-tools flex flex-wrap items-center gap-2 px-4 py-3 text-sm max-lg:order-last max-lg:justify-center max-lg:border-t max-lg:border-border max-lg:pb-20 lg:justify-end lg:px-8">
           <span className="mr-1 text-mid">Signed in as {roleLabel}</span>{tools}
         </div>
         <main className="staff-main mx-auto w-full max-w-6xl px-4 pb-10 pt-6 lg:px-8 lg:pt-2">{children}</main>

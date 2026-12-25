@@ -1,6 +1,5 @@
-import { verifyTurnstile } from '@almash/kit/security';
-import { env } from '@/lib/env';
-import { clientIp, crossSite, json, readJson } from '@/server/request';
+import { isPerson } from '@/server/person';
+import { crossSite, json, readJson } from '@/server/request';
 import { pageEnquiry, pageTap } from '@/server/results';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +11,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   if (!b) return json({ ok: false, message: 'The form could not be read. Reload the page and try again.' }, 400);
   if (typeof b.k === 'string') { await pageTap(req, slug, b.k).catch(() => undefined); return new Response(null, { status: 204 }); }
   if (typeof b.website === 'string' && b.website.trim()) return json({ ok: true, message: 'Sent.' });
-  const ip = clientIp(req);
-  if (!(await verifyTurnstile({ secret: env.turnstileSecret, token: typeof b.turnstile === 'string' ? b.turnstile.slice(0, 2048) : undefined, ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction }))) {
+  if (!(await isPerson(req.headers, typeof b.turnstile === 'string' ? b.turnstile.slice(0, 2048) : undefined))) {
     return json({ ok: false, message: 'We could not confirm you are a person. Tick the check again and send once more.' }, 400);
   }
   const r = await pageEnquiry(req, slug, b);

@@ -7,7 +7,11 @@ import { STAFF_NOTES } from '../../src/features/whats-new/notes';
 /** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. Entrance fades are let finish first: a frame
  * caught half way through a fade is not what a reader sees (endless loops such as the marquee are left running). */
 export async function axe(page: Page, name: string) {
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+  await page.evaluate(async () => {
+    const running = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
+    // quiet twice in a row: the cookie bar and the chat button come in after the page is ready and fade in too
+    for (let quiet = 0; quiet < 2;) { const now = running(); await Promise.all(now.map((a) => a.finished.catch(() => null))); quiet = now.length ? 0 : quiet + 1; await new Promise((r) => setTimeout(r, 150)); }
+  });
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target.join(' ')})`), `axe on ${name}`).toEqual([]);
 }

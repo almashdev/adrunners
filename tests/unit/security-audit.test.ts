@@ -89,7 +89,7 @@ describe('finding 5: the bot check on every public sign-in form', () => {
   });
   it('the check passes the vouched-for address, never a header the caller writes', () => {
     expect(actions).not.toMatch(/x-forwarded-for/i);
-    expect(actions).toMatch(/verifyTurnstile\(\{[^}]*ip: ip === 'unknown' \? null : ip/);
+    expect(readFileSync('src/server/person.ts', 'utf8')).toMatch(/verifyTurnstile\(\{[^}]*ip: ip === 'unknown' \? null : ip/);
   });
 });
 

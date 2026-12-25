@@ -76,6 +76,8 @@ jobs:
         run: npm run smoke
       - name: Browser tests at 375 and 1440 with axe (Playwright)
         run: npx playwright install --with-deps chromium && npm run e2e
+      - name: The public forms and sign-in again, with the settings of the live server (no outside account yet)
+        run: E2E_LIVE=1 npm run e2e -- --project=phone-375 public account login site results chat routes
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: e2e-traces, path: test-results, retention-days: 3 }

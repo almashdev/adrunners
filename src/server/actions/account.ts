@@ -4,13 +4,14 @@ import { createHash, randomBytes } from 'node:crypto';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { addressKey, safeNext, verifyTurnstile } from '@almash/kit/security';
+import { addressKey, safeNext } from '@almash/kit/security';
 import { clientIp, foldIdentity, passwordTooLong, signupEmailProblem } from '@/lib/identity';
 import { auth, WORDS } from '@/integrations/auth';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
 import { currentAccount, endAccountSession, endAllSessions, queueAccountEmail, setStep, startAccountSession, takeStep } from '../account';
 import { Refusal, rpc } from '../db';
+import { isPerson } from '../person';
 import { siteData } from '../site';
 
 // Every advertiser sign-in step is a server action: a rate limit per address and per email, the bot check on sign-up,
@@ -32,10 +33,9 @@ async function limited(scope: string, email: string, max = 8): Promise<boolean> 
 }
 const BUSY = 'That is a lot of tries in a short time. Wait a few minutes and try again.';
 const NOT_PERSON = 'We could not confirm you are a person. Tick the check again and send once more.';
-/** The bot check on every public sign-in form (password, link, sign-up, reset). Open outside production without a secret. */
+/** The bot check on every public sign-in form (password, link, sign-up, reset). */
 async function person(f: FormData): Promise<boolean> {
-  const ip = clientIp(await headers());
-  return verifyTurnstile({ secret: env.turnstileSecret, token: text(f, 'cf-turnstile-response', 2048) || undefined, ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction });
+  return isPerson(await headers(), text(f, 'cf-turnstile-response', 2048));
 }
 const TOO_LONG = 'Choose a password of 72 characters or fewer (fewer when it uses accents or symbols).';
 const origin = async () => setting(await siteData(), 'site_origin');

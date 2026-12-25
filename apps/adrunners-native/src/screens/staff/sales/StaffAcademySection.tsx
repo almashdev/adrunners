@@ -18,7 +18,7 @@ export function StaffAcademySection({ params }: RouteProps) {
 }
 function Section({ slug }: { slug: string }) {
   const { c } = useTheme();
-  const { data: s, err, busy, reload } = useCall<StudySection>(() => salesApi.section(slug));
+  const { data: s, err, busy, reload } = useCall<StudySection>(() => salesApi.section(slug), [], slug);
   const [pick, setPick] = useState<number[]>([]);
   const [res, setRes] = useState<AttemptResult | null>(null);
   const [said, setSaid] = useState<string | null>(null);

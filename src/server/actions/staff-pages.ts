@@ -24,7 +24,7 @@ export async function writeToPage(_p: WriteState, f: FormData): Promise<WriteSta
   if (!HANDLE_RE.test(handle)) return { sent: false, error: 'This page is not taking messages right now.', values, at: Date.now() };
   const h = await headers(), other = foreignHost(h.get('host'), [SITE_DOMAIN, DEFAULT_DOMAIN, new URL(ORIGIN).hostname]);
   const own = other ? (await pageRoute(other).catch(() => null))?.handle === handle : false;
-  const bot: BotCheck = own ? { by: 'stamp', value: text(f, 'stamp', 80) } : { by: 'turnstile', token: text(f, 'turnstile', 2048) };
+  const bot: BotCheck = own ? { by: 'stamp', value: text(f, 'stamp', 80) } : { by: 'turnstile', headers: h, token: text(f, 'turnstile', 2048) };
   const r = await sendPageMessage({ handle, ...values }, bot, clientIp(h));
   return r.ok ? { sent: true, error: null, values: {} } : { sent: false, error: r.message, values, at: Date.now() };
 }

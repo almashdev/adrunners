@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
 import { resolveTxt } from 'node:dns/promises';
-import { addressKey, checkUpload, verifyTurnstile } from '@almash/kit/security';
+import { addressKey, checkUpload } from '@almash/kit/security';
 import { checkPageDomains } from '@almash/kit/personal-page/domains';
 import { HANDLE_RE, type PersonalPageData } from '@almash/kit/personal-page/model';
 import { planCharge, renewDue, startPlanPurchase } from '@almash/kit/plans/run';
@@ -14,6 +14,7 @@ import { dollarsCents } from '@/lib/money';
 import { setting } from '@/lib/site-types';
 import { queue } from './capture';
 import { Refusal, rpc } from './db';
+import { isPerson } from './person';
 import { constantTimeEqual } from './request';
 import { siteData, siteDataFresh } from './site';
 import { door, type DoorStaff } from './staff';
@@ -55,11 +56,11 @@ export function stampOk(handle: string, v: string, now = Date.now()): boolean {
 }
 
 export interface PageMessage { handle: string; name: string; email: string; phone: string; message: string }
-export type BotCheck = { by: 'turnstile'; token: string } | { by: 'stamp'; value: string } | { by: 'app' };
+export type BotCheck = { by: 'turnstile'; headers: Headers; token: string } | { by: 'stamp'; value: string } | { by: 'app' };
 /** A message from a page's form: a lead of that person, with the emails every enquiry sends, and one to the person. */
 export async function sendPageMessage(m: PageMessage, bot: BotCheck, ip: string): Promise<Done> {
   const human = bot.by === 'app' ? true : bot.by === 'stamp' ? stampOk(m.handle, bot.value)
-    : await verifyTurnstile({ secret: env.turnstileSecret, token: bot.token || undefined, ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction });
+    : await isPerson(bot.headers, bot.token);
   if (!human) return { ok: false, message: 'We could not confirm you are a person. Wait a few seconds and send once more.' };
   const key = await addressKey(ip, env.visitorSalt);
   if (!key) return { ok: false, message: RETRY };

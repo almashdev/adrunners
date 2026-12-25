@@ -4,7 +4,7 @@ import { siteUrl } from '../../brand';
 import { go } from '../../nav';
 import { api } from '../../session';
 import { BackInSight, Button, Card, Empty, Field, H1, H2, Note, P, Row, Small, success, useTheme } from '../../ui';
-import { font, space, tint } from '../../theme';
+import { font, space, tint, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { Loading, Page, Says, useLoad, type Said } from '../account/controls';
 import { first, personApi, type PersonPage } from './model';
@@ -46,7 +46,7 @@ export function PersonScreen({ params }: RouteProps) {
     <Page reload={m.load}>
       <View style={{ gap: space.m }}>
         {p.photo ? <Image source={{ uri: siteUrl(p.photo) }} style={{ width: 112, height: 112, borderRadius: 56 }} accessibilityLabel={p.name} />
-          : <View style={{ width: 112, height: 112, borderRadius: 56, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(c.ink, 0.12) }} accessible={false}><Text style={{ color: c.ink, fontFamily: font.heavy, fontSize: 42 }}>{p.name.slice(0, 1).toUpperCase()}</Text></View>}
+          : <View style={{ width: 112, height: 112, borderRadius: 56, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(c.ink, 0.12) }} accessible={false}><Text style={{ color: c.ink, fontFamily: font.heavy, fontSize: type.display }}>{p.name.slice(0, 1).toUpperCase()}</Text></View>}
         <H1>{p.name}</H1>{p.headline ? <P quiet>{p.headline}</P> : null}
       </View>
       {p.bio ? <View style={{ gap: space.s }}><H2>{`About ${first(p.name)}`}</H2><P>{p.bio}</P></View> : null}

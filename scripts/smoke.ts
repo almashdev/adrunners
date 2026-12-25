@@ -318,7 +318,7 @@ try {
   ok('the phone app reports an error with a full stack', appErr.status === 200 && sql(`select count(*) from app.client_error where message = 'App 1.0.0 android: y is undefined'`) === '1');
   sql(`select app.bug_report_create((select id from app.staff where email = 'finance@example.test'), '{"page_path":"/staff/runs","happened":"Smoke report: the runs list is empty","severity":"annoying"}')`);
   const logs = await (await get('/staff/logs', { cookie: admin })).text();
-  ok('the Logs page shows the report, the browser error and the email outbox without addresses', logs.includes('Smoke report: the runs list') && logs.includes('x is not a function') && logs.includes('advertiser_request_received') && !logs.includes('pat@example.test'));
+  ok('the Logs page shows the report, the browser error and the email outbox without addresses', logs.includes('Smoke report: the runs list') && logs.includes('x is not a function') && logs.includes('A slot request or an estimate is sent from the site') && !logs.includes('pat@example.test'));
   for (const p of ['/staff/phone', '/staff/seo', '/staff/places', '/staff/logs']) for (const [role, cookie] of [['admin', admin], ['finance', finance0]] as const) { const r = await get(p, { cookie }); ok(`${role}: ${p} answers 200 without an error`, r.status === 200 && !/Application error|Internal Server Error/.test(await r.text()), String(r.status)); }
 
   // ---- the beacon

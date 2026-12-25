@@ -1,4 +1,5 @@
 // Browser tests (Playwright, 375 and 1440 wide, with axe) against the built standalone server on a fresh database:
+//   E2E_LIVE=1 npm run e2e -- --project=phone-375 public account login site results chat   the same server with the live settings
 //   npm run build && npm run e2e        (PGADMIN set; `npx playwright install --with-deps chromium` once)
 // Starts the same stack as the smoke run (scripts/stack.ts), plus a small control port the specs use to switch the
 // signed-in staff role and to run the minute tick. Written for CI: the e2e step of .github/workflows/ci.yml.
@@ -23,17 +24,18 @@ const code = await new Promise<number>((resolve) => {
   p.on('exit', (c) => resolve(c ?? 1));
 });
 // No SEO page runs off the side of the screen (REQ-081, kit 0.14.0): same stack, must print 0 problems
-const overflow = code === 0 ? await new Promise<number>((resolve) => {
+const LIVE = process.env.E2E_LIVE === '1'; // the page sweeps below ran in the full run
+const overflow = code === 0 && !LIVE ? await new Promise<number>((resolve) => {
   const p = spawn('node', ['node_modules/@almash/kit/bin/seo-overflow.mjs', '--scope', '.vz-faq', '--max-files', '6', '--max-pages', '60'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
   p.on('exit', (c) => resolve(c ?? 1));
 }) : code;
 // Floating parts never overlap (REQ-086, kit 0.15.0): the game popup, the chat and the help card, at 375 and 1440
-const floats = overflow === 0 ? await new Promise<number>((resolve) => {
+const floats = overflow === 0 && !LIVE ? await new Promise<number>((resolve) => {
   const p = spawn('node', ['node_modules/@almash/kit/bin/float-overlap.mjs', '--wait', '4'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
   p.on('exit', (c) => resolve(c ?? 1));
 }) : overflow;
 // No page scrolls sideways (REQ-089, kit 0.16.2): the home page and what it links to, at 375 and 1440
-const widths = floats === 0 ? await new Promise<number>((resolve) => {
+const widths = floats === 0 && !LIVE ? await new Promise<number>((resolve) => {
   const p = spawn('node', ['node_modules/@almash/kit/bin/page-width.mjs', '--max', '40'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
   p.on('exit', (c) => resolve(c ?? 1));
 }) : floats;

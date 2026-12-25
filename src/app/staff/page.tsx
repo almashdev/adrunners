@@ -35,7 +35,7 @@ export default async function StaffHome() {
           </section>
           <section aria-labelledby="desk-runs"><h2 id="desk-runs" className={h2}>{week ? "This week's runs" : 'Next runs'}</h2>
             {d.runs.length === 0 ? <Empty>No runs are planned yet. They are planned each night, or add one under <Link href="/staff/runs" className={link}>Runs</Link>.</Empty> : (
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <ul className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] xl:grid-cols-4">
                 {d.runs.slice(0, week ? 8 : 4).map((r) => (<li key={r.id}><Link href={`/staff/runs/${r.id}`} className="block h-full rounded-xl border border-border bg-white p-4 hover:border-mid"><span className="flex items-start justify-between gap-2"><span className="font-semibold text-black">{r.area}<span className="block text-sm font-normal text-mid">{day(r.run_date)}</span></span><Badge status={r.status} /></span>
                   <span className="mt-3 block"><FillBar booked={r.booked} capacity={r.capacity} /></span>{r.status === 'planned' && r.unready > 0 && <span className="mt-1 block text-xs font-semibold text-black">{r.unready} {r.unready === 1 ? 'proof' : 'proofs'} to finish</span>}</Link></li>))}
               </ul>)}

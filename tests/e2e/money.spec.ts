@@ -71,7 +71,7 @@ test('part payment, balance by card, a proof sent back once, delivery, a review,
   await page.locator('main input[type="file"]').first().setInputFiles({ name: 'épreuve.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByTestId('artwork-files')).toContainText('épreuve.png');
   await page.getByRole('button', { name: 'Send the proof' }).click();
-  await expect(page.getByText('Sent, waiting for the advertiser')).toBeVisible();
+  await expect(page.getByRole('tabpanel').getByText('Sent, waiting for the advertiser')).toBeVisible();
   await page.goto(`/my-request/${b.token}`);
   await snap(page, 'proof');
   await page.getByTestId('proof-answer').getByRole('textbox').fill('The phone number is wrong: use 905 555 0100.');
@@ -80,7 +80,7 @@ test('part payment, balance by card, a proof sent back once, delivery, a review,
   await as(page, 'sales');
   await page.goto(`/staff/bookings/${b.id}?tab=artwork`);
   await page.getByRole('button', { name: 'Send a new proof' }).click();
-  await expect(page.getByText('Sent, waiting for the advertiser')).toBeVisible();
+  await expect(page.getByRole('tabpanel').getByText('Sent, waiting for the advertiser')).toBeVisible();
   await page.goto(`/my-request/${b.token}`);
   await page.getByRole('button', { name: 'Approve the proof' }).click();
   await expect.poll(() => sql(`select status from app.slot_booking where id = '${b.id}'`)).toBe('artwork_ok');
