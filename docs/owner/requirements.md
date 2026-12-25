@@ -55,9 +55,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): each repo has a catalog with each CarmaCars feature marked ported or not relevant, and the ported ones pass tests.
 
 ### REQ-004 SEO pages built from the CarmaCars SEO spec as the template
-- Status: not started
-- Proof: docs/handoff/SEO_PAGES.md (plan before Nov 30; to be redone against the template)
-- Test: GAP
+- Status: built, waits for the domain: live pages, the submitted sitemap and the page count report are open
+- Proof: `src/app/(site)/{distribution,advertise,for,in,compare,campaign,schedule}`, `src/server/seo-pages.ts`, `src/server/sitemap.ts`; docs/owner/seo-plan.md
+- Test: tests/unit/seo-grid.test.ts, tests/unit/sitemap-guard.test.ts; the overflow check over SEO pages at the end of `npm run e2e`
 - Asked: Nov 30 (after the usage reset); earlier: "billions" of pages for every Almash site
 - Owner: (recorded wording, Nov 30) give every Almash business its own SEO page multipliers and per-page information, as thorough as the CarmaCars spec, using it as the base template; figure out the relevant multipliers and info for each business
 - Rule: AdRunners gets programmatic SEO pages with its own multipliers (ad format x industry x area (neighbourhood, FSA) x run month) and per-page data sections as deep as the CarmaCars vehicle page spec: every service and synonym, every place in the enabled regions, real cited data only, charts and icons, a human-written paragraph on why each section matters, every offering of the business on every page, the design kit look. Bloat pages outside the market are not built. The exact number of pages to submit is reported before submission. SEO, AEO and GEO (FAQ blocks, llms.txt, schema) on every page.
@@ -68,9 +68,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): each repo lists its multipliers and page sections, pages exist, and a notification registry exists.
 
 ### REQ-005 An app launched on the App Store and Google Play, ranking high
-- Status: not started
-- Proof: apps/ (store shell, if present); docs/apps
-- Test: GAP
+- Status: built, not submitted: waits for the Apple and Google store accounts and the domain
+- Proof: `apps/adrunners-native` (every page of the site and the staff portal, `parity.json`), docs/apps/publish.md
+- Test: `npm test` in apps/adrunners-native, tests/e2e/phone-app.spec.ts. A run on an iPhone or in the Simulator: GAP
 - Asked: Nov 13, Nov 28 21:33, Dec 4
 - Owner: "Don't forget that we want to launch apps for everything." (Nov 28) / "make sure we rank high on the app store when we launch." / "Yeah, you're supposed to launch that ... And you're supposed to be launching it for each Almash business." (Dec 4)
 - Rule: AdRunners ships a real iOS and Android app (copied from the CarmaCars store app, not written from scratch, not a bare web wrapper), published under Almash Corp as seller (owner Nov 29: "for Almash builds it's Almash"), with a full store listing (keywords, screenshots, review plan) built to rank high at launch. Push, deep links, camera and account deletion included.
@@ -107,18 +107,18 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: a check fails the build when the owner's name reaches a public page, and every email template renders in this brand's theme only.
 
 ### REQ-008 Shared staff tools from CarmaCars: central inbox, hottest leads first, PDF signing, tips, call helper
-- Status: not started
-- Proof: none yet
-- Test: GAP
+- Status: in progress: tips, hottest leads first, one Unanswered inbox, signed terms and the call helper are built; prize games stay as the discount games
+- Proof: `/staff/tips` (0098), `/staff/leads` (0093), `/staff/unanswered`, `/staff/phone`, `app.sign_*`
+- Test: db/tests/96_tips.sql, db/tests/99_lead_dashboard.sql, tests/unit/unanswered.test.ts, tests/e2e/money.spec.ts
 - Asked: Nov 15, Nov 24, Nov 30, Dec 1
 - Owner: "Same inbox in every Almash build." (Dec 1) / leads hottest first, "Same for every Almash build." (Nov 30) / PDF filler and signing, "Same tool in every Almash build." (Nov 30) / tips "on CarmaCars and across all Almash builds" (Nov 15)
 - Rule: AdRunners gets, copied from CarmaCars: one central inbox per staff portal for every channel (DMs, comments, email, texts, live chat, calls, voicemail), filtered by role; leads sorted by a heat score with the reason shown; the PDF filler that finds fields and collects e-signatures with a certificate; tips; the call helper pop-up with scripts, notes and signals; lead-capture prize games; townhall and interviews inside the site.
 - Done when: each tool works in this build for a test person in every staff role it applies to.
 
 ### REQ-009 Growth: Growth operator role, backlinks, ChatGPT profile, social content calendar, holiday promos
-- Status: not started
-- Proof: none yet
-- Test: GAP
+- Status: in progress: the content calendar, promo codes, reviews and places are built; brand connections, the backlink tracker and the ChatGPT profile are open
+- Proof: `/staff/social`, `/staff/promos`, `/staff/reviews`
+- Test: GAP for the open parts
 - Asked: Nov 18, Nov 20, Nov 29, Nov 30, Dec 2
 - Owner: "This will have to get done across all businesses." (backlinks, Nov 30) / Growth operator: "Roll it out to every Almash business" (Nov 30) / "an auto-generated CONTENT CALENDAR per business, approved by staff before anything goes live" (Nov 20)
 - Rule: AdRunners gets a Growth operator portal (marketing, ads, SEO, backlinks, promos, campaigns, reviews), a repeatable backlink and listings tracker, a claimed ChatGPT business profile checked weekly, a monthly social content calendar per channel that staff approve before anything posts, and promos scheduled ahead of every holiday and event.
@@ -181,27 +181,27 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): each business has a master spec in the shared Claude Code project.
 
 ### REQ-014 Guide, academy and investor deck per business
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: built: guide, academy and deck exist and are rebuilt each release
+- Proof: docs/guides, docs/academy, `/staff/deck`; migration 0103
+- Test: `npm run learn:check` (every guide link and button name), db/tests
 - Asked: Nov 14 (recorded Dec 4 from the chat audit)
 - Owner: "Make an academy and guide and investor deck for each of those businesses"
 - Rule: Every business has its own guide, academy and investor deck, kept accurate per release.
 - Done when: each repo has all three and a check that every guide button exists.
 
 ### REQ-015 Mobile text fits; What's new and Report a bug on every build
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: built
+- Proof: `src/features/whats-new`, `src/features/staff/BugReport.tsx`
+- Test: tests/e2e/helpers.ts `shape` (no sideways scroll at 375 and 1440) on every staff page
 - Asked: Nov 14 (recorded Dec 4 from the chat audit)
 - Owner: "on mobile, there’s a bunch of things that don’t show up properly, like the what’s new and report a bug thing. The text is just going off on the sides. Make sure to implement all of these for all the Elmash builds."
 - Rule: Each build has the What's new and Report a bug features, with no text off the screen on phones.
 - Done when: an e2e test at 360 px shows both with no overflow on each build.
 
 ### REQ-016 Accounting on the sites, no Xero
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: built
+- Proof: `/staff/accounting`, `/staff/reconciliation`, `/staff/bills`, `packages/ledger`; no Xero code
+- Test: tests/e2e/accounting.spec.ts, tests/e2e/money.spec.ts, db/tests/95, 96, 97
 - Asked: Nov 16 (recorded Dec 4 from the chat audit)
 - Owner: "Fuck xero, do the accounting locally on the sites."
 - Rule: No Xero or QuickBooks link; each site keeps its own books.
@@ -226,9 +226,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: an Almash admin sees every grouped business from one portal; PiggyBank is separate.
 
 ### REQ-019 Rewards, photo editor and other CarmaCars changes go to every site
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: built: tiers, birthday credit and repeat saving; AdRunners shows no products, so the photo editor became the hanger designer
+- Proof: `app.rewards_job`, 0080, `src/features/design`
+- Test: tests/unit/design.test.ts, db/tests
 - Asked: Nov 15 (recorded Dec 4 from the chat audit)
 - Owner: "make sure these changes go across all of the websites too and all of those sites are ready to deploy" / "And did you build this photo editing stuff for all of the websites as well?"
 - Rule: Rewards (tiers, birthday and holiday discounts) and the photo editor are ported to every site that sells to the public or shows products; every site stays deploy-ready.
@@ -253,9 +253,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: the port log reads through the latest CarmaCars release commit, every item done or struck with a reason, and the checks pass.
 
 ### REQ-022 Map every notification and email, then add the missing ones (platform REQ-030, REQ-035)
-- Status: in progress
-- Proof: docs/notifications/registry.md (every email, who gets it, channel, wired or not, gaps against the CarmaCars standard); 0047 request_draft + src/server/request-draft.ts send advertiser_continue_request
-- Test: GAP (a check that fails a build when a catalogued event has no registry entry comes with the build step)
+- Status: built
+- Proof: docs/notifications/registry.md, src/emails/catalogue.ts
+- Test: `npm run check:registry`, tests/unit/notification-registry.test.ts
 - Asked: Dec 5 09:30 Toronto
 - Owner: "Make sure all notifications and emails are mapped out for Almash businesses"
 - Rule: every event in this business has a registry entry (recipient, channel, template, wired in code). Each Verified gap is built with this business's branding and sender; Candidate gaps are checked against the code first. Email goes through Amazon SES only.
@@ -339,7 +339,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-050 An agent for every staff role (platform REQ-050)
 - Status: in progress
-- Proof: docs/agents (tools, rules and one brief a role); db/migrations/0084_role_agents.sql; db/migrations/0086_agent_guards.sql (stricter rules); src/app/api/agent/route.ts; src/app/staff/agents/page.tsx; src/server/agents.ts; the kit agents module
+- Proof: docs/agents (tools, rules and one brief a role); db/migrations/0084_role_agents.sql; db/migrations/0106_agent_guards.sql (stricter rules); src/app/api/agent/route.ts; src/app/staff/agents/page.tsx; src/server/agents.ts; the kit agents module
 - Test: db/tests/74_role_agents.sql; tests/unit/agents.test.ts; tests/e2e/staff.spec.ts (the page for every role); npm run check:agents
 - Asked: Dec 24 2026 (owner, via the coordinator)
 - Owner: "Make sure you build the agents for every single type of staff, for every single build"

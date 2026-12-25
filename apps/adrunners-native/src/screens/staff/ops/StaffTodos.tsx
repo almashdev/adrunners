@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
-import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Button, Columns, P, Pair } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
+import { StaffGate } from '../StaffGate';
 import { staffApi } from '../session';
 import { day, when } from '../words';
 import { ActButton, ActForm, Line, OpsPage, Panel, Rows } from './parts';
@@ -13,22 +13,28 @@ const ROLE_LABEL: Record<string, string> = { admin: 'Admin', sales: 'Sales', ops
 
 /** /staff/todos: automatic To-dos close themselves when the work is done. Add one, close one. */
 export function StaffTodos({ path }: RouteProps) {
+  return <StaffGate path="/staff/todos">{(me) => <Body path={path} role={me.role} />}</StaffGate>;
+}
+/** A To do that names a role is closed by that role or an Admin (0100). */
+function Body({ path, role }: { path: string; role: string }) {
   const load = useCallback(() => staffApi.read<Todo[]>('todos'), []);
   return (
     <OpsPage path={path.split('?')[0]!} title="To do" sub="Automatic To-dos close themselves when the work is done." topics={['todos']} load={load}>
       {(rows, reload) => {
         const open = rows.filter((t) => !t.done_at), done = rows.filter((t) => t.done_at);
         return (
-          <View style={{ gap: space.m }}>
-            <Panel title="Add a To-do"><ActForm title="Add" action="todo_add" open fields={[{ name: 'title', label: 'What needs doing', required: true, max: 200 }, { name: 'due', label: 'Due (optional)', kind: 'date' }]} onDone={reload} /></Panel>
+          <Columns gap={space.m}>
+            <ActForm title="Add a To-do" action="todo_add" send="Add" fields={[{ name: 'title', label: 'What needs doing', required: true, max: 200 }, { name: 'due', label: 'Due (optional)', kind: 'date' }]} onDone={reload} />
             <Rows rows={open} empty="Nothing is waiting. New To-dos appear here on their own." render={(t) => (
               <Panel>
                 <Line sub={[t.role ? ROLE_LABEL[t.role] ?? t.role : null, t.due ? `due ${day(t.due)}` : null, t.auto ? 'automatic' : 'added by staff', when(t.created_at)].filter(Boolean).join(', ')}>{t.title}</Line>
-                {t.url ? <Button kind="quiet" title="Open" onPress={() => go(t.url!)} /> : null}
-                <ActButton label="Done" name="todo_close" p={{ id: t.id }} onDone={reload} />
+                <Pair>
+                  {t.url ? <Button kind="quiet" title="Open" onPress={() => go(t.url!)} /> : null}
+                  {!t.role || t.role === role || role === 'admin' ? <ActButton label="Done" name="todo_close" p={{ id: t.id }} onDone={reload} /> : null}
+                </Pair>
               </Panel>)} />
             {done.length > 0 ? <Panel title="Closed in the last two days">{done.map((t) => <P key={t.id} quiet>{`${t.title}, closed ${when(t.done_at)}`}</P>)}</Panel> : null}
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

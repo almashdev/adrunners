@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Switch, Text, TextInput, View } from 'react-native';
+import { AppState, Text, View, type ScrollViewInstance } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { Button, Card, Empty, Enter, H1, Note, P, Row, Screen, Skeleton, success, useTheme } from '../../../ui';
-import { space, type } from '../../../theme';
+import { Badge, Button, Empty, Field, Group, H1, NothingOpen, Note, P, Pair, Panes, Picks, Row, Screen, Skeleton, success, SwitchRow, usePanes, useTheme } from '../../../ui';
+import { space, tint, type } from '../../../theme';
 import { StaffBadge } from '../StaffBadge';
 import { StaffGate } from '../StaffGate';
 import type { ChatRow, ChatThread } from './salesApi';
@@ -17,7 +17,7 @@ export function StaffChat() {
 
 function Inbox() {
   const { c } = useTheme();
-  const focused = useIsFocused();
+  const focused = useIsFocused(), two = usePanes();
   const [filter, setFilter] = useState('open');
   const [rows, setRows] = useState<ChatRow[] | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -27,6 +27,9 @@ function Inbox() {
   const [note, setNote] = useState(false);
   const [busy, setBusy] = useState(false);
   const lastType = useRef(0);
+  const end = useRef<ScrollViewInstance>(null);
+  const said = thread?.messages.length ?? 0;
+  useEffect(() => { if (said) { const t = setTimeout(() => end.current?.scrollToEnd({ animated: true }), 120); return () => clearTimeout(t); } }, [said]);
   const load = useCallback(async () => {
     const i = await salesApi.chat({ action: 'inbox', status: filter });
     if (i.ok && Array.isArray(i.data.chats)) { setRows(i.data.chats); setError(''); } else if (!i.ok) setError(i.error);
@@ -62,10 +65,18 @@ function Inbox() {
     if (!note && sel && now - lastType.current > 3000) { lastType.current = now; salesApi.chat({ action: 'typing', id: sel }); }
   }
 
-  if (sel) {
-    return (
-      <Screen>
-        <Button kind="quiet" title="All chats" onPress={() => { setSel(null); setThread(null); }} />
+  const chat = sel ? (
+      <Screen scrollRef={end} foot={thread ? (
+        <>
+          {error ? <Note kind="bad">{error}</Note> : null}
+          {thread.status === 'closed' ? <P quiet>This chat is closed.</P> : (
+            <>
+              <Field label={note ? 'Staff-only note' : 'Reply'} value={text} onChangeText={typing} multiline placeholder={note ? 'A note only staff see' : 'Reply to the visitor'} maxLength={2000} style={{ minHeight: 56 }} />
+              <SwitchRow label="Staff-only note" value={note} onChange={setNote} />
+              <Button icon={note ? undefined : 'send'} title={note ? 'Add note' : 'Send'} busy={busy} disabled={!text.trim()} onPress={send} />
+            </>)}
+        </>) : undefined}>
+        {two ? null : <Button kind="ghost" small icon="chevron-left" title="All chats" onPress={() => { setSel(null); setThread(null); }} />}
         {!thread ? <Skeleton rows={5} /> : (
           <>
             <H1>{thread.name ?? thread.number}</H1>
@@ -73,45 +84,31 @@ function Inbox() {
             <Small>{CHAT_WORD[thread.status] ?? thread.status}{thread.visitor_online ? ', on the site now' : ''}</Small>
             <P quiet>{[thread.email, thread.phone, thread.page].filter(Boolean).join(', ') || 'No contact yet'}</P>
             {thread.reason ? <P quiet>Handed over: {thread.reason}</P> : null}
-            {chatButtons(thread.status).map(([a, label]) => <Button key={a} kind="quiet" title={label} busy={busy} onPress={() => act(a)} />)}
+            <Pair>{chatButtons(thread.status).map(([a, label]) => <Button key={a} kind="quiet" title={label} busy={busy} onPress={() => act(a)} />)}</Pair>
             <View accessibilityRole="list" accessibilityLabel="Conversation" style={{ gap: space.s }}>
               {thread.messages.map((m) => {
                 const mine = m.sender !== 'visitor';
                 return (
-                  <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 14, padding: space.m, backgroundColor: m.staff_only ? c.surface : mine ? c.accent : c.card, borderWidth: 1, borderColor: c.line }}>
+                  <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 14, padding: space.m, backgroundColor: m.staff_only ? tint(c.warn, 0.12) : mine ? c.surface : c.card, borderWidth: 1, borderColor: c.line }}>
                     {m.staff_only ? <Small>Staff only</Small> : m.sender === 'staff' && m.staff ? <Small>{m.staff}</Small> : null}
                     <Text selectable style={{ color: c.text, fontSize: type.body }}>{m.body}</Text>
                   </View>);
               })}
               {thread.visitor_typing ? <Small>The visitor is typing...</Small> : null}
             </View>
-            {error ? <Note kind="bad">{error}</Note> : null}
-            {thread.status !== 'closed' ? (
-              <Card>
-                <TextInput value={text} onChangeText={typing} multiline accessibilityLabel={note ? 'Staff-only note' : 'Reply'} placeholder={note ? 'A note only staff see' : 'Reply to the visitor'}
-                  placeholderTextColor={c.text2} maxLength={2000} style={{ minHeight: 88, fontSize: type.input, color: c.text, textAlignVertical: 'top' }} />
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-                  <Text style={{ color: c.text, fontSize: type.body }}>Staff-only note</Text>
-                  <Switch value={note} onValueChange={setNote} accessibilityLabel="Staff-only note" />
-                </View>
-                <Button title={note ? 'Add note' : 'Send'} busy={busy} disabled={!text.trim()} onPress={send} />
-              </Card>) : null}
           </>)}
       </Screen>
-    );
-  }
-  return (
-    <Screen>
+  ) : <NothingOpen icon="message-circle" title="No chat open" body="Pick one from the list to read and answer it here." />;
+  const list = (
+    <Screen onRefresh={load}>
       <H1>Live chat</H1>
-      <P quiet>Visitors from adrunners.ca. The assistant answers first and hands over when a person is needed.</P>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-        {CHAT_FILTERS.map(([id, label]) => <Button key={id} kind={filter === id ? 'primary' : 'quiet'} title={label} onPress={() => { setFilter(id); setRows(null); }} />)}
-      </View>
+      <P quiet>Visitors on the website. The assistant answers first and hands over when a person is needed.</P>
+      <Picks label="Which chats" value={filter} onChange={(id) => { setFilter(id); setRows(null); }} options={CHAT_FILTERS.map(([id, label]) => ({ id: id as string, label }))} />
       {error ? <Note kind="bad">{error}</Note> : null}
-      {rows === null && !error ? <Skeleton rows={5} /> : rows && rows.length === 0 ? <Empty title="No chats here." /> : (rows ?? []).map((r, i) => (
-        <Enter key={r.id} index={i}>
-          <Row title={r.name ?? r.number} detail={r.last_body ?? undefined} trailing={r.unread > 0 ? `${r.unread} new` : CHAT_WORD[r.status] ?? r.status} onPress={() => { setSel(r.id); setThread(null); }} />
-        </Enter>))}
+      {rows === null && !error ? <Skeleton rows={5} /> : rows && rows.length === 0 ? <Empty title="No chats here." /> : (
+        <Group>{(rows ?? []).map((r, i, all) => (
+          <Row key={r.id} icon="message-circle" title={r.name ?? r.number} detail={r.last_body ?? undefined} badge={<Badge kind={r.unread > 0 ? 'warn' : 'quiet'}>{r.unread > 0 ? `${r.unread} new` : CHAT_WORD[r.status] ?? r.status}</Badge>} last={i === all.length - 1} onPress={() => { if (r.id !== sel) { setSel(r.id); setThread(null); setText(''); } }} />))}</Group>)}
     </Screen>
   );
+  return <Panes open={!!sel} list={list} detail={chat} />;
 }

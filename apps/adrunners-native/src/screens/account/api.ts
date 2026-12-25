@@ -2,13 +2,16 @@
 // Native import), so it runs under node --test. Server routes: src/features/mobile/routes-account.ts on the site.
 import { seg, type Answer } from '@almash/kit/native-app/api-core';
 
+/** Delivery proof of one booking (server: DeliveryProofData in src/features/routes/model.ts); null while nothing is confirmed. */
+export interface Delivery { number: string; area: string | null; doors: number; other_doors: number; first_on: string; last_on: string; photo_count: number;
+  hoods: Array<{ hood: string; doors: number; first_on: string; last_on: string }>; photos: Array<{ id: string; hood: string; on: string }>; points: Array<[number, number]> }
 export interface Client { get: <T>(path: string) => Promise<Answer<T>>; post: <T>(path: string, body: unknown) => Promise<Answer<T>> }
 type Msg = { message: string };
 
-export interface AuthOptions { open: boolean; password: boolean; link: boolean; google: boolean }
+export interface AuthOptions { open: boolean; password: boolean; link: boolean; google: boolean; almash?: boolean }
 export interface AccountFile { id: string; label: string | null; content_type: string; bytes: number; created_at: string }
 export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null;
-  estimate_cents: number | null; artwork_status: string; token: string; files: AccountFile[]; quote_cents: number | null; tax_cents: number | null; total_cents: number | null;
+  estimate_cents: number | null; artwork_status: string; own_prints: boolean; token: string; files: AccountFile[]; quote_cents: number | null; tax_cents: number | null; total_cents: number | null;
   quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number }
 export interface AccountView { id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[];
   notices: Array<{ code: string; at: string; number: string | null; title: string }>; saved_card: { brand: string | null; last4: string | null } | null;
@@ -17,13 +20,14 @@ export interface AccountView { id: string; email: string; name: string | null; b
 export interface RunOpt { id: string; run_date: string; capacity: number; open_slots: number; taken: string[] }
 export interface RateCard { print_base: Record<string, number>; color_mult: Record<string, number>; sides_mult: Record<string, number>; paper_add: Record<string, number>;
   freq_mult: Record<string, number>; area_mult: Record<string, number>; qty_min: number; qty_max: number; qty_step: number; dist_base: number; bundle_discount: number }
-export interface RequestOptions { areas: Array<{ slug: string; name: string; runs: RunOpt[] }>; slot_types: Array<{ id: string; name: string }>; industries: Array<{ id: string; name: string }>;
-  card: RateCard; bundle_tiers: Array<[number, number]>; months_max: number; reply_promise: string; estimate_note: string; support_email: string; phone: string }
+export interface RequestOptions { areas: Array<{ slug: string; name: string; runs: RunOpt[]; near?: string[] }>; slot_types: Array<{ id: string; name: string }>; industries: Array<{ id: string; name: string }>;
+  card: RateCard; waitlist?: boolean; bundle_tiers: Array<[number, number]>; months_max: number; reply_promise: string; estimate_note: string; support_email: string; phone: string }
 export interface EstimateConfig { tab: 'Printing' | 'Distribution' | 'Bundle Both'; size?: string; color?: string; sides?: string; paper?: string; printQuantity?: number; areas?: string[]; distQuantity?: number; frequency?: string }
 export interface Estimate { printPrice: number; distPrice: number; bundleDiscount: number; total: number; nudge?: { text: string; button: string; addQty: number } | null }
 
-export interface MyRequest { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
-  artwork_status: string; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
+export interface TipOffer { title: string; body: string; options: Array<{ percent_bp: number; cents: number }> }
+export interface MyRequest { tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
+  artwork_status: string; own_prints: boolean; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
   campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null;
@@ -31,8 +35,8 @@ export interface MyRequest { id: string; number: string; status: string; created
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
 export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
-export interface PayView { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number; tax_cents: number; total_cents: number;
-  mode: 'paid' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null }
+export interface PayView { plan?: boolean; own_prints?: boolean; title?: string; tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
+  mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null }
 export interface ReviewView { number: string; area: string | null; run_date: string | null; delivered: boolean; rating: number | null; body: string | null; public_url: string | null }
 export interface NotifyView { profile: { cadence: 'instant' | 'daily' | 'weekly'; quiet_on: boolean; quiet_from: number; quiet_until: number };
   topics: Array<{ topic: string; label: string; hint: string; locked: boolean; channels: Array<'email' | 'push' | 'text'>; on: Record<string, boolean> }> }
@@ -42,10 +46,11 @@ export function accountApi(c: Client) {
   const t = (token: string) => seg(token);
   return {
     authOptions: () => c.get<AuthOptions>('/auth/options'),
-    signUp: (name: string, email: string, password: string) => c.post<Msg>('/auth/sign-up', { name, email, password, website: '' }),
+    signUp: (name: string, email: string) => c.post<Msg>('/auth/sign-up', { name, email, website: '' }),
     emailLink: (email: string) => c.post<Msg>('/auth/email-link', { email, website: '' }),
     reset: (email: string) => c.post<Msg>('/auth/reset', { email, website: '' }),
     confirm: (token: string, kind: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string; reset: string | null }>('/auth/confirm', { t: token, k: kind, platform, device }),
+    almash: (code: string, verifier: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string }>('/auth/almash', { code, verifier, platform, device }),
     account: () => c.get<AccountView>('/account'),
     saveProfile: (p: { name: string; business_name: string; phone: string }) => c.post<Msg>('/account/profile', p),
     saveExtras: (b: { postal_code: string; birth_month: string; birth_day: string }) => c.post<Msg>('/account/extras', b),
@@ -57,7 +62,9 @@ export function accountApi(c: Client) {
     draft: (b: { email: string; name?: string; area?: string; run_id?: string; promo?: string }) => c.post<Record<string, never>>('/request/draft', { ...b, website: '' }),
     lead: (b: Record<string, unknown>) => c.post<LeadAnswer>('/forms/lead', { ...b, website: '' }),
     myRequest: (token: string) => c.get<MyRequest>(`/my-request/${t(token)}`),
+    delivery: (token: string) => c.get<Delivery | null>(`/my-request/${t(token)}/delivery`),
     startPay: (token: string, b: { signer: string; consent: boolean; saved: boolean; keep_card: boolean }) => c.post<{ message: string; link: string | null }>(`/my-request/${t(token)}/pay`, b),
+    startTip: (token: string, b: { pick?: string; amount?: string }) => c.post<{ link: string }>(`/my-request/${t(token)}/tip`, b),
     promo: (token: string, code: string, remove: boolean) => c.post<Msg>(`/my-request/${t(token)}/promo`, { code, remove }),
     change: (token: string, b: { kind: string; run_id: string | null; note: string }) => c.post<Msg>(`/my-request/${t(token)}/change`, b),
     proof: (token: string, approve: boolean, note: string) => c.post<Msg>(`/my-request/${t(token)}/proof`, { approve, note }),

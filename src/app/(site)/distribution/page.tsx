@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { card, Page } from '@/features/site/Page'
+import { cardWhite, Page } from '@/features/site/Page'
 import { meta } from '@/lib/page-meta'
 import { rpc } from '@/server/db'
 import { seoIndexable } from '@/server/seo-pages'
@@ -18,10 +18,10 @@ export default async function DistributionHubPage() {
       lead="Every service runs on the same shared neighbourhood runs, one business per industry.">
       <div className="grid gap-6 md:grid-cols-3">
         {terms.map((t) => (
-          <section key={t.slug} className={card}>
+          <section key={t.slug} className={cardWhite}>
             <h2 className="font-display text-xl font-extrabold text-black"><Link href={`/distribution/${t.slug}`} className="underline-offset-4 hover:underline">{t.name}</Link></h2>
-            <ul className="mt-3 space-y-1 text-sm text-mid">
-              {site.areas.map((a) => <li key={a.slug}><Link className="underline underline-offset-2" href={`/distribution/${t.slug}/${a.slug}`}>{t.name} in {a.name}</Link></li>)}
+            <ul className="mt-3 text-[0.9375rem] text-mid">
+              {site.areas.map((a) => <li key={a.slug}><Link className="inline-flex min-h-[40px] items-center underline underline-offset-4 hover:text-black" href={`/distribution/${t.slug}/${a.slug}`}>{t.name} in {a.name}</Link></li>)}
             </ul>
           </section>
         ))}

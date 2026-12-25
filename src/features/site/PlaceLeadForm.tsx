@@ -4,7 +4,7 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
 import { useKept } from '@almash/kit/forms/keep'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
-import { btn } from './Page'
+import { btn } from './Parts'
 
 const field = 'min-h-[48px] w-full rounded-xl border border-border bg-white px-4 text-base text-black focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15'
 /** The short form on a place page without a run: a lead tagged with the place and the service asked for. */

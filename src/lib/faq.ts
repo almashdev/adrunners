@@ -21,5 +21,10 @@ export const FAQ: Array<{ question: string; answer: string }> = [
   { question: 'Can I move my slot or add another run?', answer: 'Yes. On your request page, ask to move to another run date in your area or to add an extra run. We answer within one business day, and an extra run comes with its own quote.' },
   { question: 'Where are my signed terms?', answer: 'You sign the advertising terms when you pay. The signed copy, with its certificate, is under Documents in your account.' },
   { question: 'Can I delete my account?', answer: 'Yes, from the bottom of your account page. We erase your name, email, phone and saved card. A paid run that is not delivered yet has to be delivered or cancelled first.' },
+  { question: 'How do I know my pieces were delivered?', answer: 'Your request page shows the photos and map points our distributors send in from your run. Put a QR code on your piece and the same page counts its scans.' },
+  { question: 'What happens at a door with a no flyers sign?', answer: 'We skip it. Distributors skip every door with a no flyers, no junk mail or no soliciting sign, and confirm it before a route is closed.' },
+  { question: 'Can I bring pieces I already printed?', answer: 'Yes. Choose delivery only on the request form, send us the pieces before the run date, and we deliver them. For printing only, choose Printing in the calculator on the home page and send it from there.' },
+  { question: 'Is there a smallest order?', answer: 'Yes. The request form shows the smallest and the largest quantity, and the calculator prices anything between them. Larger orders cost less per piece to print.' },
+  { question: 'How long does a campaign take?', answer: 'Your pieces go out on the run date you pick. Each area has a shared run a month, and the areas page shows the open dates. Book a few weeks ahead, so there is time to check your proof and print.' },
   { question: 'How fast do you reply?', answer: 'We reply to every request within one business day.' },
 ];

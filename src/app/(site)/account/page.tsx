@@ -1,3 +1,4 @@
+import { AccountResults } from '@/features/results/AccountResults'
 import Link from 'next/link'
 import { AdvertiserGuide } from '@/features/guide-me/Help'
 import { ArtworkUpload } from '@/features/account/ArtworkUpload'
@@ -8,11 +9,12 @@ import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { dollarsCents } from '@/lib/money'
 import { runDate } from '@/features/request/OpenRuns'
 import { btn, card, h2, Page } from '@/features/site/Page'
+import { OWN_WORDS, RequestSteps } from '@/features/request/RequestSteps'
 import { rewardLines } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
 import { requireAccount } from '@/server/account'
-import { forgetCard, signOut } from '@/server/actions/account'
+import { forgetCard, signOut, signOutEverywhere } from '@/server/actions/account'
 import { DeleteAccount } from '@/features/account/DeleteAccount'
 import { siteData } from '@/server/site'
 import { AccountMore, AccountTop } from '@/features/choices/AccountSections'
@@ -35,15 +37,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       {account.bookings.length === 0 ? (
         <div className={`${card} mt-4 max-w-xl`}><p className="text-sm text-mid">No slot requests yet. Requests sent with {account.email} appear here.</p><Link href="/request" className={`${btn} mt-4`}>Send a slot request</Link></div>
       ) : (
-        <ul className="mt-4 grid gap-5 lg:grid-cols-2" data-testid="account-bookings">
+        <ul className="mt-4 grid items-start gap-5 lg:grid-cols-2" data-testid="account-bookings">
           {account.bookings.map((b) => (
             <li key={b.id} className={card}>
-              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-display text-lg font-bold text-black">Request {b.number}</h3><p className="text-sm font-semibold text-brand-dark">{WORDS[b.status] ?? b.status}</p></div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-display text-lg font-bold text-black">Request {b.number}</h3><p className="text-sm font-semibold text-brand-dark">{(b.own_prints && OWN_WORDS[b.status]) || (WORDS[b.status] ?? b.status)}</p></div>
+              <div className="mt-4 [&>div]:mb-4"><RequestSteps status={b.status} proof={b.proof_status} own={b.own_prints} /></div>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 <div><dt className="font-semibold text-mid">Area</dt><dd className="text-black">{b.area ?? 'To be confirmed'}</dd></div>
                 <div><dt className="font-semibold text-mid">Run date</dt><dd className="text-black">{b.run_date ? runDate(b.run_date) : 'To be confirmed'}</dd></div>
                 <div><dt className="font-semibold text-mid">Slot</dt><dd className="text-black">{b.slot_type}</dd></div>
-                <div><dt className="font-semibold text-mid">Artwork</dt><dd className="text-black">{ART[b.artwork_status] ?? b.artwork_status}</dd></div>
+                <div><dt className="font-semibold text-mid">{b.own_prints ? 'Pieces' : 'Artwork'}</dt><dd className="text-black">{b.own_prints ? 'You bring them, printed' : ART[b.artwork_status] ?? b.artwork_status}</dd></div>
                 {b.quote_cents ? <div><dt className="font-semibold text-mid">{b.paid_at ? 'Paid' : 'Quote, with HST'}</dt><dd className="text-black">{dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}</dd></div> : null}
                 {!b.paid_at && b.quote_cents && b.balance_cents < b.quote_cents + (b.tax_cents ?? 0) ? <div><dt className="font-semibold text-mid">Left to pay</dt><dd className="text-black">{dollarsCents(b.balance_cents)}</dd></div> : null}
                 {b.campaign ? <div><dt className="font-semibold text-mid">Campaign</dt><dd className="text-black">{b.campaign}</dd></div> : null}
@@ -52,10 +55,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               {b.proof_status === 'sent' && <div className="mt-4 rounded-xl border border-border bg-white p-4"><p className="text-sm font-semibold text-black">Your proof is ready. Download it above, check it, then answer.</p><ProofAnswer token={b.token} /></div>}
               {b.files.length > 0 && (
                 <ul className="mt-3 space-y-1 text-sm">{b.files.map((f) => <li key={f.id}><a href={`/api/artwork/${f.id}`} className="font-medium text-brand-dark underline underline-offset-2">{f.label || 'Artwork file'}</a> <span className="text-mid">({fileSize(f.bytes)})</span></li>)}</ul>)}
-              {!['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={maxMb} /></div>}
-              <p className="mt-3 flex flex-wrap gap-x-4 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2" data-guide="advertiser-request-open">Open request {b.number}</Link>{b.quote_cents ? <a href={`/api/receipt?n=${b.number}`} className="text-brand-dark underline underline-offset-2">{b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'}</a> : null}</p>
+              {!b.own_prints && !['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={maxMb} /></div>}
+              <AccountResults token={b.token} status={b.status} />
+              <p className="mt-3 flex flex-wrap gap-x-4 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2" data-guide="advertiser-request-open">Open request {b.number}</Link>{['printed', 'delivered'].includes(b.status) ? <Link href={`/my-request/${b.token}#delivery`} className="text-brand-dark underline underline-offset-2">Delivery proof</Link> : null}{b.quote_cents ? <a href={`/api/receipt?n=${b.number}`} className="text-brand-dark underline underline-offset-2">{b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'}</a> : null}</p>
             </li>))}
         </ul>)}
+      <div className="mt-4 lg:columns-2 lg:gap-8 [&>*]:break-inside-avoid [&>div]:max-w-none [&>h2]:!mt-0 [&>h2]:break-after-avoid [&>h2]:pt-8 [&>ul]:max-w-none">
       {account.notices.length > 0 && (<>
         <h2 className={`${h2} mt-12`}>Updates</h2>
         <ul className={`${card} mt-4 max-w-2xl divide-y divide-border text-sm`} data-testid="account-updates">
@@ -83,6 +88,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           : <p className="text-sm text-mid">No card is kept. When you pay a quote, you can choose to keep your card for your next campaign.</p>}
       </div>
       <AccountMore />
+      </div>
       <h2 className={`${h2} mt-12`}>Your details</h2>
       <div className={`${card} mt-4`}>
         <p className="mb-4 text-sm text-mid">Signed in as {account.email}.</p>
@@ -90,6 +96,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </div>
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <form action={signOut}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Sign out</button></form>
+        <form action={signOutEverywhere}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Sign out everywhere</button></form>
         <Link href="/reset-password" className="text-sm font-semibold text-brand-dark underline underline-offset-2">Change my password</Link>
         <p className="text-sm text-mid">Questions? Write to <a className="underline" href={`mailto:${setting(site, 'support_email')}`}>{setting(site, 'support_email')}</a>.</p>
       </div>

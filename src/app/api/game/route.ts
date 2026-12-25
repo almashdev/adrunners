@@ -1,7 +1,8 @@
 import { pageField } from '@almash/kit/track';
-import { addressKey, verifyTurnstile } from '@almash/kit/security';
+import { addressKey } from '@almash/kit/security';
 import { env } from '@/lib/env';
 import { rpc, Refusal } from '@/server/db';
+import { isPerson } from '@/server/person';
 import { clientIp, crossSite, json, readJson } from '@/server/request';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!body) return json({ ok: false, message: 'The form could not be read. Reload the page and try again.' }, 400);
   if (s(body.website, 200)) return json({ ok: false, message: 'The game is closed right now.' }, 400);
   const ip = clientIp(req);
-  if (!(await verifyTurnstile({ secret: env.turnstileSecret, token: s(body.turnstile, 2048), ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction }))) {
+  if (!(await isPerson(req.headers, s(body.turnstile, 2048)))) {
     return json({ ok: false, message: 'We could not confirm you are a person. Tick the check again and try once more.' }, 400);
   }
   const key = await addressKey(ip, env.visitorSalt);

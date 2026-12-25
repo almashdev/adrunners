@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Live } from '@/features/staff/Live'
 import { Empty, Panel, Table, td, Title } from '@/features/staff/ui'
 import { sortUnanswered, waitWords } from '@/features/unanswered/model'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { door, requireStaff } from '@/server/staff'
 
 interface Row { kind: 'lead' | 'text' | 'missed_call' | 'chat'; id: string; name: string; preview: string | null; waiting_since: string; minutes: number; late: boolean; url: string }
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic'
 // Every lead with no contact yet, every text with no reply and every missed call not called back, longest wait first.
 export default async function Unanswered() {
   const staff = await requireStaff('/staff/unanswered')
+  if (staff.role === 'finance') return <NotForRole title="Unanswered" who="Sales and Operations" />
   const d = await door<{ rows: Row[]; late_after_minutes: number }>(staff, 'staff_read', 'unanswered')
   const rows = sortUnanswered(d.rows)
   const late = rows.filter((r) => r.late).length
@@ -19,7 +21,7 @@ export default async function Unanswered() {
       <Live topics={['leads', 'texts', 'calls', 'messages']} />
       <Title sub={`A text or call is late after ${d.late_after_minutes} minutes. Chats and missed calls come first.`}>Unanswered</Title>
       <Panel title={`${rows.length} waiting${late ? `, ${late} late` : ''}`}>
-        {rows.length === 0 ? <Empty>Everyone has an answer.</Empty> : (
+        {rows.length === 0 ? <Empty>Everyone has an answer. Next, call the hottest <Link href="/staff/leads" className="font-semibold text-brand-dark underline underline-offset-2">lead</Link>.</Empty> : (
           <Table head={['Who', 'What', 'Said', 'Waiting', '']} label="Unanswered">
             {rows.map((r) => (
               <tr key={`${r.kind}-${r.id}`} data-testid="unanswered-row" className="border-t border-border">

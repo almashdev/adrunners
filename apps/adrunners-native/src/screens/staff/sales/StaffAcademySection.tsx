@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P, Photo, success, useTheme } from '../../../ui';
+import { Button, Note, P, Photo, Picks, success, useTheme } from '../../../ui';
 import { BRAND } from '../../../brand';
 import { radius, space, type } from '../../../theme';
 import type { AttemptResult, Scene, StudySection, Visual } from '@almash/kit/learn';
@@ -18,7 +18,7 @@ export function StaffAcademySection({ params }: RouteProps) {
 }
 function Section({ slug }: { slug: string }) {
   const { c } = useTheme();
-  const { data: s, err, busy, reload } = useCall<StudySection>(() => salesApi.section(slug));
+  const { data: s, err, busy, reload } = useCall<StudySection>(() => salesApi.section(slug), [], slug);
   const [pick, setPick] = useState<number[]>([]);
   const [res, setRes] = useState<AttemptResult | null>(null);
   const [said, setSaid] = useState<string | null>(null);
@@ -53,9 +53,9 @@ function Section({ slug }: { slug: string }) {
                 {s.questions.map((q, i) => {
                   const r = last?.results?.[i];
                   return (
-                    <View key={q.id} style={{ gap: space.xs }}>
-                      <Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{i + 1}. {q.prompt}</Text>
-                      {q.options.map((o, k) => <Button key={k} kind={pick[i] === k ? 'primary' : 'quiet'} title={o} onPress={() => setPick((p) => p.map((x, n) => (n === i ? k : x)))} />)}
+                    <View key={q.id} style={{ gap: space.s }}>
+                      <Text style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '700' }}>{i + 1}. {q.prompt}</Text>
+                      <Picks label={q.prompt} value={String(pick[i] ?? -1)} onChange={(k) => setPick((p) => p.map((x, n) => (n === i ? Number(k) : x)))} options={q.options.map((o, k) => ({ id: String(k), label: o }))} />
                       {r ? <Text style={{ color: r.right ? c.ok : c.bad, fontSize: type.small }}>{r.right ? 'Right last time.' : 'Wrong last time.'}{r.explain ? ` ${r.explain}` : ''}</Text> : null}
                     </View>);
                 })}
@@ -102,7 +102,7 @@ function VisualView({ v }: { v: Visual }) {
     <View style={{ gap: space.xs }}>{head}
       <View>
         <Photo uri={`${BRAND.site}${v.src}`} alt={v.alt} ratio={v.w / v.h} />
-        {v.pins?.map((p) => <View key={p.n} accessible={false} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, width: 22, height: 22, borderRadius: 11, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontSize: 12, fontWeight: '700' }}>{p.n}</Text></View>)}
+        {v.pins?.map((p) => <View key={p.n} accessible={false} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, width: 22, height: 22, borderRadius: 11, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontSize: type.tiny, fontWeight: '700' }}>{p.n}</Text></View>)}
       </View>
       {v.pins?.map((p) => <Text key={p.n} style={{ color: c.text, fontSize: type.small }}>{p.n}. {p.label}</Text>)}
       {v.text ? <Text style={{ color: c.text2, fontSize: type.small }}>{v.text}</Text> : null}

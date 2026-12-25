@@ -2,8 +2,8 @@
 // card (db/migrations/0008_catalogue.sql); prices are never written here, because staff change them without a deploy:
 // the estimate on the request page is the one price. A place AdRunners does not deliver to yet is "coming soon".
 import type { Brand, CompareGroup, Dim, Family, Item, UseCase } from './engine.ts';
-import type { Place } from './places.ts';
-import { CAMPAIGN } from './campaign.ts';
+import { placeIndex, type Place } from './places.ts';
+import { CAMPAIGN, SERVICE_PAGES } from './campaign.ts';
 
 const item = (slug: string, name: string, text: string, blurb: string, facts: Array<[string, string]>, tips: string[], aliases?: string[]): Item => ({ slug, name, text, blurb, facts, tips, aliases });
 const any = (slug: string, name: string): Item => item(slug, name, '', '', [], []);
@@ -72,10 +72,16 @@ export const COMPARE: CompareGroup[] = [
     item('lobby-drop', 'Lobby drop', 'lobby drops', 'A lobby drop leaves pieces in the lobby or the mail area of a building.', [['Placed', 'In the lobby or mail area'], ['Seen by', 'Residents who pass through']], [])
   ] }
 ];
-const GTA = new Set(['toronto', 'brampton', 'mississauga', 'caledon', 'ajax', 'pickering', 'oshawa', 'whitby', 'clarington', 'scugog', 'uxbridge', 'brock', 'burlington', 'halton hills', 'milton', 'oakville', 'aurora', 'east gwillimbury', 'georgina', 'king', 'markham', 'newmarket', 'richmond hill', 'vaughan', 'whitchurch-stouffville', 'stouffville']);
+const GTA = new Set(['toronto', 'etobicoke', 'brampton', 'mississauga', 'caledon', 'ajax', 'pickering', 'oshawa', 'whitby', 'clarington', 'scugog', 'uxbridge', 'brock', 'burlington', 'halton hills', 'milton', 'oakville', 'aurora', 'east gwillimbury', 'georgina', 'king', 'markham', 'newmarket', 'richmond hill', 'vaughan', 'whitchurch-stouffville', 'stouffville',
+  // the towns and places inside those municipalities that the place data lists as cities of their own
+  'acton', 'ballantrae', 'beaverton', 'blackstock', 'bolton', 'bowmanville', 'brooklin', 'caesarea', 'caledon east', 'concord', 'georgetown', 'goodwood', 'greenbank', 'keswick', 'king city', 'mount albert', 'port perry', 'thornhill', 'willowdale', 'zephyr']);
+const inGta = (p: Place): boolean => p.country === 'CA' && p.admin1 === '08' && (p.feature === 'city' || p.feature === 'neighbourhood') && GTA.has(p.name.toLowerCase());
+/** The city a neighbourhood is by: the nearest one in the place data. */
+const cityOf = (p: Place): Place | undefined => placeIndex().nearby(p, 80).find((n) => n.place.feature === 'city')?.place;
 export const serve = (p: Place): { served: boolean; line: string } => {
-  const served = p.country === 'CA' && p.admin1 === '08' && p.feature === 'city' && GTA.has(p.name.toLowerCase());
-  if (served) return { served, line: `AdRunners delivers across the Greater Toronto Area, which includes ${p.name}. See the areas and the next open run on the distribution page.` };
-  return { served, line: `AdRunners delivers across the Greater Toronto Area today. ${p.name} is coming soon, and a request for a run there is read by a person.` };
+  if (inGta(p)) return { served: true, line: `AdRunners delivers in the Greater Toronto Area, which includes ${p.name}. The areas page shows where the next runs go out, and a request for another part is read by a person.` };
+  const city = p.feature === 'neighbourhood' ? cityOf(p) : undefined;
+  if (city && inGta(city)) return { served: true, line: `AdRunners delivers in the Greater Toronto Area, and ${p.name} is in it, by ${city.name}. The areas page shows where the next runs go out, and a request for another part is read by a person.` };
+  return { served: false, line: `AdRunners delivers across the Greater Toronto Area today. ${p.name} is coming soon, and a request for a run there is read by a person.` };
 };
-export const ADRUNNERS: Brand = { name: 'AdRunners', families: [ADVERTISE, SCHEDULE, CAMPAIGN], useCases: USE_CASES, compare: COMPARE, serve, about: 'AdRunners prints door hangers and flyers and delivers them to households across the Greater Toronto Area.', cta: { label: 'Get an estimate', href: '/request' } };
+export const ADRUNNERS: Brand = { name: 'AdRunners', families: [ADVERTISE, SCHEDULE, SERVICE_PAGES, CAMPAIGN], useCases: USE_CASES, compare: COMPARE, serve, about: 'AdRunners prints door hangers and flyers and delivers them to households across the Greater Toronto Area.', cta: { label: 'Get an estimate', href: '/request' } };

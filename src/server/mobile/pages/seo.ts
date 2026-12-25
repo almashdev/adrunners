@@ -3,12 +3,13 @@ import { render } from '@almash/kit/guides';
 import { bullets, card, cards, cta, custom, h2, h3, hero, links, p, page, type Block, type CardItem, type ViewDoc } from '@/features/mobile/view';
 import { htmlBlocks } from '@/features/mobile/html-blocks';
 import { boardBlocks, faqBlocks } from '@/features/mobile/seo-blocks';
-import { vizSections } from '@/features/seo/viz';
+import { vizLinks, vizSections } from '@/features/seo/viz';
 import { EXCLUSIVITY, FINAL_CTA, HOW_HEADER, HOW_STEPS, WHY_FEATURES, WHY_HEADER } from '@/features/site/home-copy';
 import { NOTES } from '@/features/notes/config';
 import { BLOG_FEED, cleanPosts, httpsOnly, postDate } from '@/lib/blog';
 import { calendarDay } from '@/lib/clock';
 import { sanitizeHtml } from '@/lib/sanitize-html';
+import { coverLine, coverQuestion } from '@/lib/seo-cover';
 import type { SiteArea } from '@/lib/site-types';
 import { boardForPath } from '@/lib/seo-grid/board';
 import { ADRUNNERS } from '@/lib/seo-grid/defs';
@@ -31,7 +32,7 @@ type Source = { name: string; licence?: string };
 export function gridDoc(pg: GridPage, tag: string, board: { sections: Parameters<typeof boardBlocks>[0]; sources: Source[] } | null): ViewDoc {
   const blocks: Block[] = [
     hero(tag, pg.h1, pg.lead, [{ label: pg.cta.label, href: pg.cta.href }]),
-    ...boardBlocks([...vizSections(pg), ...(board?.sections ?? [])]),
+    ...boardBlocks([...vizSections(pg), ...(board?.sections ?? []), ...vizLinks(pg)]),
     ...faqBlocks(pg.faqs)
   ];
   if (pg.credit) blocks.push(p(pg.credit));
@@ -40,7 +41,7 @@ export function gridDoc(pg: GridPage, tag: string, board: { sections: Parameters
 }
 
 const TAG = 'Ads and delivery';
-const GRID_ROOTS = ['advertise', 'campaign', 'schedule', 'compare', 'for', 'in'] as const;
+const GRID_ROOTS = ['advertise', 'campaign', 'schedule', 'services', 'compare', 'for', 'in'] as const;
 for (const root of GRID_ROOTS) {
   registerPage(`/${root}/*`, async ({ path }) => {
     const r = resolve(ADRUNNERS, path);
@@ -85,6 +86,7 @@ const fact = (p: SeoPage, key: string) => p.facts.find((f) => f.key === key)?.va
 export function questions(p: SeoPage) {
   const out: Array<{ question: string; answer: string }> = [];
   if (!p.served) return out;
+  out.push(...coverQuestion(p));
   out.push({ question: `How much does ${p.term.name.toLowerCase()} cost in ${p.area.name}?`, answer: `Delivery in ${p.area.name} is ${fact(p, 'price_per_1000')} per 1,000 doors. Printing is priced per piece on top, and booking both together takes the bundle discount off.` });
   if (p.run) out.push({ question: `When is the next run in ${p.area.name}?`, answer: `The next run goes out on ${runDate(p.run.run_date)}. ${p.run.open_slots} of ${p.run.capacity} advertiser slots are open.` });
   if (fact(p, 'households')) out.push({ question: `How many households can I reach in ${p.area.name}?`, answer: `${p.area.name} has ${fact(p, 'households')} households${p.data_source ? ` (${p.data_source})` : ''}.` });
@@ -106,29 +108,28 @@ registerPage('/distribution/:service/:place', async ({ params }) => {
       h2(`Ask for a run in ${name}`),
       custom('place-lead', { service: pg.term.slug, place: slugOf(pg), placeName: name, serviceName: pg.term.name }),
       h2('Where we deliver today'),
-      links(pg.nearby.map((x) => ({ label: `Door hanger campaigns in ${x.name}`, href: `/areas/${x.slug}` }))),
+      links(pg.nearby.map((x) => ({ label: `Door hanger and flyer campaigns in ${x.name}`, href: `/areas/${x.slug}` }))),
       cta('Open slots by area', undefined, [{ label: 'See open slots by area', href: '/areas' }])]);
   }
   // An indexed page links only to pages that also pass the gate.
   const gated = new Set(pg.indexable ? (await seoIndexable()).map((x) => x.path) : []);
   const linkable = (href: string) => !pg.indexable || gated.has(href);
-  const other = pg.place && pg.place.name !== pg.area.name ? pg.place.name : null;
   const qs = questions(pg);
   const areaSlug = pg.area.area_slug ?? pg.area.slug;
-  const lead = other ? `${other} is covered by our ${pg.area.name} run.` : pg.area.intro;
+  const lead = coverLine(pg) ?? pg.area.intro;
   const blocks: Block[] = [
     hero(name, title, lead ?? undefined),
     h2(`${pg.area.name} at a glance`),
     { t: 'stats', items: pg.facts.map((f) => ({ label: f.label, value: f.key === 'next_run' && pg.run ? runDate(pg.run.run_date) : f.value })) }
   ];
   if (pg.data_source) blocks.push(p(`Household figures: ${pg.data_source}.`));
-  blocks.push(h2(`How a ${pg.area.name} run works`),
+  blocks.push(h2(`How runs work in ${pg.area.name}`),
     p(`Your ${pg.term.noun} go out on a shared run with other local businesses, one business per industry, so yours is the only offer of its kind at the door.${pg.run ? ` The next ${pg.area.name} run is ${runDate(pg.run.run_date)} and ${pg.run.open_slots} of ${pg.run.capacity} slots are open.` : ` Ask us for the next ${pg.area.name} date.`}`, false));
   if (pg.term.synonyms.length) blocks.push(p(`Also searched as: ${pg.term.synonyms.map((x) => x.replace(/-/g, ' ')).join(', ')}.`));
   blocks.push(...faqBlocks(qs, `Questions about ${pg.area.name}`));
   blocks.push(cta(pg.run ? `Next run: ${runDate(pg.run.run_date)}` : 'Ask for the next date', `${fact(pg, 'price_per_1000')} per 1,000 doors delivered.`, [
     { label: `Request a slot in ${pg.area.name}`, href: `/request?area=${areaSlug}${pg.run ? `&run=${pg.run.id}` : ''}` }, { label: 'Open the price calculator', href: '/#calculator', kind: 'quiet' }]));
-  blocks.push(links([{ label: `Door hanger campaigns in ${pg.area.name}`, href: `/areas/${areaSlug}` },
+  blocks.push(links([{ label: `Door hanger and flyer campaigns in ${pg.area.name}`, href: `/areas/${areaSlug}` },
     ...pg.siblings.filter((x) => linkable(`/distribution/${x.slug}/${slugOf(pg)}`)).map((x) => ({ label: `${x.name} in ${name}`, href: `/distribution/${x.slug}/${slugOf(pg)}` }))], `More in ${pg.area.name}`));
   const near = pg.nearby.filter((x) => x.slug !== slugOf(pg) && linkable(`/distribution/${pg.term.slug}/${x.slug}`)).slice(0, 6);
   if (near.length) blocks.push(links(near.map((x) => ({ label: `${pg.term.name} in ${x.name}`, href: `/distribution/${pg.term.slug}/${x.slug}` })), `${pg.term.name} nearby`));
@@ -157,7 +158,7 @@ registerPage('/areas/:slug', async ({ params, origin }) => {
   const area = site.areas.find((a) => a.slug === params.slug);
   if (!area) return null;
   const blocks: Block[] = [
-    hero(`${area.icon ? `${area.icon} ` : ''}${area.name}`, area.headline, area.intro, [{ label: 'Start a Campaign', href: '/contact' }]),
+    hero(area.name, area.headline, area.intro, [{ label: 'Request a slot', href: `/request?area=${area.slug}` }, { label: 'See prices', href: '/pricing', kind: 'quiet' }]),
     h2(`Open runs in ${area.name}`),
     p('One business per industry on each run. Pick a date to ask for your slot.'),
     ...runCards(area)
@@ -174,11 +175,11 @@ registerPage('/areas/:slug', async ({ params, origin }) => {
   }
   const others = site.areas.filter((a) => a.slug !== area.slug);
   blocks.push(links([...others.map((a) => ({ label: a.name, href: `/areas/${a.slug}` })), { label: 'Door hanger and flyer pricing', href: '/pricing' }], 'Other areas'),
-    h2(HOW_HEADER.title, HOW_HEADER.tag), ...cards(HOW_STEPS.map((s) => ({ title: s.title, body: s.body, icon: s.icon, badge: s.number }))),
-    h2(WHY_HEADER.title, WHY_HEADER.tag), ...cards(WHY_FEATURES.map((f) => ({ title: f.title, body: f.body, icon: f.icon }))),
-    cta(`${EXCLUSIVITY.title}${EXCLUSIVITY.accent}`, EXCLUSIVITY.body, [{ label: EXCLUSIVITY.cta, href: '/contact' }]),
+    h2(HOW_HEADER.title, HOW_HEADER.tag), ...cards(HOW_STEPS.map((s) => ({ title: s.title, body: s.body, number: s.number }))),
+    h2(WHY_HEADER.title, WHY_HEADER.tag), ...cards(WHY_FEATURES.map((f) => ({ title: f.title, body: f.body }))),
+    cta(`${EXCLUSIVITY.title}${EXCLUSIVITY.accent}`, EXCLUSIVITY.body, [{ label: EXCLUSIVITY.cta, href: `/request?area=${area.slug}` }]),
     bullets(EXCLUSIVITY.points.map((x) => x.text), 'checks'),
-    cta(FINAL_CTA.title, FINAL_CTA.lead, [{ label: FINAL_CTA.primary, href: '/contact' }, { label: FINAL_CTA.second, href: '/#calculator', kind: 'quiet' }]));
+    cta(FINAL_CTA.title, FINAL_CTA.lead, [{ label: FINAL_CTA.primary, href: `/request?area=${area.slug}` }, { label: FINAL_CTA.second, href: '/#calculator', kind: 'quiet' }]));
   return page(`/areas/${area.slug}`, [['Home', '/'], ['Areas', '/areas'], [area.name]], blocks);
 });
 
@@ -188,7 +189,7 @@ const day = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Ameri
 registerPage('/notes', async () => {
   const posts = await publishedNotes();
   return page('/notes', [['Home', '/'], ['Notes']], [
-    hero(undefined, `Notes from ${NOTES.brandName}`),
+    hero(undefined, `Notes from ${NOTES.brandName}`, posts.length ? undefined : 'No notes yet. The first one shows here when it is published.'),
     ...cards(posts.map((x): CardItem => ({ title: x.title, body: x.description, badge: `${bylineOf(NOTES, x)}${x.publishedAt ? ` · ${day(x.publishedAt)}` : ''}`, href: `/notes/${x.slug}` })))]);
 });
 

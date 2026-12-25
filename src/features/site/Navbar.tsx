@@ -9,15 +9,16 @@ import { SiteMenu } from '@almash/kit/site-menu'
 import { MENU } from '@/features/site/menu'
 import { SiteSearch } from '@almash/kit/search/widget'
 import { GROUPS } from '@/features/search/items'
-import { useScrollProgress } from '@/features/site/hooks/useScrollProgress'
+import { useSite } from './SiteContext'
+import { setting } from '@/lib/site-types'
 
-const menuVars = { "--sm-fg": "rgba(0,0,0,.7)", "--sm-hover": "#000", "--sm-panel-bg": "#fff", "--sm-panel-fg": "#000", "--sm-border": "rgba(0,0,0,.12)", "--sm-gap": "1.5rem", "--sm-size": ".875rem" } as CSSProperties
+const menuVars = { "--sm-fg": "rgba(0,0,0,.7)", "--sm-hover": "#000", "--sm-panel-bg": "#fff", "--sm-panel-fg": "#000", "--sm-border": "rgba(0,0,0,.12)", "--sm-gap": "clamp(.9rem, 1.6vw, 1.5rem)", "--sm-size": ".875rem" } as CSSProperties
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const progress = useScrollProgress()
   const router = useRouter()
+  const { site } = useSite()
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -33,16 +34,12 @@ export function Navbar() {
   return (
     <>
       {/* Scroll progress bar */}
-      <div
-        className="scroll-progress-bar"
-        style={{ width: `${progress * 100}%` }}
-        aria-hidden="true"
-      />
+      <div className="scroll-progress-bar" aria-hidden="true" />
 
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-white/92 backdrop-blur-md shadow-sm border-b border-border/60'
+            ? 'bg-white/95 backdrop-blur-md shadow-sm'
             : 'bg-white/90 backdrop-blur-md'
         }`}
       >
@@ -50,7 +47,7 @@ export function Navbar() {
           <div className="flex h-16 items-center justify-between">
 
             {/* LOGO */}
-            <Link href="/" className="flex items-center group"><span className="sr-only">AdRunners home</span>
+            <Link href="/" className="flex shrink-0 items-center group"><span className="sr-only">AdRunners home</span>
               <Image
                 src="/logo.svg"
                 alt="AdRunners"
@@ -62,15 +59,15 @@ export function Navbar() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden items-center gap-7 lg:flex">
+            <div className="hidden shrink-0 items-center gap-5 pl-6 lg:flex xl:gap-7">
               <div style={menuVars}><SiteMenu items={MENU} /></div>
               <Link
-                href="/contact"
-                className="btn btn--primary btn--sm btn-shimmer rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white
+                href="/request"
+                className="btn btn--primary btn--sm btn-shimmer whitespace-nowrap rounded-xl bg-brand-dark px-4 py-2.5 text-sm xl:px-5 font-semibold text-white
                   transition-all duration-200 hover:bg-brand-deep hover:shadow-lg hover:shadow-brand/20
                   hover:-translate-y-px active:translate-y-0"
               >
-                Start a Campaign
+                Request a Slot
               </Link>
             </div>
 
@@ -78,7 +75,7 @@ export function Navbar() {
             <span className="flex items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -88,7 +85,7 @@ export function Navbar() {
       </nav>
 
       {/* Mobile Drawer */}
-      <div
+      <div inert={!mobileOpen}
         className={`fixed inset-0 z-50 lg:hidden transition-all duration-300 ${
           mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
@@ -101,7 +98,7 @@ export function Navbar() {
         />
 
         <div
-          className={`absolute right-0 top-0 bottom-0 w-full max-w-sm overflow-y-auto bg-white p-6 shadow-2xl
+          className={`absolute right-0 top-0 bottom-0 w-full max-w-sm overflow-y-auto bg-white p-6 pr-[max(1.5rem,env(safe-area-inset-right))] shadow-2xl
             transition-transform duration-300 ease-out ${
             mobileOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
@@ -112,7 +109,7 @@ export function Navbar() {
             </Link>
             <button
               onClick={() => setMobileOpen(false)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg bg-cream transition-colors hover:bg-border"
+              className="flex h-11 w-11 items-center justify-center rounded-lg bg-cream transition-colors hover:bg-border"
               aria-label="Close menu"
             >
               <X className="h-5 w-5" />
@@ -122,17 +119,17 @@ export function Navbar() {
           <div className="mt-10 flex flex-col gap-1">
             <div style={menuVars}><SiteMenu items={MENU} variant="stack" onNavigate={() => setMobileOpen(false)} /></div>
             <Link
-              href="/contact"
+              href="/request"
               onClick={() => setMobileOpen(false)}
               className="btn btn--primary btn-shimmer mt-6 rounded-xl bg-brand-dark px-5 py-3.5 text-center text-sm
                 font-semibold text-white transition-all hover:bg-brand-deep"
             >
-              Start a Campaign
+              Request a Slot
             </Link>
           </div>
 
           <p className="mt-6 text-xs text-mid">
-            adrunners.ca · GTA Door Hangers
+            {setting(site, 'site_origin').replace(/^https?:\/\//, '')} · GTA Door Hangers
           </p>
         </div>
       </div>

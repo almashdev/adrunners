@@ -1,22 +1,20 @@
 // REQ-094 staff operations: the phone-only pieces (file picker, upload, download) with the staff token, and the ops API client.
-import Constants from 'expo-constants';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Linking } from 'react-native';
-import { createApi } from '../../../api';
 import { BRAND } from '../../../brand';
 import { pickArtwork } from '../../account/native';
-import { getStaffToken } from '../session';
+import { API_BASE as base, BUILD as build } from '../../../session';
+import { getStaffToken, staffClient } from '../session';
 import { createOpsApi } from './api';
 import { safeName } from './util';
 
-const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
-const base = extra.apiBase ?? `${BRAND.site}/api/m/v1`;
-const build = extra.build ?? 1;
-export const opsApi = createOpsApi(createApi(base, build, getStaffToken, undefined, BRAND.buildHeader));
+export const opsApi = createOpsApi(staffClient);
 export { pickArtwork };
 
-const headers = async (): Promise<Record<string, string>> => { const t = await getStaffToken(); return { accept: 'application/json', [BRAND.buildHeader]: String(build), ...(t ? { authorization: `Bearer ${t}` } : {}) }; };
+/** Headers for a staff picture in an Image. */
+export const staffSource = (path: string, h: Record<string, string>) => ({ uri: `${base}${path}`, headers: h });
+export const headers = async (): Promise<Record<string, string>> => { const t = await getStaffToken(); return { accept: 'application/json', [BRAND.buildHeader]: String(build), ...(t ? { authorization: `Bearer ${t}` } : {}) }; };
 
 /** Send one file (multipart) to a staff upload route with the staff token. The server runs the site's own checks. */
 export async function uploadFile(path: string, fields: Record<string, string>, file: { uri: string; name: string; type: string } | null, done: string): Promise<{ ok: boolean; message: string }> {

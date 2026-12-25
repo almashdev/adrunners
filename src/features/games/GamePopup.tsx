@@ -1,6 +1,7 @@
 'use client'
 
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
+import { X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -46,8 +47,14 @@ export function GamePopup() {
   const exit = site.settings.game_exit_intent !== false
 
   // each time the card opens, the next game takes its turn
-  const openCard = useCallback(() => { setKind(forcedKind() ?? nextKind()); setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches || ['reduced', 'off'].includes(document.documentElement.dataset.motion ?? '')); setOpen(true) }, [])
-  const show = useCallback(() => { if (!seen()) { markSeen(); openCard() } }, [openCard])
+  const openCard = useCallback(() => { setKind(forcedKind() ?? nextKind()); setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused'); setOpen(true) }, [])
+  // never on top of someone who is typing: it waits and looks again
+  const wait = useRef(0)
+  const show = useCallback(function later() {
+    if (seen()) return
+    if (document.activeElement?.matches('input, textarea, select')) { window.clearTimeout(wait.current); wait.current = window.setTimeout(later, 15_000); return }
+    markSeen(); openCard()
+  }, [openCard])
   useEffect(() => {
     if (!on) return
     const forced = new URLSearchParams(window.location.search).get('game') === 'show'
@@ -58,17 +65,18 @@ export function GamePopup() {
     const t = window.setTimeout(show, delay)
     const leave = (e: MouseEvent) => { if (exit && e.clientY <= 0 && window.matchMedia('(pointer: fine)').matches) show() }
     document.addEventListener('mouseout', leave)
-    return () => { window.clearTimeout(t); document.removeEventListener('mouseout', leave) }
+    return () => { window.clearTimeout(t); window.clearTimeout(wait.current); document.removeEventListener('mouseout', leave) }
   }, [on, path, delay, exit, show, openCard])
+  // the card takes the focus once, when it opens: again on a later render would pull it out of the email field
+  useEffect(() => { if (open) box.current?.focus({ preventScroll: true }) }, [open])
   useEffect(() => {
     if (!open) return
-    box.current?.querySelector<HTMLElement>('button, input')?.focus()
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   })
   // the win: a sound, a short buzz and a burst of confetti (kit fx: muted with the sound switch, none with reduced motion)
-  useEffect(() => { if (state.won) { sfx('win'); buzz(24); confetti({ colors: ['#2b92d9', '#ffffff', '#0d0d0d', '#8fd0f7'], count: 90, y: 0.55 }) } }, [state.won])
+  useEffect(() => { if (state.won) { sfx('win'); buzz(24); if (!reduced) confetti({ colors: ['#2b92d9', '#ffffff', '#0d0d0d', '#8fd0f7'], count: 90, y: 0.55 }) } }, [state.won, reduced])
   function close() { setOpen(false); if (!state.won) write(String(Date.now() + 7 * 86_400_000)) }
   const onToken = useCallback((t: string) => setForm((f) => ({ ...f, turnstile: t })), [])
 
@@ -89,11 +97,11 @@ export function GamePopup() {
   const input = 'mt-1 min-h-[48px] w-full rounded-xl border border-border bg-white px-3 text-black'
   return (
     <div data-ak-card="" data-ak-kind="game" className="w-[min(28rem,calc(100vw-2rem))]">
-      <div ref={box} role="dialog" aria-modal="false" aria-labelledby="game-h" data-testid="game" className="max-h-[calc(100dvh-6rem)] w-full overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="game-h" data-testid="game" className="max-h-[calc(100dvh-7rem)] w-full overflow-y-auto overscroll-contain rounded-3xl bg-white p-4 shadow-2xl shadow-black/30 outline-none sm:p-6">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="game-h" className="font-display text-2xl font-extrabold text-black">{state.won ? 'You won' : card === null ? 'Play, win a discount' : 'You won a discount'}</h2>
+          <h2 id="game-h" className="pt-1.5 font-display text-xl font-extrabold leading-tight text-black sm:text-2xl">{state.won ? 'You won' : card === null ? 'Play, win a discount' : 'You won a discount'}</h2>
           <span className="inline-flex items-center gap-1"><MuteButton />
-          <button type="button" onClick={close} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-2xl leading-none text-mid hover:text-black" aria-label="Close the game">×</button></span>
+          <button type="button" onClick={close} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-mid hover:text-black" aria-label="Close the game"><X className="h-6 w-6" aria-hidden="true" /></button></span>
         </div>
         {state.won ? (
           <div className="mt-4 space-y-3" data-testid="game-won">
@@ -104,8 +112,8 @@ export function GamePopup() {
           </div>
         ) : card === null ? (
           <>
-            <p className="mt-2 text-sm text-mid">Play for a discount on your first run with us. Every play wins something.</p>
-            <div className="mt-4"><Stage kind={kind} prize={WIN} prizes={[WIN]} reduced={reduced} onReveal={() => setCard(0)} /></div>
+            <p className="mt-1 text-sm text-mid">For your first run with us. Every play wins something.</p>
+            <div className="mt-3"><Stage kind={kind} prize={WIN} prizes={[WIN]} reduced={reduced} onReveal={() => setCard(0)} /></div>
           </>
         ) : (
           <form onSubmit={play} className="mt-3 space-y-3">

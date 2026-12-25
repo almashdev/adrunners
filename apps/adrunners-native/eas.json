@@ -10,7 +10,11 @@
     },
     "production": {
       "channel": "production",
-      "autoIncrement": false
+      "autoIncrement": false,
+      "node": "22.24.0",
+      "ios": {
+        "image": "latest"
+      }
     }
   },
   "submit": {

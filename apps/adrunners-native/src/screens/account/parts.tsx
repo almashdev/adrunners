@@ -19,8 +19,8 @@ export function ProofAnswer({ token, onDone }: { token: string; onDone?: () => v
   if (said?.kind === 'ok') return <Says said={said} />;
   return (
     <View style={{ gap: space.m }}>
-      <Button title="Approve the proof" onPress={() => send(true)} busy={busy === 'ok'} disabled={busy !== null} />
-      <Field label="What should we change?" value={note} onChangeText={setNote} multiline numberOfLines={3} maxLength={1000} style={{ minHeight: 88, textAlignVertical: 'top' }} />
+      <Button icon="check" title="Approve the proof" onPress={() => send(true)} busy={busy === 'ok'} disabled={busy !== null} />
+      <Field label="What should we change?" value={note} onChangeText={setNote} multiline numberOfLines={3} maxLength={1000} />
       <Button kind="quiet" title="Ask for changes" onPress={() => send(false)} busy={busy === 'change'} disabled={busy !== null} />
       <Says said={said} />
     </View>
@@ -49,9 +49,11 @@ export function ArtworkUpload({ bookingId, maxMb, onDone }: { bookingId: string;
     <View style={{ gap: space.s, padding: space.m, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: c.line }}>
       <Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>Upload artwork</Text>
       <P quiet>PNG, JPEG or PDF, up to {maxMb} MB.</P>
-      <Button title="Choose from photos" onPress={() => go('library')} busy={busy} disabled={busy} />
-      <Button kind="quiet" title="Take a photo" onPress={() => go('camera')} disabled={busy} />
-      <Button kind="quiet" title="Choose a PDF or file" onPress={() => go('files')} disabled={busy} />
+      <Button icon="image" title="Choose from photos" onPress={() => go('library')} busy={busy} disabled={busy} />
+      <View style={{ flexDirection: 'row', gap: space.s }}>
+        <View style={{ flex: 1 }}><Button kind="quiet" icon="camera" title="Camera" onPress={() => go('camera')} disabled={busy} /></View>
+        <View style={{ flex: 1 }}><Button kind="quiet" icon="folder" title="PDF or file" onPress={() => go('files')} disabled={busy} /></View>
+      </View>
       <Says said={said} />
     </View>
   );
@@ -62,7 +64,7 @@ export function FileButton({ title, path, filename, signedIn = true }: { title: 
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
   return (
     <View>
-      <Button kind="quiet" title={title} busy={busy} onPress={async () => { setBusy(true); setErr(await openFile(path, filename, signedIn)); setBusy(false); }} />
+      <Button kind="quiet" icon="download" title={title} busy={busy} onPress={async () => { setBusy(true); setErr(await openFile(path, filename, signedIn)); setBusy(false); }} />
       {err ? <Note kind="bad">{err}</Note> : null}
     </View>
   );

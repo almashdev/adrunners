@@ -8,7 +8,7 @@ export interface SeoFact { key: string; label: string; value: string }
 export interface SeoPage {
   redirect?: string;
   term: { slug: string; name: string; noun: string; slot_type: string | null; synonyms: string[] };
-  area: { slug: string; page_slug?: string; area_slug?: string | null; name: string; intro: string | null; updated_at: string };
+  area: { slug: string; page_slug?: string; area_slug?: string | null; /** the delivery area is one part of the place (Etobicoke in Toronto), so the page never claims the whole city */ part?: boolean; name: string; intro: string | null; updated_at: string };
   /** false for a municipality AdRunners does not deliver to yet: a page for people, never indexed, with no figures. */
   served: boolean;
   /** the municipality of the kit's place set this page is for; null for a delivery area that is not one */

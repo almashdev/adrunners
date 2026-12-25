@@ -8,21 +8,38 @@ sort: 10
 > kind: start
 > blurb: Pick an area and a run, tell us about your business.
 
-1. Open Request a slot on a run, or start from the price calculator on the pricing page.
-2. Choose the **Area**, the **Run date** and the **Slot type**.
-3. Choose **Your industry**. One business per industry goes on each run, so a taken industry asks you to pick another date.
-4. Write **How many doors**, say whether your artwork is ready, and fill in **Your name**, **Business name** and **Email**.
+1. On the home page, choose **Your area** and **Your industry**. You see the next run, the slots left and a price. Press **Request this slot** and the form opens with both filled in.
+2. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry or a full run shows other open dates, free areas nearby and the waitlist.
+3. **Your piece**: choose the **Slot type**, then **Print and deliver** or **Delivery only, I have the pieces**. When we print, say whether your artwork is ready.
+4. **Who do we reply to**: fill in **Your name**, **Business name** and **Email**. The box beside the form shows your run and the estimate as you go.
 5. Press **Send slot request**. We reply within one business day, and your confirmation email has a link to follow your request.
 
 > Tip: **Still needed** beside the button lists anything missing. What you typed is kept.
 
 > Tip: In the price calculator, a tip says how many more pieces reach the next volume price, with a button that adds them. An Apple Hide My Email address may not get our messages: use your real email.
 
+## Wait for a full run {#waitlist}
+> blurb: First in line gets the place when it opens.
+
+1. When a run is full, or your industry is taken on it, the form says so at once and lists what is free: another date in the same area, or an area nearby. Press one to pick it.
+2. To wait for that run instead, press **Join the waitlist**. We tell you your number in line.
+3. When the place opens we email you one link. Press **Take this place** before the time in the email runs out, and send the request.
+4. Do not need it any more? Press **I do not need it any more** and the next business gets it.
+
+## Design your hanger {#design}
+> blurb: Print-ready artwork without a designer.
+
+1. Open **Design your hanger** and choose your industry, the piece and the size.
+2. Change the words, colours, logo and photo. The preview shows the front and the back as they print. Your work is kept in your browser, or on your phone in the app.
+3. The print check tells you what to fix, such as a photo that is too small or words that do not fit.
+4. On a request, press **Use this on my request**: the design goes in as your artwork, with your own counted QR code on it. We still send you a proof to approve.
+5. Want the file? Press **Download the print file**. It has bleed and trim marks for any print shop.
+
 ## Make an account {#account}
 > blurb: Every request, its status and run date, and your artwork.
 
-1. Press **Create an account** and use the email address you sent your slot request with. Your requests appear in your account.
-2. Sign in with your password, with **Email me a sign-in link**, or with **Continue with Google**.
+1. Press **Create an account** and use the email address you sent your slot request with. Open the link we email you and choose your password. Your requests appear in your account.
+2. Sign in with your password, with **Email me a sign-in link**, with **Continue with Google**, or with **Sign in with Almash**. The Almash login is one login for every Almash business; it opens the account with the same email address.
 3. **Your slot requests** lists each request with its area, run date, slot and artwork.
 4. Forgot your password? Press **Forgot your password** and choose a new one from the link we email you.
 
@@ -42,7 +59,7 @@ sort: 10
 
 1. In your account, open the request and press **Upload artwork**.
 2. Upload a PDF, or a PNG or JPEG at print size. A file that is too small is refused with the exact size needed.
-3. Send it by the artwork due date in your booking email. If it is missing close to the date, we email and text you once.
+3. Send it by the artwork due date in your booking email. When you bring printed pieces there is no artwork to send: bring the pieces by the date on your request. If it is missing close to the date, we email and text you once.
 
 ## Approve your proof {#proof}
 > blurb: Nothing is printed until you say yes.
@@ -54,7 +71,7 @@ sort: 10
 ## Book several months {#bundles}
 > blurb: More runs in one campaign cost less each.
 
-1. On the request form, choose **How many months**. We place one slot on the first open run of each month in your area.
+1. On the request form, open **More than one month, or a code** and choose **How many months**. We place one slot on the first open run of each month in your area.
 2. Two or more slots in one campaign save on every slot. Your quote shows the bundle saving.
 3. Want another area, or flyers with your door hangers? Ask us and we add it to your campaign.
 
@@ -65,7 +82,14 @@ sort: 10
 2. Pick **Move to another run date** or **Add an extra run** and choose an open date in your area, or write what you need under **Something else**.
 3. We answer by email and on the same page. An extra run comes with its own quote to pay.
 4. To cancel, pick **Cancel this slot**. The page shows what comes back by our terms: everything before you approve your proof, the distribution part after it, nothing once the run is out. A request not paid yet is cancelled at once.
-5. You get an email when a refund is sent. Banks take 5 to 10 business days to show it.
+5. You get an email when a refund is sent. Banks take 5 to 10 business days to show it. A payment you made by e-Transfer or cheque comes back by hand.
+
+## Leave a tip {#tip}
+> blurb: Only if you want to, after your run is delivered.
+
+1. Once your run is delivered, open your request and find **Leave a tip**.
+2. Pick a percentage or **Other** and type an amount, then pay by card. If cards are paused, the page shows how to send it by e-Transfer.
+3. All of it goes to your salesperson and the distributor who delivered your run. No HST is added.
 
 ## Your documents, card and account {#account-tools}
 > blurb: Signed terms, discounts, your saved card and deleting your account.
@@ -74,6 +98,7 @@ sort: 10
 2. **Your discounts** lists codes you won and when they end. **Repeat advertiser saving** shows your paid slots in the last 12 months, what comes off your new quotes by itself, and the next step. When you also have a code, the larger of the two counts.
 3. **Saved card** shows the card you chose to keep. Press **Remove my saved card** to forget it.
 4. **Delete my account**, at the bottom of the page: type DELETE and press the button. We erase your details. A paid run that is not delivered yet has to be delivered or cancelled first.
+5. Lost a phone, or signed in on a shared computer? Press **Sign out everywhere**. Every browser and phone is signed out. A new password does the same.
 
 ## Email choices, details and rewards {#choices}
 > blurb: Choose what we send you, keep your details right and use your birthday credit.
@@ -85,6 +110,32 @@ sort: 10
 5. Under **Rewards**, add the month and day of your birthday. On that day we send you a $25 credit as a code. Press **Use my credit** to start a slot request with it.
 6. Each request with a price has a **Receipt (PDF)** or **Invoice (PDF)** link. **Download my data** gives you everything we hold about your account in one file.
 
+## Your QR code {#qr}
+> blurb: Know how many people scanned your piece.
+
+1. Open your request and go to **Your QR code**. Under **Web address**, type where a scan should lead and press **Save**. It must be a secure address (https).
+2. Download the code as a PDF, SVG or PNG for your own artwork. In the app you can also share the link.
+3. You can change the address at any time, also after printing: the printed code stays the same.
+
+> Tip: We count scans by day. We do not store who scanned.
+
+## Your campaign page {#campaign-page}
+> blurb: One page for your offer, when you have no website or want one just for this.
+
+1. On your request, under **Campaign page**, press **Make my page**.
+2. Write a headline and your offer. Add points, a logo, a photo, an offer code, your hours and the last day of the offer.
+3. Press **Publish**. We check a page before it goes live and email you. Later changes are checked too: until then your page stays as it was.
+4. Under **Your QR code**, choose **My campaign page** so a scan opens it.
+5. Messages from the page come to you by email and are listed under **Enquiries** on your request. Answer them yourself.
+
+## See your results {#results}
+> blurb: Scans, enquiries, calls and what each one cost.
+
+1. Once your slot is paid, **Results** on your request shows scans, visitors, enquiries, taps on call and a chart by day.
+2. After delivery, type your new jobs and your average job under **What did it bring in?** and press **Work it out** to see what came back for every $1.
+3. We email you your numbers 7 and 21 days after delivery. You can switch these off in **Email choices**.
+4. Press **Book the next run** to ask again with the same details filled in.
+
 ## Follow your request {#status}
 > blurb: What each status means.
 
@@ -95,13 +146,24 @@ sort: 10
 | Paid and booked on the run. | Your slot is on the run |
 | Artwork approved. | Your file is ready to print |
 
+## See the proof of delivery {#delivery}
+> blurb: Doors, dates, neighbourhoods and photos.
+
+1. Open your request from the link in our email. Once our team has confirmed doors of your run, **Delivery proof** shows how many, where and on which days.
+2. The dots show where photos were taken, rounded to about 100 metres.
+3. Photos our team picked show below. Press one to see it larger.
+4. Press **Delivery report (PDF)** to keep a copy.
+
+> Good to know: The doors are those of the whole run your piece was on. The number can grow until the run is done.
+
 ## If something goes wrong {#trouble}
 > kind: reference
 
 | What you see | What to do |
 | --- | --- |
-| "That run is full, pick another date" | Choose the next run date, or **Ask us for the next date** |
-| "Your industry is taken on that run" | Pick another date; one business per industry goes on each run |
+| "That run is full" | Pick another date or a free area nearby, or press **Join the waitlist** |
+| "Your industry is taken on that run" | Pick another date or area, or press **Join the waitlist**; one business per industry goes on each run |
+| "This place is gone" | The holding time ran out. Pick another date, or join the waitlist again |
 | "That file type is not accepted" | Upload a PNG, a JPEG or a PDF |
 | "Print needs at least" a size | Upload a larger image, or a PDF |
 | "This quote has expired" | Reply to the quote email and we send a fresh one |

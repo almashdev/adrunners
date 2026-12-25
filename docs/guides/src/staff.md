@@ -9,15 +9,17 @@ sort: 1
 > blurb: Sign in, read Overview, know your menu.
 
 1. Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.
-2. You land on **Overview**: slot requests to answer, new leads, open To-dos, booked slots, artwork missing, visitors now and the next runs.
-3. The menu: **Slot requests**, **Leads**, **To do**, **Agents**, **Runs**, **Texts and calls**, **Visitors**, **Alerts**, **SEO**, **Logs**, **Guide** and **Academy**. Admins also see **Settings**, **Academy setup** and **Investor deck**.
-4. Press **Sign out** at the top right when you finish on a shared computer.
+2. You land on **Overview**. **Do this next** lists what needs a person, most urgent first, and each row opens the exact place. Below it are the coming runs with how full they are, and the last 30 days beside the 30 before.
+3. The menu has up to seven groups: **Today**, **Sales**, **Runs**, **Money**, **Growth**, **Records** and **Settings**. Press a group to see its pages. A number shows what waits. On a phone, press **Menu**. You see the pages your role may open.
+4. Press **Search** (or the / key) and type a booking number, a business, a person, an area or a page.
+5. **Download leads (CSV)**, **Download advertisers (CSV)** and **Download slot requests (CSV)** save the whole list as a file for a spreadsheet. Finance also gets **Download payments (CSV)** on Accounting and **Download fees (CSV)** on the evidence page. Each download is logged. You see the ones your role may use.
+6. Press **Sign out** (at the top on a computer, at the foot on a phone) when you finish on a shared computer.
 
 | Role | Mostly works in |
 | --- | --- |
 | Sales | Slot requests, Leads, Texts and calls |
-| Operations | Runs, artwork, Slot requests |
-| Finance | Slot requests and bookings (reads), Texts and calls (reads) |
+| Operations | Runs, Routes, Print orders, Distributors, Slot requests |
+| Finance | Accounting, Bills to pay, Reconciliation, Approvals |
 | Admin | Everything, plus Settings |
 
 ## Answer a slot request {#slot-requests}
@@ -25,12 +27,12 @@ sort: 1
 
 Every request from the site lands in **Slot requests and bookings**, newest first, and the list updates on its own.
 
-1. Open the request. Read who sent it, the area, the run, the industry, the doors and the estimate.
+1. Open the request. The line at the top shows how far it is, and the box below it says the one next step. The rest is under five tabs: **Overview**, **Quote and payment**, **Artwork and proof**, **Run** and **History**.
 2. Reply to the advertiser the same hour. Add a note with what was said and press **Add note**.
-3. Under **Run and industry**, set the run and the industry, then press **Save run and industry**. A quote needs a run that can still take the slot.
-4. Under **Quote**, write the price before HST and a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings.
+3. Open **Run**. Under **Run and industry**, set the run and the industry, then press **Save run and industry**. A quote needs a run that can still take the slot.
+4. Open **Quote and payment**. The price is filled in from the request, with today's rate card price beside it. Check it, add a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings.
 5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price, press **Send a new quote**: the old pay link closes.
-6. Paid another way (cheque or bank transfer)? Press **Book the slot** after Finance confirms the money arrived.
+6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived.
 
 > Tip: A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready.
 
@@ -51,33 +53,67 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 
 A slot booked without artwork opens the To-do "Artwork missing".
 
-1. Advertisers upload their file from their account. You can also upload it for them on the booking page under **Artwork** (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself.
+1. Advertisers upload their file from their account. You can also upload it for them on the booking page under **Artwork and proof** (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself.
 2. If the file came another way, write where it is under **Where the file is** and press **Mark artwork as received**.
 3. Check the file and make the print proof. Upload the proof file under **Artwork**, write a short **Note with the proof** and press **Send the proof**.
 4. The advertiser downloads the proof from their account and approves it, or asks for changes. Approving moves a paid slot to Artwork approved by itself.
 5. Changes asked open the To-do "Proof changes asked" with their words. Upload the new proof and press **Send a new proof**: the To-do closes.
-6. Operations presses **Mark as printed** and **Mark as delivered** as the run goes out. When the run is marked out for delivery, every advertiser on it is emailed.
+6. The approved proof goes on the print order of its run. Operations presses **Mark as printed** and **Mark as delivered** as the run goes out. When the run is marked out for delivery, every advertiser on it is emailed.
+
+7. A slot marked **Brings printed pieces** has no artwork and no proof, and opens no artwork To-do. Count the pieces when they arrive, then press **Their pieces are here**.
 
 > Watch out: An image below print size is refused with the exact size needed. Ask for a larger file or a PDF.
+
+## QR codes, campaign pages and results {#results}
+> blurb: What each door hanger did, and the pages to check.
+
+1. Each booking has a panel **QR code, campaign page and results**. Set where the code leads for an advertiser who asks by phone, and download the code as a PDF, SVG or PNG. The list of address changes shows who changed it and when.
+2. An advertiser who publishes a campaign page for the first time opens the To-do "Check the campaign page of" the request. Open the booking, press **Check the page** and read every word, phone number and offer.
+3. Press **Approve and publish**, or write what to change and press **Send back**. The advertiser is emailed. After one approval their later edits go live at once; use **Take it down** if a page is not right.
+4. Need to write the page for them? Press **Write it for them**.
+5. **Results** in the menu shows each paid slot of the last 12 months, and the areas and industries with the most scans per 1,000 doors. Use it when you suggest the next run.
+
+> Tip: "Nowhere yet" under **QR leads to** means a scan has nowhere to go. Call the advertiser before the piece is printed.
+
+## The waitlist {#waitlist}
+> blurb: Who gets a place when one opens.
+
+1. **Runs** shows the waitlist by run, first in line on top.
+2. A freed place is offered by itself: the first in line gets one email with a link that holds the place. When the time runs out, the next one gets it. A held place shows as taken everywhere, so you cannot sell it twice by mistake.
+3. Quote a request that came from the waitlist soon. The place stays held only for the time set in Settings.
+4. Press **Remove** when a business tells you it no longer wants the place.
 
 ## Payments and refunds (Finance) {#payments}
 > blurb: What was paid, and money given back.
 
-1. Open the booking. **Payment** lists every card payment, what the bank said and any refund.
+1. Open the booking and its **Quote and payment** tab. **Payment** lists every card payment, what the bank said and any refund.
 2. To refund, write the amount and why, then press **Refund**. Up to the Finance limit in Settings the refund goes at once and the advertiser is emailed.
 3. Above the limit, the refund waits under **Approvals**. An Admin other than the person who asked presses **Approve and refund** or **Decline**.
 4. A card that did not go through emails and texts the advertiser a link to try again, and you get an alert. Call them if it fails twice.
 
 5. A payment made another way (e-Transfer, cheque, cash): under **Payment made another way**, enter the amount, how and the reference, then press **Record the payment**. Paid in full books the slot and emails the receipt; a part payment is acknowledged and the rest stays open. Your role has a limit per payment, set by an Admin.
 6. A balance still owed after the pay-by date is chased once a week by email and text, and opens a To-do for you.
-7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself.
+7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself. A slot paid in two parts needs a refund for each part: the To-do stays until both are asked for. Cancelling a paid slot yourself opens the same To-do.
+8. A payment that came by e-Transfer, cheque or cash is refunded the same way, but a person sends the money: an Admin sends it, then presses **Record it as sent** on the booking.
+9. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it.
+
+### Tips
+
+After delivery the advertiser can leave a tip. Half goes to the salesperson, half to the distributor who delivered the run; several distributors share by doors. No HST is added.
+
+1. **Tips** in the menu lists what each salesperson is owed. An Admin pays it (with their pay, for example) and presses **Record it as sent**.
+2. The distributor's half joins their next payout by itself.
+3. A tip that came by e-Transfer or cash: open the booking, find **Tips** and press **Record the tip**.
+4. A tip waits when no drop is recorded for the run. Operations records the drop, or press **No distributor: all to the salesperson**.
+5. The salesperson who sends the first quote is the one on the slot. An Admin can change it under **Salesperson** on the booking.
+6. **Refund this tip** on the booking takes the shares back.
 
 > Watch out: Paid, not booked: when a run fills up before a payment lands, the money is kept and a To-do opens. Move the slot to another run with the advertiser, or refund it.
 
 ## Changes, extra runs and cancellations {#changes}
 > blurb: Advertisers ask; Sales, Operations and Admins answer.
 
-1. A request from an advertiser shows under **Approvals** and on the booking under **Changes and campaign**, with a To-do and an alert.
+1. A request from an advertiser shows under **Approvals** and on the booking's **Run** tab under **Changes and campaign**, with a To-do and an alert.
 2. **Move to another run date**: press **Approve** and the slot moves (the database checks the run has room and the industry is free).
 3. **Add an extra run**: check the price, then **Approve and send the quote**. The extra run is a new slot in the campaign with its own pay link.
 4. A cancellation: call first, a move often saves the booking. **Approve the cancellation** with the refund by tier (you can change it), and Finance gets the refund To-do.
@@ -96,7 +132,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 1. Open **Accounting**. Every card payment, payment recorded by hand, refund, distributor payout and chargeback is posted as a balanced entry within a minute, once. Dates are Toronto dates.
 2. Pick a view: **Trial balance**, **Profit and loss**, **Balance sheet**, **General ledger**, **GST/HST return** (by CRA line), **Payouts owed** or **Manual entries**. Press **Download CSV** or **Download PDF** to send a view to the accountant.
-3. For what the platform does not post itself (bank fees, printer bills, distributor pay, HST paid on bills, a remittance to the CRA), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
+3. For what the platform does not post itself (bank fees, bills with no print order, distributor pay, HST paid on bills, a remittance to the CRA), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
 4. A mistake is never edited. Use **Reverse a manual entry** with its entry number, then post the right one.
 5. On the 1st you get last month's statement by email. Check it against the bank and Stripe statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
 6. A payment that no slot booking claims waits in Unallocated payments until you move it with a manual entry. If an event cannot be posted, a To-do opens for Finance with the reason.
@@ -114,15 +150,30 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 > Note: Only an Admin sets a partner's rate. A new rate counts for new slots only.
 
+## Routes: from the run to the photos (Operations) {#routes}
+> blurb: Split a run, offer each route, check the photos and doors.
+
+1. Open **Runs** and press **Routes of this run**, or open **Routes** in the menu.
+2. Press **Add a route**: the run, a name, the neighbourhood or postal area, the doors planned, the first and last day, the streets and any instructions. Pick a distributor to offer it at once, or leave it unassigned.
+3. On the route you can add a map (PNG, JPEG or PDF). A distributor needs an email address before you can offer them a route.
+4. The distributor gets an email with their own private page. They accept or give the route back with a reason. A route given back is unassigned again and Operations gets an alert.
+5. While they work you see the photos arrive with their time and place, and their notes, such as a dog or a no flyers sign.
+6. When the route is finished it shows under **Waiting for review**. Look at the photos, the dots and the doors. Press **Confirm the route**, or **Send it back** with what is missing. The person who gave out the route, or changed its number of doors, cannot confirm it: someone else in Operations or an Admin does.
+7. **Show to advertisers** on a photo puts it on the delivery proof of every advertiser on that run. No photo is shown until you pick it.
+
+> Good to know: Finishing a route records the drop for the distributor's pay. Confirming the route confirms that drop: do not type it again under Distributors.
+
+> Watch out: Nothing in a photo is blurred. Do not show one where a house number, a face or a licence plate can be read.
+
 ## Distributor pay (Operations, Finance and Admin) {#distributors}
 > blurb: Record each drop, confirm it, and pay distributors by the door.
 
-1. After a drop, Operations opens **Distributors**, fills in **Record a drop** (the distributor, the date, the doors and where the proof is) and presses **Record the drop**.
+1. A finished route records its drop by itself (see Routes). For a drop without a route, Operations opens **Distributors**, fills in **Record a drop** (the distributor, the date, the doors and where the proof is) and presses **Record the drop**.
 2. Someone else checks the proof and presses **Confirm**. Only an Admin can confirm a drop they recorded. Only an Admin changes where a distributor or partner is paid. A wrong drop gets **Void the drop** with the reason.
 3. Finance opens the distributor and prepares the payout in **Pay**. It adds up every confirmed drop. An Admin gets a To-do to send the money.
 4. The Admin sends it by hand, then presses **Record it as sent** with the date and reference. The distributor gets an email with their statement link.
 5. Or, when the distributor has a verified bank account and Airwallex payouts are on, the Admin presses **Send it through Airwallex**. The site sends it within minutes and records it as paid (by bank, with the Airwallex reference) when Airwallex confirms. If it fails, pay it by hand as in step 4.
-6. **Email a new private link** sends the distributor a page with every drop, its amount and what was paid. On that page they can add a bank account for payments.
+6. **Email a new private link** sends the distributor a page with every drop, its amount and what was paid. On that page they can add a bank account for payments. The old link stops working, and phones that opened it get no more route alerts. A payout email does not change the link.
 7. A new bank account gives the Admins a To-do. The Admin calls the distributor, reads back the institution, transit and last four digits, then presses **Verified with the distributor** under **Bank account**.
 
 > Watch out: A confirmed drop cannot be changed. Void it and record it again. A payout Airwallex is sending cannot be recorded by hand or cancelled.
@@ -175,18 +226,29 @@ A slot booked without artwork opens the To-do "Artwork missing".
 ## Work your leads {#leads}
 > blurb: Every form on the site in one list.
 
-1. Open **Leads**: the contact form, estimates, slot requests and search pages, newest first.
+1. Open **Leads**: the contact form, estimates, slot requests and search pages, hottest first. Each lead is **Hot**, **Warm** or **Cool** and says why: what they asked for, how fresh it is and how soon the run goes.
 2. A lead without an owner is open to anyone in Sales: press **Take it**.
 3. Reach them by email, **Call** or **Text**, then move the lead to Contacted, Won, Lost or Spam.
 4. Press **Open the request** to go to its slot request.
 5. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
+
+## Your own page (Sales) {#my-page}
+> blurb: A page on the web with your name, what you sell and a form that comes to you.
+
+1. Open **My page** under **Sales**, on the website or in the app. Add your name, a headline and a few lines about you, then pick a page address. It is on adrunners.ca/p/ and stays yours.
+2. Add a photo, and tick the areas and runs you sell. A run that is full or over leaves the page by itself.
+3. Press **Save**, then **Publish**. Before that only you can see it. **Unpublish** hides it at any time, and you need it to change the address.
+4. Share the address. When someone writes from your page, the lead is yours and you get an email. When someone opens your page and then asks for a slot or a quote, within the days an Admin set, the request is yours too and says **Came through a staff page**.
+5. **Your plan**: Free has 10 areas and runs and a "Powered by" line. Pro is a monthly price paid by card: your own web address, no "Powered by" line and no limit. It renews by itself. Press **Go back to Free** and it stops at the end of the month you paid for.
+6. With Pro, type your domain and press **Save the domain**. Add the two records it shows where you bought the domain. We check every few minutes, and the page opens there when both are in place.
+7. When an Admin takes your page down, the reason is on **My page**. Fix it and ask for the page to be allowed again.
 
 ## Your To-dos {#todos}
 > blurb: Automatic and your own.
 
 1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back) close themselves when the work is done.
 2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.
-3. Press **Done** when you finish one.
+3. Press **Done** when you finish one. A To-do that names a role is closed by that role or an Admin.
 
 ## Agents {#agents}
 > blurb: Ask the agent of your role, and finish what it hands back.
@@ -203,11 +265,34 @@ An agent works in one staff role: Sales, Operations or Finance. It answers peopl
 ## Run the runs (Operations) {#runs}
 > blurb: One shared run per area per month.
 
-1. Open **Runs**. Each run shows its area, its date and its slots.
-2. Move a run with **Send to print**, **Out for delivery** and **Mark as done**.
-3. To change how many advertiser slots a run has, change the number and press **Save slots**.
+1. Open **Runs**. The **Calendar** shows six months by area; **List** shows cards. The bar is how full each run is. Filter by area, by open slots or by **Proofs to finish**.
+2. Open a run. The box at the top says the one next step. **Slots** lists each business with its artwork, and **Industries still open** says who can still be offered a slot.
+3. **Add a run** puts in a date. The site warns when the area already has a run that month.
+4. Under **Date and notes**, **Move the run** changes the date and **Skip the run** takes the date off the website. Businesses on a skipped run move to another run of the area, all of them or none. Each one gets an email with the new date.
+5. When the prints are here, press **Out for delivery**, then **Mark as done** when every door is counted.
+6. To change how many advertiser slots a run has, change the number under **Date and notes** and press **Save**.
 
 > Good to know: A run that is close and has bookings opens the To-do "Run due". One business per industry goes on each run.
+
+## Print a run (Operations) {#print}
+> blurb: From approved proofs to boxes at the depot.
+
+1. Add your printer once under **Print partners**: the name, the email for orders and your price notes. Only staff see the notes.
+2. Open the run, then its **Print** tab, pick the printer and press **Make the order**. The order lists each approved proof with its size, paper and quantity.
+3. Check the quantities, the due date and the delivery address, then press **Send to the printer**. If a proof is not approved, the page names it, and you tick the box to send the order without it.
+4. The printer gets an email with a private link. They see the files, the sizes and the address. They never see what an advertiser pays or how to reach them.
+5. The printer sends a price and a date, and you get an alert. Press **Agree**, or **Ask for another price or date**. Agreeing makes a bill under **Bills to pay**.
+6. The printer marks it printed, then shipped with a tracking number or a photo. Press **The prints are here** when they arrive.
+7. A printer who lost the email gets **Send a new link**. The old link stops working.
+
+> Watch out: An order that is late gives one alert. Call the printer.
+
+## Bills to pay (Finance and Admin) {#bills}
+> blurb: What we agreed with printers, and when it is due.
+
+1. Each agreed print order shows under **Bills to pay** with its HST and its due date, and opens a To-do for an Admin.
+2. An Admin pays it from the bank, then presses **Record as paid** with how, the reference and the day. The site never sends the money.
+3. The books post by themselves: the cost and the HST when the price is agreed, the payment when it is recorded.
 
 ## Texts and calls {#phone}
 > blurb: The shared line: greet with your own name.
@@ -224,9 +309,10 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 ## Visitors, alerts and problems {#visitors}
 > blurb: Who is on the site, what is new, what broke.
 
-1. **Visitors** shows the last 24 hours from the site's own beacon: no cookies and no addresses. Sales and Admin also see **Lens** there: clicks, heat maps and replays of people who chose **OK** in the cookie notice.
-2. **Alerts** shows new requests and leads for you. Press **Mark all as read** when you have seen them.
-3. See something wrong? Press **Report a bug** at the top of any page, say what happened, choose how bad it is and send it.
+1. **Visitors** (Sales and Admin) opens with a map of the site. A dot is a visitor, a ring is a lead and a dot in a ring is a slot request. Press one, or its line in the list, to see the place, the page and a button to the record. A place is the area a connection reports, to about 1 km, never an address. **World** shows people outside Ontario, and **Full screen** suits a TV.
+2. Under the map is what each visitor did in the last 24 hours, and **Lens**: clicks, heat maps and replays of people who chose **OK** in the cookie notice.
+3. **Alerts** shows new requests and leads for you. Press **Mark all as read** when you have seen them.
+4. See something wrong? Press **Report a bug** (at the top on a computer, at the foot on a phone), say what happened, choose how bad it is and send it. In the app, open **More** and press **Report a problem**.
 
 ## If something goes wrong {#trouble}
 > kind: reference
@@ -236,6 +322,8 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 | --- | --- |
 | "This run is full" when you book | Pick another run date with the advertiser |
 | The booking is refused for the industry | Another business in that industry holds the run; offer the next date |
+| "No approved proof yet for" a booking | Finish that proof, or tick the box to print without it |
+| "already has a run that month" | Pick another date, or tick the box when a second run is right |
 | The artwork upload is refused | Only PNG, JPEG or PDF up to 25 MB, and images at print size; ask for another file |
 | "Pick a run before sending the quote" | Set the run under **Run and industry** first |
 | "A refund above" the limit waits | An Admin approves it under **Approvals** |

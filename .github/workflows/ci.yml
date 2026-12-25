@@ -76,6 +76,8 @@ jobs:
         run: npm run smoke
       - name: Browser tests at 375 and 1440 with axe (Playwright)
         run: npx playwright install --with-deps chromium && npm run e2e
+      - name: The public forms and sign-in again, with the settings of the live server (no outside account yet)
+        run: E2E_LIVE=1 npm run e2e -- --project=phone-375 public account login site results chat routes
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: e2e-traces, path: test-results, retention-days: 3 }
@@ -92,18 +94,22 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/adrunners-native/package-lock.json }
       - run: npm ci --no-audit --no-fund
+      # The website's packages too: the app's tests check its route maths against the website's own files, which use the kit.
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+        working-directory: .
       - name: Type check
         run: npx tsc --noEmit
       - name: API client tests
         run: npm test
       - name: Phone app contract (docs/apps/publish.md)
         working-directory: .
-        run: |
-          npm ci --no-audit --no-fund --ignore-scripts
-          node node_modules/@almash/kit/bin/native-app-check.mjs
+        run: node node_modules/@almash/kit/bin/native-app-check.mjs
       - name: Every word in the app is inside a Text (words outside one close the app on a phone, REQ-112)
         working-directory: .
         run: npx almash-native-words adrunners
+      - name: The app keeps to its theme's colours, text sizes and touch targets (REQ-117)
+        working-directory: .
+        run: npx almash-native-style adrunners
   # The Almash server's one deploy (almashdev/almash .github/workflows/deploy-brand.yml, docs/server/RUNBOOK.md): the image
   # is built on the runner, sent with the migrations and site file as deploy-adrunners (forced command: the server's gate),
   # then dump, drift check, migrate, blue/green switch, verify; a failed check rolls back. Settings in environment

@@ -7,7 +7,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "predev": "npm run -s prebuild",
     "dev": "next dev --port 3104",
+    "prebuild": "node node_modules/@almash/kit/bin/live-map-assets.mjs public",
     "build": "next build",
     "start": "next start --port 3104",
     "typecheck": "tsc --noEmit",
@@ -17,7 +19,7 @@
     "test:db": "bash scripts/test-db.sh",
     "db:migrate": "node scripts/migrate.mjs",
     "check:checkin-wording": "node node_modules/@almash/kit/bin/check-checkin-wording.mjs",
-    "check:text": "bash scripts/check-text.sh",
+    "check:text": "bash scripts/check-text.sh && bash node_modules/@almash/kit/bin/check-text.sh",
     "check:design": "node scripts/check-design.mjs",
     "learn:build": "node --experimental-strip-types --no-warnings node_modules/@almash/kit/bin/learn.mjs build",
     "learn:migration": "node --experimental-strip-types --no-warnings node_modules/@almash/kit/bin/learn.mjs migration",
@@ -42,7 +44,8 @@
     "qrcode-generator": "2.0.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

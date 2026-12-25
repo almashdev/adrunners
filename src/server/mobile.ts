@@ -29,7 +29,7 @@ async function allowed(key: string, max: number, window = '1 minute'): Promise<b
 
 const money = (c: number | null) => (typeof c === 'number' ? c : null);
 const bookingView = (b: AccountBooking, origin: string) => ({
-  number: b.number, status: b.status, area: b.area, run_date: b.run_date, slot_type: b.slot_type, quantity: b.quantity, artwork_status: b.artwork_status, proof_status: b.proof_status,
+  number: b.number, status: b.status, area: b.area, run_date: b.run_date, slot_type: b.slot_type, quantity: b.quantity, artwork_status: b.artwork_status, own_prints: b.own_prints, proof_status: b.proof_status,
   quote_cents: money(b.quote_cents), tax_cents: money(b.tax_cents), total_cents: b.quote_cents === null ? null : b.quote_cents + (b.tax_cents ?? 0), paid: !!b.paid_at, balance_cents: b.balance_cents ?? 0,
   quote_open: b.status === 'quoted' && !b.paid_at, files: b.files.length, campaign: b.campaign, created_at: b.created_at, url: `${origin}/my-request/${b.token}`
 });
@@ -91,7 +91,7 @@ async function run(req: Request, route: MobileRoute, id: string | null, authId: 
       const a = await account(authId!);
       if (!a) return bad('Your session ended. Sign in again.', 'auth', 401);
       const open = a.bookings.filter((b) => b.status === 'quoted' && !b.paid_at).length;
-      const artwork = a.bookings.filter((b) => ['booked', 'quoted'].includes(b.status) && b.artwork_status === 'missing').length;
+      const artwork = a.bookings.filter((b) => ['booked', 'quoted'].includes(b.status) && b.artwork_status === 'missing' && !b.own_prints).length;
       return reply({ ok: true, data: { id: a.id, name: a.name, email: a.email, business_name: a.business_name, quotes_open: open, artwork_missing: artwork, bookings: a.bookings.length } });
     }
     case 'GET /bookings': {

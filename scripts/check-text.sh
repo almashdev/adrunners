@@ -12,7 +12,7 @@ WORDS='(CarmaCars|carmacars|\brenter|\bvehicle|car rental|@vercel/|vercel\.json|
 HITS=0
 hit() { echo "$1"; HITS=$((HITS + 1)); }
 while IFS= read -r -d '' f; do
-  case "$f" in docs/handoff/BUILD_PLAN.md|docs/handoff/SETUP.md|docs/handoff/OPEN_QUESTIONS.md|docs/handoff/EXISTING.md|docs/handoff/SEO_PAGES.md|CLAUDE.md|packages/*|package-lock.json|*.png|*.svg|*.ico) continue ;; esac
+  case "$f" in docs/handoff/SETUP.md|docs/handoff/OPEN_QUESTIONS.md|docs/handoff/SEO_PAGES.md|CLAUDE.md|packages/*|package-lock.json|*.png|*.svg|*.ico) continue ;; esac
   [ -f "$f" ] || continue
   if out="$(LC_ALL=C grep -n -I -e "$EM" -e "$EN" -- "$f")"; then hit "long dash: $f: $out"; fi
   if out="$(grep -n -I -E "$SECRET" -- "$f")"; then hit "secret: $f"; fi

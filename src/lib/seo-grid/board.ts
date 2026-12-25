@@ -23,7 +23,7 @@ const ownBlocks = (industry: { name: string; blurb: string; tips: string[] } | n
   if (industry) out.push({ id: 'industry', heading: `${industry.name}: what works`, icon: 'sparkle', paras: [industry.blurb, ...industry.tips] });
   out.push({ id: 'services', heading: 'Print only, distribution only, or both', icon: 'box', paras: ['Choose what AdRunners does for you. Each service says who prints and who places the pieces.'],
     table: { head: ['Service', 'AdRunners does', 'You do'], rows: SERVICES.map((s) => [s.name, s.facts.find(([k]) => k === 'AdRunners does')?.[1] ?? '', s.facts.find(([k]) => k === 'You do')?.[1] ?? '']) } });
-  out.push({ id: 'formats', heading: 'Door hanger, door jamb, flyer or direct mail', icon: 'tag', paras: ['How each format reaches a household.'],
+  out.push({ id: 'formats', heading: 'Door hanger or flyer', icon: 'tag', paras: ['How each format reaches a household.'],
     table: { head: ['Format', 'Placed', 'Seen by'], rows: FORMATS.map((f, i) => [f.name, factsOf(FORMATS, 'Placed')[i]!, factsOf(FORMATS, 'Seen by')[i]!]) } });
   out.push({ id: 'papers', heading: 'Paper and sizes', icon: 'palette', paras: ['The paper stocks and card sizes on the rate card.'],
     table: { head: ['Choice', 'Detail'], rows: [...PAPERS.filter((p) => p.blurb).map((p) => [p.name, p.blurb]), ...SIZES.filter((s) => s.blurb).map((s) => [s.name, s.blurb])] } });
@@ -65,12 +65,17 @@ const fmtDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'UTC', mon
 const HOLIDAYS_SOURCE: Source = { name: 'Government of Canada, Public holidays in Canada; Ontario Employment Standards Act public holidays', url: 'https://www.canada.ca/en/canadian-heritage/services/commemorations-holidays/federal-holidays.html', licence: 'Open Government Licence Canada', vintage: 'worked out for the year by the published rules' };
 function holidayBlocks(place: Place | null, now: Date, ontario: boolean): { sections: VizSection[]; sources: Source[] } {
   if (!place || place.country !== 'CA') return { sections: [], sources: [] };
-  const y = now.getUTCFullYear(); const u = (m: number, d: number) => new Date(Date.UTC(y, m, d)); const gf = easter(y); gf.setUTCDate(gf.getUTCDate() - 2);
-  const days: Array<[Date, string]> = [[u(0, 1), "New Year's Day"], [gf, 'Good Friday'], [u(6, 1), 'Canada Day'], [u(8, nthMon(y, 8, 1)), 'Labour Day'], [u(9, nthMon(y, 9, 2)), 'Thanksgiving'], [u(11, 25), 'Christmas Day']];
-  if (ontario) days.push([u(1, nthMon(y, 1, 3)), 'Family Day'], [u(4, VICTORIA(y)), 'Victoria Day'], [u(11, 26), 'Boxing Day']);
+  const today = new Date(now.toISOString().slice(0, 10)).getTime();
+  const daysOf = (y: number): Array<[Date, string]> => {
+    const u = (m: number, d: number) => new Date(Date.UTC(y, m, d)); const gf = easter(y); gf.setUTCDate(gf.getUTCDate() - 2);
+    return [[u(0, 1), "New Year's Day"], [gf, 'Good Friday'], [u(6, 1), 'Canada Day'], [u(8, nthMon(y, 8, 1)), 'Labour Day'], [u(9, nthMon(y, 9, 2)), 'Thanksgiving'], [u(11, 25), 'Christmas Day'],
+      ...(ontario ? [[u(1, nthMon(y, 1, 3)), 'Family Day'], [u(4, VICTORIA(y)), 'Victoria Day'], [u(11, 26), 'Boxing Day']] as Array<[Date, string]> : [])];
+  };
+  // the coming twelve months, so a page read in December plans the next year
+  const y = now.getUTCFullYear(); const days = [...daysOf(y), ...daysOf(y + 1)].filter(([d]) => d.getTime() >= today && d.getTime() < today + 365 * 86_400_000);
   days.sort((a, b) => a[0].getTime() - b[0].getTime());
-  const timeline = days.map(([d, name]) => ({ when: fmtDay(d), title: name, sub: d.getTime() < now.getTime() ? 'Passed this year' : undefined }));
-  return { sections: [{ id: 'holidays', heading: `Holidays in ${y}`, icon: 'calendar', paras: [`Public holidays${ontario ? ' in Ontario' : ' across Canada'}. Plan the drop for the days before a long weekend, and avoid a day when households are away.`], timeline }], sources: [HOLIDAYS_SOURCE] };
+  const timeline = days.map(([d, name]) => ({ when: fmtDay(d), title: name, sub: String(d.getUTCFullYear()) }));
+  return { sections: [{ id: 'holidays', heading: 'Coming holidays', icon: 'calendar', paras: [`Public holidays${ontario ? ' in Ontario' : ' across Canada'}. Plan the drop for the days before a long weekend, and avoid a day when households are away.`], timeline }], sources: [HOLIDAYS_SOURCE] };
 }
 function culturalBlock(now: Date): { sections: VizSection[]; sources: Source[] } {
   const d = dataset('cultural-calendar', DATA_DIR); const ev = (d?.rows.canada?.events ?? null) as Array<{ date: string; name: string; community?: string }> | null;

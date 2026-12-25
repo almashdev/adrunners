@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { Button, Empty, Field, H1, Note, P, Screen, Skeleton, useTheme } from '../../../ui';
-import { space, type } from '../../../theme';
+import { Button, Empty, Field, H1, Note, P, Pair, Screen, Skeleton } from '../../../ui';
+import { Choice, DateField } from '../../../pick';
+import { Table } from '../../../view/Blocks';
 import type { RouteProps } from '../../registry';
 import { StaffGate } from '../StaffGate';
 import { useLive } from '../live';
@@ -13,18 +13,10 @@ import { pathQuery } from './util';
 
 const LINES = [1, 2, 3, 4];
 
-/** One ledger table as stacked cards (a phone cannot show columns): every row is a card of "column: value" lines. */
+/** One ledger table: columns as wide as their longest figure, scrolled sideways on a phone when they do not fit. */
 export function TableView({ t }: { t: LedgerTable }) {
-  const { c } = useTheme();
-  return (
-    <Panel title={t.title}>
-      {t.rows.length === 0 ? <P quiet>Nothing in this period.</P> : t.rows.map((r, i) => (
-        <View key={i} style={{ borderTopWidth: i ? 1 : 0, borderColor: c.line, paddingTop: i ? space.s : 0, gap: 2 }}>
-          {r.map((cell, j) => <View key={j} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m }}>
-            <Text style={{ color: c.text2, fontSize: type.small, flexShrink: 0 }}>{t.head[j]}</Text><Text selectable style={{ color: c.text, fontSize: type.body, flex: 1, textAlign: 'right' }}>{cell}</Text></View>)}
-        </View>))}
-    </Panel>
-  );
+  const nums = t.head.map((_, j) => j).filter((j) => t.rows.some((r) => r[j]) && t.rows.every((r) => !r[j] || /^[-(]?\$?[\d,]+\.\d\d\)?$/.test(r[j]!)));
+  return <Panel title={t.title}>{t.rows.length === 0 ? <P quiet>Nothing in this period.</P> : <Table b={{ t: 'table', head: t.head, rows: t.rows, right: nums }} />}</Panel>;
 }
 
 /** /staff/accounting: trial balance, profit and loss, balance sheet, general ledger, GST/HST and what is owed (Finance and Admin). */
@@ -47,20 +39,20 @@ function Body({ path, admin }: { path: string; admin: boolean }) {
   const show = (v: string) => { setView(v); setQ({ view: v, from: from || undefined, to: to || undefined, account: account || undefined }); };
   const cur = { view, from: from || undefined, to: to || undefined, account: account || undefined };
   return (
-    <Screen>
+    <Screen onRefresh={load}>
       <H1>Accounting</H1>
       <P quiet>{`AdRunners keeps its own books. Every payment, refund, payout and chargeback is posted as a balanced entry within a minute, once. Amounts are in ${d?.currency ?? 'CAD'}.`}</P>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-        {Object.entries(d?.views ?? { tb: 'Trial balance' }).map(([k, label]) => <Button key={k} kind={k === view ? 'primary' : 'quiet'} title={label} onPress={() => show(k)} />)}
-      </View>
-      {asOf ? null : <Field label="From (YYYY-MM-DD)" value={from} onChangeText={setFrom} autoCapitalize="none" />}
-      <Field label={asOf ? 'As of (YYYY-MM-DD)' : 'To (YYYY-MM-DD)'} value={to} onChangeText={setTo} autoCapitalize="none" />
+      <Choice label="Report" value={view} onChange={show} few={1} options={Object.entries(d?.views ?? { tb: 'Trial balance', pl: 'Profit and loss' }).map(([id, label]) => ({ id, label }))} />
+      <Pair>
+        {asOf ? null : <DateField label="From" value={from} onChange={setFrom} clear={false} />}
+        <DateField label={asOf ? 'As of' : 'To'} value={to} onChange={setTo} clear={false} />
+      </Pair>
       {view === 'gl' ? <Field label="Account (blank: all)" value={account} onChangeText={setAccount} keyboardType="numeric" maxLength={4} placeholder="4000" /> : null}
       <Button title="Show" onPress={() => setQ(cur)} />
-      {d ? <><FileButton label="Download CSV" path={FILES.ledgerExport(cur, 'csv')} filename={`adrunners-${view}.csv`} /><FileButton label="Download PDF" path={FILES.ledgerExport(cur, 'pdf')} filename={`adrunners-${view}.pdf`} /></> : null}
+      {d ? <Pair><FileButton label="CSV" path={FILES.ledgerExport(cur, 'csv')} filename={`adrunners-${view}.csv`} /><FileButton label="PDF" path={FILES.ledgerExport(cur, 'pdf')} filename={`adrunners-${view}.pdf`} /></Pair> : null}
       {err ? <Note kind="bad">{err}</Note> : null}
       {d && d.problems > 0 ? <Note kind="warn">{`${d.problems} money events could not be posted. They are on the to do list for Finance.`}</Note> : null}
-      {!d && !err ? <Skeleton rows={6} /> : null}
+      {!d && !err ? <Skeleton cards={2} /> : null}
       {d ? d.tables.map((t) => <TableView key={t.title} t={t} />) : null}
       {d && d.tables.length === 0 ? <Empty title="Nothing in this period." /> : null}
       {d && view === 'journal' ? (

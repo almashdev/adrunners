@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createOpsApi, FILES, ledgerPath } from './ops/api.ts';
-import { blockingFirst, dollarsCents, mapProblem, NOTICE_TITLE, pathQuery, settingKind } from './ops/util.ts';
+import { addMonths, blockingFirst, dollarsCents, mapProblem, monthName, NOTICE_TITLE, pathQuery, RUN_SHOW, runShown, settingKind, settingText, type PlanRun } from './ops/util.ts';
 import { crawlerVerdict, healLines, healSections } from './ops/heal.ts';
 import { agentState, SOURCE_WORDS, STATUS_WORDS } from './ops/agents.ts';
 import { slideLines } from './ops/deck.ts';
@@ -37,7 +37,9 @@ test('the site path query and money read as the site writes them', () => {
   assert.equal(pathQuery('/staff/bookings?status=%E0%A4%A', 'status'), '');
   assert.equal(dollarsCents(123456), '$1,234.56');
   assert.equal(dollarsCents(null), '');
+  assert.equal(settingText([[2, 500]]), '[[2,500]]'); assert.equal(settingKind([[2, 500]]), 'object'); assert.equal(settingText([1000, 1500]), '1000, 1500'); assert.equal(settingText(null), '');
   assert.equal(settingKind(true), 'boolean'); assert.equal(settingKind(3), 'number'); assert.equal(settingKind('x'), 'string');
+  assert.equal(settingKind([1000, 1500]), 'list');
 });
 
 test('the advertiser update titles match the site catalogue', () => {
@@ -96,7 +98,7 @@ test('every staff-ops route has a screen, and every screen is registered', () =>
   const parity = JSON.parse(app('parity/staff-ops.json')) as Record<string, string>;
   const areas = app('AREAS.md');
   const mine = /## staff-ops \(\d+\)\n([\s\S]*?)(\n## |$)/.exec(areas)![1]!.split('\n').map((l) => l.replace(/^- /, '').trim()).filter(Boolean);
-  assert.equal(mine.length, 26);
+  assert.equal(mine.length, 31);
   for (const r of mine) assert.ok(parity[r] && !parity[r]!.startsWith('none'), r);
   const index = app('src/screens/staff/ops/index.ts');
   for (const s of new Set(Object.values(parity))) { assert.ok(index.includes(`import { ${s} } from './${s}'`), s); assert.ok(app(`src/screens/staff/ops/${s}.tsx`).includes(`export function ${s}(`), s); }
@@ -104,4 +106,14 @@ test('every staff-ops route has a screen, and every screen is registered', () =>
 
 test('no long dashes in the ops screens', () => {
   for (const f of ['api.ts', 'util.ts', 'heal.ts', 'deck.ts', 'investors.ts', 'agents.ts', 'StaffAgents.tsx', 'native.ts', 'parts.tsx', 'StaffBooking.tsx', 'StaffSettings.tsx', 'StaffAccounting.tsx']) assert.ok(!new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`).test(app(`src/screens/staff/ops/${f}`)), f);
+});
+
+test('the run calendar filters and months match the site', () => {
+  const r = (o: Partial<PlanRun>): PlanRun => ({ id: 'r', area_id: 'a', area: 'Oakville', run_date: '2027-01-15', status: 'planned', capacity: 8, booked: 2, asked: 0, fill: 'filling', fill_word: 'Filling', open_proofs: 0, print: null, ...o });
+  assert.equal(runShown(r({}), ''), true); assert.equal(runShown(r({}), 'open'), true); assert.equal(runShown(r({ booked: 8 }), 'open'), false); assert.equal(runShown(r({ booked: 8 }), 'full'), true);
+  assert.equal(runShown(r({ open_proofs: 1 }), 'proofs'), true); assert.equal(runShown(r({ print: { status: 'sent', late: false } }), 'print'), true); assert.equal(runShown(r({ print: { status: 'received', late: false } }), 'print'), false);
+  assert.equal(addMonths('2026-12', 1), '2027-01'); assert.equal(addMonths('2027-01', -6), '2026-07'); assert.equal(monthName('2027-01'), 'January 2027');
+  const view = site('src/features/staff/runs-view.ts');
+  for (const [k, w] of RUN_SHOW) assert.ok(view.includes(`['${k}', '${w}']`), `filter ${k} drifted from the site`);
+  assert.equal(FILES.printPhoto('x y'), '/staff/ops/print/x%20y/photo');
 });

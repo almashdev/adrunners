@@ -1,24 +1,48 @@
 # AdRunners app: store listing words
 
-Written in AdRunners' voice. No other brand's name appears. Apple guideline 4.3: the app has real native screens (slots, updates, phone alerts, biometric unlock), not a web wrapper.
+Written in AdRunners' voice. The files the stores get are in `apps/adrunners-native/store`; this page repeats them to read in one place. Change both together. Apple guideline 4.3: the app is fully native, not a website in a frame.
 
-- **Name:** AdRunners
-- **Subtitle (30):** Door hanger and flyer ads
-- **Short description, Google Play (80):** Track your door hanger and flyer campaigns and get alerts on your phone.
-- **Keywords, Apple (100):** door hangers,flyers,local advertising,ad campaign,delivery,proof,print,marketing,small business
-- **Promotional text:** See where your slot stands, check your proof and get an alert the moment your run goes out.
+The words people search for (door hanger, flyer distribution, local advertising) sit in the name, the subtitle and the first lines, because the stores weigh those most. Apple's keyword list does not repeat them.
+
+- **Name (30):** AdRunners: Door Hanger Ads. Under the icon the phone shows AdRunners.
+- **Subtitle, Apple (30):** Flyer distribution & local ads
+- **Short description, Google Play (80):** Door hanger and flyer distribution: book local advertising and track each run.
+- **Keywords, Apple (100):** leaflet,print,marketing,advertising,small business,delivery,campaign,neighbourhood,contractor,gta
+- **Promotional text:** Pick a neighbourhood and a run date, approve your proof on your phone, and know the moment your door hangers are delivered.
 - **Full description:**
-  AdRunners prints and delivers door hangers and flyers to homes in the areas you choose. The app keeps your campaigns in your pocket.
-
-  - See every slot you booked, its run date and what needs doing next.
-  - Get an alert when a quote is ready, a proof needs your check or your run is delivered.
-  - Unlock with Face ID or your fingerprint.
-  - Paying, sending artwork and approving a proof open the same secure pages as the website.
-  - Delete your account from Settings at any time.
-
-  Need a campaign? Pick an area and a run date at adrunners.ca, then follow it here.
+  AdRunners prints door hangers and flyers and delivers them by hand to homes in the neighbourhoods you choose. Book, pay, send your artwork, approve your proof and follow every run from your phone or tablet.
+  
+  BOOK A RUN IN MINUTES
+  - Pick an area, a run date and a door hanger or a flyer.
+  - One business per industry on each shared run: when you hold the slot, no competitor is on it.
+  - Work out a price by size, paper and quantity before you ask.
+  - Book several months or areas together and save on every slot.
+  
+  EVERYTHING ABOUT YOUR CAMPAIGN IN ONE PLACE
+  - See each slot, its status and what needs doing next.
+  - Read and pay your quote, and keep the receipt.
+  - Send artwork from your photos, your camera or your files.
+  - Check your proof and approve it, or say what to change. Nothing prints until you approve.
+  - Ask for another date, an extra run or a cancellation.
+  
+  ALERTS WHEN IT MATTERS
+  - Know when a quote is ready, a proof needs you or a run is delivered.
+  - Choose what reaches you by email, phone alert or text.
+  
+  MADE FOR LOCAL BUSINESS
+  Dentists and clinics, roofers, landscapers, cleaners, restaurants, real estate agents, gyms, tutors and shops use door hangers and flyers to reach the streets around them. AdRunners covers the Greater Toronto Area: Mississauga, Oakville, Etobicoke, Brampton and Burlington, with more areas added over time.
+  
+  ALSO IN THE APP
+  - Guides and answers on artwork, prices and delivery.
+  - A page for referral partners and for distributors, opened with the link we email.
+  - Face ID or fingerprint unlock, dark mode, and a layout made for tablets.
+  - Delete your account at any time in Settings.
+  
+  Sending a request is free and books nothing. Questions? Write to us from the Contact page in the app.
 - **Support URL:** https://adrunners.ca/contact
 - **Marketing URL:** https://adrunners.ca
 - **Privacy policy URL:** https://adrunners.ca/privacy
 - **Category:** Business. **Age rating:** 4+.
-- **Release notes, version 1:** First release. Your slots, your updates and phone alerts.
+- **Release notes, version 1:** First release. Book a run, pay your quote, send artwork, approve your proof and get alerts, on phones and tablets.
+- **Privacy answers:** `store/privacy.json`. **Review notes:** `store/review_notes.txt`.
+- **Screenshots:** `store/screenshots/<device>/`, captions in `store/screenshots.json`.

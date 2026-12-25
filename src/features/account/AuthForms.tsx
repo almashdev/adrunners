@@ -4,7 +4,7 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import Link from 'next/link'
 import { useActionState, useEffect, useState, type ReactNode } from 'react'
 import { resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
-import { btn } from '@/features/site/Page'
+import { btn } from '@/features/site/Parts'
 import { emailLink, newPassword, resetPassword, saveProfile, signIn, signUp, type FormState } from '@/server/actions/account'
 
 // The advertiser sign-in forms. Each keeps what was typed, says what is missing beside the button, and shows the
@@ -81,10 +81,10 @@ export function SignUpForm() {
     <form action={run} className="relative space-y-4" data-testid="sign-up-form">
       <div><label htmlFor="su-name" className={label}>Your name</label><input id="su-name" name="name" autoComplete="name" required maxLength={120} defaultValue={state.fields?.name ?? ''} className={field} /></div>
       <Email id="su-email" value={state.fields?.email} />
-      <Password id="su-password" autoComplete="new-password" text="Password (10 characters or more)" />
+      <p className="text-sm text-mid">We email you a link. Open it, and you choose your password there.</p>
       <BotFields state={state} />
       <Note state={state} />
-      <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Creating your account' : 'Create my account'}</button>
+      <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Sending the link' : 'Create my account'}</button>
       <p className="text-sm text-mid">By creating an account you agree to our <Link href="/terms" className="underline">terms</Link> and <Link href="/privacy" className="underline">privacy policy</Link>.</p>
     </form>
   )
@@ -106,9 +106,9 @@ export function NewPasswordForm() {
   const [state, run, pending] = useActionState(newPassword, start)
   return (
     <form action={run} className="space-y-4">
-      <Password id="np-password" autoComplete="new-password" text="New password (10 characters or more)" />
+      <Password id="np-password" autoComplete="new-password" text="Password (10 characters or more)" />
       <Note state={state} />
-      <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Saving' : 'Save my new password'}</button>
+      <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} className={`${btn} w-full disabled:opacity-60`}>{pending ? 'Saving' : 'Save my password'}</button>
     </form>
   )
 }

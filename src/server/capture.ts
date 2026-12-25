@@ -1,11 +1,13 @@
 import 'server-only';
-import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
+import { addressKey, LIMITS } from '@almash/kit/security';
 import { cleanLead, pageField } from '@almash/kit/track';
-import { buildEmail, type EmailCode } from '@/emails/catalogue';
+import { readPageRef } from '@almash/kit/personal-page/model';
+import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
 import { env } from '@/lib/env';
 import { estimate, rateCard, type EstimateConfig, type EstimateTab } from '@/lib/pricing';
 import { setting, type SiteData } from '@/lib/site-types';
 import { rpc, Refusal } from './db';
+import { isPerson } from './person';
 import { clientIp, crossSite, json, readJson } from './request';
 import { siteDataFresh } from './site';
 
@@ -35,8 +37,14 @@ export function cleanConfig(raw: unknown, site: SiteData): EstimateConfig | null
   };
 }
 
+/** The advertiser's own link to their email choices, for the foot of the email; none for account security, partner and staff emails. */
+export async function prefsLink(code: EmailCode, to: string, origin: string): Promise<string | undefined> {
+  if (CATALOGUE[code].to !== 'advertiser' && code !== 'advertiser_terms_updated') return undefined;
+  const t = await rpc<string | null>('notify_token', { p_audience: 'advertiser', p_email: to }).catch(() => null);
+  return t ? `${origin}/notifications/${t}` : undefined;
+}
 export async function queue(code: EmailCode, to: string, vars: Record<string, string | undefined>, site: SiteData, dedupe: string) {
-  const mail = buildEmail(code, vars, { origin: setting(site, 'site_origin'), supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
+  const mail = buildEmail(code, vars, { origin: setting(site, 'site_origin'), supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: await prefsLink(code, to, setting(site, 'site_origin')) });
   await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
 }
 
@@ -49,7 +57,7 @@ export async function captureForm(req: Request): Promise<Response> {
   // A filled honeypot is a bot: answer as if it worked and record nothing.
   if (s(body.website, 200)) return json({ ok: true });
   const ip = clientIp(req);
-  if (!(await verifyTurnstile({ secret: env.turnstileSecret, token: s(body.turnstile, 2048), ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction }))) {
+  if (!(await isPerson(req.headers, s(body.turnstile, 2048)))) {
     return json({ ok: false, message: 'We could not confirm you are a person. Tick the check again and send once more.' }, 400);
   }
   // the limit fails closed: when the check cannot run, the form is refused rather than left open
@@ -57,7 +65,8 @@ export async function captureForm(req: Request): Promise<Response> {
   if (key && (await rpc<boolean>('rate_check', { p_key: `capture:${key}`, p_max: LIMITS.visitorWrite.limit, p_window: LIMITS.visitorWrite.window }).catch(() => false)) === false) {
     return json({ ok: false, message: 'That is a lot of requests in a short time. Wait a little and try again, or email us.' }, 429);
   }
-  return captureBody(body, key);
+  // the staff page this visitor came through (0088): the cookie, never the form
+  return captureBody({ ...body, page_ref: readPageRef(req.headers.get('cookie')) }, key);
 }
 
 /** The rest of a public form, after the caller's own guards (same-site and bot check on the web, the app's limits in
@@ -81,7 +90,7 @@ export async function captureBody(body: Record<string, unknown>, key: string | n
       kind, name, business_name: s(body.business_name, 160), email: lead.lead.email, phone: lead.lead.phone, message: lead.lead.message,
       service: s(body.service, 120) ?? (config ? config.tab : undefined), area: areaSlug, slot_type: s(body.slot_type, 30), industry: s(body.industry, 40), run_id: s(body.run_id, 36),
       quantity: quantity ? String(Math.round(quantity)) : undefined, config: config ? { ...config, ...est } : {}, estimate_cents: est ? String(est.total * 100) : undefined,
-      months: s(body.months, 2), promo: s(body.promo, 24), referral: s(body.referral, 12), landing_page: body.landing_page === true, consent_marketing: lead.lead.consent_marketing, path: pageField(body.path, 500), visitor: key ?? undefined, source: 'website',
+      months: s(body.months, 2), promo: s(body.promo, 24), referral: s(body.referral, 12), page_ref: s(body.page_ref, 30), landing_page: body.landing_page === true, hold: s(body.hold, 64), consent_marketing: lead.lead.consent_marketing, path: pageField(body.path, 500), visitor: key ?? undefined, source: 'website',
       form_data: { service: s(body.service, 120), areas: config?.areas }
     } });
     if (!out.repeat) {

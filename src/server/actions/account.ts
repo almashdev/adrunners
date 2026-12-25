@@ -4,13 +4,14 @@ import { createHash, randomBytes } from 'node:crypto';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { addressKey, safeNext, verifyTurnstile } from '@almash/kit/security';
+import { addressKey, safeNext } from '@almash/kit/security';
 import { clientIp, foldIdentity, passwordTooLong, signupEmailProblem } from '@/lib/identity';
 import { auth, WORDS } from '@/integrations/auth';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
-import { currentAccount, endAccountSession, queueAccountEmail, setStep, startAccountSession, takeStep } from '../account';
+import { currentAccount, endAccountSession, endAllSessions, queueAccountEmail, setStep, startAccountSession, takeStep } from '../account';
 import { Refusal, rpc } from '../db';
+import { isPerson } from '../person';
 import { siteData } from '../site';
 
 // Every advertiser sign-in step is a server action: a rate limit per address and per email, the bot check on sign-up,
@@ -32,10 +33,9 @@ async function limited(scope: string, email: string, max = 8): Promise<boolean> 
 }
 const BUSY = 'That is a lot of tries in a short time. Wait a few minutes and try again.';
 const NOT_PERSON = 'We could not confirm you are a person. Tick the check again and send once more.';
-/** The bot check on every public sign-in form (password, link, sign-up, reset). Open outside production without a secret. */
+/** The bot check on every public sign-in form (password, link, sign-up, reset). */
 async function person(f: FormData): Promise<boolean> {
-  const ip = clientIp(await headers());
-  return verifyTurnstile({ secret: env.turnstileSecret, token: text(f, 'cf-turnstile-response', 2048) || undefined, ip: ip === 'unknown' ? null : ip, allowMissingSecret: !env.isProduction });
+  return isPerson(await headers(), text(f, 'cf-turnstile-response', 2048));
 }
 const TOO_LONG = 'Choose a password of 72 characters or fewer (fewer when it uses accents or symbols).';
 const origin = async () => setting(await siteData(), 'site_origin');
@@ -57,11 +57,10 @@ export async function signIn(_p: FormState, f: FormData): Promise<FormState> {
 }
 
 export async function signUp(_p: FormState, f: FormData): Promise<FormState> {
-  const email = foldIdentity(text(f, 'email', 254)), name = text(f, 'name', 120), password = String(f.get('password') ?? '').slice(0, 200);
+  const email = foldIdentity(text(f, 'email', 254)), name = text(f, 'name', 120);
   const fields = { email, name };
-  const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address', password.length < 10 && 'a password of at least 10 characters'].filter(Boolean);
+  const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address'].filter(Boolean);
   if (missing.length) return { ok: false, message: `Still needed: ${missing.join(', ')}.`, fields };
-  if (passwordTooLong(password)) return { ok: false, message: TOO_LONG, fields };
   // look-alike letters from other scripts cannot register a second address that reads the same as someone else's
   const lookalike = signupEmailProblem(email);
   if (lookalike) return { ok: false, message: lookalike, fields };
@@ -70,11 +69,11 @@ export async function signUp(_p: FormState, f: FormData): Promise<FormState> {
   if (!a || !(await methodOn('signin_password'))) return { ok: false, message: WORDS.down, fields };
   if (!(await person(f))) return { ok: false, message: NOT_PERSON, fields };
   if (await limited('up', email, 5)) return { ok: false, message: BUSY, fields };
-  const r = await a.signUp(email, password, name);
+  const r = await a.signUp(email, name);
   if (!r.ok && r.reason !== 'exists') return { ok: false, message: r.message, fields };
   // one confirmation email per sign-up; an address that already has an account gets a sign-in link instead, and the page says the same
   const base = await origin();
-  if (r.ok) await queueAccountEmail('account_confirm_email', email, { name, url: `${base}/auth/confirm?t=${r.value.tokenHash}&k=signup`, minutes: '60' }, `confirm:${r.value.tokenHash.slice(0, 24)}`);
+  if (r.ok) await queueAccountEmail('account_confirm_email', email, { name, url: `${base}/auth/confirm?t=${r.value.tokenHash}&k=signup&next=/account/password`, minutes: '60' }, `confirm:${r.value.tokenHash.slice(0, 24)}`);
   else { const m = await a.magicLink(email); if (m.ok) await queueAccountEmail('account_sign_in_link', email, { url: `${base}/auth/confirm?t=${m.value.tokenHash}&k=${m.value.kind}`, minutes: '60' }, `magic:${m.value.tokenHash.slice(0, 24)}`); }
   return { ok: true, message: 'Check your email for the link that confirms your address.' };
 }
@@ -116,8 +115,8 @@ export async function newPassword(_p: FormState, f: FormData): Promise<FormState
   const r = await a.setPassword(token, password);
   if (!r.ok) return { ok: false, message: r.message };
   await takeStep('pw');
-  // a new password ends every phone session of this person (a stolen phone token stops working)
-  await rpc('mobile_sessions_end_all', { p_auth: account.authId });
+  // a new password ends every other sign-in of this person: browsers and phones; this browser goes on
+  await endAllSessions(account.authId, true);
   await queueAccountEmail('account_security_notice', account.email, { what: 'Your password was changed',
     when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${account.id}:${Math.floor(Date.now() / 60_000)}`);
   redirect('/account?saved=password');
@@ -134,6 +133,13 @@ export async function googleStart(f: FormData): Promise<void> {
 }
 
 export async function signOut(): Promise<void> { await endAccountSession(); redirect('/sign-in?out=1'); }
+
+/** Signs this person out of every browser and phone, this one too. */
+export async function signOutEverywhere(): Promise<void> {
+  const a = await currentAccount();
+  if (a) await endAllSessions(a.authId, false);
+  redirect('/sign-in?out=1');
+}
 
 export async function saveProfile(_p: FormState, f: FormData): Promise<FormState> {
   const account = await currentAccount();

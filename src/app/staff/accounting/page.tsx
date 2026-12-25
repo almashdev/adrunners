@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
+import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { Panel, Table, Title, day, td } from '@/features/staff/ui'
 import { VIEWS, isDay, isView, ledgerTables } from '@/features/staff/ledger'
@@ -41,6 +43,7 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
           <a className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-white px-4 text-sm font-semibold" href={`/staff/accounting/export?${qs(view, { format: 'csv', ...(sp.account ? { account: sp.account } : {}) })}`} data-testid="ledger-csv">Download CSV</a>
           <a className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-white px-4 text-sm font-semibold" href={`/staff/accounting/export?${qs(view, { format: 'pdf', ...(sp.account ? { account: sp.account } : {}) })}`}>Download PDF</a></> : null}
       </form>
+      <ExportLink kind="payments" role={staff.role} />
       {error ? <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-800">{error}</p> : null}
       {d && Number(d.problems) > 0 ? <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{Number(d.problems)} money events could not be posted. They are on the to do list for Finance.</p> : null}
       <div className="space-y-5">

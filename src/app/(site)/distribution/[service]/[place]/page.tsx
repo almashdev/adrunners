@@ -4,9 +4,11 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { faq, service } from '@almash/kit/seo'
 import { runDate } from '@/features/request/OpenRuns'
 import { PlaceLeadForm } from '@/features/site/PlaceLeadForm'
-import { btn, card, h2, Page } from '@/features/site/Page'
+import { btn, card, cardWhite, h2, Page } from '@/features/site/Page'
+import { DateTile, Questions } from '@/features/site/Parts'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
+import { coverLine, coverQuestion } from '@/lib/seo-cover'
 import { seoIndexable, seoPage, type SeoPage } from '@/server/seo-pages'
 
 // "Service in area" pages (family AR1). Generated on demand from one database read, never pre-built. Every sentence
@@ -27,6 +29,7 @@ const description = (p: SeoPage) => {
 function questions(p: SeoPage) {
   const out: Array<{ question: string; answer: string }> = []
   if (!p.served) return out
+  out.push(...coverQuestion(p))
   out.push({ question: `How much does ${p.term.name.toLowerCase()} cost in ${p.area.name}?`, answer: `Delivery in ${p.area.name} is ${fact(p, 'price_per_1000')} per 1,000 doors. Printing is priced per piece on top, and booking both together takes the bundle discount off.` })
   if (p.run) out.push({ question: `When is the next run in ${p.area.name}?`, answer: `The next run goes out on ${runDate(p.run.run_date)}. ${p.run.open_slots} of ${p.run.capacity} advertiser slots are open.` })
   if (fact(p, 'households')) out.push({ question: `How many households can I reach in ${p.area.name}?`, answer: `${p.area.name} has ${fact(p, 'households')} households${p.data_source ? ` (${p.data_source})` : ''}.` })
@@ -51,33 +54,30 @@ export default async function ServiceInAreaPage({ params }: Props) {
   const gated = new Set(p.indexable ? (await seoIndexable()).map((x) => x.path) : [])
   const linkable = (href: string) => !p.indexable || gated.has(href)
   if (!p.served) return <Unserved p={p} />
-  const other = p.place && p.place.name !== p.area.name ? p.place.name : null
   return (
     <Page tag={nameOf(p)} title={`${p.term.name} in ${nameOf(p)}`} path={path(p)}
       trail={[['Home', '/'], ['Distribution', '/distribution'], [p.term.name, `/distribution/${p.term.slug}`], [nameOf(p)]]}
-      lead={other ? `${other} is covered by our ${p.area.name} run.` : p.area.intro ?? undefined}
-      nodes={[service(seo, { name: `${p.term.name} in ${nameOf(p)}`, path: path(p), description: description(p), serviceType: p.term.name, areaServed: [nameOf(p)], fromPriceCents: p.price_per_1000_cents ?? undefined }),
+      lead={coverLine(p) ?? p.area.intro ?? undefined}
+      nodes={[service(seo, { name: `${p.term.name} in ${nameOf(p)}`, path: path(p), description: description(p), serviceType: p.term.name, areaServed: [p.area.part ? p.area.name : nameOf(p)], fromPriceCents: p.price_per_1000_cents ?? undefined }),
         qs.filter((q) => /\d/.test(q.answer)).length >= 3 ? faq(qs) : null]}>
-      <div className="grid gap-6 md:grid-cols-[1fr_320px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
         <div>
           <h2 className={h2}>{p.area.name} at a glance</h2>
           <dl className="mt-4 divide-y divide-border" data-testid="seo-facts">
             {p.facts.map((f) => (<div key={f.key} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{f.label}</dt><dd className="text-right text-sm font-medium text-black">{f.key === 'next_run' && p.run ? runDate(p.run.run_date) : f.value}</dd></div>))}
           </dl>
           {p.data_source && <p className="mt-2 text-xs text-mid">Household figures: {p.data_source}.</p>}
-          <h2 className={`${h2} mt-10`}>How a {p.area.name} run works</h2>
+          <h2 className={`${h2} mt-10`}>How runs work in {p.area.name}</h2>
           <p className="mt-3 leading-relaxed text-mid">
             Your {p.term.noun} go out on a shared run with other local businesses, one business per industry, so yours is the only offer of its kind at the door.
             {p.run ? ` The next ${p.area.name} run is ${runDate(p.run.run_date)} and ${p.run.open_slots} of ${p.run.capacity} slots are open.` : ` Ask us for the next ${p.area.name} date.`}
           </p>
           {p.term.synonyms.length > 0 && <p className="mt-3 text-sm text-mid">Also searched as: {p.term.synonyms.map((x) => x.replace(/-/g, ' ')).join(', ')}.</p>}
           <h2 className={`${h2} mt-10`}>Questions about {p.area.name}</h2>
-          <dl className="mt-2 divide-y divide-border">
-            {qs.map((q) => (<div key={q.question} className="py-4"><dt className="font-semibold text-black">{q.question}</dt><dd className="mt-1 text-mid">{q.answer}</dd></div>))}
-          </dl>
+          <div className="mt-4"><Questions items={qs} /></div>
         </div>
-        <aside className={`${card} h-fit`}>
-          <p className="font-display text-lg font-bold text-black">{p.run ? `Next run: ${runDate(p.run.run_date)}` : 'Ask for the next date'}</p>
+        <aside className={`${cardWhite} h-fit lg:sticky lg:top-20`}>
+          {p.run && <DateTile iso={p.run.run_date} />}<p className="mt-3 font-display text-lg font-bold text-black">{p.run ? `Next run: ${runDate(p.run.run_date)}` : 'Ask for the next date'}</p>
           <p className="mt-1 text-sm text-mid">{fact(p, 'price_per_1000')} per 1,000 doors delivered.</p>
           <Link href={`/request?area=${p.area.area_slug ?? p.area.slug}${p.run ? `&run=${p.run.id}` : ''}`} className={`${btn} mt-4 w-full`}>Request a slot in {p.area.name}</Link>
           <Link href="/#calculator" className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-dark underline underline-offset-4">Open the price calculator</Link>
@@ -85,12 +85,12 @@ export default async function ServiceInAreaPage({ params }: Props) {
       </div>
       <nav aria-label="Related pages" className="mt-12 grid gap-6 md:grid-cols-2">
         <div><h2 className="font-display text-lg font-bold text-black">More in {p.area.name}</h2>
-          <ul className="mt-2 space-y-1 text-mid">
-            <li><Link className="underline underline-offset-2" href={`/areas/${p.area.area_slug ?? p.area.slug}`}>Door hanger campaigns in {p.area.name}</Link></li>
+          <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">
+            <li><Link className="underline underline-offset-2" href={`/areas/${p.area.area_slug ?? p.area.slug}`}>Door hanger and flyer campaigns in {p.area.name}</Link></li>
             {p.siblings.filter((x) => linkable(`/distribution/${x.slug}/${slugOf(p)}`)).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${x.slug}/${slugOf(p)}`}>{x.name} in {nameOf(p)}</Link></li>)}
           </ul></div>
         <div><h2 className="font-display text-lg font-bold text-black">{p.term.name} nearby</h2>
-          <ul className="mt-2 space-y-1 text-mid">{p.nearby.filter((x) => x.slug !== slugOf(p) && linkable(`/distribution/${p.term.slug}/${x.slug}`)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
+          <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">{p.nearby.filter((x) => x.slug !== slugOf(p) && linkable(`/distribution/${p.term.slug}/${x.slug}`)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
       </nav>
     </Page>
   )
@@ -110,7 +110,7 @@ function Unserved({ p }: { p: SeoPage }) {
         </div>
         <div>
           <h2 className={h2}>Where we deliver today</h2>
-          <ul className="mt-3 space-y-1 text-mid">{p.nearby.map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/areas/${x.slug}`}>Door hanger campaigns in {x.name}</Link></li>)}</ul>
+          <ul className="mt-3 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">{p.nearby.map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/areas/${x.slug}`}>Door hanger and flyer campaigns in {x.name}</Link></li>)}</ul>
           <Link href="/areas" className={`${btn} mt-6`}>See open slots by area</Link>
         </div>
       </div>

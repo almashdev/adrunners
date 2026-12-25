@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { H2, P } from '../../../ui';
+import { Columns, H2, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { opsApi } from './native';
@@ -12,13 +12,13 @@ export function StaffDeck({ path }: RouteProps) {
   return (
     <OpsPage path={path.split('?')[0]!} title="Investor deck" load={load}>
       {({ deck, updates }) => (
-        <View style={{ gap: space.m }}>
+        <Columns gap={space.m}>
           {deck.asOf ? <P quiet>{`As of ${deck.asOf}`}</P> : null}
           {deck.slides.map((s, i) => (
             <Panel key={i}>
               <P quiet>{`${deck.business} | ${i + 1} of ${deck.slides.length}`}</P>
               <H2>{s.title}</H2>
-              {slideLines(s, updates).map((l, k) => <Line key={k} sub={l.sub}>{l.text}</Line>)}
+              {slideLines(s, updates).map((l, k) => (l.sub ? <Line key={k} sub={l.sub}>{l.text}</Line> : <P key={k}>{l.text}</P>))}
               {s.note ? <P quiet>{`Notes: ${s.note}`}</P> : null}
             </Panel>))}
           <Panel title="Investor updates">
@@ -29,7 +29,7 @@ export function StaffDeck({ path }: RouteProps) {
                 {u.points.map((p, i) => <P key={i} quiet>{`- ${p}`}</P>)}
               </View>))}
           </Panel>
-        </View>)}
+        </Columns>)}
     </OpsPage>
   );
 }

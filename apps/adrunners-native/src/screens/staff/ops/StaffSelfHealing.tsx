@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Field, Note, P } from '../../../ui';
+import { Button, Columns, Field, Note, P, SwitchRow } from '../../../ui';
 import { when } from '../words';
+import { Choice } from '../../../pick';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { opsApi } from './native';
@@ -24,10 +25,7 @@ function Needs({ i, status, onDone }: { i: HealIncident; status: HealStatus; onD
       <Button kind="quiet" title="Resolve" busy={busy} disabled={note.trim().length < 3} onPress={() => run({ what: 'resolve', incident: i.id, note: note.trim() })} />
       {i.money ? null : (
         <>
-          <P quiet>Fix to run next time</P>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-            {status.actions.map((a) => <Button key={a.key} kind={fix === a.key ? 'primary' : 'quiet'} title={a.label} onPress={() => setFix(a.key)} />)}
-          </View>
+          <Choice label="Fix to run next time" value={fix} onChange={setFix} options={status.actions.map((a) => ({ id: a.key as string, label: a.label }))} />
           <Button title="Save as fix" busy={busy} disabled={!fix} onPress={() => run({ what: 'save_fix', incident: i.id, action: fix })} />
         </>)}
       <Say r={said} />
@@ -35,9 +33,9 @@ function Needs({ i, status, onDone }: { i: HealIncident; status: HealStatus; onD
   );
 }
 
-function Toggle({ id, on, onDone }: { id: string; on: boolean; onDone: () => void }) {
+function Toggle({ id, on, title, detail, onDone }: { id: string; on: boolean; title: string; detail: string; onDone: () => void }) {
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
-  return <View style={{ gap: space.xs }}><Button kind="quiet" title={on ? 'Switch off' : 'Switch on'} onPress={async () => { const r = await opsApi.healAct({ what: 'toggle', id, enabled: !on }); setSaid(r.ok ? { ok: true, m: r.data.message } : { ok: false, m: r.error }); if (r.ok) onDone(); }} /><Say r={said} /></View>;
+  return <View style={{ gap: space.xs }}><SwitchRow label={title} detail={detail} value={on} onChange={async () => { const r = await opsApi.healAct({ what: 'toggle', id, enabled: !on }); setSaid(r.ok ? { ok: true, m: r.data.message } : { ok: false, m: r.error }); if (r.ok) onDone(); }} /><Say r={said} /></View>;
 }
 
 /** /staff/self-healing (Admin only): what the site fixed by itself, what it could not, and the fix library. */
@@ -49,17 +47,14 @@ export function StaffSelfHealing({ path }: RouteProps) {
         const { needs, fixing, fixed } = healSections(s);
         const c = s.counts;
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <P>{`${c.escalated} need you, ${c.open} being fixed, ${c.healed_7d} fixed this week (${c.healed_by_playbook_7d} by a fix), ${c.attempts_7d} fixes run this week.`}</P>
             <Panel title="Needs you">{needs.length === 0 ? <P quiet>Nothing. Every problem this week cleared by itself or with a fix.</P> : needs.map((i) => <Needs key={i.id} i={i} status={s} onDone={reload} />)}</Panel>
             <Panel title="Being fixed">{fixing.length === 0 ? <P quiet>Nothing right now.</P> : fixing.map((i) => <Line key={i.id} sub={`${i.attempts} tried, last seen ${when(i.last_seen)}`}>{`#${i.number} ${i.title}`}</Line>)}</Panel>
             <Panel title="Fixed in the last 7 days">{fixed.length === 0 ? <P quiet>Nothing needed fixing.</P> : fixed.map((i) => <Line key={i.id} sub={i.healed_by === 'playbook' ? 'by a fix' : i.healed_by === 'staff' ? `by an Admin: ${i.resolution_note ?? ''}` : 'cleared by itself'}>{`#${i.number} ${i.title}`}</Line>)}</Panel>
             <Panel title="Fix library">
               {s.playbooks.map((p) => (
-                <View key={p.id} style={{ gap: space.xs }}>
-                  <Line sub={`${p.action_label}; ${p.successes} fixed, ${p.failures} failed${p.disabled_reason ? `; ${p.disabled_reason}` : ''}`}>{p.title}</Line>
-                  <Toggle id={p.id} on={p.enabled} onDone={reload} />
-                </View>))}
+                <Toggle key={p.id} id={p.id} on={p.enabled} title={p.title} detail={`${p.action_label}; ${p.successes} fixed, ${p.failures} failed${p.disabled_reason ? `; ${p.disabled_reason}` : ''}`} onDone={reload} />))}
             </Panel>
             {s.crawlers ? (
               <Panel title="Search engine crawlers (24 hours)">
@@ -73,7 +68,7 @@ export function StaffSelfHealing({ path }: RouteProps) {
               <P quiet>{s.server.reported_at ? `Last report ${when(s.server.reported_at)}: build ${s.server.web_tag ?? 'unknown'}, ${s.server.web_health ?? 'health unknown'}, disk ${s.server.disk_pct ?? '?'}% used, certificate ${s.server.cert_days ?? '?'} days left.` : 'The heal agent on the server has not reported yet. Server fixes wait until it does.'}</P>
               <P quiet>{s.note}</P>
             </Panel>
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

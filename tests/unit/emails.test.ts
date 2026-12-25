@@ -7,8 +7,8 @@ const site = { origin: 'https://adrunners.ca', supportEmail: 'sales@adrunners.ca
 const codes = Object.keys(CATALOGUE) as EmailCode[];
 
 describe('emails: every template in the AdRunners theme', () => {
-  it('has the eleven R1 moments and their staff and advertiser copies', () => {
-    for (const c of ['account_password_reset', 'account_sign_in_link', 'account_security_notice', 'advertiser_account_created', 'advertiser_continue_request', 'staff_site_alert', 'staff_site_recovered', 'staff_job_failed', 'advertiser_request_received', 'staff_slot_request_new', 'staff_request_waiting']) expect(codes).toContain(c);
+  it('has the R1 moments and their staff and advertiser copies', () => {
+    for (const c of ['account_password_reset', 'account_sign_in_link', 'account_security_notice', 'advertiser_account_created', 'advertiser_continue_request', 'advertiser_request_received', 'staff_slot_request_new', 'staff_request_waiting']) expect(codes).toContain(c);
   });
   it.each(codes)('%s renders branded, complete and clean', (code) => {
     const m = buildEmail(code, CATALOGUE[code].sample, site);
@@ -23,6 +23,24 @@ describe('emails: every template in the AdRunners theme', () => {
     expect(privateName(m.html + m.text + m.subject)).toBeNull(); // no owner name in any email (REQ-007)
     expect(m.html + m.text + m.subject).not.toMatch(/undefined|\[object/);
     expect(m.html).not.toMatch(/Unsubscribe/);
+  });
+  it.each(codes)('%s has one main button at most, says why it was sent, and reads in dark mode', (code) => {
+    const m = buildEmail(code, CATALOGUE[code].sample, { ...site, prefsUrl: 'https://adrunners.ca/notifications/x' });
+    expect(m.html.split('font:700 16px/20px').length - 1).toBeLessThanOrEqual(1);
+    expect(m.text).toMatch(/You get this /);
+    expect(m.html).toContain('prefers-color-scheme:dark');
+    if (CATALOGUE[code].category === 'staff') expect(m.html).toContain('/staff/notifications');
+  });
+  it('says the truth about money after a cancellation', () => {
+    const c = (paid?: string, refund?: string) => buildEmail('advertiser_cancellation_confirmed', { number: 'AR-1', paid, refund, url: 'https://adrunners.ca/request' }, site).text;
+    expect(c()).toContain('Nothing was charged'); expect(c('$452.00', '$0.00')).not.toContain('Nothing was charged'); expect(c('$452.00', '$226.00')).toContain('$226.00');
+    const u = (paid?: string) => buildEmail('advertiser_booking_cancelled_by_us', { number: 'AR-1', paid }, site).text;
+    expect(u('$200.00')).toContain('$200.00 comes back'); expect(u('no')).toContain('Nothing was charged'); expect(u('yes')).toContain('Your payment comes back');
+  });
+  it('the delivered email offers a tip only when one can be left', () => {
+    const d = CATALOGUE.advertiser_run_done.sample;
+    expect(buildEmail('advertiser_run_done', d, site).text).toContain('Leave a tip');
+    expect(buildEmail('advertiser_run_done', { ...d, tip_url: undefined }, site).text).not.toContain('tip');
   });
   it('staff emails carry no contact details of the advertiser', () => {
     const m = buildEmail('staff_slot_request_new', CATALOGUE.staff_slot_request_new.sample, site);

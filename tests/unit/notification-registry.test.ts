@@ -7,7 +7,7 @@ import { CATALOGUE } from '@/emails/catalogue';
 
 const root = new URL('../../', import.meta.url).pathname;
 const registry = readFileSync(join(root, 'docs/notifications/registry.md'), 'utf8');
-const rows = [...registry.matchAll(/^\| `([a-z_0-9]+)` \|.*\| (yes[^|]*) \|$/gm)].map((m) => m[1]!);
+const rows = [...registry.matchAll(/^\| `([a-z_0-9]+)` \|.*\| ((?:yes|no: )[^|]*) \|$/gm)].map((m) => m[1]!);
 const KIT = new Set(['investor_sign_in', 'investor_invite', 'investor_document_updated']);
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(f) ? [p] : []; });
 const source = walk(join(root, 'src')).filter((f) => !f.endsWith('emails/catalogue.ts')).map((f) => readFileSync(f, 'utf8')).join('\n')

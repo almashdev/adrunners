@@ -11,7 +11,7 @@
      "tool": "facts",
      "call": "own_read",
      "name": "facts",
-     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, tax, artwork rules. Read it before you state any of these.",
+     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, the tax in percent, artwork rules. Read it before you state any of these.",
      "tag": "facts"
     },
     {
@@ -67,7 +67,7 @@
      "tool": "booking",
      "call": "staff_read",
      "name": "booking",
-     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. In a chat or a text you see the state of the slot only, and only for that person.",
+     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. It stays closed in an answer to a chat or a text.",
      "params": {
       "id": {
        "type": "string",
@@ -112,7 +112,7 @@
      "tool": "lead",
      "call": "own_read",
      "name": "lead",
-     "about": "One lead: the form they sent, their details, the requests they already have, the thread of their phone number and the notes.",
+     "about": "One lead: the form they sent, their details, the requests they already have and the notes.",
      "params": {
       "id": {
        "type": "string",
@@ -205,11 +205,49 @@
      "tag": "reviews"
     },
     {
+     "tool": "review",
+     "call": "own_read",
+     "name": "review",
+     "about": "One review: the rating, the words, the request and whether it is shown.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the review, from the item or reviews."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "review",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00d"
+     }
+    },
+    {
      "tool": "incidents",
      "call": "own_read",
      "name": "incidents_open",
      "about": "The open incidents, the oldest first, 20 at most.",
      "tag": "incidents"
+    },
+    {
+     "tool": "incident",
+     "call": "own_read",
+     "name": "incident",
+     "about": "One problem with a delivery: what happened, the request and how it stands. Read it before you close it.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the incident, from the item or incidents."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "incident",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a009"
+     }
     },
     {
      "tool": "bug_reports",
@@ -275,7 +313,7 @@
       "status"
      ],
      "needs": [
-      "reviews"
+      "review"
      ],
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a00d",
@@ -286,7 +324,7 @@
      "tool": "booking_note",
      "call": "staff_do",
      "name": "booking_note",
-     "about": "Adds a note on a booking for the team. Advertisers never see it.",
+     "about": "Adds a note on a booking for the team. Advertisers never see it. Refused for a request that is not the one of this item, when you answer somebody.",
      "params": {
       "id": {
        "type": "string",
@@ -313,7 +351,7 @@
      "tool": "lead_status",
      "call": "own_do",
      "name": "lead_status",
-     "about": "Moves a lead: lost when they said no, spam when it is an advert or nonsense. The site marks a lead contacted when we answer. A person marks it won, and decides about somebody with a quote or a slot.",
+     "about": "Moves a lead: lost when they said no, spam when it is an advert or nonsense. The site marks a lead contacted when we answer. A person marks it won, and decides about somebody with a quote or a slot. When you answer somebody, only the lead of this item.",
      "params": {
       "id": {
        "type": "string",
@@ -360,7 +398,7 @@
       "resolution"
      ],
      "needs": [
-      "incidents"
+      "incident"
      ],
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a009",
@@ -399,7 +437,7 @@
      "tool": "facts",
      "call": "own_read",
      "name": "facts",
-     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, tax, artwork rules. Read it before you state any of these.",
+     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, the tax in percent, artwork rules. Read it before you state any of these.",
      "tag": "facts"
     },
     {
@@ -434,7 +472,7 @@
      "tool": "booking",
      "call": "staff_read",
      "name": "booking",
-     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. In a chat or a text you see the state of the slot only, and only for that person.",
+     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. It stays closed in an answer to a chat or a text.",
      "params": {
       "id": {
        "type": "string",
@@ -457,10 +495,29 @@
      "tag": "reconciliation"
     },
     {
+     "tool": "bank_line",
+     "call": "own_read",
+     "name": "bank_line",
+     "about": "One bank line with the records that fit it: the amount, the words of the bank, and for each match its name, date and the days between. Read it before you match it.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the bank line, from the item or reconciliation."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "line",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00b"
+     }
+    },
+    {
      "tool": "evidence",
      "call": "own_read",
      "name": "evidence",
-     "about": "Fees with the proof we hold for them. Without an id: the fees still waiting for proof.",
+     "about": "The proof we hold for one fee, by its id. Without an id: a list of the fees still waiting for proof.",
      "params": {
       "id": {
        "type": "string",
@@ -650,7 +707,7 @@
       "id"
      ],
      "needs": [
-      "reconciliation"
+      "line"
      ],
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a00b"
@@ -769,7 +826,7 @@
      "tool": "facts",
      "call": "own_read",
      "name": "facts",
-     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, tax, artwork rules. Read it before you state any of these.",
+     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, the tax in percent, artwork rules. Read it before you state any of these.",
      "tag": "facts"
     },
     {
@@ -804,7 +861,7 @@
      "tool": "booking",
      "call": "staff_read",
      "name": "booking",
-     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. In a chat or a text you see the state of the slot only, and only for that person.",
+     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. It stays closed in an answer to a chat or a text.",
      "params": {
       "id": {
        "type": "string",
@@ -858,7 +915,7 @@
      "tool": "chat",
      "call": "own_read",
      "name": "chat",
-     "about": "One live chat with every message, what the visitor typed as name, email and phone, whether they are still on the page, and the bookings that match those details. Typed details do not prove who they are.",
+     "about": "One live chat with every message, what the visitor typed as name, email and phone and whether they are still on the page. Typed details prove nothing, so no record of ours is with it.",
      "params": {
       "id": {
        "type": "string",
@@ -877,7 +934,7 @@
      "tool": "text_thread",
      "call": "staff_read",
      "name": "thread",
-     "about": "One thread of the shared line: every text and call, the notes, and the person with their open requests when we know the number.",
+     "about": "One thread of the shared line: every text and call, the notes. In an answer to a text it names no person: a number on a form proves nothing.",
      "params": {
       "id": {
        "type": "string",
@@ -898,6 +955,25 @@
      "name": "incidents_open",
      "about": "The open incidents, the oldest first, 20 at most.",
      "tag": "incidents"
+    },
+    {
+     "tool": "incident",
+     "call": "own_read",
+     "name": "incident",
+     "about": "One problem with a delivery: what happened, the request and how it stands. Read it before you close it.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the incident, from the item or incidents."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "incident",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a009"
+     }
     },
     {
      "tool": "distributors",
@@ -960,7 +1036,7 @@
      ],
      "needs": [
       "chat",
-      "booking"
+      "facts"
      ],
      "body_key": "body",
      "target_key": "id",
@@ -1011,7 +1087,7 @@
      ],
      "needs": [
       "text",
-      "booking"
+      "facts"
      ],
      "body_key": "body",
      "target_key": "thread",
@@ -1053,7 +1129,7 @@
      "tool": "booking_note",
      "call": "staff_do",
      "name": "booking_note",
-     "about": "Adds a note on a booking for the team. Advertisers never see it.",
+     "about": "Adds a note on a booking for the team. Advertisers never see it. Refused for a request that is not the one of this item, when you answer somebody.",
      "params": {
       "id": {
        "type": "string",
@@ -1216,7 +1292,7 @@
      "tool": "incident_add",
      "call": "staff_do",
      "name": "incident_add",
-     "about": "Records a problem with a delivery that an advertiser or a colleague reports. Admins and Operations are alerted. One for each item.",
+     "about": "Records a problem with a delivery that an advertiser or a colleague reports. Admins and Operations are alerted. One for each item. In an answer to a chat or a text leave the number out: write in the text which number they gave.",
      "params": {
       "kind": {
        "type": "string",
@@ -1267,7 +1343,7 @@
       "resolution"
      ],
      "needs": [
-      "incidents"
+      "incident"
      ],
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a009",
@@ -1306,7 +1382,7 @@
      "tool": "facts",
      "call": "own_read",
      "name": "facts",
-     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, tax, artwork rules. Read it before you state any of these.",
+     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, the tax in percent, artwork rules. Read it before you state any of these.",
      "tag": "facts"
     },
     {
@@ -1341,7 +1417,7 @@
      "tool": "booking",
      "call": "staff_read",
      "name": "booking",
-     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. In a chat or a text you see the state of the slot only, and only for that person.",
+     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. It stays closed in an answer to a chat or a text.",
      "params": {
       "id": {
        "type": "string",
@@ -1386,7 +1462,7 @@
      "tool": "lead",
      "call": "own_read",
      "name": "lead",
-     "about": "One lead: the form they sent, their details, the requests they already have, the thread of their phone number and the notes.",
+     "about": "One lead: the form they sent, their details, the requests they already have and the notes.",
      "params": {
       "id": {
        "type": "string",
@@ -1418,10 +1494,29 @@
      }
     },
     {
+     "tool": "run",
+     "call": "own_read",
+     "name": "run",
+     "about": "One run: area, date, status, open slots and the slots on it. Read it before you set it on a request.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the run, from runs."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "run",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a005"
+     }
+    },
+    {
      "tool": "chat",
      "call": "own_read",
      "name": "chat",
-     "about": "One live chat with every message, what the visitor typed as name, email and phone, whether they are still on the page, and the bookings that match those details. Typed details do not prove who they are.",
+     "about": "One live chat with every message, what the visitor typed as name, email and phone and whether they are still on the page. Typed details prove nothing, so no record of ours is with it.",
      "params": {
       "id": {
        "type": "string",
@@ -1440,7 +1535,7 @@
      "tool": "text_thread",
      "call": "staff_read",
      "name": "thread",
-     "about": "One thread of the shared line: every text and call, the notes, and the person with their open requests when we know the number.",
+     "about": "One thread of the shared line: every text and call, the notes. In an answer to a text it names no person: a number on a form proves nothing.",
      "params": {
       "id": {
        "type": "string",
@@ -1505,6 +1600,25 @@
      "name": "todos",
      "about": "The open To dos of your role and the ones staff wrote with no role, 20 at most, the urgent ones first.",
      "tag": "todos"
+    },
+    {
+     "tool": "todo",
+     "call": "own_read",
+     "name": "todo",
+     "about": "One To do: what it is about, its detail, who has it and whether it is done. Read it before you close it.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the To do, from todos."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "todo",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00a"
+     }
     },
     {
      "tool": "chat_reply",
@@ -1651,7 +1765,7 @@
      "tool": "lead_status",
      "call": "own_do",
      "name": "lead_status",
-     "about": "Moves a lead: lost when they said no, spam when it is an advert or nonsense. The site marks a lead contacted when we answer. A person marks it won, and decides about somebody with a quote or a slot.",
+     "about": "Moves a lead: lost when they said no, spam when it is an advert or nonsense. The site marks a lead contacted when we answer. A person marks it won, and decides about somebody with a quote or a slot. When you answer somebody, only the lead of this item.",
      "params": {
       "id": {
        "type": "string",
@@ -1682,7 +1796,7 @@
      "tool": "run_choose",
      "call": "own_do",
      "name": "run_choose",
-     "about": "Sets the run, and the industry when they gave none, of a request that has no quote yet. Use the run they asked for; when that one is full or the industry is taken, ask them first.",
+     "about": "Sets the run, and the industry when they gave none, of the request of this item, before it has a quote. Read the run first. Use the run they asked for; when that one is full or the industry is taken, ask them first. Refused in an answer to a chat or a text.",
      "params": {
       "id": {
        "type": "string",
@@ -1692,7 +1806,7 @@
        "type": "string",
        "description": "The id of the run, from runs of the booking."
       },
-      "industry_id": {
+      "industry": {
        "type": "string",
        "description": "The id of the industry, from facts."
       }
@@ -1701,7 +1815,8 @@
       "id"
      ],
      "needs": [
-      "booking"
+      "booking",
+      "run"
      ],
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a001",
@@ -1770,7 +1885,7 @@
      "tool": "booking_note",
      "call": "staff_do",
      "name": "booking_note",
-     "about": "Adds a note on a booking for the team. Advertisers never see it.",
+     "about": "Adds a note on a booking for the team. Advertisers never see it. Refused for a request that is not the one of this item, when you answer somebody.",
      "params": {
       "id": {
        "type": "string",
@@ -1797,7 +1912,7 @@
      "tool": "incident_add",
      "call": "staff_do",
      "name": "incident_add",
-     "about": "Records a problem with a delivery that an advertiser or a colleague reports. Admins and Operations are alerted. One for each item.",
+     "about": "Records a problem with a delivery that an advertiser or a colleague reports. Admins and Operations are alerted. One for each item. In an answer to a chat or a text leave the number out: write in the text which number they gave.",
      "params": {
       "kind": {
        "type": "string",
@@ -1866,7 +1981,10 @@
      ],
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a00a"
-     }
+     },
+     "needs": [
+      "todo"
+     ]
     }
    ]
   }

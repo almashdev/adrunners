@@ -1,9 +1,23 @@
 [
   {
+    "id": "r49-complete",
+    "title": "December 25, 2026: the complete AdRunners, website and app",
+    "date": null,
+    "summary": "The whole product is built and tested: the website, the phone app, the staff portal, and private pages for distributors and printers. It opens to the public when its web address is set.",
+    "points": [
+      "Counted QR codes, a campaign page of their own, results in scans and enquiries, a hanger designer with a print file, and a waitlist when a run is full.",
+      "Proof of delivery: doors, neighbourhoods, dates and photos. Tips after delivery, shared with the distributor.",
+      "Sign in with a password, an emailed link, Google or the Almash login. Sign out everywhere.",
+      "A private page for each distributor: accept a route, count doors, add photos with their place, see pay.",
+      "A private page for the printer: price, answer, dispatch and bill.",
+      "A menu in seven groups with numbers for what waits, search, and an Overview that starts with what to do next."
+    ]
+  },
+  {
     "id": "r48b",
     "title": "Release R48b: the every-brand list that applies to AdRunners",
     "date": null,
-    "summary": "Advertisers - Email choices: each topic by email, phone alert and text, at once or a daily or weekly digest, and quiet hours. Also from the link at the foot of every email (no sign-in) and in the app. Security, terms, money and booking confirmations stay on. - A \"We have updated our terms\" pop-up with one button, logged. - A pop-up for details to fix (name, phone, postal code, a name that does...",
+    "summary": "Advertisers choose which messages they get and how, and hold their receipts and signed terms in one place. Staff keep the proof of every fee beside it.",
     "points": [
       "Email choices: each topic by email, phone alert and text, at once or a daily or weekly digest, and quiet hours. Also from the link at the foot of every email (no sign-in) and in the app. Security,...",
       "A \"We have updated our terms\" pop-up with one button, logged.",
@@ -17,7 +31,7 @@
     "id": "r48-port",
     "title": "R48 port: ledger, run-time keys, native app, design rules, sturdier sign-in",
     "date": "2026-11-20",
-    "summary": "Built 2026-11-20 on branch almash-rebuild, from the reference platform Release 48 upgrades that apply to AdRunners. Schema marker 0034. Change record: docs/changes/r48-port.md. Not deployed.",
+    "summary": "A phone app for advertisers, and books that post every payment by themselves.",
     "points": [
       "A native app for iPhone and Android: your slots with their status and what needs doing next, updates, alerts and a Face ID or fingerprint unlock. Paying a quote, uploading artwork and approving a...",
       "Faster pages. Every page shows its shape at once while it loads instead of a blank screen.",

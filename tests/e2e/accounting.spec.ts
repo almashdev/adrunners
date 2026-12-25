@@ -10,6 +10,7 @@ test.describe('accounting (the in-house ledger)', () => {
     await staffSignIn(page, 'finance');
     // on a phone the staff menu is closed behind a button
     if (info.project.name.startsWith('phone')) await page.getByText('Menu', { exact: true }).click();
+    await page.getByRole('navigation', { name: 'Staff' }).getByRole('button', { name: 'Money' }).click();
     await expect(page.getByRole('link', { name: 'Accounting' })).toBeVisible();
     for (const v of VIEWS) {
       const res = await page.goto(`/staff/accounting?view=${v}`);
@@ -43,7 +44,8 @@ test.describe('accounting (the in-house ledger)', () => {
 
   test('Sales has no Accounting link and cannot read the books', async ({ page }) => {
     await staffSignIn(page, 'sales');
-    await expect(page.getByRole('link', { name: 'Accounting' })).toHaveCount(0);
+    // counted in the page itself, so a link inside a closed menu group is found too
+    await expect(page.locator('a[href="/staff/accounting"]')).toHaveCount(0);
     const res = await page.request.get('/staff/accounting/export?view=tb&format=csv');
     expect(res.status()).toBe(422);
   });

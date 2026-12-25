@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Share, View } from 'react-native';
-import { Button, Card, Empty, Field, H1, Note, P, Screen, success } from '../../ui';
+import { Button, Card, Empty, Field, H1, Header, Note, P, Screen, success } from '../../ui';
 import { space } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { DistributorPage, ReferralPage } from './api';
 import { bankErrors, type BankForm } from './logic';
+import { forgetPage } from './route-native';
 import { Heading, Lines, Pair, PullPage, Tiles, useLoad, type PageRow } from './Shared';
 import { getSecret, partnerApi, setSecret, type PartnerKind } from './session';
 
@@ -12,15 +13,18 @@ import { getSecret, partnerApi, setSecret, type PartnerKind } from './session';
 // or from the partner portal; a page that loads is kept on the phone (Keychain or Keystore) so the portal is there next time.
 const BAD = 'This link has expired. Ask us for a new link.';
 
-function useToken(kind: PartnerKind, fromLink?: string) {
+export function useToken(kind: PartnerKind, fromLink?: string) {
   const [token, setToken] = useState<string | null | undefined>(fromLink);
   useEffect(() => { if (!fromLink) getSecret(kind).then(setToken); }, [kind, fromLink]);
   return token;
 }
-const keep = (kind: PartnerKind, token: string, fromLink?: string) => { if (fromLink) getSecret(kind).then((cur) => { if (cur !== token) setSecret(kind, token); }); };
+export const keep = (kind: PartnerKind, token: string, fromLink?: string) => { if (fromLink) getSecret(kind).then((cur) => { if (cur !== token) setSecret(kind, token); }); };
 
-function Expired({ kind }: { kind: PartnerKind }) {
-  return <Screen><Empty title="This page is not available" body={BAD} /><Button kind="quiet" title="Remove it from this phone" onPress={() => setSecret(kind, null)} /></Screen>;
+/** Take the link off this phone, and a distributor's saved routes page with it. */
+const forget = async (kind: PartnerKind) => { if (kind === 'distributor') await forgetPage(); await setSecret(kind, null); };
+
+export function Expired({ kind }: { kind: PartnerKind }) {
+  return <Screen><Empty title="This page is not available" body={BAD} /><Button kind="quiet" title="Remove it from this phone" onPress={() => forget(kind)} /></Screen>;
 }
 
 export function ReferralBody({ token, fromLink }: { token: string; fromLink?: string }) {
@@ -30,11 +34,9 @@ export function ReferralBody({ token, fromLink }: { token: string; fromLink?: st
   if (err?.code === 'not_found') return <Expired kind="referral" />;
   const d: ReferralPage | null = data;
   const rows: PageRow[] = d ? [
-    { key: 'h', node: <View style={{ gap: space.s }}><P quiet>{d.tag}</P><H1>{d.title}</H1><P>{d.lead}</P></View> },
-    { key: 't', node: <Tiles tiles={d.tiles} /> },
     { key: 'share', node: (
       <Card><Heading>{d.shareHeading}</Heading><P>{d.shareText}</P>
-        <Button title="Share my link" onPress={() => { Share.share({ message: d.link }).catch(() => undefined); }} /></Card>) },
+        <Button icon="share-2" title="Share my link" onPress={() => { Share.share({ message: d.link }).catch(() => undefined); }} /></Card>) },
     { key: 'refs', node: (
       <Card><Heading>{d.referralsHeading}</Heading>
         {d.rows.length === 0 ? <P quiet>{d.noReferrals}</P> : d.rows.map((r, i) => (
@@ -42,7 +44,7 @@ export function ReferralBody({ token, fromLink }: { token: string; fromLink?: st
       </Card>) },
     ...(d.payouts.length ? [{ key: 'paid', node: <Card><Heading>{d.paidHeading}</Heading><Lines lines={d.payouts} /></Card> }] : [])
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} /><Tiles tiles={d.tiles} /></> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /my-partner/[token] */
@@ -84,7 +86,6 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
   if (err?.code === 'not_found') return <Expired kind="distributor" />;
   const d: DistributorPage | null = data;
   const statement: PageRow[] = d ? [
-    { key: 't', node: <Tiles tiles={d.tiles} /> },
     { key: 'drops', node: (
       <Card><Heading>{d.dropsHeading}</Heading>
         {d.drops.length === 0 ? <P quiet>{d.noDrops}</P> : d.drops.map((r, i) => (
@@ -92,6 +93,7 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
             <Pair label={d.head[0]!} value={r.date} /><Pair label={d.head[1]!} value={r.area} /><Pair label={d.head[2]!} value={r.doors} /><Pair label={d.head[3]!} value={r.rate} /><Pair label={d.head[4]!} value={r.amount} /><Pair label={d.head[5]!} value={r.state} />
           </View>))}
       </Card>) },
+    ...(d.tips?.length ? [{ key: 'tips', node: <Card><Heading>{d.tipsHeading ?? 'Tips'}</Heading><P quiet>{d.tipsIntro ?? ''}</P><Lines lines={d.tips} /></Card> }] : []),
     ...(d.payouts.length ? [{ key: 'paid', node: <Card><Heading>{d.paidHeading}</Heading><Lines lines={d.payouts} /></Card> }] : []),
     { key: 'mm', node: <P quiet>{d.mismatch}</P> }
   ] : [];
@@ -99,15 +101,13 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
     { key: 'bank', node: (
       <Card><Heading>{d.bankHeading}</Heading><P quiet>{d.bankIntro}</P>
         {d.bankOnFile ? <P>{d.bankOnFile}</P> : null}
-        <BankForm_ token={token} saved={d.bankSaved} onSaved={reload} />
-        <P quiet>{d.bankHelp}</P>
+        {d.bankAsk ? <P>{d.bankAsk}</P> : <><BankForm_ token={token} saved={d.bankSaved} onSaved={reload} /><P quiet>{d.bankHelp}</P></>}
       </Card>) }
   ] : [];
   const rows: PageRow[] = d ? [
-    { key: 'h', node: <View style={{ gap: space.s }}><P quiet>{d.tag}</P><H1>{d.title}</H1><P>{d.lead}</P></View> },
     ...(part !== 'bank' ? statement : []), ...(part !== 'statement' ? bank : [])
   ] : [];
-  return <PullPage rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} />{part !== 'bank' ? <Tiles tiles={d.tiles} /> : null}</> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /my-statement/[token] */
@@ -120,11 +120,11 @@ export function DistributorHome({ part }: { part: 'statement' | 'bank' }) {
 /** The partner portals' last tab: take this page off the phone. */
 export function PartnerAccount({ kind }: { kind: PartnerKind }) {
   return (
-    <Screen>
+    <Screen narrow>
       <H1>Account</H1>
       <Card>
         <P>Your page is kept on this phone only. Removing it does not change anything on our side; open the link in your email to add it again.</P>
-        <Button kind="quiet" title="Remove my page from this phone" onPress={() => setSecret(kind, null)} />
+        <Button kind="quiet" title="Remove my page from this phone" onPress={() => forget(kind)} />
       </Card>
     </Screen>
   );

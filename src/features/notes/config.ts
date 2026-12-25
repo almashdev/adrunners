@@ -1,10 +1,11 @@
 // REQ-085: the quiet blog at /notes (kit @almash/kit/blog). AdRunners' part: who writes, what about, which facts, which businesses a post may link.
 import type { BlogConfig } from '@almash/kit/blog';
+import { ORIGIN } from '@/lib/seo';
 
 export const NOTES_PATH = '/notes';
 
 export const NOTES: BlogConfig = {
-  brandSlug: 'adrunners', brandName: 'AdRunners', origin: 'https://adrunners.ca', basePath: NOTES_PATH, cadenceDays: 3, maxLinks: 2,
+  brandSlug: 'adrunners', brandName: 'AdRunners', origin: ORIGIN, basePath: NOTES_PATH, cadenceDays: 3, maxLinks: 2,
   bannedTerms: ['stripe', 'helcim'],
   personas: [
     { id: 'desk', byline: 'AdRunners, from the print desk', voice: 'Plain and a little dry, like someone who has explained the same quote to a hundred small business owners. Concrete examples, no hype.' },

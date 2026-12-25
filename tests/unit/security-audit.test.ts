@@ -89,7 +89,7 @@ describe('finding 5: the bot check on every public sign-in form', () => {
   });
   it('the check passes the vouched-for address, never a header the caller writes', () => {
     expect(actions).not.toMatch(/x-forwarded-for/i);
-    expect(actions).toMatch(/verifyTurnstile\(\{[^}]*ip: ip === 'unknown' \? null : ip/);
+    expect(readFileSync('src/server/person.ts', 'utf8')).toMatch(/verifyTurnstile\(\{[^}]*ip: ip === 'unknown' \? null : ip/);
   });
 });
 
@@ -97,14 +97,14 @@ describe('finding 9 and checklist 2', () => {
   it('a new password ends every phone session', () => {
     const actions = readFileSync('src/server/actions/account.ts', 'utf8');
     const b = actions.slice(actions.indexOf('export async function newPassword('), actions.indexOf('export async function googleStart('));
-    expect(b).toContain("rpc('mobile_sessions_end_all', { p_auth: account.authId })");
+    expect(b).toContain('endAllSessions(account.authId, true)');
   });
   it('a new password over 72 bytes is refused, counted in bytes', () => {
     expect(passwordTooLong('a'.repeat(72))).toBe(false);
     expect(passwordTooLong('a'.repeat(73))).toBe(true);
     expect(passwordTooLong('é'.repeat(37))).toBe(true);
     const actions = readFileSync('src/server/actions/account.ts', 'utf8');
-    expect(actions.match(/passwordTooLong\(password\)/g)?.length).toBe(2);
+    expect(actions.match(/passwordTooLong\(password\)/g)?.length).toBe(1);
   });
 });
 

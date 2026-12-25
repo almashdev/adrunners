@@ -13,19 +13,29 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 ## Prices and the rate card {#settings}
 > blurb: What the calculator and the estimates use.
 
-1. Open **Settings**. Change a value and press **Save** beside it.
+1. Open **Settings**. Change a value and press **Save** beside it. A list, such as the bundle steps, is shown between brackets: change the numbers and keep the same form.
 2. The **Rate card** holds the print price per piece and the multipliers for colour, sides, paper, quantity breaks and frequency.
 3. Runs: the advertiser slots per run, the day of the month a run goes out and how many months are planned ahead.
+   Routes: one photo for so many doors, the fewest and the most photos a route takes, the largest photo, the photos one link may send in an hour, and the days a private link in a route email works.
 4. Payments: the HST rate, the days a quote can be paid, when the one reminder goes, the Finance refund limit and the version of the advertising terms. Change the terms version whenever the terms page changes.
-5. Artwork: the days before a run when artwork is due, and the smallest image size for print.
+5. Artwork: the days before a run when artwork is due, and the smallest image size for print. Printing: the days before a run when the prints are due, and the usual delivery address on a print order.
 6. Pricing: the bundle saving (slots in a campaign and the saving on each), **Late booking** (on or off, and the extra by days to the run), the most a bundle and a code together can take off, for the bundle saving and a code together, and the most months on the request form. **Repeat advertiser saving**: on or off, and the steps (paid slots in the last 12 months and the saving on each new quote).
 7. Payments: the refund after the proof is approved (the distribution part), the days between balance reminders, and electronic signing of the advertising terms (keep it on).
 8. Games: the discount game on or off, the seconds before it shows, the exit-intent switch, the days a code lasts, the days before a person can play again, and the prizes with how often each is drawn.
 9. Email: staff digests on or off for the morning email and your end-of-day summary.
-10. Card payments switch on once the Stripe keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
+10. Card payments switch on once the card processor's keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
 11. Accounting: the share of a slot price booked as printing (the rest is distribution), the card fee booked on each card payment, and the monthly statement email to Finance on or off. Finance and Admin use the **Accounting** page for the books.
+12. **Addresses on another domain** shows at the top only when a saved address (website, support, sender, staff alert, e-Transfer) names a domain this site does not run on. Press the button beside each one to change it, once the new email address works.
+13. Tips: on or off, the percentages offered, the salesperson's share (the distributors get the rest), and the smallest and largest tip.
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
+
+## Results and waitlist settings {#results-settings}
+> blurb: What may be switched off, and how long things are held or kept.
+
+1. In **Settings**, the results section holds: count scans, the web addresses a QR code may not lead to, campaign pages on or off, the consent words on their form, how many days an enquiry is kept, and the days after delivery for the two results emails.
+2. The runs section holds: the waitlist on or off, the hours a freed place is held, and the hours it stays held after that business sends its request.
+3. Add a site to the blocked list and every QR code that leads there stops at once.
 
 ## Areas and households {#areas}
 > blurb: Fill in households only from a named source.
@@ -38,6 +48,16 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 
 1. People and roles are managed in the Almash hub.
 2. Under **Staff**, **Switch off** ends that person's AdRunners session at once. **Switch on** gives it back.
+
+## Staff pages and plans {#staff-pages}
+> blurb: The public pages of your sales people, and Pro.
+
+1. Open **Staff pages** under **Settings**. Everyone in Sales is listed with their page and plan.
+2. **Take down**: write the reason and press **Take the page down**. The page is gone at once, on its own domain within half a minute, and the person reads your reason. **Allow it again** gives it back as a draft.
+3. **Include Pro** gives a person Pro at no charge, with a last day or without an end. If they pay for Pro now, that plan stops.
+4. Switching a person off, or moving them out of Sales, hides their page at once. A plan they pay for stops at the end of its month.
+5. **Settings** on the same page: pages on or off, Pro on sale or not, its price with HST in it, how many areas and runs a free page shows, how many days a visit counts for a booking, and the addresses and words nobody may use. A new price is for new plans only.
+6. A plan payment that was not needed opens a To-do for Finance. Send it back in Airwallex and record it: AdRunners never sends money by itself.
 
 ## Search pages and places {#seo}
 > blurb: Google Search Console and the places behind the search pages.
@@ -68,7 +88,7 @@ Each crash of the site makes one To do per error (it counts the pages and times)
 
 ### Emails to you
 
-Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour). A payment that did not go through, a refund waiting for approval, a site alert and your morning and end of day summaries come at once by default. Set each kind in **Settings**, **Emails to you**: at once, daily email or off. Security codes, legal notices, pay and receipts always come at once.
+Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour). A payment that did not go through, a refund waiting for approval and your morning and end of day summaries come at once by default. Set each kind in **Settings**, **Emails to you**: at once, daily email or off. Security codes, legal notices, pay and receipts always come at once.
 
 ## Agents {#agents}
 > blurb: Switch each agent on or off, and read what it did.

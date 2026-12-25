@@ -1,6 +1,7 @@
 // REQ-094 account area: the native app's request bodies, read and capped before anything else touches them (checklist 2).
 // Pure code (no server or database import) so it runs in the unit tests. The words are the website's own.
 import { foldIdentity, passwordTooLong, signupEmailProblem } from '../../lib/identity.ts';
+import { B64U43 } from './routes-staff.ts';
 
 type Obj = Record<string, unknown>;
 const obj = (b: unknown): Obj => (b && typeof b === 'object' && !Array.isArray(b) ? (b as Obj) : {});
@@ -14,15 +15,14 @@ export const TOO_LONG = 'Choose a password of 72 characters or fewer (fewer when
 
 export type Read<T> = { ok: true; v: T } | { ok: false; message: string };
 
-export function readSignUp(b: unknown): Read<{ name: string; email: string; password: string; trap: boolean }> {
+export function readSignUp(b: unknown): Read<{ name: string; email: string; trap: boolean }> {
   const o = obj(b);
-  const email = foldIdentity(text(o.email, 254)), name = text(o.name, 120), password = typeof o.password === 'string' ? o.password.slice(0, 200) : '';
-  const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address', password.length < 10 && 'a password of at least 10 characters'].filter(Boolean);
+  const email = foldIdentity(text(o.email, 254)), name = text(o.name, 120);
+  const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address'].filter(Boolean);
   if (missing.length) return { ok: false, message: `Still needed: ${missing.join(', ')}.` };
-  if (passwordTooLong(password)) return { ok: false, message: TOO_LONG };
   const lookalike = signupEmailProblem(email);
   if (lookalike) return { ok: false, message: lookalike };
-  return { ok: true, v: { name, email, password, trap: !!text(o.website, 200) } };
+  return { ok: true, v: { name, email, trap: !!text(o.website, 200) } };
 }
 
 /** An email address and the honeypot, for the sign-in link and the password reset. */
@@ -40,6 +40,12 @@ export function readConfirm(b: unknown): { t: string; k: (typeof LINK_KINDS)[num
   const o = obj(b);
   const t = typeof o.t === 'string' ? o.t : '', k = o.k;
   return /^[A-Za-z0-9_-]{16,200}$/.test(t) && LINK_KINDS.includes(k as never) ? { t, k: k as (typeof LINK_KINDS)[number], ...readDevice(o) } : null;
+}
+
+/** The Almash login's return: the hub's one-time code and the app's PKCE verifier, 43 characters each. */
+export function readAlmash(b: unknown): { code: string; verifier: string; platform: 'ios' | 'android'; device: string } | null {
+  const o = obj(b), { code, verifier } = o;
+  return typeof code === 'string' && B64U43.test(code) && typeof verifier === 'string' && B64U43.test(verifier) ? { code, verifier, ...readDevice(o) } : null;
 }
 
 export function readNewPassword(b: unknown): Read<{ password: string; reset: string; platform: 'ios' | 'android'; device: string }> {
@@ -80,3 +86,11 @@ export const readExtras = (b: unknown): Record<string, string> => {
   for (const k of ['postal_code', 'birth_month', 'birth_day']) out[k] = typeof o[k] === 'string' || typeof o[k] === 'number' ? String(o[k]).trim().slice(0, 20) : '';
   return out;
 };
+
+/** A tip: one of the offered amounts ("1500:5000", hundredths of a percent and cents) or a typed amount in dollars. */
+export function readTip(b: Record<string, unknown>): { amountCents: number; percentBp: number | null } | null {
+  const pick = typeof b.pick === 'string' ? /^([0-9]{1,5}):([0-9]{1,9})$/.exec(b.pick) : null;
+  if (pick) return { amountCents: Number(pick[2]), percentBp: Number(pick[1]) };
+  const typed = typeof b.amount === 'string' ? b.amount.replace(/[$,\s]/g, '') : '';
+  return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(typed) && Number(typed) > 0 ? { amountCents: Math.round(Number(typed) * 100), percentBp: null } : null;
+}

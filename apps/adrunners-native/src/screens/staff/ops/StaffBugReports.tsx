@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { go } from '../../../nav';
-import { Badge, Button, Card, Field, H2, Note, P, success } from '../../../ui';
+import { Badge, Button, Card, Columns, Field, H2, Note, P, Picks, success } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { when } from '../words';
@@ -27,12 +27,35 @@ function Triage({ r, statuses, done }: { r: Report; statuses: Record<string, str
   }
   return (
     <Panel title="Triage">
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-        {Object.entries(statuses).map(([k, label]) => <Button key={k} title={label} kind={status === k ? 'primary' : 'quiet'} onPress={() => setStatus(k)} />)}
-      </View>
+      <Picks label="Status" value={status} onChange={setStatus} options={Object.entries(statuses).map(([id, label]) => ({ id, label }))} />
       <Field label="Notes" value={note} onChangeText={setNote} multiline maxLength={8000} />
       <Field label="Fixed in" value={fixed} onChangeText={setFixed} maxLength={40} />
       <Button title="Save" busy={busy} onPress={save} />
+      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+    </Panel>
+  );
+}
+
+/** The website's "Report a bug" form, without its picture of the page. */
+function NewReport({ severities, done }: { severities: Record<string, string>; done: () => void }) {
+  const [v, setV] = useState({ happened: '', expected: '', steps: '', screen: '', severity: 'annoying' });
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
+  const set = (k: keyof typeof v) => (x: string) => setV((was) => ({ ...was, [k]: x }));
+  const short = v.happened.trim().length < 30;
+  async function send() {
+    setBusy(true); setSaid(null);
+    const r = await opsApi.bugReportNew({ ...v, platform: Platform.OS });
+    setBusy(false);
+    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); setV({ ...v, happened: '', expected: '', steps: '', screen: '' }); done(); } else setSaid({ ok: false, m: r.error });
+  }
+  return (
+    <Panel title="Report a problem">
+      <Field label="What happened" hint={short && v.happened ? `${30 - v.happened.trim().length} more characters` : 'Say it in at least 30 characters.'} value={v.happened} onChangeText={set('happened')} multiline maxLength={4000} />
+      <Field label="Which screen (optional)" value={v.screen} onChangeText={set('screen')} maxLength={80} />
+      <Field label="What you expected (optional)" value={v.expected} onChangeText={set('expected')} maxLength={2000} />
+      <Picks label="How bad is it" value={v.severity} onChange={set('severity')} options={Object.entries(severities).map(([id, label]) => ({ id, label }))} />
+      <Button title="Send the report" busy={busy} disabled={short} onPress={send} />
       {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
     </Panel>
   );
@@ -45,7 +68,8 @@ export function StaffBugReports({ path }: RouteProps) {
   return (
     <OpsPage<Data> key={id ?? 'all'} path={base!} title="Bug reports" load={() => opsApi.bugReports<Data>(id)}>
       {(d, reload) => {
-        if (!id) return (
+        if (!id) return (<>
+          <NewReport severities={d.severities} done={reload} />
           <Rows rows={d.reports ?? []} empty="No bug reports yet." render={(r) => (
             <Card onPress={() => go(`/staff/bug-reports?id=${r.id}`)}>
               <View style={{ gap: space.xs }}>
@@ -55,12 +79,12 @@ export function StaffBugReports({ path }: RouteProps) {
                 <P quiet>{`${d.severities[r.severity] ?? r.severity}, ${when(r.created_at)}`}</P>
               </View>
             </Card>)} />
-        );
+        </>);
         const r = d as Report & Data;
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <P quiet>{`${r.number}: ${d.severities[r.severity] ?? r.severity}, from ${r.reporter?.name ?? 'staff'}, ${when(r.created_at)}, on ${r.page_path}`}</P>
-            <Badge>{d.statuses[r.status] ?? r.status}</Badge>
+            <View><Badge>{d.statuses[r.status] ?? r.status}</Badge></View>
             <Panel title="What happened">
               <P>{r.happened}</P>
               {r.expected ? <P>{`Expected: ${r.expected}`}</P> : null}
@@ -71,9 +95,9 @@ export function StaffBugReports({ path }: RouteProps) {
             <Panel title="Last errors in the browser">
               {r.client_logs?.length ? r.client_logs.map((l, i) => <P key={i}>{`${when(l.at)}  ${l.kind}${l.status ? ` ${l.status}` : ''}: ${l.msg}`}</P>) : <P quiet>None were recorded.</P>}
             </Panel>
-            <Panel title="Browser"><Facts rows={Object.entries(r.context ?? {}).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)])} /></Panel>
+            {Object.keys(r.context ?? {}).length ? <Panel title="Browser"><Facts rows={Object.entries(r.context ?? {}).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)])} /></Panel> : null}
             {d.can_triage ? <Triage r={r} statuses={d.statuses} done={reload} /> : null}
-          </View>
+          </Columns>
         );
       }}
     </OpsPage>

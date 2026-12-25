@@ -27,7 +27,11 @@ select test.ok('site data shows no private setting', not (app.site_data() -> 'se
 select test.eq('the kit seeds 444 Ontario municipalities', (select count(*) from app.place), 444::bigint);
 select test.ok('no place has a population or coordinates without a named source', (select bool_and((population is null and lat is null and lng is null) or facts_source is not null) from app.place));
 select test.ok('the census facts are loaded for most places, none for upper tier', (select count(*) from app.place where population is not null and lat is not null) >= 400 and (select count(*) from app.place where tier = 'upper' and population is not null) = 0);
-select test.eq('the four delivery areas that are municipalities are linked', (select count(*) from app.place_area), 4::bigint);
+select test.eq('the four delivery areas that are municipalities are linked, and Toronto to its part', (select count(*) from app.place_area), 5::bigint);
+select test.ok('Toronto has a page with Etobicoke''s runs, and says it is a part of the city (almash REQ-012)',
+  (select (d ->> 'served')::boolean and d -> 'place' ->> 'name' = 'Toronto' and d -> 'area' ->> 'name' = 'Etobicoke' and (d -> 'area' ->> 'part')::boolean and d -> 'area' ->> 'area_slug' = 'etobicoke' from (select app.seo_page('AR1', 'flyer-distribution', 'toronto') d) q));
+select test.ok('a place that is the area itself is not a part of one', (select not (d -> 'area' ->> 'part')::boolean from (select app.seo_page('AR1', 'door-hangers', 'oakville') d) q));
+select test.ok('every area names flyers and door hangers in its title', (select bool_and(headline ~ 'Door Hanger and Flyer' and meta_title ~ 'Flyer and Door Hanger' and length(meta_title) between 20 and 60 and length(meta_description) between 70 and 160) from app.area));
 select test.ok('a served place page carries the place and is served', (select (d ->> 'served')::boolean and d -> 'place' ->> 'official_name' = 'Oakville, Town of' from (select app.seo_page('AR1', 'door-hangers', 'oakville') d) q));
 select test.ok('a delivery area that is not a municipality keeps its page', (app.seo_page('AR1', 'door-hangers', 'etobicoke') ->> 'served')::boolean);
 select test.ok('a GTA place without delivery has a page for people, never indexed, with no invented fact',

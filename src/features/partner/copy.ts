@@ -24,13 +24,20 @@ export const DISTRIBUTOR_COPY = {
   dropsHeading: 'Your drops',
   noDrops: 'No drops yet.',
   head: ['Date', 'Area', 'Doors', 'Rate per 1,000', 'Amount', 'State'],
+  tipsHeading: 'Tips',
+  tipsIntro: 'Your share of what advertisers left after a run. It is paid with your drops.',
   paidHeading: 'Payments to you',
   bankHeading: 'Bank account for payments',
+  bankAsk: 'For your safety, bank details are added only from your private statement link. Ask us for it and we email it to you.',
   bankIntro: 'Give us a Canadian bank account and, once we confirm it with you by phone, payments go straight to it. Until then we pay you the usual way.',
   bankHelp: 'The numbers are on a void cheque or in your banking app. We keep the account number encrypted and only ever show its last four digits.',
   bankSaved: 'Saved. We will call you to confirm it before we pay to it.',
   mismatch: 'Something does not match your count? Reply to the email that brought you here with the date and the doors.'
 } as const
+/** One tip share as a line: the run, the amount, its state. A share taken back by a refund is a minus. */
+export interface TipShare { on: string; area: string | null; run_date: string | null; amount_cents: number; status: string }
+export const tipLine = (t: TipShare, date: (d: string) => string): string =>
+  `${date(t.on)}: ${t.amount_cents < 0 ? `-${dollarsCents(-t.amount_cents)}, a tip was refunded` : dollarsCents(t.amount_cents)}${t.area ? `, run in ${t.area}` : ''}${t.run_date ? ` on ${date(t.run_date)}` : ''}. ${t.status === 'paid' ? 'Paid' : 'To be paid'}.`
 export const distributorTitle = (name: string): string => `Statement for ${name}`
 export const distributorLead = (rateCents: number): string => `Your rate: ${dollarsCents(rateCents)} per 1,000 doors. Each drop keeps the rate it was recorded at.`
 export const bankOnFile = (b: { holder: string; last4: string; verified: boolean }): string =>

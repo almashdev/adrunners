@@ -1,0 +1,6 @@
+{
+  "/c/[slug]": "CampaignScreen",
+  "/design": "DesignScreen",
+  "/staff/results": "StaffResults",
+  "/waitlist/[token]": "WaitlistScreen"
+}

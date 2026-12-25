@@ -1,6 +1,8 @@
 import '@almash/kit/social/social.css'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { SocialPlanView, SOCIAL_INTRO, channelName, dayName, type SocialFormProps, type SocialPlan, type SocialPost } from '@almash/kit/social'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { Title } from '@/features/staff/ui'
 import { ORIGIN } from '@/lib/seo'
@@ -21,6 +23,7 @@ function Form({ label, hidden, quiet, children }: SocialFormProps) {
 
 export default async function Social({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const staff = await requireStaff('/staff/social')
+  if (staff.role !== 'admin' && staff.role !== 'sales') return <NotForRole title="Content calendar" who="Sales" />
   const q = await searchParams
   const v = await door<Plan>(staff, 'staff_read', 'social', q.month && /^\d{4}-\d{2}-01$/.test(q.month) ? { month: q.month } : {})
   const next = new Date(); next.setUTCMonth(next.getUTCMonth() + 1); next.setUTCDate(1)

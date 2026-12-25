@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { e164 } from '@almash/kit/comms'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import type { Person } from '@/features/staff/Phone'
 import { Badge, Empty, Panel, Title, when } from '@/features/staff/ui'
@@ -26,7 +27,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
     <>
       <Live topics={['texts', 'calls']} />
       <Title sub={lineOn ? `Shared line ${calls.line}. Greet callers with your own name.` : 'The shared phone line is not connected yet. Calls and texts appear here once the Almash hub provides the number.'}>Texts and calls</Title>
-      <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Panel title="Threads">
           {threads.length === 0 ? <p className="text-sm text-mid">No calls or texts yet.</p> : (
             <ul className="divide-y divide-border" data-testid="threads">

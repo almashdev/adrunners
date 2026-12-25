@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
@@ -18,7 +19,7 @@ export default async function Incidents() {
     <>
       <Live topics={['runs']} />
       <Title sub={d.open ? `${d.open} open. Operations and Admin settle each one with a note.` : 'Nothing is open. Record anything that went wrong on a run.'}>Incidents</Title>
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="Newest first">
           {d.rows.length === 0 ? <Empty>No incidents recorded.</Empty> : (
             <Table head={['When', 'What', 'Request', 'Said', 'State']} label="Incidents">

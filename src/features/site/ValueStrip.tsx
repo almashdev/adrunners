@@ -1,24 +1,12 @@
+import { Icon } from './icons'
 import { VALUE_ITEMS as items } from './home-copy'
 
 export function ValueStrip() {
   return (
-    <section className="relative bg-brand-dark py-4 overflow-hidden" aria-hidden="true">
-      {/* Subtle inner shadow for depth */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-brand-dark to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-brand-dark to-transparent z-10" />
-
-      <div
-        className="flex whitespace-nowrap will-change-transform"
-        style={{ animation: 'marquee 28s linear infinite' }}
-      >
-        {[...items, ...items].map((item, index) => (
-          <span key={index} className="flex items-center">
-            <span className="font-display text-sm font-bold uppercase tracking-widest text-white sm:text-base">
-              {item}
-            </span>
-            <span className="mx-5 text-white/50 sm:mx-7" aria-hidden="true">✦</span>
-          </span>
-        ))}
+    <section className="overflow-hidden bg-brand-dark py-3.5" aria-hidden="true">
+      <div className="ticker flex w-max whitespace-nowrap">
+        {[0, 1].map((k) => <div key={k} className="flex shrink-0">{items.map((item) => (
+          <span key={item} className="flex items-center gap-2.5 px-5 font-display text-sm font-bold text-white sm:px-7 sm:text-base"><Icon name="check" className="h-4 w-4 text-white/75" />{item}</span>))}</div>)}
       </div>
     </section>
   )

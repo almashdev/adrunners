@@ -33,7 +33,7 @@ function Body({ admin }: { admin: boolean }) {
             {connected ? (
               <>
                 <Fact k="Clicks" v={num(s.link.clicks)} /><Fact k="Shown" v={num(s.link.impressions)} /><Fact k="Click rate" v={pct(s.link.ctr) || '0'} /><Fact k="Average position" v={pos(s.link.position) || '0'} />
-                <P quiet>{s.link.property ?? 'Property not picked yet'}, connected as {s.link.account_email ?? 'a Google account'}. {s.link.last_sync_at ? `Last read ${when(s.link.last_sync_at)}, for ${s.link.window_start} to ${s.link.window_end}.` : 'Not read yet: the first read happens within an hour.'} {s.link.sitemap_at ? `Sitemap sent ${when(s.link.sitemap_at)}.` : ''}</P>
+                <P quiet>{s.link.property ?? 'Property not picked yet'}, connected as {s.link.account_email ?? 'a Google account'}. {s.link.last_sync_at ? `Last read ${when(s.link.last_sync_at)}, for ${s.link.window_start} to ${s.link.window_end}.` : 'Not read yet: the first read happens within an hour.'} {s.link.sitemap_at ? `Sitemap sent ${when(s.link.sitemap_at).replace(/\.$/, '')}.` : ''}</P>
                 {s.link.last_error ? <P>{s.link.last_error}</P> : null}
                 {admin ? <ActButton label="Disconnect Google" name="gsc_disconnect" p={{}} onDone={reload} /> : null}
               </>

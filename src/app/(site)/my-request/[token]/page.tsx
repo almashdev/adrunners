@@ -4,16 +4,22 @@ import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
 import { ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
+import { TipCard } from '@/features/pay/TipCard'
 import { codeKept } from '@/features/site/pages-copy'
+import { DeliveryProof } from '@/features/routes/DeliveryProof'
 import { btn, card, h2, Page } from '@/features/site/Page'
+import { OWN_WORDS, RequestSteps } from '@/features/request/RequestSteps'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { setting } from '@/lib/site-types'
 import { rpc } from '@/server/db'
+import { ResultsSection } from '@/features/results/ResultsSection'
+import { torontoDay } from '@/features/results/model'
+import { readResults } from '@/server/results'
 import { siteData } from '@/server/site'
 import { walletReady } from '@/server/wallet'
 
-interface Mine { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string
+interface Mine { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string; own_prints: boolean
   quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; proof_note: string | null
   terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ code: string; at: string }>
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number
@@ -34,19 +40,21 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   const [{ token }, q, site] = await Promise.all([params, searchParams, siteData()])
   const [r, agreement] = /^[0-9a-f]{64}$/.test(token) ? await Promise.all([rpc<Mine | null>('my_request', { p_token: token }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' })]) : [null, null]
   if (!r) notFound()
+  const results = await readResults({ token }).catch(() => null)
   const terms = toBlocks(agreement?.body ?? '').map((b, i) => b.t === 'title' ? null : b.t === 'h' ? <h3 key={i} className="pt-2 font-semibold">{b.text}</h3> : b.t === 'li' ? <p key={i} className="pl-3">{b.text}</p> : <p key={i}>{b.text}</p>)
   const saved = r.saved_card?.last4 ? `${cap(r.saved_card.brand)} ending ${r.saved_card.last4}` : null
   const open = !['cancelled', 'delivered'].includes(r.status)
   const waiting = r.changes.some((c) => c.status === 'waiting')
   const quoteOpen = r.quote_open
-  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', WORDS[r.status] ?? r.status], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
+  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', (r.own_prints && OWN_WORDS[r.status]) || (WORDS[r.status] ?? r.status)], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
     ['Slot', r.slot_type], ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? dollarsCents(r.estimate_cents) : null],
-    ['Artwork', r.artwork_status === 'missing' ? 'Not received yet' : r.artwork_status === 'received' ? 'Received' : 'Approved'], ['Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? runDate(r.artwork_due) : null],
-    ['Proof', r.artwork_status === 'missing' && r.proof_status === 'none' ? null : PROOF[r.proof_status] ?? r.proof_status]]
+    r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', r.artwork_status === 'missing' ? 'Not received yet' : r.artwork_status === 'received' ? 'Received' : 'Approved'], [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? runDate(r.artwork_due) : null],
+    ['Proof', (r.own_prints || r.artwork_status === 'missing') && r.proof_status === 'none' ? null : PROOF[r.proof_status] ?? r.proof_status]]
   return (
     <Page tag="Your request" title={q.sent ? 'Your request is in' : `Request ${r.number}`} trail={[['Home', '/'], ['Your request']]} path="/my-request"
       lead={q.sent ? `Thanks. ${setting(site, 'reply_promise')} We also sent this page to your email.` : undefined}>
-      <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
+      <RequestSteps status={r.status} proof={r.proof_status} own={r.own_prints} />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className={card} data-testid="my-request">
           <dl className="divide-y divide-border">
             {rows.filter((x): x is [string, string] => !!x[1]).map(([k, v]) => (<div key={k} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{k}</dt><dd className="text-right text-sm font-medium text-black">{v}</dd></div>))}
@@ -76,10 +84,11 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <p className="mt-3 text-sm text-mid">{codeKept(r.promo_code)}</p> : null}
               {quoteOpen && <PromoForm token={token} code={r.promo_code} />}
               {r.terms_signed && r.paid_at && <p className="mt-3 text-sm text-mid">You signed the advertising terms. The signed copy is under Documents in <Link href="/account#documents" className="underline">your account</Link>.</p>}
-              {quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} />
-                : r.status === 'requested' && !r.paid_at ? <p className="mt-3 text-sm text-mid">This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</p> : null}
+              {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <p role="status" className="mt-3 text-sm font-semibold text-black">We have your payment. A person on our team confirms your slot and writes to you.</p> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} />
+                : ['requested', 'quoted'].includes(r.status) && !r.paid_at ? <p className="mt-3 text-sm text-mid">This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</p> : null}
             </section>
           ) : null}
+          {r.status === 'delivered' && <TipCard token={token} />}
           {r.proof_status === 'sent' && (
             <section className={card} aria-labelledby="proof-h">
               <h2 id="proof-h" className="font-display text-xl font-bold text-black">Check your proof</h2>
@@ -96,7 +105,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               <h2 id="campaign-h" className={`${h2} text-xl`}>Campaign {r.campaign.number}</h2>
               <p className="mt-1 text-sm text-mid">Slots booked together share the bundle saving.</p>
               <ul className="mt-3 divide-y divide-border text-sm" data-testid="campaign">{r.campaign.slots.map((c) => <li key={c.number} className="flex justify-between gap-4 py-2">
-                {c.token === token ? <span className="font-semibold text-black">{c.number} (this slot)</span> : <Link href={`/my-request/${c.token}`} className="font-semibold text-brand-dark underline underline-offset-2">{c.number}</Link>}
+                {c.token === token ? <span className="font-semibold text-black">{c.number} (this slot)</span> : <Link href={`/my-request/${c.token}`} className="whitespace-nowrap font-semibold text-brand-dark underline underline-offset-2">{c.number}</Link>}
                 <span className="text-mid">{c.area ?? ''}{c.run_date ? `, ${runDate(c.run_date)}` : ''}, {WORDS[c.status] ?? c.status}</span></li>)}</ul>
             </section>)}
           {(open || r.changes.length > 0) && (
@@ -119,7 +128,9 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
           )}
         </div>
       </div>
-      <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} Upload artwork and see every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={`mailto:${setting(site, 'support_email')}`}>{setting(site, 'support_email')}</a>.</p>
+      <DeliveryProof token={token} status={r.status} />
+      {results && <ResultsSection token={token} first={results} today={torontoDay()} artwork={!r.own_prints && r.artwork_status !== 'approved' && !['printed', 'delivered', 'cancelled'].includes(r.status)} waiting={r.artwork_status === 'received'} />}
+      <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} {r.own_prints ? 'See' : 'Upload artwork and see'} every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={`mailto:${setting(site, 'support_email')}`}>{setting(site, 'support_email')}</a>.</p>
       {walletReady() && ['booked', 'artwork_ok', 'printed', 'delivered'].includes(r.status) && <a href={`/my-request/${token}/wallet`} className={`${btn} mt-6 mr-3`} data-testid="wallet-add">Add to Apple Wallet</a>}
       <Link href="/" className={`${btn} mt-6`}>Back to the AdRunners home page</Link>
     </Page>

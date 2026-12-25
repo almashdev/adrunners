@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
-import { Button, Card, Empty, Enter, H1, H2, Note, P, Skeleton, success, useTheme } from '../../../ui';
-import { space, type } from '../../../theme';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
+import { Button, Card, Columns, Empty, Enter, Failed, H1, H2, Note, P, Screen, Skeleton, success } from '../../../ui';
+import { space } from '../../../theme';
 import type { Answer, Value } from '../api';
 import { staffApi } from '../session';
 import { useLive } from '../live';
@@ -23,17 +23,20 @@ export function useRead<T>(name: string, p: Record<string, Value> = {}, topics: 
   return { data, err, busy, reload };
 }
 
-/** The same for any call that answers an Answer (the sales API). */
-export function useCall<T>(load: () => Promise<Answer<T>>, topics: string[] = []) {
+/** The same for any call that answers an Answer (the sales API). It loads again when `key` changes, never because `load` is a new function on each draw. */
+export function useCall<T>(load: () => Promise<Answer<T>>, topics: string[] = [], key = '') {
+  const latest = useRef(load);
+  latest.current = load;
   const [data, setData] = useState<T | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const reload = useCallback(async () => {
     setBusy(true);
-    const r = await load();
+    const r = await latest.current();
     setBusy(false);
     if (r.ok) { setData(r.data); setErr(null); } else setErr(r.error);
-  }, [load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   useEffect(() => { Promise.resolve().then(reload); }, [reload]);
   useLive(topics, reload);
   return { data, err, busy, reload };
@@ -41,15 +44,13 @@ export function useCall<T>(load: () => Promise<Answer<T>>, topics: string[] = []
 
 /** A staff page: title, a line under it, pull to refresh, a loading skeleton and the error in plain words (what loaded last stays). */
 export function Page({ title, sub, busy, onRefresh, err, loaded, children }: { title: string; sub?: string; busy: boolean; onRefresh: () => void; err: string | null; loaded: boolean; children: ReactNode }) {
-  const { c } = useTheme();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ padding: space.l, gap: space.m, paddingBottom: space.xl }} keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={busy && loaded} onRefresh={onRefresh} />}>
+    <Screen onRefresh={onRefresh} refreshing={busy && loaded}>
       <H1>{title}</H1>
       {sub ? <P quiet>{sub}</P> : null}
-      {err ? <Note kind="bad">{loaded ? `${err} The page shows what loaded last.` : err}</Note> : null}
-      {loaded ? children : err ? null : <Skeleton rows={6} />}
-    </ScrollView>
+      {err && loaded ? <Note kind="warn">{`${err} The page shows what loaded last.`}</Note> : null}
+      {loaded ? <Columns>{children}</Columns> : err ? <Failed text={err} onRetry={onRefresh} /> : <Skeleton cards={4} />}
+    </Screen>
   );
 }
 
@@ -57,21 +58,7 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
   return <Card><H2>{title}</H2>{children}</Card>;
 }
 
-export function Fact({ k, v }: { k: string; v: string | number | null | undefined }) {
-  const { c } = useTheme();
-  if (v === null || v === undefined || v === '') return null;
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m, paddingVertical: space.xs }}>
-      <Text style={{ color: c.text2, fontSize: type.small, flexShrink: 0 }}>{k}</Text>
-      <Text selectable style={{ color: c.text, fontSize: type.body, flex: 1, textAlign: 'right' }}>{String(v)}</Text>
-    </View>
-  );
-}
-
-export function Small({ children }: { children: ReactNode }) {
-  const { c } = useTheme();
-  return <Text style={{ color: c.text2, fontSize: type.small }}>{children}</Text>;
-}
+export { KV as Fact, Small } from '../../../ui';
 
 export { Empty, Enter };
 

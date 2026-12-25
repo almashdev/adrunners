@@ -1,9 +1,10 @@
 import Link from 'next/link'
+import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { Badge, day, dollars, Empty, STATUS_WORD, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
-interface Row { id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string; industry: string | null }
+interface Row { id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string; own_prints: boolean; industry: string | null }
 const STATUSES = ['requested', 'quoted', 'booked', 'artwork_ok', 'printed', 'delivered', 'cancelled']
 
 export default async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
@@ -18,6 +19,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
         <Link href="/staff/bookings" className={`rounded-lg border px-3 py-1.5 ${!status ? 'border-brand bg-brand-light' : 'border-border bg-white'}`}>All</Link>
         {STATUSES.map((s) => <Link key={s} href={`/staff/bookings?status=${s}`} className={`rounded-lg border px-3 py-1.5 ${status === s ? 'border-brand bg-brand-light' : 'border-border bg-white'}`}>{STATUS_WORD[s]}</Link>)}
       </nav>
+      {rows.length > 0 && <ExportLink kind="bookings" role={staff.role} />}
       {rows.length === 0 ? <Empty>Nothing here yet. New slot requests appear at the top.</Empty> : (
         <Table head={['Request', 'Business', 'Area and run', 'Slot', 'Estimate', 'Artwork', 'Status', 'Sent']}>
           {rows.map((r) => (
@@ -27,7 +29,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
               <td className={td}>{r.area ?? 'To confirm'}<span className="block text-xs text-mid">{r.run_date ? day(r.run_date) : 'No run yet'}</span></td>
               <td className={td}>{r.slot_type}<span className="block text-xs text-mid">{r.quantity ? `${r.quantity.toLocaleString('en-CA')} doors` : ''}</span></td>
               <td className={td}>{dollars(r.estimate_cents)}</td>
-              <td className={td}><Badge status={r.artwork_status} /></td>
+              <td className={td}>{r.own_prints ? 'Brings pieces' : <Badge status={r.artwork_status} />}</td>
               <td className={td}><Badge status={r.status} /></td>
               <td className={td}>{when(r.created_at)}</td>
             </tr>

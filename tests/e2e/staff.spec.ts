@@ -3,13 +3,13 @@ import { clearVisitorLimit, axe, PNG, shape, sql, staffSignIn, unique } from './
 
 test.beforeEach(clearVisitorLimit);
 
-const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/agents', '/staff/runs', '/staff/phone', '/staff/visitors', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
+const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/agents', '/staff/runs', '/staff/runs?view=list', '/staff/print', '/staff/print/partners', '/staff/bills', '/staff/distributors', '/staff/disputes', '/staff/approvals', '/staff/notifications', '/staff/phone', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
 
 test.describe('staff portal', () => {
   for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {
     test(`every page as ${role}: renders, fits the screen, passes axe`, async ({ page }) => {
       await staffSignIn(page, role);
-      for (const path of [...PAGES, ...(role === 'admin' ? ['/staff/settings', '/staff/self-healing'] : [])]) {
+      for (const path of [...PAGES, ...(role === 'admin' || role === 'sales' ? ['/staff/visitors'] : []), ...(role === 'admin' ? ['/staff/settings', '/staff/self-healing'] : [])]) {
         const res = await page.goto(path);
         expect(res?.status(), `${path} as ${role}`).toBe(200);
         await shape(page, `${path} as ${role}`);
@@ -24,7 +24,7 @@ test.describe('staff portal', () => {
     await request.post('/api/lead', { data: { kind: 'slot_request', name: 'Art Advertiser', email, area: 'oakville' }, headers: { origin: process.env.E2E_BASE_URL! } });
     const id = sql(`select b.id from app.slot_booking b join app.advertiser a on a.id = b.advertiser_id where a.email = '${email}'`);
     await staffSignIn(page, 'sales');
-    await page.goto(`/staff/bookings/${id}`);
+    await page.goto(`/staff/bookings/${id}?tab=artwork`);
     // the file field works once the page is live (a file set before that has no handler to send it)
     await page.waitForLoadState('networkidle');
     await page.locator('main input[type="file"]').setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: PNG });
@@ -102,6 +102,7 @@ test.describe('staff portal', () => {
       await expect(nav).toBeHidden();
       await page.getByText('Menu', { exact: true }).click();
       await expect(nav).toBeVisible();
+      await expect(nav.getByRole('button')).toHaveCount(7); // at most 7 groups
       await nav.getByRole('link', { name: 'Unanswered' }).click();
       await expect(page).toHaveURL(/\/staff\/unanswered/);
     } else {

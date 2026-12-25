@@ -2,13 +2,13 @@
 
 import { useActionState, type ReactNode } from 'react'
 import { refundAct, type ActState } from '@/server/actions/staff'
-import { sbtn, sbtn2 } from './Act'
+import { sbtn, sbtn2 } from './styles'
 import { Said } from '@almash/kit/ui/said'
 
 const start: ActState = { ok: true, message: '' }
 
 /** A refund form (ask, or an Admin's decision): the database says who may and how much; then the processor is asked. */
-export function RefundForm({ action, hidden, label, quiet = false, children, className = '' }: { action: 'refund_ask' | 'refund_decide'; hidden: Record<string, string>; label: string; quiet?: boolean; children?: ReactNode; className?: string }) {
+export function RefundForm({ action, hidden, label, quiet = false, children, className = '' }: { action: 'refund_ask' | 'refund_decide' | 'refund_retry'; hidden: Record<string, string>; label: string; quiet?: boolean; children?: ReactNode; className?: string }) {
   const [state, run, pending] = useActionState(refundAct, start)
   return (
     <form action={run} className={className}>

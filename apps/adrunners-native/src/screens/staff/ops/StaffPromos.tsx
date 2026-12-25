@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
-import { P } from '../../../ui';
+import { Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -17,7 +17,7 @@ export function StaffPromos({ path }: RouteProps) {
     <OpsPage path={path.split('?')[0]!} title="Promo codes" topics={['settings']} load={load}
       sub="Codes advertisers add to a request or to a quote before paying. Discounts apply to the slot price, never to HST, and stop at the cap in Settings.">
       {(rows, reload, me) => (
-        <View style={{ gap: space.m }}>
+        <Columns gap={space.m}>
           <Panel title="Codes">
             {rows.length === 0 ? <P quiet>No codes yet.</P> : rows.map((c) => (
               <View key={c.id} style={{ gap: space.xs }}>
@@ -32,7 +32,7 @@ export function StaffPromos({ path }: RouteProps) {
                   { name: 'percent', label: 'Percent off', kind: 'number' }, { name: 'amount', label: 'Or dollars off', kind: 'money' }, { name: 'ends', label: 'Last day', kind: 'date' }, { name: 'max_uses', label: 'Most uses', kind: 'number' },
                   { name: 'first_run_only', label: 'First run only', kind: 'switch' }]} />
             </Panel>) : null}
-        </View>)}
+        </Columns>)}
     </OpsPage>
   );
 }

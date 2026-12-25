@@ -7,7 +7,11 @@ import { STAFF_NOTES } from '../../src/features/whats-new/notes';
 /** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. Entrance fades are let finish first: a frame
  * caught half way through a fade is not what a reader sees (endless loops such as the marquee are left running). */
 export async function axe(page: Page, name: string) {
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+  await page.evaluate(async () => {
+    const running = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
+    // quiet twice in a row: the cookie bar and the chat button come in after the page is ready and fade in too
+    for (let quiet = 0; quiet < 2;) { const now = running(); await Promise.all(now.map((a) => a.finished.catch(() => null))); quiet = now.length ? 0 : quiet + 1; await new Promise((r) => setTimeout(r, 150)); }
+  });
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target.join(' ')})`), `axe on ${name}`).toEqual([]);
 }
@@ -35,6 +39,7 @@ export async function staffSignIn(page: Page, role: 'admin' | 'sales' | 'operati
   await page.request.post(`${process.env.E2E_CONTROL_URL}/become`, { data: { role } });
   // the "What's new" pop-up opens once for a person who has not seen the release and blocks the page behind it: the tests
   // that are not about it start with every staff row marked as having seen every release in the notes (a hard-coded id broke the suite the day a newer note shipped)
+  await page.goto('about:blank'); // a form just sent may still be loading its own page
   await page.goto('/staff');
   // the staff row may only exist after the first visit, so mark it now and load the page again (a pop-up that already
   // opened has marked itself, the reload then shows none)

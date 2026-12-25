@@ -15,6 +15,8 @@ const config: NextConfig = {
   transpilePackages: ['@almash/kit'],
   // The image optimizer path stays closed: images are sized at upload and served as they are.
   images: { unoptimized: true },
+  // the styles travel in the page (about 20 KB): on a phone the first paint then waits for one answer, not four
+  experimental: { inlineCss: true },
   // the Search Console and Bing verification slot (kit 0.1.7)
   async rewrites() {
     return [
@@ -31,6 +33,8 @@ const config: NextConfig = {
     ] },
     // the staff portal's Speak buttons (REQ-112) are the one place that may use the microphone; a later rule wins for the same header
     { source: '/staff/:path*', headers: [{ key: 'permissions-policy', value: 'camera=(), microphone=(self), geolocation=()' }] },
+    // the distributor's page (0086) stamps a photo with its place when the phone allows it
+    { source: '/my-routes/:path*', headers: [{ key: 'permissions-policy', value: 'camera=(self), microphone=(), geolocation=(self)' }, { key: 'referrer-policy', value: 'same-origin' }, { key: 'x-robots-tag', value: 'noindex, nofollow' }] },
     { source: '/(staff|sso|api|internal)/:path*', headers: [{ key: 'x-robots-tag', value: 'noindex, nofollow' }, { key: 'cache-control', value: 'no-store' }] }];
   }
 };

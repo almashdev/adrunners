@@ -42,7 +42,7 @@ export async function readSession(cookieValue: string | undefined): Promise<Sess
   if (!env.sessionSecret) return none;
   let s = await open(cookieValue, env.sessionSecret);
   if (!s || !(ROLES as readonly string[]).includes(s.role)) return none;
-  if (await rpc<boolean>('session_revoked', { p_sid: s.sid, p_staff: s.staff_id })) return none;
+  if (await rpc<boolean>('session_revoked', { p_sid: s.sid, p_staff: s.staff_id, p_checked: s.checked_at })) return none;
   let st = standing(s, false);
   let refreshed: string | null = null;
   if (st.state === 'check') {

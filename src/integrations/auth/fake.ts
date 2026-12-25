@@ -17,10 +17,10 @@ export class FakeAuth implements AuthAdapter {
     for (const [email, p] of this.people) if (p.id === id) this.people.delete(email);
     return true;
   }
-  async signUp(email: string, password: string, name: string) {
-    if (password.length < 10) return fail('weak', WORDS.weak);
+  async signUp(email: string, name: string) {
     if (this.people.get(email)?.confirmed) return fail('exists', WORDS.exists);
-    this.people.set(email, { id: randomUUID(), email, name, hash: hash(password), confirmed: false });
+    // like the real service: a second sign-up for the same address keeps the first one's account
+    if (!this.people.has(email)) this.people.set(email, { id: randomUUID(), email, name, hash: '', confirmed: false });
     return { ok: true as const, value: { tokenHash: this.token(email, 'signup') } };
   }
   async magicLink(email: string) {
@@ -35,8 +35,10 @@ export class FakeAuth implements AuthAdapter {
     this.tokens.delete(tokenHash);
     const p = t && t.kind === kind ? this.people.get(t.email) : undefined;
     if (!p) return fail('expired', WORDS.expired);
+    const first = !p.confirmed;
+    if (first) p.hash = '';
     p.confirmed = true;
-    return { ok: true as const, value: this.session(p) };
+    return { ok: true as const, value: { ...this.session(p), ...(first ? { firstProof: true as const } : {}) } };
   }
   async password(email: string, password: string) {
     const p = this.people.get(email);

@@ -53,15 +53,18 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /notes
 - /notes/[slug]
 - /schedule
+- /services
+- /services/[...slug]
 - /schedule/[...slug]
 
-## partner (6)
+## partner (7)
 - /investor
 - /investor/documents
 - /investor/sign-in
 - /investor/updates
 - /my-partner/[token]
 - /my-statement/[token]
+- /print-job/[token]
 
 ## staff-core (1)
 - /staff
@@ -84,12 +87,13 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/unanswered
 - /staff/visitors
 
-## staff-ops (26)
+## staff-ops (31)
 - /staff/accounting
 - /staff/advertisers
 - /staff/advertisers/[id]
 - /staff/agents
 - /staff/approvals
+- /staff/bills
 - /staff/bookings
 - /staff/bookings/[id]
 - /staff/data-checks
@@ -100,6 +104,9 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/evidence
 - /staff/investors
 - /staff/places
+- /staff/print
+- /staff/print/[id]
+- /staff/print/partners
 - /staff/promos
 - /staff/reconciliation
 - /staff/referral-partners
@@ -107,8 +114,15 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/lens
 - /staff/reply-channels
 - /staff/runs
+- /staff/runs/[id]
 - /staff/self-healing
 - /staff/settings
 - /staff/terms
 - /staff/todos
 
+
+## pages (4)
+- /own-page/[handle]
+- /p/[handle]
+- /staff/my-page
+- /staff/staff-pages

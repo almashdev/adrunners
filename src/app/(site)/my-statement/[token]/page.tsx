@@ -4,12 +4,12 @@ import { calendarDay } from '@/lib/clock'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { distributorBankSave } from '@/server/actions/distributor'
-import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD as WORD, METHOD_WORD as METHOD, bankOnFile, distributorLead, distributorTitle } from '@/features/partner/copy'
+import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD as WORD, METHOD_WORD as METHOD, bankOnFile, distributorLead, distributorTitle, tipLine, type TipShare } from '@/features/partner/copy'
 import { rpc } from '@/server/db'
 
 export const metadata = meta({ title: 'Your Distributor Statement', description: 'Your AdRunners distributor statement: every confirmed drop with its doors, rate and amount, and each payment sent to you.', path: '/my-statement', noindex: true })
 
-interface Portal { name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
+interface Portal { bank_link: boolean; tips: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
   drops: Array<{ drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; status: string; run_date: string | null; area: string | null }>
   payouts: Array<{ paid_on: string; amount_cents: number; method: string; first_drop_on: string; last_drop_on: string }> }
 interface Bank { holder: string; last4: string; verified: boolean }
@@ -33,9 +33,12 @@ export default async function DistributorStatement({ params, searchParams }: { p
           <div key={l} className="rounded-2xl border border-border bg-cream p-5"><p className="text-sm font-semibold text-mid">{l}</p><p className="mt-1 font-display text-2xl font-extrabold text-black">{dollarsCents(c)}</p></div>))}</div>
         <section aria-labelledby="ms-drops"><h2 id="ms-drops" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.dropsHeading}</h2>
           {d.drops.length === 0 ? <p className="mt-2 text-mid">{DISTRIBUTOR_COPY.noDrops}</p> : (
-            <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-border text-mid"><th scope="col" className="py-2 pr-4">Date</th><th scope="col" className="py-2 pr-4">Area</th><th scope="col" className="py-2 pr-4">Doors</th><th scope="col" className="py-2 pr-4">Rate per 1,000</th><th scope="col" className="py-2 pr-4">Amount</th><th scope="col" className="py-2">State</th></tr></thead>
+            <div role="region" aria-labelledby="ms-drops" tabIndex={0} className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-border text-mid"><th scope="col" className="py-2 pr-4">Date</th><th scope="col" className="py-2 pr-4">Area</th><th scope="col" className="py-2 pr-4">Doors</th><th scope="col" className="py-2 pr-4">Rate per 1,000</th><th scope="col" className="py-2 pr-4">Amount</th><th scope="col" className="py-2">State</th></tr></thead>
               <tbody>{d.drops.map((r, i) => <tr key={i} className="border-b border-border"><td className="py-2 pr-4">{calendarDay(r.drop_on)}</td><td className="py-2 pr-4">{r.area ?? ''}</td><td className="py-2 pr-4">{r.doors.toLocaleString('en-CA')}</td><td className="py-2 pr-4">{dollarsCents(r.rate_per_1000_cents)}</td><td className="py-2 pr-4">{dollarsCents(r.amount_cents)}</td><td className="py-2">{WORD[r.status] ?? r.status}</td></tr>)}</tbody></table></div>)}
         </section>
+        {d.tips.length > 0 && <section aria-labelledby="ms-tips"><h2 id="ms-tips" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.tipsHeading}</h2>
+          <p className="mt-2 text-mid">{DISTRIBUTOR_COPY.tipsIntro}</p>
+          <ul className="mt-3 space-y-1 text-black" data-testid="statement-tips">{d.tips.map((t, i) => <li key={i}>{tipLine(t, calendarDay)}</li>)}</ul></section>}
         {d.payouts.length > 0 && <section aria-labelledby="ms-paid"><h2 id="ms-paid" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.paidHeading}</h2>
           <ul className="mt-3 space-y-1 text-mid">{d.payouts.map((o, i) => <li key={i}>{calendarDay(o.paid_on)}: <b className="text-black">{dollarsCents(o.amount_cents)}</b> by {METHOD[o.method] ?? o.method}, for drops from {calendarDay(o.first_drop_on)} to {calendarDay(o.last_drop_on)}</li>)}</ul></section>}
         <section id="bank" aria-labelledby="ms-bank"><h2 id="ms-bank" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.bankHeading}</h2>
@@ -43,7 +46,7 @@ export default async function DistributorStatement({ params, searchParams }: { p
           {bank && <p className="mt-2 text-black" data-testid="bank-on-file">{bankOnFile(bank)}</p>}
           {q.bank === 'saved' && <p role="status" className="mt-2 font-semibold text-black">{DISTRIBUTOR_COPY.bankSaved}</p>}
           {q.error && <p role="alert" className="mt-2 font-semibold text-red-700">{q.error.slice(0, 200)}</p>}
-          <form action={distributorBankSave} className="mt-4 grid max-w-xl gap-3 sm:grid-cols-2">
+          {!d.bank_link ? <p className="mt-2 text-black" data-testid="bank-ask">{DISTRIBUTOR_COPY.bankAsk}</p> : <form action={distributorBankSave} className="mt-4 grid max-w-xl gap-3 sm:grid-cols-2">
             <input type="hidden" name="token" value={token} />
             <label className="text-sm font-semibold text-black sm:col-span-2">Name on the account<input name="holder" required maxLength={120} autoComplete="name" className={input} /></label>
             <label className="text-sm font-semibold text-black">Institution number<input name="institution_no" required inputMode="numeric" pattern="[0-9]{3}" maxLength={3} className={input} /></label>
@@ -51,8 +54,9 @@ export default async function DistributorStatement({ params, searchParams }: { p
             <label className="text-sm font-semibold text-black sm:col-span-2">Account number<input name="account_no" required inputMode="numeric" pattern="[0-9 ]{7,15}" maxLength={15} autoComplete="off" className={input} /></label>
             <p className="text-xs text-mid sm:col-span-2">{DISTRIBUTOR_COPY.bankHelp}</p>
             <div className="sm:col-span-2"><button type="submit" className={btn}>{bank ? 'Replace the bank account' : 'Save the bank account'}</button></div>
-          </form>
+          </form>}
         </section>
+        <p><a href={`/my-routes/${token}`} className="inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-4">Open your routes</a></p>
         <p className="text-sm text-mid">{DISTRIBUTOR_COPY.mismatch}</p>
       </div>
     </Page>

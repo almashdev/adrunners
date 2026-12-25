@@ -1,5 +1,5 @@
 import 'server-only';
-import { airwallexAdapter, airwallexApi, airwallexPayoutsApi, cardRefusedAlert, cardSetupFromEnv, runAirwallexPayouts, type AirwallexAdapter, type AirwallexPayoutsApi, type CardSetup, type PaymentsDb } from '@almash/kit/payments';
+import { airwallexAdapter, airwallexApi, airwallexPayoutsApi, cardRefusedAlert, cardSetupFromEnv, runAirwallexPayouts, type AirwallexAdapter, type AirwallexPayoutsApi, type CardSetup, type PaymentsDb, type Refund } from '@almash/kit/payments';
 import { decryptField, fieldKeysFromEnv } from '@almash/kit/security';
 import type { FnName } from '@/lib/db/types';
 import { env } from '@/lib/env';
@@ -25,6 +25,20 @@ export function payments(): CardSetup {
 export const paymentsReady = (): boolean => { try { return payments().provider !== 'off'; } catch { return false; } };
 /** The Airwallex adapter, only when Airwallex is the card processor (its confirm and webhook routes). */
 export const airwallexOnly = (): AirwallexAdapter | null => { try { const p = payments(); return p.provider === 'airwallex' ? (p.adapter as AirwallexAdapter) : null; } catch { return null; } };
+/** What became of a refund we never got an answer about: found at Airwallex, certainly not there, or not known. */
+export async function refundSent(intentId: string | null | undefined, askId: string | undefined, cents: number): Promise<Refund | 'none' | 'unknown'> {
+  const a = airwallexOnly();
+  if (!a || !intentId || !askId) return 'none';
+  try {
+    const all = await a.api.refunds({ payment_intent_id: intentId, page_size: 100 });
+    const mine = all.items.find((x) => x.metadata?.refund_ask_id === askId);
+    if (mine) {
+      const st = String(mine.status).toUpperCase();
+      return { id: mine.id, status: st === 'ACCEPTED' || st === 'SETTLED' ? 'succeeded' : st === 'FAILED' ? 'failed' : 'pending', amountCents: Math.round(Number(mine.amount) * 100), failureReason: st === 'FAILED' ? mine.failure_details?.message ?? null : null };
+    }
+    return all.has_more || all.items.some((x) => !x.metadata?.refund_ask_id && Math.round(Number(x.amount) * 100) === cents) ? 'unknown' : 'none';
+  } catch { return 'unknown'; }
+}
 /** The kit's flows reach the database through the one checked call (src/server/db.ts). */
 export const payDb: PaymentsDb = { rpc: <T>(fn: string, args?: Record<string, unknown>) => rpc<T>(fn as FnName, args ?? {}) };
 

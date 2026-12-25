@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Button, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -31,7 +31,7 @@ export function StaffReconciliation({ path }: RouteProps) {
         const owed = v.owing.reduce((s, x) => s + x.owed_cents, 0);
         const none = !v.overpaid.length && !v.cancelled_kept.length && !v.unclaimed.length && !v.not_on_bank.length && !v.unlinked && !(v.ledger_on && v.not_posted) && !v.ledger_failed && !(v.ledger_on && gap !== 0);
         return (
-          <View style={{ gap: space.m }}>
+          <Columns gap={space.m}>
             <P quiet>{`${v.open_lines} bank lines to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}</P>
             <Panel title="Paste bank lines">
               <ActForm title="Add the lines" action="bank_lines_add" onDone={reload} fields={[{ name: 'lines', label: 'Bank lines', kind: 'textarea', required: true, max: 100000, hint: 'One line each: date, amount, description' }]} />
@@ -71,7 +71,7 @@ export function StaffReconciliation({ path }: RouteProps) {
               {v.ledger_on && gap !== 0 ? <P>{`Confirmed distributor drops come to ${dollarsCents(v.distributors_owed.drops_cents)} but the books owe distributors ${dollarsCents(v.distributors_owed.books_cents)}. The books catch up within a few minutes; if it stays, check the ledger.`}</P> : null}
               {none ? <P quiet>No exceptions. Money and records agree.</P> : null}
             </Panel>
-          </View>);
+          </Columns>);
       }}
     </OpsPage>
   );

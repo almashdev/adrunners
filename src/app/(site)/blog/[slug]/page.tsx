@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { Navbar } from '@/features/site/Navbar'
 import { Footer } from '@/features/site/Footer'
@@ -68,14 +69,14 @@ export default async function BlogPostPage({
     <main>
       <Navbar />
       <PageJsonLd trail={[['Home', '/'], ['Blog', '/blog'], [post.title]]} path={`/blog/${post.slug}`} />
-      <article className="bg-white pt-32 pb-20">
-        <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+      <article className="bg-white pt-24 pb-16">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           {/* Back link */}
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm font-medium text-mid transition-colors hover:text-black"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-mid transition-colors hover:text-black"
           >
-            <span aria-hidden="true">←</span> Back to Blog
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Blog
           </Link>
 
           {/* Header */}
@@ -91,7 +92,6 @@ export default async function BlogPostPage({
                 {post.excerpt}
               </p>
             )}
-            <div className="mt-6 h-[3px] w-12 rounded-full bg-brand" />
           </header>
 
           {/* Featured image */}
@@ -118,9 +118,9 @@ export default async function BlogPostPage({
           <div className="mt-16 border-t border-border pt-8">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-brand-dark transition-colors hover:text-brand-deep"
+              className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-brand-dark transition-colors hover:text-brand-deep"
             >
-              <span aria-hidden="true">←</span> All Posts
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All Posts
             </Link>
           </div>
         </div>

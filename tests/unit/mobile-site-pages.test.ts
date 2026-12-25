@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { ViewDoc } from '@/features/mobile/view';
 import { FAQ } from '@/lib/faq';
 import type { SiteData } from '@/lib/site-types';
-import { FOOTER_LINKS, HERO_STATS, HOW_STEPS } from '@/features/site/home-copy';
+import { FOOTER_LINKS, HERO_STATS, HOW_STEPS, OFFERS } from '@/features/site/home-copy';
 import { buildPage, isNotFound, notFoundPage } from '@/server/mobile/pages/registry';
 import '@/server/mobile/pages/site';
 import { rich, steps } from '@/features/mobile/view';
-import { aboutPage, bundlesPage, cancellationPage, careersPage, contactPage, faqPage, guidePage, homePage, howPage, menuPage, partnersPage, pricingPage, privacyPage, termsPage } from '@/server/mobile/pages/site';
+import { aboutPage, bundlesPage, cancellationPage, careersPage, contactPage, deliverPage, faqPage, guidePage, homePage, howPage, menuPage, partnersPage, pricingPage, privacyPage, termsPage } from '@/server/mobile/pages/site';
 import { siteModule } from '@/server/mobile/site';
 import type { MobileCtx } from '@/server/mobile/ctx';
 import { guideBlocks } from '@/server/mobile/pages/guide-html';
@@ -15,7 +15,7 @@ import { guideBlocks } from '@/server/mobile/pages/guide-html';
 const site: SiteData = {
   settings: { phone: '(555) 010-0142', support_email: 'help@example.test', estimate_note: 'Estimates are not final.', referral_flat_cents: 2500, referral_cookie_days: 60,
     bundle_tiers: [[3, 500], [6, 1000]] as never, late_booking_tiers: [[7, 1500]] as never, late_booking_on: true, discount_cap_bp: 3000, bundle_discount_pct: 10 },
-  areas: [{ slug: 'north-test', name: 'North Test', icon: '🏘️', headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: 1.2, households: 1000, updated_at: '', runs: [], map: null }],
+  areas: [{ slug: 'north-test', name: 'North Test', icon: '🏘️', headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: 1.2, households: 1000, updated_at: '', runs: [], near: [], map: null }],
   slot_types: [], industries: [],
   rates: [{ kind: 'print_base', key: '4x9', value: 0.08 }, { kind: 'print_base', key: '5x8', value: 0.09 }, { kind: 'sides_mult', key: 'Double Sided', value: 1.2 }, { kind: 'color_mult', key: 'Full Colour', value: 1 },
     { kind: 'qty_break', key: '5000', value: 0.9 }, { kind: 'freq_mult', key: 'One-Time', value: 1 }],
@@ -29,6 +29,7 @@ describe('page builders', () => {
     ['partners', partnersPage(site), 'partners'], ['faq', faqPage(site), 'faq'], ['contact', contactPage(site), 'contact'], ['privacy', privacyPage(site), 'privacy'],
     ['terms', termsPage(site), 'terms'], ['cancellation', cancellationPage(site), 'cancellation'],
     ['careers', careersPage([{ id: 'r1', title: 'Route Lead', location: 'Toronto', type: 'Part time', summary: 'Lead a crew.', applyUrl: 'https://almash.ca/careers/r1' }], site, 'https://almash.ca/careers'), 'careers'],
+    ['deliver', deliverPage([{ id: 'r1', title: 'Route Lead', location: 'Toronto', type: 'Part time', summary: 'Lead a crew.', applyUrl: 'https://almash.ca/careers/r1' }], site, 'https://almash.ca/careers'), 'deliver'],
     ['guide', guidePage({ title: 'Guide', blurb: 'Learn.', sections: [{ slug: 'a', title: 'Start', blurb: '', html: '<section class="gd-task"><h2 class="gd-h2">Book</h2><p class="gd-p">Do <b class="gd-ui">this</b> &amp; that.</p></section>' }] }, site), 'guide'],
   ];
   it.each(docs)('%s uses kit blocks, no dashes, has a hero, a path and ends with the footer', (_n, d, route) => {
@@ -50,11 +51,17 @@ describe('page builders', () => {
   });
   it('home sections carry the ids the site links to, and the hero button scrolls to the first', () => {
     const d = homePage(site), ids = d.blocks.flatMap((b) => (b.id ? [b.id] : []));
-    expect(ids).toEqual(['how-it-works', 'why-adrunners', 'areas', 'calculator', 'contact']);
+    expect(ids).toEqual(['areas', 'how-it-works', 'why-adrunners', 'sizes', 'calculator', 'compare', 'web-support', 'questions', 'contact']);
     expect(d.blocks.filter((b) => b.t === 'section').every((b) => (b as { accent?: boolean }).accent === true)).toBe(true);
-    expect((d.blocks[0] as { ctas: Array<{ to: string }> }).ctas.map((c) => c.to)).toEqual(['/contact', '#how-it-works']);
+    expect((d.blocks[0] as { ctas: Array<{ to: string }> }).ctas.map((c) => c.to)).toEqual(['/request', '#how-it-works']);
     expect(all(d)).toContain('"to":"#calculator"');
     for (const l of all(d).match(/"to":"#[a-z-]+"/g) ?? []) expect(ids).toContain(l.slice(7, -1));
+  });
+  it('an icon key of the website never reaches the app as text, and the quick start carries dates and prices', () => {
+    const d = homePage(site);
+    expect(all(d)).not.toMatch(/"icon":"[a-z]/); expect(all(howPage(site))).not.toMatch(/"icon":"[a-z]/);
+    const q = (d.blocks.find((b) => b.t === 'custom' && (b as { key: string }).key === 'street') as unknown as { props: { quick: { areas: Array<{ slug: string; price: number; runs: unknown[] }>; qty: number } } }).props.quick;
+    expect(q.areas[0]).toMatchObject({ slug: 'north-test', runs: [] }); expect(q.areas[0]!.price).toBeGreaterThan(0); expect(q.qty).toBe(2500);
   });
   it('another page keeps "/#id" so the app opens the home page and scrolls to the section', () => {
     expect(all(pricingPage(site))).toContain('"to":"/#calculator"');
@@ -66,8 +73,9 @@ describe('page builders', () => {
     expect(d.blocks.find((b) => b.t === 'marquee')).toMatchObject({ speed: 'normal', tone: 'accent' });
     const f = d.blocks.find((b) => b.t === 'footer') as { links: Array<{ to: string }>; rows: Array<Array<{ to: string }>>; phone: string };
     expect(f.phone).toBe('(555) 010-0142');
+    expect(d.blocks.some((b) => b.id === 'web-support')).toBe(true);
     expect([...f.links, ...f.rows.flat()].map((l) => l.to)).toEqual(FOOTER_LINKS.map((l) => l.href));
-    expect(f.links.map((l) => l.to)).toContain('/#areas');
+    expect(f.rows.flat().map((l) => l.to)).toContain('/#areas');
   });
   it('quiet text is quiet, and a step with no body has no empty line', () => {
     expect(rich(['a'])).toMatchObject({ t: 'rich', quiet: true });
@@ -76,7 +84,7 @@ describe('page builders', () => {
   });
   it('the home page source imports every section the builder draws', () => {
     const s = readFileSync('src/app/(site)/page.tsx', 'utf8');
-    for (const c of ['Hero', 'ValueStrip', 'HowItWorks', 'WhyAdRunners', 'Areas', 'Calculator', 'WebSupport', 'ContactForm', 'FinalCTA', 'Footer']) expect(s).toContain(`<${c} />`);
+    for (const c of ['Hero', 'ValueStrip', 'HowItWorks', 'WhyAdRunners', 'Areas', 'Sizes', 'Calculator', 'CompareWays', 'WebSupport', 'HomeFaq', 'ContactForm', 'FinalCTA', 'Footer']) expect(s).toContain(`<${c} />`);
   });
   it('faq is the site list; bundles follow the settings; pricing reads the rate card', () => {
     expect((faqPage(site).blocks.find((b) => b.t === 'faq') as { items: unknown[] }).items).toHaveLength(FAQ.length);
@@ -96,6 +104,7 @@ describe('page builders', () => {
     const out = all(menuPage(false)), inn = all(menuPage(true));
     for (const h of ['/advertise', '/distribution', '/pricing', '/how-it-works', '/areas', '/guide', '/about', '/contact', '/sign-in']) expect(out).toContain(`"${h}"`);
     expect(out).not.toContain('"/account"'); expect(inn).toContain('"/account"'); expect(inn).not.toContain('"/sign-in"');
+    for (const l of OFFERS) expect(out).toContain(`"${l.href}"`);
     for (const l of FOOTER_LINKS.filter((l) => !l.href.includes('#') && !['/sign-in', '/request'].includes(l.href))) expect(out).toContain(`"${l.href}"`);
   });
   it('breadcrumbs open the earlier pages', () => {

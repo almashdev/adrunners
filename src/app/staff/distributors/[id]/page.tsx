@@ -1,9 +1,12 @@
 import Link from 'next/link'
+import { NotForRole } from '@/features/staff/NotForRole'
 import { notFound } from 'next/navigation'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PAYOUT_METHOD } from '@/features/partners/model'
 import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
+import { tipLine, type TipShare } from '@/features/partner/copy'
 import { dollarsCents } from '@/lib/money'
 import { Refusal } from '@/server/db'
 import { StaffDataChecks } from '@/features/staff/DataChecks'
@@ -12,8 +15,8 @@ import { door, requireStaff } from '@/server/staff'
 interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; created_at: string }
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
-interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
-interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[]; data_checks?: unknown }
+interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number; tips_cents?: number }
+interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips: TipShare[]; tips_owed_cents: number; data_checks?: unknown }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null
   airwallex: Record<string, { status: string; approved: boolean; tried: boolean; stopped: boolean; ref: string | null; error: string | null }> }
 const AWX: Record<string, string> = { pending: 'Airwallex: approved, sends within minutes', held: 'Airwallex: held', sending: 'Airwallex: sending', sent: 'Airwallex: sent', failed: 'Airwallex: failed, pay it by hand or send again', canceled: 'Airwallex: cancelled', reversed: 'Airwallex: returned by the bank' }
@@ -29,6 +32,7 @@ const DROP: Record<string, string> = { recorded: 'To confirm', confirmed: 'Confi
 export default async function DistributorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const staff = await requireStaff(`/staff/distributors/${id}`)
+  if (staff.role === 'sales') return <NotForRole title="Distributor" who="Operations and Finance" />
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
   const v = await door<View>(staff, 'staff_read', 'distributor', { id }).catch((e) => { if (e instanceof Refusal) return null; throw e })
   if (!v) notFound()
@@ -37,7 +41,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
   const admin = staff.role === 'admin', money = admin || staff.role === 'finance', ops = admin || staff.role === 'ops'
   const prepared = v.payouts.find((o) => o.status === 'prepared')
   const awx = prepared ? bv?.airwallex[prepared.id] : undefined, tried = !!awx?.tried, stopped = !!awx?.stopped, retry = tried && awx?.status === 'pending' && awx.approved && !!bv?.on
-  const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0)
+  const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0) + (prepared ? 0 : v.tips_owed_cents)
   const facts: Array<[string, string | null]> = [['Email', d.email], ['Phone', d.phone], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`],
     ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]
   return (
@@ -46,7 +50,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
       <p className="mb-2 text-sm"><Link href="/staff/distributors" className="text-brand-dark underline underline-offset-2">All distributors</Link></p>
       <Title sub={<span className="flex items-center gap-2"><Badge status={d.status === 'active' ? 'approved' : d.status} /> {dollarsCents(d.rate_per_1000_cents)} per 1,000 doors</span>}>{d.name}</Title>
       <StaffDataChecks issues={v.data_checks} who={d.name} subject="distributor" subjectId={d.id} canRemind={!!(d.email || d.payout_email)} />
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           <Panel title="Details">
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{facts.filter((f): f is [string, string] => !!f[1]).map(([k, val]) => <div key={k}><dt className={lbl}>{k}</dt><dd className="text-sm text-black break-words">{val}</dd></div>)}</dl>
@@ -71,12 +75,13 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
                   </tr>))}
               </Table>)}
           </Panel>
+          {v.tips.length > 0 && <Panel title="Tips"><ul className="space-y-1 text-sm text-black" data-testid="dist-tips">{v.tips.map((t, i) => <li key={i}>{tipLine(t, day)}</li>)}</ul></Panel>}
           <Panel title="Payouts">
             {v.payouts.length === 0 ? <Empty>No payouts yet.</Empty> : (
               <Table head={['Prepared', 'Amount', 'State', '']} label="Payouts">
                 {v.payouts.map((o) => (
                   <tr key={o.id} className="border-t border-border">
-                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.drops} drops, {o.doors.toLocaleString('en-CA')} doors, {day(o.first_drop_on)} to {day(o.last_drop_on)}</span></td>
+                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.drops} drops, {o.doors.toLocaleString('en-CA')} doors{o.tips_cents ? `, tips ${dollarsCents(o.tips_cents)}` : ''}, {day(o.first_drop_on)} to {day(o.last_drop_on)}</span></td>
                     <td className={td}>{dollarsCents(o.amount_cents)}</td>
                     <td className={td}>{o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}{o.note ? <span className="block text-xs text-mid">{o.note}</span> : null}
                       {(() => { const a = bv?.airwallex[o.id]; return a ? <span className="block text-xs text-mid" data-testid="awx-state">{awxWord(a)}{a.error ? `. ${a.error}` : ''}</span> : null })()}</td>
@@ -105,7 +110,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
                     </Act>) : <p className="text-sm text-mid">An Admin sends the money by hand and records it here.</p>}
                 </>
               ) : toPay > 0 ? (
-                <Act action="distributor_payout_prepare" hidden={{ id: d.id }} label={`Prepare a payout of ${dollarsCents(toPay)}`} className="space-y-2"><p className="text-xs text-mid">An Admin gets a To-do to send it. Nothing is sent by the site.</p></Act>
+                <Act action="distributor_payout_prepare" hidden={{ id: d.id }} label={`Prepare a payout of ${dollarsCents(toPay)}`} className="space-y-2"><p className="text-xs text-mid">{v.tips_owed_cents ? `Includes ${dollarsCents(v.tips_owed_cents)} of tips. ` : ''}An Admin gets a To-do to send it. Nothing is sent by the site.</p></Act>
               ) : <p className="text-sm text-mid">No confirmed drop to pay.</p>}
             </Panel>)}
           {bv && (
