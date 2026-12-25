@@ -95,7 +95,9 @@ A slot booked without artwork opens the To-do "Artwork missing".
 6. A balance still owed after the pay-by date is chased once a week by email and text, and opens a To-do for you.
 7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself. A slot paid in two parts needs a refund for each part: the To-do stays until both are asked for. Cancelling a paid slot yourself opens the same To-do.
 8. A payment that came by e-Transfer, cheque or cash is refunded the same way, but a person sends the money: an Admin sends it, then presses **Record it as sent** on the booking.
-9. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it.
+9. An advertiser can say they sent an e-Transfer. You get a To-do, and it shows on **Reconciliation** under **e-Transfers to check**. Look for the money at the bank, then press **It is in the bank**: that records the payment and books the slot. Not there? Press **Not found, tell them**. A pasted bank line with the same amount can be matched to it too.
+10. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it.
+11. Recording, sending, refunding or approving money needs your second sign-in step from the last 15 minutes. If it is older, press **Confirm with your second step**. You come back to the same page. Check what you typed, then press the button again.
 
 ### Tips
 
@@ -134,7 +136,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 2. Pick a view: **Trial balance**, **Profit and loss**, **Balance sheet**, **General ledger**, **GST/HST return** (by CRA line), **Payouts owed** or **Manual entries**. Press **Download CSV** or **Download PDF** to send a view to the accountant.
 3. For what the platform does not post itself (bank fees, bills with no print order, distributor pay, HST paid on bills, a remittance to the CRA), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
 4. A mistake is never edited. Use **Reverse a manual entry** with its entry number, then post the right one.
-5. On the 1st you get last month's statement by email. Check it against the bank and Stripe statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
+5. On the 1st you get last month's statement by email. Check it against the bank and Airwallex statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
 6. A payment that no slot booking claims waits in Unallocated payments until you move it with a manual entry. If an event cannot be posted, a To-do opens for Finance with the reason.
 
 > Watch out: Printing and distribution are booked by the share set in Settings (Payments, accounting). Confirm it with your accountant before the first month is closed.
@@ -208,6 +210,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 1. On the 20th a plan for the next month is written for each channel and you get an alert. Open **Content**.
 2. Read each post. Change the words if you like, then press **Approve**, or **Reject** with a reason so the next plan is better.
 3. Post an approved one yourself on its day, then press **Mark as posted**. A post that is not approved cannot be marked posted.
+4. While our web address is being set up, a line at the top says so: captions show without a link, and posts wait and cannot be approved. You can still edit them. The link comes back by itself.
 
 ## Details to fix, advertisers and merging {#advertisers}
 > blurb: Find an advertiser, see their account, fix a duplicate.
@@ -222,6 +225,19 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 1. Open **Email choices**. Access, site health and money emails always come. The daily digests and the content plan are yours to switch off.
 2. Choose **At once**, **One email a day** or **One email a week** and press **Save my choices**.
+3. For alerts on this computer or phone, press **Turn on alerts** under **Alerts in this browser** and allow them when the browser asks. A new lead, a missed call, a text, a payment or a task then shows even with AdRunners closed. Alerts that are not urgent wait until your quiet hours end.
+4. Press **Send a test alert** to see one. On an iPhone, add AdRunners to your Home Screen first; the card shows how.
+5. If a box says **Alerts stopped in this browser**, press **Turn on alerts** again. On a shared computer, press **Turn off in this browser** before you sign out.
+
+## AdRunners on your Home and Lock Screen {#widget}
+> blurb: The next run and what waits for your role.
+
+1. Install the app and sign in. On an iPhone, hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and pick AdRunners. On Android, hold an empty spot, tap Widgets and pick AdRunners.
+2. The widget shows the next run and what waits for your role: late routes, new slot requests, approvals or To dos. Tap a line to open it.
+3. A distributor's widget shows their routes. While a route is open, a card with a clock stands on their Lock Screen and in the Dynamic Island until the route is finished.
+4. Hold the AdRunners icon to go straight to the pages of your role.
+
+> Good to know: A Lock Screen is public. The widget and the card show request numbers, counts and days, never a name, an address or an amount.
 
 ## Work your leads {#leads}
 > blurb: Every form on the site in one list.
@@ -235,7 +251,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 ## Your own page (Sales) {#my-page}
 > blurb: A page on the web with your name, what you sell and a form that comes to you.
 
-1. Open **My page** under **Sales**, on the website or in the app. Add your name, a headline and a few lines about you, then pick a page address. It is on adrunners.ca/p/ and stays yours.
+1. Open **My page** under **Sales**, on the website or in the app. Add your name, a headline and a few lines about you, then pick a page address. It stays yours. The full address shows on the page. While our web address is being set up, a line says so instead, and there is nothing to share yet.
 2. Add a photo, and tick the areas and runs you sell. A run that is full or over leaves the page by itself.
 3. Press **Save**, then **Publish**. Before that only you can see it. **Unpublish** hides it at any time, and you need it to change the address.
 4. Share the address. When someone writes from your page, the lead is yours and you get an email. When someone opens your page and then asks for a slot or a quote, within the days an Admin set, the request is yours too and says **Came through a staff page**.
@@ -243,10 +259,25 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 6. With Pro, type your domain and press **Save the domain**. Add the two records it shows where you bought the domain. We check every few minutes, and the page opens there when both are in place.
 7. When an Admin takes your page down, the reason is on **My page**. Fix it and ask for the page to be allowed again.
 
+## Documents to sign (Sales, Operations and Admin) {#documents}
+> blurb: Send a PDF, get it back filled in and signed.
+
+Open **Records**, then **Documents to sign**. Sales send to advertisers, Operations to distributors and print partners. Both can also send to a name and an email.
+
+1. Pick the PDF (up to 15 MB and 60 pages), check the title, and find who signs. Press **Upload and find the places**.
+2. The tool marks the places it found: form fields, lines to fill in, signature, date. Check each one. Drag a place to move it, drag its corner to size it, or press **Add** for a new one.
+3. Press a place to say who fills it in. Green places are ours: write the value before you send. The name, the date and the initials fill themselves in when the person signs.
+4. If someone must act once it is signed, write it under **What we must do once it is signed**. It becomes a To do. Leave it empty if nobody must act.
+5. Press **Send to be signed**. The person gets an email with a private link, fills in their places and signs on a phone or a computer.
+
+The list shows **Sent**, **Opened**, **Signed**, **Withdrawn** or **Link expired**. On the page of a document you can send one reminder a day, copy the link, or withdraw it. A withdrawn link stops at once. To change a document that is sent, withdraw it, then press **Change it and send again**.
+
+Both sides get the signed PDF. Its last page is the certificate: who signed, when and how. Nobody can change or delete a signed document. In the phone app you see the list, remind, withdraw and open the signed PDF.
+
 ## Your To-dos {#todos}
 > blurb: Automatic and your own.
 
-1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back) close themselves when the work is done.
+1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back, balance owed, paid but not booked) close themselves when the work is done or the reason ends.
 2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.
 3. Press **Done** when you finish one. A To-do that names a role is closed by that role or an Admin.
 
@@ -303,6 +334,8 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 2. **Texts and calls** has one thread per phone number. Write in the box and press **Send text**. Your first name is added at the end.
 3. A missed call from a number we know opens the To-do "Call back". It closes itself when you text or reach them.
 4. If a person texts STOP, they get no more marketing texts from any Almash business. You can still answer a question about their request.
+5. A person who sends us their phone number gets one text that says we got their message, at most once a day. It never closes a To-do: you still call or write.
+6. A text you send that does not go out within 2 hours is marked **not sent** in the thread and you get an alert. Call or email instead. An automatic text that late is dropped.
 
 > Note: Finance staff read threads but do not send texts.
 
@@ -311,7 +344,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 
 1. **Visitors** (Sales and Admin) opens with a map of the site. A dot is a visitor, a ring is a lead and a dot in a ring is a slot request. Press one, or its line in the list, to see the place, the page and a button to the record. A place is the area a connection reports, to about 1 km, never an address. **World** shows people outside Ontario, and **Full screen** suits a TV.
 2. Under the map is what each visitor did in the last 24 hours, and **Lens**: clicks, heat maps and replays of people who chose **OK** in the cookie notice.
-3. **Alerts** shows new requests and leads for you. Press **Mark all as read** when you have seen them.
+3. **Alerts** shows new requests and leads for you, under **Unread** and **All**. Opening an alert, or the page it points at, marks it read. Press **Mark all as read** to clear the rest.
 4. See something wrong? Press **Report a bug** (at the top on a computer, at the foot on a phone), say what happened, choose how bad it is and send it. In the app, open **More** and press **Report a problem**.
 
 ## If something goes wrong {#trouble}

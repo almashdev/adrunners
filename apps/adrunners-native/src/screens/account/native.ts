@@ -3,6 +3,7 @@
 import { Platform } from 'react-native';
 import { API_BASE, BUILD, getToken } from '../../session';
 import { BRAND } from '../../brand';
+import { uploadForm } from '../../upload';
 
 const base = () => API_BASE;
 const build = () => String(BUILD);
@@ -49,17 +50,17 @@ export async function pickArtwork(from: 'library' | 'camera' | 'files'): Promise
   return { uri: a.uri, name: a.fileName ?? `artwork.${type === 'image/png' ? 'png' : 'jpg'}`, type, size: a.fileSize };
 }
 
-/** Send one artwork file for a slot booking (multipart, with the member's token). The server runs the same checks as the site. */
-export async function uploadArtwork(bookingId: string, f: Picked): Promise<{ ok: boolean; message: string }> {
-  const body = new FormData();
-  body.append('booking_id', bookingId);
-  body.append('file', { uri: f.uri, name: f.name, type: f.type } as unknown as Blob);
+/** Send one artwork file for a slot booking (multipart, with the member's token). Three tries; the server runs the same checks as the site. */
+export async function uploadArtwork(bookingId: string, f: Picked, onProgress?: (pct: number) => void): Promise<{ ok: boolean; message: string; again: boolean }> {
+  const body = () => {
+    const d = new FormData();
+    d.append('booking_id', bookingId);
+    d.append('file', { uri: f.uri, name: f.name, type: f.type } as unknown as Blob);
+    return d;
+  };
   const token = await getToken();
-  try {
-    const r = await fetch(`${base()}/artwork`, { method: 'POST', headers: { accept: 'application/json', [BRAND.buildHeader]: build(), ...(token ? { authorization: `Bearer ${token}` } : {}) }, body });
-    const j = (await r.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-    return j?.ok ? { ok: true, message: 'Uploaded. Thank you.' } : { ok: false, message: j?.error ?? 'The upload did not finish. Try again.' };
-  } catch { return { ok: false, message: 'No connection. Check your signal and try again.' }; }
+  const r = await uploadForm(BRAND.site, `${base()}/artwork`, { accept: 'application/json', [BRAND.buildHeader]: build(), ...(token ? { authorization: `Bearer ${token}` } : {}) }, body, 'artwork', onProgress);
+  return { ok: r.ok, message: r.ok ? 'Uploaded. Thank you.' : r.message, again: r.again };
 }
 
 /** An image the server gives to anyone holding the link in its address. */

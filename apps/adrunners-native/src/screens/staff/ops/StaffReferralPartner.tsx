@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { BRAND } from '../../../brand';
+import { ADDRESS_SOON } from '../../../brand';
 import { go } from '../../../nav';
 import { Button, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
@@ -12,7 +12,7 @@ import { centsToDollars, dollarsCents, FEE_STATE, opts, PARTNER_KINDS, partnerSt
 
 interface Partner { id: string; kind: string; status: string; business_name: string; contact_name: string | null; email: string | null; phone: string | null; city: string | null
   payout_method: string; payout_email: string | null; rate_kind: 'flat' | 'percent'; flat_cents: number; rate_bp: number; code: string; source: string; signup_note: string | null; staff_note: string | null
-  rate_text: string; has_link: boolean; created_at: string; decided_at: string | null; decided_by_name: string | null }
+  rate_text: string; link: string | null; has_link: boolean; created_at: string; decided_at: string | null; decided_by_name: string | null }
 interface Earning { id: string; kind: 'earning' | 'clawback'; status: string; base_cents: number; amount_cents: number; reason: string | null; payout_id: string | null; taken_back: boolean; booking_id: string; number: string; advertiser: string | null }
 interface Payout { id: string; status: string; amount_cents: number; method: string | null; reference: string | null; paid_on: string | null; created_at: string; note: string | null; fees: number }
 interface View0 { partner: Partner; earnings: Earning[]; slots_no_fee: Array<{ booking_id: string; number: string }>; payouts: Payout[] }
@@ -30,10 +30,10 @@ export function StaffReferralPartner({ params }: RouteProps) {
           <Columns gap={space.m}>
             <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(p.status)} /></View>
             <Panel title={p.business_name}>
-              <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code], ['Link', `${BRAND.domain}/r/${p.code}`], ['Rate', p.rate_text],
+              <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code], ['Link', p.link ? p.link.replace(/^https?:\/\//, '') : ADDRESS_SOON], ['Rate', p.rate_text],
                 ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`], ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]} />
               {p.signup_note ? <P>{p.signup_note}</P> : null}
-              {p.status === 'active' ? <FileButton label="Download the flyer with the QR code (PDF)" path={FILES.flyer(p.id)} filename={`adrunners-flyer-${p.code.toLowerCase()}.pdf`} /> : null}
+              {p.status === 'active' && p.link ? <FileButton label="Download the flyer with the QR code (PDF)" path={FILES.flyer(p.id)} filename={`adrunners-flyer-${p.code.toLowerCase()}.pdf`} /> : null}
             </Panel>
             <Panel title="Fees">
               {v.earnings.length === 0 ? <P quiet>No fees yet. A fee starts when a slot request with this partner's code arrives.</P> : v.earnings.map((e) => (

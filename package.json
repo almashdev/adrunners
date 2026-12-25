@@ -9,7 +9,7 @@
   "scripts": {
     "predev": "npm run -s prebuild",
     "dev": "next dev --port 3104",
-    "prebuild": "node node_modules/@almash/kit/bin/live-map-assets.mjs public",
+    "prebuild": "node node_modules/@almash/kit/bin/live-map-assets.mjs public && node scripts/vendor-pdfjs.mjs",
     "build": "next build",
     "start": "next start --port 3104",
     "typecheck": "tsc --noEmit",
@@ -28,14 +28,15 @@
     "check:migrations": "node scripts/check-migrations.mjs",
     "check:agents": "node node_modules/@almash/kit/bin/agents-sql.mjs --check",
     "check:registry": "node node_modules/@almash/kit/bin/check-notification-registry.mjs",
+    "check:notifications": "node node_modules/@almash/kit/bin/notification-map.mjs",
     "smoke": "node --experimental-strip-types --no-warnings scripts/smoke.ts",
-    "check": "npm run check:text && npm run -s check:checkin-wording && npm run check:design && npm run -s learn:check && npm run -s check:old-features && npm run check:migrations && npm run -s check:agents && npm run lint && npm run typecheck && npm run test:unit && npm run test:db && npm run build && npm run smoke",
+    "check": "npm run check:text && npm run -s check:checkin-wording && npm run check:design && npm run -s check:notifications && npm run -s learn:check && npm run -s check:old-features && npm run check:migrations && npm run -s check:agents && npm run lint && npm run typecheck && npm run test:unit && npm run test:db && npm run build && npm run smoke",
     "db:types": "node scripts/db-types.mjs",
     "lighthouse": "node --experimental-strip-types --no-warnings scripts/lighthouse.ts",
     "e2e": "node --experimental-strip-types --no-warnings scripts/e2e.ts"
   },
   "dependencies": {
-    "@almash/kit": "github:almashdev/almash#kit-v0.60.3",
+    "@almash/kit": "github:almashdev/almash#kit-v0.66.1",
     "date-fns": "4.1.0",
     "lucide-react": "^0.564.0",
     "next": "16.4.6",
@@ -56,10 +57,19 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.4.6",
+    "pdfjs-dist": "4.10.38",
     "postcss": "^8.5",
     "tailwindcss": "^4.2.0",
     "tw-animate-css": "1.3.3",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
-  }
+  },
+  "browserslist": [
+    "chrome >= 80",
+    "edge >= 80",
+    "firefox >= 78",
+    "safari >= 13.1",
+    "ios_saf >= 13.4",
+    "samsung >= 13"
+  ]
 }

@@ -36,7 +36,7 @@ export function ActionBar() {
   return (
     <div className="abar" data-on={on || undefined} aria-hidden={!on} inert={!on} data-testid="action-bar">
       <p className="min-w-0 flex-1 text-sm leading-tight text-white/75"><span className="block truncate font-semibold text-white">{run ? `Next run ${calendarDay(run.run_date).replace(/, \d+$/, '')}` : 'Pick your area'}</span>{run && best ? <span className="block truncate">{best.name}, {run.open_slots} slots left</span> : 'See open dates'}</p>
-      <Link href={requestHref({ area: best?.slug, run: run?.id })} className="btn btn--primary btn--sm group inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-xl bg-brand-dark px-5 font-semibold text-white">Request a slot<Arrow /></Link>
+      <Link href={requestHref({ area: best?.slug, run: run?.id })} className="btn btn--primary btn--sm group inline-flex min-h-[48px] min-w-0 items-center gap-2 rounded-xl bg-brand-dark px-5 font-semibold text-white">Request a slot<Arrow /></Link>
     </div>
   )
 }

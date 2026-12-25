@@ -5,6 +5,7 @@ import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
 import { ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
 import { TipCard } from '@/features/pay/TipCard'
+import { transferWords, type Told } from '@/features/pay/transfer-words'
 import { codeKept } from '@/features/site/pages-copy'
 import { DeliveryProof } from '@/features/routes/DeliveryProof'
 import { btn, card, h2, Page } from '@/features/site/Page'
@@ -22,7 +23,7 @@ import { walletReady } from '@/server/wallet'
 interface Mine { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string; own_prints: boolean
   quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; proof_note: string | null
   terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ code: string; at: string }>
-  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number; etransfer: Told | null
   campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
@@ -44,6 +45,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   const terms = toBlocks(agreement?.body ?? '').map((b, i) => b.t === 'title' ? null : b.t === 'h' ? <h3 key={i} className="pt-2 font-semibold">{b.text}</h3> : b.t === 'li' ? <p key={i} className="pl-3">{b.text}</p> : <p key={i}>{b.text}</p>)
   const saved = r.saved_card?.last4 ? `${cap(r.saved_card.brand)} ending ${r.saved_card.last4}` : null
   const open = !['cancelled', 'delivered'].includes(r.status)
+  const told = r.balance_cents > 0 ? transferWords(r.etransfer) : null
   const waiting = r.changes.some((c) => c.status === 'waiting')
   const quoteOpen = r.quote_open
   const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', (r.own_prints && OWN_WORDS[r.status]) || (WORDS[r.status] ?? r.status)], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
@@ -84,6 +86,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <p className="mt-3 text-sm text-mid">{codeKept(r.promo_code)}</p> : null}
               {quoteOpen && <PromoForm token={token} code={r.promo_code} />}
               {r.terms_signed && r.paid_at && <p className="mt-3 text-sm text-mid">You signed the advertising terms. The signed copy is under Documents in <Link href="/account#documents" className="underline">your account</Link>.</p>}
+              {told && <p role="status" data-testid="transfer-told" className="mt-3 text-sm font-semibold text-black">{told.message}</p>}
               {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <p role="status" className="mt-3 text-sm font-semibold text-black">We have your payment. A person on our team confirms your slot and writes to you.</p> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} />
                 : ['requested', 'quoted'].includes(r.status) && !r.paid_at ? <p className="mt-3 text-sm text-mid">This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</p> : null}
             </section>

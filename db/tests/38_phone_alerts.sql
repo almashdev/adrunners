@@ -2,6 +2,7 @@
 -- phones; the sender takes what is due and records sent, gone and refused.
 select test.suite('38 phone alerts');
 insert into app.advertiser (id, business_name, contact_name, email, auth_user_id) values (test.id('adv:pa'), 'Alert Plumbing', 'Al Ert', 'pa-adv@example.test', '00000000-0000-0000-0000-0000000038a1');
+insert into app.notify_profile (who, quiet_on) values (app.nwho('advertiser', 'pa-adv@example.test'), false); -- so the answer does not depend on the clock (quiet hours: 99_web_push)
 select app.push_device_save('00000000-0000-0000-0000-0000000038a1', repeat('p', 40), 'ios', 'Al phone');
 select app.push_device_save('00000000-0000-0000-0000-0000000038a1', repeat('q', 40), 'android', 'Al old phone');
 select app.push_device_remove('00000000-0000-0000-0000-0000000038a1', repeat('q', 40));

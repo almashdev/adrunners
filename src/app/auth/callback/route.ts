@@ -30,5 +30,6 @@ export async function GET(req: Request) {
   const r = await a.exchange(code, verifier);
   if (!r.ok) { await refused(`exchange: ${r.reason} ${r.message}`); return to('/sign-in?why=google'); }
   try { await startAccountSession(r.value); } catch { return to('/sign-in?why=google'); }
-  return to(safeNext(url.searchParams.get('next') ?? '', '/account'));
+  // twice: a path that turns into another site's address only once it is tidied ("/.//name") is caught the second time
+  return to(safeNext(safeNext(url.searchParams.get('next') ?? '', '/account'), '/account'));
 }

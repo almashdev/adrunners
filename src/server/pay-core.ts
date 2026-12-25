@@ -87,3 +87,17 @@ export async function settleLink(link: string): Promise<PayCore> {
     return r.ok ? { ok: true, message: '' } : { ok: false, message: r.reason === 'held' ? 'Your payment came in after this link closed. It is safe with us: a person books your slot or sends it back today.' : r.message };
   } catch (e) { return { ok: false, message: said(e, 'The payment could not be confirmed. Nothing was charged twice: try again.') }; }
 }
+
+/** Cards are off, so the pay page asks for an Interac e-Transfer. */
+export function cardsOff(): boolean {
+  try { return payments().provider === 'off'; } catch { return true; }
+}
+
+/** "I sent an e-Transfer" (0108): what the advertiser says, kept once for Finance to check. It never counts as paid. */
+export async function tellTransfer(link: string, t: { amount: string; bankReference: string }): Promise<PayCore> {
+  if (!cardsOff()) return { ok: false, message: 'Card payments are on. Pay by card on this page.' };
+  try {
+    await rpc('etransfer_sent', { p: { token_sha256: await linkTokenHash(link), amount: t.amount, bank_reference: t.bankReference } });
+    return { ok: true, message: 'Thank you. We check the bank and write to you as soon as your money is in.' };
+  } catch (e) { return { ok: false, message: said(e, 'That did not send. Try again in a moment.') }; }
+}

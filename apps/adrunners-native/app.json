@@ -3,7 +3,7 @@
     "name": "AdRunners",
     "slug": "adrunners",
     "scheme": "adrunners",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -209,6 +209,17 @@
       ]
     },
     "plugins": [
+      [
+        "@almash/kit/native-app/glance-plugin",
+        {
+          "name": "AdRunners",
+          "description": "Your next drop and what needs you today.",
+          "symbol": "megaphone.fill",
+          "brand": "#1872AD",
+          "back": "#172027"
+        }
+      ],
+      "expo-quick-actions",
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
       [

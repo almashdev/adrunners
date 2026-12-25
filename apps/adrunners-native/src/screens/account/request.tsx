@@ -162,6 +162,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <P quiet>{`Your repeat advertiser saving takes off as much as the code ${r.promo_code} or more, so the code is not used here.`}</P> : null}
           {quoteOpen ? <PromoForm token={token} code={r.promo_code} onDone={m.load} /> : null}
           {r.terms_signed && r.paid_at ? <P quiet>You signed the advertising terms. The signed copy is under Documents in your account.</P> : null}
+          {r.told ? <Note kind={r.told.waiting ? 'ok' : 'warn'}>{r.told.message}</Note> : null}
           {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <Note kind="ok">We have your payment. A person on our team confirms your slot and writes to you.</Note> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} />
             : ['requested', 'quoted'].includes(r.status) && !r.paid_at ? <P quiet>This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</P> : null}
           <FileButton title={r.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'} path={`/my-request/${token}/receipt`} filename={`${r.number}.pdf`} signedIn={false} />
@@ -207,6 +208,27 @@ export function MyRequestScreen({ path, params }: RouteProps) {
   return <MyRequest token={params.token ?? ''} sent={queryOf(path).sent === '1'} />;
 }
 
+/** "I sent an e-Transfer": the amount and the bank's reference go to Finance, who look for the money. */
+function TransferSent({ link, amount, onDone }: { link: string; amount: string; onDone: () => void }) {
+  const [sum, setSum] = useState(amount); const [ref, setRef] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  async function send() {
+    setBusy(true); setSaid(null);
+    const r = await acct.transferSent(link, sum, ref);
+    setBusy(false);
+    setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error });
+    if (r.ok) { success(); onDone(); }
+  }
+  return (
+    <View style={{ gap: space.s }}>
+      <P>Already sent it? Tell us and we look for it right away.</P>
+      <Field label="Amount you sent, dollars" value={sum} onChangeText={setSum} keyboardType="decimal-pad" maxLength={12} />
+      <Field label="Bank reference number (optional)" value={ref} onChangeText={setRef} autoCapitalize="characters" maxLength={40} />
+      <Says said={said} />
+      <Button title="I sent an e-Transfer" onPress={send} busy={busy} disabled={!sum.trim()} />
+    </View>
+  );
+}
+
 /** The card page of a pay link. The card is typed into the payment provider's own native sheet: AdRunners never sees it. */
 export function PayScreen({ params }: RouteProps) {
   const link = params.token ?? '';
@@ -224,6 +246,7 @@ export function PayScreen({ params }: RouteProps) {
     setBusy(false);
     if (done.ok) { success(); v.load(); } else setSaid({ kind: 'bad', text: done.error });
   }
+  const tell = d.tell ? <>{d.told ? <Note kind={d.told.waiting ? 'ok' : 'warn'}>{d.told.message}</Note> : null}{d.told?.waiting ? null : <TransferSent link={link} amount={(d.total_cents / 100).toFixed(2)} onDone={v.load} />}</> : null;
   if (d.plan) return <PlanPay d={d} total={total} reload={v.load} pay={pay} busy={busy} said={said} />;
   const rows: Array<[string, string | null]> = [['Request', d.number], ['Area', d.area], ['Run date', d.run_date ? longDate(d.run_date) : null], ['Slot', d.slot_type ?? null], ['Doors', d.quantity ? d.quantity.toLocaleString('en-CA') : null],
     ['Price', d.quote_cents ? money(d.quote_cents) : null], ['HST', d.tax_cents ? money(d.tax_cents) : null], ['Already paid', d.paid_before_cents ? `-${money(d.paid_before_cents)}` : null], [d.tip ? 'Your tip' : d.paid_before_cents ? 'Left to pay' : 'Total', total]];
@@ -237,13 +260,14 @@ export function PayScreen({ params }: RouteProps) {
       ) : d.mode === 'held' ? (
         <Section><P>Your payment of {total} came in after this link closed, so the slot is not booked yet. Your money is safe. A person books your slot or sends the money back, and writes to you either way.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
       ) : d.mode === 'closed' ? (
-        <Section><P>This payment link is no longer open. Start again from your request.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
+        <Section><P>This payment link is no longer open. Start again from your request.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} />{tell}</Section>
       ) : (
         <Section title={d.mode === 'etransfer' ? 'Interac e-Transfer' : 'Card'}>
           {d.mode === 'card' ? <><P quiet>Your card details open in our payment provider's secure form when you press the button.</P><Says said={said} /><Button title={`Pay ${total}`} onPress={pay} busy={busy} /></>
             : d.mode === 'etransfer' && d.etransfer ? (<>
               <Note kind="warn">Card payments are paused for a short while. {d.tip ? 'Send your tip' : 'Pay for your slot'} by Interac e-Transfer instead.</Note>
               {d.etransfer.steps ? d.etransfer.steps.map((s, i) => <P key={s}>{`${i + 1}. ${s}`}</P>) : <P>Write to {d.etransfer.email} with {d.etransfer.reference} and we will send you a way to pay. Nothing has been charged.</P>}
+              {tell}
             </>) : <Note kind="bad">The card form could not be shown. Pull down to reload in a moment.</Note>}
           {d.mode === 'etransfer' ? null : <P quiet>Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</P>}
         </Section>)}

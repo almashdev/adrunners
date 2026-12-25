@@ -10,7 +10,7 @@ import { Refusal, rpc } from '../db';
 import { readJson } from '../request';
 import { siteData } from '../site';
 import { door, ROLE_LABEL, type Role } from '../staff';
-import { ACTIONS, runAct, runBankPaste, runRefund, type Fields } from '../staff-act';
+import { ACTIONS, runAct, runBankPaste, runRefund, type ActState, type Fields } from '../staff-act';
 import type { MobileModule } from './ctx';
 import { doorStaff, endStaffToken, exchangeStaffCode } from './staff-auth';
 
@@ -72,7 +72,7 @@ export const staffModule: MobileModule = async (ctx) => {
       if (!b) return ctx.fail('That could not be read.', 'bad_request', 400);
       // every string but a bank paste is cut as the site's forms cut it
       const p = b.name === 'bank_lines_add' ? b.p : Object.fromEntries(Object.entries(b.p).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 4000) : v]));
-      let r: { ok: boolean; message: string };
+      let r: ActState;
       // setting_set: the site's form sends the setting's type as _kind; the app sends it as kind
       if (Object.hasOwn(ACTIONS, b.name)) r = await runAct(ds, b.name, fields(p, b.name === 'setting_set' ? { _kind: String(p.kind ?? 'string') } : {}));
       else if (b.name === 'refund_ask' || b.name === 'refund_decide' || b.name === 'refund_retry') r = await runRefund(ds, fields(p, { _action: b.name }));
@@ -84,7 +84,7 @@ export const staffModule: MobileModule = async (ctx) => {
         try { await door(ds, 'staff_do', b.name, q); r = { ok: true, message: 'Saved.' }; }
         catch (e) { r = { ok: false, message: said(e) ?? 'That did not save. Try again in a moment.' }; }
       } else return ctx.fail('That action is not available.', 'not_found', 404);
-      return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
+      return r.ok ? ctx.ok({ message: r.message }) : r.stepUp ? ctx.fail(r.message, 'step_up', 403) : ctx.fail(r.message, 'refused', 422);
     }
     default: return null;
   }

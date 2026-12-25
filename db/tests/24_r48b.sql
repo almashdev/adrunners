@@ -122,6 +122,7 @@ select test.eq('source labels read in plain words', app.source_label('{}'::jsonb
 select test.eq('a tagged source comes first', app.source_label('{"source": "newsletter", "medium": "cpc"}'::jsonb, 'https://www.google.com/'), 'Newsletter ads');
 
 -- ---------------------------------------------------------------- 6. the social calendar
+update app.setting set value = '"https://own.example.test"' where key = 'site_origin';   -- without an address of our own nothing is approved (99_own_address)
 select test.ok('a plan makes posts', app.social_plan_make(date_trunc('month', current_date + interval '1 month')::date) > 20);
 select test.ok('a second plan for the month makes none', app.social_plan_make(date_trunc('month', current_date + interval '1 month')::date) = 0);
 select test.ok('every post starts as a draft', (select bool_and(status = 'draft') from app.social_plan_post));
@@ -147,6 +148,7 @@ select pg_temp.d('a1', 'staff_do', 'social_act', jsonb_build_object('do', 'appro
 select test.eq('approve all leaves no draft', (select count(*)::int from app.social_plan_post where month = date_trunc('month', current_date + interval '1 month')::date and status = 'draft'), 0);
 select test.ok('TikTok posts are videos, each post has a time', (select bool_and(format = 'video') from app.social_plan_post where channel = 'tiktok') and (select bool_and(post_time is not null) from app.social_plan_post));
 update app.setting set value = jsonb_set(value, '{enabled}', 'false') where key = 'social';
+update app.setting set value = '"https://adrunners.ca"' where key = 'site_origin';
 select test.eq('a switched-off plan makes nothing', app.social_job((date_trunc('month', current_date) + interval '27 days')::date) ->> 'made', '0');
 update app.setting set value = jsonb_set(value, '{enabled}', 'true') where key = 'social';
 

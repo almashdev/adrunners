@@ -17,10 +17,10 @@ export async function Areas() {
         {site.areas.map((a, n) => {
           const run = nextRun(a)
           return (
-            <li key={a.slug} className="rv lift relative flex flex-col rounded-2xl border border-black/10 bg-white p-4 sm:p-5" style={{ ['--i' as string]: n % 3 }}>
-              <div className="flex items-start gap-4">
+            <li key={a.slug} className="rv lift @container relative flex flex-col rounded-2xl border border-black/10 bg-white p-4 sm:p-5" style={{ ['--i' as string]: n % 3 }}>
+              <div className="flex items-start gap-4 @max-[14rem]:flex-wrap @max-[14rem]:justify-between">
                 {run ? <DateTile iso={run.run_date} /> : <IconTile name="calendar" />}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 @max-[14rem]:order-last @max-[14rem]:basis-full">
                   <h3 className="font-display text-xl font-extrabold text-black"><Link href={`/areas/${a.slug}`} className="underline-offset-4 hover:underline">{a.name}</Link></h3>
                   <p className="text-sm text-mid">{run ? runDate(run.run_date) : 'Next date to be set'}</p>
                 </div>
@@ -35,7 +35,7 @@ export async function Areas() {
           )
         })}
         <li className="rv flex flex-col justify-between rounded-2xl border border-dashed border-black/25 p-5" style={{ ['--i' as string]: site.areas.length % 3 }}>
-          <div className="flex items-start gap-4"><IconTile name={AREAS_MORE.icon} /><div><h3 className="font-display text-xl font-extrabold text-black">{AREAS_MORE.name}</h3><p className="text-sm text-mid">{AREAS_MORE.sub}</p></div></div>
+          <div className="flex items-start gap-4"><IconTile name={AREAS_MORE.icon} /><div className="min-w-0"><h3 className="font-display text-xl font-extrabold text-black">{AREAS_MORE.name}</h3><p className="text-sm text-mid">{AREAS_MORE.sub}</p></div></div>
           <p className="mt-4 text-sm text-mid">{AREAS_NOTE}</p>
           <Link href="/contact" className="group mt-3 inline-flex min-h-[44px] items-center gap-2 font-semibold text-brand-dark"><span className="underline underline-offset-4">Ask about your area</span><Arrow /></Link>
         </li>

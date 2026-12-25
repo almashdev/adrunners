@@ -25,7 +25,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 9. Email: staff digests on or off for the morning email and your end-of-day summary.
 10. Card payments switch on once the card processor's keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
 11. Accounting: the share of a slot price booked as printing (the rest is distribution), the card fee booked on each card payment, and the monthly statement email to Finance on or off. Finance and Admin use the **Accounting** page for the books.
-12. **Addresses on another domain** shows at the top only when a saved address (website, support, sender, staff alert, e-Transfer) names a domain this site does not run on. Press the button beside each one to change it, once the new email address works.
+12. **Addresses on another domain** shows at the top only when a saved address (website, support, sender, staff alert, e-Transfer) names a domain this site does not run on. Press the button beside each one to change it, once the new email address works. **Website address** is the one that brings back links, QR codes and the content calendar after a move: change it first.
 13. Tips: on or off, the percentages offered, the salesperson's share (the distributors get the rest), and the smallest and largest tip.
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
@@ -118,6 +118,7 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 1. **Promo codes**: type the code, what it gives, a percent or dollars off, the last day and the most uses, then **Make the code**. **Switch off** stops a code at once; paid slots keep their discount.
 2. The advertising terms advertisers sign are a published version that never changes. A new version needs the lawyer's text: ask Claude to publish it and to change the terms version in Settings. Signed copies stay with the version signed.
 3. Payment limits: Finance can record up to $5,000 per payment made another way and an Admin up to $20,000. Owners have no limit.
+4. The setting "Days a link to sign a document works" in Settings (14 when you start, 90 at most) sets how long the link in a **Documents to sign** email opens. You see every document there, for all desks. The steps are in the staff guide.
 
 ## Publish updated terms {#terms}
 > blurb: One click for every advertiser or every staff member, logged.
@@ -134,6 +135,7 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 3. **Turn Airwallex payouts on** under **Bank account** on any distributor switches it on for everyone. If the server has no Airwallex key, the site switches it off again by itself.
 4. On a prepared payout, press **Send it through Airwallex**. The site sends it within minutes and records it as paid when Airwallex confirms; the distributor gets the usual email.
 5. Hand payment stays the fallback: when it is off, the account is not verified or Airwallex fails, use **Record it as sent** as before.
+6. Approving, sending or recording a payout, checking a bank account and changing where or how much a person is paid need your second sign-in step from the last 15 minutes. Press **Confirm with your second step**, then press the button again.
 
 > Watch out: A distributor who changes their bank account needs a new check before Airwallex pays it.
 
@@ -150,4 +152,4 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 | A refund waits under **Approvals** | Approve it if you did not ask for it; the person who asked cannot |
 | An advertiser cannot delete their account | They have a paid run not delivered yet; deliver it or approve a cancellation |
 | Signed copies are not in Documents | File storage is not set on the server; the copies wait and are made once it is |
-| "Card payments are not switched on yet" on the pay page | The Stripe keys are not on the server yet (owner steps) |
+| "Card payments are not switched on yet" on the pay page | The Airwallex keys are not on the server yet (owner steps) |

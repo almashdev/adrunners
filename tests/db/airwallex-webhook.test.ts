@@ -16,9 +16,9 @@ vi.stubGlobal('fetch', async (url: string | URL) => {
   if (/disputes\b/.test(u)) return Response.json({ items: [{ id: DP, amount: 40, currency: 'CAD', status: disputeStatus, reason: { type: 'FRAUD' }, due_at: '2027-01-20T00:00:00Z', payment_intent_id: INTENT }], has_more: false });
   throw new Error(`unexpected call: ${u}`);
 });
-async function send(name: string, id: string, secret = SECRET, event = randomUUID()): Promise<Response> {
+async function send(name: string, id: string, secret = SECRET, event = randomUUID(), intent = INTENT): Promise<Response> {
   const { POST } = await import('@/app/api/webhooks/airwallex/route');
-  const raw = JSON.stringify({ id: event, name, data: { object: { id, payment_intent_id: INTENT } } }), at = String(Date.now());
+  const raw = JSON.stringify({ id: event, name, data: { object: { id, payment_intent_id: intent } } }), at = String(Date.now());
   return POST(new Request('http://site.test/api/webhooks/airwallex', { method: 'POST', body: raw, headers: { 'x-timestamp': at, 'x-signature': createHmac('sha256', secret).update(at + raw).digest('hex') } }));
 }
 
@@ -34,10 +34,16 @@ describe('Airwallex messages reach the books', () => {
   });
   it('a dispute is stored, marks the payment, and follows its result', async () => {
     expect((await send('payment_dispute.requires_response', DP)).status).toBe(200);
-    expect(sql(`select d.status, d.amount_cents, d.reason, p.disputed from app.payment_dispute d join app.payment p on p.id = d.payment_id where d.dispute_id = '${DP}'`)).toBe('requires_response|4000|FRAUD|t');
+    expect(sql(`select d.status, d.amount_cents, d.reason, p.disputed from app.payment_dispute d join app.payment p on p.id = d.payment_id where d.dispute_id = '${DP}'`)).toBe('needs_response|4000|FRAUD|t');
     disputeStatus = 'WON';
     expect((await send('payment_dispute.won', DP)).status).toBe(200);
     expect(sql(`select d.status, p.disputed from app.payment_dispute d join app.payment p on p.id = d.payment_id where d.dispute_id = '${DP}'`)).toBe('won|f');
+  });
+  it('a refund or dispute of a payment made on another site of the same Airwallex account is ignored', async () => {
+    sql(`delete from app.payment_dispute where dispute_id = '${DP}'; delete from app.payment where refund_id = '${RF}'`);
+    expect((await send('payment_dispute.requires_response', DP, SECRET, randomUUID(), 'int_elsewhere')).status).toBe(200);
+    expect((await send('refund.settled', RF, SECRET, randomUUID(), 'int_elsewhere')).status).toBe(200);
+    expect(sql(`select (select count(*) from app.payment_dispute where dispute_id = '${DP}') + (select count(*) from app.payment where refund_id = '${RF}')`)).toBe('0');
   });
   it('a message with a wrong signature stores nothing', async () => {
     expect((await send('refund.settled', RF, 'someone-else')).status).toBe(400);

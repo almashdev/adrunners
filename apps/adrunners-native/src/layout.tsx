@@ -98,8 +98,12 @@ export function useKeepPlace(scrollTo: (y: number) => void) {
     if (s.width === width) return;
     s.width = width;
     if (Date.now() > s.until) s.was = { y: s.y, content: s.content, view: s.view };
-    s.until = Date.now() + 900; // the page settles in a few steps: cards are measured, long lists draw more rows
-  }, [s, width]);
+    const until = Date.now() + 900; // the page settles in a few steps: cards are measured, long lists draw more rows
+    s.until = until;
+    // once more when it is settled, unless a finger moved it: iOS can leave a list below its new end, and a long list then draws nothing
+    const t = setTimeout(() => { if (s.until !== until || s.was.y <= 1 || s.view <= 0) return; const y = samePlace(s.was, s); scrollTo(Math.max(0, y - 1)); scrollTo(y); }, 950);
+    return () => clearTimeout(t);
+  }, [s, width]); // eslint-disable-line react-hooks/exhaustive-deps
   const settle = () => { if (Date.now() < s.until && s.was.y > 1 && s.view > 0) scrollTo(samePlace(s.was, s)); };
   return {
     scrollEventThrottle: 32,

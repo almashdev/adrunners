@@ -5,7 +5,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 - Portals: public site, advertiser account, staff, investor, native app
 - Push: FCM (kit push/fcm.ts, native app push.ts)
 - SMS: text_outbox through the hub gateway (src/integrations/hub-comms; notices_due, staff_calls)
-- In-app: account and staff notifications pages; no rule table
+- In-app: account and staff notifications pages; staff alerts follow the rules of app.alert_rule (who, tier, on or off)
+- On the phone: widget, Lock Screen card and icon menu (0114). What each notification shows and opens: `map.json`, checked by `npm run check:notifications`
 
 ## Emails
 
@@ -50,6 +51,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_results_second` | advertiser | transactional | A set number of days after delivery (Settings, 21 at the start), once, when the QR code or campaign page was in use | yes |
 | `advertiser_waitlist_open` | advertiser | transactional | A place opens on a run and this business is next on the waitlist (one email per place held) | yes |
 | `advertiser_payment_review` | advertiser | transactional | A card payment comes in on a payment link that had closed (0097, `app.payreq_held`): the money is safe and Finance decides | yes |
+| `advertiser_etransfer_not_found` | advertiser | transactional | Finance looked for an e-Transfer the advertiser told us about and did not find it (0108, `app.etransfer_act`; urgent: also a text) | yes |
 | `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0098, `app.tip_sync`): a thank-you that is also the receipt | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
@@ -95,6 +97,10 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
 | `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0095) | yes |
 | `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0095) | yes |
+| `document_to_sign` | signer | transactional | Staff send a document to be signed (0111) | yes |
+| `document_reminder` | signer | transactional | Staff remind the signer of a document (once a day at most, 0111) | yes |
+| `document_signed` | signer | transactional | The signed copy of a document is ready: sent to the person who signed (0111) | yes |
+| `staff_document_signed` | staff | staff | The signed copy of a document is ready: sent to the staff member who made it (0111) | yes |
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |
@@ -108,6 +114,5 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 - Guarded: tests/unit/notification-registry.test.ts fails the build when a catalogue email has no registry row, a row has no template, or nothing queues a template (REQ-030).
 - Verified: Every brand vendors kit 0.2.1 (cleanguys 0.1.7). Kit 0.3.0 (almash packages/kit, SES for every category, no Resend) is not in any brand. PiggyBank still sends marketing through Resend only (piggybank/src/integrations/mail/index.ts:17). Fix: re-vendor 0.3.0 and apply sql/upgrade-email-ses-only.sql.tmpl per brand.
 - Verified: Texts leave through the hub gateway on the shared line in six brands (AdRunners, BuyBack, CleanGuys, Boook, Ajar, Zillions). TokenRocket and PiggyBank have no text queue. The shared Quo/Twilio line itself is REQ-065, not started: it needs the Quo key and a Twilio account from the owner, so texts cannot reach phones yet.
-- Verified: No brand has the CarmaCars staff alert rule table (who, tier, topic, enabled) or per-role routing; staff mail goes to a generic staff list.
 - Verified: Investor portal emails (sign_in, invite, document_updated, kit investor/email.ts) are sent in every brand but are in no brand catalogue, so no registry lists them.
 - Done Dec 20: CI runs almash-check-notification-registry (REQ-030, kit 0.42.0): an email in the catalogue with no row here fails the build.

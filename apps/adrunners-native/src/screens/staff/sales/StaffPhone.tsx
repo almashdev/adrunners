@@ -12,7 +12,7 @@ import { salesApi } from './salesSession';
 
 interface Person { known: boolean; name: string | null; business_name: string | null; items: Array<{ kind: string; id: string; label: string; status: string; open: boolean; url: string }> }
 interface Thread { id: string; phone: string; last_at: string; unread: number; opted_out: boolean; name: string | null; business_name: string | null; last: { body: string; direction: string } | null; missed: boolean }
-interface Event { type: 'text' | 'call'; id: string; at: string; direction: 'in' | 'out'; body?: string; by?: string | null; status?: string; missed?: boolean; seconds?: number | null }
+interface Event { type: 'text' | 'call'; id: string; at: string; direction: 'in' | 'out'; body?: string; by?: string | null; status?: string; why?: string | null; missed?: boolean; seconds?: number | null }
 interface Detail { id: string; phone: string; opted_out: boolean; person: Person; events: Event[]; notes: Array<{ id: string; body: string; at: string; by: string }> }
 
 const normal = (n: string) => { const d = n.replace(/\D/g, ''); return d.length === 10 ? `+1${d}` : d.length === 11 && d.startsWith('1') ? `+${d}` : n.startsWith('+') ? `+${d}` : null; };
@@ -76,7 +76,7 @@ function ThreadView({ id, canSend, lineOn }: { id: string; canSend: boolean; lin
                 ) : (
                   <View key={`t${e.id}`} style={{ alignSelf: e.direction === 'out' ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 14, padding: space.m, backgroundColor: e.direction === 'out' ? c.surface : c.card, borderWidth: 1, borderColor: c.line }}>
                     <Text selectable style={{ color: c.text, fontSize: type.body }}>{e.body}</Text>
-                    <Small>{e.direction === 'out' ? `${e.by ?? 'Staff'}, ` : ''}{when(e.at)}{e.status === 'queued' ? ', waiting to send' : e.status === 'failed' ? ', not sent' : ''}</Small>
+                    <Small>{e.direction === 'out' ? `${e.by ?? 'Staff'}, ` : ''}{when(e.at)}{e.status === 'queued' ? ', waiting to send' : e.status === 'failed' || e.status === 'dropped' ? `, not sent${e.why ? `. ${e.why}` : ''}` : ''}</Small>
                   </View>))}
               </View>)}
             {canSend && lineOn ? <StaffForm action="text_send" send="Send text" extra={{ thread: d.id }} fields={[{ name: 'body', label: 'Text', kind: 'textarea', required: true, max: 600, hint: 'Your first name is added at the end.' }]} onDone={reload} />

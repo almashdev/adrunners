@@ -1,5 +1,6 @@
 // What the results section, the campaign page and the phone app share: the shapes the database answers with, and small
 // pure helpers. No server code here.
+import { isoDay } from '@almash/kit/time';
 
 export interface LandingPage {
   slug: string; status: 'draft' | 'review' | 'live' | 'off'; ended: boolean; checked: boolean; waiting: boolean; staff_note: string | null; business: string; headline: string; offer: string; points: string[];
@@ -15,6 +16,7 @@ export interface Numbers {
 }
 export interface Results {
   number: string; status: string; code: string; target: 'url' | 'page'; url: string | null; landing_on: boolean; landing_asked: boolean; contact: { business: string | null; phone: string | null; email: string | null }; page: LandingPage | null; results: Numbers; enquiries: Enquiry[];
+  /** the address inside the QR code; null while our web address is being set up */ scan_url: string | null;
   log?: Array<{ at: string; from: string | null; to: string | null; by: string }>;
 }
 export interface StaffResultRow { id: string; number: string; status: string; doors: number; business_name: string | null; area: string | null; industry: string | null; run_date: string | null; linked: boolean; page: string | null; scans: number; visitors: number; enquiries: number; calls: number }
@@ -59,6 +61,6 @@ export function niceTop(v: number): number {
   const p = 10 ** Math.floor(Math.log10(v));
   return ([1, 2, 4, 5, 10].find((m) => m * p >= v) ?? 10) * p;
 }
-export const torontoDay = (d = new Date()): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+export const torontoDay = (d = new Date()): string => isoDay(d);
 /** Return on what was paid: 2.5 means two and a half dollars back for each dollar. */
 export const returnTimes = (n: Pick<Numbers, 'earned_cents' | 'paid_cents'>): number | null => (n.earned_cents !== null && n.paid_cents > 0 ? Math.round((n.earned_cents / n.paid_cents) * 10) / 10 : null);

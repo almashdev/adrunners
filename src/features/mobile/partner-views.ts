@@ -2,6 +2,7 @@ import { dueWords, groups, MY_WORD, payLine, PORTAL, PROBLEM, routeLine, RULES, 
 import { fileSize, longDate, shownKinds, versionLine, type FeedItem, type InvestorMe, type Library } from '@almash/kit/investor';
 import { calendarDay } from '@/lib/clock';
 import { dollarsCents } from '@/lib/money';
+import { ADDRESS_SOON, bareAddress } from '@/lib/site-types';
 import { lineSpec, PRINT_COPY, printPrice, printStatus, printStep, type PrintJob } from '@/features/print/copy';
 import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD, METHOD_WORD, REFERRAL_COPY, REFERRAL_TILES, REFERRAL_WORD, bankOnFile, distributorLead, distributorTitle, referralLead, tipLine, type TipShare } from '@/features/partner/copy';
 
@@ -31,11 +32,10 @@ export function investorUpdates(business: string, me: InvestorMe, feed: FeedItem
 
 export interface ReferralData { business_name: string; status: string; code: string; rate_text: string; waiting_cents: number; approved_cents: number; paid_cents: number;
   rows: Array<{ who: string; month: string; status: string; amount_cents: number | null }>; payouts: Array<{ paid_on: string; amount_cents: number; method: string }> }
-export function referralView(d: ReferralData, origin: string) {
-  const host = origin.replace(/^https?:\/\//, '');
-  return { kind: 'referral' as const, tag: REFERRAL_COPY.tag, title: d.business_name, lead: referralLead(d), code: d.code, link: `${origin}/r/${d.code}`,
+export function referralView(d: ReferralData, own: string | null) {
+  return { kind: 'referral' as const, tag: REFERRAL_COPY.tag, title: d.business_name, lead: referralLead(d), code: d.code, link: own && `${own}/r/${d.code}`,
     tiles: [[REFERRAL_TILES[0], d.waiting_cents], [REFERRAL_TILES[1], d.approved_cents], [REFERRAL_TILES[2], d.paid_cents]].map(([label, c]) => ({ label: label as string, value: dollarsCents(c as number) })),
-    shareHeading: REFERRAL_COPY.shareHeading, shareText: `Your link: ${host}/r/${d.code}. Or ask the business to type ${d.code} as the referral code on the slot request form.`,
+    shareHeading: REFERRAL_COPY.shareHeading, shareText: `${own ? `Your link: ${bareAddress(own)}/r/${d.code}. Or ask` : `${ADDRESS_SOON} Until then, ask`} the business to type ${d.code} as the referral code on the slot request form.`,
     referralsHeading: REFERRAL_COPY.referralsHeading, noReferrals: REFERRAL_COPY.noReferrals, head: REFERRAL_COPY.head,
     rows: d.rows.map((r) => ({ who: r.who, month: r.month, state: REFERRAL_WORD[r.status] ?? r.status, fee: r.amount_cents === null ? '' : dollarsCents(r.amount_cents) })),
     paidHeading: REFERRAL_COPY.paidHeading, payouts: d.payouts.map((o) => `${calendarDay(o.paid_on)}: ${dollarsCents(o.amount_cents)} by ${METHOD_WORD[o.method] ?? o.method}`) };

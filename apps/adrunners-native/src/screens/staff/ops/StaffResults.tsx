@@ -1,3 +1,4 @@
+import { isoDay } from '@almash/kit/time';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
@@ -63,7 +64,7 @@ export function BookingResults({ id, role }: { id: string; role: string }) {
       return null;
     } catch (e) { return e instanceof Error ? e.message : 'The picture did not go through. Try again.'; }
   }
-  const edit = role !== 'finance', today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const edit = role !== 'finance', today = isoDay(new Date());
   return (
     <Panel title="QR code, campaign page and results">
       <Tally r={r} today={today} />

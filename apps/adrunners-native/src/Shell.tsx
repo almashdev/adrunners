@@ -13,7 +13,7 @@ import { Icon, InFront, Pressy, Row, Sheet, useTheme, type IconName } from './ui
 import { brandInk, HIT, space, tint, type } from './theme';
 import { Offline } from './Offline';
 
-export type AppTab = PortalTab & { icon?: IconName };
+export type AppTab = Omit<PortalTab, 'icon'> & { icon?: IconName };
 export type AppPortal = Omit<Portal, 'tabs'> & { tabs: AppTab[]; icon?: IconName };
 
 /** The brand's own logo, the same shapes as the website's header. `size` is its height. */
@@ -32,7 +32,7 @@ export function Shell({ portals, roles, first, onPortal }: { portals: AppPortal[
   const { width, height } = useWide();
   // a phone on its side is wide but too short for a column of tabs
   const side = width >= 768 && height >= 500, roomy = width >= 1100;
-  const shown = visiblePortals(portals as Portal[], roles) as AppPortal[];
+  const shown = visiblePortals(portals as unknown as Portal[], roles) as unknown as AppPortal[];
   const [pid, setPid] = useState(() => (shown.some((p) => p.id === first) ? first! : shown[0]?.id ?? ''));
   const [tids, setTids] = useState<Record<string, string>>({});
   const [seen, setSeen] = useState<string[]>([]);

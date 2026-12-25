@@ -13,6 +13,8 @@
   "/staff/disputes": "StaffDisputes",
   "/staff/distributors": "StaffDistributors",
   "/staff/distributors/[id]": "StaffDistributor",
+  "/staff/documents": "StaffDocuments",
+  "/staff/documents/[id]": "StaffDocument",
   "/staff/evidence": "StaffEvidence",
   "/staff/investors": "StaffInvestors",
   "/staff/lens": "StaffLens",

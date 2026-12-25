@@ -4,7 +4,7 @@ description: Target queries, who ranks, gaps and which page families show every 
 ---
 # Keyword report: AdRunners (25 Dec 2026)
 
-Read from the code on `main` (the site is not live). Web search: a US-based search tool, so "who ranks now" lists pages it returned, not a measured Canadian rank.
+Read from the code on `main` (the site is not live). Door jamb and direct mail are not sold: their campaign pages were removed and redirect to door hangers and flyers (`docs/changes/0104-offers-everywhere.md`); direct mail appears only as something we are compared with. Web search: a US-based search tool, so "who ranks now" lists pages it returned, not a measured Canadian rank.
 Search volumes are not included. They come once Search Console is connected.
 
 ## Keywords by intent
@@ -21,7 +21,7 @@ State: **has** = a page targets it, **weak** = a page exists but does not target
 | door hanger / flyer printing Toronto | print only | `/campaign/[industry]/[format]/print-only` | weak: no plain print page | [Allegra](https://www.allegramarketingprint.com/locations/toronto-downtown/services/print/flyers) |
 | door hangers vs flyers | compare | `/compare/ad-channels/door-hangers-vs-flyers` (slug order set by the hub) | has | [Oppizi](https://oppizi.com/ca/en/?p=15593), [US vendor](https://www.doorhangerswork.com/?p=628) |
 | flyers vs direct mail | compare | `/compare/ad-channels/[a]-vs-[b]` | weak: a table of generic facts | [Oppizi](https://oppizi.com/ca/en/?p=17228) |
-| Canada Post Neighbourhood Mail cost, or alternative | compare, price | none | missing | [Canada Post](https://www.canadapost-postescanada.ca/cpc/en/commercial/direct-mail/neighbourhood-mail.page), [cost article](https://yotru.com/blog/neighbourhood-mail-cost) |
+| Canada Post Neighbourhood Mail cost, or alternative | compare, price | `/compare/post-or-door/door-hanger-delivery-vs-neighbourhood-mail` | weak: compares how each works, no prices | [Canada Post](https://www.canadapost-postescanada.ca/cpc/en/commercial/direct-mail/neighbourhood-mail.page), [cost article](https://yotru.com/blog/neighbourhood-mail-cost) |
 | shared flyer, one business per industry | exclusivity | `/how-it-works`, `/faq` | weak: no page of its own | none seen for this phrase |
 | door hanger advertising for [industry] | industry | `/campaign/[industry]`, `/for/[use case]` | has | not searched |
 | is flyer distribution legal in Toronto, no flyers sign | trust | none | missing | [City of Toronto](https://www.toronto.ca/legdocs/mmis/2024/ec/bgrd/backgroundfile-244999.pdf) |
@@ -43,14 +43,13 @@ State: **has** = a page targets it, **weak** = a page exists but does not target
 
 ## Gaps, ranked
 
-1. **The grid sells formats that are not on the rate card.** Direct mail and door jamb pages say AdRunners prints and delivers them (`src/lib/seo-grid/campaign.ts:54-61`, compare text in `src/lib/seo-grid/defs.ts`). The FAQ and calculator offer door hangers and flyers only, and direct mail is described as going by post. Owner to confirm, or remove the two formats.
-2. **Toronto has no indexed delivery page.** Seeded areas are Mississauga, Oakville, Etobicoke, Brampton, Burlington (`db/migrations/0008_catalogue.sql:29`). A place with no run is served noindex (`db/migrations/0020_places.sql`, `app.seo_page`). Add Toronto areas only where runs exist.
-3. **Grid pages say "coming soon" inside our own area.** `served` needs a GeoNames city in a fixed list (`src/lib/seo-grid/defs.ts:75-77`): Toronto neighbourhoods fail the `feature === 'city'` test and Etobicoke is not in the list (not checked against the built place data). Drive it from the delivery areas.
-4. **"Flyer" is missing from the main pages.** Home H1 (`src/features/site/home-copy.ts:10`), home title (`src/lib/seo.ts:6`), menu label (`src/features/site/menu.ts:6`), area pages (`src/app/(site)/areas/[slug]/page.tsx:36`, titles from `db/migrations/0008_catalogue.sql:29`).
-5. **No full offer bar on any page** (table below). Fix once in `src/features/site/Page.tsx` and `Footer.tsx`, links from one list (`home-copy.ts:84`).
-6. **`/schedule`, `/for` and `/in` hubs have no link from the menu or footer** (`src/features/site/menu.ts`, `home-copy.ts:84`; grid pages link only within their own family and use case).
-7. **No cost page that names distribution and Toronto** (`src/app/(site)/pricing/page.tsx:10`).
-8. **No Neighbourhood Mail comparison, delivery proof answer or bylaw answer.** Add to `src/lib/faq.ts` or a guide, with cited sources only.
+1. **Toronto has no indexed delivery page.** Seeded areas are Mississauga, Oakville, Etobicoke, Brampton, Burlington (`db/migrations/0008_catalogue.sql:29`). A place with no run is served noindex (`db/migrations/0020_places.sql`, `app.seo_page`). Add Toronto areas only where runs exist.
+2. **Grid pages say "coming soon" inside our own area.** `served` needs a GeoNames city in a fixed list (`src/lib/seo-grid/defs.ts:75-77`): Toronto neighbourhoods fail the `feature === 'city'` test and Etobicoke is not in the list (not checked against the built place data). Drive it from the delivery areas.
+3. **"Flyer" is missing from the main pages.** Home H1 (`src/features/site/home-copy.ts:10`), home title (`src/lib/seo.ts:6`), menu label (`src/features/site/menu.ts:6`), area pages (`src/app/(site)/areas/[slug]/page.tsx:36`, titles from `db/migrations/0008_catalogue.sql:29`).
+4. **No full offer bar on any page** (table below). Fix once in `src/features/site/Page.tsx` and `Footer.tsx`, links from one list (`home-copy.ts:84`).
+5. **`/schedule`, `/for` and `/in` hubs have no link from the menu or footer** (`src/features/site/menu.ts`, `home-copy.ts:84`; grid pages link only within their own family and use case).
+6. **No cost page that names distribution and Toronto** (`src/app/(site)/pricing/page.tsx:10`).
+7. **No delivery proof answer or bylaw answer.** Add to `src/lib/faq.ts` or a guide, with cited sources only.
 
 ## Offer check
 
@@ -69,7 +68,7 @@ No family shows all of A to H. The menu (`menu.ts:5-8`) gives: Door hanger distr
 | `/bundles` | E, F, both formats in words | C, D, G, H |
 | `/faq`, `/about`, `/request`, `/guide`, `/blog` | parts, in text | most links |
 | `/advertise/...` grid | A, B, E | C, D, F, G, H |
-| `/campaign/...` grid | A, B, C, D, E (plus the two formats in gap 1) | F, G (text only), H |
+| `/campaign/...` grid | A, B, C, D, E | F, G (text only), H |
 | `/schedule/...` grid | A, B, G | C, D, E, F, H |
 | `/compare/...`, `/for/...`, `/in/...` | links into the grid families | C, D, F, H as named links |
 

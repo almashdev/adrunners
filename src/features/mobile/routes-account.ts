@@ -42,6 +42,7 @@ export const ACCOUNT_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/my-request/:token/delivery/photo/:photo', auth: 'public', perMinute: 120, what: 'One delivery photo staff picked (?s=1 the small copy)' },
   { method: 'GET', path: '/pay/:token', auth: 'public', perMinute: 30, what: 'The card page of a pay link' },
   { method: 'POST', path: '/pay/:token/settle', auth: 'public', perMinute: 20, what: 'Read the payment again after the card form and book' },
+  { method: 'POST', path: '/pay/:token/transfer', auth: 'public', perMinute: 5, what: 'Say that an e-Transfer was sent (Finance checks it)' },
   { method: 'GET', path: '/review/:token', auth: 'public', perMinute: 30, what: 'The delivery review page of a slot' },
   { method: 'POST', path: '/review/:token', auth: 'public', perMinute: 10, what: 'Send the delivery review' },
   { method: 'GET', path: '/notifications/:token', auth: 'public', perMinute: 30, what: 'Email choices by the link at the foot of an email' },

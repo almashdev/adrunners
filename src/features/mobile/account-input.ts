@@ -94,3 +94,8 @@ export function readTip(b: Record<string, unknown>): { amountCents: number; perc
   const typed = typeof b.amount === 'string' ? b.amount.replace(/[$,\s]/g, '') : '';
   return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(typed) && Number(typed) > 0 ? { amountCents: Math.round(Number(typed) * 100), percentBp: null } : null;
 }
+/** "I sent an e-Transfer": the amount typed in dollars and the bank's own reference, when they have it. */
+export function readTransfer(b: Record<string, unknown>): { amount: string; bankReference: string } | null {
+  const amount = typeof b.amount === 'string' ? b.amount.replace(/[$,\s]/g, '') : '';
+  return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(amount) && Number(amount) > 0 ? { amount, bankReference: text(b.bank_reference, 40) } : null;
+}

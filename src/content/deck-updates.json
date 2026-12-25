@@ -1,5 +1,26 @@
 [
   {
+    "id": "r51-widget",
+    "title": "December 25, 2026: the widget and five alerts that were missing",
+    "date": null,
+    "summary": "The phone app shows the next drop or route on the Home Screen, and a live card on the Lock Screen while a run is delivered. No name, address or amount is on it.",
+    "points": []
+  },
+  {
+    "id": "r50-sign-and-alerts",
+    "title": "December 25, 2026: documents to sign, e-Transfers and alerts",
+    "date": null,
+    "summary": "Agreements are signed online, with a certificate, inside the same portal. Advertisers can report an e-Transfer and Finance confirms it in one step. The product is on its server and opens to the public when its web address is set.",
+    "points": [
+      "\"I sent an e-Transfer\" on the pay page and the request page. They hear at once when it is confirmed or not found.",
+      "An upload that loses its connection tries again by itself and keeps the file.",
+      "Documents: upload a PDF, check the places found, send it, get it back signed.",
+      "Reconciliation shows the e-Transfers people reported beside the bank lines. One transfer is never recorded twice.",
+      "To dos about money close when their reason ends. Alerts clear when they are opened or handled. A text that cannot go out says why.",
+      "Money actions, bank lines and the settings that say where money goes ask for a second sign-in step from the last 15 minutes."
+    ]
+  },
+  {
     "id": "r49-complete",
     "title": "December 25, 2026: the complete AdRunners, website and app",
     "date": null,

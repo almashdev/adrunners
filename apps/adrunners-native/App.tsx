@@ -5,13 +5,19 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Linking from 'expo-linking';
+import * as Notifications from 'expo-notifications';
+import * as QuickActions from 'expo-quick-actions';
+import { getInitialNotification, getMessaging, onNotificationOpenedApp } from '@react-native-firebase/messaging';
 import { ScreenGuard } from '@almash/kit/native-app/problem';
+import { useAlertTaps, useGlance, useQuickActions } from '@almash/kit/native-app/useGlance';
 import { BRAND } from './src/brand';
 import { WindowEdges } from './src/layout';
 import { adrunnersTheme } from './src/theme';
 import { Button, Empty, IconButton, P, Screen, Sheet, Skeleton, ThemeProvider, useTheme, type IconName } from './src/ui';
 import { api, BUILD, getToken, lastPortal, onSessionEnded, sendSignOuts, setToken, unlock } from './src/session';
-import { onAlertTap, refreshAlerts } from './src/push';
+import { refreshAlerts } from './src/push';
+import { glance } from './src/glance';
+import { QUICK } from './src/quick';
 import { gate, tooOld } from './src/gate';
 import { statePath } from './src/routing';
 import { go, navigationRef, onAuthChanged } from './src/nav';
@@ -33,12 +39,18 @@ const linking: LinkingOptions<Stack> = {
   getPathFromState: () => '/'
 };
 
+// both stay the same value between draws
+const taps = { initial: () => getInitialNotification(getMessaging()), opened: (l: (m: { data?: Record<string, unknown> }) => void) => onNotificationOpenedApp(getMessaging(), l) };
+
 function Main({ roles, first, signedOut }: { roles: string[]; first: string | null; signedOut: () => void }) {
   const { c, dark } = useTheme();
   const base = dark ? DarkTheme : DefaultTheme;
-  useEffect(() => onAlertTap(go), []);
+  const [ready, setReady] = useState(false);
+  // a tapped alert and a pick from the icon's menu open their page once a page can open, also when they started the app
+  useAlertTaps(Notifications, taps, go, ready);
+  useQuickActions(QuickActions, QUICK, roles, go, ready);
   return (
-    <NavigationContainer ref={navigationRef} linking={linking} theme={{ ...base, colors: { ...base.colors, primary: c.ink, background: c.bg, card: c.bg, text: c.text, border: c.line } }}>
+    <NavigationContainer ref={navigationRef} onReady={() => setReady(true)} linking={linking} theme={{ ...base, colors: { ...base.colors, primary: c.ink, background: c.bg, card: c.bg, text: c.text, border: c.line } }}>
       <S.Navigator screenLayout={({ children }) => <ScreenGuard>{children}</ScreenGuard>} screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: c.bg }, headerTintColor: c.ink, headerBackButtonDisplayMode: 'minimal' }}>
         <S.Screen name="Portal" options={{ headerShown: false, title: 'Back' }}>{() => <Shell portals={buildPortals(signedOut, { advertiser: roles.includes('advertiser') })} roles={roles} first={first} onPortal={(id) => { void lastPortal.set(id); }} />}</S.Screen>
         <S.Screen name="Route" options={({ navigation }) => ({ title: '', headerRight: navigation.getState().routes.length > 3 ? () => <IconButton icon="house" label="Back to the start" color={c.ink} onPress={() => navigation.popToTop()} /> : undefined })}>
@@ -86,7 +98,15 @@ function Root() {
   }, [read]);
   const shown = useRef(state);
   useEffect(() => { shown.current = state; }, [state]);
-  useEffect(() => { Promise.resolve().then(start); return onAuthChanged(() => { void read(); }); }, [start, read]);
+  // an alert can start the app behind the Lock Screen (it renews the widget): Face ID and the keychain wait for the front
+  useEffect(() => {
+    if (AppState.currentState !== 'background') { Promise.resolve().then(start); return; }
+    const s = AppState.addEventListener('change', (a) => { if (a === 'active') { s.remove(); void start(); } });
+    return () => s.remove();
+  }, [start]);
+  // another sign-in or private link on this phone: the widget and the card are that person's
+  useEffect(() => onAuthChanged(() => { void read(); void glance.run(true); }), [read]);
+  useGlance(glance, roles.join(), state === 'ready');
   useEffect(() => { onSessionEnded(() => { setNotice(true); void read(); }); }, [read]);
   // coming back after more than a minute away asks for Face ID or fingerprint again, when it is on (the Face ID sheet itself makes the app inactive for a moment)
   useEffect(() => {

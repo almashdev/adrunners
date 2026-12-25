@@ -9,7 +9,7 @@ import type { FieldSpec } from '../form';
 import { staffApi } from '../session';
 import { day, dollars, dots, statusWord, when } from '../words';
 import { FILES } from './api';
-import { opsApi, pickArtwork, uploadFile } from './native';
+import { opsApi, pickArtwork, uploadStaffArtwork } from './native';
 import { ActButton, ActForm, Facts, FileButton, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
 import { centsToDollars, dollarsCents, fileSize, FEE_WORD, METHODS, MOVE_LABEL, opts, pathQuery, PAY_WORD, PROOF_WORD } from './util';
 
@@ -70,14 +70,19 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
   const tips = m.tips.rows.filter((t) => t.status === 'paid');
   const [up, setUp] = useState<{ ok: boolean; m: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pct, setPct] = useState(0);
+  const [kept, setKept] = useState<Parameters<typeof uploadStaffArtwork>[1] | null>(null);
+  async function sendArtwork(f: Parameters<typeof uploadStaffArtwork>[1]) {
+    setUp(null); setKept(null); setPct(0); setBusy(true);
+    const r = await uploadStaffArtwork(b.id, f, setPct);
+    setBusy(false); setUp({ ok: r.ok, m: r.message }); if (r.again) setKept(f); if (r.ok) reload();
+  }
   async function upload(from: 'library' | 'camera' | 'files') {
-    setUp(null);
+    setUp(null); setKept(null);
     try {
       const f = await pickArtwork(from);
       if (!f) return;
-      setBusy(true);
-      const r = await uploadFile('/staff/ops/artwork', { booking_id: b.id }, f, 'Uploaded.');
-      setBusy(false); setUp({ ok: r.ok, m: r.message }); if (r.ok) reload();
+      await sendArtwork(f);
     } catch (e) { setBusy(false); setUp({ ok: false, m: e instanceof Error ? e.message : 'The upload did not finish. Try again.' }); }
   }
   const pay: FieldSpec[] = [{ name: 'amount', label: 'Amount received, dollars', kind: 'money', required: true }, { name: 'method', label: 'How', kind: 'select', options: opts(METHODS), required: true }, { name: 'note', label: 'Reference', max: 500 }];
@@ -206,7 +211,9 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
               <Button kind="quiet" icon="camera" title="Camera" disabled={busy} onPress={() => upload('camera')} />
               <Button kind="quiet" icon="folder" title="Files" disabled={busy} onPress={() => upload('files')} />
             </Pair>
+            {busy && pct ? <P quiet>{`Uploading ${pct}%`}</P> : null}
             {up ? <Note kind={up.ok ? 'ok' : 'bad'}>{up.m}</Note> : null}
+            {kept ? <Button kind="quiet" title="Try again" onPress={() => sendArtwork(kept)} /> : null}
           </View>) : null}
         <P>{`Proof: ${PROOF_WORD[m.proof_status] ?? m.proof_status}`}</P>
         {m.proof_note ? <P quiet>{m.proof_note}</P> : null}

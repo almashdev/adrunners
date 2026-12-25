@@ -1,4 +1,5 @@
 import { runPush } from './push';
+import { runGlance } from './glance';
 import 'server-only';
 import { type Job, type TickResult } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
@@ -13,9 +14,10 @@ import { sendDue } from './outbox';
 import { sendNotices } from './notices';
 import { sendDigests } from './digests';
 import { runDocumentJobs } from './documents';
+import { clearSignFiles } from './sign-doc';
 import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
-import { setting } from '@/lib/site-types';
+import { ownAddress, setting } from '@/lib/site-types';
 import { torontoOffset } from '@/lib/toronto';
 import { sendLedgerNotices } from './ledger';
 import { sendNotifyDigests } from './choices';
@@ -36,6 +38,7 @@ const jobs: Job[] = [
   { name: 'page_domains', every: 5, run: () => domainsTick() },
   { name: 'results', dailyAt: '10:10', run: () => rpc('results_job') },
   { name: 'push', every: 1, run: () => runPush() },
+  { name: 'glance', every: 1, run: () => runGlance() },
   { name: 'request_drafts', every: 5, run: () => sendDraftReminders() },
   { name: 'ledger', every: 1, run: () => sendLedgerNotices() },
   { name: 'texts', every: 1, run: () => sendTexts() },
@@ -58,6 +61,7 @@ const jobs: Job[] = [
   { name: 'rewards', dailyAt: '08:10', run: () => rpc('rewards_job') },
   { name: 'disputes', dailyAt: '08:15', run: () => rpc('disputes_tick') },
   { name: 'social_plan', dailyAt: '10:00', run: () => rpc('social_job') },
+  { name: 'sign_doc_files', every: 60, run: () => clearSignFiles() },
   { name: 'documents', every: 1, run: async () => runDocumentJobs(setting(await siteData(), 'site_origin')) },
   { name: 'digest_morning', dailyAt: '07:40', run: (now) => sendDigests('morning', now) },
   { name: 'digest_eod', dailyAt: '17:40', weekdays: [1, 2, 3, 4, 5], run: (now) => sendDigests('eod', now) },
@@ -65,6 +69,7 @@ const jobs: Job[] = [
   { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'visitor_purge', dailyAt: '03:30', run: () => rpc('job_visitor_purge') },
   { name: 'mobile_purge', dailyAt: '03:40', run: () => rpc('mobile_purge') },
+  { name: 'leads_waiting', every: 5, run: () => rpc('leads_waiting') },
   { name: 'requests_waiting', dailyAt: '09:00', weekdays: [1, 2, 3, 4, 5], run: async (now) => {
     const w = await rpc<{ count: number; oldest_hours: number; to: string | null }>('requests_waiting', { p_hours: 3 });
     if (!w.count || !w.to) return;
@@ -99,7 +104,10 @@ export async function sendAdminDigests(): Promise<number> {
 
 /** Texts waiting in the outbox go to the hub's gateway. A text the hub does not take stays queued and is tried again. */
 export async function sendTexts(): Promise<{ sent: number; waiting: number }> {
-  const due = await rpc<Array<{ id: string; to: string; body: string; kind: string }>>('texts_due', { p_limit: 20 });
+  const found = await rpc<Array<{ id: string; to: string; body: string; kind: string }>>('texts_due', { p_limit: 20 });
+  // no web address of our own yet (0112): a text with a link to the old one is not sent
+  const own = ownAddress(await siteData()), old = own ? '' : setting(await siteData(), 'site_origin').replace(/^https?:\/\//, '').toLowerCase();
+  const due = found.filter((t) => own || !old || !t.body.toLowerCase().includes(old));
   if (!due.length) return { sent: 0, waiting: 0 };
   const hub = await hubComms();
   const out: Array<{ id: string; ok: boolean; provider_id?: string; error?: string; final?: boolean }> = [];

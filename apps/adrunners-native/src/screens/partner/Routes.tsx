@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, AppState, Image, Text, View } from 'react-native';
+import { glance } from '../../glance';
 import { go } from '../../nav';
 import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Pressy, Screen, success, useTheme } from '../../ui';
 import { radius, space, type } from '../../theme';
@@ -50,7 +51,7 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
 
   const step = useCallback(async (b: Step): Promise<string | null> => {
     const r = await partnerApi.routeStep(token, b);
-    if (r.ok) { success(); setPage(r.data); setOffline(false); return null; }
+    if (r.ok) { success(); setPage(r.data); setOffline(false); void glance.run(true); return null; }
     if (r.code === 'offline') setOffline(true);
     return r.code === 'offline' ? NO_NET : r.error;
   }, [token]);
@@ -61,11 +62,11 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
   const live = d?.routes.find((r) => r.status === 'started' || r.status === 'sent_back')?.id ?? (d?.routes.length === 1 ? d.routes[0]!.id : null);
   const open = openId === undefined ? live : openId;
   const rows: PageRow[] = !d ? [] : [
-    { key: 'h', node: <View style={{ gap: space.s }}><P quiet>{d.words.tag}</P><H1>{d.name}</H1></View> },
+    { key: 'h', wide: true, node: <View style={{ gap: space.s }}><P quiet>{d.words.tag}</P><H1>{d.name}</H1></View> },
     ...(waits || offline ? [{ key: 'sync', node: <Card><Note kind="warn">{waits ? `${waits} waiting to send. ${offline ? 'They go by themselves when you have signal.' : 'Keep the app open.'}` : 'No signal right now.'}</Note></Card> }] : []),
     ...(d.routes.length ? [] : [{ key: 'none', node: <Card><P quiet>{d.words.none}</P></Card> }]),
     ...d.groups.flatMap((g) => [
-      { key: `g-${g.key}`, node: <H2>{g.title}</H2> },
+      { key: `g-${g.key}`, wide: true, node: <H2>{g.title}</H2> },
       ...g.ids.map((id) => d.routes.find((r) => r.id === id)).filter((r): r is MyRoute => !!r).map((r) => ({ key: r.id, node: (
         <RouteCard r={r} d={d} token={token} open={open === r.id} onOpen={() => setOpenId(open === r.id ? null : r.id)} step={step} added={added} waits={items.filter((w) => w.route === r.id)} onDrop={async (w) => { await queue.drop(w); await look(); }} />) }))
     ]),

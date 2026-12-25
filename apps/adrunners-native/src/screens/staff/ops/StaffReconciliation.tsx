@@ -12,7 +12,8 @@ import { dollarsCents } from './util';
 interface Candidate { kind: string; id: string; label: string; on: string; days: number }
 interface BankLine { id: string; line_on: string; amount_cents: number; description: string; status: string; match_kind: string | null; note: string | null; candidates: Candidate[]; matched: string | null }
 interface Slot { id: string; number: string; status: string }
-interface View0 { open_lines: number; bank_to: string | null; lines: BankLine[]
+interface Told { id: string; number: string; booking_id: string; amount_cents: number; bank_reference: string | null; at: string; cancelled: boolean; owed_cents: number }
+interface View0 { open_lines: number; bank_to: string | null; lines: BankLine[]; etransfers: Told[]
   owing: Array<Slot & { total_cents: number; paid_cents: number; owed_cents: number; run_date: string | null }>
   overpaid: Array<Slot & { total_cents: number; paid_cents: number; extra_cents: number }>
   cancelled_kept: Array<{ id: string; number: string; kept_cents: number }>
@@ -33,6 +34,18 @@ export function StaffReconciliation({ path }: RouteProps) {
         return (
           <Columns gap={space.m}>
             <P quiet>{`${v.open_lines} bank lines to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}</P>
+            {v.etransfers.length > 0 ? (
+              <Panel title="e-Transfers to check">
+                <P quiet>The advertiser says they sent these. Look for the money at the bank first: nothing counts as paid until you confirm it.</P>
+                {v.etransfers.map((e) => (
+                  <View key={e.id} style={{ gap: space.xs, paddingVertical: space.xs }}>
+                    <Button kind="quiet" title={`${e.number}: ${dollarsCents(e.amount_cents)} sent, ${dollarsCents(e.owed_cents)} ${e.cancelled ? 'on the quote. This request is cancelled' : 'owed'}`} onPress={() => go(`/staff/bookings/${e.booking_id}`)} />
+                    <P quiet>{`Told us on ${day(e.at)}${e.bank_reference ? `, bank reference ${e.bank_reference}` : ''}.`}</P>
+                    {e.cancelled ? null : <ActForm title="It is in the bank" action="etransfer_act" extra={{ id: e.id, what: 'confirm' }} send="Confirm" fields={[{ name: 'amount', label: 'Amount that came in, dollars', required: true, max: 12 }]} initial={{ amount: (e.amount_cents / 100).toFixed(2) }} onDone={reload} />}
+                    <ActButton label="Not found, tell them" name="etransfer_act" p={{ id: e.id, what: 'not_found' }} onDone={reload} />
+                    <ActForm title="Close without a payment" action="etransfer_act" extra={{ id: e.id, what: 'other' }} fields={[{ name: 'note', label: 'Why it is closed (the advertiser is not told)', required: true, max: 500 }]} onDone={reload} />
+                  </View>))}
+              </Panel>) : null}
             <Panel title="Paste bank lines">
               <ActForm title="Add the lines" action="bank_lines_add" onDone={reload} fields={[{ name: 'lines', label: 'Bank lines', kind: 'textarea', required: true, max: 100000, hint: 'One line each: date, amount, description' }]} />
             </Panel>

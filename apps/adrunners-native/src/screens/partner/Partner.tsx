@@ -36,7 +36,7 @@ export function ReferralBody({ token, fromLink }: { token: string; fromLink?: st
   const rows: PageRow[] = d ? [
     { key: 'share', node: (
       <Card><Heading>{d.shareHeading}</Heading><P>{d.shareText}</P>
-        <Button icon="share-2" title="Share my link" onPress={() => { Share.share({ message: d.link }).catch(() => undefined); }} /></Card>) },
+        {d.link ? <Button icon="share-2" title="Share my link" onPress={() => { Share.share({ message: d.link! }).catch(() => undefined); }} /> : null}</Card>) },
     { key: 'refs', node: (
       <Card><Heading>{d.referralsHeading}</Heading>
         {d.rows.length === 0 ? <P quiet>{d.noReferrals}</P> : d.rows.map((r, i) => (

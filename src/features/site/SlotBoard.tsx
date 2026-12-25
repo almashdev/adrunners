@@ -21,12 +21,12 @@ export function SlotBoard() {
       <h3 className="font-display text-2xl font-extrabold leading-tight text-white">{X.title}<span className="text-brand">{X.accent}</span></h3>
       <p className="mt-2.5 leading-relaxed text-white/70">{X.body}</p>
       <p className="mt-5 text-sm font-semibold text-white">{S.title}. <span className="font-normal text-white/70">{S.lead}</span></p>
-      <div className="@container"><ul className="mt-3 grid grid-cols-2 gap-2.5 @[500px]:grid-cols-4">
+      <div className="@container"><ul className="mt-3 grid gap-2.5 @[15rem]:grid-cols-2 @[31.25rem]:grid-cols-4">
         {list.map((i) => { const on = i.id === mine; return (
           <li key={i.id}><button type="button" aria-pressed={on} onClick={() => setMine(on ? '' : i.id)}
-            className={`slot flex h-[118px] w-full flex-col items-start justify-between overflow-hidden rounded-xl border p-3 text-left ${on ? 'is-mine border-brand bg-brand-dark text-white' : 'border-white/15 bg-black/40 text-white/85 hover:border-white/45'}`}>
+            className={`slot flex h-full min-h-[118px] w-full flex-col items-start justify-between overflow-hidden rounded-xl border p-3 text-left ${on ? 'is-mine border-brand bg-brand-dark text-white' : 'border-white/15 bg-black/40 text-white/85 hover:border-white/45'}`}>
             <span className="flex w-full items-center justify-between"><TradeIcon id={i.id} className="h-5 w-5" />{on && <Lock className="success-pop h-4 w-4" strokeWidth={2.5} aria-hidden="true" />}</span>
-            <span className="w-full"><span className="line-clamp-3 text-[0.8125rem] font-semibold leading-tight">{i.name}</span><span className={`text-xs ${on ? 'text-white' : 'text-white/60'}`}>{on ? S.yours : S.free}</span></span>
+            <span className="w-full"><span className="block text-[0.8125rem] font-semibold leading-tight">{i.name}</span><span className={`text-xs ${on ? 'text-white' : 'text-white/60'}`}>{on ? S.yours : S.free}</span></span>
           </button></li>) })}
       </ul></div>
       <p className="mt-3 min-h-[3rem] text-sm font-medium text-white/85" aria-live="polite">{name ? S.closed(name) : S.start}</p>

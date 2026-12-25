@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanData } from '@almash/kit/plans/model';
-import { CARDS_OFF, cardsNote, foreignHost, pageCards, pageChoices, pageMetaOf, planScreen } from '@/features/staff-pages/model';
+import { cnameTarget, CARDS_OFF, cardsNote, foreignHost, pageCards, pageChoices, pageMetaOf, planScreen } from '@/features/staff-pages/model';
 import { MOBILE_ROUTES } from '@/features/mobile/contract';
 import { PAGES_ROUTES, readPageSave } from '@/features/mobile/routes-pages';
 import { STAFF_READS } from '@/features/mobile/routes-staff';
@@ -44,6 +44,10 @@ describe('staff pages (0088)', () => {
     expect(planScreen(due, true).cards[1]!.action).toBe('pay'); expect(planScreen(due, false).cards[1]!.action).toBeNull(); expect(planScreen(due, false).cards_off).toContain('grace');
     const on = { ...plan, current: 'pro', subscription: sub };
     expect(cardsNote(on, false)).toBeNull(); expect(planScreen(on, false).cards[0]!.action).toBe('cancel');
+  });
+  it('names where an own domain points only when we have an address', () => {
+    expect(cnameTarget('https://www.ads.example.test:8080/x')).toBe('sites.ads.example.test');
+    expect(cnameTarget(null)).toBe('We show it here when our own web address is ready');
   });
   it('the app has a route for each part, and a page is read with its longest texts', () => {
     for (const r of PAGES_ROUTES) { expect(MOBILE_ROUTES).toContain(r); expect(r.auth).toBe(r.path.startsWith('/staff/') ? 'staff' : 'public'); }

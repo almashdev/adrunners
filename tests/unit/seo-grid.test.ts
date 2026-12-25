@@ -23,6 +23,12 @@ describe('SEO grid (REQ-071)', () => {
     const far = placeIndex().all.find((p) => p.feature === 'city' && p.admin1 !== '08' && !placeIndex().coreSet.has(p.slug)) ?? placeIndex().all.find((p) => p.feature === 'region' && p.admin1 !== '08'); expect(far).toBeTruthy();
     const f = get(`/advertise/flyers/in/${far!.slug}`); expect(f?.page.lead).toMatch(/coming soon/); expect(get('/advertise/flyers/in/france-ile-de-france-paris')).toBeNull();
   });
+  it('compares door hanger delivery with Canada Post Neighbourhood Mail on one page, with its sources', () => {
+    const p = get('/compare/post-or-door/door-hanger-delivery-vs-neighbourhood-mail')!;
+    expect(p.index).toBe(true);
+    expect(p.page.table!.rows.every((r) => !r.includes('Not stated'))).toBe(true);
+    expect(p.page.links.find((l) => l.title === 'Sources')!.links.every((l) => l.href.startsWith('https://www.canadapost-postescanada.ca/'))).toBe(true);
+  });
   it('compares channels, methods and neighbouring places', () => {
     expect(get('/compare/ad-channels/flyers-vs-direct-mail')).toBeNull(); expect(get('/compare/ad-channels/flyers-vs-door-hangers')).toBeNull();
     expect(get('/compare/ad-channels/direct-mail-vs-door-hangers')).not.toBeNull(); expect(get('/compare/ad-channels/digital-ads-vs-flyers')).not.toBeNull();

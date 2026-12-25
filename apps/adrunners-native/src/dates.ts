@@ -1,4 +1,5 @@
 // Calendar arithmetic on plain dates ("2026-12-24"), no time zone involved. Pure (dates.test.ts).
+import { isoDay } from '@almash/kit/time';
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const two = (n: number) => String(n).padStart(2, '0');
 export const iso = (y: number, m: number, d: number) => `${y}-${two(m)}-${two(d)}`;
@@ -19,4 +20,4 @@ export function weeks(y: number, m: number): Array<Array<number | null>> {
 /** "Dec 24, 2026", or what was given when it is not a date. */
 export const shortDate = (v: string | null | undefined): string => { const x = readDate(v); return x ? `${MONTHS[x.m - 1]!.slice(0, 3)} ${x.d}, ${x.y}` : v ?? ''; };
 /** Today in Toronto, where the business runs. */
-export const today = (now = new Date()): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+export const today = (now = new Date()): string => isoDay(now);

@@ -46,6 +46,8 @@ if (what === 'record' && /^http/.test(base ?? '') && portals) {
   save(out);
 } else if (what === 'prepare') {
   writeFileSync(BRAND, JSON.stringify({ ...JSON.parse(readFileSync(BRAND, 'utf8')), site: `http://localhost:${PORT}` }, null, 2));
+  // its error reports too: a fault in a picture belongs in this run's log, not in the site's error list
+  change('index.ts', "siteUrl('/api/client-error')", `'http://localhost:${PORT}/api/client-error'`);
   // signed in as an advertiser and as an Admin from the start: nobody can type on that Mac, and the saved answers ask for no key
   if (portals) for (const f of ['src/session.ts', 'src/screens/staff/session.ts']) change(f, 'let cached: string | null | undefined;', "let cached: string | null | undefined = 'saved';");
 } else if (what === 'serve') {

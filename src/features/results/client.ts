@@ -1,5 +1,6 @@
 'use client'
 
+import { sendUpload } from '@/features/uploads/send-file'
 import type { Results } from './model'
 
 // One way for the results section and the page editor to talk to the server: the holder of the private link, or staff.
@@ -25,10 +26,11 @@ export async function shrink(file: File, max: number, keepPng: boolean): Promise
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('picture'))), png ? 'image/png' : 'image/jpeg', 0.88))
 }
 
-export async function sendPicture(who: OwnerRef, which: 'logo' | 'photo', file: File | null): Promise<Answer> {
+export async function sendPicture(who: OwnerRef, which: 'logo' | 'photo', file: File | null, onProgress?: (pct: number) => void): Promise<Answer & { again?: boolean }> {
   const f = new FormData()
   for (const [k, v] of Object.entries(who)) f.set(k, v)
   f.set('which', which)
   if (file) { try { f.set('file', await shrink(file, which === 'logo' ? 800 : 1800, which === 'logo'), which) } catch { return { ok: false, message: 'That picture could not be read. Pick a PNG or JPEG.' } } }
-  try { const r = await fetch('/api/results/picture', { method: 'POST', body: f }); return ((await r.json().catch(() => null)) as Answer | null) ?? { ok: false, message: 'The picture did not save. Try again.' } } catch { return LOST }
+  const a = await sendUpload('/api/results/picture', f, 'page picture', onProgress)
+  return { ...(a.data as Answer | undefined), ok: a.ok, message: a.message, again: a.again }
 }

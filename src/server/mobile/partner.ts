@@ -3,6 +3,8 @@ import { documentGet, investorCookie, investorMe, investorLibrary, investorNotic
 import { bearerToken } from '@/features/mobile/contract';
 import { PARTNER_TOKEN, readBank, readDocumentId, readInvestorEmail, readInvestorLink, readPartnerToken, readPush } from '@/features/mobile/partner-input';
 import { distributorView, investorDocuments, investorHome, investorUpdates, printView, referralView, routesView, type BankData, type DistributorData, type ReferralData } from '@/features/mobile/partner-views';
+import { ownAddress } from '@/lib/site-types';
+import { siteData } from '../site';
 import { BUSINESS, investorDeps, investorFeedItems } from '../investor';
 import { saveDistributorBank } from '../distributor-bank';
 import { rpc } from '../db';
@@ -113,7 +115,7 @@ export const partnerModule: MobileModule = async (ctx) => {
     case 'POST /partner/referral': {
       const token = readPartnerToken(body);
       const d = token ? await rpc<ReferralData | null>('referral_portal', { p_token: token }) : null;
-      return d ? ctx.ok(referralView(d, ctx.origin)) : ctx.fail(TOKEN_BAD, 'not_found', 404);
+      return d ? ctx.ok(referralView(d, ownAddress(await siteData()))) : ctx.fail(TOKEN_BAD, 'not_found', 404);
     }
     case 'POST /partner/print': {
       const token = readPartnerToken(body);

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
+import { AlertsStopped } from '@/features/alerts/BrowserAlerts'
 import { BugReport } from '@/features/staff/BugReport'
 import { StaffGuide } from '@/features/guide-me/Help'
 import { CallerPopup } from '@/features/staff/Phone'
@@ -7,9 +9,11 @@ import { redirect } from 'next/navigation'
 import { VoiceEnhancer } from '@almash/kit/dictation/enhancer'
 import { gateAllows } from '@almash/kit/learn'
 import { learn, LEARN } from '@/features/learn/server'
+import { webPushKeys } from '@/integrations/push'
 import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
 import { WhatsNew } from '@/features/whats-new/WhatsNew'
 import { TermsPopup, type TermsPending } from '@/features/choices/Popups'
+import { PageSeen } from '@/features/alerts/Seen'
 import { Shell } from '@/features/staff/Shell'
 import { TOOL } from '@/features/staff/tool'
 import { groupsFor, roleBlocked } from '@/features/staff/nav'
@@ -30,6 +34,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   // what waits behind each page; a failed read leaves the menu without numbers
   const counts = await door<Record<string, number>>(staff, 'staff_read', 'nav_counts').catch(() => ({} as Record<string, number>))
   const terms = await door<TermsPending | null>(staff, 'staff_read', 'terms_pending').catch(() => null)
+  const publicKey = webPushKeys()?.publicKey
   return (
     <Shell groups={groupsFor(staff.role, counts)} roleLabel={ROLE_LABEL[staff.role]} tools={<>
       <StaffGuide role={staff.role} />
@@ -37,7 +42,9 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       <BugReport />
       <form action="/sso/logout" method="post"><button className={TOOL}>Sign out</button></form>
     </>}>
+      <Suspense><PageSeen /></Suspense>
       <TermsPopup terms={terms} />
+      {publicKey && <AlertsStopped as="staff" publicKey={publicKey} />}
       {children}
       <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
       <CallerPopup canWrite={staff.role !== 'finance'} />

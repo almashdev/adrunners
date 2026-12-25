@@ -55,4 +55,10 @@ describe('hanger designer: one layout for the screen, the app and the print file
     expect(p.sides).toHaveLength(2); expect(p.sides[0]).toContain('href="pic:logo"');
     expect(designPreview({}, {})).toBeNull();
   });
+  it('a request without a counted code (no web address of our own) leads to the web address on the piece', () => {
+    const body = { design: full('plumbing', { qr: 'https://old.example.test/q/abc2345' }) };
+    const qr = (link?: string) => { const r = readJob(body, link); return r.ok ? r.job.sides.map((s) => s.qr?.text).filter(Boolean)[0] : null; };
+    expect(qr('https://ads.example.test/q/abc2345')).toBe('https://ads.example.test/q/abc2345');
+    expect(qr('')).toBe('https://rita.example.test');
+  });
 });

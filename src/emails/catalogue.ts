@@ -6,7 +6,7 @@ export interface Site { origin: string; supportEmail: string; phone?: string; pr
 export type Category = 'transactional' | 'marketing' | 'staff';
 export interface Built extends Rendered { subject: string; category: Category }
 type Vars = Record<string, string | undefined>;
-interface Entry { /** the line at the foot when the usual one for these readers does not fit */ why?: string; trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor' | 'supplier'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
+interface Entry { /** the line at the foot when the usual one for these readers does not fit */ why?: string; trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor' | 'supplier' | 'signer'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
 
 const req = (v: Vars, k: string): string => v[k] ?? '';
 const first = (v: Vars): string => req(v, 'name').split(' ')[0] || 'there';
@@ -17,11 +17,13 @@ const rows = (pairs: Array<[string, string | undefined]>): Block => ({ rows: pai
 // The one line at the foot that says why this person gets the email.
 const WHY: Record<Entry['to'], string> = {
   advertiser: 'You get this because you asked AdRunners for a slot, a price or help.', account: 'You get this because this address has an AdRunners account.',
-  staff: 'You get this as part of the AdRunners team.', partner: 'You get this because your business signed up as a referral partner.', distributor: 'You get this because you deliver for AdRunners.', supplier: 'You get this because you print for AdRunners.'
+  staff: 'You get this as part of the AdRunners team.', partner: 'You get this because your business signed up as a referral partner.', distributor: 'You get this because you deliver for AdRunners.', supplier: 'You get this because you print for AdRunners.', signer: 'You get this because AdRunners asked you to sign a document.'
 };
 const WHY_CODE = 'You get this because you have a discount code from AdRunners. Turn these emails off in your email choices.';
 const WHY_PLAN = 'You get this because you have a page with AdRunners.';
 const PLAN_SAMPLE: Vars = { name: 'Sam Sample', plan: 'Pro', number: 'PLAN-1001', amount: '$15.00', tax: '$1.73', until: 'January 24, 2027', url: 'https://adrunners.ca/staff/my-page#plan' };
+const DOC_SAMPLE: Vars = { name: 'Sam Sample', number: 'DOC-1001', title: 'Distributor agreement 2027', due_on: 'January 12, 2027', url: 'https://adrunners.ca/sign/sample' };
+const short = (t: string | undefined): string => (t && t.length > 45 ? `${t.slice(0, 44).trimEnd()}...` : t ?? '');
 /** The receipt of one month of a page plan (0088). The price has its HST inside. */
 const planReceipt = (v: Vars): Block => rows([['Receipt', v.number], ['Plan', v.plan ? `${v.plan}, one month` : undefined], ['Paid', v.amount], ['HST inside the price', v.tax], ['Paid until', v.until]]);
 
@@ -249,6 +251,14 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `We have your payment for ${req(v, 'number')}`, preheader: `${req(v, 'paid')} came in after the payment link closed. A person is on it.`, heading: 'We have your payment, and we are checking it',
       blocks: [{ p: `Your ${req(v, 'paid')} for request ${req(v, 'number')} came in after the payment link had closed, so the slot is not booked yet.` },
         { p: 'Your money is safe. A person on our team books your slot with it or sends it back, and writes to you either way. Please do not pay again.' },
+        { button: { label: 'Open your request', url: req(v, 'url') } }] })
+  },
+  advertiser_etransfer_not_found: {
+    trigger: 'Finance looked for an e-Transfer the advertiser told us about and did not find it (0108; urgent: also a text)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$452.00', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `We did not find your e-Transfer for ${req(v, 'number')}`, preheader: 'Check it with your bank, then tell us again.', heading: 'We did not find your e-Transfer',
+      blocks: [{ p: `You told us you sent ${req(v, 'paid')} by e-Transfer for request ${req(v, 'number')}. We looked at the bank and it is not there.` },
+        { p: 'Check in your bank app that it was sent to the address on the payment page, and that it was not returned to you. Then tell us again, or reply to this email with the date and the bank\'s reference.' },
         { button: { label: 'Open your request', url: req(v, 'url') } }] })
   },
   advertiser_tip_received: {
@@ -625,6 +635,28 @@ export const CATALOGUE = {
       return { subject: `Go ahead: print order ${no}`, preheader: `We agree ${req(v, 'amount')} before tax. Please print.`, heading: 'We agree, please print', blocks: [{ p: `Hi ${first(v)}, we agree your price for ${no}. Please go ahead and print.` },
         rows([['Order', v.number], ['Price before tax', v.amount], ['Due', v.due_on]]), { p: 'Mark it as printed and shipped on the same page, with a tracking number or a photo.' }, { button: { label: 'Open the print order', url: req(v, 'url') } }] };
     }
+  },
+  document_to_sign: {
+    trigger: 'Staff send a document to be signed (0111)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
+    build: (v) => ({ subject: `Please sign ${req(v, 'number')}: ${short(v.title)}`, preheader: `Read it, fill in your places and sign by ${req(v, 'due_on')}.`, heading: 'A document for you to sign',
+      blocks: [{ p: `Hi ${first(v)}, please read this document, fill in your places and sign it. It works on a phone or a computer.` }, rows([['Document', v.title], ['Number', v.number], ['Sign by', v.due_on]]),
+        { button: { label: 'Read and sign', url: req(v, 'url') } }, { note: 'This link is private to you. Please do not forward it. Questions? Reply to this email.' }] })
+  },
+  document_reminder: {
+    trigger: 'Staff remind the signer of a document (once a day at most, 0111)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
+    build: (v) => ({ subject: `Reminder: please sign ${req(v, 'number')}`, preheader: `${short(v.title)} waits for you until ${req(v, 'due_on')}.`, heading: 'Your document is still waiting',
+      blocks: [{ p: `Hi ${first(v)}, this document still needs your signature:` }, rows([['Document', v.title], ['Number', v.number], ['Sign by', v.due_on]]), { button: { label: 'Read and sign', url: req(v, 'url') } }, { note: 'This link is private to you. Not the right person? Reply to this email.' }] })
+  },
+  document_signed: {
+    trigger: 'The signed copy of a document is ready: sent to the person who signed (0111)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
+    build: (v) => ({ subject: `Signed: ${req(v, 'number')}, ${short(v.title)}`, preheader: 'Your signed copy is ready to download.', heading: 'Signed, thank you',
+      blocks: [{ p: `Hi ${first(v)}, your signed copy is ready. Its last page is the certificate: who signed, when and how.` }, rows([['Document', v.title], ['Number', v.number]]), { button: { label: 'Download the signed PDF', url: req(v, 'url') } },
+        { note: 'The link works for 60 days. Save the PDF with your papers.' }] })
+  },
+  staff_document_signed: {
+    trigger: 'The signed copy of a document is ready: sent to the staff member who made it (0111)', to: 'staff', category: 'staff', sample: { ...DOC_SAMPLE, url: 'https://adrunners.ca/staff/documents/sample' },
+    build: (v) => ({ subject: `Signed: ${req(v, 'number')}, ${short(v.title)}`, preheader: 'The signed PDF is on its page.', heading: 'A document is signed',
+      blocks: [{ p: `Hi ${first(v)}, ${req(v, 'title')} (${req(v, 'number')}) is signed. The PDF and its certificate are on its page.` }, { button: { label: 'Open the document', url: req(v, 'url') } }] })
   }
 } satisfies Record<string, Entry>;
 
@@ -635,6 +667,7 @@ export type EmailCode = keyof typeof CATALOGUE;
 export const URGENT_TEXT: Partial<Record<EmailCode, (v: Vars) => string>> = {
   advertiser_payment_failed: (v) => `Hi ${first(v)}, your card payment for request ${req(v, 'number')} did not go through, so nothing was charged. Try again here: ${req(v, 'url')}`,
   advertiser_balance_overdue: (v) => `Hi ${first(v)}, ${req(v, 'balance')} is still owed on your slot ${req(v, 'number')}. Pay the rest to keep your place on the run: ${req(v, 'url')}`,
+  advertiser_etransfer_not_found: (v) => `Hi ${first(v)}, we looked for your e-Transfer of ${req(v, 'paid')} for request ${req(v, 'number')} and did not find it. Check it with your bank, then tell us again: ${req(v, 'url')}`,
   advertiser_artwork_reminder: (v) => `Hi ${first(v)}, your slot ${req(v, 'number')} on the ${req(v, 'run_date')} run still needs its artwork. Please upload it by ${req(v, 'artwork_due')}: ${req(v, 'url')}`
 };
 /** The words a notice shows in the advertiser's own pages (in-app). */
@@ -643,7 +676,7 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
-  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
+  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_etransfer_not_found: 'e-Transfer not found', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
   advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible', advertiser_change_run_moved: 'New run date',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
   advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit',

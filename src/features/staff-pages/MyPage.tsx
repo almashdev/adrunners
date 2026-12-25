@@ -5,6 +5,7 @@ import { PersonalPageEditor } from '@almash/kit/personal-page'
 import type { PageItem } from '@almash/kit/personal-page/model'
 import { PlanPicker } from '@almash/kit/plans'
 import type { PlanData } from '@almash/kit/plans/model'
+import { ADDRESS_SOON } from '@/lib/site-types'
 import { sbtn2 } from '@/features/staff/styles'
 import { myPageAction, type PageState } from '@/server/actions/staff-pages'
 import { cardsNote, ITEMS_TITLE, WORDS, type MyPage } from './model'
@@ -26,10 +27,12 @@ function Sent({ children }: { children: (run: (f: FormData) => void, message: { 
   )
 }
 
+/** `origin` is empty while our web address is being set up: the page then shows its path only, and the line says why. */
 export function MyPageEditor({ me, origin, choices, cname, photo }: { me: MyPage; origin: string; choices: PageItem[]; cname: string; photo: string | null }) {
   return (
     <Sent>{(run, message) => (
       <>
+        {!origin && <p role="note" data-testid="address-soon" className="mb-4 rounded-xl border border-border bg-cream p-4 text-sm text-black">{ADDRESS_SOON}</p>}
         {photo && <div className="mb-5 flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- the person's own photo, served by this site after a check */}
           <img src={photo} alt="Your photo now" width={64} height={64} className="size-16 rounded-full object-cover" />

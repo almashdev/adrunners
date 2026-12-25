@@ -9,3 +9,5 @@ ff12001b3139f72c553eaf887011046eb4fc1f94:packages/kit/src/auth/totp.test.ts:gene
 # The name of a setting, the pay per 1,000 doors, read by the scanner as a key. Checked by hand on 2026-12-25.
 1d386d733405dce1f8adea8198d1bf3b61ca1ac6:db/migrations/0086_routes.sql:generic-api-key:19
 b5ad84b091dcea5e8a90dc20d5a3582577de773f:apps/adrunners-native/scripts/saved-portals.json:generic-api-key:38
+# The example "authentication secret" printed in RFC 8291 (web push), used to test our encryption. Checked by hand on 2026-12-25.
+c8900e045104e2eae32815ee3bf70c79afd0d192:tests/unit/web-push.test.ts:generic-api-key:17

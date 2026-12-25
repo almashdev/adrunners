@@ -2,7 +2,9 @@ import 'server-only';
 import { FakeSender, runOutbox, sesConfig, sesSender, type MailSender, type Outcome, type OutboxRow } from '@almash/kit/email';
 import { env } from '@/lib/env';
 import { torontoOffset } from '@/lib/toronto';
+import { ownAddress } from '@/lib/site-types';
 import { rpc } from './db';
+import { siteData } from './site';
 
 // The minute tick sends what is due (kit runOutbox, kit 0.3.0): every category goes through Amazon SES; daily caps,
 // the suppression list, quiet hours for marketing, retries with backoff. An unsubscribed address still gets transactional mail.
@@ -11,6 +13,8 @@ import { rpc } from './db';
 interface Due { rows: OutboxRow[]; suppressed: string[]; unsubscribed: string[]; sent_today: Record<string, number>; from: string; daily_cap: number }
 
 export async function sendDue(now = Date.now()): Promise<{ sent: number; held: number; failed: number }> {
+  // no web address of our own yet (0112): the links and the sender's address in every email would be a stranger's, so all of it waits
+  if (!ownAddress(await siteData())) return { sent: 0, held: 0, failed: 0 };
   const due = await rpc<Due>('outbox_due', { p_limit: 50 });
   if (!due.rows.length) return { sent: 0, held: 0, failed: 0 };
   const ses = sesConfig(env.raw);

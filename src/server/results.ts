@@ -5,7 +5,7 @@ import { addressKey, checkUpload, isCrawler, storageKey } from '@almash/kit/secu
 import { storage } from '@/integrations/storage';
 import { deviceOf, PAGE_SLUG, SCAN_CODE, TOKEN, torontoDay, webAddress, type EndedPage, type PublicPage, type Results } from '@/features/results/model';
 import { env } from '@/lib/env';
-import { setting } from '@/lib/site-types';
+import { ownAddress } from '@/lib/site-types';
 import { Refusal, rpc } from './db';
 import { clientIp } from './request';
 import { siteData } from './site';
@@ -64,7 +64,10 @@ export async function pagePicture(slug: string, file: string): Promise<Response>
 
 // ---- the advertiser (by the private link) and staff do the same things through two doors
 export type Owner = { token: string } | { staff: DoorStaff; booking: string };
-export const readResults = (who: Owner): Promise<Results | null> => ('token' in who ? (TOKEN.test(who.token) ? rpc<Results | null>('my_results', { p_token: who.token }) : Promise.resolve(null)) : door<Results | null>(who.staff, 'staff_read', 'booking_results', { id: who.booking }));
+export async function readResults(who: Owner): Promise<Results | null> {
+  const r = 'token' in who ? (TOKEN.test(who.token) ? await rpc<Results | null>('my_results', { p_token: who.token }) : null) : await door<Results | null>(who.staff, 'staff_read', 'booking_results', { id: who.booking });
+  return r && { ...r, scan_url: await scanLink(r.code) };
+}
 
 const PAGE_FIELDS = { business: 80, headline: 90, offer: 240, offer_code: 24, hours: 300, phone: 32, address: 160, colour: 7, notify_email: 254, ends_on: 10 } as const;
 function pageFields(p: Record<string, unknown>): Record<string, unknown> {
@@ -136,4 +139,5 @@ export async function savePicture(req: Request, who: Owner, which: string, file:
   } catch (e) { if (key) await store.delete(key).catch(() => undefined); return said(e); }
 }
 
-export const scanLink = async (code: string): Promise<string> => `${setting(await siteData(), 'site_origin').replace(/\/$/, '')}/q/${code}`;
+/** The address inside a counted QR code, or null while our web address is being set up: then no code is drawn. */
+export async function scanLink(code: string): Promise<string | null> { const own = ownAddress(await siteData()); return own && `${own}/q/${code}`; }

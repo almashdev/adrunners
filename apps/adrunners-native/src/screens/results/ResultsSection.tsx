@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Linking, Share, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { money } from '../../api';
+import { ADDRESS_SOON } from '../../brand';
 import { go } from '../../nav';
 import { Button, Field, P, success, useTheme } from '../../ui';
 import { paper, space, type } from '../../theme';
@@ -68,7 +69,7 @@ export function ResultsSection({ token, artwork }: { token: string; artwork: boo
   const paid = !['requested', 'quoted'].includes(r.status);
   return (
     <>
-      {artwork ? <Section title="No artwork yet?"><P quiet>Make it yourself in a few minutes. Your counted QR code is already on it.</P><Button title="Design my hanger" onPress={() => go(`/design?request=${token}`)} /></Section> : null}
+      {artwork ? <Section title="No artwork yet?"><P quiet>{`Make it yourself in a few minutes.${r.scan_url ? ' Your counted QR code is already on it.' : ''}`}</P><Button title="Design my hanger" onPress={() => go(`/design?request=${token}`)} /></Section> : null}
       {paid ? <Section title="Results"><Tally r={r} today={r.today} /></Section> : null}
       {r.status === 'delivered' ? <><Outcome r={r} change={change} /><Section title="Ready for the next run?"><P quiet>Same details, already filled in. You only pick the date.</P><Button title="Book the next run" onPress={() => go(`/request?again=${token}`)} /></Section></> : null}
       {r.enquiries.length ? (
@@ -79,11 +80,12 @@ export function ResultsSection({ token, artwork }: { token: string; artwork: boo
             {e.email ? <Button kind="quiet" title={`Email ${e.email}`} onPress={() => { Linking.openURL(`mailto:${encodeURIComponent(e.email!)}`).catch(() => undefined); }} /> : null}
           </View>))}</Section>) : null}
       <Section title="Your QR code">
+        {!r.scan_url || !r.qr_svg ? <P quiet>{ADDRESS_SOON}</P> : <>
         <View accessible accessibilityRole="image" accessibilityLabel="QR code for this request" style={{ alignSelf: 'center', backgroundColor: paper.white, borderRadius: 12, padding: space.s }}><SvgXml xml={r.qr_svg} width={168} height={168} /></View>
         <P>{`Print it on your piece and each scan is counted.${!r.url && r.page?.status !== 'live' ? ' First tell us where it should lead.' : ''}`}</P>
-        <Button kind="quiet" title="Share the link" onPress={() => { Share.share({ message: r.scan_url }).catch(() => undefined); }} />
+        <Button kind="quiet" title="Share the link" onPress={() => { Share.share({ message: r.scan_url! }).catch(() => undefined); }} />
         <FileButton title="QR code for print (PDF)" path={`/qr/${r.code}/pdf`} filename={`adrunners-qr-${r.code}.pdf`} signedIn={false} />
-        <FileButton title="QR code as a picture (PNG)" path={`/qr/${r.code}/png`} filename={`adrunners-qr-${r.code}.png`} signedIn={false} />
+        <FileButton title="QR code as a picture (PNG)" path={`/qr/${r.code}/png`} filename={`adrunners-qr-${r.code}.png`} signedIn={false} /></>}
         <AddressForm key={`${r.url}${r.target}`} r={r} change={change} />
       </Section>
       {r.landing_on ? (

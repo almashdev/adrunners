@@ -4,11 +4,12 @@ import { HEAD_FACES, LIMITS, SIZES, SLOTS, STYLES } from '@/features/design/engi
 import { TEMPLATES } from '@/features/design/model';
 import { SCAN_CODE, TOKEN, torontoDay, type Results } from '@/features/results/model';
 import { env } from '@/lib/env';
+import { ADDRESS_SOON } from '@/lib/site-types';
 import { rpc } from '../db';
 import { attachDesign, BUSY, Busy, DESIGN_BODY_MAX, designPdf, designPreview, pdfName, readJob } from '../design';
 import { qrFile } from '../qr-file';
 import { clientIp, readJson } from '../request';
-import { pageEnquiry, pageTap, publicPage, readResults, resultsDo, savePicture, scanLink, type Done, type Owner } from '../results';
+import { pageEnquiry, pageTap, publicPage, readResults, resultsDo, savePicture, type Done, type Owner } from '../results';
 import { joinWaitlist, leaveWaitlist, placeView, requestStart } from '../waitlist';
 import type { MobileCtx, MobileModule } from './ctx';
 import { doorStaff } from './staff-auth';
@@ -21,7 +22,7 @@ const PICTURE_MAX = 6 * 1024 * 1024 + 64 * 1024;
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const fail = (ctx: MobileCtx, r: { message: string; status?: number }) => ctx.fail(r.message, r.status === 429 ? 'rate' : r.status === 404 ? 'not_found' : r.status === 400 ? 'bad_request' : 'refused', r.status ?? 422);
 /** The results and the link behind the code, so the phone can show and share it. */
-const full = async (r: Results) => ({ ...r, today: torontoDay(), scan_url: await scanLink(r.code), qr_svg: (await qrFile(r.code, 'svg')).body as string });
+const full = async (r: Results) => ({ ...r, today: torontoDay(), qr_svg: ((await qrFile(r.code, 'svg'))?.body ?? null) as string | null });
 async function changed(ctx: MobileCtx, who: Owner, r: Done): Promise<Response> {
   if (!r.ok) return fail(ctx, r);
   const data = await readResults(who).catch(() => null);
@@ -63,6 +64,7 @@ export const resultsModule: MobileModule = async (ctx) => {
       const code = params.code ?? '', format = params.format ?? '';
       if (!SCAN_CODE.test(code) || !['svg', 'png', 'pdf'].includes(format)) return ctx.fail('That file was not found.', 'not_found', 404);
       const f = await qrFile(code, format as 'svg' | 'png' | 'pdf');
+      if (!f) return ctx.fail(ADDRESS_SOON, 'refused', 409);
       return new Response(f.body as BodyInit, { headers: { 'content-type': f.type, 'content-disposition': `attachment; filename="adrunners-qr-${code}.${format}"`, 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
     }
 
@@ -85,7 +87,7 @@ export const resultsModule: MobileModule = async (ctx) => {
     case 'POST /design/preview': {
       const b = obj(await readJson(req, 20_000));
       const r = TOKEN.test(String(b.token ?? '')) ? await readResults({ token: String(b.token) }).catch(() => null) : null;
-      const out = designPreview(b.design, b.sizes, r ? await scanLink(r.code) : undefined);
+      const out = designPreview(b.design, b.sizes, r ? r.scan_url ?? '' : undefined);
       return out ? ctx.ok(out) : ctx.fail('That design could not be read. Close the app and open it again.', 'bad_request', 400);
     }
     case 'POST /design/pdf': {

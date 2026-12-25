@@ -1,0 +1,20 @@
+name: widget-shots
+
+# The Home and Lock Screen widgets, the Lock Screen card, the Dynamic Island and the icon menu of the app on the iPhone
+# Simulator, with made-up people (REQ-120). Started by hand. The app reads apps/adrunners-native/scripts/sim-site.mjs, never a
+# live site. Pictures: the app-shots branch, <run id>/widgets/.
+on:
+  workflow_dispatch:
+
+permissions: { contents: write }
+
+jobs:
+  widgets:
+    uses: almashdev/almash/.github/workflows/native-shots.yml@main
+    with:
+      app_dir: apps/adrunners-native
+      scheme: adrunners
+      saved_site: scripts/saved-site.mjs
+      runner: macos-26
+      screens: '[]'
+      site: apps/adrunners-native/scripts/sim-site.mjs

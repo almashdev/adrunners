@@ -2,6 +2,22 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-widget', date: '2026-12-25', summary: 'The phone app gets a widget, and missed calls and texts now alert you.',
+    items: [
+      'The widget shows the next run and what waits for your role. Tap a line to open it.',
+      'Distributors see a card with a clock on their Lock Screen while a route is open. Advertisers see one while their run is delivered.',
+      'Hold the app icon to go straight to the pages of your role.',
+      'Sales gets an alert for a missed call, a new text and a lead nobody answered. Operations gets one when artwork arrives.'
+    ] },
+  { release: 'p2026-12-25-sign-and-alerts', date: '2026-12-25', summary: 'Documents to sign, e-Transfers people say they sent, and alerts that clear themselves.',
+    items: [
+      'Documents: upload a PDF, check the places we found, send it, and get it back signed with a certificate.',
+      'Advertisers can say they sent an e-Transfer. Finance confirms it on Reconciliation.',
+      'To dos about money close by themselves when the reason ends. A text that cannot go out tells you why.',
+      'An alert clears when you open it or its record. Alerts has Unread and All tabs.',
+      'Money actions ask for your second sign-in step when it is older than 15 minutes, then bring you back.',
+      'Emails, links, QR codes and the content calendar wait until our new web address is ready, then start by themselves.'
+    ] },
   { release: 'p2026-12-25-delivery-only', date: '2026-12-25', summary: 'A request says if we print it, or if the customer brings printed pieces.',
     items: [
       'The request form asks "Print and deliver" or "Delivery only", and saves the price it showed.',

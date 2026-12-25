@@ -55,6 +55,10 @@
   --radius: 0.625rem;
 }
 
+/* very large screens (over about 2300 px): everything sized in rem grows with the screen, up to 1.5 times; a larger size the
+   visitor chose in the browser wins (the kit's ui/tokens.css has the same rule) */
+@media (min-width: 2200px) { :root { font-size: max(100%, min(0.7vw, 24px)); } }
+
 @theme inline {
   --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-display: var(--font-display), system-ui, sans-serif;
@@ -534,6 +538,9 @@ html:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-g
   .ways td { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.55rem 0.7rem; border-radius: 0.6rem; }
   .ways td::before { content: attr(data-label); font-size: 0.8125rem; font-weight: 600; opacity: 0.75; }
   .ways td > span { grid-column: 2; }
+  /* large text: the label stands above its answer */
+  .ways tbody { container-type: inline-size; }
+  @container (max-width: 15rem) { .ways td { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } .ways td > span { grid-column: 1; } }
 }
 
 /* A hand of door hangers */
@@ -557,7 +564,7 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
   /* the cookie bar on a phone: one short line and two buttons, so the page's own button stays in view */
   .ckbar { padding: 0.35rem 0.5rem 0.35rem 0.85rem !important; flex-wrap: nowrap !important; }
   body:has(.ckbar) [data-ak-card] { bottom: 6.75rem !important; }
-  body:has(.ckbar) [data-ak-card] > * { max-height: calc(100dvh - 11.5rem); }
+  body:has(.ckbar) [data-ak-card] > * { max-height: calc(100vh - 11.5rem); max-height: calc(100dvh - 11.5rem); }
   .ckbar .ckbar__text { font-size: 0.75rem; flex: 1 1 0; }
   .ckbar .ckbar__btns { width: auto; flex-direction: column; gap: 0; }
   .ckbar .ckbar__btns button { min-height: 2.75rem; min-width: 5rem; }
@@ -567,7 +574,7 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
 /* The advertiser guide: contents beside the chapters on a wide screen */
 @media (min-width: 1024px) {
   .guide-cols { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 0 3rem; align-items: start; }
-  .guide-cols > .lr-toc { position: sticky; top: 5rem; grid-row: 1 / span 40; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+  .guide-cols > .lr-toc { position: sticky; top: 5rem; grid-row: 1 / span 40; max-height: calc(100vh - 6rem); max-height: calc(100dvh - 6rem); overflow-y: auto; }
   .guide-cols > .lr-card { grid-column: 2; }
 }
 .guide-cols > .lr-card { scroll-margin-top: 5rem; }

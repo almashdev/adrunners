@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, channelName, formatName, monthName, planSummary, postActions, type SocialPlan, type SocialPost } from '@almash/kit/social/model';
-import { Button, Card, Empty, Enter, H2, P, Picks } from '../../../ui';
+import { ADDRESS_SOON } from '../../../brand';
+import { Button, Card, Empty, Enter, H2, Note, P, Picks } from '../../../ui';
 import { StaffBadge } from '../StaffBadge';
 import { StaffForm } from '../StaffForm';
 import { StaffGate } from '../StaffGate';
@@ -17,8 +18,9 @@ export function StaffSocial() {
 function Body() {
   const [month, setMonth] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<string | null>(null);
-  const { data: v, err, busy, reload } = useRead<Omit<SocialPlan, 'rows'> & { rows: Array<SocialPost & { note: string | null }> }>('social', month ? { month } : {}, ['alerts']);
+  const { data: v, err, busy, reload } = useRead<Omit<SocialPlan, 'rows'> & { address: string | null; rows: Array<SocialPost & { note: string | null }> }>('social', month ? { month } : {}, ['alerts']);
   const drafts = v?.rows.filter((r) => r.status === 'draft') ?? [];
+  const held = !!v && !v.address;   // no web address of our own yet: the database refuses approve and posted
   return (
     <Page title="Content calendar" sub={SOCIAL_INTRO} busy={busy} onRefresh={reload} err={err} loaded={!!v}>
       {v ? (
@@ -27,10 +29,11 @@ function Body() {
           <ActButton label="Write next month's plan" name="social_act" p={{ what: 'plan', month: nextMonthFirst(new Date()) }} onDone={reload} />
           <H2>{monthName(v.month)}</H2>
           <Small>{planSummary(v)}</Small>
-          {drafts.length > 1 ? <ActButton label={`Approve all ${drafts.length} drafts`} name="social_act" kind="primary" p={{ what: 'approve_all', id: drafts[0]!.id }} onDone={reload} /> : null}
+          {held ? <Note kind="warn">{`${ADDRESS_SOON} Until then posts wait here and are not approved. You can still edit them.`}</Note> : null}
+          {drafts.length > 1 && !held ? <ActButton label={`Approve all ${drafts.length} drafts`} name="social_act" kind="primary" p={{ what: 'approve_all', id: drafts[0]!.id }} onDone={reload} /> : null}
           {v.rows.length === 0 ? <Empty title={SOCIAL_EMPTY} /> : null}
           {v.rows.map((p, i) => {
-            const acts = postActions(p.status);
+            const acts = postActions(p.status).filter((a) => !held || (a !== 'approve' && a !== 'posted'));
             return (
               <Enter key={p.id} index={i}>
                 <Card>

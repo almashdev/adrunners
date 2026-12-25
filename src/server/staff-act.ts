@@ -1,6 +1,7 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
 import { e164 } from '@almash/kit/comms';
+import { HUB_UNAVAILABLE_MESSAGE, type MoneyDecision } from '@almash/kit/sso';
 import { payments, refundSent } from '@/integrations/payments';
 import { parseBankLines } from '@/lib/bank-lines';
 import { Refusal, rpc } from './db';
@@ -36,7 +37,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   todo_close: { call: 'staff_do', fields: ['id'] },
   data_check_answer: { call: 'staff_do', fields: ['key', 'subject_id', 'answer', 'reason'] },
   todo_add: { call: 'staff_do', fields: ['title', 'due'] },
-  alert_read: { call: 'staff_do', fields: ['id'] },
+  alert_read: { call: 'staff_do', fields: ['id', 'ids'] },
   run_move: { call: 'ops_do', fields: ['id', 'to', 'anyway'] },
   run_add: { call: 'ops_do', fields: ['area_id', 'run_date', 'capacity', 'anyway'] },
   run_date_set: { call: 'ops_do', fields: ['id', 'run_date', 'reason', 'anyway'] },
@@ -94,20 +95,54 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   distributor_bank_verify: { call: 'admin_do', fields: ['id'] },
   payout_switch: { call: 'admin_do', fields: ['on'] },
   distributor_payout_cancel: { call: 'staff_do', fields: ['id', 'note', 'checked'] },
-  bank_line_act: { call: 'staff_do', fields: ['id', 'what', 'pick', 'note'] }
+  sign_doc_act: { call: 'staff_do', fields: ['id', 'what', 'note'] },
+  bank_line_act: { call: 'staff_do', fields: ['id', 'what', 'pick', 'note'] },
+  etransfer_act: { call: 'staff_do', fields: ['id', 'what', 'amount', 'note'] }
 };
 
-export interface ActState { ok: boolean; message: string }
+/** Money approved, sent or recorded (almash REQ-097): each of these needs the second sign-in step from the last 15 minutes.
+ *  Who may do them is the database's rule (app.door); this only asks the person at the keyboard to prove it is still them. */
+export const MONEY_ACTIONS: ReadonlySet<string> = new Set(['refund_ask', 'refund_decide', 'refund_retry', 'refund_sent', 'payment_manual', 'etransfer_act', 'held_payment_book', 'tip_manual', 'tip_no_distributor', 'tip_staff_paid',
+  'distributor_payout_approve', 'distributor_payout_paid', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid']);
+/** Saving a distributor or a partner is a money action only when it changes where or how much they are paid. */
+const PAYEES: Record<string, { read: string; key: string }> = { distributor_save: { read: 'distributor', key: 'distributor' }, referral_partner_save: { read: 'referral_partner', key: 'partner' } };
+async function payChanges(staff: DoorStaff, name: string, p: Record<string, unknown>): Promise<boolean> {
+  const spec = PAYEES[name];
+  if (!spec || !p.id) return false;
+  const now = (await door<Record<string, Record<string, unknown>>>(staff, 'staff_read', spec.read, { id: p.id }))[spec.key] ?? {};
+  const text = (v: unknown) => String(v ?? '').trim().toLowerCase();
+  const cents = (k: string, col: string) => !!text(p[k]) && Math.round(Number(p[k]) * 100) !== Number(now[col]);
+  return (!!text(p.payout_method) && text(p.payout_method) !== text(now.payout_method)) || ('payout_email' in p && text(p.payout_email) !== text(now.payout_email))
+    || (!!text(p.rate_kind) && text(p.rate_kind) !== text(now.rate_kind)) || cents('rate', 'rate_per_1000_cents') || cents('flat', 'flat_cents') || cents('percent', 'rate_bp');
+}
+
+/** `stepUp`: refused only because the second step is older than 15 minutes; the screen offers it with a button. */
+export interface ActState { ok: boolean; message: string; stepUp?: true }
+export type ActStaff = DoorStaff & { money: MoneyDecision };
+export const STEP_UP_MESSAGE = 'Money needs your second sign-in step from the last 15 minutes. Nothing was saved. Confirm it is you, then press the button here again.';
+/** The refusal for a money action, or null when it may go on. */
+export function moneyStop(d: MoneyDecision): ActState | null {
+  if (d.allowed) return null;
+  if (d.reason === 'step_up') return { ok: false, message: STEP_UP_MESSAGE, stepUp: true };
+  return { ok: false, message: d.reason === 'demo' ? 'The demo sign-in cannot move money.' : HUB_UNAVAILABLE_MESSAGE };
+}
 /** One value of a form field (FormData or the app's JSON body). */
 export type Fields = { has(k: string): boolean; get(k: string): unknown };
 
 /** A form action by name (`_action`), for a staff member who is signed in. */
-export async function runAct(staff: DoorStaff, name: string, form: Fields): Promise<ActState> {
+export async function runAct(staff: ActStaff, name: string, form: Fields): Promise<ActState> {
   // own keys only: a name such as "constructor" is not an action
   const spec = Object.hasOwn(ACTIONS, name) ? ACTIONS[name] : undefined;
   if (!spec) return { ok: false, message: 'That action is not available.' };
   const p: Record<string, unknown> = {};
   for (const f of spec.fields) if (form.has(f)) p[f] = String(form.get(f) ?? '').slice(0, 4000);
+  const stop = moneyStop(staff.money);
+  if (stop) {
+    // matching a bank line to a reported e-Transfer records the payment; these settings say where money is sent and who may refund it
+    if ((name === 'bank_line_act' && String(p.pick ?? '').startsWith('etransfer:')) || (name === 'setting_set' && ['etransfer_email', 'refund_finance_limit_cents'].includes(String(p.key)))) return stop;
+    try { if (MONEY_ACTIONS.has(name) || (await payChanges(staff, name, p))) return stop; }
+    catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
+  }
   if (name === 'booking_set' && typeof p.estimate_cents === 'string') {
     const dollars = Number(p.estimate_cents);
     if (!Number.isFinite(dollars) || dollars < 0) return { ok: false, message: 'The price must be a number of dollars.' };
@@ -155,7 +190,9 @@ interface Ready { ready: boolean; declined?: boolean; by_hand?: boolean; ask_id?
 
 /** Refunds: Finance or an Admin asks (within the Finance limit it goes at once); above the limit an Admin who did not
  *  ask approves. The database decides who may and how much; then the processor is asked and its answer recorded. */
-export async function runRefund(staff: DoorStaff, form: Fields): Promise<ActState> {
+export async function runRefund(staff: ActStaff, form: Fields): Promise<ActState> {
+  const stop = moneyStop(staff.money);
+  if (stop) return stop;
   const act = String(form.get('_action') ?? ''), decide = act === 'refund_decide', again = act === 'refund_retry';
   const p = again ? { id: String(form.get('id') ?? '') } : decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true' }
     : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
@@ -192,7 +229,9 @@ export async function runRefund(staff: DoorStaff, form: Fields): Promise<ActStat
 }
 
 /** Paste bank statement lines (0057): read here, matched by the database. A row that cannot be read stops the paste. */
-export async function runBankPaste(staff: DoorStaff, text: string): Promise<ActState> {
+export async function runBankPaste(staff: ActStaff, text: string): Promise<ActState> {
+  const stop = moneyStop(staff.money);   // a line that names a reported e-Transfer records its payment
+  if (stop) return stop;
   const { lines, problems } = parseBankLines(text.slice(0, 100_000));
   if (problems.length) return { ok: false, message: `${problems.slice(0, 3).join(' ')} Nothing was added.` };
   if (!lines.length) return { ok: false, message: 'Paste at least one bank line.' };

@@ -19,6 +19,11 @@ export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerR
   const [f, setF] = useState({ business: p?.business ?? c.business ?? '', headline: p?.headline ?? '', offer: p?.offer ?? '', points: [...(p?.points ?? []), '', '', ''].slice(0, Math.max(3, p?.points.length ?? 0)), offer_code: p?.offer_code ?? '', hours: p?.hours ?? '', phone: (p ? p.phone : c.phone) ?? '',
     address: p?.address ?? '', colour: p?.colour ?? '#125C8C', notify_email: (p ? p.notify_email : c.email) ?? '', ends_on: p?.ends_on ?? '' })
   const [busy, setBusy] = useState(''), [said, setSaid] = useState<Answer | null>(null), [note, setNote] = useState(''), dirty = useRef(false)
+  const [pct, setPct] = useState(0), [kept, setKept] = useState<{ which: 'logo' | 'photo'; file: File | null } | null>(null)
+  async function pictureSend(which: 'logo' | 'photo', file: File | null) {
+    setKept(null); setPct(0)
+    await go(which, async () => { const a = await sendPicture(who, which, file, setPct); if (!a.ok && a.again) setKept({ which, file }); return a })
+  }
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { dirty.current = true; setF((x) => ({ ...x, [k]: e.target.value })) }
   async function go(name: string, call: () => Promise<Answer>) { setBusy(name); setSaid(null); const a = await call(); if (a.data) onChange(a.data); if (a.ok) dirty.current = false; setSaid(a); setBusy('') }
   const pic = (name: string | null | undefined) => (p && name ? `/c/${p.slug}/${name}` : null), live = p?.status === 'live'
@@ -28,9 +33,9 @@ export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerR
     <div>
       <p className={label}>{text}</p>
       <div className="mt-1 flex items-center gap-3">
-        <label className={`${quiet} cursor-pointer focus-within:ring-2 focus-within:ring-brand`}><ImagePlus aria-hidden="true" className="size-5" />{busy === which ? 'Adding' : p?.[which] ? 'Change' : 'Add'}
-          <input type="file" accept="image/png,image/jpeg" className="sr-only" aria-label={text} disabled={!!busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void go(which, () => sendPicture(who, which, file)) }} /></label>
-        {p?.[which] && <button type="button" className="inline-flex size-12 items-center justify-center rounded-xl text-mid hover:text-black" aria-label={`Remove the ${which}`} disabled={!!busy} onClick={() => void go(which, () => sendPicture(who, which, null))}><Trash2 aria-hidden="true" className="size-5" /></button>}
+        <label className={`${quiet} cursor-pointer focus-within:ring-2 focus-within:ring-brand`}><ImagePlus aria-hidden="true" className="size-5" />{busy === which ? (pct ? `Adding ${pct}%` : 'Adding') : p?.[which] ? 'Change' : 'Add'}
+          <input type="file" accept="image/png,image/jpeg" className="sr-only" aria-label={text} disabled={!!busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void pictureSend(which, file) }} /></label>
+        {p?.[which] && <button type="button" className="inline-flex size-12 items-center justify-center rounded-xl text-mid hover:text-black" aria-label={`Remove the ${which}`} disabled={!!busy} onClick={() => void pictureSend(which, null)}><Trash2 aria-hidden="true" className="size-5" /></button>}
       </div>
     </div>)
   return (
@@ -52,6 +57,7 @@ export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerR
           </div>
         </fieldset>
         <div className="flex flex-wrap gap-x-8 gap-y-4">{picture('logo', 'Logo')}{picture('photo', 'Photo')}</div>
+        {kept && <button type="button" className={quiet} disabled={!!busy} onClick={() => void pictureSend(kept.which, kept.file)}>Try again</button>}
         <details className="rounded-xl border border-border bg-white px-4"><summary className="flex min-h-[48px] cursor-pointer items-center font-semibold text-black">Hours, address, end date</summary>
           <div className="space-y-4 pb-4">
             {field('business', 'Business name', { maxLength: 80 })}

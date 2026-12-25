@@ -6,6 +6,7 @@ import { BRAND } from '../../../brand';
 import { pickArtwork } from '../../account/native';
 import { API_BASE as base, BUILD as build } from '../../../session';
 import { getStaffToken, staffClient } from '../session';
+import { uploadForm } from '../../../upload';
 import { createOpsApi } from './api';
 import { safeName } from './util';
 
@@ -26,6 +27,13 @@ export async function uploadFile(path: string, fields: Record<string, string>, f
     const j = (await r.json().catch(() => null)) as { ok?: boolean; error?: string; data?: { message?: string } } | null;
     return j?.ok ? { ok: true, message: j.data?.message ?? done } : { ok: false, message: j?.error ?? 'The upload did not finish. Try again.' };
   } catch { return { ok: false, message: 'No connection. Check your signal and try again.' }; }
+}
+
+/** Artwork for a slot booking: the three tries of src/upload.ts, with progress. The same file twice is kept once. */
+export async function uploadStaffArtwork(bookingId: string, file: { uri: string; name: string; type: string }, onProgress: (pct: number) => void): Promise<{ ok: boolean; message: string; again: boolean }> {
+  const body = () => { const d = new FormData(); d.append('booking_id', bookingId); d.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob); return d; };
+  const r = await uploadForm(BRAND.site, `${base}/staff/ops/artwork`, await headers(), body, 'staff artwork', onProgress);
+  return { ok: r.ok, message: r.ok ? (r.data as { data?: { message?: string } }).data?.message ?? 'Uploaded.' : r.message, again: r.again };
 }
 
 /** Download a file the staff member may open (a PDF, a CSV, artwork) and hand it to the phone's share sheet. `path` is under /api/m/v1. */

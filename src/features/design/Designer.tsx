@@ -39,16 +39,17 @@ function kept(): { design: Design; pics: Pics } | null {
   } catch { return null }
 }
 
-export function Designer({ requests }: { requests: OpenRequest[] }) {
+/** `counted`: our own web address is ready, so a design on a request gets the code that counts scans. */
+export function Designer({ requests, counted }: { requests: OpenRequest[]; counted: boolean }) {
   const [faces, setFaces] = useState<Faces | null>(null), [d, setD] = useState<Design | null>(null), [pics, setPics] = useState<Pics>({}), [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('words'), [side, setSide] = useState(0), [guides, setGuides] = useState(false), [target, setTarget] = useState<{ token: string; number: string; qr: string } | null>(null)
   const [busy, setBusy] = useState(''), [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null), [done, setDone] = useState<{ text: string; token: string } | null>(null), [ask, setAsk] = useState(false), [full, setFull] = useState(false)
   const attached = useRef(false)
 
   async function aim(token: string): Promise<boolean> {
-    const j = await fetch('/api/results', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, do: 'read' }) }).then((r) => r.json()).catch(() => null) as { ok?: boolean; data?: { number: string; code: string; status: string } } | null
+    const j = await fetch('/api/results', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, do: 'read' }) }).then((r) => r.json()).catch(() => null) as { ok?: boolean; data?: { number: string; scan_url: string | null } } | null
     if (!j?.ok || !j.data) { setSaid({ ok: false, text: 'That request was not found. You can still design and download.' }); return false }
-    setTarget({ token, number: j.data.number, qr: `${window.location.origin}/q/${j.data.code}` })
+    setTarget({ token, number: j.data.number, qr: j.data.scan_url ?? '' })
     return true
   }
   useEffect(() => {
@@ -85,12 +86,12 @@ export function Designer({ requests }: { requests: OpenRequest[] }) {
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-black sm:text-5xl">Design your door hanger</h1>
       <p className="mt-3 max-w-2xl text-lg text-mid">Pick your trade. Change the words, add your logo, download the print file. Free, no account.</p>
       {said && <p role="alert" className="mt-4 font-semibold text-red-700">{said.text}</p>}
-      <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6" data-testid="templates">
+      <div className="@container"><ul className="mt-8 grid grid-cols-2 gap-4 @max-[16rem]:grid-cols-1 sm:grid-cols-4 lg:grid-cols-6" data-testid="templates">
         {TEMPLATES.map((t) => (
-          <li key={t.id}><button type="button" disabled={!ready || !faces} onClick={() => { setD(startDesign(t.id)); setTab('words'); window.scrollTo({ top: 0 }) }} className="group block w-full rounded-2xl p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">
-            <span className="block overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-black/10 transition-transform duration-200 group-active:scale-[0.98] motion-reduce:transition-none [@media(hover:hover)]:group-hover:-translate-y-1" style={{ aspectRatio: '4 / 9' }}>{faces ? <Thumb id={t.id} faces={faces} /> : <span className="block h-full w-full animate-pulse bg-black/5 motion-reduce:animate-none" />}</span>
-            <span className="mt-2 block text-center text-sm font-semibold text-black">{t.label}</span></button></li>))}
-      </ul>
+          <li key={t.id}><button type="button" disabled={!ready || !faces} onClick={() => { setD(startDesign(t.id)); setTab('words'); window.scrollTo({ top: 0 }) }} className="group block w-full rounded-2xl p-2 text-left @max-[16rem]:flex @max-[16rem]:items-center @max-[16rem]:gap-4 outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">
+            <span className="block shrink-0 overflow-hidden rounded-xl bg-white shadow-sm @max-[16rem]:w-1/4 ring-1 ring-black/10 transition-transform duration-200 group-active:scale-[0.98] motion-reduce:transition-none [@media(hover:hover)]:group-hover:-translate-y-1" style={{ aspectRatio: '4 / 9' }}>{faces ? <Thumb id={t.id} faces={faces} /> : <span className="block h-full w-full animate-pulse bg-black/5 motion-reduce:animate-none" />}</span>
+            <span className="mt-2 block min-w-0 text-center text-sm font-semibold text-black @max-[16rem]:text-left">{t.label}</span></button></li>))}
+      </ul></div>
     </div>)
 
   const checks = drawn?.checks ?? [], stops = checks.filter((c) => c.level === 'stop'), warns = checks.filter((c) => c.level === 'warn'), at = Math.min(side, (drawn?.svg.length ?? 1) - 1)
@@ -130,7 +131,7 @@ export function Designer({ requests }: { requests: OpenRequest[] }) {
   const panel = tab === 'words' ? (<>
     {text('headline', 'Headline')}{text('offer', 'Your offer')}{text('business', 'Business name', { autoComplete: 'organization' })}
     <div className="grid gap-4 sm:grid-cols-2">{text('phone', 'Phone', { type: 'tel', autoComplete: 'tel' })}{text('web', 'Web address', { inputMode: 'url', autoCapitalize: 'none', placeholder: 'yourbusiness.ca' })}</div>
-    <p className="text-sm text-mid">{target ? <>The QR code counts scans for request <strong className="text-black">{target.number}</strong> and opens your web address.</> : 'Your web address also makes the QR code. Put the design on a request and the code counts each scan.'}</p>
+    <p className="text-sm text-mid">{!counted ? 'Your web address also makes the QR code.' : target ? <>The QR code counts scans for request <strong className="text-black">{target.number}</strong> and opens your web address.</> : 'Your web address also makes the QR code. Put the design on a request and the code counts each scan.'}</p>
     <fieldset><legend className={label}>What you do</legend>{Array.from({ length: Math.min(LIMITS.points, Math.max(2, d.points.length)) }, (_, i) => <input key={i} aria-label={`Line ${i + 1}`} className={input} maxLength={LIMITS.point} value={d.points[i] ?? ''} onChange={(e) => { const p = [...d.points]; p[i] = e.target.value; set('points', p) }} />)}
       {d.points.length < LIMITS.points && <button type="button" onClick={() => set('points', [...d.points, ''])} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-dark">Add a line</button>}</fieldset>
     <details className="rounded-xl border border-border bg-white px-4"><summary className="flex min-h-[48px] cursor-pointer items-center font-semibold text-black">Offer code, address, small print</summary><div className="space-y-4 pb-4">{text('code', 'Offer code')}{text('address', 'Address')}{text('fine', 'Small print')}{text('qrLabel', 'Words by the QR code')}</div></details>

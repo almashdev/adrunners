@@ -51,6 +51,7 @@ sort: 10
 3. Read the advertising terms, type your full name as your signature and tick the box to sign electronically.
 4. Press the pay button and enter your card on the secure card form. Tick **Keep my card** to pay your next quote in one tap. Your slot is booked at once and the confirmation email is your receipt.
 5. Paying by e-Transfer or cheque instead? Reply to the quote email. We record it and your slot is booked once the quote is paid in full.
+6. When the payment page shows the steps for an Interac e-Transfer, send it, then come back to that page, enter the amount and press **I sent an e-Transfer**. We check the bank and email you when it is in, or when we cannot find it.
 
 > Tip: A card that does not go through charges nothing. You get an email and a text with a link to try again.
 
@@ -105,16 +106,27 @@ sort: 10
 
 1. Open **Your account** and press **Choose what we send you**, or use **Email choices** at the foot of any email from us. Tick or untick each topic by email, phone alert and text. Quotes and proofs are yours to choose. Payments, security, terms and booking confirmations always come.
 2. Pick **At once**, **One email a day** or **One email a week**, and your quiet hours for texts and phone alerts. Press **Save my choices**.
-3. If something is missing or looks wrong (your name, your phone, your postal code), a box at the top of your account shows it. Fix it there and press **Save**. A warning can wait 30 days with **Remind me in 30 days**.
-4. When we change our terms, a box asks you to read them and press **I agree**. Your answer is kept with the date.
-5. Under **Rewards**, add the month and day of your birthday. On that day we send you a $25 credit as a code. Press **Use my credit** to start a slot request with it.
-6. Each request with a price has a **Receipt (PDF)** or **Invoice (PDF)** link. **Download my data** gives you everything we hold about your account in one file.
+3. For alerts on this computer or phone, press **Turn on alerts** under **Alerts in this browser** and allow them when the browser asks. Press **Turn off in this browser** to stop them. On an iPhone, add AdRunners to your Home Screen first; the card shows how.
+4. If something is missing or looks wrong (your name, your phone, your postal code), a box at the top of your account shows it. Fix it there and press **Save**. A warning can wait 30 days with **Remind me in 30 days**.
+5. When we change our terms, a box asks you to read them and press **I agree**. Your answer is kept with the date.
+6. Under **Rewards**, add the month and day of your birthday. On that day we send you a $25 credit as a code. Press **Use my credit** to start a slot request with it.
+7. Each request with a price has a **Receipt (PDF)** or **Invoice (PDF)** link. **Download my data** gives you everything we hold about your account in one file.
+
+## AdRunners on your Home and Lock Screen {#widget}
+> blurb: Your next drop without opening the app.
+
+1. Install the app and sign in. On an iPhone, hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and pick AdRunners. On Android, hold an empty spot, tap Widgets and pick AdRunners.
+2. The widget shows your next drop and what needs you: a quote, a proof or missing artwork. Tap it to open your account.
+3. While your run is being delivered, a card with a clock stands on the Lock Screen and in the Dynamic Island. It ends by itself.
+4. Hold the AdRunners icon to go straight to a new request, your slots or the designer.
+
+> Good to know: A Lock Screen is public. The widget and the card show request numbers, counts and days, never a name, an address or an amount.
 
 ## Your QR code {#qr}
 > blurb: Know how many people scanned your piece.
 
 1. Open your request and go to **Your QR code**. Under **Web address**, type where a scan should lead and press **Save**. It must be a secure address (https).
-2. Download the code as a PDF, SVG or PNG for your own artwork. In the app you can also share the link.
+2. Download the code as a PDF, SVG or PNG for your own artwork. In the app you can also share the link. A line in place of the code means our web address is being set up: the code comes back when it is ready, and codes already printed keep their results here.
 3. You can change the address at any time, also after printing: the printed code stays the same.
 
 > Tip: We count scans by day. We do not store who scanned.
@@ -172,6 +184,6 @@ sort: 10
 | "We are still answering your last request" | Wait for our answer; it comes within 1 business day |
 | "You have a paid run that is not delivered yet" | Wait until it is delivered, or ask to cancel it first |
 | Your card is declined | Nothing was charged; try again or use another card |
-| "The upload did not finish" | Check your connection and press **Upload artwork** again |
+| The connection drops during an upload | The site tries three times by itself. Then press **Try again**: your file is kept |
 | "That link has expired or was already used" | Ask for a new sign-in link on the sign-in page |
 | "We could not send that just now" | Wait a moment and press **Send slot request** again |

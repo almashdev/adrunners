@@ -117,7 +117,7 @@ select test.eq('and is recorded', (select refunded_cents from app.payment where 
 create temp table rr as select pg_temp.d('cl_fin', 'staff_do', 'refund_ask', jsonb_build_object('id', (select id from w), 'amount', '10', 'reason', 'Short run')) r;
 select test.eq('a refund with no answer goes again with its own key', pg_temp.d('cl_fin', 'staff_do', 'refund_retry', jsonb_build_object('id', (select r ->> 'ask_id' from rr))) ->> 'key', (select r ->> 'key' from rr));
 select test.throws('Sales does not send it', $$select pg_temp.d('cl_sal', 'staff_do', 'refund_retry', jsonb_build_object('id', (select r ->> 'ask_id' from rr)))$$, 'Finance or an Admin');
-select app.refund_event(jsonb_build_object('refund_id', 're_95g', 'status', 'pending', 'amount', 1000, 'intent_id', 'int_95f', 'ask_id', (select r ->> 'ask_id' from rr)));
+select app.refund_event(jsonb_build_object('refund_id', 're_95g', 'status', 'pending', 'amount', 1000, 'intent_id', 'int_95f', 'metadata', jsonb_build_object('refund_ask_id', (select r ->> 'ask_id' from rr))));
 select test.eq('at the bank it is not done yet', (select status || ' ' || refund_id from app.refund_ask where id = (select (r ->> 'ask_id')::uuid from rr)), 'approved re_95g');
 select test.throws('and the same money is not asked for again', $$select pg_temp.d('cl_fin', 'staff_do', 'refund_ask', jsonb_build_object('id', (select id from w), 'amount', '104', 'reason', 'Again'))$$, 'Refund up to $103.00');
 select app.refund_event('{"refund_id":"re_95g","status":"failed","amount":1000,"intent_id":"int_95f","failure_reason":"Bank said no"}');

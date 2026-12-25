@@ -10,7 +10,7 @@ import { MENU } from '@/features/site/menu'
 import { SiteSearch } from '@almash/kit/search/widget'
 import { GROUPS } from '@/features/search/items'
 import { useSite } from './SiteContext'
-import { setting } from '@/lib/site-types'
+import { bareAddress, ownAddress } from '@/lib/site-types'
 
 const menuVars = { "--sm-fg": "rgba(0,0,0,.7)", "--sm-hover": "#000", "--sm-panel-bg": "#fff", "--sm-panel-fg": "#000", "--sm-border": "rgba(0,0,0,.12)", "--sm-gap": "clamp(.9rem, 1.6vw, 1.5rem)", "--sm-size": ".875rem" } as CSSProperties
 
@@ -18,7 +18,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const router = useRouter()
-  const { site } = useSite()
+  const { site } = useSite(), own = ownAddress(site)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -47,14 +47,14 @@ export function Navbar() {
           <div className="flex h-16 items-center justify-between">
 
             {/* LOGO */}
-            <Link href="/" className="flex shrink-0 items-center group"><span className="sr-only">AdRunners home</span>
+            <Link href="/" className="flex min-w-0 shrink items-center group"><span className="sr-only">AdRunners home</span>
               <Image
                 src="/logo.svg"
                 alt="AdRunners"
                 width={180}
                 height={44}
                 priority
-                className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+                className="h-9 w-auto min-w-0 max-w-full object-contain object-left transition-opacity duration-200 group-hover:opacity-85"
               />
             </Link>
 
@@ -72,10 +72,10 @@ export function Navbar() {
             </div>
 
             {/* Mobile Menu Button */}
-            <span className="flex items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
+            <span className="flex shrink-0 items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -129,7 +129,7 @@ export function Navbar() {
           </div>
 
           <p className="mt-6 text-xs text-mid">
-            {setting(site, 'site_origin').replace(/^https?:\/\//, '')} · GTA Door Hangers
+            {own ? `${bareAddress(own)} · ` : ''}GTA Door Hangers
           </p>
         </div>
       </div>

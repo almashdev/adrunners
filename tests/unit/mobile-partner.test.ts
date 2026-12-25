@@ -61,6 +61,10 @@ describe('partner views return the website data', () => {
     expect(v.tiles.map((t) => t.value)).toEqual(['$12.50', '$0.00', '$5,000.00']);
     expect(v.shareText).toContain('adrunners.ca/r/TEST01');
     expect(v.link).toBe('https://adrunners.ca/r/TEST01');
+    // no web address of our own yet: no link, and the code still works on the form
+    const held = referralView({ business_name: 'Test Plumbing', status: 'active', code: 'TEST01', rate_text: '', waiting_cents: 0, approved_cents: 0, paid_cents: 0, rows: [], payouts: [] }, null);
+    expect(held.link).toBeNull();
+    expect(held.shareText).toBe('Our web address is being set up. Links and codes come back when it is ready. Until then, ask the business to type TEST01 as the referral code on the slot request form.');
     expect(v.rows.map((r) => [r.state, r.fee])).toEqual([['Approved', '$12.50'], ['Request sent', '']]);
     expect(v.payouts).toEqual(['Nov 15, 2026: $5,000.00 by e-Transfer']);
   });

@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { recoverInBrowser } from '@/lib/client-error/recover'
+import { recoverInBrowser } from '@almash/kit/client-error'
 
 // The error page says whose problem it is (ours) and what to do, and tells us what broke (words only, no personal data).
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  // a page of an older deploy or a busy server reloads once by itself and is not reported (the reference platform's Release 46)
+  // a page of an older deploy or a busy server reloads once by itself, not again for 10 minutes, and is not reported (kit)
   const [reloading] = useState(() => recoverInBrowser(error))
   useEffect(() => {
     if (reloading) return

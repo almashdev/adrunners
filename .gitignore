@@ -17,3 +17,6 @@ apps/adrunners-native/GoogleService-Info.plist
 
 # the Live map's files, copied from the kit before each build
 /public/live-map/
+
+# pdf.js, copied from node_modules before each build
+/public/vendor/

@@ -1,8 +1,8 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
-import { applyCheck, standing, type CheckReply, type StaffSession } from '@almash/kit/sso';
+import { applyCheck, moneyAllowed, standing, type MoneyDecision, type StaffSession } from '@almash/kit/sso';
 import { rpc } from '../db';
-import { HUB_ROLE_MAP, hubPost, ROLES, type DoorStaff, type Role } from '../staff';
+import { hubCheck, ROLES, type DoorStaff, type Role } from '../staff';
 
 // Staff tokens for the native app (REQ-094, migration 0065). The hub offers browser sign-in only: the app opens the phone's
 // own browser at /sso/start?app=1&challenge=<S256>, the callback makes a one-time code (60 s, used once, only its SHA-256
@@ -15,34 +15,38 @@ const sha = (v: string) => createHash('sha256').update(v).digest('hex');
 export const s256 = (verifier: string) => createHash('sha256').update(verifier).digest('base64url');
 
 interface Row { staff_id: string; sid: string; role: string; session_role: string; functions: string[]; aal: string; sfa: number; mv: number; checked_at: number; exp: number }
-export interface StaffToken { id: string; role: Role; aal: number }
+export interface StaffToken { id: string; role: Role; aal: number; money: MoneyDecision }
 
 /** The staff behind a staff bearer token, or null. Anything unexpected is null (fail closed). */
 export async function resolveStaffToken(token: string): Promise<StaffToken | null> {
   const hash = sha(token);
   const row = await rpc<Row | null>('staff_mobile_auth', { p_hash: hash });
   if (!row || !(ROLES as readonly string[]).includes(row.role) || row.aal !== 'aal2') return null;
-  const s: StaffSession = { sid: row.sid, staff_id: row.staff_id, role: row.session_role, functions: row.functions ?? [], aal: row.aal, sfa: Number(row.sfa), mv: Number(row.mv), checked_at: Number(row.checked_at), exp: Number(row.exp) };
-  const st = standing(s, false);
+  let s: StaffSession = { sid: row.sid, staff_id: row.staff_id, role: row.session_role, functions: row.functions ?? [], aal: row.aal, sfa: Number(row.sfa), mv: Number(row.mv), checked_at: Number(row.checked_at), exp: Number(row.exp) };
+  let st = standing(s, false);
   if (st.state === 'ended') return null;
   if (st.state === 'check') {
-    const reply = (await hubPost('/internal/v1/sso/check', { sid: s.sid, staff_id: s.staff_id })) as CheckReply | null;
+    const reply = await hubCheck(s);
     if (reply) {
-      const next = applyCheck(s, reply.role ? { ...reply, role: HUB_ROLE_MAP[reply.role] ?? reply.role } : reply);
+      const next = applyCheck(s, reply);
       if (!next || !(ROLES as readonly string[]).includes(next.role)) {
         await rpc('staff_mobile_end', { p_hash: hash, p_reason: 'hub check' });
         await rpc('session_revoke', { p_sid: s.sid, p_reason: 'hub check' });
         return null;
       }
       await rpc('staff_mobile_checked', { p_hash: hash, p_role: next.role, p_functions: next.functions, p_sfa: next.sfa, p_mv: next.mv });
-    } else if (standing(s, false, undefined, false).state === 'ended') return null;
+      s = next;
+    } else {
+      st = standing(s, false, undefined, false);
+      if (st.state === 'ended') return null;
+    }
   }
   // the role the door uses is the staff row's (the database is the authority), as on the site
-  return { id: row.staff_id, role: row.role as Role, aal: 2 };
+  return { id: row.staff_id, role: row.role as Role, aal: 2, money: moneyAllowed(s, st) };
 }
 
 /** What the door needs from a token's staff member. */
-export const doorStaff = (s: { id: string; aal: number }): DoorStaff => ({ id: s.id, session: { aal: s.aal >= 2 ? 'aal2' : 'aal1' } });
+export const doorStaff = (s: { id: string; aal: number; money: MoneyDecision }): DoorStaff & { money: MoneyDecision } => ({ id: s.id, session: { aal: s.aal >= 2 ? 'aal2' : 'aal1' }, money: s.money });
 
 /** Trades a one-time code and its PKCE verifier for a new token. Null when the code is unknown, used, older than 60
  *  seconds, the verifier does not match, or the person's access is off. The code is spent either way. */

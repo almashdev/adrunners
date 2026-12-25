@@ -9,9 +9,11 @@ import { pageRoute } from '@/server/page-host';
 // Before every page and route: the bot shield (blocked crawlers, no crawler in the portals), the cross-site write
 // guard, and a per-request nonce for the content security policy. Signed senders (/internal, webhooks, one-click
 // unsubscribe) check their own signatures.
-const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'print-job', 'my-routes', 'r', 'q'] });
+const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'print-job', 'sign', 'my-routes', 'r', 'q'] });
 // a route's photos and map (0086), for its distributor, staff and the advertiser
 const ROUTE_FILE = /^\/(my-routes\/[^/]+\/file|my-request\/[^/]+\/delivery|api\/route-file)\//;
+// the PDF of a document to sign (0111), for its signer and for staff
+const SIGN_FILE = /^\/api\/(sign|staff\/sign-doc)\/[0-9a-f-]+$/;
 const TURNSTILE = 'https://challenges.cloudflare.com';
 // this site's own names: never looked up as somebody's own domain (0088)
 const OURS = [SITE_DOMAIN, DEFAULT_DOMAIN, new URL(ORIGIN).hostname];
@@ -47,7 +49,7 @@ export async function proxy(req: NextRequest) {
     return new NextResponse('This form was sent from another website, so it was not accepted. Open the site and try again.', { status: 403 });
   }
   // Uploaded files carry their own stricter policy (no scripts at all, sandboxed); the page policy must not replace it.
-  if ((path.startsWith('/api/artwork/') || path.startsWith('/api/print-job/') || path.startsWith('/api/staff/print-photo/') || path.startsWith('/area-map/') || ROUTE_FILE.test(path) || PAGE_PHOTO.test(path) || /^\/c\/[^/]+\/[^/]+$/.test(path)) && req.method === 'GET') {
+  if ((path.startsWith('/api/artwork/') || path.startsWith('/api/print-job/') || path.startsWith('/api/staff/print-photo/') || SIGN_FILE.test(path) || path.startsWith('/area-map/') || ROUTE_FILE.test(path) || PAGE_PHOTO.test(path) || /^\/c\/[^/]+\/[^/]+$/.test(path)) && req.method === 'GET') {
     const res = NextResponse.next();
     res.headers.set('content-security-policy', "default-src 'none'; sandbox");
     return res;
@@ -57,8 +59,10 @@ export async function proxy(req: NextRequest) {
   const pay = path.startsWith('/pay/');
   // the card page alone loads Airwallex's Drop-in (script, secure frame and API) when Airwallex is the processor (production's default)
   const awx = pay && (process.env.PAYMENTS_PROVIDER ?? (process.env.NODE_ENV === 'production' ? 'airwallex' : '')) === 'airwallex' ? ' https://*.airwallex.com' : '';
+  // the PDF pages: pdf.js reads some scanned pictures (JPEG 2000) with WebAssembly. Without it such a page shows blank.
+  const wasm = /^\/(sign|staff\/documents|vendor\/pdfjs)\//.test(path) ? " 'wasm-unsafe-eval'" : '';
   const csp = [
-    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}${awx}`, "style-src 'self' 'unsafe-inline'",
+    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}${awx}${wasm}`, "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:", "worker-src 'self'", "font-src 'self'", `connect-src 'self'${awx}`, `frame-src ${TURNSTILE}${awx}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
   ].join('; ');
   const h = new Headers(req.headers);

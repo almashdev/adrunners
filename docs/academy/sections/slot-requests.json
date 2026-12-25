@@ -61,6 +61,22 @@
       ]
     },
     {
+      "title": "Documents to sign",
+      "scenes": [
+        {
+          "caption": "Documents sends a PDF to be signed. Upload it: we find the places for a name, a date and a signature, and fill in what we know.",
+          "points": [
+            "Check each place, move it, add one or remove one",
+            "Send, or copy the link",
+            "Take it back at any time before it is signed"
+          ]
+        },
+        {
+          "caption": "Both sides get the signed PDF with a certificate: who signed, when, and proof that nothing changed after."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {

@@ -3,6 +3,7 @@
 import { startTransition, useActionState, type FormEvent, type ReactNode } from 'react'
 import { act, type ActState } from '@/server/actions/staff'
 import { Said } from '@almash/kit/ui/said'
+import { StepUp } from './StepUp'
 import { sbtn, sbtn2 } from './styles'
 
 const start: ActState = { ok: true, message: '' }
@@ -18,6 +19,7 @@ export function Act({ action, hidden = {}, children, label, quiet = false, class
       {children}
       <button type="submit" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined} data-guide={guide} className={quiet ? sbtn2 : sbtn}>{pending ? 'Saving' : label}</button>
       {state.ok ? <Said text={state.message} at={state} className="mt-1 text-sm text-mid" /> : state.message && <p role="alert" className="mt-1 text-sm font-semibold text-red-700">{state.message}</p>}
+      {state.stepUp && <StepUp />}
     </form>
   )
 }

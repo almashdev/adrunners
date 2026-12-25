@@ -6,13 +6,14 @@ import { space } from '../../theme';
 import type { Value } from './api';
 import { formValues, whatIsMissing, type FieldSpec } from './form';
 import { staffApi } from './session';
+import { refusedSay, SaidNote, type Said } from './SaidNote';
 
 /** A staff form that sends one site write (the site's action name). It keeps what was typed, lists what is missing beside
  *  the send button, and shows the database's refusal in its own words. */
 export function StaffForm({ title, fields, action, extra = {}, initial = {}, send = 'Save', onDone }: { title?: string; fields: FieldSpec[]; action: string; extra?: Record<string, Value>; initial?: Record<string, string>; send?: string; onDone?: (message: string) => void }) {
   const [v, setV] = useState<Record<string, string>>(initial);
   const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
+  const [said, setSaid] = useState<Said | null>(null);
   const [tried, setTried] = useState(false);
   const missing = whatIsMissing(fields, v);
   const set = (k: string, x: string) => setV((o) => ({ ...o, [k]: x }));
@@ -22,7 +23,7 @@ export function StaffForm({ title, fields, action, extra = {}, initial = {}, sen
     setBusy(true);
     const r = await staffApi.act(action, { ...formValues(fields, v), ...extra });
     setBusy(false);
-    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone?.(r.data.message); } else setSaid({ ok: false, m: r.error });
+    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone?.(r.data.message); } else setSaid(refusedSay(r));
   }
   return (
     <View style={{ gap: space.m }}>
@@ -38,7 +39,7 @@ export function StaffForm({ title, fields, action, extra = {}, initial = {}, sen
           autoCapitalize={f.kind === 'email' ? 'none' : 'sentences'} />;
       })}
       {tried && missing ? <Note kind="warn">{missing}</Note> : null}
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <SaidNote said={said} /> : null}
       <Button title={send} busy={busy} onPress={go} />
     </View>
   );

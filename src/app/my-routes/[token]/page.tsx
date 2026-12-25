@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
+import { AlertsStopped, BrowserAlerts } from '@/features/alerts/BrowserAlerts'
 import { PORTAL } from '@/features/routes/model'
 import { RoutePortal, StatementLink } from '@/features/routes/RoutePortal'
+import { webPushKeys } from '@/integrations/push'
 import { meta } from '@/lib/page-meta'
 import { myRoutes } from '@/server/routes'
 
@@ -13,6 +15,7 @@ export default async function MyRoutesPage({ params }: { params: Promise<{ token
   const { token } = await params
   const d = await myRoutes(token)
   if (!d) notFound()
+  const publicKey = webPushKeys()?.publicKey
   return (
     <main className="min-h-dvh bg-cream pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-xl px-4 pb-16 pt-6">
@@ -21,7 +24,9 @@ export default async function MyRoutesPage({ params }: { params: Promise<{ token
         <p className="mt-6 text-sm font-semibold text-mid">{PORTAL.tag}</p>
         <h1 className="font-display text-2xl font-extrabold text-black">Hi {d.name.split(' ')[0]}</h1>
         <p className="mb-6"><StatementLink token={token} /></p>
+        {publicKey && <AlertsStopped as="distributor" link={token} publicKey={publicKey} />}
         <RoutePortal token={token} first={d} />
+        {publicKey && <BrowserAlerts as="distributor" link={token} publicKey={publicKey} />}
       </div>
     </main>
   )

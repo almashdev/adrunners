@@ -65,7 +65,7 @@ export function Calculator() {
         <SectionHead tag={CALC_HEADER.tag} title={CALC_HEADER.title} lead={CALC_HEADER.lead} />
         <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
           <div className="min-w-0 rounded-3xl border border-black/10 bg-cream p-4 sm:p-7 lg:p-9">
-            <div className="grid grid-cols-3 rounded-xl border border-black/10 bg-white p-1" role="group" aria-label="What you need">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,4.6rem),1fr))] rounded-xl border border-black/10 bg-white p-1" role="group" aria-label="What you need">
               {(['Printing', 'Distribution', 'Bundle Both'] as Tab[]).map((t) => (
                 <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t}
                   className={`min-h-[48px] min-w-0 rounded-lg px-1 py-2 text-[0.8125rem] font-semibold leading-tight transition-colors sm:px-4 sm:text-[0.9375rem] ${tab === t ? 'bg-black text-white' : 'text-mid hover:text-black'}`}>{t}</button>
@@ -94,7 +94,7 @@ export function Calculator() {
           </div>
 
           <div className="sticky bottom-3 z-10 h-fit rounded-3xl bg-black p-5 text-white shadow-2xl shadow-black/25 sm:p-7 lg:bottom-auto lg:top-24" data-noabar="" data-testid="estimate">
-            <div className="flex items-end justify-between gap-4 lg:block">
+            <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 lg:block">
               <div><h3 className="font-display text-lg font-bold lg:text-xl">Your Estimate</h3><p className="text-xs text-white/65 lg:hidden">{unit}</p></div>
               <p className="font-display text-3xl font-extrabold leading-none lg:mt-4 lg:text-5xl" aria-live="polite"><span key={price} className="stat-value"><span className="text-brand">$</span>{price.toLocaleString('en-CA')}</span></p>
             </div>
@@ -113,7 +113,7 @@ export function Calculator() {
               </p>
             )}
             {single && <p className="mt-4 hidden text-sm text-white/75 lg:block">Printed and delivered together: about ${single.total.toLocaleString('en-CA')}, bundle discount included.</p>}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 lg:mt-5 lg:grid-cols-1">
+            <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-2.5 lg:mt-5 lg:grid-cols-1">
               <Link href={requestHref({ area: firstArea?.slug, run: run?.id, qty: showDist ? distQty : printQty })} className={`${btn} whitespace-nowrap !px-3 text-[0.9375rem]`}>Request a slot<span className="hidden min-[400px]:contents"><Arrow /></span></Link>
               <button type="button" onClick={() => { setModalOpen(true); emitTrack({ k: 'estimate_open' }) }} className={`${btnOnDark} !px-3 text-[0.9375rem]`}>Send as inquiry</button>
             </div>

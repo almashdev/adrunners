@@ -31,18 +31,23 @@ export function ProofAnswer({ token, onDone }: { token: string; onDone?: () => v
 export function ArtworkUpload({ bookingId, maxMb, onDone }: { bookingId: string; maxMb: number; onDone: () => void }) {
   const { c } = useTheme();
   const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  const [pct, setPct] = useState(0); const [kept, setKept] = useState<Parameters<typeof uploadArtwork>[1] | null>(null);
+  async function send(f: Parameters<typeof uploadArtwork>[1]) {
+    setSaid(null); setKept(null); setPct(0); setBusy(true);
+    const r = await uploadArtwork(bookingId, f, setPct);
+    setBusy(false);
+    setSaid({ kind: r.ok ? 'ok' : 'bad', text: r.message });
+    if (r.again) setKept(f);
+    if (r.ok) { success(); onDone(); }
+  }
   async function go(from: 'library' | 'camera' | 'files') {
-    setSaid(null);
+    setSaid(null); setKept(null);
     try {
       const f = await pickArtwork(from);
       if (!f) return;
       const bad = artworkProblem(f.type, f.size, maxMb);
       if (bad) return setSaid({ kind: 'bad', text: bad });
-      setBusy(true);
-      const r = await uploadArtwork(bookingId, f);
-      setBusy(false);
-      setSaid({ kind: r.ok ? 'ok' : 'bad', text: r.message });
-      if (r.ok) { success(); onDone(); }
+      await send(f);
     } catch (e) { setBusy(false); setSaid({ kind: 'bad', text: e instanceof Error ? e.message : 'The upload did not finish. Try again.' }); }
   }
   return (
@@ -54,7 +59,9 @@ export function ArtworkUpload({ bookingId, maxMb, onDone }: { bookingId: string;
         <View style={{ flex: 1 }}><Button kind="quiet" icon="camera" title="Camera" onPress={() => go('camera')} disabled={busy} /></View>
         <View style={{ flex: 1 }}><Button kind="quiet" icon="folder" title="PDF or file" onPress={() => go('files')} disabled={busy} /></View>
       </View>
+      {busy && pct ? <P quiet>{`Uploading ${pct}%`}</P> : null}
       <Says said={said} />
+      {kept ? <Button kind="quiet" title="Try again" onPress={() => send(kept)} /> : null}
     </View>
   );
 }

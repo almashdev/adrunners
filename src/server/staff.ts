@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { signRequest } from '@almash/kit/internal';
 import { clearSharedReads } from '@almash/kit/db';
-import { applyCheck, cookieName, HubKeys, open, seal, setCookieHeader, standing, type CheckReply, type StaffSession } from '@almash/kit/sso';
+import { applyCheck, cookieName, HubKeys, moneyAllowed, open, seal, setCookieHeader, standing, type CheckReply, type MoneyDecision, type StaffSession } from '@almash/kit/sso';
 import { env, SLUG } from '@/lib/env';
 import { rpc } from './db';
 
@@ -23,17 +23,30 @@ export const hubKeys = (): HubKeys => (keys ??= new HubKeys(env.hubInternalUrl))
 
 /** A signed server-to-server call to the hub on its internal address. Null when the hub cannot be reached. */
 export async function hubPost(path: string, body: unknown): Promise<unknown | null> {
+  const r = await hubAsk(path, body);
+  return r && r.status >= 200 && r.status < 300 ? r.body : null;
+}
+/** The same call with the hub's status, for callers that must tell a refusal from no answer. Null: no answer. */
+export async function hubAsk(path: string, body: unknown): Promise<{ status: number; body: unknown } | null> {
   const text = JSON.stringify(body);
   const { id, secret } = env.bizKey;
   if (!id || !secret || !env.hubInternalUrl) return null;
   try {
     const r = await fetch(env.hubInternalUrl.replace(/\/$/, '') + path, { method: 'POST', body: text, signal: AbortSignal.timeout(4000), cache: 'no-store',
       headers: { 'content-type': 'application/json', ...signRequest({ keyId: id, secret, method: 'POST', pathAndQuery: path, body: text }) } });
-    return r.ok ? await r.json() : null;
+    return { status: r.status, body: await r.json().catch(() => null) };
   } catch { return null; }
 }
 
-export interface Staff { id: string; role: Role; session: StaffSession }
+/** The hub's word on a session (every 5 minutes of use), with its role in this business's words; null when the hub did not answer. */
+export async function hubCheck(s: Pick<StaffSession, 'sid' | 'staff_id'>): Promise<CheckReply | null> {
+  const r = (await hubPost('/internal/v1/sso/check', { sid: s.sid, staff_id: s.staff_id })) as (CheckReply & { data?: CheckReply }) | null;
+  const reply = r?.data ?? r;   // the hub answers in its { data } envelope
+  return reply && (reply.role ? { ...reply, role: HUB_ROLE_MAP[reply.role] ?? reply.role } : reply);
+}
+
+/** `money`: may this session approve, send or record money now (kit moneyAllowed: the second step within 15 minutes, the hub reachable). */
+export interface Staff { id: string; role: Role; session: StaffSession; money: MoneyDecision }
 export type SessionState = { staff: Staff; refreshed: string | null } | { staff: null; refreshed: null };
 
 /** Reads and checks the session. `refreshed` is a new cookie value when the hub check moved the session on. */
@@ -46,9 +59,9 @@ export async function readSession(cookieValue: string | undefined): Promise<Sess
   let st = standing(s, false);
   let refreshed: string | null = null;
   if (st.state === 'check') {
-    const reply = (await hubPost('/internal/v1/sso/check', { sid: s.sid, staff_id: s.staff_id })) as CheckReply | null;
+    const reply = await hubCheck(s);
     if (reply) {
-      const next = applyCheck(s, reply.role ? { ...reply, role: HUB_ROLE_MAP[reply.role] ?? reply.role } : reply);
+      const next = applyCheck(s, reply);
       if (!next) { await rpc('session_revoke', { p_sid: s.sid, p_reason: 'hub check' }); return none; }
       s = next; refreshed = await seal(s, env.sessionSecret);
     } else {
@@ -56,7 +69,7 @@ export async function readSession(cookieValue: string | undefined): Promise<Sess
       if (st.state === 'ended') return none;
     }
   } else if (st.state === 'ended') return none;
-  return { staff: { id: s.staff_id, role: s.role as Role, session: s }, refreshed };
+  return { staff: { id: s.staff_id, role: s.role as Role, session: s, money: moneyAllowed(s, st) }, refreshed };
 }
 
 export const currentStaff = cache(async (): Promise<Staff | null> => (await readSession((await cookies()).get(cookieName(SLUG))?.value)).staff);

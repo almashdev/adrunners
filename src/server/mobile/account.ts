@@ -12,7 +12,8 @@ import { payDb, payments } from '@/integrations/payments';
 import { env } from '@/lib/env';
 import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting } from '@/lib/site-types';
-import { PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readUnsub } from '@/features/mobile/account-input';
+import { transferWords, type Told } from '@/features/pay/transfer-words';
+import { PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readTransfer, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork } from '../artwork';
 import { queueAccountEmail, type Account } from '../account';
@@ -22,7 +23,7 @@ import { Refusal, rpc } from '../db';
 import { receiptPdf } from '../pdf';
 import { documentResponse } from '../documents';
 import { readUnsubscribe } from '../links';
-import { beginPayment, beginTip, settleLink } from '../pay-core';
+import { beginPayment, beginTip, settleLink, tellTransfer } from '../pay-core';
 import { clientIp, readJson } from '../request';
 import { deliveryPhoto, deliveryProof, deliveryReport } from '../routes';
 import { siteData, siteDataFresh } from '../site';
@@ -294,7 +295,7 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!r) return ctx.fail(NO_PAGE, 'not_found', 404);
       const terms = toBlocks(agreement?.body ?? '').filter((b) => b.t !== 'title').map((b) => ({ t: b.t, text: b.text }));
       const notices = ((r.notices as Array<{ code: string; at: string }>) ?? []).map((n) => ({ at: n.at, title: isEmailCode(n.code) ? NOTICE_TITLE[n.code] ?? 'Update' : 'Update' }));
-      return ctx.ok({ ...r, tip: tip ? { ...tip, ...tipWords(tip) } : null, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email') });
+      return ctx.ok({ ...r, told: Number(r.balance_cents) > 0 ? transferWords(r.etransfer as Told | null) : null, tip: tip ? { ...tip, ...tipWords(tip) } : null, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email') });
     }
     case 'POST /my-request/:token/pay': {
       const t = params.token ?? '';
@@ -349,7 +350,7 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!isLinkToken(t) || !PAY_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
       const f = await payLinkFacts(payDb, t);
       if (!f) return ctx.fail(NO_PAGE, 'not_found', 404);
-      const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; paid_before_cents?: number; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
+      const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; paid_before_cents?: number; etransfer?: Told | null; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
       if (!v) return ctx.fail(NO_PAGE, 'not_found', 404);
       let setup: ReturnType<typeof payments> | null = null;
       try { setup = payments(); } catch { setup = null; }
@@ -365,7 +366,17 @@ export const accountModule: MobileModule = async (ctx) => {
           mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: setting(site, 'support_email'), reference: v.reference ?? v.number };
         }
       }
-      return ctx.ok({ ...v, mode, card, etransfer: transfer });
+      const tell = !v.plan && v.status !== 'cancelled' && (mode === 'etransfer' || (mode === 'closed' && (!setup || setup.provider === 'off')));
+      return ctx.ok({ ...v, mode, card, etransfer: transfer, tell, told: transferWords(v.etransfer) });
+    }
+    case 'POST /pay/:token/transfer': {
+      const t = params.token ?? '';
+      if (!PAY_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
+      if (await busy(ctx, 'etransfer', 10)) return slow(ctx);
+      const p = readTransfer((await readJson(req)) ?? {});
+      if (!p) return ctx.fail('Enter the amount you sent, in dollars.', 'refused', 422);
+      const r = await tellTransfer(t, p);
+      return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'POST /pay/:token/settle': {
       const t = params.token ?? '';

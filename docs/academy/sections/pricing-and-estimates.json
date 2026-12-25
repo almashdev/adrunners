@@ -57,6 +57,25 @@
       ]
     },
     {
+      "title": "e-Transfers they say they sent",
+      "scenes": [
+        {
+          "caption": "An advertiser can press I sent an e-Transfer on the pay page. Finance finds it on Reconciliation, beside the bank lines.",
+          "points": [
+            "Confirm it only when the money is in the bank",
+            "Not found tells the advertiser by email and text",
+            "The To do closes by itself when you answer"
+          ]
+        },
+        {
+          "caption": "Paste the bank lines first. A line that names the bank's reference is matched for you. A line with only the amount waits for your choice."
+        },
+        {
+          "caption": "Money actions ask for your second sign-in step when it is older than 15 minutes. Press Confirm with your second step, and you come back to the same page."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {

@@ -1,6 +1,10 @@
 // The partner area's API calls (server: src/server/mobile/partner.ts). Pure TypeScript: the transport is the kit's. The investor
 // session token goes in the bearer header; a referral partner or distributor link goes in the body (never in the address).
 import { createClient, type Answer } from '@almash/kit/native-app/api-core';
+import type { GlanceAnswer } from '@almash/kit/native-app/glance';
+
+/** What the widget and the card show, for the person this phone is signed in as. */
+export type GlanceSeen = Exclude<GlanceAnswer, 'out' | null>;
 
 export interface DocItem { id: string; title: string; detail: string; file: 'pdf' | 'link' }
 export interface DocSection { key: string; label: string; items: DocItem[] }
@@ -9,7 +13,7 @@ export interface InvestorHome { title: string; lead: string; unread: number; sec
 export interface InvestorDocs { title: string; lead: string; empty: string; sections: DocSection[] }
 export interface InvestorUpdates { title: string; noticesHeading: string; notices: Array<{ item: string; title: string; when: string; read: boolean }>; feedHeading: string; feedLead: string; empty: string; feed: FeedRow[] }
 export interface Tile { label: string; value: string }
-export interface ReferralPage { kind: 'referral'; tag: string; title: string; lead: string; code: string; link: string; tiles: Tile[]; shareHeading: string; shareText: string;
+export interface ReferralPage { kind: 'referral'; tag: string; title: string; lead: string; code: string; link: string | null; tiles: Tile[]; shareHeading: string; shareText: string;
   referralsHeading: string; noReferrals: string; head: string[]; rows: Array<{ who: string; month: string; state: string; fee: string }>; paidHeading: string; payouts: string[] }
 export interface DistributorPage { kind: 'distributor'; tag: string; title: string; lead: string; tiles: Tile[]; dropsHeading: string; noDrops: string; head: string[];
   drops: Array<{ date: string; area: string; doors: string; rate: string; amount: string; state: string }>; paidHeading: string; payouts: string[]; tipsHeading?: string; tipsIntro?: string; tips?: string[];
@@ -44,6 +48,8 @@ export function createPartnerApi(base: string, build: number, buildHeader: strin
     routes: (token: string) => open.post<RoutesPage>('/partner/routes', { token }),
     routeStep: (token: string, b: Record<string, string | boolean>) => open.post<RoutesPage>('/partner/routes/do', { ...b, token }),
     routePush: (token: string, push: string, platform: 'ios' | 'android', device: string) => open.post<Record<string, never>>('/partner/push', { token, push, platform, device }),
+    glance: (token: string, b: Record<string, unknown>) => open.post<GlanceSeen>('/partner/glance', { ...b, token }),
+    glanceCard: (token: string, b: Record<string, unknown>) => open.post<unknown>('/partner/glance/card', { ...b, token }),
     saveBank: (token: string, b: { holder: string; institution_no: string; transit_no: string; account_no: string }) => open.post<Record<string, never>>('/partner/distributor/bank', { token, ...b })
   };
 }

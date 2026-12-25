@@ -36,6 +36,8 @@ export async function saveArtwork(who: Sender, bookingId: string, file: File, ma
     const out = 'authId' in who ? await rpc<{ id: string; number: string }>('artwork_add', { p, p_auth: who.authId })
       : 'token' in who ? await rpc<{ id: string; number: string }>('artwork_add', { p, p_token: who.token })
       : await rpc<{ id: string; number: string }>('door', { p_staff: who.staffId, p_aal: 'aal2', p_call: 'staff_do', p_name: 'artwork_add', p });
+    // the same file again (a retry after a lost answer): the first copy stands
+    if ('again' in out) await store.delete(key).catch(() => undefined);
     return { ok: true, id: out.id, number: out.number };
   } catch (e) {
     await store.delete(key).catch(() => undefined);   // the database said no: the bytes do not stay
