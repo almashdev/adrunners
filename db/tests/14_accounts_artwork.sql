@@ -18,7 +18,7 @@ select test.throws('a name is needed', $$select app.account_update('00000000-000
 create temp table bk as select b.id, b.number from app.slot_booking b join app.advertiser a on a.id = b.advertiser_id where a.email = 'pat@example.test' and b.status in ('requested', 'quoted', 'booked') and b.artwork_status = 'missing' order by b.created_at limit 1;
 select test.ok('there is a booking to add artwork to', exists (select 1 from bk));
 create function pg_temp.file(p_booking uuid, n integer, p_bytes integer default 2048) returns jsonb language sql as $$
-  select jsonb_build_object('booking_id', p_booking, 'storage_key', 'artwork/2026/11/00000000-0000-4000-8000-' || lpad(n::text, 12, '0') || '.png', 'content_type', 'image/png', 'bytes', p_bytes, 'sha256', repeat('a', 64), 'label', 'door hanger front.png') $$;
+  select jsonb_build_object('booking_id', p_booking, 'storage_key', 'artwork/2026/11/00000000-0000-4000-8000-' || lpad(n::text, 12, '0') || '.png', 'content_type', 'image/png', 'bytes', p_bytes, 'sha256', lpad(n::text, 64, 'a'), 'label', 'door hanger front.png') $$;
 select test.throws('someone else''s account cannot add a file', format($$select app.artwork_add(pg_temp.file('%s', 1), '00000000-0000-0000-0000-00000000c002')$$, (select id from bk)), 'was not found');
 select test.throws('nobody at all cannot add a file', format($$select app.artwork_add(pg_temp.file('%s', 1))$$, (select id from bk)), 'Sign in again');
 select test.throws('a file over the size cap is refused', format($$select app.artwork_add(pg_temp.file('%s', 1, 26214401), '00000000-0000-0000-0000-00000000c001')$$, (select id from bk)), 'too large');
@@ -35,6 +35,7 @@ select test.ok('nobody may', app.artwork_file_for((select (r ->> 'id')::uuid fro
 select test.ok('staff add a file through the door', app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_do', 'artwork_add', pg_temp.file((select id from bk), 2)) ? 'id');
 select test.eq('staff see both files', jsonb_array_length(app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'staff_read', 'artwork', jsonb_build_object('id', (select id from bk)))), 2);
 select test.throws('Finance cannot add a file', format($$select app.door('00000000-0000-0000-0000-0000000000a2', 'aal2', 'staff_do', 'artwork_add', pg_temp.file('%s', 3))$$, (select id from bk)), 'Finance staff can read');
+select test.eq('the same file sent again is the first one', app.artwork_add(pg_temp.file((select id from bk), 1), '00000000-0000-0000-0000-00000000c001') ->> 'id', (select r ->> 'id' from f1));
 update app.setting set value = '2' where key = 'artwork_max_files';
 select test.throws('the file count is capped by a setting', format($$select app.artwork_add(pg_temp.file('%s', 4), '00000000-0000-0000-0000-00000000c001')$$, (select id from bk)), 'most files');
 update app.setting set value = '10' where key = 'artwork_max_files';

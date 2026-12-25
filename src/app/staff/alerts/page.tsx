@@ -1,21 +1,28 @@
+import Link from 'next/link'
 import { Act } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
 import { Title } from '@/features/staff/ui'
+import { OpenedSeen } from '@/features/alerts/Seen'
 import { AlertList } from '@almash/kit/alerts/list'
+import { groupPerson, type FeedAlert } from '@almash/kit/alerts'
 import '@almash/kit/alerts/alert-list.css'
 import { door, requireStaff } from '@/server/staff'
 
-interface Alert { id: string; title: string; body: string | null; url: string; tier: string; created_at: string; read_at: string | null }
-
-export default async function Alerts() {
+export default async function Alerts({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const staff = await requireStaff('/staff/alerts')
-  const rows = await door<Alert[]>(staff, 'staff_read', 'alerts')
+  const [rows, q] = await Promise.all([door<FeedAlert[]>(staff, 'staff_read', 'alerts'), searchParams])
+  const all = q.f === 'all', shown = all ? rows : rows.filter((a) => !a.read_at)
+  const tab = (on: boolean, href: string, label: string) => (
+    <Link prefetch={false} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-[44px] items-center rounded-full border px-5 text-sm font-semibold ${on ? 'border-black bg-black text-white' : 'border-border bg-white text-black'}`}>{label}</Link>)
   return (
     <>
       <Live topics={['alerts']} />
       <Title sub="Newest first.">Alerts</Title>
+      <nav aria-label="Show" className="mb-4 flex flex-wrap gap-2">{tab(!all, '/staff/alerts', 'Unread')}{tab(all, '/staff/alerts?f=all', 'All')}</nav>
       {rows.some((a) => !a.read_at) && <Act action="alert_read" label="Mark all as read" quiet className="mb-4" />}
-      <AlertList items={rows} empty="No alerts yet." />
+      <OpenedSeen cards={groupPerson(shown).map((g) => g.lines.map((l) => l.id))}>
+        <AlertList items={shown} empty={all ? 'No alerts yet.' : 'Nothing unread. You are up to date.'} />
+      </OpenedSeen>
     </>
   )
 }

@@ -173,6 +173,6 @@ sort: 10
 | "We are still answering your last request" | Wait for our answer; it comes within 1 business day |
 | "You have a paid run that is not delivered yet" | Wait until it is delivered, or ask to cancel it first |
 | Your card is declined | Nothing was charged; try again or use another card |
-| "The upload did not finish" | Check your connection and press **Upload artwork** again |
+| The connection drops during an upload | The site tries three times by itself. Then press **Try again**: your file is kept |
 | "That link has expired or was already used" | Ask for a new sign-in link on the sign-in page |
 | "We could not send that just now" | Wait a moment and press **Send slot request** again |

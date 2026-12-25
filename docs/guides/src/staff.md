@@ -314,7 +314,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 
 1. **Visitors** (Sales and Admin) opens with a map of the site. A dot is a visitor, a ring is a lead and a dot in a ring is a slot request. Press one, or its line in the list, to see the place, the page and a button to the record. A place is the area a connection reports, to about 1 km, never an address. **World** shows people outside Ontario, and **Full screen** suits a TV.
 2. Under the map is what each visitor did in the last 24 hours, and **Lens**: clicks, heat maps and replays of people who chose **OK** in the cookie notice.
-3. **Alerts** shows new requests and leads for you. Press **Mark all as read** when you have seen them.
+3. **Alerts** shows new requests and leads for you, under **Unread** and **All**. Opening an alert, or the page it points at, marks it read. Press **Mark all as read** to clear the rest.
 4. See something wrong? Press **Report a bug** (at the top on a computer, at the foot on a phone), say what happened, choose how bad it is and send it. In the app, open **More** and press **Report a problem**.
 
 ## If something goes wrong {#trouble}

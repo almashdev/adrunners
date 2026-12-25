@@ -12,7 +12,7 @@
 // sitemaps; every other address is served at once with `noindex, follow` and linked from its neighbours.
 import { placeBySlug, placeIndex, placeLabel, creditFor, type Place } from './places.ts';
 
-export interface Item { slug: string; name: string; /** how it reads inside a phrase */ text: string; blurb: string; facts: Array<[string, string]>; tips: string[]; aliases?: string[] }
+export interface Item { slug: string; name: string; /** how it reads inside a phrase */ text: string; blurb: string; facts: Array<[string, string]>; tips: string[]; aliases?: string[]; /** pages the facts were read on, linked under Sources */ sources?: Array<{ href: string; label: string }> }
 export interface Dim { id: string; label: string; items: Item[] }
 export interface UseCase { slug: string; name: string; audience: string; blurb: string; tips: string[] }
 export interface Family { slug: string; name: string; dims: Dim[]; /** "2-bedroom condos with parking for monthly stays" */ phrase(sel: Item[]): string; /** where this choice is ordered, when it is not the family's own address */ ctaOf?(sel: Item[]): { label: string; href: string } | undefined; valid?(sel: Item[]): boolean; /** Pages deeper than this many items are served noindex and stay out of the sitemaps */ sitemapDepth?: number; /** No /for/<use case> variants (the industry is the use case) */ noUseCases?: boolean; /** Data that is no longer a page level: every page of the family carries it as a long section (REQ-026, folded in, not deleted) */ folded?: { heading: string; intro: string; items: Item[] }; /** Pages deeper than sitemapDepth exist only for Canadian places (and no place) */ deepCanadaOnly?: boolean; cta: { label: string; href: string } }
@@ -113,6 +113,7 @@ function build(ctx: Ctx): GridPage {
   } else {
     links.push({ title: 'More comparisons', links: group!.items.filter((i) => i.slug !== sel[0]!.slug && i.slug !== sel[1]!.slug).slice(0, 6).map((i) => ({ href: `/compare/${group!.slug}/${sel[0]!.slug}-vs-${i.slug}${tail}`, label: `${sel[0]!.name} vs ${i.name}` })) });
   }
+  const sources = sel.flatMap((i) => i.sources ?? []); if (sources.length) links.push({ title: 'Sources', links: sources });
   if (!uc && !fam?.noUseCases) links.push({ title: 'By use case', links: brand.useCases.map((u) => ({ href: `${basePath}/for/${u.slug}${tail}`, label: `${h1Core} for ${u.audience}` })) });
   if (place) {
     const idx = placeIndex(); const deepOnly = kind === 'family' && fam!.deepCanadaOnly && sel.length > (fam!.sitemapDepth ?? sel.length); const near = idx.nearby(place, 8).filter((n) => !deepOnly || n.place.country === 'CA');
