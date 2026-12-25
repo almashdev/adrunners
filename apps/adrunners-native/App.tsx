@@ -100,9 +100,14 @@ function Root() {
   useEffect(() => { shown.current = state; }, [state]);
   // an alert can start the app behind the Lock Screen (it renews the widget): Face ID and the keychain wait for the front
   useEffect(() => {
-    if (AppState.currentState !== 'background') { Promise.resolve().then(start); return; }
-    const s = AppState.addEventListener('change', (a) => { if (a === 'active') { s.remove(); void start(); } });
-    return () => s.remove();
+    const where = () => AppState.currentState;
+    if (where() !== 'background') { Promise.resolve().then(start); return; }
+    let done = false;
+    const front = () => { if (!done) { done = true; void start(); } };
+    const s = AppState.addEventListener('change', (a) => { if (a === 'active') front(); });
+    // it can come to the front between the first look and the listener
+    if (where() === 'active') front();
+    return () => { done = true; s.remove(); };
   }, [start]);
   // another sign-in or private link on this phone: the widget and the card are that person's
   useEffect(() => onAuthChanged(() => { void read(); void glance.run(true); }), [read]);
