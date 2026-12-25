@@ -4,9 +4,9 @@ import { clientIp } from '@/lib/identity';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { addressKey } from '@almash/kit/security';
-import { payLinkFacts, type FakePayments } from '@almash/kit/payments';
+import { payLinkFacts, payLinkTrouble, type FakePayments } from '@almash/kit/payments';
 import { env } from '@/lib/env';
-import { payDb, payments } from '@/integrations/payments';
+import { cardRefused, payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
 import { PAY_TOKEN, readTip, readTransfer } from '@/features/mobile/account-input';
 import { beginPayment, beginTip, settleLink, tellTransfer, type Who } from '../pay-core';
@@ -98,6 +98,11 @@ export async function transferSent(_p: PayState, f: FormData): Promise<PayState>
   const r = await tellTransfer(link, t);
   if (r.ok) revalidatePath(`/pay/${link}`);
   return { ok: r.ok, message: r.message };
+}
+
+/** The card form did not open in the payer's browser: staff hear of it once for each payment, while its link is open. */
+export async function cardFormTrouble(link: string, what: string): Promise<void> {
+  if (!(await busy('card-trouble', 10))) await payLinkTrouble(payDb, link, what, cardRefused);
 }
 
 /** Tests and local work only: the fake provider plays the card frame. Refused when the provider is real. */

@@ -4,7 +4,7 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { customerSignInNotice } from '@almash/kit/customer-login';
 import { toBlocks } from '@almash/kit/esign';
-import { eTransferSteps, isLinkToken, linkTokenHash, payLinkFacts, readDropInToken } from '@almash/kit/payments';
+import { eTransferSteps, isLinkToken, linkTokenHash, payLinkFacts, payLinkNow, readDropInToken } from '@almash/kit/payments';
 import { addressKey } from '@almash/kit/security';
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue';
 import { auth, WORDS, type AuthSession } from '@/integrations/auth';
@@ -348,13 +348,17 @@ export const accountModule: MobileModule = async (ctx) => {
     case 'GET /pay/:token': {
       const t = params.token ?? '';
       if (!isLinkToken(t) || !PAY_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
-      const f = await payLinkFacts(payDb, t);
+      let f = await payLinkFacts(payDb, t);
       if (!f) return ctx.fail(NO_PAGE, 'not_found', 404);
-      const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; paid_before_cents?: number; etransfer?: Told | null; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
-      if (!v) return ctx.fail(NO_PAGE, 'not_found', 404);
       let setup: ReturnType<typeof payments> | null = null;
       try { setup = payments(); } catch { setup = null; }
-      const intent = setup && f.status === 'open' && f.intent_id ? await setup.adapter.retrieveIntent(f.intent_id).catch(() => null) : null;
+      // the same as the pay page: the card form opened again when it was over, and never a form while a payment is checked
+      const now = setup ? await payLinkNow(setup.adapter, payDb, t, f, () => settleLink(t)) : null;
+      if (now?.checking) return ctx.fail('Your payment is being checked. Please do not pay again. We email you when it is done.', 'refused', 409);
+      f = now?.facts ?? f;
+      const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; paid_before_cents?: number; etransfer?: Told | null; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
+      if (!v) return ctx.fail(NO_PAGE, 'not_found', 404);
+      const intent = now?.intent;
       let mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable' = f.status === 'paid' ? 'paid' : v.held ? 'held' : f.status !== 'open' ? 'closed' : 'unavailable';
       let card: ReturnType<typeof readDropInToken> = null;
       let transfer: { steps: string[] | null; email: string; reference: string } | null = null;
