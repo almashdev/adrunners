@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isList, outside, recordOf, resolveRoute, statePath, type Table } from './routing.ts';
+import { isList, outside, recordOf, resolveRoute, nextMove, statePath, type Table } from './routing.ts';
 
 const t = { '/': 'Home', '/areas': 'Areas', '/areas/[slug]': 'Area', '/advertise/[...slug]': 'Grid', '/staff/bookings': 'StaffList', '/staff/bookings/[id]': 'StaffBooking', '/old': 'none: redirect only to the home page', '/pay/[token]': 'Pay' };
 
@@ -47,4 +47,17 @@ test('a staff list keeps its own records beside it, and nothing else', () => {
   assert.equal(recordOf('/staff/leads', '/staff/leads?id=1', T), true);
   assert.equal(recordOf('/staff/print', '/staff/print/partners', T), false);
   assert.equal(recordOf('/staff/bookings', '/staff/bookings?status=booked', T), false);
+});
+test('a page opens on top of the one in front, and Back never leads to a page that is done', () => {
+  const run = '/staff/runs/1', runs = '/staff/runs', slot = '/staff/bookings/2';
+  assert.deepEqual([nextMove([null], runs), nextMove([null, runs], run), nextMove([null, runs, run], slot)], ['push', 'push', 'push']);
+  assert.equal(nextMove([null, runs, run], runs), 'back', '"Back to runs" in a run');
+  assert.equal(nextMove([null, '/staff/bookings'], '/staff/bookings?status=booked'), 'same', 'other settings of one list');
+  assert.equal(nextMove([null, '/staff/leads'], '/staff/leads?id=1'), 'push', 'a record of the list');
+  assert.equal(nextMove([null, '/staff/leads', '/staff/leads?id=1'], '/staff/leads'), 'back');
+  assert.equal(nextMove([null, slot], slot), 'same');
+  assert.equal(nextMove([null, '/my-request/a?sent=1', '/pay/abc'], '/my-request/a'), 'back', 'the request that was paid');
+  assert.equal(nextMove([null, '/sign-in'], '/reset-password'), 'push', 'Back returns to the sign-in');
+  for (const p of ['/pay/abc', '/auth/confirm?t=x']) assert.equal(nextMove([null, p], '/account'), 'replace', p);
+  assert.deepEqual([nextMove([null, '/request'], '/my-request/a?sent=1'), nextMove([null, '/request'], '/bundles')], ['replace', 'push'], 'what was typed in a request stays');
 });

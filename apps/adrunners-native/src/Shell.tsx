@@ -12,6 +12,7 @@ import { LOGO_AD, LOGO_BOX, LOGO_RUNNERS } from './logo';
 import { Icon, InFront, Pressy, Row, Sheet, useTheme, type IconName } from './ui';
 import { brandInk, HIT, space, tint, type } from './theme';
 import { Offline } from './Offline';
+import { navigationRef } from './nav';
 
 /** The height of the tab bar on a phone, above the safe area. */
 export const TAB_BAR = 64;
@@ -48,10 +49,10 @@ export function Shell({ portals, roles, first, onPortal }: { portals: AppPortal[
   useEffect(() => { const g = gained(before.current, roles, portals); before.current = roles; if (g) { setPid(g); onPortal?.(g); } }, [roles]); // eslint-disable-line react-hooks/exhaustive-deps
   const key = portal && tab ? `${portal.id}/${tab.id}` : '';
   useEffect(() => { if (key) setSeen((s) => (s.includes(key) ? s : [...s, key])); }, [key]);
-  // Android's back: from another tab to the first one, then out of the app
+  // Android's back: from another tab to the first one, then out of the app. A page over the tabs closes first
   const firstTab = portal?.tabs[0]?.id;
   useEffect(() => {
-    const h = BackHandler.addEventListener('hardwareBackPress', () => { if (!portal || !tab || tab.id === firstTab) return false; setTids((t) => ({ ...t, [portal.id]: firstTab! })); return true; });
+    const h = BackHandler.addEventListener('hardwareBackPress', () => { if (navigationRef.isReady() && navigationRef.canGoBack()) return false; if (!portal || !tab || tab.id === firstTab) return false; setTids((t) => ({ ...t, [portal.id]: firstTab! })); return true; });
     return () => h.remove();
   }, [portal?.id, tab?.id, firstTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
