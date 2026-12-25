@@ -39,9 +39,13 @@ select test.eq('a run with everything done has nothing in the way', app.run_not_
 select test.eq('routes are good to do and never in the way', pg_temp.line('rs1', 'routes') ->> 'optional', 'true');
 update app.slot_booking set terms_accepted_at = null, paid_at = null where id = (select id from b3);
 select test.eq('an unpaid slot is said and does not stop the run', (pg_temp.line('rs1', 'paid') ->> 'done') || (pg_temp.line('rs1', 'paid') ->> 'optional'), 'falsetrue');
-select test.throws('a run with a slot that is not signed does not go out', format($$select pg_temp.d('rs_ops', 'ops_do', 'run_move', '{"id": "%s", "to": "out"}')$$, test.id('run:rs1')), 'Not yet. Not signed yet: ' || (select number from app.slot_booking where id = (select id from b3)));
+select test.eq('a slot staff booked with no signature is said and does not stop the run', (pg_temp.line('rs1', 'signed') ->> 'done') || (pg_temp.line('rs1', 'signed') ->> 'optional') || coalesce(app.run_not_ready(test.id('run:rs1')), ''), 'falsetrue');
+update app.slot_booking set paid_at = now() where id = (select id from b3);
+select test.eq('a slot paid by hand needs no signature', pg_temp.line('rs1', 'signed') ->> 'done', 'true');
+update app.slot_booking set paid_at = null where id = (select id from b3);
 insert into app.route (run_id, name, hood, doors_planned, due_from, due_to) values (test.id('run:rs1'), 'Rs North', 'Rs', 100, app.today() + 1, app.today() + 2);
 select test.ok('a route nobody accepted is in the way', app.run_not_ready(test.id('run:rs1')) like '%Still waiting: Rs North.%');
+select test.throws('and the run does not go out', format($$select pg_temp.d('rs_ops', 'ops_do', 'run_move', '{"id": "%s", "to": "out"}')$$, test.id('run:rs1')), 'Not yet. Still waiting: Rs North');
 select test.ok('Finance and Sales see the same list', (pg_temp.d('rs_sal', 'staff_read', 'run', jsonb_build_object('id', test.id('run:rs1'))) -> 'ready') = app.run_ready(test.id('run:rs1')));
 
 -- 110: the watch
@@ -52,6 +56,10 @@ update app.slot_booking set run_id = test.id('run:rs9') where id = (select id fr
 select app.run_start_watch(pg_temp.at(6));
 select test.eq('before 8 the To do stands and nobody is called', pg_temp.open('booking_unsigned', '/staff/bookings/' || (select id from b2)) || ':' || pg_temp.n('booking_unsigned', '/staff/bookings/' || (select id from b2)), '1:0');
 select app.run_start_watch(pg_temp.at(9)), app.run_start_watch(pg_temp.at(10));
+select test.eq('a slot staff booked and nobody paid is asked about too', pg_temp.open('booking_unsigned', '/staff/bookings/' || (select id from b3)), 1::bigint);
+update app.slot_booking set paid_at = now() where id = (select id from b3);
+select app.run_start_watch(pg_temp.at(11));
+select test.eq('paid by hand: it closes, signed or not', pg_temp.open('booking_unsigned', '/staff/bookings/' || (select id from b3)), 0::bigint);
 select test.eq('a quote that is not signed near its run tells Sales once', pg_temp.n('booking_unsigned', '/staff/bookings/' || (select id from b2)), 1::bigint);
 select test.eq('it is work for Sales', (select role || ':' || (title like 'Not signed yet: AR-%, Rs Town on %') from app.todo where kind = 'booking_unsigned' and url like '%' || (select id from b2) || '%' and done_at is null), 'sales:true');
 select test.eq('a run near its day that is not ready tells Operations', pg_temp.n('run_not_ready', '/staff/runs/' || test.id('run:rs1')), 1::bigint);
@@ -75,6 +83,9 @@ select test.eq('nothing is owed before doors are recorded', pg_temp.photos() ->>
 create temp table dd as select (pg_temp.d('rs_ops', 'ops_do', 'distributor_save', '{"name": "Rs Walker", "email": "rs.walker@example.test"}') ->> 'id')::uuid as id;
 select pg_temp.d('rs_ops', 'ops_do', 'distributor_drop_add', jsonb_build_object('distributor_id', (select id from dd), 'run_id', test.id('run:rs1'), 'drop_on', app.today() - 1, 'doors', '700', 'proof', 'Counted by hand'));
 select test.eq('doors typed by hand owe photos like a route', pg_temp.photos() ->> 'need', app.route_photos_needed(700)::text);
+select app.run_start_watch(pg_temp.at(8));
+select test.eq('a run from before this release is not asked for', pg_temp.open('run_photos_missing', '/staff/runs/' || test.id('run:rs1')), 0::bigint);
+update app.setting set value = to_char(app.today() - 1, 'YYYY-MM-DD') where key = 'run_photo_watch_from';
 select app.run_start_watch(pg_temp.at(9)), app.run_start_watch(pg_temp.at(9, 1));
 select test.eq('Operations is asked each morning', pg_temp.open('run_photos_missing', '/staff/runs/' || test.id('run:rs1')) || ':' || pg_temp.n('run_photos_missing', '/staff/runs/' || test.id('run:rs1')), '1:2');
 create function pg_temp.add(p_n integer, p_who text default 'rs_ops') returns jsonb language sql as $$ select pg_temp.d(p_who, 'ops_do', 'run_photo_add', jsonb_build_object('run_id', test.id('run:rs1'), 'storage_key', 'run-photos/rs' || p_n || '.jpg', 'bytes', '1000', 'sha256', md5('rs' || p_n))) $$;

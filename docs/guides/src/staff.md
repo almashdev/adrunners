@@ -302,7 +302,7 @@ An agent works in one staff role: Sales, Operations or Finance. It answers a liv
 2. Open a run. The box at the top says the one next step. **Slots** lists each business with its artwork, and **Industries still open** says who can still be offered a slot.
 3. **Add a run** puts in a date. The site warns when the area already has a run that month.
 4. Under **Date and notes**, **Move the run** changes the date and **Skip the run** takes the date off the website. Businesses on a skipped run move to another run of the area, all of them or none. Each one gets an email with the new date.
-5. **Good to go** or **Not yet** on the run says what is missing: a business that did not sign, a proof, the prints, a route nobody accepted. Each line has a button that opens it.
+5. **Good to go** or **Not yet** on the run says what is missing: a proof, the prints, a route nobody accepted. A slot staff booked that is not signed or not paid is shown and does not stop the run. Each line has a button that opens it.
 6. When it says **Good to go**, press **Out for delivery**, then **Mark as done** when every door is counted. If something is missing and the runners must leave, open **Send it out anyway** and tick the box.
 7. Under **Routes and photos**, add the delivery photos of doors that have no route. Pick as many as you like at once, then **Show to advertisers** on the good ones.
 8. To change how many advertiser slots a run has, change the number under **Date and notes** and press **Save**.

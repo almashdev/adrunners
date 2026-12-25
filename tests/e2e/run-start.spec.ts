@@ -18,13 +18,14 @@ function slot(run: string, status: string, industry: string, signed: boolean) {
 
 test('a run says Not yet, goes out only on purpose, and its missing photos are added', async ({ page }) => {
   test.setTimeout(120_000);
-  const run = newRun('printing'), booking = slot(run, 'artwork_ok', 'other', false), status = () => sql(`select status from app.run where id = '${run}'`);
+  const run = newRun('printing'), booking = slot(run, 'booked', 'other', true), status = () => sql(`select status from app.run where id = '${run}'`);
+  sql(`update app.slot_booking set proof_status = 'none' where id = '${booking}'`);
   await staffSignIn(page, 'operations');
   await page.goto(`/staff/runs/${run}`);
   const card = page.getByRole('region', { name: 'Ready to start' });
   await expect(page.getByTestId('run-next')).toContainText('Not ready to go out');
-  await expect(card).toContainText('Not yet'); await expect(card).toContainText('One thing is left before this run.'); await expect(card).toContainText('Not signed yet: AR-');
-  await expect(card.getByRole('link', { name: 'Open the first: Every business signed the terms' })).toHaveAttribute('href', `/staff/bookings/${booking}?tab=money`);
+  await expect(card).toContainText('Not yet'); await expect(card).toContainText('One thing is left before this run.'); await expect(card).toContainText('Not approved yet: AR-');
+  await expect(card.getByRole('link', { name: 'Open the first: Every proof is approved' })).toHaveAttribute('href', `/staff/bookings/${booking}?tab=artwork`);
   await shape(page, 'a run that is not ready'); await axe(page, 'a run that is not ready'); await shot(page, 'run-notyet');
   await page.getByText('Send it out anyway').click();
   await page.getByLabel('I know what is missing and the runners leave now').check();

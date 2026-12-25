@@ -1,5 +1,5 @@
 -- 0132 The start of a run (almash REQ-112). See docs/changes/0132_run_start.md
--- The kit's start watch (kit 0.75.0 sql/start-watch.sql.tmpl, without the damage and at-the-door words, which no page here
+-- The kit's start watch (kit 0.80.0 sql/start-watch.sql.tmpl, without the damage and at-the-door words, which no page here
 -- reads, and without the table grant: the server reaches tables only through functions).
 create table app.watch_open (
   kind       text not null,
@@ -49,6 +49,9 @@ begin
       continue;   -- somebody took it
     else
       update app.todo set title = left(x ->> 'title', 300) where id = w.todo_id and title is distinct from left(x ->> 'title', 300);
+      if x ->> 'detail' is not null and exists (select 1 from pg_attribute where attrelid = 'app.todo'::regclass and attname = 'detail' and not attisdropped) then
+        execute 'update app.todo set detail = $2 where id = $1 and detail is distinct from $2' using w.todo_id, left(x ->> 'detail', 1000);
+      end if;
     end if;
     continue when coalesce((x ->> 'quiet')::boolean, false) or w.alerts >= coalesce((x ->> 'max')::integer, 12)
       or exists (select 1 from app.todo t where t.id = w.todo_id and t.snoozed_until > p_now)
@@ -81,6 +84,7 @@ insert into app.setting (key, value, label, section, is_public) values
   ('run_sign_watch_days',  '14', 'Days before a run when a slot that is not signed or not paid becomes a To do for Sales', 'runs', false),
   ('run_ready_watch_days', '2',  'Days before a run when a run that is not ready becomes a To do for Operations', 'runs', false),
   ('run_photo_watch_days', '14', 'Days after a run in which missing delivery photos are asked for each morning', 'runs', false),
+  ('run_photo_watch_from', to_char(app.today(), 'YYYY-MM-DD'), 'Ask for missing delivery photos of runs from this date on (year-month-day)', 'runs', false),
   ('run_photo_max',        '60', 'The most delivery photos staff can add to one run', 'runs', false);
 
 insert into app.alert_rule (rule, label, grp, who, tier, topic, hint) values
@@ -201,18 +205,19 @@ select pg_temp.patch_fn('app.delivery_photo(text, uuid)'::regprocedure, $o$and f
 -- ---- Good to go or Not yet: one list for the page, the phone app and the rule that refuses the start
 create function app.run_ready(p_run uuid) returns jsonb
 language sql stable security definer set search_path = app, pg_temp as $$
+  -- the terms are accepted by paying online. A slot paid another way, or booked by staff, cannot be signed any more: it never stops the run.
   with r as (select u.*, app.run_print(u.id) as pr from app.run u where u.id = p_run),
   b as (select x.*, app.own_prints(x) as own, app.booking_ready(x) as proof_ok from app.slot_booking x where x.run_id = p_run and x.status in ('booked', 'artwork_ok', 'printed', 'delivered')),
   t as (select x.* from app.route x where x.run_id = p_run and x.status <> 'cancelled'),
   s as (select (select count(*) from b) as n,
-    (select string_agg(number, ', ' order by number) from b where terms_accepted_at is null) as unsigned, (select id from b where terms_accepted_at is null order by number limit 1) as unsigned_id,
+    (select string_agg(number, ', ' order by number) from b where terms_accepted_at is null and paid_at is null) as unsigned, (select id from b where terms_accepted_at is null and paid_at is null order by number limit 1) as unsigned_id,
     (select string_agg(number, ', ' order by number) from b where paid_at is null) as unpaid, (select id from b where paid_at is null order by number limit 1) as unpaid_id,
     (select string_agg(number, ', ' order by number) from b where not proof_ok) as unproofed, (select id from b where not proof_ok order by number limit 1) as unproofed_id,
     (select count(*) from b where not own) as to_print, (select count(*) from t) as routes,
     (select string_agg(name, ', ' order by name) from t where status in ('unassigned', 'offered')) as waiting, (select id from t where status in ('unassigned', 'offered') order by name limit 1) as waiting_id)
   select jsonb_build_array(
     jsonb_build_object('key', 'slots', 'label', 'Businesses are on this run', 'done', s.n > 0, 'hint', 'Nothing is booked on it yet.', 'href', '/staff/runs/' || r.id || '?tab=slots', 'act', 'See the slots'),
-    jsonb_build_object('key', 'signed', 'label', 'Every business signed the terms', 'done', s.unsigned is null, 'hint', 'Not signed yet: ' || s.unsigned || '.', 'href', '/staff/bookings/' || s.unsigned_id || '?tab=money', 'act', 'Open the first'),
+    jsonb_build_object('key', 'signed', 'label', 'Every business signed or paid', 'done', s.unsigned is null, 'optional', true, 'hint', 'Booked by staff, not signed and not paid: ' || s.unsigned || '.', 'href', '/staff/bookings/' || s.unsigned_id || '?tab=money', 'act', 'Open the first'),
     jsonb_build_object('key', 'paid', 'label', 'Every slot is paid', 'done', s.unpaid is null, 'optional', true, 'hint', 'Not paid yet: ' || s.unpaid || '.', 'href', '/staff/bookings/' || s.unpaid_id || '?tab=money', 'act', 'Open the first'),
     jsonb_build_object('key', 'proofs', 'label', 'Every proof is approved', 'done', s.unproofed is null, 'hint', 'Not approved yet: ' || s.unproofed || '.', 'href', '/staff/bookings/' || s.unproofed_id || '?tab=artwork', 'act', 'Open the first'),
     jsonb_build_object('key', 'prints', 'label', 'The prints are here', 'done', s.to_print = 0 or coalesce(r.pr ->> 'status' = 'received', r.status <> 'planned'),
@@ -235,19 +240,21 @@ select pg_temp.patch_fn('app.run_move(jsonb)'::regprocedure, $o$  update app.run
 select pg_temp.patch_fn('app.staff_run(jsonb)'::regprocedure, $o$    'next', (select coalesce$o$, $n$    'ready', case when r.status in ('planned', 'printing') then app.run_ready(r.id) end, 'photos', app.run_photos(r.id),
     'next', (select coalesce$n$);
 -- the distributor sees whether the flyers wait for them, and nothing about who is on the run
-select pg_temp.patch_fn('app.distributor_routes(text)'::regprocedure, $o$        'started_at', r.started_at,$o$, $n$        'flyers', u.status in ('out', 'done') or coalesce(app.run_print(u.id) ->> 'status' = 'received', false), 'started_at', r.started_at,$n$);
+select pg_temp.patch_fn('app.distributor_routes(text)'::regprocedure, $o$        'started_at', r.started_at,$o$, $n$        'flyers', u.status in ('out', 'done') or coalesce(app.run_print(u.id) ->> 'status' = 'received', u.status <> 'planned')
+          or not exists (select 1 from app.slot_booking x where x.run_id = u.id and x.status in ('booked', 'artwork_ok', 'printed', 'delivered') and not app.own_prints(x)), 'started_at', r.started_at,$n$);
 
 -- ---- the watch, every five minutes: what is wrong now opens a To do, and the alert comes back in the day until it is done
 create function app.run_start_watch(p_now timestamptz default now()) returns jsonb
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_day date := (p_now at time zone 'America/Toronto')::date; v_quiet boolean := extract(hour from p_now at time zone 'America/Toronto') not between 8 and 19; a jsonb; b jsonb; c jsonb;
+  v_from date := case when app.setting_text('run_photo_watch_from') ~ '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$' then app.setting_text('run_photo_watch_from')::date else '-infinity' end;
 begin
   select coalesce(jsonb_agg(jsonb_build_object('key', x.id, 'code', 'booking_unsigned', 'role', 'sales', 'url', '/staff/bookings/' || x.id || '?tab=money', 'every', 1440, 'quiet', v_quiet, 'priority', 1,
-      'title', case when x.terms_accepted_at is null then 'Not signed yet: ' else 'Signed, not paid: ' end || x.number || ', ' || ar.name || ' on ' || to_char(u.run_date, 'FMMonth FMDD'),
+      'title', case when x.status <> 'quoted' then 'Booked, not signed or paid: ' when x.terms_accepted_at is null then 'Not signed yet: ' else 'Signed, not paid: ' end || x.number || ', ' || ar.name || ' on ' || to_char(u.run_date, 'FMMonth FMDD'),
       'detail', 'The run is close. Call them, or offer the place to the next business. This closes by itself when it is done.')), '[]') into a
     from app.slot_booking x join app.run u on u.id = x.run_id join app.area ar on ar.id = u.area_id
     where u.status in ('planned', 'printing') and u.run_date between v_day and v_day + app.setting_int('run_sign_watch_days', 14)
-      and (x.status = 'quoted' or (x.status in ('booked', 'artwork_ok', 'printed') and x.terms_accepted_at is null));
+      and (x.status = 'quoted' or (x.status in ('booked', 'artwork_ok', 'printed') and x.terms_accepted_at is null and x.paid_at is null));
   select coalesce(jsonb_agg(jsonb_build_object('key', u.id, 'code', 'run_not_ready', 'role', 'ops', 'url', '/staff/runs/' || u.id, 'every', 240, 'quiet', v_quiet, 'priority', 1,
       'title', 'Not ready to go out: ' || ar.name || ' on ' || to_char(u.run_date, 'FMMonth FMDD'), 'detail', app.run_not_ready(u.id))), '[]') into b
     from app.run u join app.area ar on ar.id = u.area_id
@@ -257,7 +264,7 @@ begin
       'title', 'Delivery photos missing: ' || ar.name || ', ' || to_char(u.run_date, 'FMMonth FMDD'),
       'detail', (f.p ->> 'missing') || ' more needed. Ask the distributor for them and add them to the run.')), '[]') into c
     from app.run u join app.area ar on ar.id = u.area_id cross join lateral (select app.run_photos(u.id) as p) f
-    where u.status in ('out', 'done') and u.run_date between v_day - app.setting_int('run_photo_watch_days', 14) and v_day - 1 and (f.p ->> 'missing')::integer > 0;
+    where u.status in ('out', 'done') and u.run_date between greatest(v_day - app.setting_int('run_photo_watch_days', 14), v_from) and v_day - 1 and (f.p ->> 'missing')::integer > 0;
   return jsonb_build_object('unsigned', app.watch_sync('booking_unsigned', a, p_now), 'ready', app.watch_sync('run_not_ready', b, p_now), 'photos', app.watch_sync('run_photos_missing', c, p_now));
 end $$;
 
