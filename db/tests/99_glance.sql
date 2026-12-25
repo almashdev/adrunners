@@ -12,7 +12,7 @@ insert into app.slot_booking (id, number, advertiser_id, run_id, area_id, slot_t
 insert into app.route (id, run_id, name, hood, doors_planned, due_from, due_to, distributor_id, status) values
   (test.id('route:gl'), test.id('run:gl0'), 'Secret North', 'Secret Hood', 600, app.today(), app.today(), test.id('dist:gl'), 'accepted');
 create function pg_temp.adv(p jsonb default '{}') returns jsonb language sql as $$ select app.glance_open('{"kind": "advertiser", "auth": "00000000-0000-0000-0000-0000000114a1"}' || p) $$;
-create function pg_temp.dist(p jsonb default '{}') returns jsonb language sql as $$ select app.glance_open(jsonb_build_object('kind', 'distributor', 'key', repeat('c', 64)) || p) $$;
+create function pg_temp.dist(p jsonb default '{}') returns jsonb language sql as $$ select app.glance_open(jsonb_build_object('kind', 'distributor', 'link', repeat('c', 64)) || p) $$;
 create function pg_temp.phone(p text) returns jsonb language sql as $$ select jsonb_build_object('token', repeat(p, 40), 'platform', 'ios', 'app', '1.1.0', 'start', repeat('ab', 32)) $$;
 create function pg_temp.due() returns text language sql as $$ select coalesce(string_agg(left(x ->> 'token', 1), '' order by x ->> 'token'), '') from jsonb_array_elements(app.glance_due(50)) x $$;
 
@@ -22,7 +22,7 @@ select test.eq('and the artwork that is missing, with its day', (select v -> 'fa
 select test.ok('no name, place, email or amount is in the facts', (select (v -> 'facts')::text !~* 'gale|bakery|secret|example|987654|cents' from o));
 select test.eq('nothing is being delivered yet', (select v -> 'facts' -> 'walking' from o), '[]'::jsonb);
 select test.eq('who the body names does not count', (select who from app.glance_phone where token = repeat('g', 40)), 'advertiser:00000000-0000-0000-0000-0000000114a1');
-select test.throws('a made-up private link is nobody', $$select app.glance_open(jsonb_build_object('kind', 'distributor', 'key', repeat('d', 64)))$$, 'Sign in again');
+select test.throws('a made-up private link is nobody', $$select app.glance_open(jsonb_build_object('kind', 'distributor', 'link', repeat('d', 64)))$$, 'Sign in again');
 select test.throws('nor is a kind we do not know', $$select app.glance_open('{"kind": "printer"}')$$, 'Sign in again');
 select test.eq('a distributor sees their route with its doors and never its name or place', (select (v #>> '{facts,routes,0,doors}') || (v::text !~* 'secret')::text from (select pg_temp.dist(pg_temp.phone('d')) v) x), '600true');
 select test.eq('staff see counts', (select v #>> '{facts,role}' from (select app.glance_open(jsonb_build_object('kind', 'staff', 'staff', test.id('staff:gl_adm')) || pg_temp.phone('s')) v) x), 'admin');
@@ -38,7 +38,7 @@ select test.eq('the send is recorded', app.glance_result(jsonb_build_array(jsonb
 select test.eq('the card is one the phone was given', pg_temp.adv(pg_temp.phone('g')) -> 'seen' ->> 0, 'drop:x-1');
 select app.glance_card_of(jsonb_build_object('kind', 'advertiser', 'auth', '00000000-0000-0000-0000-0000000114a1', 'token', repeat('g', 40), 'over', 'swiped'));
 select test.eq('swiped away, it is over and stays on the list', (select ended from app.glance_card where token = repeat('g', 40)), 'swiped');
-select test.eq('another person cannot speak for this phone', app.glance_card_of(jsonb_build_object('kind', 'distributor', 'key', repeat('c', 64), 'token', repeat('g', 40), 'over', 'done')) ->> 'ok', 'false');
+select test.eq('another person cannot speak for this phone', app.glance_card_of(jsonb_build_object('kind', 'distributor', 'link', repeat('c', 64), 'token', repeat('g', 40), 'over', 'done')) ->> 'ok', 'false');
 select pg_temp.due();
 update app.route set status = 'finished', finished_at = now() where id = test.id('route:gl');
 select test.eq('the route ends: both are looked at again', pg_temp.due(), 'dg');
@@ -46,6 +46,19 @@ select test.eq('and nothing is being delivered', app.glance_facts('advertiser:00
 
 select pg_temp.dist(pg_temp.phone('g'));
 select test.eq('another person signs in on the phone: it is theirs, with no cards of the one before', (select who || ':' || (select count(*) from app.glance_card where token = repeat('g', 40)) from app.glance_phone where token = repeat('g', 40)), 'distributor:' || test.id('dist:gl') || ':0');
+-- a distributor's own card, with the link and the card's key side by side as the site sends them
+select test.eq('a distributor''s card is kept with its key', app.glance_card_of(jsonb_build_object('kind', 'distributor', 'link', repeat('c', 64), 'token', repeat('d', 40), 'key', 'route:' || test.id('route:gl'), 'activity', 'a1', 'live', repeat('cd', 32))) ->> 'ok', 'true');
+select app.distributor_phones_check(test.id('dist:gl'));
+select test.eq('an alert about a route leaves the phone and its card', (select key from app.glance_phone where token = repeat('d', 40)), 'route:' || test.id('route:gl'));
+insert into app.distributor_key (key_hash, distributor_id, expires_at) values (encode(sha256(convert_to(repeat('b', 64), 'UTF8')), 'hex'), test.id('dist:gl'), now() + interval '1 day');
+select app.glance_open(jsonb_build_object('kind', 'distributor', 'link', repeat('b', 64)) || pg_temp.phone('k'));
+update app.distributor_key set expires_at = now() - interval '1 minute' where key_hash = encode(sha256(convert_to(repeat('b', 64), 'UTF8')), 'hex');
+select pg_temp.due();
+select test.eq('a link that ran out takes only its own phone with it', (select string_agg(left(token, 1), '' order by token) from app.glance_phone where who = 'distributor:' || test.id('dist:gl')), 'dg');
+select pg_temp.adv(pg_temp.phone('m')), pg_temp.adv(pg_temp.phone('n'));
+insert into app.mobile_session (token_sha256, auth_id, platform, device) values (repeat('9', 64), '00000000-0000-0000-0000-0000000114a1', 'ios', 'Phone');
+select app.mobile_sessions_end_all('00000000-0000-0000-0000-0000000114a1');
+select test.eq('signed out everywhere: no phone of the advertiser is sent a card', (select count(*) from app.glance_phone where who like 'advertiser:%0114a1'), 0::bigint);
 select app.glance_forget(repeat('g', 40));
 select test.eq('a phone nobody is signed in on is forgotten', (select count(*) from app.glance_phone where token = repeat('g', 40)), 0::bigint);
 -- the tick asks with no session: whose access ended is shown nothing

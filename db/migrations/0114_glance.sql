@@ -158,19 +158,26 @@ begin
   return n;
 end $$;
 
--- ---------- whose phone it is (the route has checked who is signed in; a distributor shows the key of their private link) ----------
+-- ---------- whose phone it is (the route has checked who is signed in; a distributor shows their private link) ----------
 create function app.glance_who(p jsonb) returns text language plpgsql stable security definer set search_path = app, pg_temp as $$
 declare v_id uuid;
 begin
   case p ->> 'kind'
     when 'advertiser' then select auth_user_id into v_id from app.advertiser where auth_user_id = (p ->> 'auth')::uuid and not blocked;
-    when 'distributor' then v_id := (app.distributor_by_token(p ->> 'key')).id;
+    when 'distributor' then v_id := (app.distributor_by_token(p ->> 'link')).id;
     when 'staff' then select id into v_id from app.staff where id = (p ->> 'staff')::uuid and active;
     else null;
   end case;
   if v_id is null then raise exception 'Sign in again to continue.' using errcode = '42501'; end if;
   return (p ->> 'kind') || ':' || v_id;
 end $$;
+
+-- a distributor's phone keeps which link it was set up with (its hash): when that link closes or runs out, the phone goes
+alter table app.glance_phone add column link_hash text;
+create function app.glance_links_check(p_id uuid default null) returns void language sql security definer set search_path = app, pg_temp as $$
+  delete from app.glance_phone g where g.who like 'distributor:%' and (p_id is null or g.who = 'distributor:' || p_id)
+    and not exists (select 1 from app.distributor d where g.who = 'distributor:' || d.id and d.status in ('active', 'paused')
+      and (g.link_hash = d.link_hash or exists (select 1 from app.distributor_key k where k.key_hash = g.link_hash and k.distributor_id = d.id and k.expires_at > now()))) $$;
 
 -- the app opened: keep the phone (one with no Firebase token is only read) and answer what it shows. A staff phone has the
 -- widget and no card. Ten phones a person: the ones opened longest ago go.
@@ -179,6 +186,7 @@ declare v_who text := app.glance_who(p); v jsonb := '{"showing": null, "seen": [
 begin
   if length(coalesce(p ->> 'token', '')) >= 20 then
     v := app.glance_phone_put(p || jsonb_build_object('who', v_who, 'start', case when p ->> 'kind' <> 'staff' then p ->> 'start' end));
+    if p ->> 'kind' = 'distributor' then update app.glance_phone set link_hash = encode(sha256(convert_to(p ->> 'link', 'UTF8')), 'hex') where token = btrim(p ->> 'token'); end if;
     delete from app.glance_phone where token in (select g.token from app.glance_phone g where g.who = v_who order by g.opened_at desc, g.token = p ->> 'token' desc offset 10);
   end if;
   return v || jsonb_build_object('facts', app.glance_facts(v_who));
@@ -254,10 +262,17 @@ end $$;
 select pg_temp.patch_fn('app.distributor_phones_check(uuid)'::regprocedure, $o$declare v_dead text[];
 begin$o$, $n$declare v_dead text[];
 begin
-  delete from app.glance_phone where who = 'distributor:' || p_id;$n$);
+  perform app.glance_links_check(p_id);$n$);
+-- a link that runs out by itself: the minute tick lets its phone go before it is handed out
+select pg_temp.patch_fn('app.glance_due(integer)'::regprocedure, $o$  delete from app.glance_send where at$o$, $n$  perform app.glance_links_check();
+  delete from app.glance_send where at$n$);
+-- an advertiser signed out, on the phone or everywhere: no phone of theirs is sent a card until the app opens signed in
+create function app.glance_session_closed() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
+begin delete from app.glance_phone where who = 'advertiser:' || new.auth_id; return null; end $$;
+create trigger glance_session_closed after update of revoked_at on app.mobile_session for each row when (old.revoked_at is null and new.revoked_at is not null) execute function app.glance_session_closed();
 
 revoke all on function app.glance_over(text, text), app.glance_phone_put(jsonb), app.glance_card_put(jsonb), app.glance_phone_drop(text, text), app.glance_nudge(text), app.glance_due(integer), app.glance_result(jsonb),
-  app.glance_who(jsonb), app.glance_open(jsonb), app.glance_card_of(jsonb), app.glance_forget(text), app.glance_facts(text), app.glance_run_nudge(uuid), app.glance_on_route(), app.glance_on_run() from public, anon, authenticated, service_role;
+  app.glance_who(jsonb), app.glance_open(jsonb), app.glance_card_of(jsonb), app.glance_forget(text), app.glance_facts(text), app.glance_run_nudge(uuid), app.glance_on_route(), app.glance_on_run(), app.glance_links_check(uuid), app.glance_session_closed() from public, anon, authenticated, service_role;
 grant execute on function app.glance_open(jsonb), app.glance_card_of(jsonb), app.glance_forget(text), app.glance_facts(text), app.glance_due(integer), app.glance_result(jsonb) to service_role;
 
 update app.schema_marker set version = 114, applied_at = now();

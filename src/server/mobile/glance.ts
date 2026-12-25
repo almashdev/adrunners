@@ -29,7 +29,7 @@ export const glanceModule: MobileModule = async (ctx) => {
     if (token) await rpc('glance_forget', { p_token: token });
     return ctx.ok({});
   }
-  const who = ctx.staff ? { kind: 'staff', staff: ctx.staff.id } : ctx.authId ? { kind: 'advertiser', auth: ctx.authId } : { kind: 'distributor', key: readPartnerToken(body) };
+  const who = ctx.staff ? { kind: 'staff', staff: ctx.staff.id } : ctx.authId ? { kind: 'advertiser', auth: ctx.authId } : { kind: 'distributor', link: readPartnerToken(body) };
   try { return await (ctx.route.path.endsWith('/card') ? card : open)(ctx, who, body); }
   // the app forgets the phone and empties the widget on this answer
   catch (e) { if (e instanceof Refusal && e.message === OUT) return ctx.fail(OUT, 'auth', 401); throw e; }
