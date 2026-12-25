@@ -1,4 +1,4 @@
--- 0108 (REQ-1081, REQ-1372, REQ-1312):
+-- 0109 (REQ-1081, REQ-1372, REQ-1312):
 --   Opening an alert, or the page it points at, marks it read. So does handling its To do or its text thread.
 --   The staff list carries every unread alert, so the Unread tab matches the number on the menu.
 --   A file sent twice (the first answer was lost on the way) is kept once.
@@ -75,4 +75,4 @@ select pg_temp.patch_fn('app.artwork_add(jsonb,uuid,uuid,text)'::regprocedure, $
   if v_id is not null then return jsonb_build_object('id', v_id, 'number', b.number, 'again', true); end if;
   if (select count(*) from app.artwork_file where booking_id = b.id) >=$n$);
 
-update app.schema_marker set version = 108, applied_at = now();
+update app.schema_marker set version = 109, applied_at = now();

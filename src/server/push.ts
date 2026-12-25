@@ -4,7 +4,7 @@ import { rpc } from './db';
 
 // Alerts leave from the minute tick: up to 50 that are due, each to its phone (Firebase) or its browser (web push), the
 // outcomes recorded: a removed app or a browser that ended its subscription is forgotten. A way out without its key takes
-// nothing, so those alerts wait (docs/apps/publish.md, docs/changes/0109_web_push_step_up.md).
+// nothing, so those alerts wait (docs/apps/publish.md, docs/changes/0110_web_push_step_up.md).
 export async function runPush(): Promise<{ sent: number; waiting?: boolean }> {
   const sender = pushSender();
   if (!sender) return { sent: 0, waiting: true };

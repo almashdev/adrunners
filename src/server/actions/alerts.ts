@@ -7,7 +7,7 @@ import { Refusal, rpc } from '../db';
 import { linkMay } from '../routes';
 import { currentStaff, door } from '../staff';
 
-// Alerts in a browser (0109): is this browser on, turn it on or off, send a test. Who is asking comes from the session or the
+// Alerts in a browser (0110): is this browser on, turn it on or off, send a test. Who is asking comes from the session or the
 // private link, never from the call; the database keeps the browser and checks the rest (app.web_push).
 export interface AlertsSay { on: boolean; n: number; who: string }
 export type AlertsAnswer = { ok: true; data: AlertsSay } | { ok: false; message: string };

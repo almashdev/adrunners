@@ -254,7 +254,7 @@ export const CATALOGUE = {
         { button: { label: 'Open your request', url: req(v, 'url') } }] })
   },
   advertiser_etransfer_not_found: {
-    trigger: 'Finance looked for an e-Transfer the advertiser told us about and did not find it (0107; urgent: also a text)', to: 'advertiser', category: 'transactional',
+    trigger: 'Finance looked for an e-Transfer the advertiser told us about and did not find it (0108; urgent: also a text)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$452.00', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: `We did not find your e-Transfer for ${req(v, 'number')}`, preheader: 'Check it with your bank, then tell us again.', heading: 'We did not find your e-Transfer',
       blocks: [{ p: `You told us you sent ${req(v, 'paid')} by e-Transfer for request ${req(v, 'number')}. We looked at the bank and it is not there.` },
@@ -637,24 +637,24 @@ export const CATALOGUE = {
     }
   },
   document_to_sign: {
-    trigger: 'Staff send a document to be signed (0110)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
+    trigger: 'Staff send a document to be signed (0111)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
     build: (v) => ({ subject: `Please sign ${req(v, 'number')}: ${short(v.title)}`, preheader: `Read it, fill in your places and sign by ${req(v, 'due_on')}.`, heading: 'A document for you to sign',
       blocks: [{ p: `Hi ${first(v)}, please read this document, fill in your places and sign it. It works on a phone or a computer.` }, rows([['Document', v.title], ['Number', v.number], ['Sign by', v.due_on]]),
         { button: { label: 'Read and sign', url: req(v, 'url') } }, { note: 'This link is private to you. Please do not forward it. Questions? Reply to this email.' }] })
   },
   document_reminder: {
-    trigger: 'Staff remind the signer of a document (once a day at most, 0110)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
+    trigger: 'Staff remind the signer of a document (once a day at most, 0111)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
     build: (v) => ({ subject: `Reminder: please sign ${req(v, 'number')}`, preheader: `${short(v.title)} waits for you until ${req(v, 'due_on')}.`, heading: 'Your document is still waiting',
       blocks: [{ p: `Hi ${first(v)}, this document still needs your signature:` }, rows([['Document', v.title], ['Number', v.number], ['Sign by', v.due_on]]), { button: { label: 'Read and sign', url: req(v, 'url') } }, { note: 'This link is private to you. Not the right person? Reply to this email.' }] })
   },
   document_signed: {
-    trigger: 'The signed copy of a document is ready: sent to the person who signed (0110)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
+    trigger: 'The signed copy of a document is ready: sent to the person who signed (0111)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
     build: (v) => ({ subject: `Signed: ${req(v, 'number')}, ${short(v.title)}`, preheader: 'Your signed copy is ready to download.', heading: 'Signed, thank you',
       blocks: [{ p: `Hi ${first(v)}, your signed copy is ready. Its last page is the certificate: who signed, when and how.` }, rows([['Document', v.title], ['Number', v.number]]), { button: { label: 'Download the signed PDF', url: req(v, 'url') } },
         { note: 'The link works for 60 days. Save the PDF with your papers.' }] })
   },
   staff_document_signed: {
-    trigger: 'The signed copy of a document is ready: sent to the staff member who made it (0110)', to: 'staff', category: 'staff', sample: { ...DOC_SAMPLE, url: 'https://adrunners.ca/staff/documents/sample' },
+    trigger: 'The signed copy of a document is ready: sent to the staff member who made it (0111)', to: 'staff', category: 'staff', sample: { ...DOC_SAMPLE, url: 'https://adrunners.ca/staff/documents/sample' },
     build: (v) => ({ subject: `Signed: ${req(v, 'number')}, ${short(v.title)}`, preheader: 'The signed PDF is on its page.', heading: 'A document is signed',
       blocks: [{ p: `Hi ${first(v)}, ${req(v, 'title')} (${req(v, 'number')}) is signed. The PDF and its certificate are on its page.` }, { button: { label: 'Open the document', url: req(v, 'url') } }] })
   }

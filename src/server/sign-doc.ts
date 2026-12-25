@@ -14,7 +14,7 @@ import { cleanPicture } from './picture';
 import { storedDownload } from './print-job';
 import { door, type DoorStaff } from './staff';
 
-// Documents to sign (0110). The database keeps the rules, the hashes and the states; the kit's e-signature engine keeps the
+// Documents to sign (0111). The database keeps the rules, the hashes and the states; the kit's e-signature engine keeps the
 // evidence chain; this file moves the PDFs. The signer's link is the only key to their page and is stored as a hash.
 export const SIGN_TOKEN = /^[0-9a-f]{64}$/;
 export type Answer<T = object> = ({ ok: true } & T) | { ok: false; status: number; message: string };

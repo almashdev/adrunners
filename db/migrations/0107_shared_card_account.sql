@@ -1,4 +1,4 @@
--- 0106: card messages from a shared Airwallex account (almash REQ-057, REQ-064; kit 0.61.1 payments.sql.tmpl).
+-- 0107: card messages from a shared Airwallex account (almash REQ-057, REQ-064; kit 0.61.1 payments.sql.tmpl).
 --   A dispute of a payment this site does not know belongs to another site of the same account: it is ignored.
 --   A refund names its ask in the refund's own metadata when it comes from the kit's shared reader.
 
@@ -13,4 +13,4 @@ select pg_temp.patch_fn('app.dispute_event(jsonb)'::regprocedure, $o$  insert in
   insert into app.payment_dispute ($n$);
 select pg_temp.patch_fn('app.refund_ask_follow(uuid, uuid, jsonb, text)'::regprocedure, $o$case when nullif(p ->> 'ask_id', '') is not null then r.id::text = p ->> 'ask_id' and$o$,
   $n$case when coalesce(nullif(p ->> 'ask_id', ''), nullif(p #>> '{metadata,refund_ask_id}', '')) is not null then r.id::text = coalesce(nullif(p ->> 'ask_id', ''), p #>> '{metadata,refund_ask_id}') and$n$);
-update app.schema_marker set version = 106, applied_at = now();
+update app.schema_marker set version = 107, applied_at = now();

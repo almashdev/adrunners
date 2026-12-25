@@ -1,6 +1,6 @@
 import { dollarsCents } from '../../lib/money.ts'
 
-/** The latest e-Transfer an advertiser told us about (0107), as the database gives it. */
+/** The latest e-Transfer an advertiser told us about (0108), as the database gives it. */
 export interface Told { status: string; amount_cents: number; at: string }
 
 /** What the advertiser reads about it on the pay page, their request page and in the app. Nothing once it is settled. */

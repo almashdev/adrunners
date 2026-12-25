@@ -50,7 +50,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_results_second` | advertiser | transactional | A set number of days after delivery (Settings, 21 at the start), once, when the QR code or campaign page was in use | yes |
 | `advertiser_waitlist_open` | advertiser | transactional | A place opens on a run and this business is next on the waitlist (one email per place held) | yes |
 | `advertiser_payment_review` | advertiser | transactional | A card payment comes in on a payment link that had closed (0097, `app.payreq_held`): the money is safe and Finance decides | yes |
-| `advertiser_etransfer_not_found` | advertiser | transactional | Finance looked for an e-Transfer the advertiser told us about and did not find it (0107, `app.etransfer_act`; urgent: also a text) | yes |
+| `advertiser_etransfer_not_found` | advertiser | transactional | Finance looked for an e-Transfer the advertiser told us about and did not find it (0108, `app.etransfer_act`; urgent: also a text) | yes |
 | `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0098, `app.tip_sync`): a thank-you that is also the receipt | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
@@ -96,10 +96,10 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
 | `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0095) | yes |
 | `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0095) | yes |
-| `document_to_sign` | signer | transactional | Staff send a document to be signed (0110) | yes |
-| `document_reminder` | signer | transactional | Staff remind the signer of a document (once a day at most, 0110) | yes |
-| `document_signed` | signer | transactional | The signed copy of a document is ready: sent to the person who signed (0110) | yes |
-| `staff_document_signed` | staff | staff | The signed copy of a document is ready: sent to the staff member who made it (0110) | yes |
+| `document_to_sign` | signer | transactional | Staff send a document to be signed (0111) | yes |
+| `document_reminder` | signer | transactional | Staff remind the signer of a document (once a day at most, 0111) | yes |
+| `document_signed` | signer | transactional | The signed copy of a document is ready: sent to the person who signed (0111) | yes |
+| `staff_document_signed` | staff | staff | The signed copy of a document is ready: sent to the staff member who made it (0111) | yes |
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |

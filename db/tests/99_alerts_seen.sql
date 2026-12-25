@@ -1,4 +1,4 @@
--- 0108: opening an alert or its page reads it, handling the To do or the thread reads it for everyone, one file sent twice is kept once.
+-- 0109: opening an alert or its page reads it, handling the To do or the thread reads it for everyone, one file sent twice is kept once.
 select test.suite('alerts read by looking');
 insert into app.staff (id, email, name, role) values ('00000000-0000-4000-8000-000001080001', 'al-one@example.test', 'Al One', 'sales'), ('00000000-0000-4000-8000-000001080002', 'al-two@example.test', 'Al Two', 'finance');
 create function pg_temp.al(p_n int, p_url text, p_staff int default 1) returns void language sql as $$

@@ -1,4 +1,4 @@
--- 0109: a browser is one more device: who may turn it on, what reaches it, quiet hours, and what ends it.
+-- 0110: a browser is one more device: who may turn it on, what reaches it, quiet hours, and what ends it.
 select test.suite('99 web push');
 create function pg_temp.sub(p text) returns text language sql as $$ select 'https://fcm.googleapis.com/fcm/send/' || p $$;
 create function pg_temp.on_as(p_kind text, p_ref text, p text) returns jsonb language sql as $$

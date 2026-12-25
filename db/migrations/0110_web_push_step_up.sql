@@ -1,4 +1,4 @@
--- 0109 Alerts in a computer or phone browser (web push), for staff, distributors and advertisers who turn them on.
+-- 0110 Alerts in a computer or phone browser (web push), for staff, distributors and advertisers who turn them on.
 --   From the reference platform (0300_push_notifications) (subscription storage, outcomes), adapted: a browser is one more device in
 --   app.push_device (0033, 0054, 0086), so the queue, the topics, the sender and the clean-up stay the ones the app uses.
 --   A staff alert (app.alert) also goes to the staff member's browsers. Alerts that are not urgent wait for the end of the
@@ -103,4 +103,4 @@ select pg_temp.patch_fn('app.push_device_remove(uuid, text)'::regprocedure, $o$w
 select pg_temp.patch_fn('app.push_test(uuid)'::regprocedure, $o$where auth_id = p_auth and active$o$, $n$where auth_id = p_auth and active and platform <> 'web'$n$);
 select pg_temp.patch_fn('app.distributor_phones_check(uuid)'::regprocedure, $o$any (v_dead) and auth_id is null;$o$, $n$any (v_dead) and auth_id is null and staff_id is null;$n$);
 
-update app.schema_marker set version = 109, applied_at = now();
+update app.schema_marker set version = 110, applied_at = now();

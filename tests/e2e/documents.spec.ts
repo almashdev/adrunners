@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { agreementPdfFile } from '../fixtures/pdf';
 import { axe, shape, sql, staffSignIn, unique } from './helpers';
 
-// The whole loop (0110, REQ-008): Sales upload a PDF, the tool finds the places, they move one and add one, send it; the signer
+// The whole loop (0111, REQ-008): Sales upload a PDF, the tool finds the places, they move one and add one, send it; the signer
 // opens the link in the email, fills, draws and signs; both sides download the signed PDF; a withdrawn link shows nothing.
 const link = (to: string, code: string) => { const m = /\/sign\/([0-9a-f]{64})/.exec(sql(`select html from app.notification_outbox where to_address = '${to}' and code = '${code}' order by created_at desc limit 1`)); if (!m) throw new Error(`no ${code} email`); return m[1]!; };
 

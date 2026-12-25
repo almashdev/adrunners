@@ -1,4 +1,4 @@
--- Documents to sign (0110, REQ-008): who may see and send what, the private link, once-a-day reminders, withdrawal, expiry,
+-- Documents to sign (0111, REQ-008): who may see and send what, the private link, once-a-day reminders, withdrawal, expiry,
 -- the signature with its answers, the To do, and signed records that nobody can change or delete.
 select test.suite('documents to sign');
 select test.mk_staff('sd_adm', 'admin'), test.mk_staff('sd_sal', 'sales'), test.mk_staff('sd_ops', 'ops'), test.mk_staff('sd_fin', 'finance');

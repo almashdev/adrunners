@@ -1,6 +1,6 @@
-# 0110: Documents to sign (REQ-008, almash REQ-046)
+# 0111: Documents to sign (REQ-008, almash REQ-046)
 
-Migration `db/migrations/0110_documents_to_sign.sql`. Tests: `db/tests/99_documents_to_sign.sql`, `tests/unit/documents.test.ts`, `tests/e2e/documents.spec.ts`. Ported from the reference platform's company documents and its field finder; signing, evidence and the certificate are the kit's `esign`.
+Migration `db/migrations/0111_documents_to_sign.sql`. Tests: `db/tests/99_documents_to_sign.sql`, `tests/unit/documents.test.ts`, `tests/e2e/documents.spec.ts`. Ported from the reference platform's company documents and its field finder; signing, evidence and the certificate are the kit's `esign`.
 
 - Staff page **Documents to sign** (`/staff/documents`): upload a PDF (15 MB and 60 pages at most, read from its bytes), the tool finds the form fields and the lines to fill in, staff check, move, size or add places, fill in what is ours, and send. Admin sees all. Sales work with advertisers, Operations with distributors and print partners, and both may send to a name and email. Finance has no access.
 - Table `app.sign_doc`: one PDF for one signer. Each sending is one kit sign request whose text holds the SHA-256 of the exact PDF the signer reads. What the signer fills in is hashed into their consent words, so the evidence chain covers it.

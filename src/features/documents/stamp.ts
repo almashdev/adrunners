@@ -1,7 +1,7 @@
 import type { PDFFont, PDFPage } from 'pdf-lib'
 import { initialsOf, type Field } from './model'
 
-// The PDFs of a document to sign (0110), made with pdf-lib on the server (loaded only when used): the copy the signer reads
+// The PDFs of a document to sign (0111), made with pdf-lib on the server (loaded only when used): the copy the signer reads
 // (the upload with our values printed on it) and the pages of the signed copy (the signer's values and signature on top). The
 // certificate is the kit's (esign/pdf appendCertificate). The same input gives the same bytes.
 const lib = () => import('pdf-lib')

@@ -9,7 +9,7 @@ import { signAllowed, signDoc } from '@/server/sign-doc'
 
 export const metadata = meta({ title: 'Document to sign', description: 'A document from AdRunners to read, fill in and sign. This page is private to the person who got the link.', path: '/sign', noindex: true })
 
-// The signer's page (0110), opened by the private link in their email only. After a withdrawal the link shows nothing.
+// The signer's page (0111), opened by the private link in their email only. After a withdrawal the link shows nothing.
 export default async function SignPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   if (!(await signAllowed('view', await headers()))) return <Page tag="Private document" title="One moment" trail={[['Home', '/'], ['Document to sign']]} path="/sign" lead="Too many tries from this address. Wait a little, then open the link again.">{null}</Page>

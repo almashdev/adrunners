@@ -12,7 +12,7 @@ One setting decides the domain on each side:
 
 ## While we have no address of our own
 
-`adrunners.ca` was lost in July 2026. While the saved website address still is that name, nothing we hand out carries it: My page, referral links and flyers, QR codes and the link of a document to sign show "Our web address is being set up", and the content calendar holds (captions without a link, no approving). The test is `app.own_address()` in the database (migration 0111). It lives there because `scripts/set-domain.mjs` rewrites the old name in the code and never in `db/`. Step 8 lifts it: no code change.
+`adrunners.ca` was lost in July 2026. While the saved website address still is that name, nothing we hand out carries it: My page, referral links and flyers, QR codes and the link of a document to sign show "Our web address is being set up", and the content calendar holds (captions without a link, no approving). The test is `app.own_address()` in the database (migration 0112). It lives there because `scripts/set-domain.mjs` rewrites the old name in the code and never in `db/`. Step 8 lifts it: no code change.
 
 ## Go-live order
 

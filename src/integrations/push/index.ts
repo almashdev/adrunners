@@ -6,7 +6,7 @@ import { sendPush, vapidKeysValid } from '@/lib/webpush';
 
 // Alerts leave by two ways out of one queue. A phone app: Firebase when the service account is set; outside production a fake
 // that accepts every alert (a token starting "gone-" answers gone, "refuse-" refused, so the outcomes can be tested). A
-// browser: its own push service, when the VAPID keys are set (docs/changes/0109_web_push_step_up.md). In production a way
+// browser: its own push service, when the VAPID keys are set (docs/changes/0110_web_push_step_up.md). In production a way
 // out without its key is off and its alerts wait.
 export type AlertDue = FcmDue & { platform?: string | null; p256dh?: string | null; auth?: string | null };
 export interface PushSender { phone: boolean; web: boolean; send(d: AlertDue): Promise<FcmOutcome> }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { browserAlerts, type AlertsAnswer, type AlertsCall } from '@/server/actions/alerts'
 import { deviceLabel, nextStep, supportOf, type AlertsAs, type Support } from './model'
 
-// This browser and alerts (0109): can it show them, are they on, turning them on or off. The worker (public/alerts-sw.js) is
+// This browser and alerts (0110): can it show them, are they on, turning them on or off. The worker (public/alerts-sw.js) is
 // registered, and the permission asked, only when the person presses the button. What stays in the browser is one mark per
 // portal: a short code for the person who turned alerts on here, so a page can say that they stopped.
 export interface AlertsWho { as: AlertsAs; link?: string; publicKey: string }

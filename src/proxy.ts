@@ -12,7 +12,7 @@ import { pageRoute } from '@/server/page-host';
 const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'print-job', 'sign', 'my-routes', 'r', 'q'] });
 // a route's photos and map (0086), for its distributor, staff and the advertiser
 const ROUTE_FILE = /^\/(my-routes\/[^/]+\/file|my-request\/[^/]+\/delivery|api\/route-file)\//;
-// the PDF of a document to sign (0110), for its signer and for staff
+// the PDF of a document to sign (0111), for its signer and for staff
 const SIGN_FILE = /^\/api\/(sign|staff\/sign-doc)\/[0-9a-f-]+$/;
 const TURNSTILE = 'https://challenges.cloudflare.com';
 // this site's own names: never looked up as somebody's own domain (0088)

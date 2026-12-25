@@ -5,7 +5,7 @@ import { currentStaff } from '../staff';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** The signed-in person looked at these alerts, or at this page (0108). Returns how many became read; a failure reads as none. */
+/** The signed-in person looked at these alerts, or at this page (0109). Returns how many became read; a failure reads as none. */
 export async function alertsSeen(ids: string[], path = ''): Promise<number> {
   const staff = await currentStaff();
   if (!staff) return 0;

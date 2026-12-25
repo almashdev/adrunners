@@ -1,6 +1,6 @@
-# 0111: our own web address (almash REQ-008)
+# 0112: our own web address (almash REQ-008)
 
-Migration `db/migrations/0111_own_address.sql`. Tests: `db/tests/99_own_address.sql`, `tests/unit/set-domain.test.ts`, `tests/unit/mobile-partner.test.ts`, `tests/unit/staff-pages.test.ts`, `tests/unit/design.test.ts`.
+Migration `db/migrations/0112_own_address.sql`. Tests: `db/tests/99_own_address.sql`, `tests/unit/set-domain.test.ts`, `tests/unit/mobile-partner.test.ts`, `tests/unit/staff-pages.test.ts`, `tests/unit/design.test.ts`.
 
 `adrunners.ca` belongs to someone else since July 2026. While the saved website address (`site_origin`) is that name:
 

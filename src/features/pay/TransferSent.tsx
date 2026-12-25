@@ -5,7 +5,7 @@ import { transferSent, type PayState } from '@/server/actions/pay'
 
 const start: PayState = { ok: true, message: '' }
 const field = 'mt-1 min-h-[48px] w-full max-w-xs rounded-xl border border-border bg-white px-3 text-base text-black'
-/** "I sent an e-Transfer": the amount and the bank's reference go to Finance, who look for the money (0107). */
+/** "I sent an e-Transfer": the amount and the bank's reference go to Finance, who look for the money (0108). */
 export function TransferSent({ link, amount }: { link: string; amount: string }) {
   const [s, run, pending] = useActionState(transferSent, start)
   if (s.ok && s.message) return <p role="status" className="text-sm font-semibold text-emerald-800">{s.message}</p>

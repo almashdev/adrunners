@@ -35,7 +35,7 @@ const config: NextConfig = {
     { source: '/staff/:path*', headers: [{ key: 'permissions-policy', value: 'camera=(), microphone=(self), geolocation=()' }] },
     // the distributor's page (0086) stamps a photo with its place when the phone allows it
     { source: '/my-routes/:path*', headers: [{ key: 'permissions-policy', value: 'camera=(self), microphone=(), geolocation=(self)' }, { key: 'referrer-policy', value: 'same-origin' }, { key: 'x-robots-tag', value: 'noindex, nofollow' }] },
-    // the signer's page (0110): the private link never leaves in a referrer
+    // the signer's page (0111): the private link never leaves in a referrer
     { source: '/sign/:path*', headers: [{ key: 'referrer-policy', value: 'same-origin' }, { key: 'x-robots-tag', value: 'noindex, nofollow' }] },
     { source: '/(staff|sso|api|internal)/:path*', headers: [{ key: 'x-robots-tag', value: 'noindex, nofollow' }, { key: 'cache-control', value: 'no-store' }] }];
   }

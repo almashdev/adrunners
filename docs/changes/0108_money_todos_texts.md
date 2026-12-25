@@ -1,6 +1,6 @@
-# 0107: To dos that close by themselves, "I sent an e-Transfer", a confirmation text, no late texts (REQ-003)
+# 0108: To dos that close by themselves, "I sent an e-Transfer", a confirmation text, no late texts (REQ-003)
 
-Migration `db/migrations/0107_money_todos_texts.sql`. Tests: `db/tests/99_money_todos_texts.sql`, `tests/unit/transfer.test.ts`.
+Migration `db/migrations/0108_money_todos_texts.sql`. Tests: `db/tests/99_money_todos_texts.sql`, `tests/unit/transfer.test.ts`.
 
 **To dos.** Each closes the moment its reason ends.
 

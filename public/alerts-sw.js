@@ -1,4 +1,4 @@
-// AdRunners alerts (0109). This worker only shows the alerts the site sends and opens their page. It has no fetch handler
+// AdRunners alerts (0110). This worker only shows the alerts the site sends and opens their page. It has no fetch handler
 // and caches nothing: every page always comes from the site. It is registered when a person turns alerts on.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));

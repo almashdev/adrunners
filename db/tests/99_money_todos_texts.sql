@@ -1,4 +1,4 @@
--- 0107: To dos close when their reason ends; "I sent an e-Transfer" is a claim Finance settles; one confirmation text a day
+-- 0108: To dos close when their reason ends; "I sent an e-Transfer" is a claim Finance settles; one confirmation text a day
 -- for a new enquiry; no automatic text is sent late.
 select test.suite('99_money_todos_texts');
 update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin');

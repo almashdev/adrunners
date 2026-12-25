@@ -1,4 +1,4 @@
-// Alerts in a browser (0109): the small facts the card needs about this browser. No imports: used by the card and the tests.
+// Alerts in a browser (0110): the small facts the card needs about this browser. No imports: used by the card and the tests.
 export type AlertsAs = 'staff' | 'advertiser' | 'distributor'
 
 /** A short name for this device ("iPhone, Safari"), so the list on the server can be read by a person. */

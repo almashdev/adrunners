@@ -1,4 +1,4 @@
--- 0111: while the saved website address is the lost one, links and the content calendar wait; a new address brings all of it back.
+-- 0112: while the saved website address is the lost one, links and the content calendar wait; a new address brings all of it back.
 select test.suite('own web address');
 create function pg_temp.at(p text) returns text language plpgsql as $$ begin update app.setting set value = to_jsonb(p) where key = 'site_origin'; return app.own_address(); end $$;
 select test.ok('the lost address, a name under it, and an empty one are not ours', pg_temp.at('https://adrunners.ca') is null and pg_temp.at('https://www.AdRunners.ca/') is null and pg_temp.at('http://adrunners.ca:443/x') is null and pg_temp.at('') is null and pg_temp.at('adrunners.ca') is null);

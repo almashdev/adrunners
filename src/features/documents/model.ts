@@ -1,4 +1,4 @@
-// Documents to sign (0110): what the editor, the signer's page, the server and the tests share. Pure. A place is a box in parts
+// Documents to sign (0111): what the editor, the signer's page, the server and the tests share. Pure. A place is a box in parts
 // of its page from the top left (x, y, w, h between 0 and 1), so it does not depend on how large the page is drawn.
 // The finder is ported from the reference platform's partner agreements.
 export type Kind = 'signature' | 'initials' | 'name' | 'date' | 'text' | 'check'

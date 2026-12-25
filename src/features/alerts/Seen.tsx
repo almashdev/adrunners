@@ -4,7 +4,7 @@ import { useEffect, type MouseEvent, type ReactNode } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { alertsSeen } from '@/server/actions/alerts-seen'
 
-/** Opening the page an alert points at reads that alert, and the menu's number drops at once (0108). */
+/** Opening the page an alert points at reads that alert, and the menu's number drops at once (0109). */
 export function PageSeen() {
   const router = useRouter(), path = usePathname(), query = useSearchParams().toString()
   useEffect(() => {

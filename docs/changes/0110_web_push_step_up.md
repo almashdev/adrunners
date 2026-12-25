@@ -1,6 +1,6 @@
-# 0109: alerts in a browser, and a second step for money (REQ-001, REQ-003, almash REQ-097)
+# 0110: alerts in a browser, and a second step for money (REQ-001, REQ-003, almash REQ-097)
 
-Migration `db/migrations/0109_web_push_step_up.sql`. Tests: `db/tests/99_web_push.sql`, `tests/unit/web-push.test.ts`, `tests/unit/money-step-up.test.ts`, `apps/adrunners-native/src/screens/staff/staff.test.ts`.
+Migration `db/migrations/0110_web_push_step_up.sql`. Tests: `db/tests/99_web_push.sql`, `tests/unit/web-push.test.ts`, `tests/unit/money-step-up.test.ts`, `apps/adrunners-native/src/screens/staff/staff.test.ts`.
 
 ## Alerts in a browser
 

@@ -1,4 +1,4 @@
--- 0110: Documents to sign (REQ-008, almash REQ-046). Ported from the reference platform's company documents: staff upload a
+-- 0111: Documents to sign (REQ-008, almash REQ-046). Ported from the reference platform's company documents: staff upload a
 -- PDF, place the fields, fill what is known and send it; the signer opens a private link, fills, consents and signs.
 -- Signing, its evidence chain and the certificate are the kit's e-signature engine (0028): each document sent is one sign
 -- request whose text holds the SHA-256 of the exact PDF. Only the hashes of the links are kept.
@@ -50,7 +50,7 @@ create index sign_doc_created_by on app.sign_doc (created_by);
 create index sign_doc_created_at on app.sign_doc (created_at desc);
 create index sign_doc_party on app.sign_doc (party_id) where party_id is not null;
 create index sign_doc_links on app.sign_doc using gin (link_hashes);
-comment on table app.sign_doc is 'A PDF sent to one person to fill in and sign (0110). Only hashes of the private links are kept';
+comment on table app.sign_doc is 'A PDF sent to one person to fill in and sign (0111). Only hashes of the private links are kept';
 alter table app.sign_doc enable row level security;
 revoke all on app.sign_doc from public, anon, authenticated, service_role;
 revoke all on sequence app.sign_doc_number from public, anon, authenticated;
@@ -385,4 +385,4 @@ do $$ declare f regprocedure; begin
 end $$;
 grant execute on function app.sign_doc_page(text), app.sign_doc_file(text), app.sign_doc_sign(text, jsonb), app.sign_doc_job(uuid), app.sign_doc_filed(uuid) to service_role;
 
-update app.schema_marker set version = 110, applied_at = now();
+update app.schema_marker set version = 111, applied_at = now();

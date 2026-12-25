@@ -93,7 +93,7 @@ export function cardsOff(): boolean {
   try { return payments().provider === 'off'; } catch { return true; }
 }
 
-/** "I sent an e-Transfer" (0107): what the advertiser says, kept once for Finance to check. It never counts as paid. */
+/** "I sent an e-Transfer" (0108): what the advertiser says, kept once for Finance to check. It never counts as paid. */
 export async function tellTransfer(link: string, t: { amount: string; bankReference: string }): Promise<PayCore> {
   if (!cardsOff()) return { ok: false, message: 'Card payments are on. Pay by card on this page.' };
   try {

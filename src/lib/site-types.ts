@@ -15,7 +15,7 @@ export interface SiteData {
   rates: Array<{ kind: string; key: string; value: number }>;
 }
 export const setting = (s: SiteData, key: string): string => String(s.settings[key] ?? '');
-/** Our own web address (app.own_address, 0111), or null while it is being set up. Every link, code and card we hand out for people
+/** Our own web address (app.own_address, 0112), or null while it is being set up. Every link, code and card we hand out for people
  *  to share starts here: without it they show ADDRESS_SOON instead. */
 export const ownAddress = (s: SiteData): string | null => setting(s, 'own_address') || null;
 export const ADDRESS_SOON = 'Our web address is being set up. Links and codes come back when it is ready.';

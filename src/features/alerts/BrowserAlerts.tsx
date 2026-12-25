@@ -13,7 +13,7 @@ const WHAT: Record<AlertsWho['as'], string> = {
 }
 const BLOCKED = 'Alerts are blocked for this site. Allow notifications for AdRunners in your browser settings, then reload this page.'
 
-/** The alerts card (0109). The permission is asked only when the button is pressed. */
+/** The alerts card (0110). The permission is asked only when the button is pressed. */
 export function BrowserAlerts(w: AlertsWho) {
   const a = useBrowserAlerts(w), on = a.status === 'on'
   return (

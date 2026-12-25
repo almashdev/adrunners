@@ -1,4 +1,4 @@
--- 0111: our own web address (almash REQ-008).
+-- 0112: our own web address (almash REQ-008).
 --   adrunners.ca was lost in July: links, codes and captions with it would send people to a stranger. While the saved
 --   website address (setting site_origin) still is that name, every link and code we hand out waits, and so does the
 --   content calendar. The day an Admin saves a new address, all of it works again: nothing else changes.
@@ -8,7 +8,7 @@
 --   2. The content calendar keeps the place of our address in a caption as {site}: written as the address of the day
 --      when read, left out while it is lost. Approving and marking as posted are refused until then, for every writer.
 --   3. A referral partner's link comes with the partner, or null while it waits.
--- Backward compatible with the 0110 image: every reader keeps its shape and gains keys.
+-- Backward compatible with the 0111 image: every reader keeps its shape and gains keys.
 
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
@@ -70,4 +70,4 @@ update app.social_plan_post set status = 'draft', decided_by = null, decided_at 
 -- ------------------------------------------------------------------ 3. a referral partner's link
 select pg_temp.patch_fn('app.referral_partner_view(jsonb)'::regprocedure, $o$'has_link', r.link_hash is not null,$o$, $n$'has_link', r.link_hash is not null, 'link', app.own_address() || '/r/' || r.code,$n$);
 
-update app.schema_marker set version = 111, applied_at = now();
+update app.schema_marker set version = 112, applied_at = now();

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it as test, vi } from 'vitest';
 import { deviceLabel, nextStep, supportOf } from '@/features/alerts/model';
 import { b64url, encryptPayload, fromB64url, outcomeOf, sendPush, vapidAuthorization, vapidKeysValid, RECORD_SIZE } from '@/lib/webpush';
 
-// Alerts in a browser (0109): the encryption against RFC 8291's own example, a round trip with fresh keys, the VAPID
+// Alerts in a browser (0110): the encryption against RFC 8291's own example, a round trip with fresh keys, the VAPID
 // header verified with the public key, and what each push service answer means. Keys here are made in the test or are
 // the RFC's published example keys; none is ever a real key.
 

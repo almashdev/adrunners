@@ -1,4 +1,4 @@
--- 0107: To dos that close by themselves, "I sent an e-Transfer", a confirmation text for a new enquiry, no late texts (REQ-003).
+-- 0108: To dos that close by themselves, "I sent an e-Transfer", a confirmation text for a new enquiry, no late texts (REQ-003).
 --   1. Every To do whose reason can end closes the moment it ends. A To do that is a person's decision stays.
 --   2. An advertiser says they sent an e-Transfer. It is a claim, never a payment: Finance confirms it (through the
 --      by-hand payment path) or says it was not found. The bank lines of 0057 find it too.
@@ -151,7 +151,7 @@ create table app.etransfer_report (
   check ((status = 'waiting') = (decided_at is null)),
   check ((status = 'confirmed') = (payment_id is not null))
 );
-comment on table app.etransfer_report is 'What an advertiser says they sent by e-Transfer (0107). A claim, never a payment: only app.payment counts as paid.';
+comment on table app.etransfer_report is 'What an advertiser says they sent by e-Transfer (0108). A claim, never a payment: only app.payment counts as paid.';
 create unique index etransfer_report_waiting on app.etransfer_report (reference) where status = 'waiting';
 create index etransfer_report_booking on app.etransfer_report (booking_id, created_at desc);
 create index etransfer_report_payment on app.etransfer_report (payment_id);
@@ -307,8 +307,8 @@ $n$    when 'staff_do:etransfer_act' then
 -- 3 and 4. Texts --------------------------------------------------------------------------------------------------------
 
 alter table app.text_outbox add column due_at timestamptz not null default now(), add column dedupe text;
-comment on column app.text_outbox.due_at is 'When the text is due. Tries that wait do not move it, so a late text can be told (0107).';
-comment on column app.text_outbox.dedupe is 'One text per key, for example one enquiry confirmation per number per day (0107).';
+comment on column app.text_outbox.due_at is 'When the text is due. Tries that wait do not move it, so a late text can be told (0108).';
+comment on column app.text_outbox.dedupe is 'One text per key, for example one enquiry confirmation per number per day (0108).';
 update app.text_outbox set due_at = created_at where status = 'queued';
 create unique index text_outbox_dedupe on app.text_outbox (dedupe);
 alter table app.text_outbox drop constraint text_outbox_status_check, add constraint text_outbox_status_check check (status in ('queued', 'sent', 'failed', 'dropped'));
@@ -429,4 +429,4 @@ begin
 end $$;
 grant execute on function app.etransfer_sent(jsonb) to service_role;
 
-update app.schema_marker set version = 107, applied_at = now();
+update app.schema_marker set version = 108, applied_at = now();
