@@ -45,7 +45,7 @@ $$;
 revoke all on function app.upload_claim(text, text, uuid), app.upload_done(text, text, uuid, jsonb), app.upload_release(text, text, uuid, int) from public, anon, authenticated;
 grant execute on function app.upload_claim(text, text, uuid), app.upload_done(text, text, uuid, jsonb), app.upload_release(text, text, uuid, int) to service_role;
 
--- Several artwork files from one pick are one piece of news: one alert and one line in the activity in ten minutes, not one a file.
+-- Several artwork files from one pick are one piece of news: one alert and one line in the activity in two minutes, not one a file.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -53,7 +53,7 @@ begin
   execute replace(d, p_old, p_new);
 end $$;
 select pg_temp.patch_fn('app.artwork_add(jsonb,uuid,uuid,text)'::regprocedure, $o$  if p_staff is null then
-$o$, $n$  if p_staff is null and not exists (select 1 from app.artwork_file f where f.booking_id = b.id and f.id <> v_id and f.by_staff is null and f.created_at > now() - interval '10 minutes') then
+$o$, $n$  if p_staff is null and not exists (select 1 from app.artwork_file f where f.booking_id = b.id and f.id <> v_id and f.by_staff is null and f.created_at > now() - interval '2 minutes') then
 $n$);
 
 update app.schema_marker set version = 128, applied_at = now();
