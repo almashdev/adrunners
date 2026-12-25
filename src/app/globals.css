@@ -55,6 +55,10 @@
   --radius: 0.625rem;
 }
 
+/* very large screens (over about 2300 px): everything sized in rem grows with the screen, up to 1.5 times; a larger size the
+   visitor chose in the browser wins (the kit's ui/tokens.css has the same rule) */
+@media (min-width: 2200px) { :root { font-size: max(100%, min(0.7vw, 24px)); } }
+
 @theme inline {
   --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-display: var(--font-display), system-ui, sans-serif;

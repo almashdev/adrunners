@@ -134,10 +134,16 @@ select test.ok('no money of a tip is listed as unclaimed', not exists (select 1 
 
 -- a tip lost in a dispute is not owed any more
 create temp table t6 as select pg_temp.due('dist:a') had;
+select app.dispute_event('{"dispute_id":"dp_elsewhere","status":"needs_response","amount":900,"intent_id":"int_of_another_site"}');
+select test.eq('a dispute of a payment this site does not know is ignored', (select count(*) from app.payment_dispute where dispute_id = 'dp_elsewhere'), 0::bigint);
 select app.dispute_event('{"dispute_id":"dp_96","status":"needs_response","amount":900,"intent_id":"int_96c"}');
 select test.eq('an open dispute changes nothing yet', pg_temp.due('dist:a'), (select had from t6));
+select app.dispute_event('{"dispute_id":"dp_elsewhere","status":"needs_response","amount":900,"intent_id":"int_of_another_site"}');
+select test.eq('a dispute of a payment this site does not know is ignored', (select count(*) from app.payment_dispute where dispute_id = 'dp_elsewhere'), 0::bigint);
 select app.dispute_event('{"dispute_id":"dp_96","status":"lost","amount":900,"intent_id":"int_96c"}');
 select test.ok('a lost one takes the shares back', pg_temp.due('dist:a') < (select had from t6));
+select app.dispute_event('{"dispute_id":"dp_elsewhere","status":"needs_response","amount":900,"intent_id":"int_of_another_site"}');
+select test.eq('a dispute of a payment this site does not know is ignored', (select count(*) from app.payment_dispute where dispute_id = 'dp_elsewhere'), 0::bigint);
 select app.dispute_event('{"dispute_id":"dp_96","status":"won","amount":900,"intent_id":"int_96c"}');
 select test.eq('and winning it after all gives them again', pg_temp.due('dist:a'), (select had from t6));
 

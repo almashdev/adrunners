@@ -5,7 +5,7 @@ import './globals.css'
 import '@almash/kit/ui/button-motion.css'
 import '@almash/kit/ui/pill.css'
 import { ButtonMotion } from '@almash/kit/ui/button-motion'
-import { StaleGuard } from '@/lib/client-error/StaleGuard'
+import { StaleGuard } from '@almash/kit/client-error/StaleGuard'
 import { DomGuard } from '@/lib/client-error/DomGuard'
 import { searchVerification } from '@almash/kit/seo'
 
