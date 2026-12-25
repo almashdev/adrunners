@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
 import { BRAND, esc, renderEmail, safeUrl } from '@/emails/theme';
-import { emailSite } from '@/lib/site-types';
+import { emailSite, writeTo } from '@/lib/site-types';
+import { investorUpdates } from '@/content/investor-updates';
+import { investorFeed } from '@almash/kit/investor';
 import { privateName } from '@almash/kit/seo';
 
 const site = { origin: 'https://adrunners.ca', supportEmail: 'sales@adrunners.ca' };
@@ -70,5 +72,28 @@ describe('emails: every template in the AdRunners theme', () => {
   it('a marketing email carries the unsubscribe link, a transactional one does not', () => {
     expect(renderEmail({ preheader: 'p', heading: 'h', blocks: [{ p: 'x' }], site, unsubscribeUrl: 'https://adrunners.ca/unsubscribe?e=a&s=b' }).html).toContain('Unsubscribe');
     expect(renderEmail({ preheader: 'p', heading: 'h', blocks: [{ p: 'x' }], site }).text).not.toContain('Unsubscribe');
+  });
+});
+
+describe('no address of ours yet (0125)', () => {
+  it.each(codes)('%s still says where to write', (code) => {
+    const m = buildEmail(code, CATALOGUE[code].sample, { ...site, supportEmail: '' });
+    for (const words of [m.html, m.text]) {
+      expect(words).not.toMatch(/write to\s*([.,<]|$)|mailto:["']|undefined/i);
+      expect(words).not.toContain('@adrunners.ca');
+    }
+  });
+  it('a sentence points to the contact page, or to the address once there is one', () => {
+    expect(writeTo('')).toEqual({ href: '/contact', text: 'us on the contact page' });
+    expect(writeTo('sales@example.test')).toEqual({ href: 'mailto:sales@example.test', text: 'sales@example.test' });
+  });
+});
+
+describe('the investor portal', () => {
+  it('lists every release note written for a reader, none of the builders own', () => {
+    const feed = investorFeed(investorUpdates, { brands: [] });
+    expect(feed.length).toBe(investorUpdates.length);
+    expect(feed.length).toBeGreaterThanOrEqual(5);
+    expect(investorUpdates.some((u) => /^r([1-9]|[1-3]\d|4[0-8])b?-/.test(u.id))).toBe(false);
   });
 });

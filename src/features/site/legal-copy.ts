@@ -1,9 +1,11 @@
 // REQ-094: the legal pages' words, once. The website pages and the native app's page builder both import this file.
+import { writeTo } from '@/lib/site-types'
+
 export type Part = string | { href: string; text: string }
 export type Para = string | Part[]
 export interface LegalSection { title: string; id?: string; paras: Para[] }
 export interface LegalDoc { updated: string; sections: LegalSection[] }
-const mail = (email: string): Part => ({ href: `mailto:${email}`, text: email })
+const mail = (email: string): Part => writeTo(email)
 
 /** Who runs AdRunners (REQ-040): one sentence, the same on the terms and the privacy page, on the website and in the app. */
 export const RUN_BY = 'AdRunners is run by Almash Corp, Toronto, Ontario, Canada.'
@@ -42,7 +44,7 @@ export const termsDoc = (email: string, estimateNote: string): LegalDoc => ({ up
     'If we cancel or move a run and you cannot take the new date, we refund you in full. Refunds go back to the card you paid with and show on your statement within 5 to 10 business days.'] },
   { title: 'Discount game', paras: ['A code won in the discount game on our site is for one person, works once on a first run, and ends on the date shown with it. One play per person and device within 30 days. We may end the game at any time; codes already won stay good until their end date.'] },
   { title: 'Using this site', paras: ['Do not misuse the site, send forms by automated means, or try to reach parts of it that are not public.'] },
-  { title: 'Contact', paras: [['Questions about these terms: ', mail(email), '.']] },
+  { title: 'Contact', paras: [['Questions about these terms? Write to ', mail(email), '.']] },
 ] })
 
 export const cancellationDoc = (email: string): LegalDoc => ({ updated: 'December 5, 2026', sections: [

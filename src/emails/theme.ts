@@ -56,7 +56,7 @@ export function renderEmail(e: EmailInput): Rendered {
     ...(e.why ? [e.why] : []),
     ...(e.staff ? [] : [`${BRAND.name}. Door hanger printing and distribution in the Greater Toronto Area.`,
       ...(e.site.mailAddress ? [`${BRAND.name}, ${e.site.mailAddress}`] : []),
-      `Questions? Reply to this email or write to ${e.site.supportEmail}${e.site.phone ? `, or call ${e.site.phone}` : ''}.`])
+      `Questions? Reply to this email${e.site.supportEmail ? ` or write to ${e.site.supportEmail}` : ''}${e.site.phone ? `, or call ${e.site.phone}` : ''}.`])
   ];
   const link = (url: string, label: string) => `<a class="l" href="${safeUrl(url)}" style="color:${BRAND.blueDark}">${esc(label)}</a>`;
   const html = `<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(e.heading)}</title><style>${DARK}</style></head>

@@ -13,7 +13,8 @@ import { webPushKeys } from '@/integrations/push'
 import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
 import { WhatsNew } from '@/features/whats-new/WhatsNew'
 import { TermsPopup, type TermsPending } from '@/features/choices/Popups'
-import { PageSeen } from '@/features/alerts/Seen'
+import { PageSeen } from '@almash/kit/alerts/seen'
+import { alertsSeen } from '@/server/actions/alerts-seen'
 import { Shell } from '@/features/staff/Shell'
 import { TOOL } from '@/features/staff/tool'
 import { groupsFor, roleBlocked } from '@/features/staff/nav'
@@ -42,7 +43,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       <BugReport />
       <form action="/sso/logout" method="post"><button className={TOOL}>Sign out</button></form>
     </>}>
-      <Suspense><PageSeen /></Suspense>
+      <Suspense><PageSeen seen={alertsSeen} unread={counts['/staff/alerts'] ?? 0} /></Suspense>
       <TermsPopup terms={terms} />
       {publicKey && <AlertsStopped as="staff" publicKey={publicKey} />}
       {children}

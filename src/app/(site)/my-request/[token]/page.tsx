@@ -12,7 +12,7 @@ import { btn, card, h2, Page } from '@/features/site/Page'
 import { OWN_WORDS, RequestSteps } from '@/features/request/RequestSteps'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
-import { setting } from '@/lib/site-types'
+import { setting, writeTo } from '@/lib/site-types'
 import { rpc } from '@/server/db'
 import { ResultsSection } from '@/features/results/ResultsSection'
 import { torontoDay } from '@/features/results/model'
@@ -133,7 +133,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
       </div>
       <DeliveryProof token={token} status={r.status} />
       {results && <ResultsSection token={token} first={results} today={torontoDay()} artwork={!r.own_prints && r.artwork_status !== 'approved' && !['printed', 'delivered', 'cancelled'].includes(r.status)} waiting={r.artwork_status === 'received'} />}
-      <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} {r.own_prints ? 'See' : 'Upload artwork and see'} every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={`mailto:${setting(site, 'support_email')}`}>{setting(site, 'support_email')}</a>.</p>
+      <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} {r.own_prints ? 'See' : 'Upload artwork and see'} every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={writeTo(setting(site, 'support_email')).href}>{writeTo(setting(site, 'support_email')).text}</a>.</p>
       {walletReady() && ['booked', 'artwork_ok', 'printed', 'delivered'].includes(r.status) && <a href={`/my-request/${token}/wallet`} className={`${btn} mt-6 mr-3`} data-testid="wallet-add">Add to Apple Wallet</a>}
       <Link href="/" className={`${btn} mt-6`}>Back to the AdRunners home page</Link>
     </Page>

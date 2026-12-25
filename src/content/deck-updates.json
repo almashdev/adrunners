@@ -1,5 +1,17 @@
 [
   {
+    "id": "r53-numbers-clear",
+    "title": "December 25, 2026: numbers clear once somebody opened the thing",
+    "date": null,
+    "summary": "Staff see a number only for what nobody has opened yet, on the website and in the phone app.",
+    "points": [
+      "Live chat. A chat that one staff member opened no longer counts for the others, until the visitor writes again.",
+      "Alerts. Opening a page in the phone app clears its alerts, as on the website.",
+      "iPhone Duo. A list stays in sight when the phone is opened.",
+      "Contact. Until our own web address is ready, the site points people to the contact page, not to an email address."
+    ]
+  },
+  {
     "id": "r52-widget-choices",
     "title": "December 25, 2026: choose what the widget shows, and Accounting opens every report",
     "date": null,
@@ -17,7 +29,12 @@
     "title": "December 25, 2026: the widget and five alerts that were missing",
     "date": null,
     "summary": "The phone app shows the next drop or route on the Home Screen, and a live card on the Lock Screen while a run is delivered. No name, address or amount is on it.",
-    "points": []
+    "points": [
+      "Advertisers: the next drop, a quote, a proof or missing artwork on the Home Screen. A card with a clock while the run is delivered.",
+      "Distributors: their routes on the Home Screen, and a card with a clock while a route is open.",
+      "Staff: the next run and what waits for the role. The app icon's menu opens the pages of the role. A missed call, a new text, artwork that arrives, a lead nobody took and a lost Search Console...",
+      "Where it is: in app version 1.1.0. The app reaches the stores when the store accounts are open."
+    ]
   },
   {
     "id": "r50-sign-and-alerts",

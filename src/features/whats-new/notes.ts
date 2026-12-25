@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-chat-seen', date: '2026-12-25', summary: 'Numbers go away once somebody opened the thing.',
+    items: [
+      'A live chat that one of you opened no longer counts for the others. It counts again when the visitor writes.',
+      'Opening a page in the phone app now clears its alerts, as on the website.',
+      'No page shows an email or e-Transfer address of ours until an Admin saves one on our new name in Settings.'
+    ] },
   { release: 'p2026-12-25-widget-choices', date: '2026-12-25', summary: 'Pick what your widget shows, and Accounting opens every report again.',
     items: [
       'On an iPhone, hold the widget, tap Edit Widget and pick a board under Show: Runs or Waiting for you.',

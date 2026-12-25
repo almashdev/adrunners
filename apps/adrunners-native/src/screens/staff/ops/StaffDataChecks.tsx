@@ -50,7 +50,7 @@ export function StaffDataChecks({ path }: RouteProps) {
   return (
     <OpsPage path={path.split('?')[0]!} title="Details to fix" sub="Advertisers see these as a pop-up in their account and fix them there. Distributors fix theirs by replying to the reminder. Blocking ones are shown first." topics={['bookings']}
       load={async () => { const r = await staffApi.read<{ advertisers: Row[]; distributors?: Row[] }>('data_checks'); return r; }}>
-      {({ advertisers, distributors = [] }, reload) => (
+      {({ advertisers, distributors = [] }, reload, me) => (
         <Columns gap={space.m}>
           <H2>{`Advertisers (${advertisers.length})`}</H2>
           <Rows rows={blockingFirst(advertisers)} empty="Every advertiser has the details we need." render={(a) => (
@@ -64,7 +64,7 @@ export function StaffDataChecks({ path }: RouteProps) {
             <View style={{ gap: space.s }}>
               <H3>{a.name}</H3>
               <DataCheckCard issues={a.issues} subject="distributor" id={a.id} canRemind={!!a.email} reload={reload} />
-              <Button kind="quiet" title="Open the record" onPress={() => go(`/staff/distributors/${a.id}`)} />
+              {me.role === 'sales' ? null : <Button kind="quiet" title="Open the record" onPress={() => go(`/staff/distributors/${a.id}`)} />}
             </View>)} />
         </Columns>)}
     </OpsPage>

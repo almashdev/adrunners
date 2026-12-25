@@ -27,7 +27,7 @@ export default async function StaffHome() {
                   <li key={`${x.url}-${x.title}`}>
                     <Link href={x.url} className="flex min-h-[56px] items-center gap-3 px-4 py-2.5 hover:bg-cream">
                       {x.late && <CircleAlert aria-hidden className="size-5 shrink-0 text-red-700" />}
-                      <span className="min-w-0 flex-1"><span className="block font-semibold text-black">{x.title}</span><span className="block truncate text-sm text-mid">{[x.due ? `${x.late ? 'Was due' : 'By'} ${day(x.due)}` : waited ? `Waiting ${waited}` : null, x.detail].filter(Boolean).join('. ')}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block font-semibold text-black">{x.title}</span><span className="line-clamp-2 text-sm text-mid">{[x.due ? `${x.late ? 'Was due' : 'By'} ${day(x.due)}` : waited ? `Waiting ${waited}` : null, x.detail].filter(Boolean).join('. ')}</span></span>
                       <ChevronRight aria-hidden className="size-5 shrink-0 text-mid" /></Link>
                     {x.more > 0 && page && <Link href={page[1]} className="block min-h-[44px] bg-cream px-4 py-3 text-sm font-semibold text-brand-dark underline underline-offset-2">{x.more} more like this in {page[0]}</Link>}
                   </li>) })}

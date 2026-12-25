@@ -39,10 +39,10 @@ test('a kept verifier lives 10 minutes', () => {
 test('the staff API calls the server routes with the token getter of its client', async () => {
   const calls: Array<[string, string, unknown]> = [];
   const api = createStaffApi({ get: async (p: string) => { calls.push(['GET', p, null]); return { ok: true, data: {} } as never; }, post: async (p: string, b: unknown) => { calls.push(['POST', p, b]); return { ok: true, data: {} } as never; } } as never);
-  await api.me(); await api.home(); await api.live(); await api.read('leads', { status: 'new' }); await api.act('todo_close', { id: 'x' }); await api.signIn('c', 'v', 'ios', 'Phone'); await api.signOut();
-  assert.deepEqual(calls.map((c) => `${c[0]} ${c[1]}`), ['GET /staff/me', 'GET /staff/overview', 'GET /staff/live', 'POST /staff/read', 'POST /staff/do', 'POST /staff/sign-in', 'POST /staff/sign-out']);
-  assert.deepEqual(calls[3]![2], { name: 'leads', p: { status: 'new' } });
-  assert.deepEqual(calls[4]![2], { name: 'todo_close', p: { id: 'x' } });
+  await api.me(); await api.home(); await api.live(); await api.seen('/staff/runs'); await api.read('leads', { status: 'new' }); await api.act('todo_close', { id: 'x' }); await api.signIn('c', 'v', 'ios', 'Phone'); await api.signOut();
+  assert.deepEqual(calls.map((c) => `${c[0]} ${c[1]}`), ['GET /staff/me', 'GET /staff/overview', 'GET /staff/live', 'POST /staff/seen', 'POST /staff/read', 'POST /staff/do', 'POST /staff/sign-in', 'POST /staff/sign-out']);
+  assert.deepEqual(calls[4]![2], { name: 'leads', p: { status: 'new' } });
+  assert.deepEqual(calls[5]![2], { name: 'todo_close', p: { id: 'x' } });
 });
 
 test('live refresh fires only when a watched topic moved', () => {

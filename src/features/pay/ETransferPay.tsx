@@ -1,5 +1,5 @@
 import { eTransferSteps } from '@almash/kit/payments'
-import { setting } from '@/lib/site-types'
+import { setting, writeTo } from '@/lib/site-types'
 import { siteData } from '@/server/site'
 
 // Cards off (the card processor seam, kit payments/provider.ts): the pay page shows how to pay by Interac e-Transfer
@@ -8,12 +8,12 @@ import { siteData } from '@/server/site'
 export async function ETransferPay({ reference, amountCents, what }: { reference: string; amountCents: number; what: string }) {
   const site = await siteData()
   const s = eTransferSteps({ email: setting(site, 'etransfer_email'), reference, amountCents })
-  const help = setting(site, 'support_email')
+  const help = writeTo(setting(site, 'support_email'))
   return (
     <div className="space-y-3" data-testid="etransfer">
       <p className="text-black"><strong>Card payments are paused for a short while.</strong> {what} by Interac e-Transfer instead.</p>
       {s ? <ol className="list-decimal space-y-1 pl-5 text-sm text-black">{s.steps.map((x) => <li key={x}>{x}</li>)}</ol>
-        : <p className="text-sm text-black">Write to <a className="underline" href={`mailto:${help}`}>{help}</a> with {reference} and we will send you a way to pay. Nothing has been charged.</p>}
+        : <p className="text-sm text-black">Write to <a className="underline" href={help.href}>{help.text}</a> with {reference} and we will send you a way to pay. Nothing has been charged.</p>}
     </div>
   )
 }
