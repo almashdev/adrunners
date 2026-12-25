@@ -24,7 +24,7 @@ export function useLoad<T>(fn: () => Promise<{ ok: true; data: T } | { ok: false
     setBusy(true);
     const r = await fn();
     setBusy(false);
-    if (r.ok) { setData(r.data); setError(null); setCode(''); } else { setError(r.error); setCode(r.code); }
+    if (r.ok) { setData(r.data); setError(null); setCode(''); } else { setError(r.error); setCode(r.code); if (r.code === 'auth') setData(null); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   useEffect(() => { Promise.resolve().then(load); }, [load]);

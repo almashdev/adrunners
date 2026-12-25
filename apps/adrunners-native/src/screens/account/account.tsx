@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { authChanged, go, goBack } from '../../nav';
+import { authChanged, go, goBack, goStart } from '../../nav';
 import { dropFiles } from '../../uploads';
 import { api, setToken, signOut as endMember } from '../../session';
 import { turnOffAlerts } from '../../push';
@@ -106,12 +106,12 @@ export function AccountScreen({ path }: RouteProps) {
   const [said, setSaid] = useState<Said>(null);
   const d = a.data;
   if (sub === 'details') return <Details back={() => setSub('main')} />;
-  async function signOut() { await dropFiles('member'); await turnOffAlerts().catch(() => {}); await endMember(); authChanged(); go('/sign-in?out=1'); }
-  const gone = async () => { await dropFiles('member'); await turnOffAlerts().catch(() => {}); await setToken(null); authChanged(); setSaid(null); go('/?account=deleted'); };
+  async function signOut() { await dropFiles('member'); await turnOffAlerts().catch(() => {}); await endMember(); authChanged(); goStart(); go('/sign-in?out=1'); }
+  const gone = async () => { await dropFiles('member'); await turnOffAlerts().catch(() => {}); await setToken(null); authChanged(); goStart(); go('/?account=deleted'); };
   // "Delete my account" in Settings lands on the one thing asked for
   if (d && q.delete === '1') return <Page narrow><H1>Delete my account</H1><P quiet>Signed in as {d.email}.</P><Delete start onGone={gone} /><Button kind="quiet" title="Keep my account" onPress={goBack} /></Page>;
   if (!d && a.auth) return <Page narrow reload={a.load}><H1>Your account</H1><P quiet>{a.error}</P><Button icon="log-in" title="Sign in" onPress={() => go('/sign-in')} /><Button kind="quiet" title="Create an account" onPress={() => go('/sign-up')} /></Page>;
-  async function everywhere() { const r = await api.signOutEverywhere(); if (!r.ok) return setSaid({ kind: 'bad', text: r.error }); await dropFiles('member'); await setToken(null); authChanged(); go('/sign-in?out=1'); }
+  async function everywhere() { const r = await api.signOutEverywhere(); if (!r.ok) return setSaid({ kind: 'bad', text: r.error }); await dropFiles('member'); await setToken(null); authChanged(); goStart(); go('/sign-in?out=1'); }
   return (
     <Page reload={a.load} busy={a.busy}>
       {!d ? (a.error ? <Failed text={a.error} onRetry={a.load} /> : <Loading />) : (<>

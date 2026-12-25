@@ -12,6 +12,7 @@ import { chunk } from './view/rows';
 import { brandInk, font, HIT, lift, motion, radius, space, tint, type } from './theme';
 
 export { useTheme, ThemeProvider } from '@almash/kit/native-app/theme';
+import { usePageTitle } from './page-top';
 export { Icon, type IconName } from './icons';
 export { Columns, Grid, Pair, Panes, useKeepPlace, usePanes, useWide } from './layout';
 
@@ -228,7 +229,7 @@ export function Header({ title, lead, side, eyebrow }: { title: string; lead?: s
   return <View style={{ gap: 6 }}>{eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}<View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><View style={{ flex: 1 }}><H1>{title}</H1></View>{side}</View>{lead ? <P quiet>{lead}</P> : null}</View>;
 }
 export function Eyebrow({ children, color }: { children: ReactNode; color?: string }) { const { c } = useTheme(); return <Text style={{ color: color ?? c.ink, fontSize: type.tiny + 1, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' }}>{children}</Text>; }
-export function H1({ children }: { children: ReactNode }) { const { c } = useTheme(); return <Text accessibilityRole="header" maxFontSizeMultiplier={1.6} style={[headFont(font.heavy), { fontSize: type.h1, lineHeight: 35, color: c.text }]}>{children}</Text>; }
+export function H1({ children }: { children: ReactNode }) { const { c } = useTheme(); usePageTitle(typeof children === 'string' ? children : null); return <Text accessibilityRole="header" maxFontSizeMultiplier={1.6} style={[headFont(font.heavy), { fontSize: type.h1, lineHeight: 35, color: c.text }]}>{children}</Text>; }
 export function H2({ children }: { children: ReactNode }) { const { c } = useTheme(); return <Text accessibilityRole="header" style={[headFont(font.bold), { fontSize: type.h2, lineHeight: 26, color: c.text }]}>{children}</Text>; }
 export function H3({ children }: { children: ReactNode }) { const { c } = useTheme(); return <Text accessibilityRole="header" style={{ fontSize: type.h3, lineHeight: 23, fontWeight: '700', color: c.text }}>{children}</Text>; }
 export function P({ children, quiet, center }: { children: ReactNode; quiet?: boolean; center?: boolean }) { const { c } = useTheme(); return <Text style={{ fontSize: type.body, lineHeight: 24, color: quiet ? c.text2 : c.text, textAlign: center ? 'center' : 'auto' }}>{children}</Text>; }
