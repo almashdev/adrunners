@@ -36,7 +36,7 @@ function State({ d, reload }: { d: MyPageData; reload: () => void }) {
   const url = g.domain?.live ? `https://${g.domain.name}` : d.origin ? `${d.origin}/p/${g.handle}` : null;
   return (
     <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}><H2>{g.live ? 'Your page is live' : 'Your page is a draft'}</H2><Badge kind={g.taken_down ? 'bad' : g.live ? 'ok' : 'quiet'}>{g.taken_down ? 'Taken down' : g.live ? 'Live' : 'Draft'}</Badge></View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}><H2>{g.live ? 'Your page is live' : 'Your page is a draft'}</H2><Badge kind={g.taken_down ? 'bad' : g.live ? 'ok' : 'quiet'}>{g.taken_down ? 'Taken down' : g.live ? 'Live' : 'Draft'}</Badge></View>
       {g.taken_down ? <Note kind="bad">{`An Admin took your page down: ${g.taken_down_reason ?? ''}`}</Note> : <Small>{g.live ? url?.replace(/^https?:\/\//, '') ?? ADDRESS_SOON : 'Only you can see it.'}</Small>}
       {g.live ? <>{url ? <Button icon="share-2" title="Share my page" onPress={() => Share.share({ message: url }).catch(() => undefined)} /> : null}<Button kind="quiet" title="Open my page" onPress={() => go(`/p/${g.handle}`)} /></> : null}
       {g.taken_down ? null : <Button kind={g.live ? 'ghost' : 'primary'} title={g.live ? 'Unpublish' : 'Publish'} busy={busy === 'live'} onPress={() => act('live', { do: g.live ? 'unpublish' : 'publish' })} />}
@@ -115,7 +115,7 @@ function PlanBox({ p, busy, onPress }: { p: PlanCard; busy: boolean; onPress: ()
   const { c } = useTheme();
   return (
     <View style={{ gap: space.s, padding: space.l, borderRadius: radius.outer, borderWidth: p.price === '$0' ? 1 : 2, borderColor: p.price === '$0' ? c.line : c.ink, backgroundColor: c.card }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><H3>{p.name}</H3>{p.mine ? <Badge>Your plan</Badge> : null}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}><H3>{p.name}</H3>{p.mine ? <Badge>Your plan</Badge> : null}</View>
       <Text style={{ color: c.text, fontFamily: font.heavy, fontSize: type.h1 }}>{p.price}<Text style={{ color: c.text2, fontSize: type.small + 1, fontWeight: '400' }}>{` ${p.period}`}</Text></Text>
       <P quiet>{p.blurb}</P>
       {p.lines.map((l) => <View key={l.text} accessible accessibilityLabel={`${l.has ? 'Included' : 'Not included'}: ${l.text}`} style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}><Icon name={l.has ? 'check' : 'x'} size={16} color={l.has ? c.ok : c.text2} /><Text style={{ flex: 1, color: l.has ? c.text : c.text2, fontSize: type.body, lineHeight: 22 }}>{l.text}</Text></View>)}

@@ -67,7 +67,7 @@ export function StaffList<T>(p: StaffListProps<T>) {
             </View>
             {p.onOpen ? <Icon name="chevron-right" size={18} color={c.text2} /> : null}
           </View>
-          {v.status || v.trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>{v.status ? <StaffBadge status={v.status} /> : <View />}{v.trailing ? <Text style={{ flexShrink: 1, color: c.text, fontSize: type.small + 1, fontWeight: '600', textAlign: 'right' }}>{v.trailing}</Text> : null}</View> : null}
+          {v.status || v.trailing ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>{v.status ? <StaffBadge status={v.status} /> : <View />}{v.trailing ? <Text style={{ flexShrink: 1, color: c.text, fontSize: type.small + 1, fontWeight: '600', textAlign: 'right' }}>{v.trailing}</Text> : null}</View> : null}
         </Card>);
       }} />
   );
