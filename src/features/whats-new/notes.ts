@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-todos', date: '2026-12-25', summary: 'One To do for each person, and To dos that close by themselves.',
+    items: [
+      'Two reasons to contact the same person now make one To do. The other reason shows after "Also:". Do them all in one contact.',
+      'Work an agent handed back closes by itself once somebody answered the person.',
+      'A To do goes to the role that can do it. An Admin only gets what no other role may do.',
+      'You get an alert when an Admin says yes or no to a refund you asked for.',
+      'Admins: a bug report opens again if the fault comes back after the fix.'
+    ] },
   { release: 'p2026-12-25-faster', date: '2026-12-25', summary: 'The live map follows visitors within seconds, and an agent answers a waiting chat sooner.',
     items: [
       'Visitors: a dot appears, moves and goes about 5 seconds after the visitor does. It was up to 30 seconds.',
