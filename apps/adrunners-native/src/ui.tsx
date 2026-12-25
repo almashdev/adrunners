@@ -1,18 +1,19 @@
 // The app's design system: every screen takes its parts from here and nowhere else (no one-off buttons or inputs). It keeps the names
 // of the kit's component set (@almash/kit/native-app/ui), drawn in AdRunners' look: the site's heading face, cream ground, white
 // cards with a hairline, logo blue, lucide icons. Theme, press timing and reduced motion are the kit's. How to use it: README.md.
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Animated, Easing, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import { ActivityIndicator, Animated, Easing, FlatList, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type HostInstance, type ScrollViewInstance, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@almash/kit/native-app/theme';
 import { Icon, type IconName } from './icons';
-import { Columns, Grid, useWide, whole } from './layout';
+import { Columns, Grid, useFoldHalf, useKeepPlace, useWide, useWindowEdges, whole } from './layout';
+import { chunk } from './view/rows';
 import { brandInk, font, HIT, lift, motion, radius, space, tint, type } from './theme';
 
 export { useTheme, ThemeProvider } from '@almash/kit/native-app/theme';
 export { Icon, type IconName } from './icons';
-export { Columns, Grid, Pair, useWide } from './layout';
+export { Columns, Grid, Pair, Panes, useKeepPlace, usePanes, useWide } from './layout';
 
 const ease = Easing.bezier(0.4, 0, 0.2, 1);
 const tick = () => { Haptics.selectionAsync().catch(() => {}); };
@@ -36,15 +37,19 @@ export function Reveal({ i = 0, children, style }: { i?: number; children: React
 /** A list row that enters with the stagger. */
 export const Enter = ({ index, children }: { index: number; children: ReactNode }) => <Reveal i={index}>{children}</Reveal>;
 
+/** In a list beside its record: which of its rows is open there (src/screens/Split.tsx). */
+export const PickedCtx = createContext<{ on: string | null; press: (id: string) => void } | null>(null);
+
 /** Press squash shared by every tappable thing: a full 44 point target, a tick of haptics, dimmed while pressed. */
 export function Pressy({ onPress, children, label, disabled, style, role = 'button', selected, expanded, hint }: { onPress?: () => void | Promise<unknown>; children: ReactNode; label?: string; disabled?: boolean; style?: StyleProp<ViewStyle>; role?: 'button' | 'link' | 'tab' | 'radio' | 'checkbox'; selected?: boolean; expanded?: boolean; hint?: string }) {
-  const { reduce } = useTheme();
+  const { reduce, c } = useTheme();
+  const me = useId(), picked = useContext(PickedCtx), here = picked?.on === me;
   const scale = useRef(new Animated.Value(1)).current;
   const to = (x: number) => { if (reduce) scale.setValue(1); else Animated.timing(scale, { toValue: x, duration: motion.t1, easing: ease, useNativeDriver: true }).start(); };
   return (
-    <Animated.View style={[{ transform: [{ scale }] }, style]}>
+    <Animated.View style={[{ transform: [{ scale }] }, here ? { borderRadius: radius.outer, outlineWidth: 2, outlineStyle: 'solid', outlineColor: c.ink } : null, style]}>
       <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{ disabled: !!disabled, ...(selected === undefined ? {} : role === 'checkbox' || role === 'radio' ? { checked: selected } : { selected }), ...(expanded === undefined ? {} : { expanded }) }}
-        disabled={disabled} hitSlop={4} onPressIn={() => to(0.97)} onPressOut={() => to(1)} onPress={() => { tick(); void onPress?.(); }} style={({ pressed }) => ({ minHeight: HIT, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+        disabled={disabled} hitSlop={4} onPressIn={() => to(0.97)} onPressOut={() => to(1)} onPress={() => { tick(); picked?.press(me); void onPress?.(); }} style={({ pressed }) => ({ minHeight: HIT, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
         {children}
       </Pressable>
     </Animated.View>
@@ -102,7 +107,7 @@ export function SearchField({ value, onChange, label = 'Search', onSubmit, autoF
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: HIT, paddingLeft: space.m, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
       <Icon name="search" size={18} color={c.text2} />
-      <TextInput value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={c.text2} accessibilityLabel={label} returnKeyType="search" onSubmitEditing={onSubmit} autoCapitalize="none" autoCorrect={false} autoFocus={autoFocus} maxLength={120} style={{ flex: 1, minHeight: HIT, fontSize: type.input, color: c.text, ...noOutline }} />
+      <TextInput value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={c.text2} accessibilityLabel={label} returnKeyType="search" onSubmitEditing={onSubmit} autoCapitalize="none" autoCorrect={false} autoFocus={autoFocus} maxLength={120} style={{ flex: 1, minWidth: 0, minHeight: HIT, fontSize: type.input, color: c.text, ...noOutline }} />
       {value ? <IconButton icon="x" label="Clear the search" color={c.text2} onPress={() => onChange('')} /> : null}
     </View>
   );
@@ -138,18 +143,18 @@ export function Picks<T extends string>({ options, value, onChange, label }: { o
 export function Chip({ label, on, onPress, disabled, role = 'button', icon }: { label: string; on?: boolean; onPress: () => void; disabled?: boolean; role?: 'button' | 'radio' | 'checkbox' | 'link'; icon?: IconName }) {
   const { c } = useTheme();
   return (
-    <Pressy role={role} label={label} selected={role === 'link' ? undefined : !!on} disabled={disabled} onPress={onPress}>
+    <View style={{ maxWidth: '100%' }}><Pressy role={role} label={label} selected={role === 'link' ? undefined : !!on} disabled={disabled} onPress={onPress}>
       <View style={{ minHeight: HIT, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.l, borderRadius: radius.pill, borderWidth: 1.5, borderColor: on ? c.ink : c.line, backgroundColor: on ? c.surface : c.card, opacity: disabled ? 0.45 : 1 }}>
         {on && role !== 'link' ? <Icon name="check" size={16} color={c.ink} stroke={2.6} /> : icon ? <Icon name={icon} size={16} color={c.text2} /> : null}
         <Text style={{ color: on ? c.ink : c.text, fontSize: type.small + 2, fontWeight: '600', flexShrink: 1 }}>{label}</Text>
       </View>
-    </Pressy>
+    </Pressy></View>
   );
 }
 
 /** Lifts what is inside above the keyboard on Android (iOS scroll views do it themselves). Knows where it starts on the screen, so a header above it does not matter. */
 export function KeyboardSafe({ children, all = false }: { children: ReactNode; all?: boolean }) {
-  const box = useRef<View>(null);
+  const box = useRef<HostInstance>(null);
   const [top, setTop] = useState(0);
   const on = all || Platform.OS === 'android';
   return <View ref={box} style={{ flex: 1 }} onLayout={() => box.current?.measureInWindow?.((_x, y) => { if (Number.isFinite(y)) setTop(Math.max(0, y)); })}><KeyboardAvoidingView enabled={on} behavior="padding" keyboardVerticalOffset={top} style={{ flex: 1 }}>{children}</KeyboardAvoidingView></View>;
@@ -161,23 +166,43 @@ export function useSides() {
 }
 /** A page: cream ground, readable width on a tablet, clear of the home bar and the keyboard, pull to refresh when `onRefresh` is given.
  *  `foot` stays under the scroll (a main action near the thumb). */
-export function Screen({ children, scroll = true, pad = true, onRefresh, refreshing, foot, scrollRef, narrow }: { children: ReactNode; /** a short form: a readable width on a tablet */ narrow?: boolean; scroll?: boolean; pad?: boolean; onRefresh?: () => unknown; refreshing?: boolean; foot?: ReactNode; scrollRef?: Ref<ScrollView> }) {
+export function Screen({ children, scroll = true, pad = true, onRefresh, refreshing, foot, scrollRef, narrow }: { children: ReactNode; /** a short form: a readable width on a tablet */ narrow?: boolean; scroll?: boolean; pad?: boolean; onRefresh?: () => unknown; refreshing?: boolean; foot?: ReactNode; scrollRef?: Ref<ScrollViewInstance> }) {
   const { c } = useTheme();
   const { max } = useWide();
   const side = useSides();
   const [busy, setBusy] = useState(false);
+  const box = useRef<ScrollViewInstance | null>(null);
+  const keep = useKeepPlace((y) => box.current?.scrollTo({ y, animated: false }));
   const inner: ViewStyle = { width: '100%', maxWidth: narrow ? 560 : max, alignSelf: 'center', padding: pad ? space.l : 0, gap: space.l };
   const sides = { flex: 1, backgroundColor: c.bg, paddingLeft: side.left, paddingRight: side.right } as const;
   if (!scroll) return <View style={sides}><View style={[inner, { flex: 1, paddingBottom: 0 }]}>{children}</View></View>;
   const pull = onRefresh ? async () => { setBusy(true); try { await onRefresh(); } finally { setBusy(false); } } : undefined;
   return (
     <KeyboardSafe><View style={sides}>
-      <ScrollView ref={scrollRef} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets
+      <ScrollView ref={(x) => { box.current = x; if (typeof scrollRef === 'function') scrollRef(x); else if (scrollRef) scrollRef.current = x; }} {...keep} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets
         contentContainerStyle={{ paddingBottom: space.xl + (foot ? 0 : side.bottom) }} refreshControl={pull ? <RefreshControl refreshing={refreshing ?? busy} onRefresh={pull} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} /> : undefined}>
         <View style={inner}>{children}</View>
       </ScrollView>
-      {foot ? <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line, backgroundColor: c.card, paddingBottom: side.bottom }}><View style={[inner, { padding: space.m, gap: space.s }]}>{foot}</View></View> : null}
+      {foot ? <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line, backgroundColor: c.card, paddingBottom: side.bottom, marginLeft: -side.left, marginRight: -side.right, paddingLeft: side.left, paddingRight: side.right }}><View style={[inner, { padding: space.m, gap: space.s }]}>{foot}</View></View> : null}
     </View></KeyboardSafe>
+  );
+}
+
+/** Cards in a long list, in one column or two: pull to refresh, the head above them, and the place kept when the phone folds. */
+export function CardList<T>({ rows, keyOf, card, head, empty, onRefresh }: { rows: T[]; keyOf: (row: T) => string; card: (row: T, index: number) => ReactNode; head: ReactNode; empty: ReactNode; onRefresh: () => Promise<unknown> }) {
+  const { c } = useTheme();
+  const { columns: n } = useWide();
+  const side = useSides();
+  const [pulling, setPulling] = useState(false);
+  const list = useRef<FlatList<T[]>>(null);
+  const keep = useKeepPlace((y) => list.current?.scrollToOffset({ offset: y, animated: false }));
+  return (
+    <Screen scroll={false} pad={false}>
+      <FlatList<T[]> ref={list} {...keep} data={chunk(rows, n)} keyExtractor={(r) => keyOf(r[0]!)} contentContainerStyle={{ gap: space.m, padding: space.l, paddingBottom: space.xl + side.bottom }}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" ListHeaderComponent={<>{head}</>} ListEmptyComponent={<>{empty}</>}
+        refreshControl={<RefreshControl refreshing={pulling} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} onRefresh={async () => { setPulling(true); await onRefresh(); setPulling(false); }} />}
+        renderItem={({ item: line, index }) => <View style={{ flexDirection: 'row', gap: space.m }}>{Array.from({ length: n }, (_, i) => <View key={i} style={{ flex: 1, minWidth: 0 }}>{i < line.length ? <Enter index={index * n + i}>{card(line[i]!, index * n + i)}</Enter> : null}</View>)}</View>} />
+    </Screen>
   );
 }
 
@@ -239,11 +264,14 @@ export function Row({ title, detail, trailing, onPress, icon, badge, last, outsi
   const body = (
     <View style={[s.row, { borderColor: c.line, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth }]}>
       {icon ? <IconDot name={icon} /> : null}
-      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
+      {/* a long badge goes under the words when they would be squeezed */}
+      <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s, rowGap: 4 }}>
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: badge ? 150 : 0, gap: 2, minWidth: 0 }}>
         <Text numberOfLines={3} style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '600' }}>{title}</Text>
         {detail ? <Text numberOfLines={3} style={{ color: c.text2, fontSize: type.small, lineHeight: 18 }}>{detail}</Text> : null}
       </View>
       {badge ? <View>{badge}</View> : null}
+      </View>
       {trailing ? <Text style={{ color: c.text2, fontSize: type.small + 1, fontWeight: '600', maxWidth: '45%', textAlign: 'right' }}>{trailing}</Text> : null}
       {onPress ? <Icon name={outside ? 'arrow-up-right' : 'chevron-right'} size={18} color={c.text2} /> : null}
     </View>
@@ -285,7 +313,7 @@ export function Photo({ uri, alt, ratio = 4 / 3, fit = 'cover' }: { uri: string 
   const [bad, setBad] = useState(false);
   return (
     <View style={{ aspectRatio: ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-      {uri && !bad ? <Animated.View style={{ ...StyleSheet.absoluteFillObject, opacity: v }}><Image source={{ uri }} accessible={!!alt} accessibilityLabel={alt || undefined} onError={() => setBad(true)} onLoad={() => { if (!reduce) Animated.timing(v, { toValue: 1, duration: motion.t3, easing: ease, useNativeDriver: true }).start(); }} style={{ width: '100%', height: '100%' }} resizeMode={fit} /></Animated.View> : <Icon name="image" size={28} color={c.text2} />}
+      {uri && !bad ? <Animated.View style={{ ...StyleSheet.absoluteFill, opacity: v }}><Image source={{ uri }} accessible={!!alt} accessibilityLabel={alt || undefined} onError={() => setBad(true)} onLoad={() => { if (!reduce) Animated.timing(v, { toValue: 1, duration: motion.t3, easing: ease, useNativeDriver: true }).start(); }} style={{ width: '100%', height: '100%' }} resizeMode={fit} /></Animated.View> : <Icon name="image" size={28} color={c.text2} />}
     </View>
   );
 }
@@ -331,6 +359,11 @@ export function Empty({ title: words, body: more, icon = 'inbox', action, onActi
     </View>
   );
 }
+/** What stands beside a list while nothing is picked from it. */
+export function NothingOpen(p: { icon: IconName; title: string; body: string }) {
+  const side = useSides();
+  return <View style={{ flex: 1, justifyContent: 'center', paddingRight: side.right, paddingBottom: side.bottom }}><Empty {...p} /></View>;
+}
 /** Loading failed: what happened and a way to try again. */
 export function Failed({ text, onRetry }: { text: string; onRetry: () => void }) {
   const away = /connection|signal/i.test(text);
@@ -340,17 +373,18 @@ export function Failed({ text, onRetry }: { text: string; onRetry: () => void })
 /** A bottom sheet for pickers, filters and confirmations; a centred panel on a tablet. Scrolls when it is tall, stays above the keyboard. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const { c, reduce } = useTheme();
-  const { cls, height } = useWide();
-  const side = useSides();
-  const wide = cls !== 'compact';
+  const win = useWindowDimensions(), edge = useWindowEdges(), half = useFoldHalf();
+  const room = win.width - edge.left - edge.right, wide = room >= 600 || half !== null;
+  // half open, the panel keeps to one half of the phone and off the fold
+  const part = { width: half === 'right' ? Math.min(room, win.width / 2 - edge.right) : room, height: (half === 'bottom' ? win.height / 2 : win.height - edge.top) - (wide ? edge.bottom : 0) };
   const enter = reduce ? 'none' : 'fade';
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (!open) return; Keyboard.dismiss(); if (reduce) { v.setValue(1); return; } v.setValue(0); Animated.timing(v, { toValue: 1, duration: motion.t3, easing: ease, useNativeDriver: true }).start(); }, [open, reduce, v]);
   return (
     <Modal visible={open} transparent animationType={enter} onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait', 'landscape']}>
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center' }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)' }} onPress={onClose} />
-        <Animated.View accessibilityViewIsModal style={{ width: '100%', maxWidth: 520, maxHeight: height * 0.86, backgroundColor: c.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: wide ? 22 : 0, borderBottomRightRadius: wide ? 22 : 0, paddingBottom: wide ? 0 : side.bottom, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: half === 'bottom' || !wide ? 'flex-end' : 'center', alignItems: half === 'right' ? 'flex-end' : 'center', paddingLeft: edge.left, paddingRight: edge.right, paddingBottom: wide ? edge.bottom : 0 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.5)' }} onPress={onClose} />
+        <Animated.View accessibilityViewIsModal style={{ width: '100%', maxWidth: Math.min(520, part.width - (half ? space.l : 0)), maxHeight: part.height * (half ? 1 : 0.9), backgroundColor: c.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: wide ? 22 : 0, borderBottomRightRadius: wide ? 22 : 0, paddingBottom: wide ? 0 : edge.bottom, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>
           {wide ? null : <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: space.s, backgroundColor: tint(c.text2, 0.35) }} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.l, paddingRight: space.xs, paddingTop: space.xs }}><View style={{ flex: 1 }}><H2>{title}</H2></View><IconButton icon="x" label="Close" color={c.text2} onPress={onClose} /></View>
           <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ padding: space.l, paddingTop: space.xs, gap: space.m }}>{children}</ScrollView>
@@ -384,10 +418,10 @@ const s = StyleSheet.create({
   btnSmall: { minHeight: HIT, paddingHorizontal: space.m },
   btnText: { fontSize: type.body, lineHeight: 21, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   label: { fontSize: type.small + 1, fontWeight: '600' },
-  input: { flex: 1, minHeight: 48, fontSize: type.input, paddingHorizontal: space.m, paddingVertical: space.s + 2 },
+  input: { flex: 1, minWidth: 0, minHeight: 48, fontSize: type.input, paddingHorizontal: space.m, paddingVertical: space.s + 2 },
   card: { borderRadius: radius.outer, borderWidth: 1, padding: space.l, gap: space.m },
   badge: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.s + 2, paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 56, paddingVertical: space.s + 2 }
 });
 
-whole<object>(Header, H1, H2, H3, P, Small, Note, SearchField, Segmented, Picks, Columns, Grid, Empty, Failed, Skeleton, Button, Eyebrow);
+whole<object>(CardList, Header, H1, H2, H3, P, Small, Note, SearchField, Segmented, Picks, Columns, Grid, Empty, Failed, Skeleton, Button, Eyebrow);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { Button, Card, Chip, Empty, Enter, Failed, H1, Icon, Note, P, Screen, SearchField, Skeleton, useSides, useTheme, useWide, type IconName } from '../../ui';
+import { ScrollView, Text, View } from 'react-native';
+import { Button, Card, CardList, Chip, Empty, Failed, H1, Icon, Note, P, Screen, SearchField, Skeleton, useTheme, type IconName } from '../../ui';
 import { space, type } from '../../theme';
 import type { Answer } from './api';
 import { matches, newestFirst } from './form';
@@ -27,16 +27,13 @@ export interface StaffListProps<T> {
   first?: string | null;
 }
 
-/** A staff list: search and filters in sight, New at the top right, pull to refresh, newest first, live, two columns on a tablet. */
+/** A staff list: search and filters in sight, New at the top right, pull to refresh, newest first, live, two columns where there is room. */
 export function StaffList<T>(p: StaffListProps<T>) {
   const { c } = useTheme();
-  const { columns } = useWide();
-  const side = useSides();
   const [rows, setRows] = useState<T[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<string | null>(p.first ?? null);
-  const [pulling, setPulling] = useState(false);
   const { load, keepOrder } = p;
   const reload = useCallback(async () => {
     const r = await load();
@@ -59,24 +56,19 @@ export function StaffList<T>(p: StaffListProps<T>) {
     </View>);
   if (rows === null) return <Screen>{head}{err ? <Failed text={err} onRetry={reload} /> : <Skeleton rows={6} />}</Screen>;
   return (
-    <Screen scroll={false} pad={false}>
-      <FlatList<T> key={columns} numColumns={columns} data={shown} keyExtractor={p.rowKey} contentContainerStyle={{ gap: space.m, padding: space.l, paddingBottom: space.xl + side.bottom }} columnWrapperStyle={columns > 1 ? { gap: space.m } : undefined}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" ListHeaderComponent={head}
-        refreshControl={<RefreshControl refreshing={pulling} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} onRefresh={async () => { setPulling(true); await reload(); setPulling(false); }} />}
-        ListEmptyComponent={q || f ? <Empty icon="search" title="Nothing matches" body="Try another search or filter." /> : <Empty icon={p.empty.icon} title={p.empty.title} body={p.empty.body} />}
-        renderItem={({ item, index }) => { const v = p.row(item); return (
-          <View style={{ flex: 1 / columns }}><Enter index={index}>
-            <Card onPress={p.onOpen ? () => p.onOpen!(item) : undefined} label={[v.title, v.detail, v.trailing].filter(Boolean).join(', ')} style={{ padding: space.m + 2, gap: space.s }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-                <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                  <Text numberOfLines={2} style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '700' }}>{v.title}</Text>
-                  {v.detail ? <Text numberOfLines={3} style={{ color: c.text2, fontSize: type.small + 1, lineHeight: 20 }}>{v.detail}</Text> : null}
-                </View>
-                {p.onOpen ? <Icon name="chevron-right" size={18} color={c.text2} /> : null}
-              </View>
-              {v.status || v.trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>{v.status ? <StaffBadge status={v.status} /> : <View />}{v.trailing ? <Text style={{ flexShrink: 1, color: c.text, fontSize: type.small + 1, fontWeight: '600', textAlign: 'right' }}>{v.trailing}</Text> : null}</View> : null}
-            </Card>
-          </Enter></View>); }} />
-    </Screen>
+    <CardList<T> rows={shown} keyOf={p.rowKey} head={head} onRefresh={reload}
+      empty={q || f ? <Empty icon="search" title="Nothing matches" body="Try another search or filter." /> : <Empty icon={p.empty.icon} title={p.empty.title} body={p.empty.body} />}
+      card={(item) => { const v = p.row(item); return (
+        <Card onPress={p.onOpen ? () => p.onOpen!(item) : undefined} label={[v.title, v.detail, v.trailing].filter(Boolean).join(', ')} style={{ padding: space.m + 2, gap: space.s }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+              <Text numberOfLines={2} style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '700' }}>{v.title}</Text>
+              {v.detail ? <Text numberOfLines={3} style={{ color: c.text2, fontSize: type.small + 1, lineHeight: 20 }}>{v.detail}</Text> : null}
+            </View>
+            {p.onOpen ? <Icon name="chevron-right" size={18} color={c.text2} /> : null}
+          </View>
+          {v.status || v.trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>{v.status ? <StaffBadge status={v.status} /> : <View />}{v.trailing ? <Text style={{ flexShrink: 1, color: c.text, fontSize: type.small + 1, fontWeight: '600', textAlign: 'right' }}>{v.trailing}</Text> : null}</View> : null}
+        </Card>);
+      }} />
   );
 }

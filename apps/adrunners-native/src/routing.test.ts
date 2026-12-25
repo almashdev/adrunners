@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { outside, resolveRoute, statePath } from './routing.ts';
+import { isList, outside, recordOf, resolveRoute, statePath, type Table } from './routing.ts';
 
 const t = { '/': 'Home', '/areas': 'Areas', '/areas/[slug]': 'Area', '/advertise/[...slug]': 'Grid', '/staff/bookings': 'StaffList', '/staff/bookings/[id]': 'StaffBooking', '/old': 'none: redirect only to the home page', '/pay/[token]': 'Pay' };
 
@@ -39,4 +39,12 @@ test('every link the app claims opens its page, with its token kept', () => {
   assert.equal(statePath('/app/staff-callback?code=x'), null);
   assert.equal(statePath('/app/account-callback?error=closed'), null);
   assert.equal(statePath('/'), null);
+});
+test('a staff list keeps its own records beside it, and nothing else', () => {
+  const T: Table = { '/staff': 'A', '/staff/bookings': 'B', '/staff/bookings/[id]': 'C', '/staff/leads': 'D', '/staff/print': 'E', '/staff/print/[id]': 'F', '/staff/print/partners': 'G', '/areas': 'PageScreen', '/areas/[slug]': 'PageScreen', '/staff/todos': 'H' };
+  assert.deepEqual(['/staff', '/staff/bookings', '/staff/bookings?status=booked', '/staff/bookings/1', '/staff/leads', '/staff/leads?id=1', '/staff/todos', '/areas'].map((p) => isList(p, T)), [false, true, true, false, true, false, false, false]);
+  assert.equal(recordOf('/staff/bookings', '/staff/bookings/1', T), true);
+  assert.equal(recordOf('/staff/leads', '/staff/leads?id=1', T), true);
+  assert.equal(recordOf('/staff/print', '/staff/print/partners', T), false);
+  assert.equal(recordOf('/staff/bookings', '/staff/bookings?status=booked', T), false);
 });

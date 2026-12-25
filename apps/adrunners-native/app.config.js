@@ -15,7 +15,7 @@ module.exports = ({ config: base }) => ({
     intentFilters: [{ action: 'VIEW', autoVerify: true, data: [...brand.linkExact.map((p) => ({ scheme: 'https', host: brand.domain, pathPattern: `/${p}` })), ...brand.linkPrefixes.map((p) => ({ scheme: 'https', host: brand.domain, pathPrefix: `/${p}` }))], category: ['BROWSABLE', 'DEFAULT'] }] },
   plugins: [...(base.plugins ?? []),
     // only while the app is open: a distributor's start and route photos. Never in the background.
-    ['expo-location', { locationWhenInUsePermission: `${brand.name} adds the place to your delivery route photos. It is read only while you work on a route in the app.`, locationAlwaysAndWhenInUsePermission: false, locationAlwaysPermission: false, isAndroidBackgroundLocationEnabled: false }],
-    ['expo-image-picker', { photosPermission: `${brand.name} reads the photo you pick as your artwork.`, cameraPermission: `${brand.name} uses the camera when you take a photo of your artwork or of a delivery route.` }]],
+    ['expo-location', { locationWhenInUsePermission: `${brand.name} adds the place to your delivery route photos. It is read only while you work on a route in the app.`, locationAlwaysAndWhenInUsePermission: false, locationAlwaysPermission: false, isAndroidBackgroundLocationEnabled: false, motionUsagePermission: false }],
+    ['expo-image-picker', { photosPermission: `${brand.name} reads the photo you pick as your artwork.`, cameraPermission: `${brand.name} uses the camera when you take a photo of your artwork or of a delivery route.`, microphonePermission: false }]],
   extra: { ...base.extra, apiBase: `https://${brand.domain}/api/m/v1` }
 });

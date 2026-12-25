@@ -5,7 +5,7 @@ import { query, type Answer, type createClient } from '@almash/kit/native-app/ap
 import { localAnchor, splitHash } from '@almash/kit/native-app/anchors';
 import { hasFile } from '@almash/kit/native-app/files-logic';
 import { saveAndShare } from '@almash/kit/native-app/files';
-import { Button, Failed, H1, KeyboardSafe, Note, Screen, SearchField, SightContext, Skeleton, useInFront, useSides, useTheme, useWide } from '../ui';
+import { Button, Failed, H1, KeyboardSafe, Note, Screen, SearchField, SightContext, Skeleton, useInFront, useKeepPlace, useSides, useTheme, useWide } from '../ui';
 import { useBack } from '../Offline';
 import { space } from '../theme';
 import { PageRow, type CustomBlocks, type Run } from './Blocks';
@@ -35,6 +35,7 @@ export function ViewScreen({ path, views, go: goOut, custom }: { path: string; v
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const qs = useRef(new URLSearchParams(q));
   const list = useRef<FlatList<RowItem>>(null);
+  const keep = useKeepPlace((y) => list.current?.scrollToOffset({ offset: y, animated: false }));
   const rows = useMemo(() => rowsOf(doc?.blocks), [doc]);
   const scrollTo = useCallback((hash: string) => { const i = rowIndex(rows, hash); if (i >= 0) list.current?.scrollToIndex({ index: i, animated: true, viewOffset: space.s }); }, [rows]);
   const go = useCallback((to: string) => { const a = localAnchor(to, p); if (a) scrollTo(a); else goOut(to); }, [p, scrollTo, goOut]);
@@ -72,7 +73,7 @@ export function ViewScreen({ path, views, go: goOut, custom }: { path: string; v
   return (
     <KeyboardSafe>
       <View style={{ flex: 1, backgroundColor: c.bg, paddingLeft: side.left, paddingRight: side.right }}>
-        <FlatList ref={list} data={rows} keyExtractor={(r) => r.key} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets initialNumToRender={8} windowSize={11}
+        <FlatList ref={list} {...keep} data={rows} keyExtractor={(r) => r.key} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets initialNumToRender={8} windowSize={11}
           onScrollToIndexFailed={(f) => { list.current?.scrollToOffset({ offset: f.averageItemLength * f.index, animated: false }); setTimeout(() => list.current?.scrollToIndex({ index: f.index, animated: true, viewOffset: space.s }), 250); }}
           contentContainerStyle={{ width: '100%', maxWidth: max, alignSelf: 'center', padding: space.l, paddingBottom: space.xl + side.bottom, gap: space.l }}
           refreshControl={<RefreshControl refreshing={pulling} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} onRefresh={async () => { setPulling(true); await load(); setPulling(false); }} />}
@@ -83,7 +84,7 @@ export function ViewScreen({ path, views, go: goOut, custom }: { path: string; v
             {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
             {doc.search ? <SearchField value={term} onChange={(v) => { setTerm(v); if (!v) find(''); }} onSubmit={() => find(term.trim())} /> : null}
             {doc.pull?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{doc.pull.map((a) => <Button key={a.id} small kind="quiet" title={a.label} onPress={() => (a.act ? run(a.act) : a.to ? go(a.to) : undefined)} />)}</View> : null}
-          </> : null}
+          </> : undefined}
           renderItem={({ item, index }) => <SightContext.Provider value={() => list.current?.scrollToIndex({ index, animated: true, viewOffset: space.l })}><PageRow row={item} ctx={{ go, run, busy }} custom={custom} /></SightContext.Provider>} />
       </View>
     </KeyboardSafe>

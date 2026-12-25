@@ -1,6 +1,7 @@
 import type { AppPortal } from './Shell';
 import { BRAND } from './brand';
 import { RouteView } from './screens/RouteView';
+import { Split } from './screens/Split';
 import { Bookings } from './screens/Bookings';
 import { Updates } from './screens/Updates';
 import { Settings } from './screens/Settings';
@@ -20,7 +21,7 @@ export function buildPortals(signedOut: () => void, signedInAs: { advertiser: bo
       { id: 'menu', label: 'Menu', icon: 'menu', render: () => <RouteView path={signedInAs.advertiser ? '/__menu?in=1' : '/__menu'} /> }
     ] },
     { id: 'advertiser', label: 'My slots', role: 'advertiser', icon: 'calendar-days', tabs: [
-      { id: 'slots', label: 'Your slots', icon: 'calendar-days', render: () => <Bookings open={(token) => go(`/my-request/${token}`)} /> },
+      { id: 'slots', label: 'Your slots', icon: 'calendar-days', render: () => <Split takes={(href) => href.startsWith('/my-request/')} show={(path) => <RouteView path={path} />}><Bookings open={(token) => go(`/my-request/${token}`)} /></Split> },
       { id: 'updates', label: 'Updates', icon: 'bell', render: () => <Updates /> },
       { id: 'settings', label: 'Settings', icon: 'settings', render: () => <Settings signedOut={signedOut} /> }
     ] },

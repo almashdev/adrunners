@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { View } from 'react-native';
 import { longDate, money, type Booking, type Me } from '../api';
 import { api } from '../session';
 import { useBack } from '../Offline';
 import { go } from '../nav';
-import { Badge, Button, Card, Empty, Enter, Failed, H1, H3, Icon, Note, P, Screen, Skeleton, useSides, useTheme, useWide, type Kind } from '../ui';
+import { Badge, Button, Card, CardList, Empty, Failed, H1, H3, Icon, Note, P, Screen, Skeleton, useTheme, type Kind } from '../ui';
 import { space } from '../theme';
 
 export const STATUS: Record<string, string> = { requested: 'Received', quoted: 'Quote ready', booked: 'Paid and booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -21,12 +21,9 @@ export const nextStep = (b: Booking): string =>
 /** `open` gets the booking's request link key (its page is /my-request/<key>, native). */
 export function Bookings({ open }: { open: (token: string) => void }) {
   const { c } = useTheme();
-  const { columns } = useWide();
-  const side = useSides();
   const [me, setMe] = useState<Me | null>(null);
   const [rows, setRows] = useState<Booking[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [pulling, setPulling] = useState(false);
   const load = useCallback(async () => {
     const [m, b] = await Promise.all([api.me(), api.bookings()]);
     if (m.ok) setMe(m.data);
@@ -43,19 +40,15 @@ export function Bookings({ open }: { open: (token: string) => void }) {
     </View>);
   if (rows === null) return <Screen>{head}{err ? <Failed text={err} onRetry={load} /> : <Skeleton cards={3} />}</Screen>;
   return (
-    <Screen scroll={false} pad={false}>
-      <FlatList key={columns} numColumns={columns} data={rows} keyExtractor={(r) => r.number} contentContainerStyle={{ gap: space.m, padding: space.l, paddingBottom: space.xl + side.bottom }} columnWrapperStyle={columns > 1 ? { gap: space.m } : undefined} ListHeaderComponent={head}
-        refreshControl={<RefreshControl refreshing={pulling} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} onRefresh={async () => { setPulling(true); await load(); setPulling(false); }} />}
-        ListEmptyComponent={<Empty icon="calendar-days" title="No slots yet" body="Ask for a slot and it shows here with its quote, proof and run date." action="Request a slot" onAction={() => go('/request')} />}
-        renderItem={({ item, index }) => { const next = nextStep(item); return (
-          <View style={{ flex: 1 / columns }}><Enter index={index}>
-            <Card label={`${item.slot_type}${item.area ? `, ${item.area}` : ''}, ${STATUS[item.status] ?? item.status}${next ? `. ${next}` : ''}`} onPress={() => open(item.url.split('/').pop() ?? '')}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.m }}><Badge kind={TONE[item.status] ?? 'accent'}>{STATUS[item.status] ?? item.status}</Badge><Icon name="chevron-right" size={18} color={c.text2} /></View>
-              <H3>{item.slot_type}{item.area ? `, ${item.area}` : ''}</H3>
-              <P quiet>{item.number}{item.run_date ? `, run ${longDate(item.run_date)}` : ''}</P>
-              {next ? <Note kind="warn">{next}</Note> : null}
-            </Card>
-          </Enter></View>); }} />
-    </Screen>
+    <CardList rows={rows} keyOf={(r) => r.number} head={head} onRefresh={load}
+      empty={<Empty icon="calendar-days" title="No slots yet" body="Ask for a slot and it shows here with its quote, proof and run date." action="Request a slot" onAction={() => go('/request')} />}
+      card={(item) => { const next = nextStep(item); return (
+        <Card label={`${item.slot_type}${item.area ? `, ${item.area}` : ''}, ${STATUS[item.status] ?? item.status}${next ? `. ${next}` : ''}`} onPress={() => open(item.url.split('/').pop() ?? '')}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.m }}><Badge kind={TONE[item.status] ?? 'accent'}>{STATUS[item.status] ?? item.status}</Badge><Icon name="chevron-right" size={18} color={c.text2} /></View>
+          <H3>{item.slot_type}{item.area ? `, ${item.area}` : ''}</H3>
+          <P quiet>{item.number}{item.run_date ? `, run ${longDate(item.run_date)}` : ''}</P>
+          {next ? <Note kind="warn">{next}</Note> : null}
+        </Card>);
+      }} />
   );
 }

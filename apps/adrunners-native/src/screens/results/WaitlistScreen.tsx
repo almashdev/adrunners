@@ -7,7 +7,8 @@ import { Loading, Page, Says, Section, useLoad, type Said } from '../account/con
 import { res } from './native';
 
 const TITLE = { offered: 'A place opened for you', claimed: 'You took this place', left: 'You gave this place back', waiting: 'You are in line', missed: 'This place is gone', closed: 'This place is gone' } as const;
-export const untilWords = (iso: string) => new Date(iso).toLocaleString('en-CA', { timeZone: 'America/Toronto', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** Without the last full stop of "p.m.": every sentence that uses it ends with its own. */
+export const untilWords = (iso: string) => new Date(iso).toLocaleString('en-CA', { timeZone: 'America/Toronto', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(/\.$/, '');
 
 /** /waitlist/[token]: opened from the waitlist email. Take the place, or give it to the next in line. */
 export function WaitlistScreen({ params }: RouteProps) {

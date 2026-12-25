@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, ScrollView, Text, View } from 'react-native';
+import { AppState, Text, View, type ScrollViewInstance } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { Badge, Button, Empty, Field, Group, H1, Note, P, Pair, Picks, Row, Screen, Skeleton, success, SwitchRow, useTheme } from '../../../ui';
+import { Badge, Button, Empty, Field, Group, H1, NothingOpen, Note, P, Pair, Panes, Picks, Row, Screen, Skeleton, success, SwitchRow, usePanes, useTheme } from '../../../ui';
 import { space, tint, type } from '../../../theme';
 import { StaffBadge } from '../StaffBadge';
 import { StaffGate } from '../StaffGate';
@@ -17,7 +17,7 @@ export function StaffChat() {
 
 function Inbox() {
   const { c } = useTheme();
-  const focused = useIsFocused();
+  const focused = useIsFocused(), two = usePanes();
   const [filter, setFilter] = useState('open');
   const [rows, setRows] = useState<ChatRow[] | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -27,7 +27,7 @@ function Inbox() {
   const [note, setNote] = useState(false);
   const [busy, setBusy] = useState(false);
   const lastType = useRef(0);
-  const end = useRef<ScrollView>(null);
+  const end = useRef<ScrollViewInstance>(null);
   const said = thread?.messages.length ?? 0;
   useEffect(() => { if (said) { const t = setTimeout(() => end.current?.scrollToEnd({ animated: true }), 120); return () => clearTimeout(t); } }, [said]);
   const load = useCallback(async () => {
@@ -65,8 +65,7 @@ function Inbox() {
     if (!note && sel && now - lastType.current > 3000) { lastType.current = now; salesApi.chat({ action: 'typing', id: sel }); }
   }
 
-  if (sel) {
-    return (
+  const chat = sel ? (
       <Screen scrollRef={end} foot={thread ? (
         <>
           {error ? <Note kind="bad">{error}</Note> : null}
@@ -77,7 +76,7 @@ function Inbox() {
               <Button icon={note ? undefined : 'send'} title={note ? 'Add note' : 'Send'} busy={busy} disabled={!text.trim()} onPress={send} />
             </>)}
         </>) : undefined}>
-        <Button kind="ghost" small icon="chevron-left" title="All chats" onPress={() => { setSel(null); setThread(null); }} />
+        {two ? null : <Button kind="ghost" small icon="chevron-left" title="All chats" onPress={() => { setSel(null); setThread(null); }} />}
         {!thread ? <Skeleton rows={5} /> : (
           <>
             <H1>{thread.name ?? thread.number}</H1>
@@ -99,9 +98,8 @@ function Inbox() {
             </View>
           </>)}
       </Screen>
-    );
-  }
-  return (
+  ) : <NothingOpen icon="message-circle" title="No chat open" body="Pick one from the list to read and answer it here." />;
+  const list = (
     <Screen onRefresh={load}>
       <H1>Live chat</H1>
       <P quiet>Visitors on the website. The assistant answers first and hands over when a person is needed.</P>
@@ -109,7 +107,8 @@ function Inbox() {
       {error ? <Note kind="bad">{error}</Note> : null}
       {rows === null && !error ? <Skeleton rows={5} /> : rows && rows.length === 0 ? <Empty title="No chats here." /> : (
         <Group>{(rows ?? []).map((r, i, all) => (
-          <Row key={r.id} icon="message-circle" title={r.name ?? r.number} detail={r.last_body ?? undefined} badge={<Badge kind={r.unread > 0 ? 'warn' : 'quiet'}>{r.unread > 0 ? `${r.unread} new` : CHAT_WORD[r.status] ?? r.status}</Badge>} last={i === all.length - 1} onPress={() => { setSel(r.id); setThread(null); }} />))}</Group>)}
+          <Row key={r.id} icon="message-circle" title={r.name ?? r.number} detail={r.last_body ?? undefined} badge={<Badge kind={r.unread > 0 ? 'warn' : 'quiet'}>{r.unread > 0 ? `${r.unread} new` : CHAT_WORD[r.status] ?? r.status}</Badge>} last={i === all.length - 1} onPress={() => { if (r.id !== sel) { setSel(r.id); setThread(null); setText(''); } }} />))}</Group>)}
     </Screen>
   );
+  return <Panes open={!!sel} list={list} detail={chat} />;
 }

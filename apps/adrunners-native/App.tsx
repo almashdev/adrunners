@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as Linking from 'expo-linking';
 import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { BRAND } from './src/brand';
+import { WindowEdges } from './src/layout';
 import { adrunnersTheme } from './src/theme';
 import { Button, Empty, IconButton, P, Screen, Sheet, Skeleton, ThemeProvider, useTheme, type IconName } from './src/ui';
 import { api, BUILD, getToken, lastPortal, onSessionEnded, sendSignOuts, setToken, unlock } from './src/session';
@@ -112,5 +113,5 @@ function Ended({ onClose }: { onClose: () => void }) {
 }
 
 export default function App() {
-  return <SafeAreaProvider><ThemeProvider theme={adrunnersTheme}><StatusBar style="auto" /><ScreenGuard><Root /></ScreenGuard></ThemeProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><WindowEdges><ThemeProvider theme={adrunnersTheme}><StatusBar style="auto" /><ScreenGuard><Root /></ScreenGuard></ThemeProvider></WindowEdges></SafeAreaProvider>;
 }

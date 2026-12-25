@@ -8,7 +8,7 @@ The app is `apps/adrunners-native` (Expo, React Native), bundle and package id `
 - Phone alerts (0054): every in-app notice for an advertiser is also a phone alert on each phone that turned alerts on, unless the advertiser turned phones off for that topic in Email choices. The words are the notice title only. Turning alerts on sends a test alert.
 - Universal links and app links: `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` answer 404 until the two values below are set, then serve the file for the pages the app opens.
 - The manual EAS build workflow `.github/workflows/apps.yml`.
-- The store pack in `apps/adrunners-native/store`: listing words, privacy answers, review notes, icons and captioned screenshots for iPhone 6.9, iPad 13, Android phone and Android tablet. The words are also in `docs/apps/store-listing.md`.
+- The store pack in `apps/adrunners-native/store`: listing words, privacy answers, review notes, icons and captioned screenshots for iPhone 6.9, iPhone Duo (outer and inner screen), iPad 13, Android phone and Android tablet. The words are also in `docs/apps/store-listing.md`.
 - The app icon, Android icon, alert icon and splash, drawn from the brand mark (`public/icon.svg`).
 
 ## What the owner does (accounts and keys)
@@ -36,12 +36,19 @@ Everything here is under Almash Inc., never another brand's account. Claude neve
 6. Run the workflow again with Submit ticked: it sends the build to App Store Connect (TestFlight) and the Google Play internal track. Moving it to review and production release stays a click in each console.
 7. On a real phone and a real tablet, check: sign in, open a slot, send artwork from the camera, open the payment sheet, turn alerts on (the test alert arrives), tap a link from an email (it opens the app), staff sign-in and return, the area map, delete a test account from Settings.
 
+## Versions and iPhone Duo
+
+- Expo 58, React Native 0.88, Node 22.13 or newer. Builds need **Xcode 27.1**: an older one shows the app in a smaller window on an open iPhone Duo. `eas.json` asks Expo for its newest build machine; read the Xcode version at the top of the build log before you submit.
+- Firebase links as dynamic frameworks (`expo-build-properties` in `app.json`). `.npmrc` keeps `legacy-peer-deps=true`: Expo and Firebase name different peer versions.
+- The app has no fixed sizes. Width decides: one column, two columns, or a list with its record beside it (`src/layout.tsx`). Folding keeps the screen, the place on the page, typed words and open sheets.
+- Look at every screen without a Mac: `node scripts/look/build.mjs`, `node scripts/look/serve.mjs` beside a running site, then `scripts/look/walk.mjs` (what it needs is at the top of the file). It draws the app in a browser with stand-ins for the native parts, so it does not replace the checks below.
+- Before the first submission, on the iPhone Duo Simulator or a real one, with the app closed, open wide, open tall, half open and beside another app: open a slot, type in a form and fold, open a sheet and fold, pull to refresh, tap an alert and an email link (app closed and app open), send a photo, open the payment sheet. Do the same on an iPhone and an iPad 13.
+
 ## On the website only
 
 - **Lens replays:** a recorded visit is a web page, so staff watch it on the website. The numbers and stuck clicks are in the app.
 - **Connecting Google Search Console:** a sign-in on Google's own page that an Admin starts on the website. The figures then show in the app.
 - **Pictures with a problem report:** the app sends the words; the website also sends a picture of the page.
-Per-topic alert choices inside the app (they are on the site and apply to phones).
 
 Store privacy forms: the app collects photos and precise location from distributors only (the start of a route and each route photo, while the app is open), tied to their name, used to prove a delivery, never for ads or tracking. Say so in Apple's App Privacy answers and Google's Data safety form. The camera and location questions both come from the phone the first time a distributor starts a route.
 
