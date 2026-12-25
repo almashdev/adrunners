@@ -1,5 +1,6 @@
 // The brand name and domain live in brand.json only (it may change: scripts/set-domain.mjs). Everything in app.json that names them is derived here.
 const brand = require('./brand.json');
+const site = brand.site ?? `https://${brand.domain}`; // `site` only in the Simulator check (scripts/saved-site.mjs)
 module.exports = ({ config: base }) => ({
   ...base,
   name: brand.name,
@@ -17,5 +18,5 @@ module.exports = ({ config: base }) => ({
     // only while the app is open: a distributor's start and route photos. Never in the background.
     ['expo-location', { locationWhenInUsePermission: `${brand.name} adds the place to your delivery route photos. It is read only while you work on a route in the app.`, locationAlwaysAndWhenInUsePermission: false, locationAlwaysPermission: false, isAndroidBackgroundLocationEnabled: false, motionUsagePermission: false }],
     ['expo-image-picker', { photosPermission: `${brand.name} reads the photo you pick as your artwork.`, cameraPermission: `${brand.name} uses the camera when you take a photo of your artwork or of a delivery route.`, microphonePermission: false }]],
-  extra: { ...base.extra, apiBase: `https://${brand.domain}/api/m/v1` }
+  extra: { ...base.extra, apiBase: `${site}/api/m/v1` }
 });
