@@ -1,0 +1,268 @@
+Attributes: Application, 0x115da97c0, pid: 2866, label: ' '
+Element subtree:
+ →Application, 0x115da97c0, pid: 2866, label: ' '
+    Window, 0x115dab5c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115da9a40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115daa6c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115daaa80, {{0.0, 0.0}, {402.0, 100.0}}
+        Other, 0x115da9400, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Home screen icons'
+          Other, 0x115da8000, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115da8140, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da9b80, {{1206.0, 0.0}, {402.0, 874.0}}
+              Icon, 0x115da9e00, {{0.0, 0.0}, {0.0, 0.0}}
+                Icon, 0x115daaf80, {{24.3, 88.0}, {168.3, 191.0}}, identifier: 'AdRunners', label: 'AdRunners', value: Widget
+                  Other, 0x115daae40, {{26.3, 90.0}, {164.3, 178.3}}
+                    Other, 0x115daad00, {{26.3, 90.0}, {164.3, 164.3}}
+                      Other, 0x115da9680, {{26.3, 90.0}, {164.3, 164.3}}
+                        Other, 0x115da8280, {{26.3, 90.0}, {164.3, 164.3}}
+                          ScrollView, 0x115dab700, {{26.3, 90.0}, {164.3, 164.3}}
+                            Other, 0x115dab840, {{26.3, 90.0}, {164.3, 164.3}}
+                              Other, 0x115dab980, {{26.3, 90.0}, {164.3, 164.3}}
+                                Other, 0x115dabac0, {{26.3, 90.0}, {164.3, 164.3}}
+                                  Other, 0x115dabc00, {{26.3, 90.0}, {164.3, 164.3}}
+                                    Other, 0x115dabe80, {{26.3, 90.0}, {164.3, 164.3}}
+                                      Other, 0x115dabd40, {{26.3, 90.0}, {164.3, 164.3}}
+                                        Other, 0x115dab0c0, {{26.3, 90.0}, {164.3, 164.3}}
+                                          Other, 0x115dab480, {{26.3, 90.0}, {164.3, 164.3}}, label: 'AdRunners'
+                                            Other, 0x115dab340, {{26.3, 90.0}, {164.3, 164.3}}
+                                              Other, 0x115daabc0, {{26.3, 90.0}, {164.3, 164.3}}
+                                                Other, 0x115da9900, {{26.3, 90.0}, {164.3, 164.3}}
+                                                  Other, 0x115daa940, {{0.0, 0.0}, {0.0, 0.0}}
+                                                  Other, 0x115daa080, {{44.3, 108.0}, {111.3, 128.3}}
+                                                    Image, 0x115da9f40, {{44.3, 109.0}, {16.0, 14.0}}, label: 'megaphone.fill'
+                                                    StaticText, 0x115da9cc0, {{65.3, 108.0}, {74.7, 15.7}}, label: 'Your routes'
+                                                    StaticText, 0x115daa800, {{44.3, 151.7}, {97.0, 24.0}}, label: 'On a route'
+                                                    StaticText, 0x115daa580, {{44.3, 177.7}, {65.3, 15.7}}, label: '900 doors'
+                                                    Image, 0x115daa440, {{44.3, 224.3}, {11.0, 10.3}}, label: 'Location Services'
+                                                    StaticText, 0x115daa300, {{59.3, 223.0}, {96.3, 13.3}}, label: 'Route in progress'
+                                            Other, 0x115daa1c0, {{26.3, 90.0}, {164.3, 164.3}}, label: 'AdRunners'
+                                  Other, 0x115dab200, {{26.3, 90.0}, {164.3, 164.3}}
+                                    Other, 0x107b8e6c0, {{26.3, 90.0}, {164.3, 164.3}}
+                                      Other, 0x107b8ca00, {{26.3, 90.0}, {164.3, 164.3}}
+                            Other, 0x107b8ee40, {{26.3, 221.3}, {164.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                              Other, 0x107b8fe80, {{29.3, 248.3}, {155.3, 3.0}}
+                            Other, 0x107b8f0c0, {{26.3, 221.3}, {164.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                              Other, 0x107b8d900, {{29.3, 248.3}, {155.3, 3.0}}
+                    Other, 0x107b8c280, {{68.7, 257.3}, {79.3, 19.7}}, identifier: 'label-view'
+                      Other, 0x107b8c780, {{68.7, 257.3}, {79.3, 19.7}}
+                        Image, 0x107b8da40, {{52.1, 238.7}, {113.3, 55.7}}
+                        Image, 0x107b8c640, {{68.7, 257.3}, {79.3, 19.7}}
+                Icon, 0x107b8e1c0, {{24.3, 288.7}, {353.7, 391.7}}, identifier: 'AdRunners', label: 'AdRunners', value: Widget
+                  Other, 0x107b8f840, {{26.3, 290.7}, {349.7, 379.0}}
+                    Other, 0x107b8fc00, {{26.3, 290.7}, {349.7, 365.0}}
+                      Other, 0x107b8f200, {{26.3, 290.7}, {349.7, 365.0}}
+                        Other, 0x107b8c500, {{26.3, 290.7}, {349.7, 365.0}}
+                          ScrollView, 0x107b8e440, {{26.3, 290.7}, {349.7, 365.0}}
+                            Other, 0x107b8e800, {{26.3, 290.7}, {349.7, 365.0}}
+                              Other, 0x107b8e940, {{26.3, 290.7}, {349.7, 365.0}}
+                                Other, 0x107b8ea80, {{26.3, 290.7}, {349.7, 365.0}}
+                                  Other, 0x107b8cf00, {{26.3, 290.7}, {349.7, 365.0}}
+                                    Other, 0x107b8c8c0, {{26.3, 290.7}, {349.7, 365.0}}
+                                      Other, 0x107b8c140, {{26.3, 290.7}, {349.7, 365.0}}
+                                        Other, 0x107b8db80, {{26.3, 290.7}, {349.7, 365.0}}
+                                          Other, 0x107b8ebc0, {{26.3, 290.7}, {349.7, 365.0}}, label: 'AdRunners'
+                                            Other, 0x107b8ed00, {{26.3, 290.7}, {349.7, 365.0}}
+                                              Other, 0x107b8f340, {{26.3, 290.7}, {349.7, 365.0}}
+                                                Other, 0x107b8e580, {{26.3, 290.7}, {349.7, 365.0}}
+                                                  Other, 0x104a23d40, {{0.0, 0.0}, {0.0, 0.0}}
+                                                  Other, 0x115db0b40, {{44.3, 308.7}, {313.7, 315.7}}
+                                                    Image, 0x115db0c80, {{44.3, 309.7}, {16.0, 14.0}}, label: 'megaphone.fill'
+                                                    StaticText, 0x115db0dc0, {{65.3, 308.7}, {74.7, 15.7}}, label: 'Your routes'
+                                                    Image, 0x115db0f00, {{308.0, 311.7}, {8.3, 10.0}}, label: 'Refresh'
+                                                    StaticText, 0x115db1180, {{319.3, 310.7}, {38.7, 12.0}}, label: '7:34 PM'
+                                                    StaticText, 0x115db1040, {{44.3, 382.7}, {153.3, 38.3}}, label: 'On a route'
+                                                    StaticText, 0x115db0780, {{44.3, 423.0}, {65.3, 15.7}}, label: '900 doors'
+                                                    Button, 0x115db08c0, {{56.3, 508.0}, {32.0, 32.0}}, label: 'Route in progress, 900 doors'
+                                                      Image, 0x115db0a00, {{65.0, 517.7}, {15.0, 14.7}}, label: 'Location Services'
+                                                      StaticText, 0x115db1680, {{98.3, 508.0}, {129.3, 18.7}}, label: 'Route in progress'
+                                                      StaticText, 0x115db12c0, {{98.3, 526.7}, {62.7, 15.7}}, label: '900 doors'
+                                                    Button, 0x115db3480, {{56.3, 550.3}, {32.0, 32.0}}, label: 'New route offer, 1200 doors, Tomorrow'
+                                                      Image, 0x115db2580, {{64.3, 560.0}, {16.0, 14.3}}, label: 'Warning'
+                                                      StaticText, 0x115db2300, {{98.3, 550.3}, {113.3, 18.3}}, label: 'New route offer'
+                                                      StaticText, 0x11513f5c0, {{98.3, 568.7}, {68.3, 15.7}}, label: '1200 doors'
+                                                      StaticText, 0x11513cdc0, {{272.0, 558.3}, {74.0, 18.0}}, label: 'Tomorrow'
+                                                    Button, 0x11513cf00, {{56.3, 592.3}, {32.0, 32.0}}, label: 'Next route, 800 doors, Mon, Dec 28'
+                                                      Image, 0x11513d040, {{65.0, 602.0}, {15.0, 14.7}}, label: 'Location Services'
+                                                      StaticText, 0x11513d7c0, {{98.3, 592.3}, {77.3, 18.7}}, label: 'Next route'
+                                                      StaticText, 0x11513d900, {{98.3, 611.0}, {62.7, 15.7}}, label: '800 doors'
+                                                      StaticText, 0x11513da40, {{254.0, 600.3}, {92.0, 18.0}}, label: 'Mon, Dec 28'
+                                            Other, 0x11513db80, {{26.3, 290.7}, {349.7, 365.0}}, label: 'AdRunners'
+                                  Other, 0x11513dcc0, {{26.3, 290.7}, {349.7, 365.0}}
+                                    Other, 0x11513d180, {{26.3, 290.7}, {349.7, 365.0}}
+                                      Other, 0x11513d2c0, {{26.3, 290.7}, {349.7, 365.0}}
+                            Other, 0x11513d400, {{26.3, 622.7}, {349.7, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                              Other, 0x11513d540, {{29.3, 649.7}, {340.7, 3.0}}
+                            Other, 0x11513d680, {{26.3, 622.7}, {349.7, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                              Other, 0x11513cc80, {{29.3, 649.7}, {340.7, 3.0}}
+                    Other, 0x11513c640, {{161.3, 658.7}, {79.3, 19.7}}, identifier: 'label-view'
+                      Other, 0x11513cb40, {{161.3, 658.7}, {79.3, 19.7}}
+                        Image, 0x11513ca00, {{144.7, 640.1}, {113.3, 55.7}}
+                        Image, 0x11513c8c0, {{161.3, 658.7}, {79.3, 19.7}}
+              Icon, 0x11513c780, {{0.0, 0.0}, {0.0, 0.0}}
+                Icon, 0x11513c000, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'AdRunners', label: 'AdRunners'
+                Icon, 0x11513c500, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Maps', label: 'Maps'
+                Icon, 0x11513c3c0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Calendar', label: 'Calendar'
+                Icon, 0x11513c280, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Calendar', label: 'Calendar', value: Friday, December 25
+                Icon, 0x11513c140, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Photos', label: 'Photos'
+                Icon, 0x107bde080, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Reminders', label: 'Reminders'
+                Icon, 0x107bdcdc0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'News', label: 'News'
+                Icon, 0x107bdde00, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Maps', label: 'Maps'
+                Icon, 0x107bde800, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Health', label: 'Health'
+                Icon, 0x107bdc500, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Wallet', label: 'Wallet'
+                Icon, 0x107bdee40, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Settings', label: 'Settings'
+              Icon, 0x107bdf5c0, {{0.0, 0.0}, {0.0, 0.0}}
+                Icon, 0x107bdf840, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Fitness', label: 'Fitness'
+                Icon, 0x107bddf40, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Watch', label: 'Watch'
+                Icon, 0x107bdea80, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Contacts', label: 'Contacts'
+                Icon, 0x107bdf980, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Files', label: 'Files'
+                Icon, 0x107bdd180, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Preview', label: 'Preview'
+                Icon, 0x107bddcc0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Utilities', label: 'Utilities folder'
+                  Icon, 0x107bdf700, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Passwords', label: 'Passwords'
+                  Icon, 0x107bdc780, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Shortcuts', label: 'Shortcuts'
+                Icon, 0x107bdca00, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'AdRunners', label: 'AdRunners'
+                Icon, 0x107bdc140, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'WidgetCheck-Runner', label: 'WidgetCheck-Runner'
+              Other, 0x107bded00, {{162.0, 703.7}, {78.0, 30.0}}, identifier: 'spotlight-pill', label: 'Search', value: Page 1 of 3
+                PageIndicator, 0x107bdc280, {{162.0, 703.7}, {78.0, 35.0}}, identifier: 'Page control', value: Page 1 of 3
+                Other, 0x107bde1c0, {{162.0, 703.7}, {78.0, 30.0}}, identifier: 'spotlight-pill'
+                  Other, 0x107bdc3c0, {{162.0, 703.7}, {78.0, 30.0}}
+                    Image, 0x107bdd540, {{173.7, 713.0}, {11.3, 10.7}}, identifier: 'magnifyingglass', label: 'Search'
+                    StaticText, 0x107bdcc80, {{188.0, 711.3}, {40.3, 14.3}}, label: 'Search'
+              Other, 0x107bdf480, {{0.0, 753.7}, {402.0, 120.3}}
+                Other, 0x107bde940, {{17.0, 753.7}, {368.0, 103.3}}
+                  Other, 0x107bde300, {{0.0, 753.7}, {402.0, 103.3}}, label: 'Dock'
+                    Other, 0x107bdf340, {{0.0, 753.7}, {402.0, 103.3}}
+                    Icon, 0x107bde6c0, {{123.0, 771.3}, {68.0, 68.0}}, identifier: 'Safari', label: 'Safari'
+                      Other, 0x107bdef80, {{125.0, 773.3}, {64.0, 64.0}}
+                        Other, 0x107bdfac0, {{125.0, 773.3}, {64.0, 64.0}}
+                          Other, 0x107bdd7c0, {{125.0, 773.3}, {64.0, 64.0}}
+                            Other, 0x107bdc640, {{125.0, 773.3}, {64.0, 64.0}}
+                    Icon, 0x107bddb80, {{211.0, 771.3}, {68.0, 68.0}}, identifier: 'Messages', label: 'Messages'
+                      Other, 0x107bdd900, {{213.0, 773.3}, {64.0, 64.0}}
+                        Other, 0x107bdda40, {{213.0, 773.3}, {64.0, 64.0}}
+                          Other, 0x115158000, {{213.0, 773.3}, {64.0, 64.0}}
+                            Other, 0x115158140, {{213.0, 773.3}, {64.0, 64.0}}
+          Other, 0x115158280, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1151583c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115158500, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115158640, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x115158780, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x11515aa80, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11515abc0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11515ad00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11515ae40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11515af80, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11515b200, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11515bac0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x11515be80, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11515bd40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11515bc00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11515b980, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x11515b840, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11515b700, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11515b5c0, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x11515b480, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11515b340, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11515b0c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115158a00, {{138.3, 14.0}, {125.3, 36.7}}
+            Other, 0x115158b40, {{138.3, 14.0}, {125.3, 36.7}}
+    Window, 0x11515a940, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115158c80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115158dc0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115158f00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115159180, {{86.7, 14.0}, {246.0, 36.7}}
+              Other, 0x11515a440, {{85.0, 12.3}, {249.3, 40.0}}
+              Other, 0x11515a800, {{86.7, 14.0}, {246.0, 36.7}}
+              Other, 0x11515a6c0, {{86.7, 14.0}, {246.0, 36.7}}
+                Other, 0x11515a580, {{86.7, 14.0}, {246.0, 36.7}}
+              Other, 0x115159f40, {{87.7, 15.0}, {244.0, 34.7}}
+          Other, 0x11515a300, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11515a1c0, {{86.7, 14.0}, {246.0, 36.7}}
+              Other, 0x11515a080, {{87.3, 14.7}, {244.7, 35.3}}
+            Other, 0x115159a40, {{138.3, 14.0}, {125.3, 36.7}}
+              Other, 0x115159e00, {{138.3, 14.0}, {125.3, 36.7}}
+          Other, 0x115159cc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115159b80, {{86.7, 14.0}, {246.0, 36.7}}, identifier: 'jindo-container-view:1,client-identifier:com.apple.chrono.WidgetRenderer-Activities,element-identifier:activity:75E64F17-E3F8-4EF5-ACA4-03CECFB1FF3F:0x1183e2f80'
+              Other, 0x115159900, {{76.7, 10.0}, {266.0, 52.0}}
+              Other, 0x1151597c0, {{86.7, 14.0}, {246.0, 36.7}}
+                Other, 0x115159680, {{86.7, 14.0}, {246.0, 36.7}}
+                  Other, 0x115159540, {{86.7, 14.0}, {246.0, 36.7}}
+                    Other, 0x115159400, {{86.7, 14.0}, {246.0, 36.7}}
+                      Other, 0x1151592c0, {{86.7, 14.0}, {246.0, 36.7}}, identifier: 'regular.view', label: 'Location Services, 46:28'
+                        Other, 0x115159040, {{86.7, 14.0}, {246.0, 36.7}}
+                          Other, 0x115da4000, {{22.7, 14.0}, {374.0, 160.0}}
+                            Other, 0x115da4140, {{22.7, 14.0}, {374.0, 160.0}}
+                              Other, 0x115da4280, {{22.7, 14.0}, {374.0, 160.0}}
+                                Other, 0x115da43c0, {{22.7, 14.0}, {374.0, 160.0}}
+                                  Other, 0x115da4500, {{86.7, 14.0}, {246.0, 36.7}}
+                                    Other, 0x115da4640, {{86.7, 14.0}, {27.0, 36.7}}
+                                      Other, 0x115da4780, {{86.7, 14.0}, {27.0, 36.7}}
+                                        Other, 0x115da48c0, {{86.7, 14.0}, {27.0, 36.7}}
+                                          Other, 0x115da4a00, {{64.0, -0.0}, {27.0, 36.7}}
+                                            Image, 0x115da4b40, {{93.7, 23.0}, {20.0, 18.7}}, label: 'Location Services'
+                                    Other, 0x115da4c80, {{263.7, 14.0}, {69.0, 36.7}}
+                                      Other, 0x115da4dc0, {{263.7, 14.0}, {69.0, 36.7}}
+                                        Other, 0x115da4f00, {{263.7, 14.0}, {69.0, 36.7}}
+                                          Other, 0x115da5040, {{241.0, -0.0}, {69.0, 36.7}}
+                                            StaticText, 0x115da5180, {{263.7, 23.7}, {62.0, 17.3}}, label: '46:33'
+                        Other, 0x115da52c0, {{86.7, 14.0}, {27.0, 36.7}}
+                          Other, 0x115da5400, {{86.7, 14.0}, {27.0, 36.7}}
+                            Other, 0x115da5540, {{86.7, 14.0}, {27.0, 36.7}}
+                        Other, 0x115da5680, {{86.7, 14.0}, {27.0, 36.7}}
+                          Other, 0x115da57c0, {{86.7, 14.0}, {27.0, 36.7}}
+                            Other, 0x115da5900, {{86.7, 14.0}, {27.0, 36.7}}
+                        Other, 0x115da5a40, {{263.7, 14.0}, {69.0, 36.7}}
+                          Other, 0x115da5b80, {{263.7, 14.0}, {69.0, 36.7}}
+                            Other, 0x115da5cc0, {{263.7, 14.0}, {69.0, 36.7}}
+          Other, 0x115da5e00, {{218.0, 28.0}, {9.0, 9.0}}
+    Window, 0x115da5f40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115da6080, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115da61c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115da6300, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115da6440, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da6580, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da66c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da6800, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da6940, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da6a80, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da6bc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da6d00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115da6e40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115da6f80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115da70c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da7200, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da7340, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115da7480, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115da75c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115da7700, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da7840, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115da7980, {{0.0, 0.0}, {402.0, 874.0}}
+    Window (Main), 0x115da7ac0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115da7c00, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x115da7d40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115da7e80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115db4000, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x115db4140, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115db4280, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115db43c0, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x115db4500, {{0.0, 0.0}, {134.0, 291.3}}
+      Other, 0x115db4640, {{0.0, 0.0}, {134.0, 291.3}}
+        Other, 0x115db4780, {{0.0, 0.0}, {134.0, 291.3}}
+    Window, 0x115db48c0, {{0.0, 0.0}, {402.0, 874.0}}
+      StatusBar, 0x115db4a00, {{0.0, 0.0}, {402.0, 54.0}}
+        Other, 0x115db4b40, {{0.0, 0.0}, {402.0, 54.0}}
+          Other, 0x115db4c80, {{0.0, 0.0}, {402.0, 54.0}}
+            StaticText, 0x115db4dc0, {{32.1, 22.9}, {34.5, 19.1}}, label: '7:39 PM'
+            Other, 0x115db4f00, {{346.2, 26.4}, {25.7, 12.2}}, label: '100% battery power'
+    Window, 0x115db5040, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115db5180, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x115db52c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115db5400, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x115db5540, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115db5680, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x115da97c0, pid: 2866, label: ' '
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x115db57c0, pid: 2866, label: ' '
+  }
