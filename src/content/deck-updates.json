@@ -1,5 +1,16 @@
 [
   {
+    "id": "r54-pay-page",
+    "title": "December 25, 2026: a payment page that keeps working",
+    "date": "2026-12-25",
+    "summary": "A payment page opened hours later still takes the payment, and nobody is asked to pay twice.",
+    "points": [
+      "Advertisers: a card form lasts about 50 minutes. A page opened later opens a new one under the same link, on the website and in the phone app. A payment that is with the bank reads as being...",
+      "Staff: when a card form does not open for a payer, Finance and the Admins get one To do for that payment.",
+      "Safety: only the health check and the two Google sign-in routes of the sign-in service are public (docs/changes/2026-12-25-auth-routes.md)."
+    ]
+  },
+  {
     "id": "r53-numbers-clear",
     "title": "December 25, 2026: numbers clear once somebody opened the thing",
     "date": null,
