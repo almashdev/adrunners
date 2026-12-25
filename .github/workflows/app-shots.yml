@@ -1,12 +1,10 @@
 name: app-shots
 
-# The real app on the iPhone, iPad and iPhone Duo Simulator, with a picture of every public screen (REQ-120). Started by hand, and
-# by a pull request that changes the app shell. The app reads saved pages (scripts/saved-site.mjs), never a live site.
+# The real app on the iPhone, iPad and iPhone Duo Simulator, with a picture of every public screen (REQ-120). Started by hand
+# after a change to the app: Macs are short, and a new push must not cancel a run that waits for one. The app reads saved pages (scripts/saved-site.mjs), never a live site.
 # Pictures: the app-shots branch, <run id>/<device>/. A Mac that GitHub drops after 15 minutes: run the failed jobs again.
 on:
   workflow_dispatch:
-  pull_request:
-    paths: [.github/workflows/app-shots.yml, apps/adrunners-native/App.tsx, apps/adrunners-native/src/Shell.tsx, apps/adrunners-native/package.json]
 
 permissions: { contents: write }
 concurrency: { group: 'app-shots-${{ github.ref }}', cancel-in-progress: true }
