@@ -95,13 +95,14 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   distributor_bank_verify: { call: 'admin_do', fields: ['id'] },
   payout_switch: { call: 'admin_do', fields: ['on'] },
   distributor_payout_cancel: { call: 'staff_do', fields: ['id', 'note', 'checked'] },
+  sign_doc_act: { call: 'staff_do', fields: ['id', 'what', 'note'] },
   bank_line_act: { call: 'staff_do', fields: ['id', 'what', 'pick', 'note'] },
   etransfer_act: { call: 'staff_do', fields: ['id', 'what', 'amount', 'note'] }
 };
 
 /** Money approved, sent or recorded (almash REQ-097): each of these needs the second sign-in step from the last 15 minutes.
  *  Who may do them is the database's rule (app.door); this only asks the person at the keyboard to prove it is still them. */
-export const MONEY_ACTIONS: ReadonlySet<string> = new Set(['refund_ask', 'refund_decide', 'refund_retry', 'refund_sent', 'payment_manual', 'held_payment_book', 'tip_manual', 'tip_no_distributor', 'tip_staff_paid',
+export const MONEY_ACTIONS: ReadonlySet<string> = new Set(['refund_ask', 'refund_decide', 'refund_retry', 'refund_sent', 'payment_manual', 'etransfer_act', 'held_payment_book', 'tip_manual', 'tip_no_distributor', 'tip_staff_paid',
   'distributor_payout_approve', 'distributor_payout_paid', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid']);
 /** Saving a distributor or a partner is a money action only when it changes where or how much they are paid. */
 const PAYEES: Record<string, { read: string; key: string }> = { distributor_save: { read: 'distributor', key: 'distributor' }, referral_partner_save: { read: 'referral_partner', key: 'partner' } };

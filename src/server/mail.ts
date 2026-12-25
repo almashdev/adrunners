@@ -16,12 +16,12 @@ const isMail = (m: unknown): m is Mail => !!m && typeof m === 'object' && typeof
 /** The words the partner, distributor and printer templates read, from the facts the database gave. */
 export function mailVars(m: Pick<Mail, 'code' | 'vars'>, origin: string): Record<string, string | undefined> {
   const v = m.vars, token = str(v.token), code = str(v.code), day = (k: string) => (str(v[k]) && /^\d{4}-\d{2}-\d{2}$/.test(String(v[k])) ? longDate(String(v[k])) : undefined);
-  const path = str(v.path), page = path?.startsWith('/') ? `${origin}${path}` : token ? `${origin}${m.code.startsWith('printer_') ? '/print-job/' : m.code.startsWith('distributor_route_') ? '/my-routes/' : m.code.startsWith('distributor_') ? '/my-statement/' : '/my-partner/'}${token}` : undefined;
+  const path = str(v.path), page = path?.startsWith('/') ? `${origin}${path}` : token ? `${origin}${m.code.startsWith('document_') ? '/sign/' : m.code.startsWith('printer_') ? '/print-job/' : m.code.startsWith('distributor_route_') ? '/my-routes/' : m.code.startsWith('distributor_') ? '/my-statement/' : '/my-partner/'}${token}` : undefined;
   return {
     name: str(v.name), business: str(v.business), items: str(v.items), code, message: str(v.message), rate: str(v.rate), reason: str(v.reason),
     amount: typeof v.amount_cents === 'number' ? dollarsCents(v.amount_cents) : undefined, paid_on: day('paid_on'), method: METHOD[str(v.method) ?? ''],
     first_drop_on: day('first_drop_on'), last_drop_on: day('last_drop_on'), drops: v.drops === 0 ? undefined : str(v.drops), tips: typeof v.tips_cents === 'number' && v.tips_cents !== 0 ? dollarsCents(v.tips_cents) : undefined, doors: typeof v.doors === 'number' ? v.doors.toLocaleString('en-CA') : str(v.doors),
-    number: str(v.number), what: str(v.what), answer: str(v.answer), due_on: day('due_on'), files: str(v.files), total: typeof v.total === 'number' ? v.total.toLocaleString('en-CA') : str(v.total),
+    number: str(v.number), title: str(v.title), what: str(v.what), answer: str(v.answer), due_on: day('due_on'), files: str(v.files), total: typeof v.total === 'number' ? v.total.toLocaleString('en-CA') : str(v.total),
     route: str(v.route), hood: str(v.hood), area: str(v.area), due: str(v.due_from) ? (v.due_from === v.due_to ? day('due_from') : `${day('due_from')} to ${day('due_to')}`) : undefined,
     link: code ? `${origin}/r/${code}` : undefined, url: page ?? `${origin}/partners`
   };

@@ -118,6 +118,7 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 1. **Promo codes**: type the code, what it gives, a percent or dollars off, the last day and the most uses, then **Make the code**. **Switch off** stops a code at once; paid slots keep their discount.
 2. The advertising terms advertisers sign are a published version that never changes. A new version needs the lawyer's text: ask Claude to publish it and to change the terms version in Settings. Signed copies stay with the version signed.
 3. Payment limits: Finance can record up to $5,000 per payment made another way and an Admin up to $20,000. Owners have no limit.
+4. **Days a link to sign a document works** in Settings (14 when you start, 90 at most) sets how long the link in a **Documents to sign** email opens. You see every document there, for all desks. The steps are in the staff guide.
 
 ## Publish updated terms {#terms}
 > blurb: One click for every advertiser or every staff member, logged.

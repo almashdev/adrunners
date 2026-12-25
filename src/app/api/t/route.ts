@@ -9,7 +9,7 @@ import { clientIp, crossSite, readJson } from '@/server/request';
 export const dynamic = 'force-dynamic';
 // The first-party beacon. No cookie and no address stored: the visitor key is a salted hash that changes every day.
 // The Live map (kit live-map) hears of the visit too: a page opened, still open (every 45 seconds) and closed.
-const SKIP = /^\/(sign-up|reset-password|auth|pay|r|my-request|my-partner|my-statement|my-routes|print-job|review|waitlist|notifications|q|unsubscribe)(\/|$)/i;
+const SKIP = /^\/(sign-up|reset-password|auth|pay|r|my-request|my-partner|my-statement|my-routes|print-job|sign|review|waitlist|notifications|q|unsubscribe)(\/|$)/i;
 const KINDS = new Set(['page', 'calculator', 'estimate_open', 'form_start', 'form_sent', 'call', 'email', 'area', 'run_pick']);
 export async function POST(req: Request) {
   const done = new Response(null, { status: 204 });

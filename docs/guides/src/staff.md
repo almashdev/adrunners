@@ -248,6 +248,21 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 6. With Pro, type your domain and press **Save the domain**. Add the two records it shows where you bought the domain. We check every few minutes, and the page opens there when both are in place.
 7. When an Admin takes your page down, the reason is on **My page**. Fix it and ask for the page to be allowed again.
 
+## Documents to sign (Sales, Operations and Admin) {#documents}
+> blurb: Send a PDF, get it back filled in and signed.
+
+Open **Records**, then **Documents to sign**. Sales send to advertisers, Operations to distributors and print partners. Both can also send to a name and an email.
+
+1. Pick the PDF (up to 15 MB and 60 pages), check the title, and find who signs. Press **Upload and find the places**.
+2. The tool marks the places it found: form fields, lines to fill in, signature, date. Check each one. Drag a place to move it, drag its corner to size it, or press **Add** for a new one.
+3. Press a place to say who fills it in. Green places are ours: write the value before you send. The name, the date and the initials fill themselves in when the person signs.
+4. If someone must act once it is signed, write it under **What we must do once it is signed**. It becomes a To do. Leave it empty if nobody must act.
+5. Press **Send to be signed**. The person gets an email with a private link, fills in their places and signs on a phone or a computer.
+
+The list shows **Sent**, **Opened**, **Signed**, **Withdrawn** or **Link expired**. On the page of a document you can send one reminder a day, copy the link, or withdraw it. A withdrawn link stops at once. To change a document that is sent, withdraw it, then press **Change it and send again**.
+
+Both sides get the signed PDF. Its last page is the certificate: who signed, when and how. Nobody can change or delete a signed document. In the phone app you see the list, remind, withdraw and open the signed PDF.
+
 ## Your To-dos {#todos}
 > blurb: Automatic and your own.
 

@@ -9,10 +9,10 @@ create temp table cat as
    where c ~ '^[a-z][a-z0-9_]+: \{';
 select test.ok('the catalogue is read', (select count(*) from cat) >= 60);
 select test.eq('every catalogued email names its recipient', (select string_agg(code, ', ') from cat where rcpt is null), null::text);
--- a recipient is a person the database keeps: an advertiser (and their account), a staff member, a distributor, a referral partner or a print partner
+-- a recipient is a person the database keeps: an advertiser (and their account), a staff member, a distributor, a referral partner, a print partner or the signer of a document
 select test.eq('every recipient is a person the database knows', (select string_agg(code || ' (' || rcpt || ')', ', ') from cat
   where to_regclass(case rcpt when 'advertiser' then 'app.advertiser' when 'account' then 'app.advertiser' when 'staff' then 'app.staff'
-    when 'distributor' then 'app.distributor' when 'partner' then 'app.referral_partner' when 'supplier' then 'app.supplier' end) is null), null::text);
+    when 'distributor' then 'app.distributor' when 'partner' then 'app.referral_partner' when 'supplier' then 'app.supplier' when 'signer' then 'app.sign_doc' end) is null), null::text);
 select test.eq('every email leaves on a channel the outbox sends', (select string_agg(code || ' (' || coalesce(category, 'none') || ')', ', ') from cat
   where category is null or position(quote_literal(category) in (select pg_get_constraintdef(oid) from pg_constraint where conname = 'notification_outbox_category_check')) = 0), null::text);
 select test.eq('staff emails are only staff mail', (select string_agg(code, ', ') from cat where (rcpt = 'staff') <> (category = 'staff')), null::text);

@@ -96,6 +96,10 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
 | `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0095) | yes |
 | `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0095) | yes |
+| `document_to_sign` | signer | transactional | Staff send a document to be signed (0110) | yes |
+| `document_reminder` | signer | transactional | Staff remind the signer of a document (once a day at most, 0110) | yes |
+| `document_signed` | signer | transactional | The signed copy of a document is ready: sent to the person who signed (0110) | yes |
+| `staff_document_signed` | staff | staff | The signed copy of a document is ready: sent to the staff member who made it (0110) | yes |
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |

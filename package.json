@@ -9,7 +9,7 @@
   "scripts": {
     "predev": "npm run -s prebuild",
     "dev": "next dev --port 3104",
-    "prebuild": "node node_modules/@almash/kit/bin/live-map-assets.mjs public",
+    "prebuild": "node node_modules/@almash/kit/bin/live-map-assets.mjs public && node scripts/vendor-pdfjs.mjs",
     "build": "next build",
     "start": "next start --port 3104",
     "typecheck": "tsc --noEmit",
@@ -56,6 +56,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.4.6",
+    "pdfjs-dist": "4.10.38",
     "postcss": "^8.5",
     "tailwindcss": "^4.2.0",
     "tw-animate-css": "1.3.3",

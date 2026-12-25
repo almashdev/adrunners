@@ -6,6 +6,7 @@
   "/my-partner/[token]": "ReferralPartner",
   "/my-statement/[token]": "DistributorStatement",
   "/print-job/[token]": "PrintJob",
+  "/sign/[token]": "none: the private link in an email opens in the phone's browser, like the other links that people without the app get; the signer needs no app",
   "/my-routes": "DistributorRoutesHome",
   "/my-routes/[token]": "DistributorRoutes"
 }

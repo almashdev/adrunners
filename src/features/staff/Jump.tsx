@@ -6,7 +6,7 @@ import { Search } from 'lucide-react'
 import { NAV } from './nav'
 
 interface Hit { kind: string; title: string; detail: string | null; url: string }
-const KIND: Record<string, string> = { page: 'Page', booking: 'Slot request', advertiser: 'Advertiser', run: 'Run' }
+const KIND: Record<string, string> = { page: 'Page', booking: 'Slot request', advertiser: 'Advertiser', run: 'Run', document: 'Document' }
 
 /** Search for staff: a page of the menu, a booking number, a business, a person or an area. "/" or Ctrl+K puts the cursor in it. */
 export function Jump({ pages }: { pages: Array<{ href: string; label: string; group: string }> }) {
