@@ -2,7 +2,7 @@ import { renderEmail, type Block, type Rendered } from './theme';
 
 // The email catalogue: one entry per moment, each with its trigger, who gets it and its category.
 // Codes follow the platform's shared catalogue naming, with AdRunners nouns (advertiser_*, staff_*, account_*).
-export interface Site { origin: string; supportEmail: string; phone?: string; prefsUrl?: string }
+export interface Site { origin: string; supportEmail: string; phone?: string; mailAddress?: string; prefsUrl?: string }
 export type Category = 'transactional' | 'marketing' | 'staff';
 export interface Built extends Rendered { subject: string; category: Category }
 type Vars = Record<string, string | undefined>;

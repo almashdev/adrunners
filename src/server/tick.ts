@@ -17,7 +17,7 @@ import { runDocumentJobs } from './documents';
 import { clearSignFiles } from './sign-doc';
 import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
-import { ownAddress, setting } from '@/lib/site-types';
+import { ownAddress, emailSite, setting } from '@/lib/site-types';
 import { torontoOffset } from '@/lib/toronto';
 import { sendLedgerNotices } from './ledger';
 import { sendNotifyDigests } from './choices';
@@ -75,7 +75,7 @@ const jobs: Job[] = [
     if (!w.count || !w.to) return;
     const site = await siteData();
     const origin = setting(site, 'site_origin');
-    const mail = buildEmail('staff_request_waiting', { count: String(w.count), oldest: `${w.oldest_hours} hours`, url: `${origin}/staff/bookings` }, { origin, supportEmail: setting(site, 'support_email') });
+    const mail = buildEmail('staff_request_waiting', { count: String(w.count), oldest: `${w.oldest_hours} hours`, url: `${origin}/staff/bookings` }, emailSite(site));
     await rpc('email_queue', { p_to: w.to, p_code: 'staff_request_waiting', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `waiting:${now.toISOString().slice(0, 10)}` });
   } },
   // reference platform release 50 port (0045): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
@@ -94,7 +94,7 @@ export async function sendAdminDigests(): Promise<number> {
     const m = adminDigest(d.lines, `${origin}/staff`);
     try {
       const mail = buildEmail('admin_digest', { name: d.name ?? '', count: String(d.lines.reduce((t, l) => t + (l.times ?? 1), 0)), lines: m.items.map((i) => `${i.line}${i.more ? ` (and ${i.more} more like it)` : ''}`).join('\n'), url: `${origin}/staff/settings` },
-        { origin, supportEmail: setting(site, 'support_email') });
+        emailSite(site));
       await rpc('email_queue', { p_to: d.email, p_code: 'admin_digest', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `admin_digest:${d.staff_id}:${Math.max(...m.ids)}` });
       await rpc('admin_digest_sent', { p_staff: d.staff_id, p_ids: m.ids });
     } catch (e) { console.error(`admin digest ${d.staff_id} failed: ${e instanceof Error ? e.name : 'error'}`); }

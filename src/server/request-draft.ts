@@ -2,7 +2,7 @@ import 'server-only';
 import { addressKey, LIMITS } from '@almash/kit/security';
 import { buildEmail } from '@/emails/catalogue';
 import { env } from '@/lib/env';
-import { setting } from '@/lib/site-types';
+import { emailSite, setting } from '@/lib/site-types';
 import { prefsLink } from './capture';
 import { rpc } from './db';
 import { clientIp, crossSite, json, readJson } from './request';
@@ -36,7 +36,7 @@ export async function sendDraftReminders(): Promise<{ sent: number }> {
     if (d.run_id) q.set('run', d.run_id);
     if (d.promo) q.set('promo', d.promo);
     const area = site.areas.find((a) => a.slug === d.area)?.name;
-    const mail = buildEmail('advertiser_continue_request', { name: d.name ?? undefined, area, url: `${origin}/request${q.size ? `?${q}` : ''}` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: await prefsLink('advertiser_continue_request', d.email, origin) });
+    const mail = buildEmail('advertiser_continue_request', { name: d.name ?? undefined, area, url: `${origin}/request${q.size ? `?${q}` : ''}` }, emailSite(site, await prefsLink('advertiser_continue_request', d.email, origin)));
     await rpc('email_queue', { p_to: d.email, p_code: 'advertiser_continue_request', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `draft:${d.id}` });
     await rpc('request_draft_sent', { p_id: d.id });
   }

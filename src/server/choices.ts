@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { buildEmail } from '@/emails/catalogue';
 import { NOTICE_TITLE } from '@/emails/catalogue';
-import { setting } from '@/lib/site-types';
+import { emailSite, setting } from '@/lib/site-types';
 import { prefsLink } from './capture';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
@@ -23,7 +23,7 @@ export async function sendNotifyDigests(now = new Date()): Promise<{ digests: nu
     const lines = d.items.map((i) => `${(NOTICE_TITLE as Record<string, string>)[i.code] ?? 'An update'}|${i.number ?? ''}`).join('\n');
     const token = await rpc<string | null>('notify_token', { p_audience: 'advertiser', p_email: d.to });
     const mail = buildEmail('advertiser_digest', { cadence: d.cadence, lines, url: `${origin}/account` },
-      { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: token ? `${origin}/notifications/${token}` : undefined });
+      emailSite(site, token ? `${origin}/notifications/${token}` : undefined));
     await rpc('email_queue', { p_to: d.to, p_code: 'advertiser_digest', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `digest:${d.who}:${d.day}` });
   }
   return { digests: due.length };
@@ -35,7 +35,7 @@ export async function queueTermsEmails(audience: 'advertiser' | 'staff', version
   const origin = setting(site, 'site_origin');
   const code = audience === 'staff' ? 'staff_terms_updated' : 'advertiser_terms_updated';
   for (const to of emails) {
-    const mail = buildEmail(code, { summary, url: `${origin}/terms` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: await prefsLink(code, to, origin) });
+    const mail = buildEmail(code, { summary, url: `${origin}/terms` }, emailSite(site, await prefsLink(code, to, origin)));
     await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `terms:${audience}:${version}:${to}` });
   }
 }
@@ -69,7 +69,7 @@ export async function remindDetailsAs(s: DoorStaff, id: string, subject: 'advert
     try {
       const site = await siteData();
       const origin = setting(site, 'site_origin');
-      const mail = buildEmail('advertiser_data_check', { name: r.name, items: r.items.join('\n'), url: `${origin}/account` }, { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: await prefsLink('advertiser_data_check', r.to, origin) });
+      const mail = buildEmail('advertiser_data_check', { name: r.name, items: r.items.join('\n'), url: `${origin}/account` }, emailSite(site, await prefsLink('advertiser_data_check', r.to, origin)));
       queued = await rpc<string | null>('email_queue', { p_to: r.to, p_code: 'advertiser_data_check', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `datacheck:${createHash('sha256').update(r.to).digest('hex').slice(0, 16)}:${r.day}` });
     } catch {
       await undoReminder(s, id, subject);

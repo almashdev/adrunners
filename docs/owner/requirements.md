@@ -354,3 +354,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "It should be the best version of itself, not just an MVP"
 - Rule: a Lock Screen is public: no name, address or amount on the widget or the card. A tap opens the page it is about.
 - Done when: merged, deployed, and the Simulator pictures show the widget, the card, the Dynamic Island and the icon menu with data.
+
+### REQ-130 Our mailing address in every email (platform REQ-130)
+- Status: in progress
+- Proof: db/migrations/0118_mail_address.sql; src/lib/site-types.ts (emailSite); src/emails/theme.ts
+- Test: tests/unit/emails.test.ts
+- Asked: Dec 25 2026 (owner, via another thread)
+- Owner: every Almash build can use the one mailing address he named (the address itself is not written here: this repository is public)
+- Rule: the address is a setting, never in the repository. It stands at the foot of every email to people outside the team. It turns no email on.
+- Done when: merged, deployed, and the setting is stored on the server.

@@ -38,7 +38,7 @@ test('every link the app claims opens its page, with its token kept', () => {
   assert.deepEqual(resolveRoute(statePath('/investor/in/tok_1-2')!, site).params, { token: 'tok_1-2' });
   assert.equal(statePath('/app/staff-callback?code=x'), null);
   assert.equal(statePath('/app/account-callback?error=closed'), null);
-  assert.equal(statePath('/'), null);
+  assert.equal(statePath('/'), '/');
 });
 test('a staff list keeps its own records beside it, and nothing else', () => {
   const T: Table = { '/staff': 'A', '/staff/bookings': 'B', '/staff/bookings/[id]': 'C', '/staff/leads': 'D', '/staff/print': 'E', '/staff/print/[id]': 'F', '/staff/print/partners': 'G', '/areas': 'PageScreen', '/areas/[slug]': 'PageScreen', '/staff/todos': 'H' };

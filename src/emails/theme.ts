@@ -23,7 +23,7 @@ export type Block =
 export interface EmailInput {
   /** the line shown in the inbox list after the subject */ preheader: string;
   heading: string; blocks: Block[];
-  site: { origin: string; supportEmail: string; phone?: string; /** the person's own link to their email choices */ prefsUrl?: string };
+  site: { origin: string; supportEmail: string; phone?: string; /** our mailing address, from Settings */ mailAddress?: string; /** the person's own link to their email choices */ prefsUrl?: string };
   /** one line at the foot: why this person gets this email */ why?: string;
   /** marketing emails must carry it; transactional ones never do */ unsubscribeUrl?: string;
   /** staff emails are plain: no hero, no marketing footer */ staff?: boolean;
@@ -55,6 +55,7 @@ export function renderEmail(e: EmailInput): Rendered {
   const footer = [
     ...(e.why ? [e.why] : []),
     ...(e.staff ? [] : [`${BRAND.name}. Door hanger printing and distribution in the Greater Toronto Area.`,
+      ...(e.site.mailAddress ? [`${BRAND.name}, ${e.site.mailAddress}`] : []),
       `Questions? Reply to this email or write to ${e.site.supportEmail}${e.site.phone ? `, or call ${e.site.phone}` : ''}.`])
   ];
   const link = (url: string, label: string) => `<a class="l" href="${safeUrl(url)}" style="color:${BRAND.blueDark}">${esc(label)}</a>`;

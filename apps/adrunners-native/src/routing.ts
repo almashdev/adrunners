@@ -49,11 +49,11 @@ export const isList = (path: string, table: Table): boolean => {
 /** An address that leaves the app (another site, a phone number, a mail address), or null for a site path. */
 export const outside = (href: string): string | null => (/^(https?:|tel:|mailto:|sms:)/.test(href) ? href : null);
 
-/** The screen path of a link that opened the app, or null when it opens the app's start: the home page, and the return of a browser sign-in (src/browser-signin.ts reads those itself). */
+/** The screen path of a link that opened the app, "/" for the app's start, or null for the return of a browser sign-in (src/browser-signin.ts reads those itself). */
 export function statePath(p: string): string | null {
   const path = (p.split('#')[0] || '/').replace(/^(?!\/)/, '/');
   const bare = path.split('?')[0]!;
   if (bare === '/app/staff-callback' || bare === '/app/account-callback') return null;
-  if (bare === '/' || bare === '') return p.includes('#') ? `/#${p.split('#')[1]}` : null;
+  if (bare === '/' || bare === '') return p.includes('#') ? `/#${p.split('#')[1]}` : '/';
   return p.includes('#') ? `${path}#${p.split('#')[1]}` : path;
 }

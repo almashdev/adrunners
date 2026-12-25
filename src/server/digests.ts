@@ -1,7 +1,7 @@
 import 'server-only';
 import { isoDay } from '@almash/kit/time';
 import { buildEmail } from '@/emails/catalogue';
-import { setting } from '@/lib/site-types';
+import { emailSite, setting } from '@/lib/site-types';
 import { rpc } from './db';
 import { siteData } from './site';
 
@@ -23,7 +23,7 @@ export async function sendDigests(kind: 'morning' | 'eod', now: Date): Promise<{
     if (!(await rpc<boolean>('notify_allows', { p_audience: 'staff', p_code: kind === 'morning' ? 'staff_digest_morning' : 'staff_digest_eod_admin', p_to: d.email, p_channel: 'email' }))) continue;
     const code = kind === 'morning' ? 'staff_digest_morning' : 'staff_digest_eod_admin';
     const mail = buildEmail(code, { name: d.name ?? '', role: ROLE[d.role] ?? d.role, lines: d.lines.map((l) => `${l.label}|${l.count}`).join('\n'), url: `${origin}/staff` },
-      { origin, supportEmail: setting(site, 'support_email') });
+      emailSite(site));
     await rpc('email_queue', { p_to: d.email, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `${code}:${d.staff_id}:${day}` });
     sent += 1;
   }

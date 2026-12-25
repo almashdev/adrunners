@@ -5,7 +5,7 @@ import { readPageRef } from '@almash/kit/personal-page/model';
 import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
 import { env } from '@/lib/env';
 import { estimate, rateCard, type EstimateConfig, type EstimateTab } from '@/lib/pricing';
-import { setting, type SiteData } from '@/lib/site-types';
+import { emailSite, setting, type SiteData } from '@/lib/site-types';
 import { rpc, Refusal } from './db';
 import { isPerson } from './person';
 import { clientIp, crossSite, json, readJson } from './request';
@@ -44,7 +44,7 @@ export async function prefsLink(code: EmailCode, to: string, origin: string): Pr
   return t ? `${origin}/notifications/${t}` : undefined;
 }
 export async function queue(code: EmailCode, to: string, vars: Record<string, string | undefined>, site: SiteData, dedupe: string) {
-  const mail = buildEmail(code, vars, { origin: setting(site, 'site_origin'), supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined, prefsUrl: await prefsLink(code, to, setting(site, 'site_origin')) });
+  const mail = buildEmail(code, vars, emailSite(site, await prefsLink(code, to, setting(site, 'site_origin'))));
   await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
 }
 

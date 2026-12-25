@@ -35,7 +35,7 @@ const S = createNativeStackNavigator<Stack>();
 // Links from emails, texts and the web (universal links and app links) open the matching native screen for any site path.
 const linking: LinkingOptions<Stack> = {
   prefixes: [BRAND.site, `${BRAND.scheme}://`, Linking.createURL('/')],
-  getStateFromPath: (p) => { const path = statePath(p); return path === null ? undefined : ({ routes: [{ name: 'Portal' }, { name: 'Route', params: { path } }] } as never); },
+  getStateFromPath: (p) => { const path = statePath(p); return path === null ? undefined : path === '/' ? ({ routes: [{ name: 'Portal' }] } as never) : ({ routes: [{ name: 'Portal' }, { name: 'Route', params: { path } }] } as never); },
   getPathFromState: () => '/'
 };
 
