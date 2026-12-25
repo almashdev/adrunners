@@ -21,6 +21,8 @@ select app.chat_visitor_message(:'un_tok', 'Can I get a run next week?');
 select app.chat_handoff(:'un_tok', 'asked for a person');
 create temp table un2 as select app.door(test.id('staff:un_sal'), 'aal2', 'staff_read', 'unanswered', '{}') r;
 select test.eq('a chat waiting for a person is listed with what the visitor said', (select x ->> 'preview' from un2, jsonb_array_elements(r -> 'rows') x where x ->> 'kind' = 'chat' and x ->> 'preview' = 'Can I get a run next week?'), 'Can I get a run next week?');
+select app.chat_visitor_message(:'un_tok', repeat('A long question. ', 12));
+select test.eq('a long message ends in three dots', (select x ->> 'preview' ~ '^A long question.{100,}[^ ][.]{3}$' and length(x ->> 'preview') <= 140 from jsonb_array_elements(app.door(test.id('staff:un_sal'), 'aal2', 'staff_read', 'unanswered', '{}') -> 'rows') x where x ->> 'kind' = 'chat' and x ->> 'preview' like 'A long%'), true);
 select test.eq('and it opens the live chat page', (select x ->> 'url' from un2, jsonb_array_elements(r -> 'rows') x where x ->> 'kind' = 'chat' limit 1), '/staff/chat');
 -- leave the chat tables empty for the next file
 delete from app.chat_conversation where visitor_id = '00000000-0000-4000-8000-0000000000d1';

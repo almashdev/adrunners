@@ -14,7 +14,7 @@ export function StaffAdvertisers({ path }: RouteProps) {
   return (
     <StaffGate path="/staff/advertisers">{() => (
       <StaffList<Row> title="Advertisers" sub="Open an advertiser to see their account the way they see it (read only), or merge a duplicate (Admin)." load={() => staffApi.read<Row[]>('advertisers', { q: '' })} rowKey={(r) => r.id}
-        row={(a) => ({ title: advertiserName(a), detail: `${a.contact_name ?? ''}${a.email ? `, ${a.email}` : ''}. ${a.bookings} slot requests. ${a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'}`, trailing: when(a.created_at) })}
+        row={(a) => ({ title: advertiserName(a), detail: `${a.contact_name ?? ''}${a.email ? `, ${a.email}` : ''}. ${a.bookings} slot request${a.bookings === 1 ? '' : 's'}. ${a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'}`, trailing: when(a.created_at) })}
         filters={[{ id: 'acct', label: 'Has an account', test: (a) => a.has_account && !a.blocked }, { id: 'none', label: 'No account', test: (a) => !a.has_account }, { id: 'closed', label: 'Closed', test: (a) => a.blocked }]}
         onOpen={(a) => go(`/staff/advertisers/${a.id}`)} empty={{ title: 'No advertisers match.' }} />
     )}</StaffGate>
