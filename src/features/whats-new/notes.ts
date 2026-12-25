@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-delivery-only', date: '2026-12-25', summary: 'A request says if we print it, or if the customer brings printed pieces.',
+    items: [
+      'The request form asks "Print and deliver" or "Delivery only", and saves the price it showed.',
+      'A slot marked "Brings printed pieces" has no artwork and no proof. Count the pieces when they arrive, then press Their pieces are here.',
+      'New pages for every offer: printing, delivery, or both, for door hangers and flyers. Toronto has a delivery page.',
+      'New Academy lessons: your agent, repeat savings, delivery only, results, the live map, closed payment links and tips.'
+    ] },
   { release: 'p2026-12-25', date: '2026-12-25', summary: 'A tidier portal, a run calendar and print orders.',
     items: [
       'The menu has up to seven groups with a number for what waits. Search finds a booking number, a business or a page.',
