@@ -7,7 +7,7 @@ import { day, Panel, when } from './ui'
 // The money parts of a slot booking (0095, 0096): money that came in on a closed payment link, the refund of any one
 // payment, a refund that a person sends by hand, and tips.
 export interface MoneyPayment { id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; created_at: string }
-export interface Held { payment_id: string; cents: number; at: string }
+export interface Held { payment_id: string; cents: number; at: string; booked: boolean }
 export interface HandRefund { id: string; amount_cents: number; status: string; by_hand: boolean }
 export interface Tips { can: boolean; rows: Array<{ id: string; reference: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number } | null; shares: Array<{ name: string; cents: number }> }> }
 export const METHODS: Array<[string, string]> = [['etransfer', 'e-Transfer'], ['cheque', 'Cheque'], ['cash', 'Cash'], ['bank', 'Bank transfer'], ['other', 'Another way']]
@@ -19,8 +19,8 @@ export function HeldMoney({ id, held, can }: { id: string; held: Held[]; can: bo
   if (!held.length) return null
   return (
     <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-black" data-testid="held-money">
-      {held.map((h) => <p key={h.payment_id}><b>{dollarsCents(h.cents)}</b> came in {when(h.at)} on a payment link that was already closed. The slot is not booked.</p>)}
-      {can ? <><p className="mt-1 text-mid">Book the slot with it when it is paid in full, or refund it below.</p><Act action="held_payment_book" hidden={{ id }} label="Book the slot with this money" className="mt-2" /></> : <p className="mt-1 text-mid">Finance books the slot with it or sends it back.</p>}
+      {held.map((h) => <p key={h.payment_id}><b>{dollarsCents(h.cents)}</b> came in {when(h.at)} on a payment link that was already closed. {h.booked ? 'The slot is booked with other money, so this goes back.' : 'The slot is not booked.'}</p>)}
+      {held.every((h) => h.booked) ? <p className="mt-1 text-mid">{can ? 'Refund it below.' : 'Finance sends it back.'}</p> : can ? <><p className="mt-1 text-mid">Book the slot with it when it is paid in full, or refund it below.</p><Act action="held_payment_book" hidden={{ id }} label="Book the slot with this money" className="mt-2" /></> : <p className="mt-1 text-mid">Finance books the slot with it or sends it back.</p>}
     </div>
   )
 }
@@ -52,6 +52,17 @@ export function HandRefunds({ refunds, admin }: { refunds: HandRefund[]; admin: 
             {field(`sent_how_${a.id}`, 'How it was sent', <select id={`sent_how_${a.id}`} name="method" className={sinput}>{METHODS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>)}
             {field(`sent_ref_${a.id}`, 'Reference', <input id={`sent_ref_${a.id}`} name="reference" maxLength={120} className={sinput} />)}
           </Act>) : <p className="mt-1 text-xs text-mid">An Admin sends it and records it here.</p>}
+      </div>))}</>
+  )
+}
+
+/** A card refund the provider did not answer: sent again with the same key, so it is made once at most. */
+export function OpenRefunds({ refunds }: { refunds: HandRefund[] }) {
+  return (
+    <>{refunds.filter((a) => !a.by_hand && a.status === 'approved').map((a) => (
+      <div key={a.id} className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3" data-testid="open-refund">
+        <p className="text-sm text-black">The payment provider has not confirmed the refund of <b>{dollarsCents(a.amount_cents)}</b>.</p>
+        <RefundForm action="refund_retry" hidden={{ id: a.id }} label="Try the refund again" quiet className="mt-2" />
       </div>))}</>
   )
 }

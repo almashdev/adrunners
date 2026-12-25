@@ -7,7 +7,7 @@ import { Act } from '@/features/staff/Act'
 import { sbtn, sinput } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
-import { HandRefunds, HeldMoney, METHODS, RefundPayment, refundable, Salesperson, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
+import { HandRefunds, OpenRefunds, HeldMoney, METHODS, RefundPayment, refundable, Salesperson, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
 import { dollarsCents } from '@/lib/money'
 import { bookingNext, bookingSteps, BOOKING_TABS, suggestedPrice, type BookingTab } from '@/features/staff/booking-next'
 import { Tabs } from '@/features/staff/Tabs'
@@ -94,6 +94,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {b.money.payments.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="payments">{b.money.payments.map((y) => <li key={y.id} className="py-2"><p className="text-black">{dollarsCents(y.amount_cents)}, {PAY_WORD[y.status] ?? y.status}{y.card ? `, ${y.card}` : ''}{y.refunded_cents ? `, refunded ${dollarsCents(y.refunded_cents)}` : ''}</p><p className="text-xs text-mid">{when(y.created_at)}{y.error ? `: ${y.error}` : ''}</p></li>)}</ul>}
             {b.money.refunds.length > 0 && <ul className="mt-3 space-y-1 text-sm text-mid">{b.money.refunds.map((a) => <li key={a.id}>Refund {dollarsCents(a.amount_cents)}: {REFUND_WORD[a.status] ?? a.status}, asked by {a.asked_by ?? 'staff'} ({a.reason})</li>)}</ul>}
             <HandRefunds refunds={b.money.refunds} admin={staff.role === 'admin'} />
+            {(staff.role === 'finance' || staff.role === 'admin') && <OpenRefunds refunds={b.money.refunds} />}
             {(staff.role === 'finance' || staff.role === 'admin') && <RefundPayment id={b.id} payments={refundable(b.money.payments)} limit={b.money.refund_limit_cents} />}
             {(staff.role === 'finance' || staff.role === 'admin') && b.money.quote_cents && b.money.balance_cents > 0 && b.status !== 'cancelled' && (
               <Act action="payment_manual" hidden={{ id: b.id }} label="Record the payment" className="mt-4 space-y-2 border-t border-border pt-4">

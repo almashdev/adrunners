@@ -144,16 +144,21 @@ export async function runAct(staff: DoorStaff, name: string, form: Fields): Prom
   }
 }
 
+/** A lost connection, a timeout or a fault on the provider's side: nobody knows what happened to the request. */
+export const noAnswer = (e: unknown): boolean => {
+  const x = e as { name?: string; status?: number } | null, s = x?.status;
+  return typeof s === 'number' ? s >= 500 || s === 408 || s === 409 || s === 429 : ['TypeError', 'AbortError', 'TimeoutError'].includes(x?.name ?? '');
+};
 interface Ready { ready: boolean; declined?: boolean; by_hand?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
 
 /** Refunds: Finance or an Admin asks (within the Finance limit it goes at once); above the limit an Admin who did not
  *  ask approves. The database decides who may and how much; then the processor is asked and its answer recorded. */
 export async function runRefund(staff: DoorStaff, form: Fields): Promise<ActState> {
-  const decide = form.get('_action') === 'refund_decide';
-  const p = decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true' }
+  const act = String(form.get('_action') ?? ''), decide = act === 'refund_decide', again = act === 'refund_retry';
+  const p = again ? { id: String(form.get('id') ?? '') } : decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true' }
     : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
   let r: Ready;
-  try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : 'refund_ask', p); }
+  try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : again ? 'refund_retry' : 'refund_ask', p); }
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
   revalidatePath('/staff', 'layout');
   if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : r.by_hand ? 'This was paid by hand, so an Admin sends the money back and records it here. The To do is made.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
@@ -163,9 +168,11 @@ export async function runRefund(staff: DoorStaff, form: Fields): Promise<ActStat
     await rpc('refund_result', { p: { id: r.ask_id, ok: out.status !== 'failed' && out.status !== 'canceled', error: out.failureReason } });
     revalidatePath('/staff', 'layout');
     return out.status === 'failed' || out.status === 'canceled' ? { ok: false, message: 'The payment provider refused the refund. Nothing was refunded.' } : { ok: true, message: 'Refund sent. The advertiser is emailed.' };
-  } catch {
-    await rpc('refund_result', { p: { id: r.ask_id, ok: false, error: 'The payment provider did not answer.' } }).catch(() => undefined);
-    return { ok: false, message: 'The payment provider did not answer, so nothing was refunded. Ask again in a moment.' };
+  } catch (e) {
+    // no answer is not a refusal: the money may be on its way, so the ask stays open and is sent again with the same key
+    if (noAnswer(e)) return { ok: false, message: 'The payment provider did not answer, so this refund may have gone out. Press Try the refund again: it is never made twice.' };
+    await rpc('refund_result', { p: { id: r.ask_id, ok: false, error: 'The payment provider refused it.' } }).catch(() => undefined);
+    return { ok: false, message: 'The payment provider refused the refund. Nothing was refunded.' };
   }
 }
 

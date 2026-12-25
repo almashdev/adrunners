@@ -13,7 +13,7 @@ export interface ReferralPage { kind: 'referral'; tag: string; title: string; le
   referralsHeading: string; noReferrals: string; head: string[]; rows: Array<{ who: string; month: string; state: string; fee: string }>; paidHeading: string; payouts: string[] }
 export interface DistributorPage { kind: 'distributor'; tag: string; title: string; lead: string; tiles: Tile[]; dropsHeading: string; noDrops: string; head: string[];
   drops: Array<{ date: string; area: string; doors: string; rate: string; amount: string; state: string }>; paidHeading: string; payouts: string[]; tipsHeading?: string; tipsIntro?: string; tips?: string[];
-  bankHeading: string; bankIntro: string; bankHelp: string; bankSaved: string; bankOnFile: string | null; mismatch: string }
+  bankHeading: string; bankIntro: string; bankHelp: string; bankAsk?: string | null; bankSaved: string; bankOnFile: string | null; mismatch: string }
 /** The printer's page of one order (src/features/mobile/partner-views.ts printView). */
 export interface PrintPage { kind: 'printer'; tag: string; title: string; lead: string; step: 'accept' | 'wait' | 'print' | 'ship' | 'done' | 'cancelled'; cancelled: boolean; nextHeading: string; status: string | null; acceptHelp: string; late: string; price: string | null;
   initial: { cost: string; ready_on: string; note: string }; filesHeading: string; paper: string | null; lines: Array<{ label: string; spec: string; quantity: string; file: string | null; file_name: string; file_size: string | null }>; deliverHeading: string; deliverTo: string | null; note: string | null }

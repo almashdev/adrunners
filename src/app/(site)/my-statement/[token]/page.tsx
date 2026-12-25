@@ -9,7 +9,7 @@ import { rpc } from '@/server/db'
 
 export const metadata = meta({ title: 'Your Distributor Statement', description: 'Your AdRunners distributor statement: every confirmed drop with its doors, rate and amount, and each payment sent to you.', path: '/my-statement', noindex: true })
 
-interface Portal { tips: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
+interface Portal { bank_link: boolean; tips: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
   drops: Array<{ drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; status: string; run_date: string | null; area: string | null }>
   payouts: Array<{ paid_on: string; amount_cents: number; method: string; first_drop_on: string; last_drop_on: string }> }
 interface Bank { holder: string; last4: string; verified: boolean }
@@ -46,7 +46,7 @@ export default async function DistributorStatement({ params, searchParams }: { p
           {bank && <p className="mt-2 text-black" data-testid="bank-on-file">{bankOnFile(bank)}</p>}
           {q.bank === 'saved' && <p role="status" className="mt-2 font-semibold text-black">{DISTRIBUTOR_COPY.bankSaved}</p>}
           {q.error && <p role="alert" className="mt-2 font-semibold text-red-700">{q.error.slice(0, 200)}</p>}
-          <form action={distributorBankSave} className="mt-4 grid max-w-xl gap-3 sm:grid-cols-2">
+          {!d.bank_link ? <p className="mt-2 text-black" data-testid="bank-ask">{DISTRIBUTOR_COPY.bankAsk}</p> : <form action={distributorBankSave} className="mt-4 grid max-w-xl gap-3 sm:grid-cols-2">
             <input type="hidden" name="token" value={token} />
             <label className="text-sm font-semibold text-black sm:col-span-2">Name on the account<input name="holder" required maxLength={120} autoComplete="name" className={input} /></label>
             <label className="text-sm font-semibold text-black">Institution number<input name="institution_no" required inputMode="numeric" pattern="[0-9]{3}" maxLength={3} className={input} /></label>
@@ -54,7 +54,7 @@ export default async function DistributorStatement({ params, searchParams }: { p
             <label className="text-sm font-semibold text-black sm:col-span-2">Account number<input name="account_no" required inputMode="numeric" pattern="[0-9 ]{7,15}" maxLength={15} autoComplete="off" className={input} /></label>
             <p className="text-xs text-mid sm:col-span-2">{DISTRIBUTOR_COPY.bankHelp}</p>
             <div className="sm:col-span-2"><button type="submit" className={btn}>{bank ? 'Replace the bank account' : 'Save the bank account'}</button></div>
-          </form>
+          </form>}
         </section>
         <p><a href={`/my-routes/${token}`} className="inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-4">Open your routes</a></p>
         <p className="text-sm text-mid">{DISTRIBUTOR_COPY.mismatch}</p>

@@ -5,6 +5,7 @@ import glyphs from '@/features/design/glyphs.json';
 import { readDesign } from '@/features/design/model';
 import { imageSize } from '@/lib/image-size';
 import { saveArtwork } from './artwork';
+import { cleanPicture } from './picture';
 import { readResults, resultsDo, scanLink } from './results';
 
 // The hanger designer on the server: the print file is drawn from the same shapes as the preview on the screen
@@ -35,15 +36,30 @@ export function readJob(body: Record<string, unknown> | null, qr?: string): { ok
 
 const M = 30, MARK = 14;
 const rounded = (x: number, y: number, w: number, h: number, r: number) => `M${x + r} ${y}L${x + w - r} ${y}Q${x + w} ${y} ${x + w} ${y + r}L${x + w} ${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}L${x + r} ${y + h}Q${x} ${y + h} ${x} ${y + h - r}L${x} ${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+// One print file is made at a time, and a few may wait: a burst of large pictures never holds up the rest of the site.
+let line: Promise<unknown> = Promise.resolve(), waiting = 0;
+export class Busy extends Error {}
+export function designPdf(job: Job): Promise<Uint8Array> {
+  if (waiting >= 6) return Promise.reject(new Busy('busy'));
+  waiting++;
+  const mine = line.then(() => drawPdf(job)).finally(() => { waiting--; });
+  line = mine.catch(() => undefined);
+  return mine;
+}
 /** The print file: one page a side, 0.125 in of bleed, trim marks outside it, and the page boxes a print shop reads. */
-export async function designPdf(job: Job): Promise<Uint8Array> {
+async function drawPdf(job: Job): Promise<Uint8Array> {
   const L = await import('pdf-lib');
   const doc = await L.PDFDocument.create(), note = await doc.embedFont(L.StandardFonts.Helvetica);
   const { design: d, files } = job, size = SIZES.find((s) => s.id === d.size)!, latin = (t: string) => t.replace(/[^\x20-\x7e]/g, '');
   doc.setTitle(`${latin(d.business) || 'Door hanger'}: ${size.label}`); doc.setAuthor('AdRunners'); doc.setCreator('AdRunners hanger designer');
   const col = (hex: string) => L.rgb(parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255);
   const images: Partial<Record<PictureId, Awaited<ReturnType<typeof doc.embedPng>>>> = {};
-  for (const id of ['logo', 'photo'] as const) { const f = files[id]; if (f) images[id] = f.ext === 'png' ? await doc.embedPng(f.bytes) : await doc.embedJpg(f.bytes); }
+  for (const id of ['logo', 'photo'] as const) { const f = files[id]; if (!f) continue;
+    // 300 dots an inch over the longest side of a hanger is enough for print; a see-through logo is opened in full by pdf-lib, so it is smaller
+    const p = await cleanPicture(f.bytes, id === 'logo' ? 1400 : 3400);
+    if (!p) throw new Error('picture');
+    images[id] = p.ext === 'png' ? await doc.embedPng(p.bytes) : await doc.embedJpg(p.bytes);
+  }
   job.sides.forEach((side, i) => {
     const W = side.w + 2 * M, H = side.h + 2 * M, page = doc.addPage([W, H]);
     page.setBleedBox(M - BLEED, M - BLEED, side.w + 2 * BLEED, side.h + 2 * BLEED); page.setTrimBox(M, M, side.w, side.h); page.setArtBox(M, M, side.w, side.h);

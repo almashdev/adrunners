@@ -3,7 +3,7 @@
 import { query, seg, type Answer } from '@almash/kit/native-app/api-core';
 import { pageColours, paper } from '../../tokens.ts';
 
-export interface LandingPage { slug: string; status: 'draft' | 'review' | 'live' | 'off'; ended: boolean; checked: boolean; staff_note: string | null; business: string; headline: string; offer: string; points: string[];
+export interface LandingPage { slug: string; status: 'draft' | 'review' | 'live' | 'off'; ended: boolean; checked: boolean; waiting?: boolean; staff_note: string | null; business: string; headline: string; offer: string; points: string[];
   offer_code: string | null; hours: string | null; phone: string | null; address: string | null; colour: string; notify_email: string | null; ends_on: string | null; logo: string | null; photo: string | null }
 export interface DayCount { day: string; scans: number; enquiries: number }
 export interface Numbers { scans: number; visitors: number; calls: number; directions: number; views: number; enquiries: number; paid_cents: number; cost_per_scan_cents: number | null; cost_per_enquiry_cents: number | null;

@@ -1,4 +1,5 @@
 import 'server-only';
+import { cleanPicture } from './picture';
 import { createHash } from 'node:crypto';
 import { addressKey, checkUpload, isCrawler, storageKey } from '@almash/kit/security';
 import { storage } from '@/integrations/storage';
@@ -79,8 +80,8 @@ export async function resultsDo(req: Request, who: Owner, act: string, p: Record
     if (!TOKEN.test(who.token)) return { ok: false, message: 'That request was not found.', status: 404 };
     if (!(await within(req, 'results', 90, '1 hour'))) return SLOW;
   }
-  const page = (what: 'save' | 'publish' | 'off', q: Record<string, unknown> = {}) => ('token' in who ? rpc<{ status?: string }>('landing_act', { p_token: who.token, p_what: what, p: q })
-    : what === 'save' ? door<{ status?: string }>(who.staff, 'staff_do', 'landing_save', { ...q, id: who.booking }) : door<{ status?: string }>(who.staff, 'staff_do', 'landing_move', { id: who.booking, to: what }));
+  const page = (what: 'save' | 'publish' | 'off', q: Record<string, unknown> = {}) => ('token' in who ? rpc<Moved>('landing_act', { p_token: who.token, p_what: what, p: q })
+    : what === 'save' ? door<Moved>(who.staff, 'staff_do', 'landing_save', { ...q, id: who.booking }) : door<Moved>(who.staff, 'staff_do', 'landing_move', { id: who.booking, to: what }));
   try {
     switch (act) {
       case 'tracking': {
@@ -88,11 +89,11 @@ export async function resultsDo(req: Request, who: Owner, act: string, p: Record
         if ('token' in who) await rpc('tracking_set', { p_token: who.token, p: q }); else await door(who.staff, 'staff_do', 'tracking_set', { ...q, id: who.booking });
         return { ok: true, message: q.target === 'page' ? 'Saved. Your QR code opens your campaign page.' : q.url ? 'Saved. Your QR code opens this address.' : 'Saved. The QR code has no address now.' };
       }
-      case 'page_save': await page('save', pageFields(p)); return { ok: true, message: 'Saved.' };
+      case 'page_save': return { ok: true, message: (await page('save', pageFields(p))).waiting ? CHECKING : 'Saved.' };
       case 'page_publish': {
         if (Object.keys(p).length) await page('save', pageFields(p));
         const r = await page('publish');
-        return { ok: true, message: r.status === 'live' ? 'Your page is live.' : 'Sent to us for a quick check. We email you when it is live.' };
+        return { ok: true, message: r.status === 'live' ? (r.waiting ? CHECKING : 'Your page is live.') : 'Sent to us for a quick check. We email you when it is live.' };
       }
       case 'page_off': await page('off'); return { ok: true, message: 'The page is taken down.' };
       case 'page_back':
@@ -107,11 +108,13 @@ export async function resultsDo(req: Request, who: Owner, act: string, p: Record
 }
 
 const PICTURE_MAX = 6 * 1024 * 1024;
+interface Moved { status?: string; waiting?: boolean }
+const CHECKING = 'Saved. We check the change first. Until then your page stays as it was.';
 /** Puts a picture on the page, or takes it off (no file). The database says who may; a refused file does not stay. */
 export async function savePicture(req: Request, who: Owner, which: string, file: File | null): Promise<Done> {
   if (which !== 'logo' && which !== 'photo') return { ok: false, message: 'That picture is not on the page.', status: 400 };
   if ('token' in who && (!TOKEN.test(who.token) || !(await within(req, 'landpic', 30, '1 hour')))) return SLOW;
-  const put = (key: string | null) => ('token' in who ? rpc<{ replaced: string | null }>('landing_act', { p_token: who.token, p_what: 'image', p: { which, key } }) : door<{ replaced: string | null }>(who.staff, 'staff_do', 'landing_image', { id: who.booking, which, key }));
+  const put = (key: string | null) => ('token' in who ? rpc<{ replaced: string | null; waiting?: boolean }>('landing_act', { p_token: who.token, p_what: 'image', p: { which, key } }) : door<{ replaced: string | null; waiting?: boolean }>(who.staff, 'staff_do', 'landing_image', { id: who.booking, which, key }));
   const store = await storage();
   if (!store) return { ok: false, message: 'File upload is not available right now.', status: 503 };
   let key: string | null = null;
@@ -119,13 +122,16 @@ export async function savePicture(req: Request, who: Owner, which: string, file:
     if (file.size > PICTURE_MAX) return { ok: false, message: 'The picture is larger than 6 MB.', status: 413 };
     const bytes = new Uint8Array(await file.arrayBuffer()), check = checkUpload(bytes, { kind: 'image', maxBytes: PICTURE_MAX });
     if (!check.ok) return { ok: false, message: 'Pick a PNG or JPEG picture.', status: 415 };
-    key = storageKey('landing', check.ext);
-    await store.put(key, bytes, check.contentType);
+    // drawn again: no place, no camera, no hidden data stays in a picture the public can open
+    const clean = await cleanPicture(bytes, which === 'logo' ? 1000 : 2000);
+    if (!clean) return { ok: false, message: 'That picture could not be read. Pick another PNG or JPEG.', status: 415 };
+    key = storageKey('landing', clean.ext);
+    await store.put(key, clean.bytes, clean.ext === 'png' ? 'image/png' : 'image/jpeg');
   }
   try {
     const out = await put(key);
     if (out.replaced) await store.delete(out.replaced).catch(() => undefined);
-    return { ok: true, message: file ? 'Picture added.' : 'Picture removed.' };
+    return { ok: true, message: out.waiting ? CHECKING : file ? 'Picture added.' : 'Picture removed.' };
   } catch (e) { if (key) await store.delete(key).catch(() => undefined); return said(e); }
 }
 

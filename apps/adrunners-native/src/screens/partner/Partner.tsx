@@ -101,8 +101,7 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
     { key: 'bank', node: (
       <Card><Heading>{d.bankHeading}</Heading><P quiet>{d.bankIntro}</P>
         {d.bankOnFile ? <P>{d.bankOnFile}</P> : null}
-        <BankForm_ token={token} saved={d.bankSaved} onSaved={reload} />
-        <P quiet>{d.bankHelp}</P>
+        {d.bankAsk ? <P>{d.bankAsk}</P> : <><BankForm_ token={token} saved={d.bankSaved} onSaved={reload} /><P quiet>{d.bankHelp}</P></>}
       </Card>) }
   ] : [];
   const rows: PageRow[] = d ? [

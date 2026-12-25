@@ -2,7 +2,7 @@
 // pure helpers. No server code here.
 
 export interface LandingPage {
-  slug: string; status: 'draft' | 'review' | 'live' | 'off'; ended: boolean; checked: boolean; staff_note: string | null; business: string; headline: string; offer: string; points: string[];
+  slug: string; status: 'draft' | 'review' | 'live' | 'off'; ended: boolean; checked: boolean; waiting: boolean; staff_note: string | null; business: string; headline: string; offer: string; points: string[];
   offer_code: string | null; hours: string | null; phone: string | null; address: string | null; colour: string; notify_email: string | null; ends_on: string | null; logo: string | null; photo: string | null; consent: string | null; updated_at: string;
 }
 export type PublicPage = Omit<LandingPage, 'notify_email' | 'staff_note' | 'checked' | 'updated_at'>;

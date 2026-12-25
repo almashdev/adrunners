@@ -31,6 +31,7 @@ create table app.landing_page (
   logo_key text check (logo_key ~ '^landing/[0-9]{4}/[0-9]{2}/[0-9a-f-]{36}\.(png|jpg)$'),
   photo_key text check (photo_key ~ '^landing/[0-9]{4}/[0-9]{2}/[0-9a-f-]{36}\.(png|jpg)$'),
   staff_note text check (length(staff_note) <= 500),
+  live jsonb,
   approved_at timestamptz, approved_by uuid references app.staff (id) on delete set null,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
@@ -48,13 +49,18 @@ alter table app.landing_enquiry enable row level security;
 
 create function app.landing_ended(l app.landing_page) returns boolean language sql stable security definer set search_path = app, pg_temp as $$
   select l.ends_on is not null and l.ends_on < (now() at time zone 'America/Toronto')::date $$;
+-- The words and pictures a visitor sees. landing_page.live holds the copy staff checked: that copy is what the public page shows,
+-- so an advertiser's change to a live page waits for a check while the page stays up as it was.
+create function app.landing_face(l app.landing_page) returns jsonb language sql immutable set search_path = app, pg_temp as $$
+  select jsonb_build_object('business', l.business, 'headline', l.headline, 'offer', l.offer, 'points', l.points, 'offer_code', l.offer_code, 'hours', l.hours, 'phone', l.phone, 'address', l.address, 'colour', l.colour,
+    'logo', substring(l.logo_key from '[^/]+$'), 'photo', substring(l.photo_key from '[^/]+$'), 'keys', jsonb_build_array(l.logo_key, l.photo_key)) $$;
 create function app.landing_json(p_booking uuid) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
-  select jsonb_build_object('slug', l.slug, 'status', l.status, 'ended', app.landing_ended(l), 'checked', l.approved_at is not null, 'staff_note', l.staff_note, 'business', l.business, 'headline', l.headline, 'offer', l.offer,
+  select jsonb_build_object('slug', l.slug, 'status', l.status, 'ended', app.landing_ended(l), 'checked', l.approved_at is not null, 'waiting', l.status = 'live' and l.live is distinct from app.landing_face(l), 'staff_note', l.staff_note, 'business', l.business, 'headline', l.headline, 'offer', l.offer,
     'points', l.points, 'offer_code', l.offer_code, 'hours', l.hours, 'phone', l.phone, 'address', l.address, 'colour', l.colour, 'notify_email', l.notify_email, 'ends_on', l.ends_on,
     'logo', substring(l.logo_key from '[^/]+$'), 'photo', substring(l.photo_key from '[^/]+$'), 'consent', app.setting_text('landing_consent'), 'updated_at', l.updated_at)
   from app.landing_page l where l.booking_id = p_booking $$;
 
--- Save the page. The first save makes it. A page that staff checked once stays live while it is edited.
+-- Save the page. The first save makes it. A live page stays up as it was checked while it is edited.
 create function app.landing_save(p_booking uuid, p jsonb, p_actor text) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare b app.slot_booking; a app.advertiser; l app.landing_page; v_name text; v_points jsonb; v_email text; v_ends date;
 begin
@@ -97,9 +103,9 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
--- What happens to the page: publish (staff check the first time), take down, and the staff answer.
+-- What happens to the page: publish (staff check every new wording), take down, and the staff answer.
 create function app.landing_move(p_booking uuid, p_to text, p_note text, p_staff uuid) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
-declare l app.landing_page; v_number text; v_status text; v_blocked boolean;
+declare l app.landing_page; v_number text; v_status text; v_blocked boolean; v_wait boolean := false;
 begin
   select * into l from app.landing_page where booking_id = p_booking for update;
   if l.booking_id is null then raise exception 'Write the page first.' using errcode = 'P0001'; end if;
@@ -108,27 +114,29 @@ begin
     if v_blocked then raise exception 'This request is closed, so its page cannot go live.' using errcode = 'P0001'; end if;
     if l.headline = '' or l.offer = '' then raise exception 'Add a headline and your offer first.' using errcode = 'P0001'; end if;
     if l.phone is null and l.notify_email is null then raise exception 'Add a phone number or an email address, so people can reach you.' using errcode = 'P0001'; end if;
-    v_status := case when l.approved_at is not null or p_staff is not null then 'live' else 'review' end;
+    v_wait := p_staff is null and l.live is distinct from app.landing_face(l);
+    v_status := case when not v_wait or l.status = 'live' then 'live' else 'review' end;
   elsif p_to = 'off' then v_status := 'off';
   elsif p_to = 'back' and p_staff is not null then
     if length(btrim(coalesce(p_note, ''))) < 3 then raise exception 'Say what to change.' using errcode = 'P0001'; end if;
-    v_status := 'draft';
+    v_status := case when l.status = 'live' then 'live' else 'draft' end;   -- changes to a live page go back, the page stays
   else raise exception 'That action is not available.' using errcode = 'P0001';
   end if;
   update app.landing_page set status = v_status, staff_note = case when p_to = 'back' then left(btrim(p_note), 500) when p_to = 'publish' then null else staff_note end,
-    approved_at = case when p_to = 'back' then null when v_status = 'live' then coalesce(approved_at, now()) else approved_at end,
-    approved_by = case when p_to = 'back' then null when v_status = 'live' and approved_at is null then p_staff else approved_by end, updated_at = now() where booking_id = p_booking;
-  if v_status = 'review' then perform app.todo_open('landing_check', p_booking, 'Check the campaign page of ' || v_number, 'sales', '/staff/bookings/' || p_booking || '#results', null, 1);
+    live = case when p_to = 'publish' and not v_wait then app.landing_face(l) else live end,
+    approved_at = case when v_status = 'draft' then null when v_status = 'live' then coalesce(approved_at, now()) else approved_at end,
+    approved_by = case when v_status = 'draft' then null when v_status = 'live' and approved_at is null then p_staff else approved_by end, updated_at = now() where booking_id = p_booking;
+  if v_wait then perform app.todo_open('landing_check', p_booking, case when v_status = 'live' then 'Check the changes to the campaign page of ' else 'Check the campaign page of ' end || v_number, 'sales', '/staff/bookings/' || p_booking || '#results', null, 1);
   else perform app.todo_close('landing_check', p_booking); end if;
   -- a page that goes live is where the QR code leads, unless the advertiser already set their own address
   if v_status = 'live' then update app.scan_link set target = 'page', updated_at = now() where booking_id = p_booking and url is null; end if;
   if p_to = 'back' then perform app.notify('advertiser_landing_changes', p_booking, jsonb_build_object('note', left(btrim(p_note), 500)), false, 'advertiser', 'landback:' || p_booking || ':' || floor(extract(epoch from clock_timestamp())));
   elsif v_status = 'live' and l.approved_at is null then perform app.notify('advertiser_landing_live', p_booking, jsonb_build_object('slug', l.slug), false, 'advertiser', 'landlive:' || p_booking); end if;
   insert into app.audit_log (actor, action, subject, detail) values (coalesce(p_staff::text, 'advertiser'), 'landing_move', p_booking::text, jsonb_build_object('to', v_status));
-  insert into app.activity (kind, summary, url, actor) values ('slot_booking', 'Campaign page of ' || v_number || case v_status when 'live' then ' is live' when 'review' then ' is waiting for a check' when 'off' then ' is taken down' else ' went back for changes' end,
+  insert into app.activity (kind, summary, url, actor) values ('slot_booking', 'Campaign page of ' || v_number || case when p_to = 'back' then ' went back for changes' when v_wait then ' is waiting for a check' when v_status = 'live' then ' is live' else ' is taken down' end,
     '/staff/bookings/' || p_booking, p_staff::text);
   perform app.live_bump(array['bookings', 'activity']);
-  return jsonb_build_object('ok', true, 'status', v_status);
+  return jsonb_build_object('ok', true, 'status', v_status, 'waiting', v_wait);
 end $$;
 create function app.landing_image_save(p_booking uuid, p_which text, p_key text) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_old text;
@@ -137,15 +145,18 @@ begin
   if not exists (select 1 from app.landing_page where booking_id = p_booking) then perform app.landing_save(p_booking, '{}'::jsonb, 'advertiser'); end if;
   select case p_which when 'logo' then logo_key else photo_key end into v_old from app.landing_page where booking_id = p_booking for update;
   update app.landing_page set logo_key = case when p_which = 'logo' then p_key else logo_key end, photo_key = case when p_which = 'photo' then p_key else photo_key end, updated_at = now() where booking_id = p_booking;
-  return jsonb_build_object('ok', true, 'replaced', v_old);
+  return jsonb_build_object('ok', true, 'replaced', case when not coalesce((select live -> 'keys' ? v_old from app.landing_page where booking_id = p_booking), false) then v_old end);   -- the page still shows it until the change is checked
 end $$;
 
 -- Private-link doors (the advertiser) and the staff door share the functions above.
 create function app.landing_act(p_token text, p_what text, p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
-declare v uuid := app.booking_by_token(p_token);
+declare v uuid := app.booking_by_token(p_token); r jsonb;
 begin
-  return case p_what when 'save' then app.landing_save(v, p, 'advertiser') when 'publish' then app.landing_move(v, 'publish', null, null) when 'off' then app.landing_move(v, 'off', null, null)
+  r := case p_what when 'save' then app.landing_save(v, p, 'advertiser') when 'publish' then app.landing_move(v, 'publish', null, null) when 'off' then app.landing_move(v, 'off', null, null)
     when 'image' then app.landing_image_save(v, p ->> 'which', nullif(p ->> 'key', '')) end;
+  -- a change to a live page goes to staff by itself
+  if p_what in ('save', 'image') and exists (select 1 from app.landing_page where booking_id = v and status = 'live') then r := r || app.landing_move(v, 'publish', null, null); end if;
+  return r;
 end $$;
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$    when 'staff_do:booking_note' then$o$,
   $n$    when 'staff_do:landing_save' then return app.landing_save((p ->> 'id')::uuid, p, p_staff::text);
@@ -155,8 +166,8 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
 
 -- The public page: facts only when it is live. An ended page answers with the name and nothing else.
 create function app.landing_public(p_slug text) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
-  select case when app.landing_ended(l) then jsonb_build_object('ended', true, 'business', l.business, 'colour', l.colour, 'phone', l.phone)
-    else app.landing_json(l.booking_id) - array['notify_email', 'staff_note', 'checked', 'updated_at'] end
+  select case when app.landing_ended(l) then jsonb_build_object('ended', true, 'business', l.live -> 'business', 'colour', l.live -> 'colour', 'phone', l.live -> 'phone')
+    else (app.landing_json(l.booking_id) || l.live) - array['notify_email', 'staff_note', 'checked', 'waiting', 'updated_at', 'keys'] end
   from app.landing_page l join app.slot_booking b on b.id = l.booking_id join app.advertiser a on a.id = b.advertiser_id
   where l.slug = p_slug and l.status = 'live' and b.status <> 'cancelled' and not a.blocked $$;
 create function app.landing_live(p_slug text) returns uuid language sql stable security definer set search_path = app, pg_temp as $$
@@ -167,7 +178,8 @@ declare v uuid := app.landing_live(p_slug);
 begin if v is not null and p_kind in ('view', 'call', 'directions') then perform app.result_hit(v, p_kind, p_device, p_visitor); end if; end $$;
 -- The file behind a picture name on a page (the name is a random id, so it opens only for someone who has the page).
 create function app.landing_image_key(p_slug text, p_file text) returns text language sql stable security definer set search_path = app, pg_temp as $$
-  select k from app.landing_page l, unnest(array[l.logo_key, l.photo_key]) k where l.slug = p_slug and k like '%/' || p_file and p_file ~ '^[0-9a-f-]{36}\.(png|jpg)$' $$;
+  select distinct k from app.landing_page l join app.slot_booking b on b.id = l.booking_id and b.status <> 'cancelled' join app.advertiser a on a.id = b.advertiser_id and not a.blocked,
+    unnest(array[l.logo_key, l.photo_key, l.live -> 'keys' ->> 0, l.live -> 'keys' ->> 1]) k where l.slug = p_slug and k like '%/' || p_file and p_file ~ '^[0-9a-f-]{36}\.(png|jpg)$' $$;
 
 create function app.landing_enquire(p_slug text, p jsonb, p_device text, p_visitor text) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare v uuid := app.landing_live(p_slug); v_name text := nullif(btrim(left(p ->> 'name', 120)), ''); v_email text := app.email_norm(p ->> 'email'); v_phone text := nullif(btrim(left(p ->> 'phone', 32)), ''); v_id uuid;
@@ -209,7 +221,7 @@ select pg_temp.patch_fn('app.account_delete(uuid, jsonb)'::regprocedure, $o$  de
   update app.scan_link set url = null, target = 'url', updated_at = now() where booking_id in (select id from app.slot_booking where advertiser_id = ad.id);
   update app.notice set vars = '{}'::jsonb where advertiser_id = ad.id and code = 'advertiser_landing_enquiry';$n$);
 
-revoke all on function app.landing_ended(app.landing_page), app.landing_json(uuid), app.landing_save(uuid, jsonb, text), app.landing_move(uuid, text, text, uuid), app.landing_image_save(uuid, text, text), app.landing_act(text, text, jsonb),
+revoke all on function app.landing_ended(app.landing_page), app.landing_face(app.landing_page), app.landing_json(uuid), app.landing_save(uuid, jsonb, text), app.landing_move(uuid, text, text, uuid), app.landing_image_save(uuid, text, text), app.landing_act(text, text, jsonb),
   app.landing_public(text), app.landing_live(text), app.landing_tap(text, text, text, text), app.landing_image_key(text, text), app.landing_enquire(text, jsonb, text, text) from public, anon, authenticated, service_role;
 grant execute on function app.landing_act(text, text, jsonb), app.landing_public(text), app.landing_tap(text, text, text, text), app.landing_image_key(text, text), app.landing_enquire(text, jsonb, text, text) to service_role;
 update app.schema_marker set version = 88, applied_at = now();

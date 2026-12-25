@@ -124,7 +124,7 @@ sort: 10
 
 1. On your request, under **Campaign page**, press **Make my page**.
 2. Write a headline and your offer. Add points, a logo, a photo, an offer code, your hours and the last day of the offer.
-3. Press **Publish**. We check a page once before it goes live and email you. After that your changes show at once.
+3. Press **Publish**. We check a page before it goes live and email you. Later changes are checked too: until then your page stays as it was.
 4. Under **Your QR code**, choose **My campaign page** so a scan opens it.
 5. Messages from the page come to you by email and are listed under **Enquiries** on your request. Answer them yourself.
 

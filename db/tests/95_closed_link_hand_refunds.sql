@@ -45,7 +45,10 @@ select test.eq('nobody is chased for a balance of zero', (select count(*) from a
 select test.throws('Sales does not decide on the money', $$select pg_temp.d('cl_sal', 'staff_do', 'held_payment_book', jsonb_build_object('id', (select id from b)))$$, 'Finance or an Admin');
 select pg_temp.d('cl_fin', 'staff_do', 'held_payment_book', jsonb_build_object('id', (select id from b)));
 select test.ok('Finance books the slot with it', (select paid_at is not null and status = 'booked' from app.slot_booking where id = (select id from b)));
-select test.eq('the To do is closed', (select count(*) from app.todo where kind = 'closed_link_paid' and done_at is null), 0::bigint);
+select test.eq('the $45.20 above the new price stays in front of Finance', (select (h ->> 'cents') || ' ' || (h ->> 'booked') from (select app.held_payments(number) -> 0 as h from app.slot_booking where id = (select id from b)) q) || ' ' || (select count(*) from app.todo where kind = 'closed_link_paid' and done_at is null), '4520 true 1');
+select pg_temp.d('cl_fin', 'staff_do', 'refund_ask', jsonb_build_object('id', (select id from b), 'amount', '45.20', 'reason', 'The price went down'));
+select app.refund_event('{"refund_id":"re_95a","status":"succeeded","amount":4520,"intent_id":"int_95a"}');
+select test.eq('given back, the To do closes', (select count(*) from app.todo where kind = 'closed_link_paid' and done_at is null), 0::bigint);
 select test.throws('and it is not booked twice', $$select pg_temp.d('cl_fin', 'staff_do', 'held_payment_book', jsonb_build_object('id', (select id from b)))$$, 'no payment waiting');
 
 -- a link past its two hours: an authorization is let go; the old price no longer covers a new one
@@ -82,5 +85,39 @@ select app.api_ledger_sweep('{}');
 select test.eq('the refund left the bank in the books', (select sum(l.credit_cents) from app.journal j join app.journal_line l on l.journal_id = j.id where j.kind = 'refund' and l.account_code = '1010' and j.ref = (select number from app.slot_booking where id = (select id from m))), 7801::numeric);
 select test.eq('the HST goes back in proportion (78.01 x 13/113 = 8.97)', (select sum(l.debit_cents) from app.journal j join app.journal_line l on l.journal_id = j.id where j.kind = 'refund' and l.account_code = '2100' and j.ref = (select number from app.slot_booking where id = (select id from m))), 897::numeric);
 select test.eq('the books balance', (select sum(debit_cents - credit_cents) from app.journal_line), 0::numeric);
+
+-- two links open at once: the second closes, and money already taken on it is shown as money to give back
+create temp table w as select pg_temp.mk('twice95@example.test') id;
+select pg_temp.d('cl_sal', 'staff_do', 'booking_quote', jsonb_build_object('id', (select id from w), 'amount', '100'));
+create temp table l3 as select pg_temp.pay((select id from w), 'e') id;
+update app.payment_request set status = 'canceled' where id = (select id from l3);
+create temp table l4 as select pg_temp.pay((select id from w), 'f') id;
+select app.payreq_settle((select id from l3), pg_temp.intent('int_95e', 'succeeded', 11300));
+select test.eq('money held on one link closes the other', (select status from app.payment_request where id = (select id from l4)), 'canceled');
+update app.payment_request set status = 'open', intent_id = 'int_95f' where id = (select id from l4);   -- a card that was already going through
+select app.payreq_settle((select id from l4), pg_temp.intent('int_95f', 'succeeded', 11300));
+select test.ok('the slot is booked once', (select paid_at is not null from app.slot_booking where id = (select id from w)));
+select test.eq('the extra payment stays in front of Finance', (select (h ->> 'cents') || ' ' || (h ->> 'booked') from (select app.held_payments(number) -> 0 as h from app.slot_booking where id = (select id from w)) q), '11300 true');
+select test.eq('with its To do open', (select count(*) from app.todo where kind = 'closed_link_paid' and subject_id = (select id from l3) and done_at is null), 1::bigint);
+select pg_temp.d('cl_fin', 'staff_do', 'refund_ask', jsonb_build_object('id', (select id from w), 'amount', '113', 'reason', 'Paid twice', 'payment_id', (select id from app.payment where intent_id = 'int_95e')));
+select app.refund_event('{"refund_id":"re_95e","status":"succeeded","amount":11300,"intent_id":"int_95e"}');
+select test.eq('given back: closed', (select count(*) from app.todo where kind = 'closed_link_paid' and subject_id = (select id from l3) and done_at is null) + (select jsonb_array_length(app.held_payments(number)) from app.slot_booking where id = (select id from w)), 0::bigint);
+
+-- two refunds by hand on one payment: recording one leaves the other
+create temp table m2 as select pg_temp.mk('two95@example.test') id;
+select pg_temp.d('cl_sal', 'staff_do', 'booking_quote', jsonb_build_object('id', (select id from m2), 'amount', '100'));
+select pg_temp.d('cl_fin', 'staff_do', 'payment_manual', jsonb_build_object('id', (select id from m2), 'amount', '113', 'method', 'cash'));
+create temp table h2 as select pg_temp.d('cl_fin', 'staff_do', 'refund_ask', jsonb_build_object('id', (select id from m2), 'amount', '20', 'reason', 'First part')) ->> 'ask_id' a, pg_temp.d('cl_fin', 'staff_do', 'refund_ask', jsonb_build_object('id', (select id from m2), 'amount', '30', 'reason', 'Second part')) ->> 'ask_id' b;
+select pg_temp.d('cl_adm', 'admin_do', 'refund_sent', jsonb_build_object('id', (select a from h2), 'method', 'cash'));
+select test.eq('the second refund still waits', (select status from app.refund_ask where id = (select b::uuid from h2)), 'approved');
+select pg_temp.d('cl_adm', 'admin_do', 'refund_sent', jsonb_build_object('id', (select b from h2), 'method', 'cash'));
+select test.eq('and is recorded', (select refunded_cents from app.payment where reference = (select number from app.slot_booking where id = (select id from m2)) and kind = 'manual'), 5000::bigint);
+
+-- the provider did not answer a refund: the same ask is sent again with the same key
+create temp table rr as select pg_temp.d('cl_fin', 'staff_do', 'refund_ask', jsonb_build_object('id', (select id from w), 'amount', '10', 'reason', 'Short run')) r;
+select test.eq('a refund with no answer goes again with its own key', pg_temp.d('cl_fin', 'staff_do', 'refund_retry', jsonb_build_object('id', (select r ->> 'ask_id' from rr))) ->> 'key', (select r ->> 'key' from rr));
+select test.throws('Sales does not send it', $$select pg_temp.d('cl_sal', 'staff_do', 'refund_retry', jsonb_build_object('id', (select r ->> 'ask_id' from rr)))$$, 'Finance or an Admin');
+select app.refund_result(jsonb_build_object('id', (select r ->> 'ask_id' from rr), 'ok', true));
+select test.throws('once it is done it is not sent again', $$select pg_temp.d('cl_fin', 'staff_do', 'refund_retry', jsonb_build_object('id', (select r ->> 'ask_id' from rr)))$$, 'not waiting');
 update app.setting set value = 'true' where key = 'terms_esign';
 update app.setting set value = 'false' where key = 'ledger_on';

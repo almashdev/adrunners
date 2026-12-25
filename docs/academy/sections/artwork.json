@@ -176,7 +176,7 @@
         "Delete it"
       ],
       "answer": 1,
-      "explain": "Each page is checked once. Later edits go live at once."
+      "explain": "Each page is checked before it goes live, and so is every later change. The live page stays as it was until then."
     }
   ]
 }

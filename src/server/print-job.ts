@@ -1,4 +1,5 @@
 import 'server-only';
+import { cleanPicture } from './picture';
 import { addressKey, checkUpload, RULES, storageKey } from '@almash/kit/security';
 import { priceCents, type PrintJob } from '@/features/print/copy';
 import { storage } from '@/integrations/storage';
@@ -38,8 +39,10 @@ export async function printJobAct(token: string, get: (k: string) => string, pho
     const c = checkUpload(bytes, RULES.photo);
     if (!c.ok) return no(415, c.message);
     if (!store) return no(503, 'Photo upload is not available right now. Add the tracking number instead.');
-    key = storageKey('print', c.ext);
-    await store.put(key, bytes, c.contentType);
+    const clean = await cleanPicture(bytes, 2400);
+    if (!clean) return no(415, 'That photo could not be read. Take it again.');
+    key = storageKey('print', clean.ext);
+    await store.put(key, clean.bytes, clean.ext === 'png' ? 'image/png' : 'image/jpeg');
     p.photo_key = key;
   }
   try { await rpc('print_job_act', { p_token: token, p }); return { ok: true }; }

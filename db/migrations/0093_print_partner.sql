@@ -248,6 +248,7 @@ begin
     v_mail := app.print_mail(o.id, 'printer_job_update', jsonb_build_object('what', 'changes', 'answer', v_note));
   elsif v_what = 'receive' then
     if o.status not in ('accepted', 'printed', 'shipped') then raise exception 'The printer has not accepted this order yet.' using errcode = 'P0001'; end if;
+    if o.agreed_at is null then raise exception 'Agree the cost first, so the bill is made.' using errcode = 'P0001'; end if;
     update app.print_order set status = 'received', received_at = now(), updated_at = now() where id = o.id;
     update app.slot_booking k set status = 'printed', updated_at = now() from app.print_order_line l where l.order_id = o.id and k.id = l.booking_id and k.status = 'artwork_ok';
   elsif v_what = 'cancel' then
@@ -336,7 +337,7 @@ select pg_temp.patch_fn('app.run_skip(jsonb)'::regprocedure, $o$update app.run s
 
 -- ------------------------------------------------------------------ the printer's page
 create function app.print_by_token(p_token text) returns app.print_order language sql stable security definer set search_path = app, pg_temp as $$
-  select o.* from app.print_order o where p_token ~ '^[0-9a-f]{64}$' and o.link_hashes @> array[encode(sha256(convert_to(p_token, 'UTF8')), 'hex')] $$;
+  select o.* from app.print_order o join app.supplier s on s.id = o.supplier_id where s.status <> 'ended' and coalesce(o.received_at, o.cancelled_at, now()) > now() - interval '60 days' and p_token ~ '^[0-9a-f]{64}$' and o.link_hashes @> array[encode(sha256(convert_to(p_token, 'UTF8')), 'hex')] $$;
 
 create function app.print_job_view(p_token text) returns jsonb language plpgsql stable security definer set search_path = app, pg_temp as $$
 declare o app.print_order := app.print_by_token(p_token);
@@ -413,7 +414,7 @@ end $$;
 select pg_temp.patch_fn('app.ledger_extra_due(integer)'::regprocedure, E') q\n  limit greatest(p_limit, 1)', $n$
     union all select 'pbill:' || b.id, 42, b.id::text from app.supplier_bill b where not exists (select 1 from app.journal j where j.source_key = 'pbill:' || b.id)
     union all select 'pbill_void:' || b.id, 43, b.id::text from app.supplier_bill b where b.status = 'void' and exists (select 1 from app.journal j where j.source_key = 'pbill:' || b.id) and not exists (select 1 from app.journal j where j.source_key = 'pbill_void:' || b.id)
-    union all select 'pbill_paid:' || b.id, 67, b.id::text from app.supplier_bill b where b.status = 'paid' and not exists (select 1 from app.journal j where j.source_key = 'pbill_paid:' || b.id)) q
+    union all select 'pbill_paid:' || b.id, 68, b.id::text from app.supplier_bill b where b.status = 'paid' and not exists (select 1 from app.journal j where j.source_key = 'pbill_paid:' || b.id)) q
   limit greatest(p_limit, 1)$n$);
 create function app.ledger_supplier_post(p_key text, p_o integer, p_i uuid) returns void language plpgsql security definer set search_path = app, pg_temp as $$
 declare b app.supplier_bill; v_name text; v_no text; s integer := case when p_o = 43 then -1 else 1 end;
@@ -428,7 +429,7 @@ begin
       jsonb_build_array(jsonb_build_object('a', '2010', 'cents', b.amount_cents + b.tax_cents, 'party', b.supplier_id), jsonb_build_object('a', '1010', 'cents', -(b.amount_cents + b.tax_cents))));
   end if;
 end $$;
-select pg_temp.patch_fn('app.ledger_extra_post(text,integer,text)'::regprocedure, E'  else\n    raise exception ''No posting rule', E'  elsif p_o in (42, 43, 67) then\n    perform app.ledger_supplier_post(p_key, p_o, p_i::uuid);\n  else\n    raise exception ''No posting rule');
+select pg_temp.patch_fn('app.ledger_extra_post(text,integer,text)'::regprocedure, E'  else\n    raise exception ''No posting rule', E'  elsif p_o in (42, 43, 68) then\n    perform app.ledger_supplier_post(p_key, p_o, p_i::uuid);\n  else\n    raise exception ''No posting rule');
 
 -- ------------------------------------------------------------------ the door
 select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$when 'staff_read:runs_plan' then$o$,

@@ -52,10 +52,10 @@ export function PageForm({ r, send, picture, staff = false }: { r: Results; send
       <Field label="Last day of the offer (optional), for example 2027-03-31" value={f.ends_on} onChangeText={set('ends_on')} keyboardType="numbers-and-punctuation" maxLength={10} />
       <Says said={said} />
       {live && !staff ? <Button title="Save changes" busy={busy === 'page_save'} disabled={!!busy} onPress={() => run('page_save')} /> : (<>
-        <Button title={staff ? (live ? 'Save and keep live' : 'Approve and publish') : p?.status === 'review' ? 'Send again' : 'Publish'} busy={busy === 'page_publish'} disabled={!!busy} onPress={() => run('page_publish')} />
+        <Button title={staff ? (live ? (p?.waiting ? 'Approve the changes' : 'Save and keep live') : 'Approve and publish') : p?.status === 'review' ? 'Send again' : 'Publish'} busy={busy === 'page_publish'} disabled={!!busy} onPress={() => run('page_publish')} />
         <Button kind="quiet" title="Save draft" busy={busy === 'page_save'} disabled={!!busy} onPress={() => run('page_save')} /></>)}
       {live || p?.status === 'review' ? <Button kind="quiet" title="Take it down" busy={busy === 'page_off'} disabled={!!busy} onPress={() => run('page_off', {})} /> : null}
-      {!p?.checked && !staff ? <P quiet>We check each page once before it goes live. After that your changes show at once.</P> : null}
+      {staff ? null : <P quiet>{p?.waiting ? 'We are checking your last change. Until then your page stays as it was.' : 'We check each page before it goes live, and each change after that. A live page stays as it was until then.'}</P>}
       {staff && p && p.status !== 'draft' ? (<>
         <Field label="Send it back with a note" value={note} onChangeText={setNote} maxLength={500} />
         <Button kind="quiet" title="Send back" busy={busy === 'page_back'} disabled={!!busy || note.trim().length < 3} onPress={() => run('page_back', { note })} /></>) : null}

@@ -26,7 +26,7 @@ export const STAFF_READS: Readonly<Record<string, DoorRead>> = Object.fromEntrie
 ]);
 
 /** Writes that are not in the site's form action list (src/server/staff-act.ts ACTIONS) but that staff pages make. */
-export const STAFF_EXTRA_WRITES = ['refund_ask', 'refund_decide', 'bank_lines_add', 'notify_save', 'terms_accept', 'release_seen_mark'] as const;
+export const STAFF_EXTRA_WRITES = ['refund_ask', 'refund_decide', 'refund_retry', 'bank_lines_add', 'notify_save', 'terms_accept', 'release_seen_mark'] as const;
 
 export type Prim = string | number | boolean | null;
 /** `{ name, p }` for /staff/read and /staff/do: a short snake_case name and a flat object of at most 60 plain values. Strings

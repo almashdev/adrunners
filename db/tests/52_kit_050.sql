@@ -104,6 +104,11 @@ select app.payout_awx_result((select id from ky), '{"transfer_id": "tr_k5_1", "s
 select test.ok('sent and paid: its To do closes', not exists (select 1 from app.todo where source like 'payout_failed:' || (select id::text from ky) || ':%' and done_at is null));
 select app.distributor_payouts_awx_settle();
 select test.eq('recorded once, by bank', (select status || ':' || reference from app.distributor_payout where id = (select id from kp)), 'paid:Airwallex tr_k5_1');
+create temp table klw as select value from app.setting where key = 'ledger_on';
+update app.setting set value = 'true' where key = 'ledger_on';
+select app.api_ledger_sweep('{}');
+select test.eq('an Airwallex payout is in the books once', (select sum(credit_cents - debit_cents) from app.journal_line where account_code = '2000' and party_id = (select id from kd)), 0::numeric);
+update app.setting set value = (select value from klw) where key = 'ledger_on';
 -- no key on the server: the watch still runs
 create temp table kp2 as select pg_temp.prep(2) id;
 select pg_temp.k('k5_adm', 'admin_do', 'distributor_payout_approve', jsonb_build_object('id', (select id from kp2)));

@@ -232,7 +232,7 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `Delivered: ${req(v, 'number')}`, preheader: 'Your ads reached the doors. Book your next run.', heading: 'Your ads are delivered',
       blocks: [{ p: `Request ${req(v, 'number')} is delivered in ${req(v, 'area')}. Thank you for running with us.` },
         ...(v.proof_url ? [{ p: 'See the doors, the neighbourhoods, the dates and the photos from your run.' } as Block, { button: { label: 'See your delivery proof', url: req(v, 'proof_url') } } as Block] : []),
-        ...(v.review_url ? [{ p: 'How did it go? One tap tells us, and helps other local businesses find us.' } as Block, { button: { label: 'Rate your delivery', url: req(v, 'review_url') } } as Block] : []),
+        ...(v.review_url ? [{ p: 'How did it go? One tap tells us, and helps other local businesses find us.' } as Block, (v.proof_url ? { link: { label: 'Rate your delivery', url: req(v, 'review_url') } } : { button: { label: 'Rate your delivery', url: req(v, 'review_url') } }) as Block] : []),
         ...(v.tip_url ? [{ link: { label: 'Leave a tip for the people who did the work', url: req(v, 'tip_url') } } as Block] : []),
         v.proof_url || v.review_url ? { link: { label: 'Book your next run', url: req(v, 'url') } } : { button: { label: 'Book your next run', url: req(v, 'url') } }] })
   },

@@ -110,7 +110,9 @@ select test.eq('the bank desk finds it', (select c ->> 'kind' from app.bank_line
 insert into app.slot_booking (id, number, advertiser_id, area_id, run_id, slot_type_id, status, quote_cents, tax_cents, paid_at) values
   (test.id('book:tip2'), 'AR-TP002', test.id('adv:tip'), (select id from app.area where slug = 'oakville'), test.id('run:tip'), 'door_hanger', 'delivered', 10000, 1300, now());
 select test.throws('Sales does not record money', $$select pg_temp.d('tp_sal', 'staff_do', 'tip_manual', jsonb_build_object('id', test.id('book:tip2'), 'amount', '15', 'method', 'etransfer'))$$, 'Finance');
+select test.throws('a tip by hand has the same ceiling', $$select pg_temp.d('tp_fin', 'staff_do', 'tip_manual', jsonb_build_object('id', test.id('book:tip2'), 'amount', '1000.01', 'method', 'etransfer'))$$, 'largest tip');
 select pg_temp.d('tp_fin', 'staff_do', 'tip_manual', jsonb_build_object('id', test.id('book:tip2'), 'amount', '15', 'method', 'etransfer'));
+select test.throws('the same tip sent twice is one tip', $$select pg_temp.d('tp_fin', 'staff_do', 'tip_manual', jsonb_build_object('id', test.id('book:tip2'), 'amount', '15', 'method', 'etransfer'))$$, 'recorded a moment ago');
 select test.eq('all of it to the distributor', (select string_agg(coalesce(staff_id::text, 'dist') || ' ' || x.amount_cents, ',') from app.tip_share x join app.tip t on t.id = x.tip_id where t.booking_id = test.id('book:tip2')), 'dist 1500');
 
 -- a run with no distributor: Finance gives it to the salesperson

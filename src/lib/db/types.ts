@@ -116,6 +116,7 @@ export const FUNCTIONS = {
   job_heal: { p_now: 'timestamp with time zone' },
   job_print_late: {  },
   job_promo_balance: {  },
+  job_route_places_clear: {  },
   job_routes: { p_today: 'date' },
   job_run_due: { p_today: 'date' },
   job_runs_plan: { p_today: 'date' },
@@ -415,6 +416,7 @@ export interface FnArgs {
   job_heal: { p_now?: string | null };
   job_print_late: {  };
   job_promo_balance: {  };
+  job_route_places_clear: {  };
   job_routes: { p_today?: string | null };
   job_run_due: { p_today?: string | null };
   job_runs_plan: { p_today?: string | null };
@@ -712,6 +714,7 @@ export interface FnReturns {
   job_heal: Json;
   job_print_late: number;
   job_promo_balance: Json;
+  job_route_places_clear: number;
   job_routes: Json;
   job_run_due: number;
   job_runs_plan: number;
@@ -987,7 +990,7 @@ export interface Tables {
   journal: { id: number; source_key: string; kind: string; posted_on: string; event_on: string; ref: string | null; memo: string; created_by: string | null; created_at: string };
   journal_line: { id: number; journal_id: number; account_code: string; debit_cents: number; credit_cents: number; party_id: string | null };
   landing_enquiry: { id: string; booking_id: string; name: string; email: string | null; phone: string | null; message: string | null; consent_text: string; created_at: string };
-  landing_page: { booking_id: string; slug: string; status: string; business: string; headline: string; offer: string; points: Json; offer_code: string | null; hours: string | null; phone: string | null; address: string | null; colour: string; notify_email: string | null; ends_on: string | null; logo_key: string | null; photo_key: string | null; staff_note: string | null; approved_at: string | null; approved_by: string | null; created_at: string; updated_at: string };
+  landing_page: { booking_id: string; slug: string; status: string; business: string; headline: string; offer: string; points: Json; offer_code: string | null; hours: string | null; phone: string | null; address: string | null; colour: string; notify_email: string | null; ends_on: string | null; logo_key: string | null; photo_key: string | null; staff_note: string | null; live: Json | null; approved_at: string | null; approved_by: string | null; created_at: string; updated_at: string };
   lead: { id: string; created_at: string; name: string | null; email: string | null; phone: string | null; message: string | null; source: string; path: string | null; visitor: string | null; status: string; owner_id: string | null; brand_id: string | null; business_name: string | null; kind: string; advertiser_id: string | null; form_data: Json; last_contact_at: string | null; source_label: string | null; source_detail: Json; repeat_of: string | null };
   lead_email_sent: { id: number; lead_id: string; staff_id: string | null; subject: string; body_hash: string; sent_at: string };
   learn_setting: { id: boolean; pass_bps: number; gate: boolean; updated_at: string; updated_by: string | null };
@@ -1054,7 +1057,7 @@ export interface Tables {
   result_seen: { booking_id: string; day: string; kind: string; visitor: string };
   review: { id: string; booking_id: string; advertiser_id: string | null; rating: number; body: string | null; status: string; created_at: string };
   revoked_sessions: { sid: string; revoked_at: string; reason: string | null };
-  route: { id: string; created_at: string; updated_at: string; run_id: string; name: string; hood: string; instructions: string | null; streets: string | null; map_key: string | null; map_type: string | null; doors_planned: number; due_from: string; due_to: string; distributor_id: string | null; status: string; started_at: string | null; start_lat: number | null; start_lng: number | null; finished_at: string | null; doors_done: number | null; finish_note: string | null; drop_id: string | null; back_reason: string | null; late_at: string | null; reminded_at: string | null; created_by: string | null };
+  route: { id: string; created_at: string; updated_at: string; run_id: string; name: string; hood: string; instructions: string | null; streets: string | null; map_key: string | null; map_type: string | null; doors_planned: number; due_from: string; due_to: string; distributor_id: string | null; status: string; started_at: string | null; start_lat: number | null; start_lng: number | null; finished_at: string | null; doors_done: number | null; finish_note: string | null; drop_id: string | null; back_reason: string | null; late_at: string | null; reminded_at: string | null; created_by: string | null; offered_by: string | null };
   route_event: { id: number; at: string; route_id: string; kind: string; who: string; note: string | null };
   route_photo: { id: string; created_at: string; route_id: string; taken_at: string; lat: number | null; lng: number | null; accuracy_m: number | null; storage_key: string; bytes: number; sha256: string; shared: boolean; shared_by: string | null };
   route_problem: { id: string; at: string; route_id: string; kind: string; note: string | null; lat: number | null; lng: number | null };

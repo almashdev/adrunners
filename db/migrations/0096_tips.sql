@@ -99,7 +99,8 @@ declare t app.tip; b app.slot_booking; v_paid bigint; v_back bigint; v_first boo
 begin
   select * into t from app.tip where id = p_tip for update;
   if t.id is null then return; end if;
-  select coalesce(sum(captured_cents), 0), coalesce(sum(refunded_cents), 0) into v_paid, v_back from app.payment where reference = t.reference and kind in ('charge', 'manual') and status = 'succeeded';
+  -- a payment lost to the bank in a dispute is money that is gone, as a refund is
+  select coalesce(sum(captured_cents), 0), coalesce(sum(case when exists (select 1 from app.payment_dispute x where x.payment_id = app.payment.id and x.status = 'lost') then captured_cents else refunded_cents end), 0) into v_paid, v_back from app.payment where reference = t.reference and kind in ('charge', 'manual') and status = 'succeeded';
   if v_paid = 0 then return; end if;
   select * into b from app.slot_booking where id = t.booking_id;
   v_first := t.status = 'pending';
@@ -254,6 +255,10 @@ begin
   if b.id is null then raise exception 'That slot booking was not found.' using errcode = 'P0001'; end if;
   begin v_cents := round((nullif(btrim(p ->> 'amount'), ''))::numeric * 100); exception when others then v_cents := null; end;
   if v_cents is null or v_cents <= 0 then raise exception 'Enter the amount received, in dollars.' using errcode = 'P0001'; end if;
+  if v_cents > app.setting_int('tip_max_cents', 100000) then raise exception 'The largest tip is %.', app.money_text(app.setting_int('tip_max_cents', 100000)) using errcode = 'P0001'; end if;
+  if exists (select 1 from app.payment y join app.tip x on x.reference = y.reference where x.booking_id = b.id and y.kind = 'manual' and y.amount_cents = v_cents and y.created_at > now() - interval '10 minutes') then
+    raise exception 'The same tip was recorded a moment ago. Check the list before you add another.' using errcode = 'P0001';
+  end if;
   if app.tip_options(b.id) is null and not exists (select 1 from app.tip where booking_id = b.id and status = 'pending') then
     raise exception 'A tip goes with a delivered slot that has a salesperson or a distributor.' using errcode = 'P0001';
   end if;
@@ -362,6 +367,9 @@ select pg_temp.patch_fn('app.ledger_parts(text, text)'::regprocedure, $o$  selec
 select pg_temp.patch_fn('app.ledger_extra_due(integer)'::regprocedure, $o$    union all select 'dpay:'$o$, $n$    union all select 'tip_share:' || x.id, 45, x.id::text from app.tip_share x where not exists (select 1 from app.journal j where j.source_key = 'tip_share:' || x.id)
     union all select 'tip_paid:' || o.id, 67, o.id::text from app.tip_payout o where not exists (select 1 from app.journal j where j.source_key = 'tip_paid:' || o.id)
     union all select 'dpay:'$n$);
+-- a payout sent through Airwallex is already in the books as payout:<id>; it was posted a second time as dpay:<id>
+select pg_temp.patch_fn('app.ledger_extra_due(integer)'::regprocedure, $o$where o.status = 'paid' and not exists (select 1 from app.journal j where j.source_key = 'dpay:' || o.id)$o$,
+  $n$where o.status = 'paid' and not exists (select 1 from app.payout y where y.id = o.payout_id and y.status in ('sent', 'reversed')) and not exists (select 1 from app.journal j where j.source_key = 'dpay:' || o.id)$n$);
 select pg_temp.patch_fn('app.ledger_extra_post(text, integer, text)'::regprocedure, $o$  elsif p_o = 65 then$o$, $n$  elsif p_o = 45 then
     -- from the tips held to the person it is for; a negative share goes the other way
     perform app.ledger_post(p_key, 'tip_share', (x.created_at at time zone 'America/Toronto')::date, t.reference, 'Tip share for ' || coalesce(s.name, dd.name),
@@ -397,7 +405,7 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
       return case p_name when 'tips' then app.tips_view() when 'tip_manual' then app.tip_manual(p, p_staff) else app.tip_no_distributor(p) end;
     when 'admin_do:tip_staff_paid' then return app.tip_staff_paid(p, p_staff);
     when 'staff_do:refund_ask'$n$);
-select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$'refund_ask', 'held_payment_book',$o$, $n$'refund_ask', 'held_payment_book', 'tip_manual', 'tip_no_distributor',$n$);
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$'refund_ask', 'refund_retry', 'held_payment_book',$o$, $n$'refund_ask', 'refund_retry', 'held_payment_book', 'tip_manual', 'tip_no_distributor',$n$);
 
 do $g$ declare r record; begin
   for r in select p.oid::regprocedure f from pg_proc p join pg_namespace n on n.oid = p.pronamespace

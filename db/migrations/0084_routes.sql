@@ -14,6 +14,7 @@ insert into app.setting (key, value, label, section, is_public) values
   ('route_photo_max',        '200', 'The most photos one route can hold', 'runs', false),
   ('route_photo_max_mb',     '8',   'The largest route photo in MB', 'runs', false),
   ('route_photos_per_hour',  '240', 'Photos one distributor link can send in an hour', 'runs', false),
+  ('route_doors_over_bp',    '1000', 'How far the doors on a finished route may pass the plan, in hundredths of a percent (1000 is 10 percent)', 'runs', false),
   ('route_link_days',        '45',  'Days a route link in an email stays open', 'runs', false);
 update app.setting set is_public = true where key = 'distributor_rate_per_1000_cents';   -- the calculator on /deliver
 insert into app.alert_rule (rule, label, grp, who, tier, topic, hint) values
@@ -40,7 +41,7 @@ create table app.route (
   drop_id uuid references app.distributor_drop (id),
   back_reason text check (length(back_reason) <= 500),
   late_at timestamptz, reminded_at timestamptz,
-  created_by uuid references app.staff (id),
+  created_by uuid references app.staff (id), offered_by uuid references app.staff (id),
   check (due_to >= due_from), check ((map_key is null) = (map_type is null)),
   check ((status in ('unassigned', 'cancelled')) or distributor_id is not null)
 );
@@ -48,6 +49,7 @@ create index route_run on app.route (run_id);
 create index route_distributor on app.route (distributor_id);
 create index route_drop on app.route (drop_id);
 create index route_created_by on app.route (created_by);
+create index route_offered_by on app.route (offered_by);
 create index route_open on app.route (due_to) where status not in ('approved', 'cancelled');
 
 create table app.route_event (
@@ -128,11 +130,14 @@ select pg_temp.patch_fn('app.distributor_link(jsonb)'::regprocedure, $o$  return
   return jsonb_build_object('ok', true, 'mail'$n$);
 select pg_temp.patch_fn('app.distributor_portal(text)'::regprocedure, $o$  if coalesce(p_token, '') !~ '^[0-9a-f]{64}$' then return null; end if;
   select * into d from app.distributor where link_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and status in ('active', 'paused');$o$, $n$  d := app.distributor_by_token(p_token);$n$);
-select pg_temp.patch_fn('app.distributor_bank(text)'::regprocedure, $o$  if coalesce(p_token, '') !~ '^[0-9a-f]{64}$' then return null; end if;
-  select * into d from app.distributor where link_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and status in ('active', 'paused');$o$, $n$  d := app.distributor_by_token(p_token);$n$);
-select pg_temp.patch_fn('app.distributor_bank_save(text, jsonb)'::regprocedure, $o$  if coalesce(p_token, '') ~ '^[0-9a-f]{64}$' then
-    select * into d from app.distributor where link_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and status in ('active', 'paused');
-  end if;$o$, $n$  d := app.distributor_by_token(p_token);$n$);
+-- A key from a route email shows the routes and the statement and nothing about the bank: app.distributor_bank and
+-- app.distributor_bank_save still ask for the private link, which only an Admin sends. The portal says which of the two it is.
+select pg_temp.patch_fn('app.distributor_portal(text)'::regprocedure, $o$jsonb_build_object('name', d.name$o$, $n$jsonb_build_object('bank_link', d.link_hash is not distinct from encode(sha256(convert_to(p_token, 'UTF8')), 'hex'), 'name', d.name$n$);
+-- the private link is sent to this address, so a change of it is an Admin's (the first address is anyone's in Operations)
+select pg_temp.patch_fn('app.distributor_save(jsonb, uuid, boolean)'::regprocedure, $o$  update app.distributor set name = coalesce($o$, $n$  if not p_admin and p ? 'email' and exists (select 1 from app.distributor x where x.id = (p ->> 'id')::uuid and coalesce(x.email, x.payout_email) is not null and lower(nullif(btrim(p ->> 'email'), '')) is distinct from x.email) then
+    raise exception 'Only an administrator changes a distributor''s email: their private link goes there.' using errcode = '42501';
+  end if;
+  update app.distributor set name = coalesce($n$);
 
 -- ---------- small helpers ----------
 create function app.today() returns date language sql stable set search_path = app, pg_temp as $$ select (now() at time zone 'America/Toronto')::date $$;
@@ -242,11 +247,11 @@ begin
     end if;
   end if;
   if v_new then
-    insert into app.route (id, run_id, name, hood, instructions, streets, doors_planned, due_from, due_to, distributor_id, status, created_by)
-    values (r.id, r.run_id, r.name, r.hood, r.instructions, r.streets, r.doors_planned, r.due_from, r.due_to, r.distributor_id, r.status, p_staff);
+    insert into app.route (id, run_id, name, hood, instructions, streets, doors_planned, due_from, due_to, distributor_id, status, created_by, offered_by)
+    values (r.id, r.run_id, r.name, r.hood, r.instructions, r.streets, r.doors_planned, r.due_from, r.due_to, r.distributor_id, r.status, p_staff, case when r.distributor_id is not null then p_staff end);
   else
     update app.route set name = r.name, hood = r.hood, instructions = r.instructions, streets = r.streets, doors_planned = r.doors_planned, due_from = r.due_from, due_to = r.due_to,
-      distributor_id = r.distributor_id, status = r.status, late_at = r.late_at, reminded_at = r.reminded_at, updated_at = now() where id = r.id;
+      distributor_id = r.distributor_id, offered_by = case when r.distributor_id is distinct from o.distributor_id then p_staff else offered_by end, status = r.status, late_at = r.late_at, reminded_at = r.reminded_at, updated_at = now() where id = r.id;
   end if;
   if o.distributor_id is not null and o.distributor_id is distinct from r.distributor_id then
     perform app.route_log(r.id, 'removed', v_who, (select name from app.distributor where id = o.distributor_id));
@@ -304,6 +309,9 @@ begin
   perform app.route_log(r.id, 'sent_back', v_who, p_reason);
   return jsonb_build_object('mail', app.route_tell(r.id, r.distributor_id, 'distributor_route_back', left(btrim(p_reason), 500), 'rback:' || p_drop));
 end $$;
+-- the distributor records the drop of a route, so the second person is anyone but the one who gave them the route
+select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $o$    update app.distributor_drop set status = 'confirmed'$o$, $n$    if not p_admin and exists (select 1 from app.route r where r.drop_id = x.id and r.offered_by = p_staff) then raise exception 'You gave out this route, so someone else confirms it.' using errcode = '42501'; end if;
+    update app.distributor_drop set status = 'confirmed'$n$);
 select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $o$  return jsonb_build_object('ok', true);$o$,
   $n$  return jsonb_build_object('ok', true) || app.route_drop_changed(x.id, p ->> 'what', p ->> 'reason', p_staff);$n$);
 
@@ -390,6 +398,7 @@ begin
       if r.status not in ('started', 'sent_back') then raise exception 'Start the route first.' using errcode = 'P0001'; end if;
       if coalesce(p ->> 'doors', '') !~ '^[0-9]{1,5}$' or (p ->> 'doors')::integer < 1 then raise exception 'Write how many doors you delivered.' using errcode = 'P0001'; end if;
       v_doors := (p ->> 'doors')::integer;
+      if v_doors > ceil(r.doors_planned * (10000 + greatest(app.setting_int('route_doors_over_bp', 1000), 0)) / 10000.0) then raise exception 'This route was planned for % doors. Write to us first, so we change the plan.', r.doors_planned using errcode = 'P0001'; end if;
       if coalesce(p ->> 'rules', '') <> 'true' then raise exception 'Confirm that you skipped every door with a no flyers or no junk mail sign.' using errcode = 'P0001'; end if;
       select count(*) into v_photos from app.route_photo where route_id = r.id;
       v_need := app.route_photos_needed(v_doors);

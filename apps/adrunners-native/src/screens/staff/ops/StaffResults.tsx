@@ -69,8 +69,8 @@ export function BookingResults({ id, role }: { id: string; role: string }) {
       <Tally r={r} today={today} />
       <FileButton label="QR code for print (PDF)" path={`/qr/${r.code}/pdf`} filename={`adrunners-qr-${r.code}.pdf`} />
       {edit ? <AddressForm key={`${r.url}${r.target}`} r={r} change={change} /> : <P quiet>{`The QR code leads to ${r.target === 'page' ? 'their campaign page' : r.url ?? 'nowhere yet'}.`}</P>}
-      {r.landing_on ? <P>{`Campaign page: ${r.page ? PAGE_STATE[r.page.status] : r.landing_asked ? 'asked for, not written yet' : 'none'}`}</P> : null}
-      {r.landing_on && edit ? <Disclose title={r.page?.status === 'review' ? 'Check the page' : r.page ? 'Edit the page' : 'Write it for them'} open={r.page?.status === 'review'}><PageForm key={r.page?.status ?? 'new'} staff r={r} send={change} picture={picture} /></Disclose> : null}
+      {r.landing_on ? <P>{`Campaign page: ${r.page ? (r.page.waiting ? 'live, with changes to check' : PAGE_STATE[r.page.status]) : r.landing_asked ? 'asked for, not written yet' : 'none'}`}</P> : null}
+      {r.landing_on && edit ? <Disclose title={r.page?.status === 'review' || r.page?.waiting ? 'Check the page' : r.page ? 'Edit the page' : 'Write it for them'} open={r.page?.status === 'review' || !!r.page?.waiting}><PageForm key={r.page?.status ?? 'new'} staff r={r} send={change} picture={picture} /></Disclose> : null}
       {(r.log ?? []).map((l, i) => <P key={i} quiet>{`${when(l.at)}, ${l.by}: ${l.from ?? 'no address'} to ${l.to ?? 'no address'}`}</P>)}
     </Panel>
   );

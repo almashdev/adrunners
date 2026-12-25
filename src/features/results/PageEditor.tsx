@@ -63,11 +63,11 @@ export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerR
         </details>
         <div className="flex flex-wrap items-center gap-3">
           {live && !staff ? <button type="submit" className={main} disabled={!!busy}>{busy === 'save' ? 'Saving' : 'Save changes'}</button> : <>
-            <button type="button" className={main} disabled={!!busy} onClick={() => void go('publish', () => change(who, 'page_publish', f))}>{busy === 'publish' ? 'Sending' : staff ? (live ? 'Save and keep live' : 'Approve and publish') : p?.checked ? 'Publish' : p?.status === 'review' ? 'Send again' : 'Publish'}</button>
+            <button type="button" className={main} disabled={!!busy} onClick={() => void go('publish', () => change(who, 'page_publish', f))}>{busy === 'publish' ? 'Sending' : staff ? (live ? (p?.waiting ? 'Approve the changes' : 'Save and keep live') : 'Approve and publish') : p?.checked ? 'Publish' : p?.status === 'review' ? 'Send again' : 'Publish'}</button>
             <button type="submit" className={quiet} disabled={!!busy}>{busy === 'save' ? 'Saving' : 'Save draft'}</button></>}
           {(live || p?.status === 'review') && <button type="button" className={quiet} disabled={!!busy} onClick={() => void go('off', () => change(who, 'page_off'))}>Take it down</button>}
         </div>
-        {!p?.checked && !staff && <p className="text-sm text-mid">We check each page once before it goes live. After that your changes show at once.</p>}
+        {!staff && <p className="text-sm text-mid">{p?.waiting ? 'We are checking your last change. Until then your page stays as it was.' : 'We check each page before it goes live, and each change after that. A live page stays as it was until then.'}</p>}
         {staff && p && p.status !== 'draft' && <div className="flex flex-wrap items-end gap-3 border-t border-border pt-4"><div className="min-w-0 flex-1 basis-56"><label className={label} htmlFor="pe-note">Send it back with a note</label><input id="pe-note" className={input} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></div>
           <button type="button" className={quiet} disabled={!!busy || note.trim().length < 3} title={note.trim().length < 3 ? 'Write what to change first.' : undefined} onClick={() => void go('back', () => change(who, 'page_back', { note }))}>Send back</button></div>}
         <p aria-live="polite" className={`text-sm font-semibold ${said && !said.ok ? 'text-red-700' : 'text-emerald-800'}`}>{said?.message}</p>

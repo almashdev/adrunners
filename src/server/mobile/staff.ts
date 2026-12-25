@@ -75,7 +75,7 @@ export const staffModule: MobileModule = async (ctx) => {
       let r: { ok: boolean; message: string };
       // setting_set: the site's form sends the setting's type as _kind; the app sends it as kind
       if (Object.hasOwn(ACTIONS, b.name)) r = await runAct(ds, b.name, fields(p, b.name === 'setting_set' ? { _kind: String(p.kind ?? 'string') } : {}));
-      else if (b.name === 'refund_ask' || b.name === 'refund_decide') r = await runRefund(ds, fields(p, { _action: b.name }));
+      else if (b.name === 'refund_ask' || b.name === 'refund_decide' || b.name === 'refund_retry') r = await runRefund(ds, fields(p, { _action: b.name }));
       else if (b.name === 'bank_lines_add') r = await runBankPaste(ds, typeof p.lines === 'string' ? p.lines : '');
       else if ((STAFF_EXTRA_WRITES as readonly string[]).includes(b.name)) {
         // the site's own calls: notify_save (src/server/actions/choices.ts), terms_accept (same), release_seen_mark (whats-new.ts)

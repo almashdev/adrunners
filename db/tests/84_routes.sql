@@ -1,6 +1,6 @@
 -- 0084: routes, the distributor's page, photo and place proof, the review and the advertiser's delivery proof.
 select test.suite('83 routes');
-select test.mk_staff('rt_adm', 'admin'), test.mk_staff('rt_ops', 'ops'), test.mk_staff('rt_sal', 'sales'), test.mk_staff('rt_fin', 'finance');
+select test.mk_staff('rt_adm', 'admin'), test.mk_staff('rt_ops', 'ops'), test.mk_staff('rt_ops2', 'ops'), test.mk_staff('rt_sal', 'sales'), test.mk_staff('rt_fin', 'finance');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
 create function pg_temp.photo(p_tok text, p_route uuid, p_n integer, p_lat text default null, p_lng text default null, p_at text default null, p_sha text default null) returns text language sql as $$
   select app.route_photo_add(p_tok, jsonb_build_object('route', p_route, 'id', md5('photo' || p_n)::uuid, 'lat', p_lat, 'lng', p_lng, 'taken_at', p_at, 'storage_key', 'routes/' || p_n || '.jpg', 'bytes', 1000, 'sha256', coalesce(p_sha, md5('sha' || p_n)))) ->> 'state' $$;
@@ -36,6 +36,10 @@ select test.ok('only the hash of the link is stored', (select not exists (select
 -- the link
 select test.ok('the link opens the routes', (select jsonb_array_length(app.distributor_routes(t) -> 'routes') = 1 from tok));
 select test.ok('and the statement', (select app.distributor_portal(t) ->> 'name' = 'Rowan Walks' from tok));
+select test.eq('a route link never opens the bank details', (select (app.distributor_portal(t) ->> 'bank_link') || ':' || (app.distributor_bank(t) is null) from tok), 'false:true');
+select test.throws('and cannot change where the money goes', format($$select app.distributor_bank_save(%L, '{"account_holder":"X Y","institution_no":"001","transit_no":"00011","account_enc":"x","last4":"1111"}')$$, (select t from tok)), null);
+select test.throws('Operations does not change the address the private link goes to', $$select pg_temp.d('rt_ops', 'ops_do', 'distributor_save', jsonb_build_object('id', (select a from dd), 'email', 'elsewhere@example.test'))$$, 'Only an administrator changes a distributor''s email');
+select pg_temp.d('rt_adm', 'ops_do', 'distributor_save', jsonb_build_object('id', (select a from dd), 'email', 'rowan@example.test'));
 select test.ok('a made-up link opens nothing', app.distributor_routes(repeat('a', 64)) is null and app.distributor_routes('x') is null);
 create temp table tok2 as select pg_temp.mailtok(pg_temp.d('rt_ops', 'ops_do', 'route_save', jsonb_build_object('id', (select id from rt), 'instructions', 'Start at the school'))) as t;
 select test.ok('a change is emailed with its own link and the first link stays open', (select tok2.t <> tok.t and app.distributor_routes(tok.t) is not null and app.distributor_routes(tok2.t) is not null from tok, tok2));
@@ -77,6 +81,7 @@ select test.eq('a problem sent twice is one problem', (select count(*) from app.
 create function pg_temp.fin(p jsonb) returns jsonb language sql as $$ select app.route_do((select t from tok), jsonb_build_object('what', 'finish', 'id', (select id from rt), 'doors', '590', 'rules', 'true') || p) $$;
 select test.eq('photos needed: one for 100 doors, at least 5', app.route_photos_needed(90) || ':' || app.route_photos_needed(590) || ':' || app.route_photos_needed(99999), '5:6:200');
 select test.throws('no finish without the doors', $$select pg_temp.fin('{"doors": ""}')$$, 'how many doors');
+select test.throws('nor with many more doors than the plan', $$select pg_temp.fin('{"doors": "661"}')$$, 'planned for 600 doors');
 select test.throws('no finish without the no flyers rule', $$select pg_temp.fin('{"rules": "false"}')$$, 'no junk mail');
 select test.throws('no finish without the photos', $$select pg_temp.fin('{}')$$, 'needs 6 photos for 590 doors. You have 3');
 select pg_temp.photo(t, (select id from rt), 6, '43.6011', '-79.6502'), pg_temp.photo(t, (select id from rt), 7, '43.6051', '-79.6402'), pg_temp.photo(t, (select id from rt), 8) from tok;
@@ -96,8 +101,10 @@ select test.eq('sent back: the drop is void, the route is open again, the distri
 select test.ok('the void drop''s To-do is closed', not exists (select 1 from app.todo where kind = 'distributor_drop' and subject_id = (select id from dr) and done_at is null));
 select pg_temp.fin('{}');
 select test.throws('Sales cannot confirm a route', format($$select pg_temp.d('rt_sal', 'ops_do', 'route_review', '{"id": "%s", "what": "confirm"}')$$, (select id from rt)), 'operations staff');
-select pg_temp.d('rt_ops', 'ops_do', 'route_review', jsonb_build_object('id', (select id from rt), 'what', 'confirm'));
-select test.eq('confirming the route confirms its drop', (select r.status || ':' || x.status || ':' || (x.confirmed_by = test.id('staff:rt_ops')) from app.route r join app.distributor_drop x on x.id = r.drop_id where r.id = (select id from rt)), 'approved:confirmed:true');
+select test.throws('the person who gave out the route does not confirm it', format($$select pg_temp.d('rt_ops', 'ops_do', 'route_review', '{"id": "%s", "what": "confirm"}')$$, (select id from rt)), 'You gave out this route');
+select test.throws('nor on the distributor page', format($$select pg_temp.d('rt_ops', 'ops_do', 'distributor_drop_act', '{"id": "%s", "what": "confirm"}')$$, (select drop_id from app.route where id = (select id from rt))), 'You gave out this route');
+select pg_temp.d('rt_ops2', 'ops_do', 'route_review', jsonb_build_object('id', (select id from rt), 'what', 'confirm'));
+select test.eq('confirming the route confirms its drop', (select r.status || ':' || x.status || ':' || (x.confirmed_by = test.id('staff:rt_ops2')) from app.route r join app.distributor_drop x on x.id = r.drop_id where r.id = (select id from rt)), 'approved:confirmed:true');
 select test.throws('it cannot be confirmed twice', format($$select pg_temp.d('rt_ops', 'ops_do', 'route_review', '{"id": "%s", "what": "confirm"}')$$, (select id from rt)), 'not waiting');
 
 -- the advertiser's delivery proof
@@ -129,6 +136,12 @@ select test.eq('a run past its date raises one alert, once', (select count(*) fr
 update app.run set status = 'done' where id = (select id from u);
 select test.ok('its To-do closes when the run is done', not exists (select 1 from app.todo where kind = 'run_late' and subject_id = (select id from u) and done_at is null));
 select test.throws('a done run takes no new route', $$select pg_temp.mk('{}')$$, 'run is done');
+
+-- places are cleared after a while, the photos stay (0085)
+update app.route set status = 'cancelled', updated_at = now() - interval '181 days' where id = (select id from rt);
+select test.ok('the daily job clears old places', app.job_route_places_clear() > 0);
+select test.ok('none is left', not exists (select 1 from app.route_photo where route_id = (select id from rt) and lat is not null) and (select start_lat is null from app.route where id = (select id from rt)));
+select test.eq('the photos stay', (select count(*) from app.route_photo where route_id = (select id from rt)), 6::bigint);
 
 -- cancel, lost links, phone alerts, the browser roles
 select test.eq('a cancelled route tells the distributor', pg_temp.d('rt_ops', 'ops_do', 'route_cancel', jsonb_build_object('id', (select id from tmw))) -> 'mail' -> 0 ->> 'code', 'distributor_route_changed');

@@ -28,6 +28,7 @@ export const DISTRIBUTOR_COPY = {
   tipsIntro: 'Your share of what advertisers left after a run. It is paid with your drops.',
   paidHeading: 'Payments to you',
   bankHeading: 'Bank account for payments',
+  bankAsk: 'For your safety, bank details are added only from your private statement link. Ask us for it and we email it to you.',
   bankIntro: 'Give us a Canadian bank account and, once we confirm it with you by phone, payments go straight to it. Until then we pay you the usual way.',
   bankHelp: 'The numbers are on a void cheque or in your banking app. We keep the account number encrypted and only ever show its last four digits.',
   bankSaved: 'Saved. We will call you to confirm it before we pay to it.',

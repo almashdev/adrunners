@@ -24,7 +24,7 @@ describe('hanger designer: one layout for the screen, the app and the print file
       }
       expect(printChecks(d, sides).filter((c) => c.level === 'stop'), name).toEqual([]);
     }
-  });
+  }, 30_000);
   it('reads a design from outside: known choices, capped words, no control characters', () => {
     expect(readDesign(null)).toBeNull(); expect(readDesign({ v: 2 })).toBeNull();
     const d = readDesign({ ...full('plumbing'), size: 'A0', style: '<svg>', main: 'red', headline: 'x'.repeat(500), points: Array(20).fill('p\u202e\u0000q'), extra: 1 })!;

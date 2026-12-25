@@ -28,10 +28,18 @@ select test.eq('the To-do closes itself', (select count(*) from app.todo where k
 select test.eq('the QR code now leads to the page', (select app.scan_go(code, false, 'phone', null) ->> 'slug' from app.scan_link where booking_id = (select id from bk)), (select slug from sl));
 select test.ok('a visitor sees the offer, never the private fields', (select x ->> 'offer_code' = 'SPRING20' and not (x ? 'notify_email') and not (x ? 'staff_note') from app.landing_public((select slug from sl)) x));
 select pg_temp.do('save', '{"offer":"25 dollars off"}');
-select test.eq('an edit after the check stays live', (select status || ' ' || offer from app.landing_page where booking_id = (select id from bk)), 'live 25 dollars off');
+select test.eq('an edit after the check waits: people still see the checked offer', (select l.status || ' ' || l.offer || ' / ' || (app.landing_public(l.slug) ->> 'offer') || ' / ' || (app.landing_json(l.booking_id) ->> 'waiting') from app.landing_page l where booking_id = (select id from bk)), 'live 25 dollars off / 20 dollars off your first visit / true');
+select test.eq('staff get a To-do for the change', (select title from app.todo where kind = 'landing_check' and subject_id = (select id from bk) and done_at is null), 'Check the changes to the campaign page of ' || (select number from app.slot_booking where id = (select id from bk)));
+select pg_temp.st('back', 'Say until when');
+select test.eq('sent back, the page stays as it was', (select l.status || ' ' || (app.landing_public(l.slug) ->> 'offer') from app.landing_page l where booking_id = (select id from bk)), 'live 20 dollars off your first visit');
+select pg_temp.do('publish'), pg_temp.st('publish');
+select test.eq('approved, the change shows', app.landing_public((select slug from sl)) ->> 'offer', '25 dollars off');
 select pg_temp.do('off');
 select test.ok('taken down is gone', app.landing_public((select slug from sl)) is null);
-select test.eq('and comes back without a second check', pg_temp.do('publish') ->> 'status', 'live');
+select pg_temp.do('save', '{"headline":"Your bank account is locked"}');
+select test.eq('new words after that need a check before it is back', pg_temp.do('publish') ->> 'status', 'review');
+select pg_temp.do('save', '{"headline":"Spring clean-up"}');
+select test.eq('the checked words come back without one', pg_temp.do('publish') ->> 'status', 'live');
 -- enquiries
 create function pg_temp.enq(p jsonb) returns jsonb language sql as $$ select app.landing_enquire((select slug from sl), p, 'phone', repeat('a', 32)) $$;
 select test.throws('a name is needed', $$select pg_temp.enq('{"phone":"905 555 0100","consent":true}')$$, 'Add your name');
@@ -50,7 +58,13 @@ select test.eq('a tap counts a call and nothing else', (select (r ->> 'calls') |
 select pg_temp.do('image', '{"which":"logo","key":"landing/2026/12/00000000-0000-4000-8000-000000000088.png"}');
 select test.eq('the logo is served from the page', app.landing_image_key((select slug from sl), '00000000-0000-4000-8000-000000000088.png'), 'landing/2026/12/00000000-0000-4000-8000-000000000088.png');
 select test.ok('a pattern does not open a picture', app.landing_image_key((select slug from sl), '%') is null);
-select test.eq('a new logo names the file it replaced', pg_temp.do('image', '{"which":"logo","key":""}') ->> 'replaced', 'landing/2026/12/00000000-0000-4000-8000-000000000088.png');
+select pg_temp.st('publish');
+select test.ok('a logo people still see is kept until the change is checked', pg_temp.do('image', '{"which":"logo","key":"landing/2026/12/00000000-0000-4000-8000-000000000089.png"}') ->> 'replaced' is null);
+select test.ok('and still opens', app.landing_image_key((select slug from sl), '00000000-0000-4000-8000-000000000088.png') is not null);
+update app.advertiser set blocked = true where id = (select id from adv);
+select test.ok('a blocked advertiser''s pictures close with the page', app.landing_image_key((select slug from sl), '00000000-0000-4000-8000-000000000088.png') is null);
+update app.advertiser set blocked = false where id = (select id from adv);
+select test.eq('a new logo names the file it replaced', pg_temp.do('image', '{"which":"logo","key":""}') ->> 'replaced', 'landing/2026/12/00000000-0000-4000-8000-000000000089.png');
 -- the end date
 select pg_temp.do('save', jsonb_build_object('ends_on', (now() at time zone 'America/Toronto')::date));
 select test.ok('the last day is still open', not coalesce((app.landing_public((select slug from sl)) ->> 'ended')::boolean, false));

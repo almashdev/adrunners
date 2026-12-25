@@ -39,6 +39,7 @@ begin
   select captured_cents into v_cents from app.payment where id = v_payment;
   select * into b from app.slot_booking where number = r.reference;
   if b.id is not null then
+    perform app.pay_links_follow(b.id);   -- another open link would take the same money twice
     perform app.todo_open('closed_link_paid', r.id, app.money_text(v_cents) || ' came in on a closed card link for ' || b.number || ': book the slot or refund it', 'finance', '/staff/bookings/' || b.id, (now() at time zone 'America/Toronto')::date, 1);
     perform app.alert_raise('closed_link_paid', 'Paid on a closed card link: ' || b.number, app.money_text(v_cents), '/staff/bookings/' || b.id);
     perform app.notify('advertiser_payment_review', b.id, jsonb_build_object('paid_cents', v_cents), false, 'advertiser', 'held:' || r.id);
@@ -75,18 +76,23 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+-- Money held above the price of a slot that is booked: it can only go back.
+create function app.booking_over_cents(p_booking uuid) returns bigint language sql stable security definer set search_path = app, pg_temp as $$
+  select greatest(0, coalesce((select sum(y.captured_cents - y.refunded_cents) from app.payment y where y.reference = b.number and y.kind in ('charge', 'manual') and y.status = 'succeeded'), 0) - coalesce(b.quote_cents, 0) - coalesce(b.tax_cents, 0))
+  from app.slot_booking b where b.id = p_booking $$;
 -- What staff see on the booking: money that waits for the decision.
 create function app.held_payments(p_number text) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
-  select coalesce(jsonb_agg(jsonb_build_object('payment_id', y.id, 'cents', y.captured_cents - y.refunded_cents, 'at', q.settled_at) order by q.settled_at), '[]'::jsonb)
+  select coalesce(jsonb_agg(jsonb_build_object('payment_id', y.id, 'cents', case when b.paid_at is null then y.captured_cents - y.refunded_cents else least(y.captured_cents - y.refunded_cents, app.booking_over_cents(b.id)) end, 'booked', b.paid_at is not null, 'at', q.settled_at) order by q.settled_at), '[]'::jsonb)
   from app.payment_request q join app.payment y on y.id = q.payment_id join app.slot_booking b on b.number = q.reference
-  where q.reference = p_number and q.status in ('canceled', 'expired') and b.paid_at is null and y.captured_cents > y.refunded_cents $$;
+  where q.reference = p_number and q.status in ('canceled', 'expired') and (b.paid_at is null or app.booking_over_cents(b.id) > 0) and y.captured_cents > y.refunded_cents $$;
 
 -- The To do closes by itself once the slot is booked or the money is back.
 create function app.held_payment_todos() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
 begin
   if tg_table_name = 'slot_booking' then
+    if app.booking_over_cents(new.id) > 0 then return null; end if;   -- booked with other money: this payment still goes back
     perform app.todo_close('closed_link_paid', q.id) from app.payment_request q where q.reference = new.number and q.payment_id is not null and q.status in ('canceled', 'expired');
-  elsif new.refunded_cents >= new.captured_cents then
+  elsif new.refunded_cents >= new.captured_cents or exists (select 1 from app.slot_booking b where b.number = new.reference and b.paid_at is not null and app.booking_over_cents(b.id) = 0) then
     perform app.todo_close('closed_link_paid', q.id) from app.payment_request q where q.payment_id = new.id;
   end if;
   return null;
@@ -171,6 +177,18 @@ begin
   perform app.live_bump(array['bookings', 'money']);
   return jsonb_build_object('ok', true);
 end $$;
+-- a card refund on a payment never closes an ask that a person still has to send by hand
+select pg_temp.patch_fn('app.slot_payment_notice()'::regprocedure, $o$where payment_id = new.id and status = 'approved';$o$, $n$where payment_id = new.id and status = 'approved' and not by_hand;$n$);
+-- The provider did not answer: the refund may have gone out. The ask stays approved and is sent again with its own key, so the
+-- provider makes it once at most; a new ask would have a new key.
+create function app.refund_retry(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
+declare a app.refund_ask;
+begin
+  if current_setting('app.staff_role', true) not in ('admin', 'finance') and not coalesce((select owner from app.staff where id = nullif(current_setting('app.staff_id', true), '')::uuid), false) then raise exception 'Refunds are made by Finance or an Admin.' using errcode = '42501'; end if;
+  select * into a from app.refund_ask where id = (p ->> 'id')::uuid for update;
+  if a.id is null or a.by_hand or a.status <> 'approved' then raise exception 'This refund is not waiting for an answer.' using errcode = 'P0001'; end if;
+  return app.refund_ready(a);
+end $$;
 select pg_temp.patch_fn('app.staff_approvals()'::regprocedure, $o$'reason', a.reason,$o$, $n$'reason', a.reason, 'by_hand', a.by_hand,$n$);
 select pg_temp.patch_fn('app.booking_money_staff(uuid)'::regprocedure, $o$'reason', a.reason,$o$, $n$'reason', a.reason, 'by_hand', a.by_hand,$n$);
 -- a refund by hand shows on the advertiser's page too
@@ -181,14 +199,15 @@ select pg_temp.patch_fn('app.ledger_refund(app.payment)'::regprocedure, $o$  if 
   select l.account_code into v_cash from app.journal j join app.journal_line l on l.journal_id = j.id where j.source_key = 'pay:' || x.parent_id and l.debit_cents > 0 and l.account_code in ('1000', '1010') limit 1;$n$);
 
 -- ------------------------------------------------------------------ the door
-select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$when 'staff_do:refund_ask'$o$, $n$when 'staff_do:held_payment_book' then return app.held_payment_book(p);
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$when 'staff_do:refund_ask'$o$, $n$when 'staff_do:refund_retry' then return app.refund_retry(p);
+    when 'staff_do:held_payment_book' then return app.held_payment_book(p);
     when 'admin_do:refund_sent' then return app.refund_sent(p);
     when 'staff_do:refund_ask'$n$);
-select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$'refund_ask', 'payment_manual',$o$, $n$'refund_ask', 'held_payment_book', 'payment_manual',$n$);
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$'refund_ask', 'payment_manual',$o$, $n$'refund_ask', 'refund_retry', 'held_payment_book', 'payment_manual',$n$);
 
 do $g$ declare r record; begin
   for r in select p.oid::regprocedure f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'app' and p.proname in ('payreq_held', 'money_text', 'held_payment_book', 'held_payments', 'held_payment_todos', 'payment_known', 'refund_sent', 'booking_net_cents') loop
+    where n.nspname = 'app' and p.proname in ('payreq_held', 'money_text', 'held_payment_book', 'held_payments', 'held_payment_todos', 'payment_known', 'refund_sent', 'refund_retry', 'booking_over_cents', 'booking_net_cents') loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', r.f);
   end loop;
 end $g$;
