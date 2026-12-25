@@ -29,16 +29,18 @@ export function PdfPages({ url, over, onReady }: { url: string; over: (page: num
 }
 function PageCanvas({ pdf, n }: { pdf: PdfDoc; n: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const [bad, setBad] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const see = new IntersectionObserver((list) => {
       if (!list.some((e) => e.isIntersecting)) return
       see.disconnect()
-      void drawPage(pdf, n, el, Math.min(1800, Math.max(900, el.clientWidth * (window.devicePixelRatio || 1)))).catch(() => undefined)
+      void drawPage(pdf, n, el, Math.min(1800, Math.max(900, el.clientWidth * (window.devicePixelRatio || 1)))).catch(() => setBad(true))
     }, { rootMargin: '600px' })
     see.observe(el)
     return () => see.disconnect()
   }, [pdf, n])
-  return <canvas ref={ref} role="img" aria-label={`Page ${n} of the document`} className="absolute inset-0 size-full" />
+  return <><canvas ref={ref} role="img" aria-label={`Page ${n} of the document`} className="absolute inset-0 size-full" />
+    {bad && <p role="alert" className="absolute inset-x-4 top-4 rounded-lg border border-border bg-white p-3 text-sm font-semibold text-red-700">Page {n} could not be shown. Download the PDF and read it there before you sign.</p>}</>
 }

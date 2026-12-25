@@ -23,13 +23,18 @@ export const hubKeys = (): HubKeys => (keys ??= new HubKeys(env.hubInternalUrl))
 
 /** A signed server-to-server call to the hub on its internal address. Null when the hub cannot be reached. */
 export async function hubPost(path: string, body: unknown): Promise<unknown | null> {
+  const r = await hubAsk(path, body);
+  return r && r.status >= 200 && r.status < 300 ? r.body : null;
+}
+/** The same call with the hub's status, for callers that must tell a refusal from no answer. Null: no answer. */
+export async function hubAsk(path: string, body: unknown): Promise<{ status: number; body: unknown } | null> {
   const text = JSON.stringify(body);
   const { id, secret } = env.bizKey;
   if (!id || !secret || !env.hubInternalUrl) return null;
   try {
     const r = await fetch(env.hubInternalUrl.replace(/\/$/, '') + path, { method: 'POST', body: text, signal: AbortSignal.timeout(4000), cache: 'no-store',
       headers: { 'content-type': 'application/json', ...signRequest({ keyId: id, secret, method: 'POST', pathAndQuery: path, body: text }) } });
-    return r.ok ? await r.json() : null;
+    return { status: r.status, body: await r.json().catch(() => null) };
   } catch { return null; }
 }
 

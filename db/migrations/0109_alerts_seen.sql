@@ -1,5 +1,6 @@
 -- 0109 (REQ-1081, REQ-1372, REQ-1312):
---   Opening an alert, or the page it points at, marks it read. So does handling its To do or its text thread.
+--   Opening an alert, or the page it points at, marks it read. Handling a To do reads the alerts of that same
+--   event for everyone, never the other alerts of the record; reading a text thread reads its text alerts.
 --   The staff list carries every unread alert, so the Unread tab matches the number on the menu.
 --   A file sent twice (the first answer was lost on the way) is kept once.
 
@@ -36,26 +37,32 @@ begin
   return n;
 end $$;
 
-/* handled by anyone: the alerts about that one record are read for every person. A list page is no record. */
-create function app.alert_handled(p_url text) returns void
+/* handled by anyone: the alerts of these codes about that one record are read for every person. A list page is no record. */
+create function app.alert_handled(p_url text, p_codes text[]) returns void
 language plpgsql security definer set search_path = app, pg_temp as $$
 begin
   if p_url is null or p_url !~ '(\?|[0-9a-f]{8}-[0-9a-f]{4}-)' then return; end if;
-  update app.alert set read_at = now() where read_at is null and url = p_url;
+  update app.alert set read_at = now() where read_at is null and url = p_url and code = any(p_codes);
   if found then perform app.live_bump(array['alerts']); end if;
 end $$;
 
 create function app.todo_done_alerts() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
-begin perform app.alert_handled(new.url); return null; end $$;
+begin
+  -- the alert that says what this To do is about; every other alert of the record waits for the person it was sent to
+  perform app.alert_handled(new.url, case new.kind when 'lead_reply' then array['lead_new', 'game_lead'] when 'game_lead' then array['lead_new', 'game_lead'] when 'slot_request_reply' then array['lead_new']
+    when 'call_back' then array['missed_call'] when 'change_ask' then array['change_asked'] when 'dispute' then array['dispute_due'] when 'proof_changes' then array['proof_answered'] when 'referral_payout' then array['referral_fee_due']
+    else array[new.kind] end);
+  return null;
+end $$;
 create trigger todo_done_alerts after update of done_at on app.todo for each row
   when (old.done_at is null and new.done_at is not null) execute function app.todo_done_alerts();
 
 create function app.thread_read_alerts() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
-begin perform app.alert_handled('/staff/phone?thread=' || new.id); return null; end $$;
+begin perform app.alert_handled('/staff/phone?thread=' || new.id, array['text_in']); return null; end $$;
 create trigger thread_read_alerts after update of unread on app.phone_thread for each row
   when (old.unread > 0 and new.unread = 0) execute function app.thread_read_alerts();
 
-revoke all on function app.alert_points_at(text, text), app.alert_seen(uuid, uuid[], text), app.alert_handled(text), app.todo_done_alerts(), app.thread_read_alerts()
+revoke all on function app.alert_points_at(text, text), app.alert_seen(uuid, uuid[], text), app.alert_handled(text, text[]), app.todo_done_alerts(), app.thread_read_alerts()
   from public, anon, authenticated, service_role;
 grant execute on function app.alert_seen(uuid, uuid[], text) to service_role;
 
@@ -71,7 +78,8 @@ select pg_temp.patch_fn('app.staff_alerts(uuid)'::regprocedure, $o$from app.aler
     order by a.created_at desc$n$);
 
 select pg_temp.patch_fn('app.artwork_add(jsonb,uuid,uuid,text)'::regprocedure, $o$  if (select count(*) from app.artwork_file where booking_id = b.id) >=$o$,
-  $n$  select id into v_id from app.artwork_file where booking_id = b.id and sha256 = p ->> 'sha256' and by_staff is not distinct from p_staff and created_at > now() - interval '10 minutes' limit 1;
+  $n$  select id into v_id from app.artwork_file where id = (select f.id from app.artwork_file f where f.booking_id = b.id order by f.created_at desc, f.id desc limit 1)
+    and sha256 = p ->> 'sha256' and by_staff is not distinct from p_staff and created_at > now() - interval '10 minutes';
   if v_id is not null then return jsonb_build_object('id', v_id, 'number', b.number, 'again', true); end if;
   if (select count(*) from app.artwork_file where booking_id = b.id) >=$n$);
 

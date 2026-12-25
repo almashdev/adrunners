@@ -23,7 +23,7 @@ begin
   select * into b from app.slot_booking where id = p_booking;
   if b.id is null then return; end if;
   v_held := app.booking_held_cents(b.number);
-  if b.status <> 'quoted' or b.paid_at is not null or b.quote_expires_at > now() or app.booking_balance(b.id) = 0 or app.booking_net_cents(b.id) <= 0 then
+  if b.status = 'cancelled' or b.paid_at is not null or b.quote_expires_at > now() or app.booking_balance(b.id) = 0 or app.booking_net_cents(b.id) <= 0 then
     perform app.todo_close('balance_overdue', b.id);
   end if;
   if b.status not in ('requested', 'quoted') or v_held = 0 then perform app.todo_close('paid_not_booked', b.id); end if;
@@ -274,6 +274,8 @@ create function app.etransfer_paste(p_line uuid, p_candidates jsonb, p_text text
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_ids uuid[]; v_payment uuid;
 begin
+  -- a payment already on record may be this very line: a person picks, so one transfer is never counted twice
+  if exists (select 1 from jsonb_array_elements(p_candidates) c where c ->> 'kind' = 'payment') then return false; end if;
   -- recorded at once only when the bank line names the slot or the bank's own reference; otherwise a person picks
   select array_agg(e.id) into v_ids from jsonb_array_elements(p_candidates) c join app.etransfer_report e on c ->> 'kind' = 'etransfer' and e.id = (c ->> 'id')::uuid
    where upper(p_text) ~ ('\m' || e.reference || '\M') or (length(e.bank_reference) >= 5 and upper(p_text) ~ ('\m' || e.bank_reference || '\M'));
@@ -296,13 +298,18 @@ select pg_temp.patch_fn('app.job_booking_followups()'::regprocedure, $o$where st
 select pg_temp.patch_fn('app.job_booking_followups()'::regprocedure, $o$where status = 'quoted' and quote_expires_at <= now()$o$, $n$where status = 'quoted' and not app.etransfer_waiting(number) and quote_expires_at <= now()$n$);
 select pg_temp.patch_fn('app.job_promo_balance()'::regprocedure, $o$where status = 'quoted' and paid_at is null$o$, $n$where status = 'quoted' and not app.etransfer_waiting(number) and paid_at is null$n$);
 select pg_temp.patch_fn('app.notify_class(text)'::regprocedure, $o$'advertiser_payment_review',$o$, $n$'advertiser_payment_review', 'advertiser_etransfer_not_found',$n$);
-select pg_temp.patch_fn('app._agent_own(uuid, text, jsonb)'::regprocedure, $o$'(payout|refund|dispute|balance|paid)'$o$, $n$'(payout|refund|dispute|balance|paid|etransfer)'$n$);
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$'bank_lines_add', 'bank_line_act', 'data_check_answer'$o$, $n$'bank_lines_add', 'bank_line_act', 'etransfer_act', 'data_check_answer'$n$);
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$    when 'staff_read:reconciliation', 'staff_do:bank_lines_add', 'staff_do:bank_line_act' then$o$,
 $n$    when 'staff_do:etransfer_act' then
       if v_role not in ('admin', 'finance') and not v_owner then raise exception 'This is for Finance and administrators.' using errcode = '42501'; end if;
       return app.etransfer_act(p, p_staff);
     when 'staff_read:reconciliation', 'staff_do:bank_lines_add', 'staff_do:bank_line_act' then$n$);
+
+-- while the claim waits, no quote expires and no balance is chased: its To do is answered on Reconciliation, not ticked off
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$      update app.todo set done_at = now() where id = (p ->> 'id')::uuid and done_at is null;$o$,
+$n$      if exists (select 1 from app.todo t join app.etransfer_report e on e.id = t.subject_id where t.id = (p ->> 'id')::uuid and t.kind = 'etransfer_check' and e.status = 'waiting') then
+        raise exception 'Answer this e-Transfer on Reconciliation. The To do closes by itself.' using errcode = 'P0001'; end if;
+      update app.todo set done_at = now() where id = (p ->> 'id')::uuid and done_at is null;$n$);
 
 -- 3 and 4. Texts --------------------------------------------------------------------------------------------------------
 
@@ -367,6 +374,9 @@ create function app.texts_watch() returns void
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare o app.text_outbox; v_limit integer := greatest(15, app.setting_int('text_stale_minutes', 120)); v_why text; v_n integer;
 begin
+  -- STOP said after a confirmation was queued: it is not sent, and it is no fault of the line
+  update app.text_outbox q set status = 'dropped', last_error = 'This number said STOP.' where q.status = 'queued' and q.dedupe like 'lead:%'
+     and exists (select 1 from app.phone_thread t where t.id = q.thread_id and t.marketing_opt_out);
   for o in select * from app.text_outbox where status = 'queued' and due_at < now() - make_interval(mins => v_limit) order by due_at for update skip locked loop
     v_why := 'It waited more than ' || v_limit || ' minutes, so it was not sent late.' || coalesce(' Last answer: ' || left(o.last_error, 160), '');
     update app.text_outbox set status = case when o.sent_by is null or app._agent_is(o.sent_by) then 'dropped' else 'failed' end, last_error = v_why where id = o.id;

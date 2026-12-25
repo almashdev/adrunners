@@ -1,4 +1,4 @@
-import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
+import { concatTransformationMatrix, degrees, drawObject, PDFDocument, PDFName, popGraphicsState, pushGraphicsState, StandardFonts } from 'pdf-lib';
 
 /** A made-up agreement: two form fields, a line to fill in, a line to sign and a date line on page 1; initials on page 2. */
 export async function agreementPdfFile(o: { turn?: number } = {}): Promise<Buffer> {
@@ -18,3 +18,13 @@ export async function agreementPdfFile(o: { turn?: number } = {}): Promise<Buffe
   if (o.turn) one.setRotation(degrees(o.turn));
   return Buffer.from(await doc.save());
 }
+
+/** One page covered by a blue picture packed as JPEG 2000, as some scanners make them. */
+export async function scannedPdfFile(): Promise<Buffer> {
+  const doc = await PDFDocument.create(), page = doc.addPage([612, 792]);
+  const ref = doc.context.register(doc.context.stream(Buffer.from(JPX, 'base64'), { Type: 'XObject', Subtype: 'Image', Width: 32, Height: 32, Filter: 'JPXDecode' }));
+  page.node.setXObject(PDFName.of('Scan'), ref);
+  page.pushOperators(pushGraphicsState(), concatTransformationMatrix(612, 0, 0, 792, 0, 0), drawObject('Scan'), popGraphicsState());
+  return Buffer.from(await doc.save());
+}
+const JPX = 'AAAADGpQICANCocKAAAAFGZ0eXBqcDIgAAAAAGpwMiAAAAAtanAyaAAAABZpaGRyAAAAIAAAACAAAwcHAAAAAAAPY29scgEAAAAAABAAAACxanAyY/9P/1EALwAAAAAAIAAAACAAAAAAAAAAAAAAACAAAAAgAAAAAAAAAAAAAwcBAQcBAQcBAf9SAAwAAAABAAUEBAAB/1wAE0BASEhQSEhQSEhQSEhQSEhQ/2QAJQABQ3JlYXRlZCBieSBPcGVuSlBFRyB2ZXJzaW9uIDIuNS40/5AACgAAAAAAKgAB/5PfgAgH34AIB8+0CARPgICAgICAgICAgICAgICA/9k=';

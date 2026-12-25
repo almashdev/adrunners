@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { agreementPdfFile } from '../fixtures/pdf';
+import { agreementPdfFile, scannedPdfFile } from '../fixtures/pdf';
 import { axe, shape, sql, staffSignIn, unique } from './helpers';
 
 // The whole loop (0111, REQ-008): Sales upload a PDF, the tool finds the places, they move one and add one, send it; the signer
@@ -92,4 +92,16 @@ test('a document from the upload to the signed copy', async ({ page, browser }, 
   expect((await p.goto(`/sign/${gone}`))?.status()).toBe(404);
   expect((await p.request.get(`/api/sign/${gone}`)).status()).toBe(404);
   await ctx.close();
+});
+
+test('a scanned page packed as JPEG 2000 is drawn, not blank', async ({ page }) => {
+  await staffSignIn(page, 'sales');
+  await page.goto('/staff/documents');
+  await page.getByLabel(/^PDF, up to/).setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: await scannedPdfFile() });
+  await page.getByLabel('Title, as the signer sees it').fill(unique('scan'));
+  await page.getByLabel('Their name').fill('Sam Sample');
+  await page.getByLabel('Their email').fill('sam-scan@example.test');
+  await page.getByRole('button', { name: 'Upload and find the places' }).click();
+  const canvas = page.locator('canvas').first();
+  await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => [...el.getContext('2d')!.getImageData(el.width / 2, el.height / 2, 1, 1).data])).toEqual([0, 0, 200, 255]);
 });

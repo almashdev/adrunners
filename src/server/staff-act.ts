@@ -138,6 +138,8 @@ export async function runAct(staff: ActStaff, name: string, form: Fields): Promi
   for (const f of spec.fields) if (form.has(f)) p[f] = String(form.get(f) ?? '').slice(0, 4000);
   const stop = moneyStop(staff.money);
   if (stop) {
+    // matching a bank line to a reported e-Transfer records the payment; these settings say where money is sent and who may refund it
+    if ((name === 'bank_line_act' && String(p.pick ?? '').startsWith('etransfer:')) || (name === 'setting_set' && ['etransfer_email', 'refund_finance_limit_cents'].includes(String(p.key)))) return stop;
     try { if (MONEY_ACTIONS.has(name) || (await payChanges(staff, name, p))) return stop; }
     catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
   }
@@ -227,7 +229,9 @@ export async function runRefund(staff: ActStaff, form: Fields): Promise<ActState
 }
 
 /** Paste bank statement lines (0057): read here, matched by the database. A row that cannot be read stops the paste. */
-export async function runBankPaste(staff: DoorStaff, text: string): Promise<ActState> {
+export async function runBankPaste(staff: ActStaff, text: string): Promise<ActState> {
+  const stop = moneyStop(staff.money);   // a line that names a reported e-Transfer records its payment
+  if (stop) return stop;
   const { lines, problems } = parseBankLines(text.slice(0, 100_000));
   if (problems.length) return { ok: false, message: `${problems.slice(0, 3).join(' ')} Nothing was added.` };
   if (!lines.length) return { ok: false, message: 'Paste at least one bank line.' };

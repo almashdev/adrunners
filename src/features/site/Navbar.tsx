@@ -47,14 +47,14 @@ export function Navbar() {
           <div className="flex h-16 items-center justify-between">
 
             {/* LOGO */}
-            <Link href="/" className="flex shrink-0 items-center group"><span className="sr-only">AdRunners home</span>
+            <Link href="/" className="flex min-w-0 shrink items-center group"><span className="sr-only">AdRunners home</span>
               <Image
                 src="/logo.svg"
                 alt="AdRunners"
                 width={180}
                 height={44}
                 priority
-                className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+                className="h-9 w-auto min-w-0 max-w-full object-contain object-left transition-opacity duration-200 group-hover:opacity-85"
               />
             </Link>
 
@@ -72,10 +72,10 @@ export function Navbar() {
             </div>
 
             {/* Mobile Menu Button */}
-            <span className="flex items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
+            <span className="flex shrink-0 items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />

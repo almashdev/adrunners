@@ -59,8 +59,10 @@ export async function proxy(req: NextRequest) {
   const pay = path.startsWith('/pay/');
   // the card page alone loads Airwallex's Drop-in (script, secure frame and API) when Airwallex is the processor (production's default)
   const awx = pay && (process.env.PAYMENTS_PROVIDER ?? (process.env.NODE_ENV === 'production' ? 'airwallex' : '')) === 'airwallex' ? ' https://*.airwallex.com' : '';
+  // the PDF pages: pdf.js reads some scanned pictures (JPEG 2000) with WebAssembly. Without it such a page shows blank.
+  const wasm = /^\/(sign|staff\/documents|vendor\/pdfjs)\//.test(path) ? " 'wasm-unsafe-eval'" : '';
   const csp = [
-    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}${awx}`, "style-src 'self' 'unsafe-inline'",
+    "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}${awx}${wasm}`, "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:", "worker-src 'self'", "font-src 'self'", `connect-src 'self'${awx}`, `frame-src ${TURNSTILE}${awx}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
   ].join('; ');
   const h = new Headers(req.headers);

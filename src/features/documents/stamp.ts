@@ -1,16 +1,41 @@
 import type { PDFFont, PDFPage } from 'pdf-lib'
+import { constants, inflateSync } from 'node:zlib'
 import { initialsOf, type Field } from './model'
 
 // The PDFs of a document to sign (0111), made with pdf-lib on the server (loaded only when used): the copy the signer reads
 // (the upload with our values printed on it) and the pages of the signed copy (the signer's values and signature on top). The
 // certificate is the kit's (esign/pdf appendCertificate). The same input gives the same bytes.
 const lib = () => import('pdf-lib')
+const SAFE_NOTES = new Set(['/Text', '/FreeText', '/Line', '/Square', '/Circle', '/Polygon', '/PolyLine', '/Highlight', '/Underline', '/Squiggly', '/StrikeOut', '/Stamp', '/Caret', '/Ink'])
 export class PdfRefusal extends Error {}
+
+/** pdf-lib unpacks every object stream before anything can be counted, so a small file could fill the memory. Each is unpacked
+ *  here first with a limit: 24 MB in one, 60 MB together. A stream packed in another way than Flate is refused. */
+export function smallEnough(bytes: Uint8Array): boolean {
+  const b = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let total = 0
+  for (let at = b.indexOf('stream'); at >= 0; at = b.indexOf('stream', at + 6)) {
+    if (b.toString('latin1', at - 3, at) === 'end') continue
+    const from = Math.max(b.lastIndexOf('obj', at), at - 4000, 0), dict = b.toString('latin1', from, at).replace(/#([0-9a-f]{2})/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)))
+    if (!/\/(ObjStm|XRef)\b/.test(dict)) continue
+    const filter = /\/Filter\s*(\[[^\]]*\]|\/\w+)/.exec(dict)?.[1]
+    if (!filter) { if (/\/Filter/.test(dict)) return false; continue }
+    if (!/^\[?\s*\/FlateDecode\s*\]?$/.test(filter)) return false
+    const start = at + 6 + (b[at + 6] === 13 ? (b[at + 7] === 10 ? 2 : 1) : b[at + 6] === 10 ? 1 : 0)
+    const end = b.indexOf('endstream', start)
+    try { total += inflateSync(b.subarray(start, end < 0 ? undefined : end), { maxOutputLength: 24 << 20, finishFlush: constants.Z_SYNC_FLUSH }).length } catch (e) {
+      if ((e as { code?: string }).code === 'ERR_BUFFER_TOO_LARGE') return false   // a broken one is pdf-lib's to refuse
+    }
+    if (total > 60 << 20) return false
+  }
+  return true
+}
 
 /** Opens an upload: locked, broken and empty files are refused in plain words. */
 export async function openUpload(bytes: Uint8Array): Promise<{ pages: number }> {
   const { PDFDocument } = await lib()
   let pages: number
+  if (!smallEnough(bytes)) throw new PdfRefusal('This PDF is packed in a way we cannot open safely. Print it to a new PDF and upload that one.')
   try { pages = (await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount() } catch (e) {
     throw new PdfRefusal(/encrypt/i.test((e as Error).message) ? 'This PDF is locked with a password. Save a copy without the password and upload that one.' : 'This PDF could not be read. Save it again as a PDF and try once more.')
   }
@@ -62,7 +87,7 @@ function tick(pg: PDFPage, f: Field, t: Tools) {
 export async function sentPdf(upload: Uint8Array, fields: readonly Field[], at: Date): Promise<Uint8Array> {
   const L = await lib()
   const doc = await L.PDFDocument.load(upload, { updateMetadata: false })
-  for (const k of ['OpenAction', 'AA']) doc.catalog.delete(L.PDFName.of(k))
+  for (const k of ['OpenAction', 'AA', 'AF']) doc.catalog.delete(L.PDFName.of(k))
   const names = doc.catalog.lookup(L.PDFName.of('Names'))
   if (names instanceof L.PDFDict) for (const k of ['JavaScript', 'EmbeddedFiles']) names.delete(L.PDFName.of(k))
   if (doc.catalog.has(L.PDFName.of('AcroForm'))) {
@@ -74,6 +99,17 @@ export async function sentPdf(upload: Uint8Array, fields: readonly Field[], at: 
   }
   const t: Tools = { font: await doc.embedFont(L.StandardFonts.Helvetica), degrees: L.degrees, ink: L.rgb(0.05, 0.05, 0.08) }
   const pages = doc.getPages()
+  for (const pg of pages) {
+    pg.node.delete(L.PDFName.of('AA'))
+    const notes = pg.node.lookup(L.PDFName.of('Annots'))
+    if (!(notes instanceof L.PDFArray)) { pg.node.delete(L.PDFName.of('Annots')); continue }
+    // words and drawings added to the page stay; links, files, sound and anything with an action go
+    for (let i = notes.size() - 1; i >= 0; i--) {
+      const n = notes.lookup(i)
+      if (!(n instanceof L.PDFDict) || !SAFE_NOTES.has(String(n.lookup(L.PDFName.of('Subtype'))))) { notes.remove(i); continue }
+      for (const k of ['A', 'AA', 'PA', 'AF', 'FS']) n.delete(L.PDFName.of(k))
+    }
+  }
   for (const f of fields) {
     const pg = pages[f.page - 1]
     if (!pg || f.who !== 'us' || !f.value) continue

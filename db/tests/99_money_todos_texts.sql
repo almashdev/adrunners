@@ -41,6 +41,7 @@ select pg_temp.d('mt_fin', 'staff_do', 'payment_manual', jsonb_build_object('id'
 select test.ok('paid on a closed run opens a To do', (select bool_and(pg_temp.open('paid_not_booked', test.id('mtp:' || n))) from generate_series(1, 3) n));
 select pg_temp.d('mt_sal', 'staff_do', 'booking_set', jsonb_build_object('id', test.id('mtp:1'), 'run_id', test.id('run:mt2')));
 select test.eq('moved to an open run it is booked there', (select status from app.slot_booking where id = test.id('mtp:1')), 'booked');
+select test.eq('the same transfer on the bank page is not a second payment', (select pg_temp.d('mt_fin', 'staff_do', 'bank_lines_add', jsonb_build_object('lines', jsonb_build_array(jsonb_build_object('on', current_date, 'cents', 11300, 'text', 'E-TRANSFER CA-AB123')))) is not null and count(*) = 1 from app.payment y join app.slot_booking b on b.number = y.reference where b.id = test.id('mte:1')), true);
 select test.ok('and the To do closes', not pg_temp.open('paid_not_booked', test.id('mtp:1')));
 update app.payment set refunded_cents = 5000 where reference = 'MTP-2';
 select test.ok('a part refund leaves it open', pg_temp.open('paid_not_booked', test.id('mtp:2')));
@@ -108,6 +109,7 @@ select app.job_booking_followups();
 select test.eq('the quote does not expire while Finance looks', (select status from app.slot_booking where id = test.id('mte:1')), 'quoted');
 select test.eq('one without an e-Transfer does', (select status from app.slot_booking where id = test.id('mte:7')), 'requested');
 select test.throws('Sales does not settle it', $$select pg_temp.d('mt_sal', 'staff_do', 'etransfer_act', jsonb_build_object('id', pg_temp.rep('mte:1'), 'what', 'confirm'))$$, 'Finance and administrators');
+select test.throws('its To do is not ticked off while it waits', $$select pg_temp.d('mt_fin', 'staff_do', 'todo_close', jsonb_build_object('id', (select id from app.todo where kind = 'etransfer_check' and subject_id = pg_temp.rep('mte:1') and done_at is null)))$$, 'on Reconciliation');
 select pg_temp.d('mt_fin', 'staff_do', 'etransfer_act', jsonb_build_object('id', pg_temp.rep('mte:1'), 'what', 'confirm', 'amount', '113.00'));
 select test.eq('confirmed it is paid and booked by the by-hand path', (select b.status || '/' || y.method || '/' || (y.recorded_by = test.id('staff:mt_fin')) || '/' || (e.payment_id = y.id) from app.slot_booking b join app.payment y on y.reference = b.number join app.etransfer_report e on e.booking_id = b.id where b.id = test.id('mte:1')), 'booked/etransfer/true/true');
 select test.ok('and the To do closes', not pg_temp.open('etransfer_check', pg_temp.rep('mte:1')));

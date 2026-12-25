@@ -4,6 +4,7 @@ import { startTransition, useActionState, type FormEvent } from 'react'
 import { pasteBankLines } from '@/server/actions/recon'
 import type { ActState } from '@/server/actions/staff'
 import { sbtn, sinput } from '@/features/staff/styles'
+import { StepUp } from '@/features/staff/StepUp'
 import { Said } from '@almash/kit/ui/said'
 
 const start: ActState = { ok: true, message: '' }
@@ -18,6 +19,7 @@ export function PasteLines() {
       <p className="text-xs text-mid">One line per row, copied from the bank. Dates as YYYY-MM-DD or MM/DD/YYYY. Money out is negative, in brackets or in a debit column. A row pasted twice is added once.</p>
       <button type="submit" disabled={pending} className={sbtn}>{pending ? 'Saving' : 'Add the lines'}</button>
       {state.ok ? <Said text={state.message} at={state} className="mt-1 text-sm text-mid" /> : state.message && <p role="alert" className="mt-1 text-sm font-semibold text-red-700">{state.message}</p>}
+      {state.stepUp && <StepUp />}
     </form>
   )
 }

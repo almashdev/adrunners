@@ -99,6 +99,17 @@ export async function staffDocFile(staff: DoorStaff | null, id: string): Promise
   return storedDownload(f && { ...f, content_type: 'application/pdf' }, f?.number ?? 'document');
 }
 
+/** An account was deleted before the document was signed: its PDFs go too. */
+export async function clearSignFiles(): Promise<number> {
+  const due = await rpc<Array<{ id: string; keys: string[] }>>('sign_doc_files_due');
+  const store = due.length ? await storage() : null;
+  if (!store) return 0;
+  const gone: string[] = [];
+  for (const d of due) try { for (const k of d.keys) await store.delete(k); gone.push(d.id); } catch { /* the next hour tries again */ }
+  if (gone.length) await rpc('sign_doc_files_gone', { p_ids: gone });
+  return gone.length;
+}
+
 // ---- the signer
 type Hdrs = { get(name: string): string | null };
 const LIMIT = { view: 200, file: 200, act: 30 } as const;

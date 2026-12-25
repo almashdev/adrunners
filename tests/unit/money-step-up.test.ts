@@ -11,7 +11,7 @@ vi.mock('next/cache', () => ({ revalidatePath: () => undefined }));
 vi.mock('@/server/db', () => ({ rpc, rpcRows: rpc, Refusal: class Refusal extends Error {}, DbFailure: class extends Error {} }));
 vi.mock('@/server/site', () => ({ siteData: async () => ({ settings: { site_origin: 'https://adrunners.example.test' } }) }));
 
-import { ACTIONS, MONEY_ACTIONS, runAct, runRefund, STEP_UP_MESSAGE } from '@/server/staff-act';
+import { ACTIONS, MONEY_ACTIONS, runAct, runBankPaste, runRefund, STEP_UP_MESSAGE } from '@/server/staff-act';
 import { hubCheck, readSession } from '@/server/staff';
 import { resolveStaffToken } from '@/server/mobile/staff-auth';
 import { staffModule } from '@/server/mobile/staff';
@@ -29,6 +29,9 @@ describe('a money action', () => {
   it('is refused with a way on when the second step is old, and the database is not asked', async () => {
     for (const name of [...MONEY_ACTIONS].filter((n) => Object.hasOwn(ACTIONS, n))) expect(await runAct(who(old), name, form({ id: ID })), name).toEqual({ ok: false, message: STEP_UP_MESSAGE, stepUp: true });
     for (const a of ['refund_ask', 'refund_decide', 'refund_retry']) expect(await runRefund(who(old), form({ _action: a, id: ID })), a).toMatchObject({ ok: false, stepUp: true });
+    expect(await runBankPaste(who(old), '2026-12-01, E-TRANSFER, 10.00')).toMatchObject({ ok: false, stepUp: true });
+    expect(await runAct(who(old), 'bank_line_act', form({ id: ID, what: 'match', pick: `etransfer:${ID}` }))).toMatchObject({ stepUp: true });
+    for (const key of ['etransfer_email', 'refund_finance_limit_cents']) expect(await runAct(who(old), 'setting_set', form({ key, value: '1', _kind: 'string' })), key).toMatchObject({ stepUp: true });
     expect(doors()).toEqual([]);
   });
   it('passes with a recent one', async () => {

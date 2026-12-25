@@ -198,7 +198,7 @@ export function CardList<T>({ rows, keyOf, card, head, empty, onRefresh }: { row
   const keep = useKeepPlace((y) => list.current?.scrollToOffset({ offset: y, animated: false }));
   return (
     <Screen scroll={false} pad={false}>
-      <FlatList<T[]> ref={list} {...keep} data={chunk(rows, n)} keyExtractor={(r) => keyOf(r[0]!)} contentContainerStyle={{ gap: space.m, padding: space.l, paddingBottom: space.xl + side.bottom }}
+      <FlatList<T[]> ref={list} {...keep} disableVirtualization={rows.length <= 60} data={chunk(rows, n)} keyExtractor={(r) => keyOf(r[0]!)} contentContainerStyle={{ gap: space.m, padding: space.l, paddingBottom: space.xl + side.bottom }}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" ListHeaderComponent={<>{head}</>} ListEmptyComponent={<>{empty}</>}
         refreshControl={<RefreshControl refreshing={pulling} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} onRefresh={async () => { setPulling(true); await onRefresh(); setPulling(false); }} />}
         renderItem={({ item: line, index }) => <View style={{ flexDirection: 'row', gap: space.m }}>{Array.from({ length: n }, (_, i) => <View key={i} style={{ flex: 1, minWidth: 0 }}>{i < line.length ? <Enter index={index * n + i}>{card(line[i]!, index * n + i)}</Enter> : null}</View>)}</View>} />

@@ -1,10 +1,11 @@
 // Documents to sign (0111): the places found in a PDF, what is filled in for staff, what a saved place may hold, and the PDFs.
 import { describe, expect, it } from 'vitest';
-import { PDFDocument } from 'pdf-lib';
+import { deflateSync } from 'node:zlib';
+import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { fillKnown, findFields, onPage, KIND_WORD, notPrintable, PARTY_WORD, problems, readFields, STATE_WORD, type Field } from '@/features/documents/model';
 import { readPages, type PdfDoc } from '@/features/documents/pdf-view';
-import { openUpload, sentPdf, signedPages } from '@/features/documents/stamp';
+import { openUpload, sentPdf, signedPages, smallEnough } from '@/features/documents/stamp';
 import * as phone from '../../apps/adrunners-native/src/screens/staff/ops/documents';
 import { agreementPdfFile } from '../fixtures/pdf';
 
@@ -79,5 +80,21 @@ describe('the PDFs', () => {
     await expect(signedPages(sent, fields, { ...signed, answers: { a: 'a very long answer '.repeat(20).trim() } })).rejects.toThrow(/does not fit/);
     await expect(openUpload(Buffer.from('%PDF-1.7 broken'))).rejects.toThrow(/could not be read|no pages/);
     expect(await openUpload(await agreementPdfFile())).toEqual({ pages: 2 });
+    // a small file that unpacks to a very large one, and packing we cannot measure
+    const packed = (dict: string, body: Buffer) => Buffer.concat([Buffer.from(`%PDF-1.7\n1 0 obj\n<< /Type /ObjStm ${dict} >>\nstream\n`), body, Buffer.from('\nendstream\nendobj\n')]);
+    expect(smallEnough(packed('/Filter /FlateDecode', deflateSync(Buffer.alloc(1000))))).toBe(true);
+    expect(smallEnough(packed('/Filter /FlateDecode', deflateSync(Buffer.alloc(30 << 20))))).toBe(false);
+    expect(smallEnough(packed('/Filter [/FlateDecode /FlateDecode]', deflateSync(Buffer.alloc(10))))).toBe(false);
+    await expect(openUpload(packed('/Filter /LZWDecode', Buffer.alloc(9)))).rejects.toThrow(/packed in a way/);
+  });
+  it('sends no link, file or action that was hidden in the upload', async () => {
+    const doc = await PDFDocument.create(), pg = doc.addPage([612, 792]), c = doc.context;
+    const note = (o: Record<string, unknown>) => c.register(c.obj({ Type: 'Annot', Rect: [10, 10, 90, 40], ...o } as never));
+    pg.node.set(PDFName.of('Annots'), c.obj([note({ Subtype: 'Link', A: { S: 'URI' } }), note({ Subtype: 'FileAttachment' }), note({ Subtype: 'Highlight', A: { S: 'JavaScript' } })]));
+    pg.node.set(PDFName.of('AA'), c.obj({ O: { S: 'JavaScript' } }));
+    const out = await PDFDocument.load(await sentPdf(new Uint8Array(await doc.save()), [], AT)), notes = out.getPage(0).node.lookup(PDFName.of('Annots'), PDFArray);
+    expect(out.getPage(0).node.has(PDFName.of('AA'))).toBe(false);
+    expect(notes.size()).toBe(1);
+    expect([String(notes.lookup(0, PDFDict).lookup(PDFName.of('Subtype'))), notes.lookup(0, PDFDict).has(PDFName.of('A'))]).toEqual(['/Highlight', false]);
   });
 });

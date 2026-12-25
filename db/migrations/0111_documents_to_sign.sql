@@ -35,6 +35,7 @@ create table app.sign_doc (
   pages           integer not null check (pages between 1 and 60),
   fields          jsonb not null default '[]'::jsonb,
   -- the PDF the signer reads: the upload with our values printed on it
+  files_gone_at   timestamptz,
   sent_key        text check (sent_key ~ '^sign/[0-9]{4}/[0-9]{2}/[0-9a-f-]{36}\.pdf$'),
   sent_sha256     text check (sent_sha256 ~ '^[0-9a-f]{64}$'),
   sign_request_id uuid unique references app.sign_request (id),
@@ -355,6 +356,13 @@ begin
   return jsonb_build_object('mail', v_mail);
 end $$;
 
+/* the PDFs of documents whose person deleted their account before signing: the minute tick deletes the files, then says so */
+create function app.sign_doc_files_due() returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'keys', array_remove(array[file_key, sent_key], null))), '[]') from (
+    select * from app.sign_doc where status = 'withdrawn' and signer_email = 'deleted@example.invalid' and files_gone_at is null order by updated_at limit 20) d $$;
+create function app.sign_doc_files_gone(p_ids uuid[]) returns void language sql security definer set search_path = app, pg_temp as $$
+  update app.sign_doc set files_gone_at = now() where id = any(p_ids) and status = 'withdrawn' and files_gone_at is null $$;
+
 -- ------------------------------------------------------------------ search, merged and deleted accounts, the door
 create function app.sign_doc_jump(p jsonb, p_role text) returns jsonb language plpgsql stable security definer set search_path = app, pg_temp as $$
 declare v text := lower(btrim(left(coalesce(p ->> 'q', ''), 60)));
@@ -367,8 +375,9 @@ end $$;
 select pg_temp.patch_fn('app.advertiser_merge(jsonb,uuid)'::regprocedure, 'update app.sign_request set party_id = b.id where party_id = a.id;', E'update app.sign_request set party_id = b.id where party_id = a.id;\n  update app.sign_doc set party_id = b.id where party_id = a.id;');
 select pg_temp.patch_fn('app.account_delete(uuid,jsonb)'::regprocedure, 'update app.promo_code set active = false where advertiser_id = ad.id;', $n$update app.promo_code set active = false where advertiser_id = ad.id;
   update app.sign_request set status = 'void', closed_at = now(), closed_reason = 'account deleted' where status = 'open' and id in (select sign_request_id from app.sign_doc where party_id = ad.id and status = 'sent');
-  update app.sign_doc set status = 'withdrawn', withdrawn_at = now(), withdrawn_why = 'The account was deleted', signer_name = 'Deleted account', signer_email = 'deleted@example.invalid', link_hashes = '{}', updated_at = now()
-    where party_id = ad.id and status <> 'signed';$n$);
+  update app.sign_doc set status = 'withdrawn', withdrawn_at = now(), withdrawn_why = 'The account was deleted', signer_name = 'Deleted account', signer_email = 'deleted@example.invalid', link_hashes = '{}', fields = '[]', after_note = null, updated_at = now()
+    where party_id = ad.id and status <> 'signed';
+  update app.sign_request set signer_name = 'Deleted account', signer_email = null, fields = '{}' where status = 'void' and party_id = ad.id;$n$);
 select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$then return app.staff_jump(p);$o$, $n$then return app.staff_jump(p) || app.sign_doc_jump(p, case when v_owner then 'admin' else v_role end);$n$);
 select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$when 'staff_read:runs_plan' then$o$,
   $n$when 'staff_read:sign_docs', 'staff_read:sign_doc', 'staff_read:sign_doc_files', 'staff_read:sign_people', 'staff_do:sign_doc_new', 'staff_do:sign_doc_save', 'staff_do:sign_doc_send', 'staff_do:sign_doc_act' then
@@ -383,6 +392,6 @@ do $$ declare f regprocedure; begin
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
 end $$;
-grant execute on function app.sign_doc_page(text), app.sign_doc_file(text), app.sign_doc_sign(text, jsonb), app.sign_doc_job(uuid), app.sign_doc_filed(uuid) to service_role;
+grant execute on function app.sign_doc_page(text), app.sign_doc_file(text), app.sign_doc_sign(text, jsonb), app.sign_doc_job(uuid), app.sign_doc_filed(uuid), app.sign_doc_files_due(), app.sign_doc_files_gone(uuid[]) to service_role;
 
 update app.schema_marker set version = 111, applied_at = now();
