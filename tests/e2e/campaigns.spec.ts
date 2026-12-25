@@ -96,7 +96,7 @@ test('the advertiser asks to move a slot; Sales approve it; Finance records an e
   await expect(page.getByTestId('changes-waiting')).toContainText('Move to another run date');
   await page.goto(`/staff/bookings/${id}?tab=run`);
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
-  await expect(page.getByTestId('change')).toContainText('approved');
+  await expect(page.getByRole('tabpanel').getByTestId('change')).toContainText('approved'); // the refreshed page is in the document twice for a moment, once hidden
   expect(sql(`select run_id from app.slot_booking where id = '${id}'`)).toBe(target);
 
   await page.context().clearCookies();

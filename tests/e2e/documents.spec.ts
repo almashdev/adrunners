@@ -99,7 +99,7 @@ test('a scanned page packed as JPEG 2000 is drawn, not blank', async ({ page }) 
   await page.goto('/staff/documents');
   await page.getByLabel(/^PDF, up to/).setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: await scannedPdfFile() });
   await page.getByLabel('Title, as the signer sees it').fill(unique('scan'));
-  await page.getByLabel('Their name').fill('Sam Sample');
+  await page.getByLabel('Their full name').fill('Sam Sample');
   await page.getByLabel('Their email').fill('sam-scan@example.test');
   await page.getByRole('button', { name: 'Upload and find the places' }).click();
   const canvas = page.locator('canvas').first();
