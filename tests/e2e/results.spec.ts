@@ -93,8 +93,9 @@ test('a campaign page: written, checked once by staff, live, an enquiry reaches 
   await expect(page.getByTestId('page-checks')).toContainText('Rita Plumbing');
   await axe(page, '/staff/results'); await shape(page, '/staff/results');
   await page.goto(`/staff/bookings/${id}?tab=run`);
-  await page.getByTestId('staff-page').getByRole('button', { name: 'Approve and publish' }).click();
-  await expect(page.getByTestId('staff-page')).toContainText('Your page is live.');
+  const staffPage = page.getByRole('tabpanel').getByTestId('staff-page'); // a freshly loaded page can hold a second, hidden copy of itself
+  await staffPage.getByRole('button', { name: 'Approve and publish' }).click();
+  await expect(staffPage).toContainText('Your page is live.');
   await axe(page, 'staff booking results');
 
   const visitor = await browser.newContext({ baseURL: process.env.E2E_BASE_URL, viewport: page.viewportSize(), userAgent: PHONE }), v = await visitor.newPage();
@@ -135,7 +136,7 @@ test('a campaign page: written, checked once by staff, live, an enquiry reaches 
 });
 
 test('a taken industry: other options and the waitlist, then the freed place is held for the first in line', async ({ page }) => {
-  const run = sql(`insert into app.run (area_id, run_date, capacity) select id, current_date + 200 + (random() * 100)::int, 5 from app.area where slug = 'oakville' returning id`).split('\n')[0]!;
+  const run = sql(`insert into app.run (area_id, run_date, capacity) select a.id, (select d::date from generate_series(current_date + 200, current_date + 900, interval '1 day') d where not exists (select 1 from app.run r where r.area_id = a.id and r.run_date = d::date) order by random() limit 1), 5 from app.area a where a.slug = 'oakville' returning id`).split('\n')[0]!;
   const a = await ask(page, `${unique('first')}@example.test`, { industry: 'dental', run_id: run });
   sql(`update app.slot_booking set status = 'booked' where id = '${a.id}'`);
   const email = `${unique('wait')}@example.test`;
