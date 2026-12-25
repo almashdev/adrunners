@@ -23,3 +23,9 @@ reset role;
 select test.eq('the check after the fix: healed by the playbook', (select status || ' ' || healed_by from app.heal_incident where fingerprint = 'queue:outbox_failed' and first_seen = :'heal_now'), 'healed playbook');
 select test.eq('the attempt is verified', (select verified from app.heal_attempt a join app.heal_incident i on i.id = a.incident_id where i.fingerprint = 'queue:outbox_failed' and a.started_at = :'heal_now'), true);
 select test.eq('no person was asked: no escalation', (select escalated_at from app.heal_incident where fingerprint = 'queue:outbox_failed' and first_seen = :'heal_now'), null::timestamptz);
+
+-- the clean-up of old limits (0120): a window that is over goes, one that still counts stays
+insert into app.rate_limit_hits (key, window_start, window_length, hits) values ('t120:old', now() - interval '2 hours', interval '1 hour', 5), ('t120:live', now() - interval '10 minutes', interval '1 hour', 5);
+select test.ok('the clean-up of old limits runs', app.heal_run_action('purge_expired', '{}', null, now()) ? 'rate_limit_hits');
+select test.eq('only the limit whose window is over is gone', (select string_agg(key, ',') from app.rate_limit_hits where key like 't120:%'), 't120:live');
+delete from app.rate_limit_hits where key like 't120:%';
