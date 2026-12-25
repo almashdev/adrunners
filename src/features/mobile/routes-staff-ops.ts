@@ -23,6 +23,8 @@ export const STAFF_OPS_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/staff/ops/email-rule', auth: 'staff', perMinute: 30, what: 'Admin: set how one staff email comes to me' },
   { method: 'GET', path: '/staff/ops/heal', auth: 'staff', perMinute: 30, what: 'Admin: self-healing status and the fix library' },
   { method: 'POST', path: '/staff/ops/heal-act', auth: 'staff', perMinute: 30, what: 'Admin: resolve an incident, save a fix, switch a fix on or off' },
+  { method: 'GET', path: '/staff/ops/agents', auth: 'staff', perMinute: 30, what: 'The agents of the staff roles: an Admin sees all their work, others what they asked (REQ-050)' },
+  { method: 'POST', path: '/staff/ops/agents-act', auth: 'staff', perMinute: 30, what: 'Ask or cancel an agent; an Admin switches it, notes and runs it again (the database checks)' },
   { method: 'GET', path: '/staff/ops/reply-channels', auth: 'staff', perMinute: 30, what: 'Admin: each reply channel and the messages waiting too long (REQ-108)' },
   { method: 'GET', path: '/staff/ops/lens', auth: 'staff', perMinute: 30, what: 'Admin: Lens for the last 7 days: views, stuck clicks and where visits came from (REQ-112)' },
   { method: 'GET', path: '/staff/ops/bug-reports', auth: 'staff', perMinute: 60, what: 'Bug reports: an Admin sees every one, others their own (?id= opens one; the database checks)' },
@@ -58,6 +60,14 @@ export function investorForm(b: unknown): { what: InvestorAct; form: FormData } 
     else if (typeof v === 'boolean') form.set(k, String(v));
   }
   return { what, form };
+}
+
+const AGENT_KEYS = ['action', 'role', 'title', 'detail', 'id', 'on', 'note'] as const;
+/** The body of /staff/ops/agents-act as the form the site's Agents page sends (kit deskAction reads both). */
+export function agentForm(b: unknown): FormData {
+  const o = (b && typeof b === 'object' && !Array.isArray(b) ? b : {}) as Record<string, unknown>, form = new FormData();
+  for (const k of AGENT_KEYS) if (typeof o[k] === 'string' || typeof o[k] === 'boolean') form.set(k, String(o[k]));
+  return form;
 }
 
 export type HealAct = 'resolve' | 'save_fix' | 'toggle';

@@ -14,6 +14,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_request_received` | advertiser | transactional | A slot request or an estimate is sent from the site | yes |
 | `advertiser_enquiry_received` | advertiser | transactional | The contact form is sent | yes |
 | `advertiser_chat_reply` | advertiser | transactional | Staff answer a live chat after the visitor left the page and left an email (once per ten minutes, src/server/chat.ts) | yes |
+| `advertiser_answer` | advertiser | transactional | An agent of the team answers a slot request or an enquiry, at most one a day for each (0084, src/server/agents.ts) | yes |
 | `advertiser_continue_request` | advertiser | transactional | A slot request form is left unfinished for 30 minutes after the email was typed (0050, src/server/request-draft.ts, tick job request_drafts) | yes |
 | `advertiser_account_created` | account | transactional | An advertiser account is made  | yes |
 | `account_confirm_email` | account | transactional | An advertiser signs up with an email address and a password (one email per sign-up) | yes |

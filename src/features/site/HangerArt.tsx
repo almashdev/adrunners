@@ -43,7 +43,7 @@ export function HangerArt({ trade, className = '', title }: { trade: Trade; clas
         <text x="14" y="291" fontSize="8.6" fontWeight="600" fill="#5b5650">{trade.small}</text>
         <QrArt x={16} y={303} size={42} />
         <text x="70" y="319" fontSize="8.4" fontWeight="600" fill="#5b5650">Scan or call</text>
-        <text x="70" y="336" fontSize="14.5" fontWeight="800" fill={trade.b}>555 0102</text>
+        <text x="70" y="336" fontSize="14.5" fontWeight="800" fill={trade.b}>555 0100</text>
         <rect width="160" height="360" fill={`url(#${g}-s)`} />
       </g>
       <path d={CARD} fill="none" stroke="#fff" strokeOpacity="0.35" />

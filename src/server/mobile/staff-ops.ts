@@ -1,6 +1,7 @@
 import 'server-only';
 import { addressKey } from '@almash/kit/security';
 import { adminArchive, adminRead, adminSaveDocument, adminSaveInvestor, adminSendLink, adminVersionGet } from '@almash/kit/investor';
+import { deskAction } from '@almash/kit/agents';
 import { ledgerPdf } from '@almash/kit/ledger/pdf';
 import type { HealStatus } from '@almash/kit/heal';
 import type { LensOverview } from '@/features/mobile/lens-overview';
@@ -9,9 +10,10 @@ import type { DeckUpdate } from '@almash/kit/learn';
 import updates from '@/content/deck-updates.json';
 import { deck } from '@/content/deck';
 import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/staff/ledger';
-import { healBody, investorForm, readLedgerQuery } from '@/features/mobile/routes-staff-ops';
+import { agentForm, healBody, investorForm, readLedgerQuery } from '@/features/mobile/routes-staff-ops';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
+import { agentsAct, agentsOverview } from '../agents';
 import { saveArtwork, artworkResponse } from '../artwork';
 import { clearAreaMap, saveAreaMap } from '../area-map';
 import { publishTermsAs, remindDetailsAs } from '../choices';
@@ -161,6 +163,13 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       const template = typeof b?.template === 'string' ? b.template.slice(0, 80) : '';
       if (!/^[a-z][a-z0-9_]{1,79}$/.test(template)) return ctx.fail('That email was not found.', 'bad_request', 400);
       try { await rpc('admin_email_rule_set', { p_by: s.id, p: { template, mode } }); return ctx.ok({ message: 'Saved.' }); } catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
+    }
+    case 'GET /staff/ops/agents': {
+      try { return ctx.ok(await agentsOverview(s.id)); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'POST /staff/ops/agents-act': {
+      const r = await agentsAct({ id: s.id, aal: ds.session.aal }, deskAction(agentForm(await readJson(ctx.req))));
+      return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'GET /staff/ops/reply-channels': {
       try { return ctx.ok(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {})); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }

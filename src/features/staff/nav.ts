@@ -10,7 +10,7 @@ export type GroupId = (typeof GROUPS)[number]['id'];
 export interface NavItem { href: string; label: string; group: GroupId; more?: string; admin?: boolean; money?: boolean; sales?: boolean; roles?: string[] }
 
 export const NAV: readonly NavItem[] = [
-  { href: '/staff', label: 'Overview', group: 'today', more: 'home next' }, { href: '/staff/todos', label: 'To do', group: 'today', more: 'tasks' }, { href: '/staff/unanswered', label: 'Unanswered', group: 'today', more: 'waiting reply', roles: ['admin', 'sales', 'ops'] },
+  { href: '/staff', label: 'Overview', group: 'today', more: 'home next' }, { href: '/staff/todos', label: 'To do', group: 'today', more: 'tasks' }, { href: '/staff/agents', label: 'Agents', group: 'today', more: 'assistant ask' }, { href: '/staff/unanswered', label: 'Unanswered', group: 'today', more: 'waiting reply', roles: ['admin', 'sales', 'ops'] },
   { href: '/staff/alerts', label: 'Alerts', group: 'today' }, { href: '/staff/approvals', label: 'Approvals', group: 'today', more: 'refund change' },
   { href: '/staff/bookings', label: 'Slot requests', group: 'sales', more: 'bookings quotes' }, { href: '/staff/leads', label: 'Leads', group: 'sales' }, { href: '/staff/chat', label: 'Live chat', group: 'sales' },
   { href: '/staff/phone', label: 'Texts and calls', group: 'sales', more: 'phone sms' }, { href: '/staff/advertisers', label: 'Advertisers', group: 'sales', more: 'customers' },

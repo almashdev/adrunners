@@ -3,6 +3,7 @@
 import { query, seg, type Answer } from '@almash/kit/native-app/api-core';
 import type { LensDevice } from '@almash/kit/lens/model';
 import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
+import type { AgentAsk, AgentOverview } from './agents.ts';
 import type { Value } from '../api.ts';
 
 type Client = { get: <T>(p: string) => Promise<Answer<T>>; post: <T>(p: string, b?: unknown) => Promise<Answer<T>> };
@@ -24,6 +25,8 @@ export function createOpsApi({ get, post }: Client) {
     dataCheckRemind: (id: string, subject: 'advertiser' | 'distributor' = 'advertiser') => post<Msg>('/staff/ops/data-check-remind', { id, subject }),
     emailRules: () => get<{ rows: Array<Record<string, unknown>> }>('/staff/ops/email-rules'),
     emailRule: (template: string, mode: string) => post<Msg>('/staff/ops/email-rule', { template, mode }),
+    agents: () => get<AgentOverview>('/staff/ops/agents'),
+    agentsAct: (b: AgentAsk) => post<Msg>('/staff/ops/agents-act', b),
     lens: () => get<LensOverview>('/staff/ops/lens'),
     replyChannels: () => get<ReplyChannelRow[]>('/staff/ops/reply-channels'),
     heal: () => get<Record<string, unknown>>('/staff/ops/heal'),

@@ -66,6 +66,7 @@
   "/staff/advertisers": "StaffAdvertisers",
   "/staff/advertisers/[id]": "StaffAdvertiser",
   "/staff/alerts": "StaffAlerts",
+  "/staff/agents": "StaffAgents",
   "/staff/approvals": "StaffApprovals",
   "/staff/bills": "StaffBills",
   "/staff/bookings": "StaffBookings",

@@ -90,6 +90,18 @@ Each crash of the site makes one To do per error (it counts the pages and times)
 
 Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour). A payment that did not go through, a refund waiting for approval and your morning and end of day summaries come at once by default. Set each kind in **Settings**, **Emails to you**: at once, daily email or off. Security codes, legal notices, pay and receipts always come at once.
 
+## Agents {#agents}
+> blurb: Switch each agent on or off, and read what it did.
+
+**Agents** has one agent for each staff role: Admin, Sales, Operations and Finance. Every agent starts off, and it can be switched on only after it passes the academy of its role.
+
+1. Each card shows whether the agent is on, what waits for it now, and what it did in the last 7 days. Press **Switch on** or **Switch off**: it takes effect at once.
+2. **Extra instructions** adds a rule for one agent, for example a week with no new runs. Write no passwords or bank details there.
+3. **What the agents did** lists every piece of work with its steps. **Needs a person** means it stopped and opened a To do. **Run again** starts it once more.
+4. The Admin agent only prepares: it checks once a day what waits for you and says what our records show. You press the button.
+
+An agent sees each change before it makes it, and it has no tool for refunds, payouts, payments, prices, settings or access. When it adds up a payout, that opens a To do for you as before.
+
 ## Reply channels {#reply-channels}
 > blurb: Each way customers write to us, and who waits too long.
 

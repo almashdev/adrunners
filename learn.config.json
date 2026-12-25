@@ -19,6 +19,7 @@
     "src",
     "node_modules/@almash/kit/src/live-map",
     "node_modules/@almash/kit/src/ledger",
+    "node_modules/@almash/kit/src/agents",
     "node_modules/@almash/kit/src/heal",
     "node_modules/@almash/kit/src/ui"
   ],

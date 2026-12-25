@@ -21,6 +21,9 @@ export const FUNCTIONS = {
   advertiser_notify: { p_auth: 'uuid', p: 'jsonb' },
   advertiser_rewards: { p_auth: 'uuid' },
   advertiser_terms: { p_auth: 'uuid', p_accept: 'jsonb' },
+  agent_desk_do: { p_staff: 'uuid', p_action: 'text', p: 'jsonb' },
+  agent_op: { p_key_hash: 'text', p_op: 'text', p_args: 'jsonb' },
+  agent_overview: { p_staff: 'uuid' },
   agreement_current: { p_kind: 'text' },
   agreement_publish: { p_staff: 'uuid', p: 'jsonb' },
   ai_served_add: { p: 'jsonb' },
@@ -328,6 +331,9 @@ export interface FnArgs {
   advertiser_notify: { p_auth: string; p?: Json | null };
   advertiser_rewards: { p_auth: string };
   advertiser_terms: { p_auth: string; p_accept?: Json | null };
+  agent_desk_do: { p_staff: string; p_action: string; p: Json };
+  agent_op: { p_key_hash: string; p_op: string; p_args?: Json | null };
+  agent_overview: { p_staff: string };
   agreement_current: { p_kind: string };
   agreement_publish: { p_staff: string; p: Json };
   ai_served_add: { p: Json };
@@ -633,6 +639,9 @@ export interface FnReturns {
   advertiser_notify: Json;
   advertiser_rewards: Json;
   advertiser_terms: Json;
+  agent_desk_do: Json;
+  agent_op: Json;
+  agent_overview: Json;
   agreement_current: Json;
   agreement_publish: Json;
   ai_served_add: null;
@@ -937,6 +946,11 @@ export interface Tables {
   admin_email_rule: { template: string; mode: string; label: string | null; updated_at: string };
   admin_email_sent: { staff_id: string; at: string };
   advertiser: { id: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null; industry_id: string | null; created_at: string; updated_at: string; auth_user_id: string | null; account_at: string | null; blocked: boolean; keep_card: boolean; deleted_at: string | null; postal_code: string | null; birth_month: number | null; birth_day: number | null; session_no: number };
+  agent_call: { id: number; item_id: string; tool: string; tag: string | null; args: Json; hash: string; target: string | null; state: string; answer: string | null; at: string };
+  agent_item: { id: string; number: string; role: string; source: string; source_ref: string | null; kind: string; title: string; detail: string | null; priority: number; status: string; attempts: number; asked_by: string | null; claimed_at: string | null; finished_at: string | null; outcome: string | null; created_at: string };
+  agent_role: { role: string; label: string; brief: string; preview_only: boolean; staff_id: string | null; key_hash: string | null; enabled: boolean; note: string | null; max_per_hour: number; max_per_day: number; updated_at: string; updated_by: string | null };
+  agent_setting: { one: boolean; business: string; rules: string; banned: string | null; swept_at: string | null };
+  agent_tool: { role: string; tool: string; call: string; name: string; about: string; params: Json; required: string[]; fixed: Json; tag: string | null; needs: string[]; body_key: string | null; target_key: string | null; prepares: boolean; sample: Json };
   agreement_version: { id: string; kind: string; version: number; title: string; body: string; body_sha256: string; published_at: string; published_by: string | null };
   ai_served: { id: number; purpose: string; provider: string; ok: boolean; reason: string | null; model: string | null; ms: number | null; usd: number | null; at: string };
   ai_spend_line: { one: boolean; alert_usd: number; stop_usd: number };
