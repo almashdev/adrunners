@@ -79,7 +79,8 @@ test('a full run offers the nearest free dates', async ({ page }) => {
 });
 
 test('a distributor sees whether the route can start', async ({ page }) => {
-  const run = newRun('printing'), key = `${Date.now().toString(16)}${'0'.repeat(64)}`.slice(0, 64);
+  const run = newRun('planned'), key = `${Date.now().toString(16)}${'0'.repeat(64)}`.slice(0, 64);
+  slot(run, 'booked', 'other', true); // with nothing to print, the flyers never hold a route back
   const dist = sql(`insert into app.distributor (name, email, rate_per_1000_cents) values ('Rowan Test', '${unique('w')}@example.test', 7000) returning id`);
   sql(`insert into app.distributor_key (distributor_id, key_hash, expires_at) values ('${dist}', encode(sha256(convert_to('${key}', 'UTF8')), 'hex'), now() + interval '2 days')`);
   sql(`insert into app.route (run_id, name, hood, doors_planned, due_from, due_to, distributor_id, status) values ('${run}', 'North side', 'L7L', 300, app.today(), app.today(), '${dist}', 'accepted')`);
@@ -87,7 +88,7 @@ test('a distributor sees whether the route can start', async ({ page }) => {
   const card = page.getByRole('region', { name: 'Ready to start' });
   await expect(card).toContainText('Not yet'); await expect(card).toContainText('The flyers are ready');
   await shape(page, 'a route that waits for its flyers'); await axe(page, 'a route that waits for its flyers'); await shot(page, 'route-notyet');
-  sql(`update app.run set status = 'out' where id = '${run}'`);
+  for (const next of ['printing', 'out']) sql(`update app.run set status = '${next}' where id = '${run}'`);
   await page.reload();
   await expect(card).toContainText('Good to go');
   await expect(page.getByRole('button', { name: 'Start the route' })).toBeVisible();
