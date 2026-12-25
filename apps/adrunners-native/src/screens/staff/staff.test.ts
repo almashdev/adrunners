@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createStaffApi, guardPath, movedTopics } from './api.ts';
 import { b64u, readReturn, startUrl, verifierFrom, verifierFresh, VERIFIER_TTL_MS } from '@almash/kit/native-app/signin';
 import { fieldProblem, formValues, matches, newestFirst, whatIsMissing } from './form.ts';
-import { day, dollars, SSO_DENIED, STATUS_WORD, statusTone } from './words.ts';
+import { day, dollars, isStepUp, SSO_DENIED, STATUS_WORD, statusTone } from './words.ts';
 
 const site = (p: string): string => readFileSync(new URL(`../../../../../${p}`, import.meta.url).pathname, 'utf8');
 
@@ -86,4 +86,11 @@ test('staff words and formats match the site', () => {
   assert.equal(dollars(123400), '$1,234');
   assert.equal(statusTone('requested'), 'warn');
   assert.equal(statusTone('delivered'), 'ok');
+});
+
+test('a money refusal with the site\'s own code offers the second step, any other refusal does not', () => {
+  assert.equal(isStepUp('step_up'), true);
+  for (const c of ['refused', 'auth', 'offline']) assert.equal(isStepUp(c), false);
+  assert.ok(site('src/server/mobile/staff.ts').includes("r.stepUp ? ctx.fail(r.message, 'step_up', 403)"));
+  assert.ok(site('src/app/sso/start/route.ts').includes("q.get('fresh') === '1'"));
 });

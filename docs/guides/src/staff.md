@@ -97,6 +97,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 8. A payment that came by e-Transfer, cheque or cash is refunded the same way, but a person sends the money: an Admin sends it, then presses **Record it as sent** on the booking.
 9. An advertiser can say they sent an e-Transfer. You get a To-do, and it shows on **Reconciliation** under **e-Transfers to check**. Look for the money at the bank, then press **It is in the bank**: that records the payment and books the slot. Not there? Press **Not found, tell them**. A pasted bank line with the same amount can be matched to it too.
 10. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it.
+11. Recording, sending, refunding or approving money needs your second sign-in step from the last 15 minutes. If it is older, press **Confirm with your second step**. You come back to the same page. Check what you typed, then press the button again.
 
 ### Tips
 
@@ -223,6 +224,9 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 1. Open **Email choices**. Access, site health and money emails always come. The daily digests and the content plan are yours to switch off.
 2. Choose **At once**, **One email a day** or **One email a week** and press **Save my choices**.
+3. For alerts on this computer or phone, press **Turn on alerts** under **Alerts in this browser** and allow them when the browser asks. A new lead, a payment or a task then shows even with AdRunners closed. Alerts that are not urgent wait until your quiet hours end.
+4. Press **Send a test alert** to see one. On an iPhone, add AdRunners to your Home Screen first; the card shows how.
+5. If a box says **Alerts stopped in this browser**, press **Turn on alerts** again. On a shared computer, press **Turn off in this browser** before you sign out.
 
 ## Work your leads {#leads}
 > blurb: Every form on the site in one list.

@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import { AlertsStopped } from '@/features/alerts/BrowserAlerts'
 import { btn, card, h2 } from '@/features/site/Page'
+import { webPushKeys } from '@/integrations/push'
 import { currentAccount } from '@/server/account'
 import { saveExtras } from '@/server/actions/choices'
 import { rpc } from '@/server/db'
@@ -8,7 +10,7 @@ import { DataChecks, TermsPopup, type DataCheck, type TermsPending } from './Pop
 import { SelfForm } from './SelfForm'
 import { field } from './styles'
 
-/** The pop-ups at the top of an account page: the updated terms first, then the details to fix. Nothing for a visitor. */
+/** The top of an account page: the updated terms, alerts that stopped, then the details to fix. Nothing for a visitor. */
 export async function AccountTop() {
   const a = await currentAccount()
   if (!a) return null
@@ -16,7 +18,8 @@ export async function AccountTop() {
     rpc<TermsPending | null>('advertiser_terms', { p_auth: a.authId }).catch(() => null),
     rpc<DataCheck[]>('advertiser_data_checks', { p_auth: a.authId }).catch(() => [] as DataCheck[])
   ])
-  return <><TermsPopup terms={terms} /><DataChecks checks={checks} /></>
+  const publicKey = webPushKeys()?.publicKey
+  return <><TermsPopup terms={terms} />{publicKey && <AlertsStopped as="advertiser" publicKey={publicKey} />}<DataChecks checks={checks} /></>
 }
 
 interface Rewards { on: boolean; birthday_cents: number; credits: Array<{ code: string; label: string; cents: number; ends_at: string | null; used: boolean }>; birthday: { month: number; day: number } | null; postal_code: string | null }

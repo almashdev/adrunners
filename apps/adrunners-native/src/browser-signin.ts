@@ -29,12 +29,12 @@ export function browserSignIn(o: {
   let unheard: Ended | null = null;   // a refusal that came back before the sign-in screen was open
   const tell = (r: Ended) => { if (listeners.size) listeners.forEach((f) => f(r)); else unheard = r.ok ? null : r; };
 
-  /** Step 1: a fresh verifier in the Keychain, then the browser. */
-  async function start(): Promise<void> {
+  /** Step 1: a fresh verifier in the Keychain, then the browser. `fresh`: the hub asks for the second step again (money). */
+  async function start(o2: { fresh?: boolean } = {}): Promise<void> {
     const verifier = verifierFrom(Crypto.getRandomBytes(32));
     const challenge = b64u(await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, verifier, { encoding: Crypto.CryptoEncoding.BASE64 }));
     await SecureStore.setItemAsync(o.key, JSON.stringify({ verifier, at: Date.now() }), opts);
-    await Linking.openURL(startUrl(BRAND.site, challenge, o.start));
+    await Linking.openURL(startUrl(BRAND.site, challenge, o.start) + (o2.fresh ? '&fresh=1' : ''));
   }
   /** Step 2: the browser came back to the app. The verifier is used once and dropped whatever happens. */
   async function finish(url: string): Promise<void> {

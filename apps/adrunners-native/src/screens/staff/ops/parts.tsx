@@ -6,6 +6,7 @@ import { radius, space, type } from '../../../theme';
 import type { Answer, StaffMe, Value } from '../api';
 import { useLive } from '../live';
 import { staffApi } from '../session';
+import { refusedSay, SaidNote, type Said } from '../SaidNote';
 import { StaffBadge } from '../StaffBadge';
 import { dots } from '../words';
 import { StaffGate } from '../StaffGate';
@@ -68,17 +69,17 @@ export function Line({ children, sub }: { children: ReactNode; sub?: string }) {
 export function ActButton({ label, name, p, confirm, kind = 'quiet', onDone }: { label: string; name: string; p: Record<string, Value>; confirm?: string; kind?: 'primary' | 'accent' | 'quiet' | 'danger'; onDone?: () => void }) {
   const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
+  const [said, setSaid] = useState<Said | null>(null);
   async function run() {
     setBusy(true); setSaid(null);
     const r = await staffApi.act(name, p);
     setBusy(false); setAsk(false);
-    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone?.(); } else setSaid({ ok: false, m: r.error });
+    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone?.(); } else setSaid(refusedSay(r));
   }
   return (
     <View style={{ gap: space.xs }}>
       <Button kind={kind} title={label} busy={busy && !ask} onPress={() => (confirm ? setAsk(true) : run())} />
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <SaidNote said={said} /> : null}
       <Sheet open={ask} onClose={() => setAsk(false)} title={label}><P>{confirm ?? ''}</P><Button kind={kind === 'danger' ? 'danger' : 'primary'} title={label} busy={busy} onPress={run} /></Sheet>
     </View>
   );

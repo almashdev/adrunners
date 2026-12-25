@@ -134,6 +134,7 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 3. **Turn Airwallex payouts on** under **Bank account** on any distributor switches it on for everyone. If the server has no Airwallex key, the site switches it off again by itself.
 4. On a prepared payout, press **Send it through Airwallex**. The site sends it within minutes and records it as paid when Airwallex confirms; the distributor gets the usual email.
 5. Hand payment stays the fallback: when it is off, the account is not verified or Airwallex fails, use **Record it as sent** as before.
+6. Approving, sending or recording a payout, checking a bank account and changing where or how much a person is paid need your second sign-in step from the last 15 minutes. Press **Confirm with your second step**, then press the button again.
 
 > Watch out: A distributor who changes their bank account needs a new check before Airwallex pays it.
 

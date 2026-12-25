@@ -31,9 +31,9 @@ export async function GET(req: Request) {
   if (!flow || !env.sessionSecret) return refuse('state');
   const assertion = await exchangeCode(async (path, body) => { const r = await hubPost(path, body); if (!r) throw new Error('hub'); return r; }, url.searchParams.get('code') ?? '');
   if (!assertion) return refuse('hub');
-  const v = await verifyAssertion(assertion, { slug: SLUG, nonce: flow.nonce, roles: Object.keys(HUB_ROLE_MAP), keys: hubKeys(), issuer: env.hubIssuer,
+  const v = await verifyAssertion(assertion, { slug: SLUG, nonce: flow.nonce, roles: Object.keys(HUB_ROLE_MAP), keys: hubKeys(), issuer: env.hubIssuer, minSfa: flow.minSfa,
     jti: { remember: (jti, exp) => rpc<boolean>('sso_jti_remember', { p_jti: jti, p_expires: exp.toISOString() }) } });
-  if (!v.ok) return refuse(v.reason === 'no_second_factor' ? 'second_step' : v.reason === 'unknown_role' ? 'role' : 'token');
+  if (!v.ok) return refuse(v.reason === 'no_second_factor' ? 'second_step' : v.reason === 'stale_second_factor' ? 'fresh' : v.reason === 'unknown_role' ? 'role' : 'token');
   const role = HUB_ROLE_MAP[v.claims.role]!;
   const active = await rpc<boolean>('staff_upsert', { p_id: v.claims.sub, p_email: v.claims.email, p_name: v.claims.name || 'Staff', p_role: role, p_owner: v.claims.owner });
   if (!active) return refuse('suspended');

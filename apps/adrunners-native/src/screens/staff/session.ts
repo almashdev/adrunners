@@ -39,8 +39,15 @@ export async function staffRole(): Promise<string | null> {
 }
 
 const flow = browserSignIn({ key: 'adrunners.staff.pkce', start: '/sso/start', back: '/app/staff-callback', again: SSO_DENIED.state!,
-  words: (reason) => (Object.hasOwn(SSO_DENIED, reason) ? SSO_DENIED[reason] : SSO_DENIED.token)!, exchange: staffApi.signIn, keep: setStaffToken });
-export const startStaffSignIn = flow.start;
+  words: (reason) => (Object.hasOwn(SSO_DENIED, reason) ? SSO_DENIED[reason] : SSO_DENIED.token)!, exchange: staffApi.signIn, keep: async (token) => {
+    const old = await getStaffToken();
+    await setStaffToken(token);
+    // a second step made for money replaces this phone's session: the one before it ends
+    if (old && old !== token) await endToken('staff', old, async () => {});
+  } });
+export const startStaffSignIn = () => flow.start();
+/** Money needs a second step from the last 15 minutes: the hub asks for it again and the person comes back to the same screen. */
+export const stepUpStaff = () => flow.start({ fresh: true });
 /** The sign-in screen hears how the browser sign-in ended, or that a session ended. */
 export const onStaffSignIn = flow.on;
 const tell = flow.tell;

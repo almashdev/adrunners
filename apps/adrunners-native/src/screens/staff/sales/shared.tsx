@@ -4,6 +4,7 @@ import { Button, Card, Columns, Empty, Enter, Failed, H1, H2, Note, P, Screen, S
 import { space } from '../../../theme';
 import type { Answer, Value } from '../api';
 import { staffApi } from '../session';
+import { refusedSay, SaidNote, type Said } from '../SaidNote';
 import { useLive } from '../live';
 
 /** One door read by name that reloads on pull and when the screen's live topics move. */
@@ -65,17 +66,17 @@ export { Empty, Enter };
 /** One site write by action name. Says the site's own words after it (or the database's refusal). */
 export function ActButton({ label, name, p, kind = 'quiet', onDone, disabled }: { label: string; name: string; p: Record<string, Value>; kind?: 'primary' | 'accent' | 'quiet'; onDone?: () => void; disabled?: boolean }) {
   const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
+  const [said, setSaid] = useState<Said | null>(null);
   async function run() {
     setBusy(true); setSaid(null);
     const r = await staffApi.act(name, p);
     setBusy(false);
-    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone?.(); } else setSaid({ ok: false, m: r.error });
+    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone?.(); } else setSaid(refusedSay(r));
   }
   return (
     <View style={{ gap: space.xs }}>
       <Button kind={kind} title={label} busy={busy} disabled={disabled} onPress={run} />
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <SaidNote said={said} /> : null}
     </View>
   );
 }
