@@ -34,7 +34,7 @@ describe('an address first proven by a sign-in', () => {
       const body = type === 'link' ? { hashed_token: 'h', verification_type: 'signup' } : { access_token: 'at', user: { id: 'u1', email: 'pat@example.test', email_confirmed_at: new Date(now - ago).toISOString() } };
       return new Response(JSON.stringify(body), { status: put ? passwordStatus.shift() ?? 500 : 200, headers: { date: new Date(now).toUTCString() } });
     }) as unknown as typeof fetch;
-    return { a: goTrue({ url: 'http://auth.internal:9999', serviceKey: 'k', google: true }, f), seen };
+    return { a: goTrue({ url: 'http://auth.internal:9999', publicUrl: 'https://api.example.test/auth/v1', serviceKey: 'k', google: true }, f), seen };
   };
   it('auth service: a link that confirms the address replaces the password first', async () => {
     const { a, seen } = service(300);

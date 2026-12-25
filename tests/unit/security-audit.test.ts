@@ -54,7 +54,7 @@ describe('finding 3: the payment webhook claims, applies, then marks done', () =
 });
 
 describe('finding 1: a sign-in counts only with a confirmed email', () => {
-  const service = (user: Record<string, unknown>) => goTrue({ url: 'http://auth.internal', serviceKey: 'k', google: true },
+  const service = (user: Record<string, unknown>) => goTrue({ url: 'http://auth.internal', publicUrl: 'https://api.example.test/auth/v1', serviceKey: 'k', google: true },
     (async () => new Response(JSON.stringify({ access_token: 'at', user }), { status: 200 })) as unknown as typeof fetch);
   it('an address the auth service has not confirmed is refused on every path', async () => {
     const a = service({ id: 'u1', email: 'pat@example.test', email_confirmed_at: null });
