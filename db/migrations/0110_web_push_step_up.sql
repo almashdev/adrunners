@@ -103,4 +103,21 @@ select pg_temp.patch_fn('app.push_device_remove(uuid, text)'::regprocedure, $o$w
 select pg_temp.patch_fn('app.push_test(uuid)'::regprocedure, $o$where auth_id = p_auth and active$o$, $n$where auth_id = p_auth and active and platform <> 'web'$n$);
 select pg_temp.patch_fn('app.distributor_phones_check(uuid)'::regprocedure, $o$any (v_dead) and auth_id is null;$o$, $n$any (v_dead) and auth_id is null and staff_id is null;$n$);
 
+-- Another person on the same phone or browser: what still waits for the one before is theirs, so it goes. Alerts of the other
+-- people who use this device (a distributor who is also an advertiser) stay.
+create function app.push_owner_changed() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
+begin
+  if (old.auth_id is not null and new.auth_id is distinct from old.auth_id) or (old.staff_id is not null and new.staff_id is distinct from old.staff_id) then
+    delete from app.push_outbox where token = new.token and status = 'queued' and coalesce(payload ->> 'code', '') not like 'distributor\_%'; end if;
+  if old.distributor_id is not null and new.distributor_id is distinct from old.distributor_id then
+    delete from app.push_outbox where token = new.token and status = 'queued' and (payload ->> 'code' like 'distributor\_%' or payload ->> 'code' = 'test'); end if;
+  return null;
+end $$;
+revoke all on function app.push_owner_changed() from public, anon, authenticated, service_role;
+create trigger push_owner_changed after update of auth_id, staff_id, distributor_id on app.push_device for each row execute function app.push_owner_changed();
+-- an alert a day past the moment it was due is no news: it is not sent, and it is cleared by that moment, not by when it was made
+select pg_temp.patch_fn('app.push_due(jsonb)'::regprocedure, $o$and o.send_after <= now() and$o$, $n$and o.send_after <= now() and o.send_after > now() - interval '1 day' and$n$);
+select pg_temp.patch_fn('app.push_result(jsonb)'::regprocedure, $o$where created_at < now() - interval '14 days'$o$,
+  $n$where (status = 'queued' and send_after < now() - interval '1 day') or (status <> 'queued' and coalesce(sent_at, send_after) < now() - interval '14 days')$n$);
+
 update app.schema_marker set version = 110, applied_at = now();

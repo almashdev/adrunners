@@ -564,7 +564,7 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
   /* the cookie bar on a phone: one short line and two buttons, so the page's own button stays in view */
   .ckbar { padding: 0.35rem 0.5rem 0.35rem 0.85rem !important; flex-wrap: nowrap !important; }
   body:has(.ckbar) [data-ak-card] { bottom: 6.75rem !important; }
-  body:has(.ckbar) [data-ak-card] > * { max-height: calc(100dvh - 11.5rem); }
+  body:has(.ckbar) [data-ak-card] > * { max-height: calc(100vh - 11.5rem); max-height: calc(100dvh - 11.5rem); }
   .ckbar .ckbar__text { font-size: 0.75rem; flex: 1 1 0; }
   .ckbar .ckbar__btns { width: auto; flex-direction: column; gap: 0; }
   .ckbar .ckbar__btns button { min-height: 2.75rem; min-width: 5rem; }
@@ -574,7 +574,7 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
 /* The advertiser guide: contents beside the chapters on a wide screen */
 @media (min-width: 1024px) {
   .guide-cols { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 0 3rem; align-items: start; }
-  .guide-cols > .lr-toc { position: sticky; top: 5rem; grid-row: 1 / span 40; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+  .guide-cols > .lr-toc { position: sticky; top: 5rem; grid-row: 1 / span 40; max-height: calc(100vh - 6rem); max-height: calc(100dvh - 6rem); overflow-y: auto; }
   .guide-cols > .lr-card { grid-column: 2; }
 }
 .guide-cols > .lr-card { scroll-margin-top: 5rem; }

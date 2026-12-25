@@ -78,8 +78,8 @@ select pg_temp.patch_fn('app.staff_alerts(uuid)'::regprocedure, $o$from app.aler
     order by a.created_at desc$n$);
 
 select pg_temp.patch_fn('app.artwork_add(jsonb,uuid,uuid,text)'::regprocedure, $o$  if (select count(*) from app.artwork_file where booking_id = b.id) >=$o$,
-  $n$  select id into v_id from app.artwork_file where id = (select f.id from app.artwork_file f where f.booking_id = b.id order by f.created_at desc, f.id desc limit 1)
-    and sha256 = p ->> 'sha256' and by_staff is not distinct from p_staff and created_at > now() - interval '10 minutes';
+  $n$  select id into v_id from app.artwork_file f where booking_id = b.id and by_staff is not distinct from p_staff and (storage_key = p ->> 'storage_key'
+    or (sha256 = p ->> 'sha256' and created_at > now() - interval '10 minutes' and not exists (select 1 from app.artwork_file n where n.booking_id = b.id and n.created_at > f.created_at))) limit 1;
   if v_id is not null then return jsonb_build_object('id', v_id, 'number', b.number, 'again', true); end if;
   if (select count(*) from app.artwork_file where booking_id = b.id) >=$n$);
 

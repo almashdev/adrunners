@@ -55,6 +55,18 @@
       ]
     },
     {
+      "title": "A text that did not go out",
+      "scenes": [
+        {
+          "caption": "Automatic texts go out between 8 in the morning and 9 at night. A text that cannot go out says why in the conversation, and you get a To do.",
+          "points": [
+            "A number that said STOP gets no confirmation texts",
+            "A text that waited over two hours is not sent late: call instead"
+          ]
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {

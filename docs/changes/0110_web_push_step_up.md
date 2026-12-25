@@ -36,12 +36,17 @@ fs.appendFileSync(f, "\nVAPID_PUBLIC_KEY=" + Buffer.concat([Buffer.from([4]), b(
 console.log("Keys written.");'
 ```
 
+## A phone that changes hands
+
+When another person signs in on a phone or browser, the alerts that still wait for the person before are deleted. Alerts are cleared by the moment they were due: one that is a day late is not sent.
+
 ## A second step for money
 
 A person who approves, sends or records money needs a second sign-in step from the last 15 minutes (the kit's `moneyAllowed`). The database still decides who may do it.
 
 - Asked for: refunds (ask, approve, decline, try again, sent by hand), a payment or tip recorded by hand, booking a slot with money that came in on a closed link, a tip kept or paid through payroll, a distributor or partner payout approved or recorded, a checked bank account, the payout switch, a partner's earning, a supplier bill paid. Also a distributor or partner saved with another rate, payout method or payout email.
-- Not asked for: preparing or cancelling a payout, quotes, price settings, promo codes, ledger entries and matching bank lines. None of these sends money or changes who gets it.
+- Asked for too: pasting bank lines and matching a line to an e-Transfer an advertiser reported (both record its payment), and the settings for the e-Transfer address and the refund limit.
+- Not asked for: preparing or cancelling a payout, quotes, price settings, promo codes, ledger entries and matching a bank line to a payment already recorded. None of these sends money or changes who gets it.
 - The refusal has a button to `/sso/start?fresh=1`. The hub asks for the step again and the person comes back to the same page. The callback refuses an older step. Nothing typed is kept over the trip on the site, because no staff page keeps drafts; the phone app keeps its screen as it was.
 - The phone app's API answers the same words with the code `step_up` (403).
 - A refused refund on the site now keeps what was typed, as every other staff form does.

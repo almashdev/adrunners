@@ -16,7 +16,8 @@ for (const f of walk(join(root, 'src'))) {
   let hoverDepth = 0, depth = 0; const stack = [];
   lines.forEach((line, i) => {
     const code = line.replace(/\/\*.*?\*\//g, '').replace(/\/\/.*$/, (m) => (/https?:/.test(line) ? m : ''));
-    if (/\b100vh\b|\bh-screen\b|\bmin-h-screen\b/.test(code)) note(f, i, 'use 100dvh (min-h-dvh), not 100vh');
+    // a line that says both is right: 100vh is what a browser without dvh reads (kit 0.65.1)
+    if (/\b100vh\b|\bh-screen\b|\bmin-h-screen\b/.test(code) && !/\b100dvh\b/.test(code)) note(f, i, 'use 100dvh (min-h-dvh), not 100vh');
     if (/ease-linear|transition[^;]*\blinear\b/.test(code) && !/progress|spin|scroll-progress/.test(code) && !/0\.05s linear/.test(line)) note(f, i, 'linear easing on a UI transition');
     if (/border(-[a-z]+)?:\s*\d+px solid #[0-9a-fA-F]{3,8}/.test(code) || /border-\[#[0-9a-fA-F]{3,8}\]/.test(code)) note(f, i, 'border uses a solid hex colour: use an alpha colour');
     if (/<(input|select|textarea)\b[^>]*className="[^"]*\btext-(xs|sm)\b/.test(code)) note(f, i, 'input text under 16 px (use text-base)');

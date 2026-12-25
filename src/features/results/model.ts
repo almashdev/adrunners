@@ -1,5 +1,6 @@
 // What the results section, the campaign page and the phone app share: the shapes the database answers with, and small
 // pure helpers. No server code here.
+import { isoDay } from '@almash/kit/time';
 
 export interface LandingPage {
   slug: string; status: 'draft' | 'review' | 'live' | 'off'; ended: boolean; checked: boolean; waiting: boolean; staff_note: string | null; business: string; headline: string; offer: string; points: string[];
@@ -60,6 +61,6 @@ export function niceTop(v: number): number {
   const p = 10 ** Math.floor(Math.log10(v));
   return ([1, 2, 4, 5, 10].find((m) => m * p >= v) ?? 10) * p;
 }
-export const torontoDay = (d = new Date()): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+export const torontoDay = (d = new Date()): string => isoDay(d);
 /** Return on what was paid: 2.5 means two and a half dollars back for each dollar. */
 export const returnTimes = (n: Pick<Numbers, 'earned_cents' | 'paid_cents'>): number | null => (n.earned_cents !== null && n.paid_cents > 0 ? Math.round((n.earned_cents / n.paid_cents) * 10) / 10 : null);

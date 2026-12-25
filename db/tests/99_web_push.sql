@@ -65,3 +65,20 @@ update app.distributor set link_hash = repeat('0', 64) where id = test.id('dist:
 select app.distributor_phones_check(test.id('dist:wp'));
 select test.eq('a dead private link ends the distributor''s browser', (select count(*) from app.push_device where token = pg_temp.sub('dist')), 0::bigint);
 select test.ok('the trigger is closed to the web role', not has_function_privilege('service_role', 'app.push_on_alert()', 'execute'));
+
+-- another person on the same phone or browser: what still waits for the one before goes, the others' alerts stay
+insert into app.advertiser (business_name, contact_name, email, auth_user_id) values ('Next Bakery', 'Nora Next', 'wp-next@example.test', '00000000-0000-0000-0000-0000000109b2');
+select app.push_device_save('00000000-0000-0000-0000-0000000109b1', 'wp-phone', 'ios', 'iPhone');
+update app.push_device set distributor_id = test.id('dist:wp') where token = 'wp-phone';
+insert into app.push_outbox (token, payload) values ('wp-phone', '{"title": "x", "code": "advertiser_quote_ready"}'), ('wp-phone', '{"title": "x", "code": "distributor_route_offered"}');
+select app.push_device_save('00000000-0000-0000-0000-0000000109b1', 'wp-phone', 'ios', 'iPhone');
+select test.eq('the same person again keeps what waits', (select count(*) from app.push_outbox where token = 'wp-phone'), 2::bigint);
+select app.push_device_save('00000000-0000-0000-0000-0000000109b2', 'wp-phone', 'ios', 'iPhone');
+select test.eq('the next person gets nothing of the one before', (select string_agg(payload ->> 'code', ',') from app.push_outbox where token = 'wp-phone'), 'distributor_route_offered');
+update app.push_device set distributor_id = null where token = 'wp-phone';
+select test.eq('nor of another distributor', (select count(*) from app.push_outbox where token = 'wp-phone'), 0::bigint);
+-- old alerts are cleared by the moment they were due
+insert into app.push_outbox (token, payload, send_after, created_at) values ('wp-phone', '{"title": "x", "code": "late"}', now() - interval '25 hours', now() - interval '25 hours'), ('wp-phone', '{"title": "x", "code": "held"}', now() - interval '1 minute', now() - interval '20 days');
+select test.eq('an alert a day late is not sent, one that was held is', (select string_agg(x #>> '{payload,code}', ',') from jsonb_array_elements(app.push_due('{"limit": 200}') -> 'rows') x where x ->> 'token' = 'wp-phone'), 'held');
+select app.push_result('{"results": []}');
+select test.eq('and the late one is cleared', (select string_agg(payload ->> 'code', ',') from app.push_outbox where token = 'wp-phone'), 'held');

@@ -1,4 +1,5 @@
 import 'server-only';
+import { isoDay } from '@almash/kit/time';
 import { buildEmail } from '@/emails/catalogue';
 import { setting } from '@/lib/site-types';
 import { rpc } from './db';
@@ -14,7 +15,7 @@ export async function sendDigests(kind: 'morning' | 'eod', now: Date): Promise<{
   if (!due.length) return { sent: 0 };
   const site = await siteData();
   const origin = setting(site, 'site_origin');
-  const day = now.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+  const day = isoDay(now);
   let sent = 0;
   for (const d of due) {
     if (!d.lines?.length) continue;

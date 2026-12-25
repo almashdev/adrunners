@@ -60,6 +60,22 @@
       ]
     },
     {
+      "title": "Alerts that clear themselves",
+      "scenes": [
+        {
+          "caption": "An alert is read when you open it or the record it is about. When someone finishes the To do for it, it clears for everyone.",
+          "points": [
+            "Unread and All are two tabs",
+            "Alerts about something else on the same record stay",
+            "Turn on alerts for your browser under Email choices"
+          ]
+        },
+        {
+          "caption": "A To do about money closes by itself when its reason ends: the balance is paid, the refund went out, the booking is cancelled."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {

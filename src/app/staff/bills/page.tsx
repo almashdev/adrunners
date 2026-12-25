@@ -1,3 +1,4 @@
+import { isoDay } from '@almash/kit/time'
 import Link from 'next/link'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
@@ -16,7 +17,7 @@ export default async function Bills() {
   const staff = await requireStaff('/staff/bills')
   if (staff.role !== 'admin' && staff.role !== 'finance') return <NotForRole title="Bills to pay" who="Finance" />
   const d = await door<{ to_pay_cents: number; rows: Bill[] }>(staff, 'staff_read', 'supplier_bills')
-  const open = d.rows.filter((b) => b.status === 'to_pay'), past = d.rows.filter((b) => b.status !== 'to_pay'), today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' })
+  const open = d.rows.filter((b) => b.status === 'to_pay'), past = d.rows.filter((b) => b.status !== 'to_pay'), today = isoDay(new Date())
   return (
     <>
       <Live topics={['money']} />

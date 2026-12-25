@@ -1,3 +1,4 @@
+import { isoDay } from '@almash/kit/time'
 import { notFound } from 'next/navigation'
 import { FileDown } from 'lucide-react'
 import { PrinterForm } from '@/features/print/PrinterForm'
@@ -18,7 +19,7 @@ export default async function PrintJobPage({ params }: { params: Promise<{ token
   const j = await printJob(token)
   if (!j) notFound()
   const step = printStep(j), price = printPrice(j)
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' })
+  const today = isoDay(new Date())
   const priceForm = (
     <PrinterForm token={token} what="accept" label={j.cost_cents ? 'Change my price' : 'Accept and send my price'}>
       <div className="grid gap-4 sm:grid-cols-2">
