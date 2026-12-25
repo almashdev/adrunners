@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
 import { randomUUID } from 'expo-crypto';
-import { appSender, createAppUploads } from '@almash/kit/native-app/uploads';
+import { bugReportFinisher, sendBugForm } from '@almash/kit/native-app/BugReport';
+import { appSender, createAppUploads, type AppUploads } from '@almash/kit/native-app/uploads';
 import { Refused, type Sender } from '@almash/kit/uploads';
 import { BRAND } from './brand';
 import { onAuthChanged } from './nav';
@@ -12,7 +13,7 @@ import { api, API_BASE, BUILD, getToken } from './session';
 // Files sent behind the person (kit uploads, REQ-112). One queue for the phone: an advertiser and a staff member may both be signed
 // in on it, so each file belongs to a side and leaves with that side's sign-out.
 type Side = 'member' | 'staff';
-const SIDE: Record<string, Side> = { artwork: 'member', staffArtwork: 'staff', areaMap: 'staff' };
+const SIDE: Record<string, Side> = { artwork: 'member', staffArtwork: 'staff', areaMap: 'staff', 'bug-shot': 'staff' };
 type Who = { phone: string } & Partial<Record<Side, string>>;
 const KEPT = `${FileSystem.documentDirectory}uploads-who.json`;   // this phone's own id, and whose files wait on it (ids only)
 let kept: Promise<Who> | null = null;
@@ -25,6 +26,7 @@ export async function dropFiles(side: Side, before = Infinity): Promise<void> {
   sure[side] = undefined;
   if (uploads.user === null) await uploads.setUser(w.phone);   // what an earlier visit left is read first
   for (const x of [...uploads.jobs].filter((j) => SIDE[j.sender] === side && j.born < before)) uploads.remove(x.id);
+  if (side === 'staff') for (const f of [...uploads.finishes].filter((x) => x.born < before)) uploads.clear(f.group);   // a report that waits is staff's
   delete w[side]; await keep(w);
 }
 /** The token files go out with, once it is known to be the token of the person who picked them. A session that ended waits for the
@@ -48,13 +50,21 @@ const tokenOf = (side: Side) => async (): Promise<string | null> => {
 const headers = () => ({ [BRAND.buildHeader]: String(BUILD) });
 // the file's own name goes with it: it is the label on the slot booking
 const named = (send: Sender): Sender => (job, ctx) => send({ ...job, args: { ...job.args, label: job.name } }, ctx);
+const BUG = `${API_BASE}/staff/ops/bug-report-form`;
+const sendReport = bugReportFinisher(sendBugForm(BUG, tokenOf('staff'), headers));
 const n = (c: number) => `${c} file${c === 1 ? '' : 's'}`;
-export const uploads = createAppUploads({
+export const uploads: AppUploads = createAppUploads({
   senders: {
     artwork: named(appSender({ url: `${API_BASE}/artwork`, getToken: tokenOf('member'), headers })),
     staffArtwork: named(appSender({ url: `${API_BASE}/staff/ops/artwork`, getToken: tokenOf('staff'), headers })),
-    areaMap: appSender({ url: `${API_BASE}/staff/ops/area-map`, getToken: tokenOf('staff'), headers })
+    areaMap: appSender({ url: `${API_BASE}/staff/ops/area-map`, getToken: tokenOf('staff'), headers }),
+    'bug-shot': appSender({ url: BUG, getToken: tokenOf('staff'), headers, field: 'shot' })
   },
+  finishers: { 'bug-report': async (args, shots, ctx) => {
+    // whose token it is comes first: a report of the person before is gone by then, and is never sent as somebody else's
+    await tokenOf('staff')().catch(() => { throw new Error('signed out'); });
+    if (uploads.finishes.some((f) => f.id === ctx.key)) await sendReport(args, shots, ctx);
+  } },
   words: { photo: (i) => `file ${i}`, tray: (c) => `Sending ${n(c)}`, allSent: (c) => `${n(c)} sent.`, big: (mb) => `The file is larger than ${mb} MB.` }
 });
 // a new sign-in: another person's files go, the same person's carry on

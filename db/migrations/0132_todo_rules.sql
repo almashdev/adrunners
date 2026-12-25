@@ -1,4 +1,4 @@
--- 0130 (almash REQ-112): To do rules. Each To do goes to the role that can do it, and an Admin gets one only with a written reason. One
+-- 0132 (almash REQ-112): To do rules. Each To do goes to the role that can do it, and an Admin gets one only with a written reason. One
 -- person has one "contact this person" To do. Work an agent handed back closes once somebody answered. A staff request reaches whoever
 -- decides, and the answer reaches whoever asked. A bug report opens again when its fault comes back. Kit 0.76.0.
 -- Test: db/tests/99_todo_rules.sql.
@@ -298,4 +298,4 @@ do $$ declare f regprocedure; begin
     '_agent_handback_again', '_agent_handbacks_tick', 'heal_report_back') loop execute format('revoke all on function %s from service_role', f); end loop;
 end $$;
 
-update app.schema_marker set version = 130, applied_at = now();
+update app.schema_marker set version = 132, applied_at = now();

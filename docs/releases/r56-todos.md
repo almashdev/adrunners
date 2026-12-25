@@ -1,6 +1,6 @@
 # December 25, 2026: To dos that close by themselves
 
-Built 2026-12-25 (migration 0130, almash REQ-112).
+Built 2026-12-25 (migration 0132, almash REQ-112).
 
 Investor update: Staff contact each person once for everything that waits, and finished work leaves the list by itself.
 
@@ -9,4 +9,4 @@ Investor update: Staff contact each person once for everything that waits, and f
 - A To do goes to the role that can do it. An Admin only gets what no other role may do.
 - You get an alert when an Admin says yes or no to a refund you asked for.
 - Admins: a bug report opens again if the fault comes back after the fix.
-- Change record: `docs/changes/0130_todo_rules.md`.
+- Change record: `docs/changes/0132_todo_rules.md`.

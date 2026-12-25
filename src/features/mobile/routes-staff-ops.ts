@@ -31,6 +31,7 @@ export const STAFF_OPS_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/staff/ops/bug-report/:id/picture', auth: 'staff', perMinute: 60, what: 'One picture of a bug report (?n=)' },
   { method: 'POST', path: '/staff/ops/bug-report', auth: 'staff', perMinute: 30, what: 'Admin: set a bug report status, note and fixed-in (the database checks)' },
   { method: 'POST', path: '/staff/ops/bug-report-new', auth: 'staff', perMinute: 10, what: 'Report a problem from the app (the database checks the words and the 20 a day limit)' },
+  { method: 'POST', path: '/staff/ops/bug-report-form', auth: 'staff', perMinute: 40, what: 'A picture ahead of a problem report, or the report whose pictures are there (multipart, idempotency-key)' },
   { method: 'GET', path: '/staff/ops/deck', auth: 'staff', perMinute: 30, what: 'Admin: the investor deck slides and updates' },
   { method: 'GET', path: '/staff/ops/investors', auth: 'staff', perMinute: 30, what: 'Admin: the investor document library and the people let in' },
   { method: 'POST', path: '/staff/ops/investors-act', auth: 'staff', perMinute: 30, what: 'Admin: add or change an investor, send a link, hide or show a document' },

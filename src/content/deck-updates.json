@@ -1,5 +1,18 @@
 [
   {
+    "id": "r57-faster",
+    "title": "December 25, 2026: live map within seconds, quicker chat answers",
+    "date": "2026-12-25",
+    "summary": "The staff live map follows visitors within seconds, and an agent can answer a waiting chat after about 2 minutes.",
+    "points": [
+      "Live map: Sales and Admin see a visitor arrive, move and leave about 5 seconds later. It was up to 30 seconds.",
+      "Chat: an agent that is switched on answers a chat nobody took after about 2 minutes, and a chat a person holds after 10. It stays out while a person types. All agents are still off.",
+      "Bug reports: up to 6 pictures from one pick, sent in the background, on the website and in the phone app.",
+      "Guides: tables fit a phone.",
+      "Widget: the medium widget shows its whole title, and one late route reads \"Late route\"."
+    ]
+  },
+  {
     "id": "r56-todos",
     "title": "December 25, 2026: To dos that close by themselves",
     "date": "2026-12-25",
@@ -10,7 +23,7 @@
       "A To do goes to the role that can do it. An Admin only gets what no other role may do.",
       "You get an alert when an Admin says yes or no to a refund you asked for.",
       "Admins: a bug report opens again if the fault comes back after the fix.",
-      "Change record: docs/changes/0130_todo_rules.md."
+      "Change record: docs/changes/0132_todo_rules.md."
     ]
   },
   {
