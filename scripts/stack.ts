@@ -103,5 +103,5 @@ server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (lo
 const stop = async () => { server.kill('SIGTERM'); fs.rmSync(storageDir, { recursive: true, force: true }); await hubServer.close(); feeds.close(); front.close(); authService?.close(); try { execFileSync('psql', ['-X', '-q', ADMIN, '-c', `drop database if exists ${DB} with (force)`], { stdio: 'ignore' }); } catch { /* left for the next run to drop */ } };
 
 for (let i = 0; i < 80; i++) { try { if ((await fetch(`${BASE}/api/health`)).status > 0) break; } catch { await sleep(500); } }
-return { BASE, ADMIN, DB, DB_ADMIN, KEY, TICK, hub, people, sql, become, customer, log: () => log, stop, texts, line };
+return { BASE, ADMIN, DB, DB_ADMIN, dbUrl, KEY, TICK, hub, people, sql, become, customer, log: () => log, stop, texts, line };
 }
