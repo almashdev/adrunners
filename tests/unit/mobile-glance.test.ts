@@ -48,6 +48,22 @@ describe('what a phone shows outside the app (REQ-120)', () => {
     expect(view(f('ops', { next: null })).board?.lead).toMatchObject({ value: '7', label: 'To dos' });
     expect(view(f('ops')).live).toEqual([]);
   });
+  it('Edit Widget offers each person only their own boards, and the corner says what needs somebody (kit 0.71)', () => {
+    const names = (v: ReturnType<typeof view>) => (v.more ?? []).map((m) => m.name);
+    const staff = (role: string, o = {}): GlanceFacts => ({ kind: 'staff', role, next: '2027-01-22', out: 0, late: 2, requests: 3, approvals: 1, todos: 7, ...o });
+    expect(names(view(staff('admin')))).toEqual(['Runs', 'Waiting for you']);
+    expect(names(view(staff('sales')))).toEqual(['Waiting for you']);
+    expect(view(staff('admin')).board?.chip).toEqual({ text: '2 late', tone: 'bad' });
+    expect(view(staff('sales')).board?.chip).toBeUndefined(); // late routes are for Operations and Admins
+    const asks = view(staff('admin')).more![1]!.board, ops = view(staff('ops')).more![1]!.board;
+    expect([asks.lead.value, asks.lead.label, ...asks.rows.map((r) => r.title)]).toEqual(['3', 'New slot requests', 'Waiting for approval', 'To dos']);
+    expect([ops.lead.value, ops.lead.label, ...ops.rows.map((r) => r.title)]).toEqual(['7', 'To dos', 'Waiting for approval']);
+    const mine = view(adv({ drops: [{ number: 'AR-10004', day: '2027-02-15', out: false }], proofs: ['AR-10005'] }));
+    expect(names(mine)).toEqual(['Your drops', 'Waiting for you']); expect(mine.board?.chip).toEqual({ text: '1 to do', tone: 'warn' });
+    expect(names(view(adv({ proofs: ['AR-1'] })))).toEqual([]);
+    expect(view(dist(route('accepted', { from: '2027-01-10', to: '2027-01-12' }))).board?.chip?.text).toBe('1 late');
+    expect(view(dist(route('accepted'))).board?.chip).toBeUndefined();
+  });
   it('a number that is no request number never puts free words on a Lock Screen', () => {
     const r = glanceView(adv({ drops: [{ number: '12 Example Street', day: '2027-01-20', out: false }] }), NOW);
     expect(JSON.stringify(r.view)).not.toContain('Example'); expect(r.refused.length).toBeGreaterThan(0);

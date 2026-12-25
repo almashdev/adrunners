@@ -116,7 +116,7 @@ sort: 10
 > blurb: Your next drop without opening the app.
 
 1. Install the app and sign in. On an iPhone, hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and pick AdRunners. On Android, hold an empty spot, tap Widgets and pick AdRunners.
-2. The widget shows your next drop and what needs you: a quote, a proof or missing artwork. Tap it to open your account.
+2. The widget shows your next drop and what needs you: a quote, a proof or missing artwork. A small mark in the corner counts what needs you. Tap the widget to open your account. On an iPhone, hold the widget, tap Edit Widget and pick **Your drops** or **Waiting for you** under Show.
 3. While your run is being delivered, a card with a clock stands on the Lock Screen and in the Dynamic Island. It ends by itself.
 4. Hold the AdRunners icon to go straight to a new request, your slots or the designer.
 
