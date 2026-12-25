@@ -1,6 +1,6 @@
-# 0130: the start of a run (almash REQ-112)
+# 0132: the start of a run (almash REQ-112)
 
-Migration `db/migrations/0130_run_start.sql`, on kit 0.75.0 (`sql/start-watch.sql.tmpl`, `@almash/kit/ready`). Tests: `db/tests/99_zz_run_start.sql`, `tests/unit/staff-views.test.ts`, `tests/unit/routes.test.ts`, `tests/e2e/run-start.spec.ts`.
+Migration `db/migrations/0132_run_start.sql`, on kit 0.75.0 (`sql/start-watch.sql.tmpl`, `@almash/kit/ready`). Tests: `db/tests/99_zz_run_start.sql`, `tests/unit/staff-views.test.ts`, `tests/unit/routes.test.ts`, `tests/e2e/run-start.spec.ts`.
 
 - **Nearest free dates.** `app.run_near_free` finds up to three planned runs of the area with room for the industry, nearest first. `app.run_check` names them in its refusal, so the request form, a change, a payment and a staff page all say them. `staff_booking` gives `no_room` and `free_runs`; the advertiser's list of dates leaves out runs where the industry is taken. The waitlist form already offered other dates.
 - **Good to go or Not yet.** `app.run_ready` is the one list: slots, signed terms, payment (does not stop a run), proofs, prints, routes (needed only once somebody made one). `app.run_move` refuses "out" while something is missing, unless staff tick "Send it out anyway". An agent cannot. The distributor's page shows the first day and whether the flyers are ready.

@@ -141,6 +141,19 @@ test.describe('staff portal', () => {
     await expect(page.getByTestId('bug-list')).toContainText(words);
   });
 
+  test('pictures of a bug report go in the background and arrive with it', async ({ page }) => {
+    const words = `Two pictures of the runs list after I pick a week ${unique('pics')}`;
+    await staffSignIn(page, 'finance');
+    await page.goto('/staff/runs');
+    await page.getByTestId('bug-report-open').click();
+    await page.getByTestId('bug-report-happened').fill(words);
+    await page.getByTestId('bug-report-sev-annoying').check();
+    await page.getByTestId('bug-report-photos').locator('input[type=file]').first().setInputFiles([1, 2].map((n) => ({ name: `week-${n}.png`, mimeType: 'image/png', buffer: PNG })));
+    await page.getByRole('button', { name: /send report/i }).click();
+    await expect(page.getByTestId('bug-report-mine')).toBeVisible();
+    await expect.poll(() => sql(`select jsonb_array_length(screenshots) >= 2 from app.bug_report where happened = '${words}'`)).toBe('t');
+  });
+
   test('suspending a person ends access on the next request', async ({ page }) => {
     await staffSignIn(page, 'operations');
     sql(`update app.staff set active = false where role = 'ops'`);

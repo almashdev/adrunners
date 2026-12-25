@@ -8,6 +8,9 @@
 
 /* the file picker and the line of files on their way (kit uploads) */
 :root { --akup-radius: 0.75rem; --akup-focus: var(--brand); }
+/* the line of files on their way stands above the cookie button and the cookie bar */
+:root:has(.ckbar-chip) { --akup-bottom: 3.25rem; }
+:root:has(.ckbar) { --akup-bottom: 7rem; }
 
 @custom-variant dark (&:is(.dark *));
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { bugReportFinisher, bugShotSender } from '@almash/kit/bug-report/queue'
 import { createUploads, formSender, type Sender, type Words } from '@almash/kit/uploads'
 
 // Files sent behind the person (kit uploads, REQ-112). Two queues, because an advertiser and a staff member may use one browser
@@ -17,4 +18,4 @@ const form = formSender('/api/artwork')
 /** The file's own name goes with it: it is the label staff and the advertiser see on the slot booking. */
 const artwork: Sender = (job, ctx) => form({ ...job, args: { ...job.args, label: job.name } }, ctx)
 export const uploads = createUploads({ name: 'adrunners-account', senders: { artwork }, words: FILE_WORDS })
-export const staffUploads = createUploads({ name: 'adrunners-staff', senders: { artwork, areaMap: formSender('/api/area-map'), runPhoto: formSender('/api/run-photo') }, words: FILE_WORDS })
+export const staffUploads = createUploads({ name: 'adrunners-staff', senders: { artwork, areaMap: formSender('/api/area-map'), runPhoto: formSender('/api/run-photo'), 'bug-shot': bugShotSender() }, finishers: { 'bug-report': bugReportFinisher() }, words: FILE_WORDS })

@@ -30,6 +30,7 @@ import { addRunPhoto, dropRunPhoto, MAP_MAX, RUN_PHOTO_MAX, saveRouteMap, staffR
 import { door } from '../staff';
 import type { MobileCtx, MobileModule } from './ctx';
 import { BUG_SEVERITY_LABEL, BUG_STATUS_LABEL } from '@almash/kit/bug-report';
+import { saveBugReport } from '@/server/bug-report';
 import { bugPicture } from '@/server/bug-picture';
 import { doorStaff } from './staff-auth';
 
@@ -231,6 +232,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
         return ctx.ok({ message: `Sent as ${out.number}. An Admin looks at it next.` });
       } catch (e) { return ctx.fail(said(e, 'The report was not sent. Try again.'), 'refused', 422); }
     }
+    case 'POST /staff/ops/bug-report-form': return saveBugReport(ctx.req, s.id);
     case 'GET /staff/ops/deck': return ctx.ok({ deck, updates: investorUpdates });
     case 'GET /staff/ops/investors': {
       try { return ctx.ok(await adminRead(investorDeps(), s.id)); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }

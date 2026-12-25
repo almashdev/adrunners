@@ -1,4 +1,4 @@
--- 0130 The start of a run (almash REQ-112). See docs/changes/0130_run_start.md
+-- 0132 The start of a run (almash REQ-112). See docs/changes/0132_run_start.md
 -- The kit's start watch (kit 0.75.0 sql/start-watch.sql.tmpl, without the damage and at-the-door words, which no page here
 -- reads, and without the table grant: the server reaches tables only through functions).
 create table app.watch_open (
@@ -270,4 +270,4 @@ revoke all on function app.run_near_free(uuid, text, date, uuid, integer), app.r
   app.run_photo_share(jsonb, uuid), app.run_photo_remove(jsonb), app.run_ready(uuid), app.run_not_ready(uuid), app.run_start_watch(timestamptz) from public, anon, authenticated, service_role;
 grant execute on function app.run_start_watch(timestamptz) to service_role;
 
-update app.schema_marker set version = 130, applied_at = now();
+update app.schema_marker set version = 132, applied_at = now();

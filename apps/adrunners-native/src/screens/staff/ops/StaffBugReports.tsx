@@ -1,5 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
+import { randomUUID } from 'expo-crypto';
+import { MAX_SHOTS } from '@almash/kit/bug-report';
+import { BUG_REPORT, BUG_SHOT } from '@almash/kit/bug-report/queue';
+import { useUploads } from '@almash/kit/uploads';
+import { FileLine } from '../../../FilePicks';
+import { BUILD } from '../../../session';
+import { uploads, useSaved } from '../../../uploads';
 import { go } from '../../../nav';
 import { Badge, Button, Card, Columns, Field, H2, Note, P, Picks, success } from '../../../ui';
 import { space } from '../../../theme';
@@ -36,18 +43,35 @@ function Triage({ r, statuses, done }: { r: Report; statuses: Record<string, str
   );
 }
 
-/** The website's "Report a bug" form, without its picture of the page. */
+/** The website's "Report a bug" form. Pictures go out in the background, and the report follows by itself when they are there. */
 function NewReport({ severities, done }: { severities: Record<string, string>; done: () => void }) {
   const [v, setV] = useState({ happened: '', expected: '', steps: '', screen: '', severity: 'annoying' });
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
+  const [key, setKey] = useState<string>(randomUUID), group = `bug:${key}`, [last, setLast] = useState('');
+  useUploads(uploads);
+  useEffect(() => {
+    const hide = uploads.show(group);
+    return () => { hide(); if (!uploads.finishes.some((f) => f.group === group)) uploads.clear(group); };   // left without sending
+  }, [group]);
+  useSaved(last, () => { setSaid({ ok: true, m: 'Your report is sent. An Admin looks at it next.' }); done(); });
+  const pics = uploads.group(group);
   const set = (k: keyof typeof v) => (x: string) => setV((was) => ({ ...was, [k]: x }));
   const short = v.happened.trim().length < 30;
+  const clean = () => setV({ ...v, happened: '', expected: '', steps: '', screen: '' });
+  async function add() { setBusy(true); setSaid(null); const no = await uploads.pick('library', { group, sender: BUG_SHOT, args: { group: key, kind: 'upload' }, max: MAX_SHOTS, maxMb: 5 }); setBusy(false); if (no) setSaid({ ok: false, m: no }); }
   async function send() {
+    if (pics.some((j) => j.state === 'refused')) return setSaid({ ok: false, m: 'A picture was not sent. Retry it or remove it, then send the report.' });
+    if (pics.length) {
+      const args = { portal: 'staff', page: '/staff', happened: v.happened, expected: v.expected, steps: v.steps, severity: v.severity, group: key, logs: [], context: { app: Platform.OS, screen: v.screen, build: BUILD, capture: 'upload' } };
+      if (!uploads.finishWhenSent({ group, kind: BUG_REPORT, args, label: 'Your bug report', href: '/staff/bug-reports' })) return setSaid({ ok: false, m: uploads.words.signIn });
+      setLast(group); success(); clean(); setKey(randomUUID());
+      return setSaid({ ok: true, m: 'Your report is on its way. It goes by itself when its pictures are there, so you can carry on.' });
+    }
     setBusy(true); setSaid(null);
     const r = await opsApi.bugReportNew({ ...v, platform: Platform.OS });
     setBusy(false);
-    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); setV({ ...v, happened: '', expected: '', steps: '', screen: '' }); done(); } else setSaid({ ok: false, m: r.error });
+    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); clean(); done(); } else setSaid({ ok: false, m: r.error });
   }
   return (
     <Panel title="Report a problem">
@@ -55,6 +79,9 @@ function NewReport({ severities, done }: { severities: Record<string, string>; d
       <Field label="Which screen (optional)" value={v.screen} onChangeText={set('screen')} maxLength={80} />
       <Field label="What you expected (optional)" value={v.expected} onChangeText={set('expected')} maxLength={2000} />
       <Picks label="How bad is it" value={v.severity} onChange={set('severity')} options={Object.entries(severities).map(([id, label]) => ({ id, label }))} />
+      <Button kind="quiet" icon="image" title="Add pictures" disabled={busy || pics.length >= MAX_SHOTS} onPress={add} />
+      {pics.length ? <P quiet>{uploads.line(group)}</P> : null}
+      {pics.map((j, i) => <FileLine key={j.id} job={j} n={i + 1} />)}
       <Button title="Send the report" busy={busy} disabled={short} onPress={send} />
       {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
     </Panel>

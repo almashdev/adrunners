@@ -108,7 +108,7 @@ export const deliveryPhoto = async (token: string, id: string, little = false): 
   serve(LINK_TOKEN.test(token) && ROUTE_ID.test(id) ? await rpc<Stored | null>('delivery_photo', { p_token: token, p_id: id }) : null, 'delivery-photo', little);
 
 export const RUN_PHOTO_MAX = 15 * 1024 * 1024;
-/** A delivery photo staff add to a run whose doors have no route (0130). Drawn again like a distributor's photo. */
+/** A delivery photo staff add to a run whose doors have no route (0132). Drawn again like a distributor's photo. */
 export async function addRunPhoto(staff: DoorStaff, runId: string, file: File): Promise<{ ok: true; id: string } | { ok: false; status: number; message: string }> {
   if (!ROUTE_ID.test(runId)) return { ok: false, status: 400, message: 'That run was not found.' };
   if (file.size === 0) return { ok: false, status: 400, message: 'The photo is empty. Take it again.' };
