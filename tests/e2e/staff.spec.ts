@@ -88,7 +88,8 @@ test.describe('staff portal', () => {
     await axe(page, "/staff with What's new open");
     await expect(page.getByTestId('whats-new-dismiss')).toBeDisabled(); // it works once the notes are read to the end
     await page.getByTestId('whats-new-body').evaluate((e) => { e.scrollTop = e.scrollHeight; });
-    await page.getByTestId('whats-new-dismiss').click();
+    // the first call saves every note that was shown, so another page opened at once stays clear
+    await Promise.all([page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/staff')), page.getByTestId('whats-new-dismiss').click()]);
     await expect(popup).toBeHidden();
     await page.goto('/staff/runs');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
