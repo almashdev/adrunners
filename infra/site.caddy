@@ -1,0 +1,55 @@
+# AdRunners' site file, installed by `almash deploy adrunners` as caddy/sites/adrunners.caddy (from the platform's template
+# infra/caddy/sites/biz.caddy.tmpl; the deploy fills in __SLUG__ and __DOMAIN__). It is its own file for one reason: the sign-in
+# routes below.
+
+www.__DOMAIN__ {
+	redir https://__DOMAIN__{uri} permanent
+}
+
+__DOMAIN__ {
+	import almash_common
+	request_body {
+		max_size 20MB
+	}
+	import almash_app __SLUG__-web:3000
+	log {
+		output stdout
+		format console
+	}
+}
+
+# api-begin: the slim Supabase set, no Kong (D2). Left out for a business with no Auth, REST or Storage.
+api.__DOMAIN__ {
+	import almash_common
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 60MB
+	}
+	# REQ-112: the sign-in service answers the public only on the routes named here; every other one is the 404 below, so nobody
+	# signs up or tries passwords past the site's own forms and limits. The app's own server asks it on the private network
+	# (AUTH_URL). Test: tests/unit/auth-routes.test.ts.
+	#   GET health              the DNS switch's check
+	#   GET authorize, callback "Continue with Google" (src/integrations/auth/gotrue.ts), off until AUTH_GOOGLE and its setting are on
+	@auth_open {
+		method GET
+		path /auth/v1/health /auth/v1/authorize /auth/v1/callback
+	}
+	handle @auth_open {
+		uri strip_prefix /auth/v1
+		reverse_proxy __SLUG__-auth:9999
+	}
+	handle_path /rest/v1/* {
+		reverse_proxy __SLUG__-rest:3000
+	}
+	handle_path /storage/v1/* {
+		reverse_proxy __SLUG__-storage:5000
+	}
+	handle {
+		respond 404
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+# api-end
