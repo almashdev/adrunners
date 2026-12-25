@@ -3,7 +3,7 @@ import { renderEmail, type Block, type Rendered } from './theme';
 
 // The email catalogue: one entry per moment, each with its trigger, who gets it and its category.
 // Codes follow the platform's shared catalogue naming, with AdRunners nouns (advertiser_*, staff_*, account_*).
-export interface Site { origin: string; supportEmail: string; phone?: string; mailAddress?: string; prefsUrl?: string }
+export interface Site { origin: string; supportEmail: string; phone?: string; mailAddress?: string; prefsUrl?: string; /** marketing emails only */ unsubscribeUrl?: string }
 export type Category = 'transactional' | 'marketing' | 'staff';
 export interface Built extends Rendered { subject: string; category: Category }
 type Vars = Record<string, string | undefined>;
@@ -21,6 +21,7 @@ const WHY: Record<Entry['to'], string> = {
   staff: 'You get this as part of the AdRunners team.', partner: 'You get this because your business signed up as a referral partner.', distributor: 'You get this because you deliver for AdRunners.', supplier: 'You get this because you print for AdRunners.', signer: 'You get this because AdRunners asked you to sign a document.'
 };
 const WHY_CODE = 'You get this because you have a discount code from AdRunners. Turn these emails off in your email choices.';
+const WHY_OFFERS = 'You get this because AdRunners may send you tips and offers by email. One click below stops them.';
 const WHY_PLAN = 'You get this because you have a page with AdRunners.';
 const PLAN_SAMPLE: Vars = { name: 'Sam Sample', plan: 'Pro', number: 'PLAN-1001', amount: '$15.00', tax: '$1.73', until: 'January 24, 2027', url: 'https://adrunners.ca/staff/my-page#plan' };
 const DOC_SAMPLE: Vars = { name: 'Sam Sample', number: 'DOC-1001', title: 'Distributor agreement 2027', due_on: 'January 12, 2027', url: 'https://adrunners.ca/sign/sample' };
@@ -407,6 +408,17 @@ export const CATALOGUE = {
       blocks: [{ p: `Your code ${req(v, 'code')} for ${req(v, 'prize')} ends on ${req(v, 'ends')}. Add it to a slot request today to keep it.` },
         { button: { label: 'Use my code today', url: req(v, 'url') } }] })
   },
+  advertiser_holiday_greeting: {
+    why: WHY_OFFERS,
+    trigger: 'The day of a holiday, once each, to advertisers who agreed to tips and offers', to: 'advertiser', category: 'marketing',
+    sample: { hello: 'Hi Sam,', greeting: 'Happy Thanksgiving', message: 'We are thankful for you. We wish you a full table and a good long weekend.', code: 'THANKSGIVINGGIFT27', saves: '5% off, up to $50', until: 'Mon, Oct 25, 2027', url: 'https://adrunners.ca/request?promo=THANKSGIVINGGIFT27' },
+    build: (v) => ({ subject: req(v, 'greeting'), preheader: v.code ? `A small gift from AdRunners: ${req(v, 'saves')} your next slot.` : req(v, 'message'), heading: req(v, 'greeting'),
+      blocks: [{ p: req(v, 'hello') }, { p: req(v, 'message') },
+        ...(v.code ? [{ p: 'Here is a small gift for your next slot:' }, rows([['Your code', v.code], ['You save', v.saves], ['Use it by', v.until]])] : []),
+        // a day of remembrance has the words only: no link to buy
+        ...(v.url ? [{ button: { label: v.code ? 'Use my code' : 'Book a slot', url: v.url } }] : []),
+        ...(v.code ? [{ note: 'The code works once, on the slot price before HST. It is not added to another saving: the larger one counts.' }] : [])] })
+  },
   account_deleted: {
     why: 'You get this once, because this address had an AdRunners account.',
     trigger: 'An advertiser deletes their own account', to: 'account', category: 'transactional',
@@ -688,5 +700,5 @@ export const isEmailCode = (c: string): c is EmailCode => c in CATALOGUE;
 export function buildEmail(code: EmailCode, vars: Vars, site: Site): Built {
   const e: Entry = CATALOGUE[code];
   const b = e.build(vars, site);
-  return { subject: b.subject, category: e.category, ...renderEmail({ preheader: b.preheader, heading: b.heading, blocks: b.blocks, site, why: e.why ?? WHY[e.to], staff: e.category === 'staff' }) };
+  return { subject: b.subject, category: e.category, ...renderEmail({ preheader: b.preheader, heading: b.heading, blocks: b.blocks, site, why: e.why ?? WHY[e.to], staff: e.category === 'staff', unsubscribeUrl: e.category === 'marketing' ? site.unsubscribeUrl : undefined }) };
 }

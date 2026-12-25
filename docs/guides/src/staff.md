@@ -126,7 +126,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 1. Slots booked together share a campaign number. **Add to the campaign** on a booking adds another area or slot type as a new request in the same campaign.
 2. The quote you send is your price: type it in full. The site takes off the bundle saving, then the repeat advertiser saving or a promo code (the larger one), and adds the late-booking extra from the settings; the line shows on the quote.
-3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes.
+3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes. The tab **Holiday greetings** shows the next holidays and the gift that goes with each greeting. A code from a greeting works once for each advertiser and is never added to another saving.
 4. A discount game player becomes a lead with a To-do **Call ...**: call within the hour and help them send their first slot request.
 
 ## Accounting (Finance and Admin) {#accounting}

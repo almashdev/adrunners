@@ -11,3 +11,7 @@ export async function POST(req: Request) {
   await rpc('unsubscribe', { p_email: email });
   return json({ ok: true });
 }
+// A mail app that opens the header's link instead of posting to it lands on the page that does the same.
+export function GET(req: Request) {
+  return new Response(null, { status: 307, headers: { location: `/unsubscribe${new URL(req.url).search}` } });
+}

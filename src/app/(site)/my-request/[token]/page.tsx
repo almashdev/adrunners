@@ -83,7 +83,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               </dl>
               {r.quote_note && !r.paid_at && <p className="mt-3 whitespace-pre-wrap text-sm text-black">{r.quote_note}</p>}
               {r.promo_problem && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">Your code {r.promo_code}: {r.promo_problem} Take it off to pay the new total.</p>}
-              {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <p className="mt-3 text-sm text-mid">{codeKept(r.promo_code)}</p> : null}
+              {quoteOpen && r.promo_code && r.reward_cents + r.bundle_cents > 0 && r.promo_cents === 0 ? <p className="mt-3 text-sm text-mid">{codeKept(r.promo_code, r.reward_cents > 0)}</p> : null}
               {quoteOpen && <PromoForm token={token} code={r.promo_code} />}
               {r.terms_signed && r.paid_at && <p className="mt-3 text-sm text-mid">You signed the advertising terms. The signed copy is under Documents in <Link href="/account#documents" className="underline">your account</Link>.</p>}
               {told && <p role="status" data-testid="transfer-told" className="mt-3 text-sm font-semibold text-black">{told.message}</p>}

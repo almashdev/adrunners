@@ -3,6 +3,7 @@ import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
 import { BRAND, esc, renderEmail, safeUrl } from '@/emails/theme';
 import { emailSite, writeTo } from '@/lib/site-types';
 import { investorUpdates } from '@/content/investor-updates';
+import { greetingWords } from '@almash/kit/greetings/model';
 import { investorFeed } from '@almash/kit/investor';
 import { privateName } from '@almash/kit/seo';
 
@@ -72,6 +73,14 @@ describe('emails: every template in the AdRunners theme', () => {
   it('a marketing email carries the unsubscribe link, a transactional one does not', () => {
     expect(renderEmail({ preheader: 'p', heading: 'h', blocks: [{ p: 'x' }], site, unsubscribeUrl: 'https://adrunners.ca/unsubscribe?e=a&s=b' }).html).toContain('Unsubscribe');
     expect(renderEmail({ preheader: 'p', heading: 'h', blocks: [{ p: 'x' }], site }).text).not.toContain('Unsubscribe');
+    // through the catalogue: the link reaches marketing only; a day of remembrance has the words and nothing to buy (REQ-132)
+    const at = { ...site, mailAddress: '1 Sample Street, Toronto, ON', unsubscribeUrl: 'https://adrunners.ca/unsubscribe?e=a&s=b' };
+    const m = buildEmail('advertiser_holiday_greeting', CATALOGUE.advertiser_holiday_greeting.sample, at);
+    for (const words of ['Unsubscribe', '1 Sample Street', 'THANKSGIVINGGIFT27', '5% off, up to $50']) { expect(m.html).toContain(words); expect(m.text).toContain(words); }
+    expect(buildEmail('advertiser_quote_ready', CATALOGUE.advertiser_quote_ready.sample, at).html).not.toContain('Unsubscribe');
+    const w = greetingWords({ name: 'Sam Sample', greeting: 'Lest we forget', message: 'today we remember.', solemn: true, points: 0, offer: {} });
+    const solemn = buildEmail('advertiser_holiday_greeting', { hello: w.hello, greeting: w.subject, message: w.message, ...w.code }, at);
+    expect(solemn.text).toContain('Today we remember.'); expect(solemn.text).not.toMatch(/code|request|Book a slot/i);
   });
 });
 
