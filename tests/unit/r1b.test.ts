@@ -66,7 +66,7 @@ describe('advertiser sign-in adapters', () => {
     const answers: Array<[number, unknown]> = [[200, { hashed_token: 'h1' }], [404, { error_code: 'user_not_found' }], [200, { properties: { hashed_token: 'h2' } }],
       [200, { access_token: 'at', user: { id: 'u1', email: 'Pat@Example.test', email_confirmed_at: '2026-11-01T00:00:00Z', user_metadata: { name: 'Pat' } } }], [400, { error_code: 'invalid_credentials' }], [403, { error_code: 'otp_expired' }]];
     const f = (async (url: string, init: RequestInit) => { seen.push({ url, auth: (init.headers as Record<string, string>).authorization!, body: JSON.parse(String(init.body ?? '{}')) as Record<string, unknown> }); const [status, body] = answers.shift()!; return new Response(JSON.stringify(body), { status }); }) as unknown as typeof fetch;
-    const a = goTrue({ url: 'http://auth.internal:9999/', serviceKey: 'service-key', google: true }, f);
+    const a = goTrue({ url: 'http://auth.internal:9999/', publicUrl: 'https://api.example.test/auth/v1', serviceKey: 'service-key', google: true }, f);
     expect(await a.signUp('pat@example.test', 'Pat')).toEqual({ ok: true, value: { tokenHash: 'h1' } });
     expect(seen[0]).toMatchObject({ url: 'http://auth.internal:9999/admin/generate_link', auth: 'Bearer service-key', body: { type: 'signup', email: 'pat@example.test' } });
     expect(String(seen[0]!.body.password).length).toBeGreaterThan(40);   // a password nobody knows
@@ -75,8 +75,8 @@ describe('advertiser sign-in adapters', () => {
     expect(s).toMatchObject({ ok: true, value: { accessToken: 'at', user: { id: 'u1', email: 'pat@example.test', name: 'Pat' } } });
     expect(await a.password('pat@example.test', 'x')).toMatchObject({ ok: false, reason: 'invalid' });
     expect(await a.verify('gone', 'magiclink')).toMatchObject({ ok: false, reason: 'expired' });
-    expect(a.googleUrl('https://adrunners.ca/auth/callback', 'chal')).toMatch(/^http:\/\/auth\.internal:9999\/authorize\?provider=google&redirect_to=https%3A%2F%2Fadrunners\.ca%2Fauth%2Fcallback&code_challenge=chal&code_challenge_method=s256$/);
-    const down = goTrue({ url: 'http://auth.internal:9999', serviceKey: 'k', google: false }, (async () => { throw new Error('refused'); }) as unknown as typeof fetch);
+    expect(a.googleUrl('https://adrunners.ca/auth/callback', 'chal')).toMatch(/^https:\/\/api\.example\.test\/auth\/v1\/authorize\?provider=google&redirect_to=https%3A%2F%2Fadrunners\.ca%2Fauth%2Fcallback&code_challenge=chal&code_challenge_method=s256$/);
+    const down = goTrue({ url: 'http://auth.internal:9999', publicUrl: 'https://api.example.test/auth/v1', serviceKey: 'k', google: false }, (async () => { throw new Error('refused'); }) as unknown as typeof fetch);
     expect(await down.password('a@example.test', 'x')).toMatchObject({ ok: false, reason: 'down' });
     expect(down.googleUrl('x', 'y')).toBeNull();
   });

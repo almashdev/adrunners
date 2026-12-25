@@ -4,7 +4,7 @@ import { fail, WORDS, type AuthAdapter, type AuthResult, type AuthSession, type 
 // The real adapter: the business's own auth service (the GoTrue API of the slim self-hosted Supabase set), reached
 // from the server only. One-time tokens are made with the service key and sent in AdRunners' own emails; the auth
 // service sends no email itself. No token and no password is ever logged.
-export interface GoTrueConfig { url: string; serviceKey: string; google: boolean }
+export interface GoTrueConfig { url: string; /** the address a browser can open, for the Google link only */ publicUrl: string; serviceKey: string; google: boolean }
 interface UserJson { id?: string; email?: string; email_confirmed_at?: string | null; confirmed_at?: string | null; user_metadata?: { name?: string; full_name?: string } }
 interface Body { access_token?: string; user?: UserJson; hashed_token?: string; verification_type?: string; properties?: { hashed_token?: string; verification_type?: string }; error_code?: string; code?: number | string; msg?: string; error?: string; error_description?: string }
 
@@ -94,7 +94,7 @@ export function goTrue(c: GoTrueConfig, f: typeof fetch = fetch): AuthAdapter {
     setPassword,
     googleUrl(redirectTo, challenge) {
       if (!c.google) return null;
-      return `${base}/authorize?${new URLSearchParams({ provider: 'google', redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: 's256' })}`;
+      return `${c.publicUrl}/authorize?${new URLSearchParams({ provider: 'google', redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: 's256' })}`;
     },
     async exchange(authCode, verifier) {
       const r = await call('/token?grant_type=pkce', { body: { auth_code: authCode, code_verifier: verifier } });
