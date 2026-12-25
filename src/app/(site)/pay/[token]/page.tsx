@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { isLinkToken, linkTokenHash, payLinkFacts } from '@almash/kit/payments'
+import { isLinkToken, linkTokenHash, payLinkFacts, payLinkNow } from '@almash/kit/payments'
 import { runDate } from '@/features/request/OpenRuns'
 import { AirwallexCard } from '@/features/pay/AirwallexCard'
 import { ETransferPay } from '@/features/pay/ETransferPay'
@@ -20,6 +20,8 @@ export const metadata = meta({ title: 'Pay for Your AdRunners Slot', description
 interface View { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number
   /** a staff page plan (0088) */ plan?: boolean; title?: string; own_prints?: boolean; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number; etransfer?: Told | null }
 
+const CHECKING = <p role="status" className="text-sm text-black">Your payment is being checked. Please do not pay again. We email you when it is done.</p>
+
 // The card page. The pay link is the key: it lasts two hours and shows no contact details. Paying books the slot.
 export default async function PayPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ back?: string }> }) {
   const [{ token }, sp] = await Promise.all([params, searchParams])
@@ -28,13 +30,16 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   if (!f) notFound()
   // back from the bank's own check (3-D Secure): read the payment again
   if (sp.back && f.status === 'open') { await settlePayment(token); f = (await payLinkFacts(payDb, token)) ?? f }
+  let setup: ReturnType<typeof payments> | null = null
+  try { setup = payments() } catch { setup = null }
+  // the card form, opened again when it was over, so a page opened hours later still takes the payment; one that went
+  // through while nobody looked is booked here
+  const now = setup ? await payLinkNow(setup.adapter, payDb, token, f, () => settlePayment(token)) : null
+  f = now?.facts ?? f
   const hash = await linkTokenHash(token)
   const v = (await rpc<View | null>('pay_view', { p_token_sha256: hash })) ?? (await rpc<View | null>('plan_pay_view', { p_token_sha256: hash }))
   if (!v) notFound()
-  let setup: ReturnType<typeof payments> | null = null
-  try { setup = payments() } catch { setup = null }
   const total = dollarsCents(v.total_cents)
-  const intent = setup && f.status === 'open' && f.intent_id ? await setup.adapter.retrieveIntent(f.intent_id).catch(() => null) : null
   const rows: Array<[string, string | null]> = [['Request', v.number], ['Area', v.area], ['Run date', v.run_date ? runDate(v.run_date) : null], ['Slot', v.slot_type ?? null],
     ['Doors', v.quantity ? v.quantity.toLocaleString('en-CA') : null], ['Price', v.quote_cents ? dollarsCents(v.quote_cents) : null], ['HST', v.tax_cents ? dollarsCents(v.tax_cents) : null],
     ['Already paid', v.paid_before_cents ? `-${dollarsCents(v.paid_before_cents)}` : null], [v.tip ? 'Your tip' : v.paid_before_cents ? 'Left to pay' : 'Total', total]]
@@ -46,7 +51,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
       {words && <p role="status" data-testid="transfer-told" className="text-sm font-semibold text-black">{words.message}</p>}
       {!words?.waiting && <TransferSent link={token} amount={(v.total_cents / 100).toFixed(2)} />}
     </div>)
-  if (v.plan) return <PlanPay v={v} status={f.status} total={total} token={token} setup={setup} secret={intent?.clientSecret ?? null} />
+  if (v.plan) return <PlanPay v={v} status={f.status} total={total} token={token} setup={setup} secret={now?.intent?.clientSecret ?? null} checking={!!now?.checking} />
   return (
     <Page tag="Payment" title={v.tip ? (f.status === 'paid' ? 'Thank you' : 'Leave your tip') : f.status === 'paid' ? 'You are booked' : v.held ? 'We have your payment' : 'Pay for your slot'} trail={[['Home', '/'], ['Payment']]} path="/pay">
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
@@ -71,7 +76,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             <h2 className="font-display text-xl font-bold text-black">{off ? 'Interac e-Transfer' : 'Card'}</h2>
             <div className="mt-4">
               {setup?.mode === 'fake' ? <TestCard link={token} total={total} />
-                : setup?.provider === 'airwallex' && intent?.clientSecret ? <AirwallexCard checkoutToken={intent.clientSecret} link={token} total={total} />
+                : now?.checking ? CHECKING
+                : setup?.provider === 'airwallex' && now?.intent?.clientSecret ? <AirwallexCard checkoutToken={now.intent.clientSecret} link={token} total={total} />
                 : off ? <ETransferPay reference={v.reference ?? v.number} amountCents={v.total_cents} what={v.tip ? 'Send your tip' : 'Pay for your slot'} />
                 : <p role="alert" className="text-sm font-semibold text-red-700">The card form could not be shown. Reload the page in a moment.</p>}
             </div>
@@ -85,7 +91,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
 }
 
 // The first month of a staff page plan, or an overdue one with another card. The month is on as soon as it is paid.
-function PlanPay({ v, status, total, token, setup, secret }: { v: View; status: string; total: string; token: string; setup: ReturnType<typeof payments> | null; secret: string | null }) {
+function PlanPay({ v, status, total, token, setup, secret, checking }: { v: View; status: string; total: string; token: string; setup: ReturnType<typeof payments> | null; secret: string | null; checking: boolean }) {
   const back = <Link href="/staff/my-page#plan" className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open my page</Link>
   const rows: Array<[string, string]> = [['Receipt', v.number], ['Plan', v.title ?? 'Plan'], ['HST in the price', dollarsCents(v.tax_cents ?? 0)], ['Total', total]]
   return (
@@ -99,6 +105,7 @@ function PlanPay({ v, status, total, token, setup, secret }: { v: View; status: 
               <h2 className="font-display text-xl font-bold text-black">Card</h2>
               <div className="mt-4">
                 {setup?.mode === 'fake' ? <TestCard link={token} total={total} />
+                  : checking ? CHECKING
                   : setup?.provider === 'airwallex' && secret ? <AirwallexCard checkoutToken={secret} link={token} total={total} />
                   : <p role="alert" className="text-sm font-semibold text-red-700">Card payments are off right now. Nothing was charged. Try again later from your page.</p>}
               </div>
