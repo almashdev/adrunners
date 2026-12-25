@@ -523,4 +523,4 @@ do $$ declare f record; begin
     else execute format('revoke all on function %s from service_role', f.sig); end if;
   end loop;
 end $$;
-update app.schema_marker set version = 83, applied_at = now();
+update app.schema_marker set version = 84, applied_at = now();
