@@ -101,6 +101,8 @@ test('a route from the office to the door and back to the advertiser', async ({ 
   await page.getByText('Send it back', { exact: true }).first().click();
   await page.getByLabel(/What is missing/).fill('One photo is too dark');
   await save(page, 'Send it back', status, 'sent_back');
+  // the server queues the email just after the status is saved
+  await expect.poll(() => sql(`select count(*) from app.notification_outbox where to_address = '${email}' and code = 'distributor_route_back'`)).toBe('1');
   expect(link(email, 'distributor_route_back')).not.toBe(t);
   await p.reload();
   await expect(p.getByText('Please fix: One photo is too dark')).toBeVisible();
