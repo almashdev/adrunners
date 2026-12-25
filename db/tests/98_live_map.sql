@@ -27,6 +27,9 @@ create temp table b98 as select app.capture('{"kind":"slot_request","name":"Lee 
 select test.ok('a slot request is one pin in place of its lead, on the town it is for', (select pg_temp.pin('lead:' || (r ->> 'lead_id')) is null and p ->> 'city' = 'Oakville' and p ->> 'title' = 'Door hanger, Oakville'
   from (select r, pg_temp.pin('order:' || (r ->> 'booking_id')) p from b98) x));
 select test.ok('no name, business, email or message is in the answer', app.live_map_data()::text !~* 'robin|lee|bakery|roofing|example\.test|hello');
+select test.ok('who is on the site now: the visitor under their lead''s pin, and nothing personal (0130)', (select d ->> 'mark' <> '' and (d ->> 'live_now')::int >= 1 and d::text !~* 'robin|lee|bakery|roofing|example\.test|hello'
+  and exists (select 1 from jsonb_array_elements(d -> 'now') n where n ->> 'id' = 'lead:' || (select r ->> 'lead_id' from l98) and n ->> 'city' = 'Montréal') from (select app.live_map('{"by":"00000000-0000-0000-0000-0000000098a1","aal":"aal2","part":"now"}') d) x));
+select test.throws('the small read checks the person too', $$select app.live_map('{"by":"00000000-0000-0000-0000-0000000098c1","aal":"aal2","part":"now"}')$$, 'do not have access');
 update app.lead set status = 'spam' where id = (select (r ->> 'lead_id')::uuid from l98);
 select test.ok('spam is not on the map', pg_temp.pin('lead:' || (select r ->> 'lead_id' from l98)) is null);
 update app.visit_live set last_seen = now() - interval '9 days', first_seen = now() - interval '9 days' where session = 'session98a';

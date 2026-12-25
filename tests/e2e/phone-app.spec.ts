@@ -46,6 +46,21 @@ test('staff report a problem from the app and it shows on the website', async ({
   await expect(page.getByText(happened)).toBeVisible();
 });
 
+test('a picture goes ahead of its report from the app, and only into the report of its own person', async ({ page }) => {
+  const token = await appToken(page), group = crypto.randomUUID(), key = crypto.randomUUID();
+  const url = `${API}/staff/ops/bug-report-form`, auth = { ...headers(), authorization: `Bearer ${token}` };
+  const shot = async () => (await page.request.post(url, { headers: { ...auth, 'idempotency-key': key }, multipart: { group, kind: 'upload', shot: { name: 'a.png', mimeType: 'image/png', buffer: PNG } } })).json();
+  const first = await shot();
+  expect(first.ok, JSON.stringify(first)).toBe(true);
+  expect((await shot()).data).toEqual(first.data); // sent twice, kept once
+  const happened = `The photo button did nothing, see the picture ${Date.now()}`;
+  const report = (stored: unknown[], g = group) => page.request.post(url, { headers: auth, multipart: { report: JSON.stringify({ happened, severity: 'annoying', portal: 'staff', page: '/staff', group: g, logs: [], context: { app: 'ios' }, stored }) } });
+  const out = await (await report([first.data.shot, { ...first.data.shot, path: `bug-reports/${crypto.randomUUID()}/${crypto.randomUUID()}.png` }])).json();
+  expect(out.ok, JSON.stringify(out)).toBe(true);
+  expect(sql(`select jsonb_array_length(screenshots) from app.bug_report where happened = '${happened}'`)).toBe('1');
+  expect((await page.request.post(url, { headers: headers(), multipart: { group, shot: { name: 'a.png', mimeType: 'image/png', buffer: PNG } } })).ok()).toBe(false); // no token
+});
+
 test('a list setting is edited on the site and keeps its form', async ({ page }) => {
   await staffSignIn(page, 'admin');
   await page.goto('/staff/settings');

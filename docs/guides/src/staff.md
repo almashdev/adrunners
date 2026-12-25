@@ -284,12 +284,12 @@ Both sides get the signed PDF. Its last page is the certificate: who signed, whe
 ## Agents {#agents}
 > blurb: Ask the agent of your role, and finish what it hands back.
 
-An agent works in one staff role: Sales, Operations or Finance. It answers people who wait over 10 minutes, does simple checks, and gives a person everything about refunds, complaints and decisions. An Admin switches each agent on or off.
+An agent works in one staff role: Sales, Operations or Finance. It answers a live chat nobody took after about 2 minutes, answers other people who wait over 10 minutes, does simple checks, and gives a person everything about refunds, complaints and decisions. An Admin switches each agent on or off.
 
 1. Open **Agents**. Pick your agent, write what it should do, add the request number under **Details**, and press **Ask**.
 2. Its answer shows under **Your requests, and what your agent gave to a person**. Press **Cancel** to stop a request that waits.
 3. When an agent cannot finish, a To do starts with its number (AG-) and says what it found. Open it, decide, then press **Done**.
-4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours.
+4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours. If the visitor writes again and you do not answer for 10 minutes, the agent may answer. It stays out while you type.
 
 > Good to know: An agent never sends a refund, marks a payment, confirms a drop or approves a proof. You do.
 
@@ -345,7 +345,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 1. **Visitors** (Sales and Admin) opens with a map of the site. A dot is a visitor, a ring is a lead and a dot in a ring is a slot request. Press one, or its line in the list, to see the place, the page and a button to the record. A place is the area a connection reports, to about 1 km, never an address. **World** shows people outside Ontario, and **Full screen** suits a TV.
 2. Under the map is what each visitor did in the last 24 hours, and **Lens**: clicks, heat maps and replays of people who chose **OK** in the cookie notice.
 3. **Alerts** shows new requests and leads for you, under **Unread** and **All**. Opening an alert, or the page it points at, marks it read, on the website and in the app. A live chat that a colleague opened no longer counts for you, until the visitor writes again. Press **Mark all as read** to clear the rest.
-4. See something wrong? Press **Report a bug** (at the top on a computer, at the foot on a phone), say what happened, choose how bad it is and send it. In the app, open **More** and press **Report a problem**.
+4. See something wrong? Press **Report a bug** (at the top on a computer, at the foot on a phone), say what happened, choose how bad it is and send it. You can add up to 6 pictures at once and carry on while they send. In the app, open **More** and press **Report a problem**.
 
 ## If something goes wrong {#trouble}
 > kind: reference

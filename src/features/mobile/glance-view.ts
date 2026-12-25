@@ -4,11 +4,11 @@ import { safeGlance, sayer, timeWords, type Board, type BoardChoice, type BoardR
 // app.glance_facts (0114). A Lock Screen is public, so every text is one of these phrases with a request number, a count or a
 // day in it; the kit takes out anything else. Pure: the app's route and the minute tick share it.
 const say = {
-  mine: 'Your slots', routes: 'Your routes', team: 'AdRunners today', slot: 'Slot {ref}',
+  mine: 'Your slots', routes: 'Your routes', team: 'Today', slot: 'Slot {ref}',
   nextDrop: 'Next drop', outNow: 'Out now', onStreets: 'Your run is out', walking: 'Your drop is on', walkingStep: 'A route of your run is being delivered', delivering: 'Delivering',
   quote: 'Quote ready', toPay: 'Quotes to answer', proof: 'Proof to check', proofs: 'Proofs to check', artwork: 'Artwork needed', artworks: 'Artwork to send', booked: 'Booked', noDrops: 'No other drops booked',
   onRoute: 'On a route', running: 'Route in progress', doors: '{n} doors', oneDoor: '1 door', back: 'Route sent back', backLong: 'One more thing to do', offer: 'New route offer', offerLong: 'Accept or decline', next: 'Next route', noRoutes: 'No other routes', late: 'Late',
-  nextRun: 'Next run', runsOut: '{n} runs out now', oneOut: '1 run out now', lateRoutes: 'Late routes', requests: 'New slot requests', approvals: 'Waiting for approval', todos: 'To dos', clear: 'Nothing is waiting',
+  nextRun: 'Next run', runsOut: '{n} runs out now', oneOut: '1 run out now', lateRoutes: 'Late routes', lateRoute: 'Late route', requests: 'New slot requests', request: 'New slot request', approvals: 'Waiting for approval', todos: 'To dos', clear: 'Nothing is waiting',
   // the corner of the widget, and the names under Edit Widget (kit 0.71)
   chipLate: '{n} late', chipAsks: '{n} to do', drops: 'Your drops', asks: 'Waiting for you', runs: 'Runs', runsOk: 'No late routes'
 } as const;
@@ -74,8 +74,8 @@ function staff(f: Extract<GlanceFacts, { kind: 'staff' }>, now: number): View {
   const may = (roles: readonly string[]) => roles.includes(f.role);
   const field = may(['admin', 'ops']), sells = may(['admin', 'sales']);
   const ask = (n: number, title: string, icon: BoardRow['icon'], tone: GlanceTone, path: string): BoardRow[] => (n > 0 ? [row(title, '', count(n), icon, tone, path)] : []);
-  const late = field ? ask(f.late, say.lateRoutes, 'route', 'bad', '/staff/routes') : [];
-  const waiting = [...(sells ? ask(f.requests, say.requests, 'person', 'brand', '/staff/bookings') : []), ...ask(f.approvals, say.approvals, 'done', 'warn', '/staff/approvals'), ...ask(f.todos, say.todos, 'job', 'quiet', '/staff/todos')];
+  const late = field ? ask(f.late, f.late === 1 ? say.lateRoute : say.lateRoutes, 'route', 'bad', '/staff/routes') : [];
+  const waiting = [...(sells ? ask(f.requests, f.requests === 1 ? say.request : say.requests, 'person', 'brand', '/staff/bookings') : []), ...ask(f.approvals, say.approvals, 'done', 'warn', '/staff/approvals'), ...ask(f.todos, say.todos, 'job', 'quiet', '/staff/todos')];
   const number = (n: number, label: string, icon: BoardRow['icon'], path: string): Board['lead'] => ({ value: count(n), label, icon, tone: n ? 'brand' : 'good', until: null, path });
   const runLead: Board['lead'] | null = f.out > 0 ? { value: say.outNow, label: f.out === 1 ? say.oneOut : t('runsOut', { n: Math.min(f.out, 9999) }), icon: 'route', tone: 'good', until: null, path: '/staff/runs' }
     : f.next ? { value: day(f.next, now), label: say.nextRun, icon: 'calendar', tone: 'brand', until: null, path: '/staff/runs' } : null;

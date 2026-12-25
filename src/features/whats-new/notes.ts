@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-faster', date: '2026-12-25', summary: 'The live map follows visitors within seconds, and an agent answers a waiting chat sooner.',
+    items: [
+      'Visitors: a dot appears, moves and goes about 5 seconds after the visitor does. It was up to 30 seconds.',
+      'Report a bug takes up to 6 pictures at once, in the phone app too. Press Send and carry on: the report goes when its pictures are there.',
+      'When the Sales agent is on, it answers a live chat nobody took after about 2 minutes. A chat of yours stays yours for 10 minutes, and while you type.',
+      'Tables in the guides fit a phone: each row is a block with its headings.'
+    ] },
   { release: 'p2026-12-25-uploads', date: '2026-12-25', summary: 'Pick several artwork files at once and carry on while they send.',
     items: [
       'On a slot request, Artwork and proof takes up to 10 files from one pick, on the website and in the phone app.',
