@@ -69,7 +69,7 @@ export function homePage(site: SiteData): ViewDoc {
   const phone = setting(site, 'phone');
   const details = [
     ...(phoneDigits(site) ? [{ label: phone, href: `tel:${phoneDigits(site)}`, detail: 'Phone' }] : []),
-    { label: setting(site, 'support_email'), href: `mailto:${setting(site, 'support_email')}`, detail: 'Email' },
+    ...(setting(site, 'support_email') ? [{ label: setting(site, 'support_email'), href: `mailto:${setting(site, 'support_email')}`, detail: 'Email' }] : []),
   ];
   return { title: '', path: '/', blocks: [
     { t: 'showcase', dark: true, logo: 'AdRunners', badge: HERO_BADGE, title: HERO_TITLE, lead: HERO_LEAD, ctas: [{ label: HERO_CTA_PRIMARY, to: '/request' }, { label: HERO_CTA_SECOND, to: '#how-it-works', kind: 'quiet' }], stats: HERO_STATS.map((s) => ({ value: s.display, label: s.label })) },
@@ -191,7 +191,7 @@ export function guidePage(g: GuideData, site: SiteData): ViewDoc {
 export function contactPage(site: SiteData, people: Pick<LivePage, 'handle' | 'name' | 'headline'>[] = []): ViewDoc {
   const details = [
     ...(phoneDigits(site) ? [{ label: setting(site, 'phone'), href: `tel:${phoneDigits(site)}`, detail: 'Phone' }] : []),
-    { label: setting(site, 'support_email'), href: `mailto:${setting(site, 'support_email')}`, detail: 'Email' },
+    ...(setting(site, 'support_email') ? [{ label: setting(site, 'support_email'), href: `mailto:${setting(site, 'support_email')}`, detail: 'Email' }] : []),
     { label: CONTACT_COPY.area, href: '/areas', detail: 'Service Area' },
   ];
   return doc('/contact', [...home, ['Contact']], [

@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { Act } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
 import { Title } from '@/features/staff/ui'
-import { OpenedSeen } from '@/features/alerts/Seen'
+import { OpenedSeen } from '@almash/kit/alerts/seen'
+import { alertsSeen } from '@/server/actions/alerts-seen'
 import { AlertList } from '@almash/kit/alerts/list'
 import { groupPerson, type FeedAlert } from '@almash/kit/alerts'
 import '@almash/kit/alerts/alert-list.css'
@@ -20,7 +21,7 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<{
       <Title sub="Newest first.">Alerts</Title>
       <nav aria-label="Show" className="mb-4 flex flex-wrap gap-2">{tab(!all, '/staff/alerts', 'Unread')}{tab(all, '/staff/alerts?f=all', 'All')}</nav>
       {rows.some((a) => !a.read_at) && <Act action="alert_read" label="Mark all as read" quiet className="mb-4" />}
-      <OpenedSeen cards={groupPerson(shown).map((g) => g.lines.map((l) => l.id))}>
+      <OpenedSeen seen={alertsSeen} cards={groupPerson(shown).map((g) => g.lines.map((l) => l.id))}>
         <AlertList items={shown} empty={all ? 'No alerts yet.' : 'Nothing unread. You are up to date.'} />
       </OpenedSeen>
     </>

@@ -25,10 +25,10 @@ const blockingFirst = (rows: Row[]) => [...rows].sort((a, b) => Number(readIssue
 export default async function DataChecks() {
   const staff = await requireStaff('/staff/data-checks')
   const { advertisers, distributors = [] } = await door<{ advertisers: Row[]; distributors?: Row[] }>(staff, 'staff_read', 'data_checks')
-  const people = (rows: Row[], href: (id: string) => string, subject: 'advertiser' | 'distributor') => blockingFirst(rows).map((a) => (
+  const people = (rows: Row[], href: ((id: string) => string) | null, subject: 'advertiser' | 'distributor') => blockingFirst(rows).map((a) => (
     <Panel key={a.id} title={a.name}>
       <ul className="mb-3 space-y-3">{readIssues(a.issues).map((i) => <Issue key={i.key} issue={i} subjectId={a.id} />)}</ul>
-      <div className="flex flex-wrap items-center gap-4"><Link href={href(a.id)} className="text-sm font-semibold text-brand-dark underline underline-offset-2">Open the record</Link>
+      <div className="flex flex-wrap items-center gap-4">{href && <Link href={href(a.id)} className="text-sm font-semibold text-brand-dark underline underline-offset-2">Open the record</Link>}
         {a.email && <RemindForm id={a.id} subject={subject} />}{a.reminded_at && <span className="text-sm text-mid">Last reminder {when(a.reminded_at)}</span>}</div>
     </Panel>))
   return (
@@ -38,7 +38,7 @@ export default async function DataChecks() {
       <h2 className="mb-2 mt-4 text-lg font-bold text-black">Advertisers ({advertisers.length})</h2>
       {advertisers.length === 0 ? <Empty>Every advertiser has the details we need.</Empty> : <div className="space-y-3" data-testid="data-checks-list">{people(advertisers, (id) => `/staff/advertisers/${id}`, 'advertiser')}</div>}
       <h2 className="mb-2 mt-6 text-lg font-bold text-black">Distributors ({distributors.length})</h2>
-      {distributors.length === 0 ? <Empty>Every distributor can be reached and paid.</Empty> : <div className="space-y-3" data-testid="data-checks-distributors">{people(distributors, (id) => `/staff/distributors/${id}`, 'distributor')}</div>}
+      {distributors.length === 0 ? <Empty>Every distributor can be reached and paid.</Empty> : <div className="space-y-3" data-testid="data-checks-distributors">{people(distributors, staff.role === 'sales' ? null : (id) => `/staff/distributors/${id}`, 'distributor')}</div>}
     </>
   )
 }

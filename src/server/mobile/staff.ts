@@ -60,6 +60,11 @@ export const staffModule: MobileModule = async (ctx) => {
     }
     case 'GET /staff/live':
       return ctx.ok({ versions: await door<Record<string, number>>(ds, 'staff_read', 'versions') });
+    case 'POST /staff/seen': {
+      const path = (await readJson(ctx.req))?.path;
+      if (typeof path !== 'string' || !path.startsWith('/staff')) return ctx.fail('That could not be read.', 'bad_request', 400);
+      return ctx.ok({ read: await rpc<number>('alert_seen', { p_staff: s.id, p_ids: [], p_path: path.slice(0, 400) }).catch(() => 0) });
+    }
     case 'POST /staff/read': {
       const b = readDoorBody(await readJson(ctx.req));
       const call = b && Object.hasOwn(STAFF_READS, b.name) ? STAFF_READS[b.name] : undefined;

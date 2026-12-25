@@ -25,6 +25,8 @@ export function createStaffApi({ get, post }: Client) {
     me: () => get<StaffMe>('/staff/me'),
     home: () => get<Home>('/staff/overview'),
     live: () => get<{ versions: Record<string, number> }>('/staff/live'),
+    /** The page this person opened: their alerts that point at it are read, on every device. */
+    seen: (path: string) => post<{ read: number }>('/staff/seen', { path }),
     /** One door read by name (the allowlist is STAFF_READS on the server), e.g. read<Lead[]>('leads'). */
     read: <T>(name: string, p: Record<string, Value> = {}) => post<T>('/staff/read', { name, p }),
     /** One staff write by the site's action name, e.g. act('todo_close', { id }). The answer carries the site's words. */

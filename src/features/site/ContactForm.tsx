@@ -45,7 +45,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
   const phone = setting(site, 'phone'), digits = phoneDigits(site), email = setting(site, 'support_email')
   const contactDetails = [
     ...(digits ? [{ icon: 'call', label: 'Phone', value: phone, href: `tel:${digits}` }] : []),
-    { icon: 'mail', label: 'Email', value: email, href: `mailto:${email}` },
+    ...(email ? [{ icon: 'mail', label: 'Email', value: email, href: `mailto:${email}` }] : []),
     { icon: 'map', label: 'Service Area', value: C.area, href: null as string | null },
   ]
 

@@ -8,6 +8,7 @@ export const STAFF_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/staff/me', auth: 'staff', perMinute: 120, what: 'The staff member, the role and the menu for the role' },
   { method: 'GET', path: '/staff/overview', auth: 'staff', perMinute: 60, what: 'Staff home: counts, next runs, To do, alerts and the hub numbers' },
   { method: 'GET', path: '/staff/live', auth: 'staff', perMinute: 60, what: 'Live topic versions, polled while a staff screen is open' },
+  { method: 'POST', path: '/staff/seen', auth: 'staff', perMinute: 120, what: 'The page this person opened: their alerts that point at it are read' },
   { method: 'POST', path: '/staff/read', auth: 'staff', perMinute: 120, what: 'One staff read through the door (allowlisted names only)' },
   { method: 'POST', path: '/staff/do', auth: 'staff', perMinute: 30, what: 'One staff write through the same action list as the site' }
 ];

@@ -1,3 +1,4 @@
+import { CONTACT_US } from '../lib/site-types';
 import { renderEmail, type Block, type Rendered } from './theme';
 
 // The email catalogue: one entry per moment, each with its trigger, who gets it and its category.
@@ -97,7 +98,7 @@ export const CATALOGUE = {
     trigger: 'A password or sign-in detail changes ', to: 'account', category: 'transactional',
     sample: { what: 'Your password was changed', when: 'November 13, 2026 at 2:10 PM' },
     build: (v, s) => ({ subject: 'A change to your AdRunners account', preheader: req(v, 'what'), heading: 'Your account was changed',
-      blocks: [rows([['What', v.what], ['When', v.when]]), { p: `If this was you, there is nothing to do. If it was not, write to ${s.supportEmail} right away.` }] })
+      blocks: [rows([['What', v.what], ['When', v.when]]), { p: `If this was you, there is nothing to do. If it was not, write to ${s.supportEmail || CONTACT_US} right away.` }] })
   },
   staff_slot_request_new: {
     trigger: 'A slot request or an estimate is sent from the site', to: 'staff', category: 'staff',
@@ -213,7 +214,7 @@ export const CATALOGUE = {
     build: (v, s) => ({ subject: `Request ${req(v, 'number')} is cancelled`, preheader: v.paid && v.paid !== 'no' ? 'Your payment is coming back to you.' : 'Nothing was charged.', heading: 'Your request is cancelled',
       blocks: [{ p: `We cancelled request ${req(v, 'number')}.` },
         { p: v.paid && v.paid !== 'no' ? `${v.paid === 'yes' ? 'Your payment' : req(v, 'paid')} comes back to you the way you paid. We email you when it is sent.` : 'Nothing was charged.' },
-        { p: `Want another run date? Reply to this email or write to ${s.supportEmail}.` }] })
+        { p: `Want another run date? Reply to this email or write to ${s.supportEmail || CONTACT_US}.` }] })
   },
   advertiser_proof_ready: {
     trigger: 'Staff send the proof of the artwork for approval', to: 'advertiser', category: 'transactional',
@@ -413,7 +414,7 @@ export const CATALOGUE = {
     build: (v, s) => ({ subject: 'Your AdRunners account is deleted', preheader: 'Your contact details and saved card are erased.', heading: `Goodbye for now, ${first(v)}`,
       blocks: [{ p: 'Your AdRunners account is deleted. We erased your name, email address, phone number and any saved card, and cancelled your open requests.' },
         { p: 'We keep the record of past payments without your name on it, because tax law asks us to. You will get no more emails from us after this one.' },
-        { note: `Did not ask for this? Write to ${s.supportEmail} right away.` }] })
+        { note: `Did not ask for this? Write to ${s.supportEmail || CONTACT_US} right away.` }] })
   },
   staff_quote_paid: {
     trigger: 'An advertiser pays a quote', to: 'staff', category: 'staff',
@@ -630,7 +631,7 @@ export const CATALOGUE = {
     sample: { name: 'Pat Press', number: 'PO-1001', what: 'agreed', amount: '$800.00', due_on: 'January 12, 2027', url: 'https://adrunners.ca/print-job/sample' },
     build: (v, s) => {
       const what = req(v, 'what'), no = req(v, 'number');
-      if (what === 'cancelled') return { subject: `Print order ${no} is cancelled`, preheader: 'Please do not print it.', heading: `${no} is cancelled`, blocks: [{ p: `Hi ${first(v)}, please do not print order ${no}.` }, ...(v.answer ? [{ p: req(v, 'answer') }] : []), { p: `Already started? Reply to this email or write to ${s.supportEmail} today.` }] };
+      if (what === 'cancelled') return { subject: `Print order ${no} is cancelled`, preheader: 'Please do not print it.', heading: `${no} is cancelled`, blocks: [{ p: `Hi ${first(v)}, please do not print order ${no}.` }, ...(v.answer ? [{ p: req(v, 'answer') }] : []), { p: `Already started? Reply to this email or write to ${s.supportEmail || CONTACT_US} today.` }] };
       if (what === 'changes') return { subject: `Print order ${no}: can you change your price?`, preheader: 'We have a question about your price or date.', heading: 'A question about your price', blocks: [{ p: `Hi ${first(v)}, thank you for your price for ${no}.` }, ...(v.answer ? [{ p: req(v, 'answer') }] : []), { button: { label: 'Send a new price', url: req(v, 'url') } }] };
       return { subject: `Go ahead: print order ${no}`, preheader: `We agree ${req(v, 'amount')} before tax. Please print.`, heading: 'We agree, please print', blocks: [{ p: `Hi ${first(v)}, we agree your price for ${no}. Please go ahead and print.` },
         rows([['Order', v.number], ['Price before tax', v.amount], ['Due', v.due_on]]), { p: 'Mark it as printed and shipped on the same page, with a tracking number or a photo.' }, { button: { label: 'Open the print order', url: req(v, 'url') } }] };

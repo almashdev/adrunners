@@ -1,4 +1,5 @@
 import 'server-only';
+import { CONTACT_US } from '@/lib/site-types';
 import type { DeliveryProofData } from '@/features/routes/model';
 
 // Receipts, invoices and the card dispute kit as PDF, made on request from one database read (no file is stored: the
@@ -91,7 +92,7 @@ export function receiptPdf(r: Receipt): Promise<Uint8Array> {
   return write(r.status === 'paid' ? `Receipt ${r.number}` : `Invoice ${r.number}`, `${r.business.name}, ${r.business.origin.replace(/^https?:\/\//, '')}${r.business.hst_number ? `, HST ${r.business.hst_number}` : ''}`, [
     { title: 'Billed to', rows: [['Business', r.to.business ?? ''], ['Contact', r.to.name ?? ''], ['Email', r.to.email ?? ''], ['Issued', when(r.issued)]] },
     { title: 'Your slot', rows: lines }, { title: 'Price', rows: price }, { title: r.status === 'paid' ? 'Paid' : 'Payments', rows: paid }
-  ], `${r.business.name}. Questions? ${r.business.support_email}`);
+  ], `${r.business.name}. Questions? Write to ${r.business.support_email || CONTACT_US}`);
 }
 
 export interface Kit {
@@ -129,7 +130,7 @@ export function disputeKitPdf(k: Kit): Promise<Uint8Array> {
   if (k.changes.length) sections.push({ title: 'Changes the advertiser asked for', lines: k.changes.map((c) => `${when(c.at)}: ${c.kind.replace(/_/g, ' ')}, ${c.status}${c.refund_cents ? `, refund ${money(c.refund_cents)}` : ''}`) });
   if (k.fees.length) sections.push({ title: 'Fees and their evidence', lines: k.fees.flatMap((f) => [`${f.kind.replace(/_/g, ' ')} ${money(f.amount_cents)}: evidence ${f.evidence_state}${f.override_reason ? ` (${f.override_reason})` : ''}`, ...f.evidence.map((e) => `   ${e.kind}${e.note ? `: ${e.note}` : ''}`)]) });
   sections.push({ title: 'Payments', lines: k.payments.length ? k.payments.map((p) => `${when(p.at)}: ${p.kind} by ${p.method}, ${p.status}, ${money(p.captured_cents || p.amount_cents)}${p.refunded_cents ? `, refunded ${money(p.refunded_cents)}` : ''}`) : ['None.'] });
-  return write(`Dispute kit ${k.dispute.id}`, `${k.business.name}, ${k.business.origin.replace(/^https?:\/\//, '')}. Made ${when(new Date().toISOString())}.`, sections, `${k.business.name}. Contact ${k.business.support_email}`);
+  return write(`Dispute kit ${k.dispute.id}`, `${k.business.name}, ${k.business.origin.replace(/^https?:\/\//, '')}. Made ${when(new Date().toISOString())}.`, sections, `${k.business.name}. Contact ${k.business.support_email || CONTACT_US}`);
 }
 
 /** The advertiser's delivery report (0086): doors, neighbourhoods and dates, the picture of where photos were taken (rounded, no
@@ -143,5 +144,5 @@ export function deliveryPdf(d: DeliveryProofData, photos: Array<{ bytes: Uint8Ar
     { title: 'By neighbourhood', rows: hoods },
     ...(d.points.length ? [{ title: 'Where photos were taken', lines: ['Each dot is rounded to about 100 metres. North is up.'], points: d.points }] : []),
     ...(photos.length ? [{ title: 'Photos from the run', photos }] : [])
-  ], `AdRunners. Doors are the drops our team checked and confirmed. Questions? ${site.support_email}`);
+  ], `AdRunners. Doors are the drops our team checked and confirmed. Questions? Write to ${site.support_email || CONTACT_US}`);
 }

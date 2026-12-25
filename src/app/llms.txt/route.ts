@@ -12,7 +12,7 @@ export async function GET() {
   const site = await siteData();
   const card = rateCard(site);
   return new Response(llmsTxt({
-    name: 'AdRunners', url: ORIGIN, summary: SITE_DESCRIPTION, email: setting(site, 'support_email'), phone: setting(site, 'phone') || null,
+    name: 'AdRunners', url: ORIGIN, summary: SITE_DESCRIPTION, email: setting(site, 'support_email') || null, phone: setting(site, 'phone') || null,
     serviceArea: site.areas.map((a) => a.name).join(', '),
     sections: [
       { title: 'Main pages', links: [{ name: 'Areas and open slots', path: '/areas' }, { name: 'Pricing', path: '/pricing' }, { name: 'Bundles and multi-month campaigns', path: '/bundles' }, { name: 'How it works', path: '/how-it-works' }, { name: 'Request a slot', path: '/request' }, { name: 'About AdRunners', path: '/about' }, { name: 'FAQ', path: '/faq' }, { name: 'Advertiser guide', path: '/guide' }, { name: 'Referral program', path: '/partners' }, { name: 'Careers', path: '/careers' }, { name: 'Contact', path: '/contact' }] },

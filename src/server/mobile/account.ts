@@ -11,7 +11,7 @@ import { auth, WORDS, type AuthSession } from '@/integrations/auth';
 import { payDb, payments } from '@/integrations/payments';
 import { env } from '@/lib/env';
 import { estimate, printNudge, rateCard } from '@/lib/pricing';
-import { setting } from '@/lib/site-types';
+import { setting, writeTo } from '@/lib/site-types';
 import { transferWords, type Told } from '@/features/pay/transfer-words';
 import { PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readTransfer, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
@@ -168,7 +168,7 @@ export const accountModule: MobileModule = async (ctx) => {
         bookings: a.bookings.map((b) => ({ ...b, quote_cents: money(b.quote_cents), tax_cents: money(b.tax_cents), total_cents: b.quote_cents === null ? null : b.quote_cents + (b.tax_cents ?? 0) })),
         notices: a.notices.slice(0, 50).map((n) => ({ ...n, title: (isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update' })),
         reward_lines: a.rewards ? rewardLines(a.rewards) : [],
-        max_mb: Math.min(Number(site.settings.artwork_max_mb) || 25, 25), support_email: setting(site, 'support_email') });
+        max_mb: Math.min(Number(site.settings.artwork_max_mb) || 25, 25), support_email: writeTo(setting(site, 'support_email')).text });
     }
     case 'POST /account/profile': {
       try { await rpc('account_update', { p_auth: authId!, p: readProfile(await readJson(req)) }); return ctx.ok({ message: 'Saved.' }); }
@@ -260,7 +260,7 @@ export const accountModule: MobileModule = async (ctx) => {
       return ctx.ok({
         areas: site.areas.map((a) => ({ slug: a.slug, name: a.name, runs: a.runs, near: a.near })), slot_types: site.slot_types, industries: site.industries, card, waitlist: site.settings.waitlist_on !== false,
         bundle_tiers: Array.isArray(site.settings.bundle_tiers) ? site.settings.bundle_tiers : [], months_max: Number(site.settings.campaign_months_max) || 12,
-        reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email'), phone: setting(site, 'phone') });
+        reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: writeTo(setting(site, 'support_email')).text, phone: setting(site, 'phone') });
     }
     case 'POST /request/estimate': {
       const site = await siteData();
@@ -295,7 +295,7 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!r) return ctx.fail(NO_PAGE, 'not_found', 404);
       const terms = toBlocks(agreement?.body ?? '').filter((b) => b.t !== 'title').map((b) => ({ t: b.t, text: b.text }));
       const notices = ((r.notices as Array<{ code: string; at: string }>) ?? []).map((n) => ({ at: n.at, title: isEmailCode(n.code) ? NOTICE_TITLE[n.code] ?? 'Update' : 'Update' }));
-      return ctx.ok({ ...r, told: Number(r.balance_cents) > 0 ? transferWords(r.etransfer as Told | null) : null, tip: tip ? { ...tip, ...tipWords(tip) } : null, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: setting(site, 'support_email') });
+      return ctx.ok({ ...r, told: Number(r.balance_cents) > 0 ? transferWords(r.etransfer as Told | null) : null, tip: tip ? { ...tip, ...tipWords(tip) } : null, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: writeTo(setting(site, 'support_email')).text });
     }
     case 'POST /my-request/:token/pay': {
       const t = params.token ?? '';
@@ -363,7 +363,7 @@ export const accountModule: MobileModule = async (ctx) => {
         else if (!v.plan && (!setup || setup.provider === 'off')) {
           const site = await siteData();
           const steps = eTransferSteps({ email: setting(site, 'etransfer_email'), reference: v.reference ?? v.number, amountCents: v.total_cents });
-          mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: setting(site, 'support_email'), reference: v.reference ?? v.number };
+          mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: writeTo(setting(site, 'support_email')).text, reference: v.reference ?? v.number };
         }
       }
       const tell = !v.plan && v.status !== 'cancelled' && (mode === 'etransfer' || (mode === 'closed' && (!setup || setup.provider === 'off')));

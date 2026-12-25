@@ -80,7 +80,8 @@ const HUB = `http://127.0.0.1:${(front.address() as AddressInfo).port}`;
 execFileSync('psql', ['-X', '-q', ADMIN, '-c', `drop database if exists ${DB}`], { stdio: 'ignore' });
 execFileSync('bash', [path.join(ROOT, 'scripts/local-db.sh'), DB], { env: { ...process.env, PGADMIN: ADMIN }, stdio: 'ignore' });
 sql(`select app.job_runs_plan()`);
-// an address of our own, so links, codes and approvals work (without one they wait: db/tests/99_own_address.sql)
+// web and mail addresses of our own, so links, codes, mail and approvals work (without them they wait: db/tests/99_own_address.sql, 99_own_mail.sql)
+sql(`update app.setting set value = '"sales@adrunners.example.test"' where key in ('support_email', 'staff_alert_email', 'etransfer_email')`);
 sql(`update app.setting set value = '"https://adrunners.example.test"' where key = 'site_origin'`);
 // the web role signs in with a password made for this run (CI's Postgres asks every network login for one)
 const webPassword = crypto.randomUUID().replace(/-/g, '');
