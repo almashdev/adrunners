@@ -1,8 +1,10 @@
 import '@almash/kit/learn/learn.css'
+import { ChevronDown } from 'lucide-react'
 import { settingKind } from '@/features/staff/setting-kind'
-import { AdminEmailRules, type EmailRuleRow } from '@almash/kit/ui'
+import { auditWho, auditWords, hasWords, manyLines, settingHint, settingLabel, settingWords } from '@/features/staff/setting-words'
+import { AdminEmailRules } from '@almash/kit/ui'
 import { redirect } from 'next/navigation'
-import { rpc } from '@/server/db'
+import { emailRules as readEmailRules } from '@/server/email-rules'
 import { emailRuleSet } from '@/server/actions/heal'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
@@ -17,10 +19,12 @@ interface Settings { settings: Array<{ key: string; value: string | number | boo
   audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
 const RATE_KIND: Record<string, string> = { print_base: 'Print, dollars per piece', color_mult: 'Colour multiplier', sides_mult: 'Sides multiplier', paper_add: 'Paper, dollars added per piece', qty_break: 'Quantity break multiplier', freq_mult: 'Frequency multiplier' }
 
+const SECTION: Record<string, string> = { signin: 'Sign-in', search: 'Search engines', games: 'Discount game', results: 'Results and landing pages', partners: 'Referral partners' }
+
 export default async function SettingsPage() {
   const staff = await requireStaff('/staff/settings')
   if (staff.role !== 'admin') redirect('/staff')
-  const [s, emailRules] = await Promise.all([door<Settings>(staff, 'admin_read', 'settings'), rpc<EmailRuleRow[]>('admin_email_rules_read', { p_by: staff.id })])
+  const [s, emailRules] = await Promise.all([door<Settings>(staff, 'admin_read', 'settings'), readEmailRules(staff.id)])
   const sections = [...new Set(s.settings.map((x) => x.section))]
   return (
     <>
@@ -29,21 +33,29 @@ export default async function SettingsPage() {
         <DomainCheck settings={s.settings} />
         <div className="lr"><AdminEmailRules rows={emailRules} set={emailRuleSet} /></div>
         {sections.map((sec) => (
-          <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>
-            <ul className="space-y-3">
+          <details key={sec} className="group rounded-xl border border-border bg-white">
+            <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+              <h2 className="font-display text-lg font-bold text-black">{SECTION[sec] ?? sec.charAt(0).toUpperCase() + sec.slice(1)}</h2>
+              <span className="flex items-center gap-2 text-sm text-mid">{s.settings.filter((x) => x.section === sec).length}<ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" aria-hidden="true" /></span>
+            </summary>
+            <ul className="space-y-3 px-5 pb-5">
               {s.settings.filter((x) => x.section === sec).map((x) => (
                 <li key={x.key}>
-                  <Act action="setting_set" hidden={{ key: x.key, _kind: settingKind(x.value) }} label="Save" quiet className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
-                    <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`s-${x.key}`}>{x.label}</label>
+                  <Act action="setting_set" hidden={{ key: x.key, _kind: hasWords(x.key) ? 'words' : settingKind(x.value) }} label="Save" quiet className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
+                    <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`s-${x.key}`}>{settingLabel(x.key, x.label)}</label>
                       {typeof x.value === 'boolean'
                         ? <select id={`s-${x.key}`} name="value" defaultValue={String(x.value)} className={sinput}><option value="true">On</option><option value="false">Off</option></select>
+                        : hasWords(x.key) ? (manyLines(x.key)
+                          ? <textarea id={`s-${x.key}`} name="value" defaultValue={settingWords(x.key, x.value)} rows={Math.min(9, settingWords(x.key, x.value).split('\n').length + 1)} spellCheck={false} className={sinput} />
+                          : <input id={`s-${x.key}`} name="value" defaultValue={settingWords(x.key, x.value)} className={sinput} />)
                         : settingKind(x.value) === 'object' ? <textarea id={`s-${x.key}`} name="value" defaultValue={JSON.stringify(x.value)} rows={2} spellCheck={false} className={`${sinput} font-mono text-sm`} />
-                        : <input id={`s-${x.key}`} name="value" defaultValue={Array.isArray(x.value) ? x.value.join(', ') : String(x.value)} inputMode={typeof x.value === 'number' ? 'decimal' : undefined} className={sinput} />}</div>
+                        : <input id={`s-${x.key}`} name="value" defaultValue={Array.isArray(x.value) ? x.value.join(', ') : String(x.value)} inputMode={typeof x.value === 'number' ? 'decimal' : undefined} className={sinput} />}
+                      {settingHint(x.key) && <p className="mt-1 text-sm text-mid">{settingHint(x.key)}</p>}</div>
                   </Act>
                 </li>
               ))}
             </ul>
-          </Panel>
+          </details>
         ))}
         <Panel title="Rate card">
           <ul className="grid gap-3 md:grid-cols-2">
@@ -75,7 +87,7 @@ export default async function SettingsPage() {
           </Table>
         </Panel>
         <Panel title="Audit log (last 100)">
-          <ul className="space-y-1 text-sm text-mid">{s.audit.map((l, i) => <li key={i}>{when(l.at)}: {l.by}, {l.action.replace('_', ' ')}{l.subject ? `, ${l.subject.replace(/_/g, ' ')}` : ''}</li>)}</ul>
+          <ul className="space-y-1 text-sm text-mid">{s.audit.map((l, i) => <li key={i}>{when(l.at)}: {auditWho(l.by)}, {auditWords(l.action, l.subject)}</li>)}</ul>
         </Panel>
       </div>
     </>

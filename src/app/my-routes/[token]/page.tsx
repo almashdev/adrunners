@@ -17,7 +17,7 @@ export default async function MyRoutesPage({ params }: { params: Promise<{ token
     <main className="min-h-dvh bg-cream pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-xl px-4 pb-16 pt-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/adrunners.svg" alt="AdRunners" className="h-8 w-auto" />
+        <img src="/logo.svg" alt="AdRunners" className="h-8 w-auto" />
         <p className="mt-6 text-sm font-semibold text-mid">{PORTAL.tag}</p>
         <h1 className="font-display text-2xl font-extrabold text-black">Hi {d.name.split(' ')[0]}</h1>
         <p className="mb-6"><StatementLink token={token} /></p>

@@ -330,7 +330,7 @@ input[type="range"]::-moz-range-thumb {
 /* The side areas of a phone held sideways and of iPhone Duo (84 pt): the colour of a section runs to the edge, its content does not.
    A see-through border does it, so no padding is replaced; in the base layer, so a card keeps its own border. */
 @layer base {
-  main > *, main > article > *, footer, nav.fixed, header { border-left: env(safe-area-inset-left, 0px) solid transparent; border-right: env(safe-area-inset-right, 0px) solid transparent; }
+  :is(main > *, main > article > *, footer, nav.fixed, header):not(.border) { border-left: env(safe-area-inset-left, 0px) solid transparent !important; border-right: env(safe-area-inset-right, 0px) solid transparent !important; }
 }
 
 /* Phone net (ported from the reference platform's Release 46). At 375 and 320 px: every dialog, panel and pop-up (Report a bug, the
@@ -343,8 +343,8 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
   .staff-nav a { overflow-wrap: anywhere; }
   .staff-nav, .staff-main { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
   .staff-main :is(td, th, dd, p, li) { overflow-wrap: anywhere; }
-  .staff-main :is(.lr-table, .rw__table) { display: block; overflow-x: auto; }
-  .staff-main :is(.lr-table, .rw__table) :is(th, td) { white-space: nowrap; overflow-wrap: normal; }
+  .staff-main .lr-table { display: block; overflow-x: auto; }
+  .staff-main .lr-table :is(th, td) { white-space: nowrap; overflow-wrap: normal; }
   .staff-main input[type=file] { width: 100%; max-width: 100%; min-width: 0; }
 }
 /* A staff table on a phone: each row is a card, each cell a line with its column name in front (features/staff/ui.tsx Table). */
@@ -395,7 +395,16 @@ html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-mo
 
 
 /* Search dialog footer: kit default muted is cream here, use a readable grey. */
-.aksr{--muted:#6b6660}
+.aksr,.aksr-btn{--muted:#6b6660}
+.akch-inbox{grid-template-columns:minmax(0,20rem) minmax(0,1fr)}
+@media(max-width:640px){.akch-inbox{grid-template-columns:minmax(0,1fr)}}
+.akch-list li,.akch-list li button{min-width:0}
+.akch-list .akch-st,.akch-list .akch-badge{align-self:flex-start}
+.akag button:not(:disabled):hover{opacity:1;background:var(--black)}
+.lr-form select{min-height:44px;border:1px solid var(--border);border-radius:.5rem;padding:0 .5rem;background:#fff}
+.lr-table td:first-child,.lr-table th{overflow-wrap:normal;word-break:normal}
+@media(max-width:640px){.rw__table,.rw__table tbody{display:block}}
+.bl__h1,.bl__title{font-weight:800;letter-spacing:-0.015em}
 
 /* Live chat: the kit reads these tokens; the brand blue is too light for white text, so the deep blue is used. */
 .akch,.akch-inbox{--brand:var(--brand-deep);--on-brand:#fff;--text:var(--black);--surface:#fff;--soft:var(--cream);--muted:var(--mid);--focus:var(--brand-dark)}
@@ -541,8 +550,8 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
   .abar[data-on] { transform: none; visibility: visible; }
   body:has(.abar[data-on]) :is([data-ak-float], [data-ak-card], .ckbar, .ckbar-chip) { margin-bottom: 4.25rem; }
   /* the notice is centred: the launchers in the corners step above it */
-  body:has(.ckbar) [data-ak-float] { margin-bottom: 4.5rem; }
-  body:has(.ckbar):has(.abar[data-on]) [data-ak-float] { margin-bottom: 8.75rem; }
+  body:has(.ckbar) [data-ak-float] { margin-bottom: 6.5rem; }
+  body:has(.ckbar):has(.abar[data-on]) [data-ak-float] { margin-bottom: 10.75rem; }
   /* the cookie bar on a phone: one short line and two buttons, so the page's own button stays in view */
   .ckbar { padding: 0.35rem 0.5rem 0.35rem 0.85rem !important; flex-wrap: nowrap !important; }
   body:has(.ckbar) [data-ak-card] { bottom: 6.75rem !important; }
@@ -572,3 +581,8 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
 }
 .grid-board .vz-stat__v b { overflow-wrap: normal; white-space: nowrap; font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.5rem); }
 .grid-board .vz-stat[data-text] .vz-stat__v b { white-space: normal; }
+
+/* A request number in a table stays on one line. */
+td a[href^='/staff/bookings/'] { white-space: nowrap; }
+/* Words for a screen reader inside a sideways row stay in that row, so they never widen the page. */
+.overflow-x-auto:not(.absolute, .fixed, .sticky) { position: relative; }

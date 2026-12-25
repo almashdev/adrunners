@@ -27,7 +27,7 @@ export function StaffApprovals({ path }: RouteProps) {
             <Panel title="Changes asked by advertisers">
               {changes.length === 0 ? <P quiet>Nothing is waiting. New requests appear here on their own.</P> : changes.map((c) => (
                 <View key={c.id} style={{ gap: space.xs }}>
-                  <Line sub={`${c.note ? `${c.note}. ` : ''}${c.refund_cents !== null ? `Refund by tier ${dollarsCents(c.refund_cents)}. ` : ''}Asked ${when(c.created_at)}. Answer it on the slot booking.`}>{`${c.number}${c.business_name ? `, ${c.business_name}` : ''}: ${c.what}${c.run_date ? `, ${day(c.run_date)}` : ''}`}</Line>
+                  <Line sub={`${c.note ? `${c.note}. ` : ''}${c.refund_cents !== null ? `Refund by tier ${dollarsCents(c.refund_cents)}. ` : ''}Asked ${when(c.created_at).replace(/\.$/, '')}. Answer it on the slot booking.`}>{`${c.number}${c.business_name ? `, ${c.business_name}` : ''}: ${c.what}${c.run_date ? `, ${day(c.run_date)}` : ''}`}</Line>
                   <Button kind="quiet" title="Open the slot booking" onPress={() => go(`/staff/bookings/${c.booking_id}`)} />
                 </View>))}
             </Panel>

@@ -51,12 +51,13 @@ test('a list setting is edited on the site and keeps its form', async ({ page })
   await page.goto('/staff/settings');
   await shape(page, 'settings');
   const was = sql(`select value from app.setting where key = 'bundle_tiers'`);
+  await page.locator('details', { has: page.locator('#s-bundle_tiers') }).locator('summary').click();
   const row = page.locator('li', { has: page.locator('#s-bundle_tiers') });
-  await row.locator('textarea').fill('[[2,500],[3]]');
+  await row.locator('textarea').fill('2 = 5%\n3');
   await row.getByRole('button', { name: 'Save' }).click();
-  await expect(row.getByText(/Keep the same form/)).toBeVisible();
+  await expect(row.getByText(/one step on each line, such as/)).toBeVisible();
   expect(sql(`select value from app.setting where key = 'bundle_tiers'`)).toBe(was);
-  await row.locator('textarea').fill('[[2,500],[3,1100]]');
+  await row.locator('textarea').fill('2 = 5%\n3 = 11%');
   await row.getByRole('button', { name: 'Save' }).click();
   await expect.poll(() => sql(`select value from app.setting where key = 'bundle_tiers'`)).toBe('[[2, 500], [3, 1100]]');
   await page.screenshot({ path: `test-results/settings-${test.info().project.name}.png` });

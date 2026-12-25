@@ -3,8 +3,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { investorCookie, investorFeed, investorLibrary, investorMe, investorNoticesRead, type FeedItem, type InvestorDeps, type InvestorMe, type Library } from '@almash/kit/investor';
-import type { DeckUpdate } from '@almash/kit/learn';
-import updates from '@/content/deck-updates.json';
+import { investorUpdates } from '@/content/investor-updates';
 import { rpc } from '@/server/db';
 import { env, SLUG } from '@/lib/env';
 import { SITE_DOMAIN } from '@/lib/domain';
@@ -39,4 +38,4 @@ export async function requireInvestor(): Promise<{ me: InvestorMe; cookie: strin
 }
 export const readLibrary = (cookie: string): Promise<Library> => investorLibrary(investorDeps(), cookie);
 export const markNoticesRead = (cookie: string): Promise<void> => investorNoticesRead(investorDeps(), cookie);
-export const investorFeedItems = (): FeedItem[] => investorFeed(updates as DeckUpdate[], { brands: SISTERS });
+export const investorFeedItems = (): FeedItem[] => investorFeed(investorUpdates, { brands: SISTERS });

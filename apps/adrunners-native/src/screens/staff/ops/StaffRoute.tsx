@@ -85,7 +85,7 @@ function Photos({ list, reload }: { list: Shot[]; reload: () => void }) {
       {bad ? <Note kind="bad">{bad}</Note> : null}
       {list.map((p) => (
         <View key={p.id} style={{ gap: space.xs }}>
-          <Pressy label={`Photo taken ${when(p.taken_at)}. Open it.`} onPress={async () => setBad(await openStaffFile(FILES.routePhoto(p.id), 'route-photo.jpg'))}>
+          <Pressy label={`Photo taken ${when(p.taken_at).replace(/\.$/, '')}. Open it.`} onPress={async () => setBad(await openStaffFile(FILES.routePhoto(p.id), 'route-photo.jpg'))}>
             {h ? <Image source={staffSource(FILES.routePhoto(p.id, true), h)} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.inner, backgroundColor: c.surface, borderWidth: p.shared ? 3 : 0, borderColor: c.ink }} /> : null}
           </Pressy>
           <P quiet>{`${when(p.taken_at)}${p.lat === null ? ', no place' : p.accuracy_m !== null ? `, within ${p.accuracy_m} m` : ''}${p.seen_before ? '. Also on another route' : ''}`}</P>

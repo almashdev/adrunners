@@ -24,7 +24,7 @@ export function WaitlistScreen({ params }: RouteProps) {
       <H1>{TITLE[w.status]}</H1>
       <Section title={`${w.area_name}, ${longDate(w.run_date)}`}>
         <P quiet>{w.industry_name}</P>
-        {w.status === 'offered' ? <><P>{`We hold it for you until ${untilWords(w.hold_until!)}. Sending the request is free and books nothing.`}</P><Button title="Take this place" onPress={() => go(`/request?hold=${token}`)} /><Button kind="quiet" title={ask ? 'Yes, give it to the next business' : 'I do not need it any more'} busy={busy} onPress={leave} /></>
+        {w.status === 'offered' ? <><P>{`We hold it until ${untilWords(w.hold_until!)} for you. Sending the request is free and books nothing.`}</P><Button title="Take this place" onPress={() => go(`/request?hold=${token}`)} /><Button kind="quiet" title={ask ? 'Yes, give it to the next business' : 'I do not need it any more'} busy={busy} onPress={leave} /></>
           : w.status === 'claimed' ? <P>Your request is in. The link to it is in your email.</P> : w.status === 'waiting' ? <P>We email you if a place opens.</P>
           : <><P>{`${w.status === 'left' ? 'It went to the next business in line.' : 'The time ran out, so it went to the next business in line.'} Other dates and areas are open.`}</P><Button title="See open dates" onPress={() => go(`/request?area=${w.area}`)} /></>}
         <Says said={said} />

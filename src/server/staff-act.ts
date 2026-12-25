@@ -6,6 +6,7 @@ import { parseBankLines } from '@/lib/bank-lines';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
 import { door, type DoorCall, type DoorStaff } from './staff';
+import { readWords } from '@/features/staff/setting-words';
 import { sameShape } from '@/server/setting-shape';
 
 // The staff writes, shared by the site's form actions (src/server/actions/staff.ts, recon.ts) and the native app
@@ -121,6 +122,7 @@ export async function runAct(staff: DoorStaff, name: string, form: Fields): Prom
     // the value keeps the type the setting already has; the database refuses a change of type
     const raw = String(p.value ?? ''), kind = String(form.get('_kind') ?? 'string');
     p.value = kind === 'list' ? raw.split(',').map((x) => Number(x.trim() || NaN)) : kind === 'number' ? Number(raw) : kind === 'boolean' ? raw === 'true' : raw;
+    if (kind === 'words') { const r = readWords(String(p.key), raw); if ('error' in r) return { ok: false, message: r.error }; p.value = r.value; }
     if (kind === 'number' && (!raw.trim() || !Number.isFinite(p.value as number))) return { ok: false, message: 'That setting needs a number.' };
     if (kind === 'list' && !(p.value as number[]).every((x) => Number.isInteger(x) && x > 0)) return { ok: false, message: 'Write whole numbers with a comma between them.' };
     if (kind === 'object') {

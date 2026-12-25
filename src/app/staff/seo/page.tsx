@@ -43,7 +43,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
               <dl className="grid gap-4 sm:grid-cols-4" data-testid="gsc-totals">
                 {[['Clicks', s.link.clicks.toLocaleString('en-CA')], ['Shown', s.link.impressions.toLocaleString('en-CA')], ['Click rate', pct(s.link.ctr)], ['Average position', pos(s.link.position)]].map(([k, v]) => <div key={k}><dt className="text-xs font-semibold uppercase tracking-wide text-mid">{k}</dt><dd className="font-display text-2xl font-extrabold text-black">{v || '0'}</dd></div>)}
               </dl>
-              <p className="mt-3 text-sm text-mid">{s.link.property ?? 'Property not picked yet'}, connected as {s.link.account_email ?? 'a Google account'}. {s.link.last_sync_at ? `Last read ${when(s.link.last_sync_at)}, for ${s.link.window_start} to ${s.link.window_end}.` : 'Not read yet: the first read happens within an hour.'} {s.link.sitemap_at ? `Sitemap sent ${when(s.link.sitemap_at)}.` : ''}</p>
+              <p className="mt-3 text-sm text-mid">{s.link.property ?? 'Property not picked yet'}, connected as {s.link.account_email ?? 'a Google account'}. {s.link.last_sync_at ? `Last read ${when(s.link.last_sync_at)}, for ${s.link.window_start} to ${s.link.window_end}.` : 'Not read yet: the first read happens within an hour.'} {s.link.sitemap_at ? `Sitemap sent ${when(s.link.sitemap_at).replace(/\.$/, '')}.` : ''}</p>
               {s.link.last_error && <p className="mt-2 text-sm font-semibold text-red-700">{s.link.last_error}</p>}
               {admin && <Act action="gsc_disconnect" label="Disconnect Google" quiet className="mt-3" />}
             </>

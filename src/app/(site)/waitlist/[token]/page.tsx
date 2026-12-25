@@ -20,7 +20,7 @@ export default async function WaitlistPage({ params }: { params: Promise<{ token
     <Page tag="Waitlist" title={title} trail={[['Home', '/'], ['Waitlist']]} path="/waitlist">
       <div className={`${card} max-w-xl`} data-testid="waitlist-place">
         <p className="font-display text-xl font-bold text-black">{where}</p><p className="mt-1 text-base text-mid">{w.industry_name}</p>
-        {open ? <><p className="mt-4 text-base text-black">We hold it for you until <strong>{dayClock(w.hold_until!)}</strong>. Sending the request is free and books nothing.</p>
+        {open ? <><p className="mt-4 text-base text-black">We hold it until <strong>{dayClock(w.hold_until!)}</strong> for you. Sending the request is free and books nothing.</p>
           <Link href={`/request?hold=${token}`} prefetch={false} className={`${btn} mt-5`}>Take this place</Link><GiveBack token={token} /></>
           : w.status === 'claimed' ? <p className="mt-4 text-base text-black">Your request is in. The link to it is in your email.</p>
           : w.status === 'waiting' ? <p className="mt-4 text-base text-black">We email you if a place opens.</p>

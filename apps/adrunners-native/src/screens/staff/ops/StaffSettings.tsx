@@ -8,6 +8,7 @@ import { when } from '../words';
 import { opsApi } from './native';
 import { AreaMap } from './AreaMap';
 import { ActButton, ActForm, OpsPage, Panel } from './parts';
+import { auditWho, auditWords, hasWords, manyLines, settingHint, settingLabel, settingWords } from './setting-words';
 import { RATE_KIND, ROLE_WORD, settingKind, settingText } from './util';
 
 interface Settings { settings: Array<{ key: string; value: string | number | boolean | object; label: string; section: string }>
@@ -19,12 +20,13 @@ const WORD = { now: 'At once', digest: 'Daily email', off: 'Off' } as const;
 
 /** One setting: its own value, its own Save, with the type it already has (the database refuses a change of type). */
 function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: () => void }) {
-  const [v, setV] = useState(settingText(s.value));
+  const shown = hasWords(s.key) ? settingWords(s.key, s.value) : settingText(s.value), hint = settingHint(s.key);
+  const [v, setV] = useState(shown);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
   async function save(value: string) {
     setBusy(true); setSaid(null);
-    const r = await staffApi.act('setting_set', { key: s.key, value, kind: settingKind(s.value) });
+    const r = await staffApi.act('setting_set', { key: s.key, value, kind: hasWords(s.key) ? 'words' : settingKind(s.value) });
     setBusy(false);
     if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone(); } else setSaid({ ok: false, m: r.error });
   }
@@ -34,8 +36,9 @@ function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: ()
         <SwitchRow label={s.label} value={v === 'true'} disabled={busy} onChange={(on) => { setV(String(on)); save(String(on)); }} />
       ) : (
         <>
-          <Field label={s.label} value={v} onChangeText={setV} keyboardType={typeof s.value === 'number' ? 'decimal-pad' : 'default'} {...(settingKind(s.value) === 'object' ? { multiline: true, autoCapitalize: 'none' as const, autoCorrect: false } : {})} />
-          {v === settingText(s.value) ? null : <Button small title="Save" busy={busy} onPress={() => save(v)} />}
+          <Field label={settingLabel(s.key, s.label)} value={v} onChangeText={setV} keyboardType={typeof s.value === 'number' && !hasWords(s.key) ? 'decimal-pad' : 'default'} {...(manyLines(s.key) || (!hasWords(s.key) && settingKind(s.value) === 'object') ? { multiline: true, autoCapitalize: 'none' as const, autoCorrect: false } : {})} />
+          {hint ? <P quiet>{hint}</P> : null}
+          {v === shown ? null : <Button small title="Save" busy={busy} onPress={() => save(v)} />}
         </>)}
       {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
     </View>
@@ -109,7 +112,7 @@ export function StaffSettings({ path }: RouteProps) {
                 </View>))}
             </Panel>
             <Panel title="Audit log (last 100)">
-              {s.audit.map((l, i) => <P key={i} quiet>{`${when(l.at)}: ${l.by}, ${l.action.replace('_', ' ')}${l.subject ? `, ${l.subject.replace(/_/g, ' ')}` : ''}`}</P>)}
+              {s.audit.map((l, i) => <P key={i} quiet>{`${when(l.at)}: ${auditWho(l.by)}, ${auditWords(l.action, l.subject)}`}</P>)}
             </Panel>
           </Columns>);
       }}

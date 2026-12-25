@@ -105,7 +105,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               <h2 id="campaign-h" className={`${h2} text-xl`}>Campaign {r.campaign.number}</h2>
               <p className="mt-1 text-sm text-mid">Slots booked together share the bundle saving.</p>
               <ul className="mt-3 divide-y divide-border text-sm" data-testid="campaign">{r.campaign.slots.map((c) => <li key={c.number} className="flex justify-between gap-4 py-2">
-                {c.token === token ? <span className="font-semibold text-black">{c.number} (this slot)</span> : <Link href={`/my-request/${c.token}`} className="font-semibold text-brand-dark underline underline-offset-2">{c.number}</Link>}
+                {c.token === token ? <span className="font-semibold text-black">{c.number} (this slot)</span> : <Link href={`/my-request/${c.token}`} className="whitespace-nowrap font-semibold text-brand-dark underline underline-offset-2">{c.number}</Link>}
                 <span className="text-mid">{c.area ?? ''}{c.run_date ? `, ${runDate(c.run_date)}` : ''}, {WORDS[c.status] ?? c.status}</span></li>)}</ul>
             </section>)}
           {(open || r.changes.length > 0) && (

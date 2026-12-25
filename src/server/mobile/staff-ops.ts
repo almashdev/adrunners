@@ -6,8 +6,7 @@ import { ledgerPdf } from '@almash/kit/ledger/pdf';
 import type { HealStatus } from '@almash/kit/heal';
 import type { LensOverview } from '@/features/mobile/lens-overview';
 import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
-import type { DeckUpdate } from '@almash/kit/learn';
-import updates from '@/content/deck-updates.json';
+import { investorUpdates } from '@/content/investor-updates';
 import { deck } from '@/content/deck';
 import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/staff/ledger';
 import { agentForm, healBody, investorForm, readLedgerQuery } from '@/features/mobile/routes-staff-ops';
@@ -18,6 +17,7 @@ import { saveArtwork, artworkResponse } from '../artwork';
 import { clearAreaMap, saveAreaMap } from '../area-map';
 import { publishTermsAs, remindDetailsAs } from '../choices';
 import { Refusal, rpc } from '../db';
+import { emailRules } from '../email-rules';
 import { documentResponse } from '../documents';
 import { investorDeps } from '../investor';
 import { disputeKitPdf, type Kit } from '../pdf';
@@ -155,7 +155,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'GET /staff/ops/email-rules': {
-      try { return ctx.ok({ rows: await rpc('admin_email_rules_read', { p_by: s.id }) }); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+      try { return ctx.ok({ rows: await emailRules(s.id) }); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
     }
     case 'POST /staff/ops/email-rule': {
       const b = await readJson(ctx.req);
@@ -214,7 +214,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
         return ctx.ok({ message: `Sent as ${out.number}. An Admin looks at it next.` });
       } catch (e) { return ctx.fail(said(e, 'The report was not sent. Try again.'), 'refused', 422); }
     }
-    case 'GET /staff/ops/deck': return ctx.ok({ deck, updates: updates as DeckUpdate[] });
+    case 'GET /staff/ops/deck': return ctx.ok({ deck, updates: investorUpdates });
     case 'GET /staff/ops/investors': {
       try { return ctx.ok(await adminRead(investorDeps(), s.id)); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
     }

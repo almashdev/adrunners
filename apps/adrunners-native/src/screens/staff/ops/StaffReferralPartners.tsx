@@ -23,7 +23,7 @@ export function StaffReferralPartners({ path }: RouteProps) {
           <Rows rows={d.rows} empty="No referral partners yet. Businesses sign up on the Referral program page, or add one here." render={(r) => (
             <Card label={`Open ${r.business_name}`} onPress={() => go(`/staff/referral-partners/${r.id}`)}>
               <View style={{ gap: space.s }}>
-                <Line sub={`${PARTNER_KINDS[r.kind] ?? r.kind}${r.city ? `, ${r.city}` : ''}. ${r.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(r.created_at)}. Code ${r.code}, ${r.rate_text}. Slots ${r.slots}.${r.to_approve_cents ? ` To approve ${dollarsCents(r.to_approve_cents)}.` : ''}${r.owed_cents ? ` Owed ${dollarsCents(r.owed_cents)}.` : ''} Paid ${dollarsCents(r.paid_cents)}`}>{r.business_name}</Line>
+                <Line sub={`${PARTNER_KINDS[r.kind] ?? r.kind}${r.city ? `, ${r.city}` : ''}. ${r.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(r.created_at).replace(/\.$/, '')}. Code ${r.code}, ${r.rate_text}. Slots ${r.slots}.${r.to_approve_cents ? ` To approve ${dollarsCents(r.to_approve_cents)}.` : ''}${r.owed_cents ? ` Owed ${dollarsCents(r.owed_cents)}.` : ''} Paid ${dollarsCents(r.paid_cents)}`}>{r.business_name}</Line>
                 <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(r.status)} /></View>
               </View>
             </Card>)} />

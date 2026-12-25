@@ -35,7 +35,7 @@ function Body() {
             {l.errors.length === 0 ? <P quiet>No errors caught.</P> : l.errors.map((e, i) => <Fact key={i} k={`${when(e.at)}${e.path ? `, ${e.path}` : ''}`} v={`${e.message} (${e.count})`} />)}
           </Panel>
           <Panel title="Email outbox">
-            {l.emails.length === 0 ? <P quiet>No email yet.</P> : l.emails.map((e, i) => <Fact key={i} k={`${when(e.at)}, ${e.code ?? ''}`} v={`${e.status}${e.error ? `: ${e.error}` : ''}${e.provider ? `, ${e.provider}` : ''}, ${e.attempts} tries`} />)}
+            {l.emails.length === 0 ? <P quiet>No email yet.</P> : l.emails.map((e, i) => <Fact key={i} k={`${when(e.at)}, ${(e.code ?? '').replace(/_/g, ' ')}`} v={`${e.status}${e.error ? `: ${e.error}` : ''}${e.provider ? `, ${e.provider}` : ''}, ${e.attempts} tries`} />)}
           </Panel>
         </>) : null}
     </Page>

@@ -24,7 +24,7 @@ export default async function Approvals() {
           {changes.length === 0 ? <p className="text-sm text-mid">Nothing is waiting. New requests appear here on their own.</p> : (
             <ul className="divide-y divide-border text-sm" data-testid="changes-waiting">{changes.map((c) => <li key={c.id} className="py-2">
               <p className="font-semibold text-black"><Link className="underline underline-offset-2" href={`/staff/bookings/${c.booking_id}`}>{c.number}</Link>{c.business_name ? `, ${c.business_name}` : ''}: {c.what}{c.run_date ? `, ${new Date(`${c.run_date}T12:00:00Z`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'UTC' })}` : ''}</p>
-              <p className="text-xs text-mid">{c.note ? `${c.note}. ` : ''}{c.refund_cents !== null ? `Refund by tier ${dollarsCents(c.refund_cents)}. ` : ''}Asked {when(c.created_at)}. Answer it on the slot booking.</p></li>)}</ul>)}
+              <p className="text-xs text-mid">{c.note ? `${c.note}. ` : ''}{c.refund_cents !== null ? `Refund by tier ${dollarsCents(c.refund_cents)}. ` : ''}Asked {when(c.created_at).replace(/\.$/, '')}. Answer it on the slot booking.</p></li>)}</ul>)}
         </Panel>
         {waiting.length === 0 ? <Empty>No refund is waiting. New ones appear here on their own.</Empty> : (
           <ul className="space-y-2" data-testid="approvals">

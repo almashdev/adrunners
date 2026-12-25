@@ -37,7 +37,7 @@ export function StaffTerms({ path }: RouteProps) {
       {(rows, reload) => (
         <Columns gap={space.m}>
           <Panel title="Publish new terms"><Publish onDone={reload} /></Panel>
-          <Rows rows={rows} empty="No versions yet." render={(r) => <Panel><Line sub={`${r.summary}. Published ${when(r.published_at)}. Agreed ${r.accepted}`}>{`${r.audience === 'staff' ? 'Staff' : 'Advertisers'}, version ${r.version}`}</Line></Panel>} />
+          <Rows rows={rows} empty="No versions yet." render={(r) => <Panel><Line sub={`${r.summary}. Published ${when(r.published_at).replace(/\.$/, '')}. Agreed ${r.accepted}`}>{`${r.audience === 'staff' ? 'Staff' : 'Advertisers'}, version ${r.version}`}</Line></Panel>} />
         </Columns>)}
     </OpsPage>
   );

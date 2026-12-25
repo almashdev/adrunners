@@ -31,7 +31,7 @@ export function RequestScreen({ path }: RouteProps) {
     <Page>
       <H1>Request your slot on a run</H1>
       <P quiet>One business per industry on each run. Sending a request is free and books nothing.</P>
-      {s?.hold ? <Note kind="ok">{`This place is held for you until ${untilWords(s.hold.until)}.`}</Note> : null}
+      {s?.hold ? <Note kind="ok">{`This place is held until ${untilWords(s.hold.until)} for you.`}</Note> : null}
       <RequestForm start={s} props={{ area: q.area ?? s?.area ?? '', run: q.run ?? s?.run ?? '', promo: /^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo! : '', ref: q.ref ?? '', industry: q.industry ?? '', qty: Number(q.qty) || 0, slot: q.slot ?? '' }} />
     </Page>
   );
