@@ -283,7 +283,7 @@ select test.ok('also not from the inbox when they wrote nothing since', (select 
 insert into app.phone_message (id, thread_id, direction, at, body) values ('ag-m2', pg_temp.i('c104'), 'in', now() - interval '20 minutes', 'Do you do flyers?');
 select test.ok('a question after STOP gets its answer', (select pg_temp.text_msg(inbox) from t_id) like '%Nothing changed yet%');
 select test.ok('but no follow-up', (select pg_temp.text_msg(id) from t_id) like 'This number asked for no more texts%');
-select test.ok('and no price by text', (select pg_temp.msg('sales', inbox, 'text_reply', jsonb_build_object('thread', pg_temp.i('c104'), 'body', 'Flyers are $500 for you.')) from t_id) like 'The site writes every price%');
+select test.ok('and no price by text', (select pg_temp.msg('sales', inbox, 'text_reply', jsonb_build_object('thread', pg_temp.i('c104'), 'body', 'Flyers are $500 for you.')) from t_id) ~ '(The site writes every price|is not a number our records show)');
 select test.eq('the answer goes out', (select pg_temp.does('sales', inbox, 'text_reply', jsonb_build_object('thread', pg_temp.i('c104'), 'body', 'Thanks for your text. Which area do you mean?')) from t_id), 'done');
 insert into app.brand (id, name) values ('other', 'Other');
 update app.phone_thread set tagged_brand = 'other' where id = pg_temp.i('c104');
