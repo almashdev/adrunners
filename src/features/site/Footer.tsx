@@ -4,7 +4,7 @@ import { Mail, MapPin, Phone } from 'lucide-react'
 import { phoneDigits, setting } from '@/lib/site-types'
 import { siteData } from '@/server/site'
 import { MotionToggle } from './MotionToggle'
-import { CONTACT_COPY, FOOTER_GROUPS } from './home-copy'
+import { CONTACT_COPY, FOOTER_GROUPS, OFFERS } from './home-copy'
 import { Arrow, btn, wrap } from './Parts'
 
 const link = 'inline-flex min-h-[40px] items-center text-[0.9375rem] text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline'
@@ -14,6 +14,10 @@ export async function Footer() {
   const phone = site ? setting(site, 'phone') : '', digits = site ? phoneDigits(site) : '', email = site ? setting(site, 'support_email') : ''
   return (
     <footer className="border-t border-white/10 bg-[#080808] text-white">
+      <nav aria-label="What we do" className="border-b border-white/10" data-testid="offers"><div className={`${wrap} py-6`}>
+        <h2 className="font-display text-sm font-bold text-white">What we do</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">{OFFERS.map((o) => <li key={o.href}><Link href={o.href} prefetch={false} className="inline-flex min-h-[44px] items-center rounded-xl border border-white/20 px-3.5 text-[0.9375rem] text-white/85 transition-colors hover:border-white/60 hover:text-white">{o.label}</Link></li>)}</ul>
+      </div></nav>
       <div className={`${wrap} grid gap-x-8 gap-y-10 py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)]`}>
         <div>
           <Link href="/" className="inline-flex min-h-[44px] items-center"><span className="sr-only">AdRunners home</span><Image src="/logo-white.svg" alt="" width={204} height={32} className="h-8 w-auto" /></Link>

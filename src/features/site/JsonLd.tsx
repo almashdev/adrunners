@@ -9,7 +9,7 @@ export function SiteJsonLd({ site }: { site: SiteData }) {
     '@type': 'LocalBusiness', '@id': `${seo.origin}/#business`, name: 'AdRunners', description: SITE_DESCRIPTION, url: seo.origin,
     email: setting(site, 'support_email'), ...(phoneDigits(site) ? { telephone: phoneDigits(site) } : {}),
     areaServed: [...site.areas.map((a) => a.name), 'Greater Toronto Area'],
-    serviceType: ['Door Hanger Printing', 'Door Hanger Distribution', 'Flyer Distribution', 'Direct Mail Marketing'],
+    serviceType: ['Door Hanger Printing', 'Door Hanger Distribution', 'Flyer Printing', 'Flyer Distribution'],
   }
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph([organization(seo, { description: SITE_DESCRIPTION, email: setting(site, 'support_email') }), website(seo), business])) }} />
 }

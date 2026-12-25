@@ -19,5 +19,7 @@
   "/notes": "PageScreen",
   "/notes/[slug]": "PageScreen",
   "/schedule": "PageScreen",
+  "/services": "PageScreen",
+  "/services/[...slug]": "PageScreen",
   "/schedule/[...slug]": "PageScreen"
 }

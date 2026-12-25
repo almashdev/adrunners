@@ -2,7 +2,7 @@ import { brandPanel, bullets, card, cards, cta, custom, h2, h3, hero, links, p, 
 import { MENU } from '@/features/site/menu';
 import {
   AREAS_HEADER, AREAS_MORE, AREAS_NOTE, CALC_HEADER, COMPARE, CONTACT_COPY, EXCLUSIVITY, FINAL_CTA, FOOTER_GROUPS, FOOTER_LINKS, HERO_BADGE, HERO_CTA_PRIMARY, HERO_CTA_SECOND,
-  HERO_LEAD, HERO_STATS, HERO_TITLE, HOME_FAQ, HOW_HEADER, HOW_STEPS, MORE_WAYS, PROOF, PROOF_HEADER, QUICK, quickLine, SIZES, STREET_TAG, VALUE_ITEMS, WEB_SUPPORT, WHY_FEATURES, WHY_HEADER,
+  HERO_LEAD, HERO_STATS, HERO_TITLE, HOME_FAQ, HOW_HEADER, HOW_STEPS, MORE_WAYS, OFFERS, PROOF, PROOF_HEADER, QUICK, quickLine, SIZES, STREET_TAG, VALUE_ITEMS, WEB_SUPPORT, WHY_FEATURES, WHY_HEADER,
 } from '@/features/site/home-copy';
 import { cancellationDoc, privacyDoc, termsDoc, type LegalDoc, type Para } from '@/features/site/legal-copy';
 import {
@@ -30,7 +30,7 @@ const home: Trail = [['Home', '/']];
 /** The first footer column is the main row; every other column of the website's footer is a row of its own. */
 const toLinks = (g: (typeof FOOTER_GROUPS)[number]) => g.links.map((l) => ({ label: l.label, to: l.href }));
 const footer = (site: SiteData): Block[] => [
-  { t: 'footer', links: toLinks(FOOTER_GROUPS[0]!), rows: FOOTER_GROUPS.slice(1).map(toLinks), phone: setting(site, 'phone') || undefined, copy: `© ${new Date().getFullYear()} AdRunners. All rights reserved.` },
+  { t: 'footer', links: toLinks(FOOTER_GROUPS[0]!), rows: [...FOOTER_GROUPS.slice(1), { title: 'What we do', links: OFFERS }].map(toLinks), phone: setting(site, 'phone') || undefined, copy: `© ${new Date().getFullYear()} AdRunners. All rights reserved.` },
   custom('pause')];
 const top = (tag: string, title: string, lead?: string): Block => hero(tag, title, lead);
 const para = (x: Para): Block => (typeof x === 'string' ? p(x) : rich(x));
@@ -39,7 +39,7 @@ const asDoc = (d: LegalDoc): Block[] => [p(`Last updated ${d.updated}.`), ...d.s
 const how = HOW_STEPS.map((s) => ({ number: s.number, title: s.title, body: s.body }));
 const why = WHY_FEATURES.map((f) => ({ title: f.title, body: f.body }));
 const exclusive = brandPanel({ dark: true, title: EXCLUSIVITY.title, accent: EXCLUSIVITY.accent, body: EXCLUSIVITY.body, points: EXCLUSIVITY.points.map((x) => ({ icon: '✓', text: x.text })), ctas: [{ label: EXCLUSIVITY.cta, href: '/request' }] });
-const webSupport = brandPanel({ tag: WEB_SUPPORT.tag, title: WEB_SUPPORT.title, body: WEB_SUPPORT.lead, points: WEB_SUPPORT.points.map((text) => ({ icon: '✓', text })), ctas: [{ label: WEB_SUPPORT.cta, href: '/contact', kind: 'quiet' }], note: WEB_SUPPORT.side });
+const webSupport: Block = { ...brandPanel({ tag: WEB_SUPPORT.tag, title: WEB_SUPPORT.title, body: WEB_SUPPORT.lead, points: WEB_SUPPORT.points.map((text) => ({ icon: '✓', text })), ctas: [{ label: WEB_SUPPORT.cta, href: '/contact', kind: 'quiet' }], note: WEB_SUPPORT.side }), id: 'web-support' };
 const proof: Block[] = [section(PROOF_HEADER.tag, PROOF_HEADER.title, PROOF_HEADER.lead), ...cards(PROOF.map((x) => ({ title: x.title, body: x.body }))),
   links(MORE_WAYS.map((x) => ({ label: x.title, href: x.href, detail: x.body })))];
 const closing = (second: string) => brandPanel({ dark: true, logo: true, tag: FINAL_CTA.tag, title: FINAL_CTA.title, body: FINAL_CTA.lead, ctas: [{ label: FINAL_CTA.primary, href: '/request' }, { label: FINAL_CTA.second, href: second, kind: 'quiet' }] });
@@ -234,7 +234,7 @@ export function menuPage(signedIn: boolean): ViewDoc {
     ? links([{ label: m.allLabel ?? m.label, href: m.href }, ...m.children.filter((c) => c.href !== m.href).map((c) => ({ label: c.label, href: c.href }))], m.label)
     : links([{ label: m.label, href: m.href }]));
   const inMenu = new Set(JSON.stringify(MENU).match(/"href":"[^"]*"/g) ?? []);
-  const more = FOOTER_LINKS.filter((l) => !l.href.includes('#') && !inMenu.has(`"href":"${l.href}"`) && l.href !== '/sign-in' && l.href !== '/request');
+  const more = FOOTER_LINKS.filter((l) => (!l.href.includes('#') || OFFERS.includes(l)) && !inMenu.has(`"href":"${l.href}"`) && l.href !== '/sign-in' && l.href !== '/request');
   const account: Block = signedIn
     ? links([{ label: 'My account', href: '/account' }, { label: 'Notifications', href: '/account/notifications' }, { label: 'Password', href: '/account/password' }], 'My account')
     : links([{ label: 'Sign in', href: '/sign-in' }, { label: 'Create an account', href: '/sign-up' }], 'Your account');

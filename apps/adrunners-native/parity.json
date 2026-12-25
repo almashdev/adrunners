@@ -55,6 +55,8 @@
   "/reset-password": "ResetPasswordScreen",
   "/review/[token]": "ReviewScreen",
   "/schedule": "PageScreen",
+  "/services": "PageScreen",
+  "/services/[...slug]": "PageScreen",
   "/schedule/[...slug]": "PageScreen",
   "/sign-in": "SignInScreen",
   "/sign-up": "SignUpScreen",

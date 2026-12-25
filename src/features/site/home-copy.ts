@@ -8,13 +8,13 @@ export const HERO_STATS = [
   { display: '2-in-1', label: 'Print + distribute in one' },
 ]
 export const HERO_BADGE = 'Now booking GTA campaigns'
-export const HERO_TITLE = { before: 'Door Hanger Campaigns That ', accent: 'Generate', after: ' Local Customers' }
+export const HERO_TITLE = { before: 'Door Hanger and Flyer Campaigns That ', accent: 'Generate', after: ' Local Customers' }
 export const HERO_LEAD = 'High-quality printing and reliable neighbourhood distribution, done for you. We put your business in front of real households in the areas you want to grow, and no competitor of yours rides along.'
 export const HERO_CTA_PRIMARY = 'Request a Slot'
 export const HERO_CTA_SECOND = 'See How It Works'
 export const STREET_TAG = '50K+ doors per campaign'
 /** The quick start box in the hero. */
-export const QUICK = { title: 'See your next run and price', area: 'Your area', industry: 'Your industry', any: 'Choose your industry', cta: 'Request this slot',
+export const QUICK = { title: 'See your next run and price', area: 'Your area', industry: 'Your industry', any: 'Choose one', cta: 'Request this slot',
   qty: 2500, note: 'Free to ask. Nothing is booked or charged until you approve a quote.' }
 /** The estimate under the quick start box, in the words both the site and the app use. */
 export const quickLine = (qty: number) => `${qty.toLocaleString('en-CA')} full-colour door hangers, printed and delivered`
@@ -125,17 +125,24 @@ export const FINAL_CTA = {
   second: 'Get an Estimate',
 }
 
-/** The footer: columns on the website, rows in the app. Every public page is reachable from here. */
+/** Everything AdRunners sells, once: the bar above the footer of every page, and the app's menu (REQ-012). */
+export const OFFERS: Array<{ href: string; label: string }> = [
+  { href: '/distribution/door-hangers', label: 'Door hanger delivery' }, { href: '/distribution/flyer-distribution', label: 'Flyer delivery' },
+  { href: '/services/print-only', label: 'Printing only' }, { href: '/services/distribution-only', label: 'Delivery only' },
+  { href: '/services/print-and-distribution', label: 'Printing and delivery' }, { href: '/bundles', label: 'Multi-month bundles' },
+  { href: '/schedule', label: 'Repeat schedules' }, { href: '/#web-support', label: 'Campaign web pages' },
+]
+/** The footer: columns on the website, rows in the app. Every public page is reachable from here and from OFFERS. */
 export const FOOTER_GROUPS: Array<{ title: string; links: Array<{ href: string; label: string }> }> = [
   { title: 'Advertise', links: [
-    { href: '/request', label: 'Request a Slot' }, { href: '/areas', label: 'All Areas' }, { href: '/pricing', label: 'Pricing Guide' }, { href: '/#calculator', label: 'Calculator' }, { href: '/bundles', label: 'Bundles' },
-    { href: '/design', label: 'Design a Door Hanger' }, { href: '/distribution', label: 'Distribution' } ] },
+    { href: '/request', label: 'Request a Slot' }, { href: '/areas', label: 'All Areas' }, { href: '/pricing', label: 'Pricing Guide' }, { href: '/#calculator', label: 'Calculator' },
+    { href: '/design', label: 'Design a Door Hanger' }, { href: '/distribution', label: 'Distribution by Area' }, { href: '/services', label: 'All Services' } ] },
   { title: 'Learn', links: [
     { href: '/how-it-works', label: 'How It Works' }, { href: '/#why-adrunners', label: 'Why AdRunners' }, { href: '/guide', label: 'Advertiser Guide' }, { href: '/faq', label: 'FAQ' }, { href: '/blog', label: 'Blog' }, { href: '/notes', label: 'Notes' } ] },
   { title: 'Explore', links: [
-    { href: '/#areas', label: 'Areas' }, { href: '/campaign', label: 'Campaigns by Industry' }, { href: '/advertise', label: 'Sizes and Papers' }, { href: '/schedule', label: 'Delivery Schedules' }, { href: '/compare', label: 'Compare Ad Channels' }, { href: '/for', label: 'By Advertiser' }, { href: '/in', label: 'By Place' } ] },
+    { href: '/#areas', label: 'Areas' }, { href: '/campaign', label: 'Campaigns by Industry' }, { href: '/advertise', label: 'Sizes and Papers' }, { href: '/compare', label: 'Compare Ad Channels' }, { href: '/for', label: 'By Advertiser' }, { href: '/in', label: 'By Place' } ] },
   { title: 'Company', links: [
     { href: '/about', label: 'About' }, { href: '/contact', label: 'Contact' }, { href: '/partners', label: 'Referral Program' }, { href: '/deliver', label: 'Deliver With Us' }, { href: '/careers', label: 'Careers' }, { href: '/sign-in', label: 'Your Account' } ] },
   { title: 'Legal', links: [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 'Terms' }, { href: '/cancellation', label: 'Cancellation policy' }] },
 ]
-export const FOOTER_LINKS = FOOTER_GROUPS.flatMap((g) => g.links)
+export const FOOTER_LINKS = [...FOOTER_GROUPS.flatMap((g) => g.links), ...OFFERS]

@@ -4,13 +4,14 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { setting } from '@/lib/site-types'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { emitTrack } from '@almash/kit/track/emit'
 import { useKept } from '@almash/kit/forms/keep'
 import { Consent, sendLead, Trap, Turnstile } from '@/features/site/forms'
 import { useSite } from '@/features/site/SiteContext'
 import { btn, DateTile, SlotMeter } from '@/features/site/Parts'
-import { campaignEstimate } from './quick'
+import { campaignConfig, campaignEstimate, type Need } from './quick'
 import { runDate } from './run-date'
 import { Availability } from '@/features/waitlist/Availability'
 import { isFull, isTaken, type Hold } from '@/features/waitlist/rules'
@@ -20,11 +21,11 @@ import { isFull, isTaken, type Hold } from '@/features/waitlist/rules'
 const input = 'min-h-[48px] w-full min-w-0 rounded-xl border border-black/20 bg-white px-4 py-3 text-base font-medium text-black placeholder:text-mid/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:bg-black/[0.04] disabled:text-mid'
 const label = 'mb-1.5 block text-sm font-semibold text-black'
 
-export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '', initialIndustry = '', initialQty = 0, initialSlot = '', initial = {}, hold = null }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string; initialIndustry?: string; initialQty?: number; initialSlot?: string; initial?: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone', string>> & { landing?: boolean }; hold?: (Hold & { token: string }) | null }) {
+export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '', initialIndustry = '', initialQty = 0, initialSlot = '', initialNeed = 'both', initial = {}, hold = null }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string; initialIndustry?: string; initialQty?: number; initialSlot?: string; initialNeed?: Need; initial?: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone', string>> & { landing?: boolean }; hold?: (Hold & { token: string }) | null }) {
   const { site, card } = useSite()
   const router = useRouter()
   const [f, setF, forget] = useKept('slot-request', { area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: (site.slot_types.find((t) => t.id === initialSlot) ?? site.slot_types[0])?.id ?? '', industry: site.industries.some((i) => i.id === initialIndustry) ? initialIndustry : '',
-    quantity: String(initialQty >= card.qty_min && initialQty <= card.qty_max ? initialQty : 2500), artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '', ...initial })
+    quantity: String(initialQty >= card.qty_min && initialQty <= card.qty_max ? initialQty : 2500), need: initialNeed as string, artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '', ...initial })
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
   const [token, setToken] = useState('')
@@ -35,7 +36,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
 
   const area = site.areas.find((a) => a.slug === f.area)
   const run = area?.runs.find((r) => r.id === f.run)
-  const qty = Math.round(Number(f.quantity))
+  const qty = Math.round(Number(f.quantity)), need: Need = f.need === 'delivery' ? 'delivery' : 'both'
   const taken = run && isTaken(run, f.industry, hold), full = run && isFull(run, hold)
   const missing = useMemo(() => {
     const m: string[] = []
@@ -53,7 +54,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
   const industry = site.industries.find((i) => i.id === f.industry)?.name
   const tiers = (Array.isArray(site.settings.bundle_tiers) ? site.settings.bundle_tiers : []) as unknown as Array<[number, number]>
   const saving = tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100
-  const price = area && Number.isFinite(qty) && qty >= card.qty_min && qty <= card.qty_max ? campaignEstimate(card, area.name, qty) : null
+  const price = area && Number.isFinite(qty) && qty >= card.qty_min && qty <= card.qty_max ? campaignEstimate(card, area.name, qty, need) : null
   const money = (n: number) => `$${n.toLocaleString('en-CA')}`
 
   // Once the address is typed, remember it with the area and run so one reminder can bring the person back (REQ-022).
@@ -70,9 +71,9 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
     setBusy(true)
     const sent = await sendLead({
       kind: 'slot_request', hold: hold?.token, area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
-      config: { tab: 'Distribution', areas: area ? [area.name] : [], distQuantity: qty, frequency: Object.keys(card.freq_mult)[0] },
+      config: campaignConfig(card, area?.name ?? '', qty, need),
       landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, referral: f.referral.trim().toUpperCase() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
-      message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer on the site.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
+      message: [need === 'delivery' ? 'Delivery only: brings printed pieces.' : f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer on the site.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
       service: site.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent, website: trap, turnstile: token,
     })
     setBusy(false)
@@ -114,14 +115,19 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
           <Availability site={site} area={area} run={run} industry={f.industry} who={f} bot={token} hold={hold} onPick={(a, r) => setF((p) => ({ ...p, area: a, run: r }))} />
         </Step>
         <Step n={2} title="Your piece" lead="No artwork yet is fine. You approve a proof before we print.">
+          <fieldset className="min-w-0 md:col-span-2">
+            <legend className={label}>What do you need</legend>
+            <div className="flex flex-wrap gap-2">{([['both', 'Print and deliver'], ['delivery', 'Delivery only, I have the pieces']] as const).map(([v, l]) => <Choice key={v} name="need" value={v} on={need === v} onChange={set('need')}>{l}</Choice>)}</div>
+            <p className={hint}>Printing only? <Link href="/#calculator" className="underline">Price it in the calculator</Link> and send it from there.</p>
+          </fieldset>
           <fieldset className="min-w-0">
             <legend className={label}>Slot type</legend>
             <div className="flex flex-wrap gap-2">{site.slot_types.map((t) => <Choice key={t.id} name="slot" value={t.id} on={f.slot === t.id} onChange={set('slot')}>{t.name}</Choice>)}</div>
           </fieldset>
-          <fieldset className="min-w-0">
+          {need === 'both' && <fieldset className="min-w-0">
             <legend className={label}>Artwork</legend>
             <div className="flex flex-wrap gap-2">{[['ready', 'I have print-ready artwork'], ['help', 'I need help with design'], ['self', 'I will make it with your designer']].map(([v, l]) => <Choice key={v} name="artwork" value={v!} on={f.artwork === v} onChange={set('artwork')}>{l}</Choice>)}</div>
-          </fieldset>
+          </fieldset>}
           <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[0.9375rem] text-black/80 md:col-span-2">
             <input type="checkbox" checked={f.landing} onChange={(e) => setF((p) => ({ ...p, landing: e.target.checked }))} className="h-5 w-5 shrink-0 accent-[var(--brand-dark)]" />
             <span>Add a campaign landing page for the QR code on my piece.</span>
@@ -165,9 +171,9 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
         {run && <div className="mt-4 [&_i]:bg-white/85 [&_i.bg-brand\/35]:bg-white/20"><SlotMeter open={run.open_slots} capacity={run.capacity} /><p className="mt-2 text-sm text-white/70">{run.open_slots} of {run.capacity} slots left. {industry && f.industry !== 'other' ? (taken ? `${industry} is taken on this run.` : `${industry} is free: it would be yours alone.`) : 'One business per industry.'}</p></div>}
         <div className="mt-4 border-t border-white/15 pt-4" aria-live="polite">
           {price ? (<>
-            <div className="flex items-end justify-between gap-3"><p className="text-sm text-white/70">Estimate, printed and delivered</p><p className="font-display text-4xl font-extrabold leading-none"><span key={price.total} className="stat-value">{money(price.total)}</span></p></div>
-            <dl className="mt-3 text-sm">{[[`Printing ${qty.toLocaleString('en-CA')} pieces`, money(price.printPrice)], [`Delivery in ${area!.name}`, money(price.distPrice)], ...(price.bundleDiscount > 0 ? [['Bundle discount', `-${money(price.bundleDiscount)}`]] : [])].map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1 text-white/75"><dt>{k}</dt><dd className="font-semibold tabular-nums text-white">{v}</dd></div>)}</dl>
-            <p className="mt-2 text-xs leading-relaxed text-white/60">4 x 9 inch, full colour, both sides. {setting(site, 'estimate_note')}</p>
+            <div className="flex items-end justify-between gap-3"><p className="text-sm text-white/70">{need === 'delivery' ? 'Estimate, delivery only' : 'Estimate, printed and delivered'}</p><p className="font-display text-4xl font-extrabold leading-none"><span key={price.total} className="stat-value">{money(price.total)}</span></p></div>
+            <dl className="mt-3 text-sm">{[...(need === 'both' ? [[`Printing ${qty.toLocaleString('en-CA')} pieces`, money(price.printPrice)]] : []), [`Delivery in ${area!.name}`, money(price.distPrice)], ...(price.bundleDiscount > 0 ? [['Bundle discount', `-${money(price.bundleDiscount)}`]] : [])].map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1 text-white/75"><dt>{k}</dt><dd className="font-semibold tabular-nums text-white">{v}</dd></div>)}</dl>
+            <p className="mt-2 text-xs leading-relaxed text-white/60">{need === 'both' && '4 x 9 inch, full colour, both sides. '}{setting(site, 'estimate_note')}</p>
           </>) : <p className="text-sm text-white/70">Pick an area and a number of doors to see a price.</p>}
         </div>
         <Trap value={trap} onChange={setTrap} />

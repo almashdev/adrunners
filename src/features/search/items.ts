@@ -17,6 +17,7 @@ const PAGES: Item[] = [
   { t: 'Referral program', s: 'Earn a fee for each business you send', h: '/partners', g: 'pages', w: 'refer partner commission' },
   { t: 'Campaigns by industry', s: 'What works for your trade', h: '/campaign', g: 'pages', w: 'dentist plumber restaurant realtor landscaping industry' },
   { t: 'Sizes and papers', s: 'Door hangers and flyers by size, paper and quantity', h: '/advertise', g: 'pages', w: '4x9 5.5x8.5 stock 16pt 18pt' },
+  { t: 'Printing, delivery or both', s: 'Each service on its own, or in one order', h: '/services', g: 'pages', w: 'print only delivery only distribution flyer printing' },
   { t: 'Compare ad channels', s: 'Flyers, door hangers, mail and digital ads side by side', h: '/compare', g: 'pages', w: 'versus vs direct mail google' },
   { t: 'Distribution by area', s: 'Door hanger and flyer delivery, service by service', h: '/distribution', g: 'pages', w: 'delivery drop' },
   { t: 'Blog', s: 'Advice on local advertising', h: '/blog', g: 'pages', w: 'articles news' },

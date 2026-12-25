@@ -9,6 +9,7 @@ import { NOTES } from '@/features/notes/config';
 import { BLOG_FEED, cleanPosts, httpsOnly, postDate } from '@/lib/blog';
 import { calendarDay } from '@/lib/clock';
 import { sanitizeHtml } from '@/lib/sanitize-html';
+import { coverLine, coverQuestion } from '@/lib/seo-cover';
 import type { SiteArea } from '@/lib/site-types';
 import { boardForPath } from '@/lib/seo-grid/board';
 import { ADRUNNERS } from '@/lib/seo-grid/defs';
@@ -40,7 +41,7 @@ export function gridDoc(pg: GridPage, tag: string, board: { sections: Parameters
 }
 
 const TAG = 'Ads and delivery';
-const GRID_ROOTS = ['advertise', 'campaign', 'schedule', 'compare', 'for', 'in'] as const;
+const GRID_ROOTS = ['advertise', 'campaign', 'schedule', 'services', 'compare', 'for', 'in'] as const;
 for (const root of GRID_ROOTS) {
   registerPage(`/${root}/*`, async ({ path }) => {
     const r = resolve(ADRUNNERS, path);
@@ -85,6 +86,7 @@ const fact = (p: SeoPage, key: string) => p.facts.find((f) => f.key === key)?.va
 export function questions(p: SeoPage) {
   const out: Array<{ question: string; answer: string }> = [];
   if (!p.served) return out;
+  out.push(...coverQuestion(p));
   out.push({ question: `How much does ${p.term.name.toLowerCase()} cost in ${p.area.name}?`, answer: `Delivery in ${p.area.name} is ${fact(p, 'price_per_1000')} per 1,000 doors. Printing is priced per piece on top, and booking both together takes the bundle discount off.` });
   if (p.run) out.push({ question: `When is the next run in ${p.area.name}?`, answer: `The next run goes out on ${runDate(p.run.run_date)}. ${p.run.open_slots} of ${p.run.capacity} advertiser slots are open.` });
   if (fact(p, 'households')) out.push({ question: `How many households can I reach in ${p.area.name}?`, answer: `${p.area.name} has ${fact(p, 'households')} households${p.data_source ? ` (${p.data_source})` : ''}.` });
@@ -106,29 +108,28 @@ registerPage('/distribution/:service/:place', async ({ params }) => {
       h2(`Ask for a run in ${name}`),
       custom('place-lead', { service: pg.term.slug, place: slugOf(pg), placeName: name, serviceName: pg.term.name }),
       h2('Where we deliver today'),
-      links(pg.nearby.map((x) => ({ label: `Door hanger campaigns in ${x.name}`, href: `/areas/${x.slug}` }))),
+      links(pg.nearby.map((x) => ({ label: `Door hanger and flyer campaigns in ${x.name}`, href: `/areas/${x.slug}` }))),
       cta('Open slots by area', undefined, [{ label: 'See open slots by area', href: '/areas' }])]);
   }
   // An indexed page links only to pages that also pass the gate.
   const gated = new Set(pg.indexable ? (await seoIndexable()).map((x) => x.path) : []);
   const linkable = (href: string) => !pg.indexable || gated.has(href);
-  const other = pg.place && pg.place.name !== pg.area.name ? pg.place.name : null;
   const qs = questions(pg);
   const areaSlug = pg.area.area_slug ?? pg.area.slug;
-  const lead = other ? `${other} is covered by our ${pg.area.name} run.` : pg.area.intro;
+  const lead = coverLine(pg) ?? pg.area.intro;
   const blocks: Block[] = [
     hero(name, title, lead ?? undefined),
     h2(`${pg.area.name} at a glance`),
     { t: 'stats', items: pg.facts.map((f) => ({ label: f.label, value: f.key === 'next_run' && pg.run ? runDate(pg.run.run_date) : f.value })) }
   ];
   if (pg.data_source) blocks.push(p(`Household figures: ${pg.data_source}.`));
-  blocks.push(h2(`How a ${pg.area.name} run works`),
+  blocks.push(h2(`How runs work in ${pg.area.name}`),
     p(`Your ${pg.term.noun} go out on a shared run with other local businesses, one business per industry, so yours is the only offer of its kind at the door.${pg.run ? ` The next ${pg.area.name} run is ${runDate(pg.run.run_date)} and ${pg.run.open_slots} of ${pg.run.capacity} slots are open.` : ` Ask us for the next ${pg.area.name} date.`}`, false));
   if (pg.term.synonyms.length) blocks.push(p(`Also searched as: ${pg.term.synonyms.map((x) => x.replace(/-/g, ' ')).join(', ')}.`));
   blocks.push(...faqBlocks(qs, `Questions about ${pg.area.name}`));
   blocks.push(cta(pg.run ? `Next run: ${runDate(pg.run.run_date)}` : 'Ask for the next date', `${fact(pg, 'price_per_1000')} per 1,000 doors delivered.`, [
     { label: `Request a slot in ${pg.area.name}`, href: `/request?area=${areaSlug}${pg.run ? `&run=${pg.run.id}` : ''}` }, { label: 'Open the price calculator', href: '/#calculator', kind: 'quiet' }]));
-  blocks.push(links([{ label: `Door hanger campaigns in ${pg.area.name}`, href: `/areas/${areaSlug}` },
+  blocks.push(links([{ label: `Door hanger and flyer campaigns in ${pg.area.name}`, href: `/areas/${areaSlug}` },
     ...pg.siblings.filter((x) => linkable(`/distribution/${x.slug}/${slugOf(pg)}`)).map((x) => ({ label: `${x.name} in ${name}`, href: `/distribution/${x.slug}/${slugOf(pg)}` }))], `More in ${pg.area.name}`));
   const near = pg.nearby.filter((x) => x.slug !== slugOf(pg) && linkable(`/distribution/${pg.term.slug}/${x.slug}`)).slice(0, 6);
   if (near.length) blocks.push(links(near.map((x) => ({ label: `${pg.term.name} in ${x.name}`, href: `/distribution/${pg.term.slug}/${x.slug}` })), `${pg.term.name} nearby`));

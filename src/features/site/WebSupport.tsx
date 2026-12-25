@@ -7,7 +7,7 @@ import { Arrow, btnGhost, Section, SectionHead } from './Parts'
 /** The add-on: a page for the QR code. The phone is a drawing of such a page. */
 export function WebSupport() {
   return (
-    <Section tone="white" tight label={W.title}>
+    <Section id="web-support" tone="white" tight label={W.title}>
       <div className="grid items-center gap-8 rounded-3xl border border-black/10 bg-cream p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_300px_minmax(0,0.8fr)] lg:p-10">
         <div>
           <SectionHead tag={W.tag} title={W.title} lead={W.lead} />

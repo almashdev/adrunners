@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ViewDoc } from '@/features/mobile/view';
 import { FAQ } from '@/lib/faq';
 import type { SiteData } from '@/lib/site-types';
-import { FOOTER_LINKS, HERO_STATS, HOW_STEPS } from '@/features/site/home-copy';
+import { FOOTER_LINKS, HERO_STATS, HOW_STEPS, OFFERS } from '@/features/site/home-copy';
 import { buildPage, isNotFound, notFoundPage } from '@/server/mobile/pages/registry';
 import '@/server/mobile/pages/site';
 import { rich, steps } from '@/features/mobile/view';
@@ -51,7 +51,7 @@ describe('page builders', () => {
   });
   it('home sections carry the ids the site links to, and the hero button scrolls to the first', () => {
     const d = homePage(site), ids = d.blocks.flatMap((b) => (b.id ? [b.id] : []));
-    expect(ids).toEqual(['areas', 'how-it-works', 'why-adrunners', 'sizes', 'calculator', 'compare', 'questions', 'contact']);
+    expect(ids).toEqual(['areas', 'how-it-works', 'why-adrunners', 'sizes', 'calculator', 'compare', 'web-support', 'questions', 'contact']);
     expect(d.blocks.filter((b) => b.t === 'section').every((b) => (b as { accent?: boolean }).accent === true)).toBe(true);
     expect((d.blocks[0] as { ctas: Array<{ to: string }> }).ctas.map((c) => c.to)).toEqual(['/request', '#how-it-works']);
     expect(all(d)).toContain('"to":"#calculator"');
@@ -73,6 +73,7 @@ describe('page builders', () => {
     expect(d.blocks.find((b) => b.t === 'marquee')).toMatchObject({ speed: 'normal', tone: 'accent' });
     const f = d.blocks.find((b) => b.t === 'footer') as { links: Array<{ to: string }>; rows: Array<Array<{ to: string }>>; phone: string };
     expect(f.phone).toBe('(555) 010-0142');
+    expect(d.blocks.some((b) => b.id === 'web-support')).toBe(true);
     expect([...f.links, ...f.rows.flat()].map((l) => l.to)).toEqual(FOOTER_LINKS.map((l) => l.href));
     expect(f.rows.flat().map((l) => l.to)).toContain('/#areas');
   });
@@ -103,6 +104,7 @@ describe('page builders', () => {
     const out = all(menuPage(false)), inn = all(menuPage(true));
     for (const h of ['/advertise', '/distribution', '/pricing', '/how-it-works', '/areas', '/guide', '/about', '/contact', '/sign-in']) expect(out).toContain(`"${h}"`);
     expect(out).not.toContain('"/account"'); expect(inn).toContain('"/account"'); expect(inn).not.toContain('"/sign-in"');
+    for (const l of OFFERS) expect(out).toContain(`"${l.href}"`);
     for (const l of FOOTER_LINKS.filter((l) => !l.href.includes('#') && !['/sign-in', '/request'].includes(l.href))) expect(out).toContain(`"${l.href}"`);
   });
   it('breadcrumbs open the earlier pages', () => {
