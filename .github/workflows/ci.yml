@@ -94,15 +94,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/adrunners-native/package-lock.json }
       - run: npm ci --no-audit --no-fund
+      # The website's packages too: the app's tests check its route maths against the website's own files, which use the kit.
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+        working-directory: .
       - name: Type check
         run: npx tsc --noEmit
       - name: API client tests
         run: npm test
       - name: Phone app contract (docs/apps/publish.md)
         working-directory: .
-        run: |
-          npm ci --no-audit --no-fund --ignore-scripts
-          node node_modules/@almash/kit/bin/native-app-check.mjs
+        run: node node_modules/@almash/kit/bin/native-app-check.mjs
       - name: Every word in the app is inside a Text (words outside one close the app on a phone, REQ-112)
         working-directory: .
         run: npx almash-native-words adrunners
