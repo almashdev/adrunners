@@ -15,7 +15,7 @@ export const STAFF_OPS_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/staff/ops/route-photo/:id/file', auth: 'staff', perMinute: 240, what: 'One photo of a route (?s=1 the small copy)' },
   { method: 'GET', path: '/staff/ops/route/:id/map', auth: 'staff', perMinute: 60, what: 'The map of a route' },
   { method: 'POST', path: '/staff/ops/route-map', auth: 'staff', perMinute: 20, what: 'Upload, replace or take off the map of a route' },
-  { method: 'POST', path: '/staff/ops/artwork', auth: 'staff', perMinute: 20, what: 'Upload artwork or a proof for a slot booking' },
+  { method: 'POST', path: '/staff/ops/artwork', auth: 'staff', perMinute: 40, what: 'Upload one artwork or proof file for a slot booking (multipart, idempotency-key)' },
   { method: 'POST', path: '/staff/ops/area-map', auth: 'staff', perMinute: 20, what: 'Admin: upload, replace or take off an area coverage map' },
   { method: 'POST', path: '/staff/ops/terms-publish', auth: 'staff', perMinute: 10, what: 'Admin: publish new terms and email everyone' },
   { method: 'POST', path: '/staff/ops/data-check-remind', auth: 'staff', perMinute: 20, what: 'Email an advertiser a reminder of the details to fix' },

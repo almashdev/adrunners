@@ -53,7 +53,7 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 
 A slot booked without artwork opens the To-do "Artwork missing".
 
-1. Advertisers upload their file from their account. You can also upload it for them on the booking page under **Artwork and proof** (PNG, JPEG or PDF, up to 25 MB). The first file marks the artwork as received and the To-do closes itself.
+1. Advertisers upload their file from their account. You can also upload it for them on the booking page under **Artwork and proof** (PNG, JPEG or PDF, up to 25 MB each): press **Choose files**, pick several at once and carry on while they send. The first file marks the artwork as received and the To-do closes itself.
 2. If the file came another way, write where it is under **Where the file is** and press **Mark artwork as received**.
 3. Check the file and make the print proof. Upload the proof file under **Artwork**, write a short **Note with the proof** and press **Send the proof**.
 4. The advertiser downloads the proof from their account and approves it, or asks for changes. Approving moves a paid slot to Artwork approved by itself.

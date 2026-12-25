@@ -16,6 +16,9 @@ export type Sender = Who | { token: string };
 export interface Saved { ok: true; id: string; number: string }
 export interface Refused { ok: false; status: number; message: string }
 
+/** The name the file had on the person's device, when it was sent beside it (a file sent in the background has no name of its own). */
+export const sentLabel = (form: FormData): string | undefined => { const v = form.get('label'); return typeof v === 'string' && v.trim() ? v : undefined; };
+
 export async function saveArtwork(who: Sender, bookingId: string, file: File, maxMb: number, label?: string): Promise<Saved | Refused> {
   const cap = Math.min(Math.max(1, maxMb), 25) * 1024 * 1024;
   if ('token' in who ? !/^[0-9a-f]{64}$/.test(who.token) : !/^[0-9a-f-]{36}$/.test(bookingId)) return { ok: false, status: 400, message: 'That slot booking was not found.' };

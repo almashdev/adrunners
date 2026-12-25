@@ -14,7 +14,9 @@ import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
 import { ADDRESS_SOON } from '@/lib/site-types';
 import { agentsAct, agentsOverview } from '../agents';
-import { saveArtwork, artworkResponse } from '../artwork';
+import { saveArtwork, sentLabel, artworkResponse } from '../artwork';
+import { uploadKey } from '@almash/kit/uploads/server';
+import { once } from '../uploads';
 import { clearAreaMap, saveAreaMap } from '../area-map';
 import { publishTermsAs, remindDetailsAs } from '../choices';
 import { Refusal, rpc } from '../db';
@@ -47,7 +49,7 @@ async function readUpload(ctx: MobileCtx, maxBytes: number, scope: string): Prom
   if (!declared || declared > maxBytes + 64 * 1024) return { fail: ctx.fail(`The file is larger than ${mb} MB.`, 'bad_request', 413) };
   if (!(ctx.req.headers.get('content-type') ?? '').startsWith('multipart/form-data')) return { fail: ctx.fail('The file could not be read. Try again.', 'bad_request', 400) };
   const key = await addressKey(clientIp(ctx.req.headers), env.visitorSalt);
-  if ((await rpc<boolean>('rate_check', { p_key: `${scope}:${ctx.staff!.id}:${key ?? 'x'}`, p_max: 30, p_window: '1 hour' }).catch(() => false)) === false)
+  if ((await rpc<boolean>('rate_check', { p_key: `${scope}:${ctx.staff!.id}:${key ?? 'x'}`, p_max: 60, p_window: '1 hour' }).catch(() => false)) === false)
     return { fail: ctx.fail('That is a lot of uploads in a short time. Wait a little and try again.', 'rate', 429) };
   try { return { form: await ctx.req.formData() }; } catch { return { fail: ctx.fail('The file could not be read. Try again.', 'bad_request', 400) }; }
 }
@@ -128,7 +130,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       if ('fail' in up) return up.fail;
       const f = up.form.get('file');
       if (!(f instanceof File)) return ctx.fail('Pick a file to upload.', 'bad_request', 400);
-      const out = await saveArtwork({ staffId: s.id }, String(up.form.get('booking_id') ?? ''), f, maxMb);
+      const out = await once(`staff:${s.id}`, 'artwork', uploadKey(ctx.req.headers), () => saveArtwork({ staffId: s.id }, String(up.form.get('booking_id') ?? ''), f, maxMb, sentLabel(up.form)));
       return out.ok ? ctx.ok({ id: out.id }) : ctx.fail(out.message, 'refused', out.status);
     }
     case 'POST /staff/ops/area-map': {
@@ -141,7 +143,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       }
       const f = up.form.get('file');
       if (!(f instanceof File)) return ctx.fail('Pick a file to upload.', 'bad_request', 400);
-      const out = await saveAreaMap(ds, areaId, f, String(up.form.get('label') ?? ''));
+      const out = await once(`staff:${s.id}`, 'area-map', uploadKey(ctx.req.headers), () => saveAreaMap(ds, areaId, f, String(up.form.get('label') ?? '')));
       return out.ok ? ctx.ok({ message: 'Map saved. It shows on the area page now.' }) : ctx.fail(out.message, 'refused', out.status);
     }
     case 'POST /staff/ops/terms-publish': {

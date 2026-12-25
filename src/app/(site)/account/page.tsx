@@ -2,6 +2,7 @@ import { AccountResults } from '@/features/results/AccountResults'
 import Link from 'next/link'
 import { AdvertiserGuide } from '@/features/guide-me/Help'
 import { ArtworkUpload } from '@/features/account/ArtworkUpload'
+import { SignOutForm } from '@/features/uploads/SignOutForm'
 import { fileSize } from '@/lib/file-size'
 import { ProfileForm } from '@/features/account/AuthForms'
 import { ProofAnswer } from '@/features/pay/QuoteActions'
@@ -95,8 +96,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <ProfileForm name={account.name ?? ''} business={account.business_name ?? ''} phone={account.phone ?? ''} />
       </div>
       <div className="mt-8 flex flex-wrap items-center gap-4">
-        <form action={signOut}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Sign out</button></form>
-        <form action={signOutEverywhere}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Sign out everywhere</button></form>
+        <SignOutForm action={signOut}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Sign out</button></SignOutForm>
+        <SignOutForm action={signOutEverywhere}><button type="submit" className="inline-flex min-h-[48px] items-center rounded-xl border border-border bg-white px-6 font-semibold text-black hover:border-mid">Sign out everywhere</button></SignOutForm>
         <Link href="/reset-password" className="text-sm font-semibold text-brand-dark underline underline-offset-2">Change my password</Link>
         <p className="text-sm text-mid">Questions? Write to <a className="underline" href={writeTo(setting(site, 'support_email')).href}>{writeTo(setting(site, 'support_email')).text}</a>.</p>
       </div>

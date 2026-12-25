@@ -7,6 +7,7 @@ import type { RouteProps } from '../registry';
 import type { Desk, StaffMe } from './api';
 import { useLive } from './live';
 import { Fill } from './ops/parts';
+import { dropFiles } from '../../uploads';
 import { staffApi, staffSignOut } from './session';
 import { StaffBadge } from './StaffBadge';
 import { StaffGate } from './StaffGate';
@@ -53,7 +54,7 @@ function Overview({ me }: { me: StaffMe }) {
       <H2>Last 30 days</H2>
       <Grid min={150}>{d.numbers.map((n) => <Stat key={n.key} label={`${n.label}, ${n.compare}`} value={n.text} onPress={() => go(n.url)} />)}</Grid>
       <P quiet>Signed in as {me.role_label}.</P>
-      <Button kind="quiet" title="Sign out" onPress={staffSignOut} />
+      <Button kind="quiet" title="Sign out" onPress={() => dropFiles('staff').then(staffSignOut)} />
     </Screen>
   );
 }

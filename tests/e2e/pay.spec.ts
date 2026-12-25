@@ -53,7 +53,8 @@ test('quote, pay, artwork, proof: the booking ends at artwork approved', async (
   await page.waitForLoadState('networkidle');
   const upload = page.locator('input[type="file"]').first();
   await upload.setInputFiles({ name: 'tiny.png', mimeType: 'image/png', buffer: TINY_PNG });
-  await expect(alertOf(page).filter({ hasText: 'Print needs at least 1275 by 3300 pixels' })).toBeVisible();
+  await expect(page.getByTestId('artwork')).toContainText('Print needs at least 1275 by 3300 pixels');
+  await page.getByTestId('artwork').getByRole('button', { name: /Remove/ }).click();
   await upload.setInputFiles({ name: 'door hanger proof.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByRole('link', { name: 'door hanger proof.png' })).toBeVisible();
   await page.getByLabel('Note with the proof').fill('Logo on the front, offer on the back.');

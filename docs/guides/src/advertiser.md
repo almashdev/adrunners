@@ -58,8 +58,8 @@ sort: 10
 ## Send your artwork {#artwork}
 > blurb: A print-ready file for your slot.
 
-1. In your account, open the request and press **Upload artwork**.
-2. Upload a PDF, or a PNG or JPEG at print size. A file that is too small is refused with the exact size needed.
+1. In your account, open the request and find **Upload artwork** and press **Choose files**. Pick several at once if you have them.
+2. Use a PDF, or a PNG or JPEG at print size. The files send while you carry on: you can open another page. A file that is too small is refused with the exact size needed.
 3. Send it by the artwork due date in your booking email. When you bring printed pieces there is no artwork to send: bring the pieces by the date on your request. If it is missing close to the date, we email and text you once.
 
 ## Approve your proof {#proof}

@@ -20,7 +20,7 @@ export const ACCOUNT_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/account/sign-out-everywhere', auth: 'member', perMinute: 5, what: 'End every sign-in of this person, on the website and on every phone' },
   { method: 'POST', path: '/account/extras', auth: 'member', perMinute: 20, what: 'Save the business postal code and the birthday (month and day)' },
   { method: 'GET', path: '/account/export', auth: 'member', perMinute: 5, what: 'Download everything we hold about me (JSON)' },
-  { method: 'POST', path: '/artwork', auth: 'member', perMinute: 20, what: 'Upload artwork for one of my slot bookings' },
+  { method: 'POST', path: '/artwork', auth: 'member', perMinute: 40, what: 'Upload one artwork file for one of my slot bookings (multipart, idempotency-key)' },
   { method: 'GET', path: '/artwork/:id/file', auth: 'member', perMinute: 60, what: 'Download one artwork or proof file' },
   { method: 'GET', path: '/documents/:id/file', auth: 'member', perMinute: 60, what: 'Download a signed document' },
   { method: 'GET', path: '/receipt/:number/file', auth: 'member', perMinute: 30, what: 'Download a receipt or invoice (PDF)' },

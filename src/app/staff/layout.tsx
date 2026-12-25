@@ -16,6 +16,8 @@ import { TermsPopup, type TermsPending } from '@/features/choices/Popups'
 import { PageSeen } from '@almash/kit/alerts/seen'
 import { alertsSeen } from '@/server/actions/alerts-seen'
 import { Shell } from '@/features/staff/Shell'
+import { FileTray } from '@/features/uploads/Trays'
+import { SignOutForm } from '@/features/uploads/SignOutForm'
 import { TOOL } from '@/features/staff/tool'
 import { groupsFor, roleBlocked } from '@/features/staff/nav'
 
@@ -41,12 +43,13 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       <StaffGuide role={staff.role} />
       <WhatsNew />
       <BugReport />
-      <form action="/sso/logout" method="post"><button className={TOOL}>Sign out</button></form>
+      <SignOutForm action="/sso/logout"><button className={TOOL}>Sign out</button></SignOutForm>
     </>}>
       <Suspense><PageSeen seen={alertsSeen} unread={counts['/staff/alerts'] ?? 0} /></Suspense>
       <TermsPopup terms={terms} />
       {publicKey && <AlertsStopped as="staff" publicKey={publicKey} />}
       {children}
+      <FileTray as="staff" user={staff.id} />
       <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
       <CallerPopup canWrite={staff.role !== 'finance'} />
     </Shell>
