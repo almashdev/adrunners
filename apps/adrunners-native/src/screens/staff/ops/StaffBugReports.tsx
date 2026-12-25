@@ -50,7 +50,10 @@ function NewReport({ severities, done }: { severities: Record<string, string>; d
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
   const [key, setKey] = useState<string>(randomUUID), group = `bug:${key}`, [last, setLast] = useState('');
   useUploads(uploads);
-  useEffect(() => uploads.show(group), [group]);
+  useEffect(() => {
+    const hide = uploads.show(group);
+    return () => { hide(); if (!uploads.finishes.some((f) => f.group === group)) uploads.clear(group); };   // left without sending
+  }, [group]);
   useSaved(last, () => { setSaid({ ok: true, m: 'Your report is sent. An Admin looks at it next.' }); done(); });
   const pics = uploads.group(group);
   const set = (k: keyof typeof v) => (x: string) => setV((was) => ({ ...was, [k]: x }));

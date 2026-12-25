@@ -58,6 +58,12 @@ test('a picture goes ahead of its report from the app, and only into the report 
   const out = await (await report([first.data.shot, { ...first.data.shot, path: `bug-reports/${crypto.randomUUID()}/${crypto.randomUUID()}.png` }])).json();
   expect(out.ok, JSON.stringify(out)).toBe(true);
   expect(sql(`select jsonb_array_length(screenshots) from app.bug_report where happened = '${happened}'`)).toBe('1');
+  // a refusal is an answer, so a report that waits is not sent again and again
+  sql(`insert into app.bug_report (reporter_id, portal, happened, severity, page_path) select reporter_id, portal, 'Filler for the limit of a day, number ' || n, severity, page_path from app.bug_report, generate_series(1, 20) n where happened = '${happened}'`);
+  const over = await report([], crypto.randomUUID());
+  expect(over.status()).toBe(422);
+  expect((await over.json()).message).toContain('20 bug reports today');
+  sql(`delete from app.bug_report where happened like 'Filler for the limit%'`);
   expect((await page.request.post(url, { headers: headers(), multipart: { group, shot: { name: 'a.png', mimeType: 'image/png', buffer: PNG } } })).ok()).toBe(false); // no token
 });
 

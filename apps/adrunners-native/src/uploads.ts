@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
 import { randomUUID } from 'expo-crypto';
 import { bugReportFinisher, sendBugForm } from '@almash/kit/native-app/BugReport';
-import { appSender, createAppUploads } from '@almash/kit/native-app/uploads';
+import { appSender, createAppUploads, type AppUploads } from '@almash/kit/native-app/uploads';
 import { Refused, type Sender } from '@almash/kit/uploads';
 import { BRAND } from './brand';
 import { onAuthChanged } from './nav';
@@ -51,15 +51,20 @@ const headers = () => ({ [BRAND.buildHeader]: String(BUILD) });
 // the file's own name goes with it: it is the label on the slot booking
 const named = (send: Sender): Sender => (job, ctx) => send({ ...job, args: { ...job.args, label: job.name } }, ctx);
 const BUG = `${API_BASE}/staff/ops/bug-report-form`;
+const sendReport = bugReportFinisher(sendBugForm(BUG, tokenOf('staff'), headers));
 const n = (c: number) => `${c} file${c === 1 ? '' : 's'}`;
-export const uploads = createAppUploads({
+export const uploads: AppUploads = createAppUploads({
   senders: {
     artwork: named(appSender({ url: `${API_BASE}/artwork`, getToken: tokenOf('member'), headers })),
     staffArtwork: named(appSender({ url: `${API_BASE}/staff/ops/artwork`, getToken: tokenOf('staff'), headers })),
     areaMap: appSender({ url: `${API_BASE}/staff/ops/area-map`, getToken: tokenOf('staff'), headers }),
     'bug-shot': appSender({ url: BUG, getToken: tokenOf('staff'), headers, field: 'shot' })
   },
-  finishers: { 'bug-report': bugReportFinisher(sendBugForm(BUG, tokenOf('staff'), headers)) },
+  finishers: { 'bug-report': async (args, shots, ctx) => {
+    // whose token it is comes first: a report of the person before is gone by then, and is never sent as somebody else's
+    await tokenOf('staff')().catch(() => { throw new Error('signed out'); });
+    if (uploads.finishes.some((f) => f.id === ctx.key)) await sendReport(args, shots, ctx);
+  } },
   words: { photo: (i) => `file ${i}`, tray: (c) => `Sending ${n(c)}`, allSent: (c) => `${n(c)} sent.`, big: (mb) => `The file is larger than ${mb} MB.` }
 });
 // a new sign-in: another person's files go, the same person's carry on
