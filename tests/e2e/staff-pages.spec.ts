@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { axe, clearVisitorLimit, PNG, shape, sql, staffSignIn, unique } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { axe, clearVisitorLimit, PNG, shape, sql, staffSignIn, test, unique } from './helpers';
 
 // A sales person's page (0088): made and published, a visitor writes and the lead is theirs, a booking after a visit is theirs,
 // an Admin includes Pro and takes the page down, the own domain, and paying for Pro.

@@ -11,11 +11,12 @@ insert into app.slot_booking (id, number, advertiser_id, run_id, area_id, slot_t
   from (values (0, 'approved'), (21, 'missing')) v(n, art) join app.run r on r.id = test.id('run:gl' || n);
 insert into app.route (id, run_id, name, hood, doors_planned, due_from, due_to, distributor_id, status) values
   (test.id('route:gl'), test.id('run:gl0'), 'Secret North', 'Secret Hood', 600, app.today(), app.today(), test.id('dist:gl'), 'accepted');
-create function pg_temp.adv(p jsonb default '{}') returns jsonb language sql as $$ select app.glance_open('{"kind": "advertiser", "auth": "00000000-0000-0000-0000-0000000114a1"}' || p) $$;
+create function pg_temp.adv(p jsonb default '{}') returns jsonb language sql as $$ select app.glance_open(jsonb_build_object('kind', 'advertiser', 'auth', '00000000-0000-0000-0000-0000000114a1', 'session', repeat('9', 64)) || p) $$;
 create function pg_temp.dist(p jsonb default '{}') returns jsonb language sql as $$ select app.glance_open(jsonb_build_object('kind', 'distributor', 'link', repeat('c', 64)) || p) $$;
 create function pg_temp.phone(p text) returns jsonb language sql as $$ select jsonb_build_object('token', repeat(p, 40), 'platform', 'ios', 'app', '1.1.0', 'start', repeat('ab', 32)) $$;
 create function pg_temp.due() returns text language sql as $$ select coalesce(string_agg(left(x ->> 'token', 1), '' order by x ->> 'token'), '') from jsonb_array_elements(app.glance_due(50)) x $$;
 
+insert into app.mobile_session (token_sha256, auth_id, platform, device) values (repeat('9', 64), '00000000-0000-0000-0000-0000000114a1', 'ios', 'Phone');
 create temp table o as select pg_temp.adv(pg_temp.phone('g')) v;
 select test.eq('an advertiser sees their drops, the one that is out first', (select string_agg((x ->> 'number') || ':' || (x ->> 'out'), ',') from o, jsonb_array_elements(v -> 'facts' -> 'drops') x), 'AR-99000:true,AR-990021:false');
 select test.eq('and the artwork that is missing, with its day', (select v -> 'facts' -> 'artwork' from o), jsonb_build_array(jsonb_build_object('number', 'AR-990021', 'due', app.today() + 21 - app.setting_int('artwork_deadline_days', 10))));
@@ -56,9 +57,21 @@ update app.distributor_key set expires_at = now() - interval '1 minute' where ke
 select pg_temp.due();
 select test.eq('a link that ran out takes only its own phone with it', (select string_agg(left(token, 1), '' order by token) from app.glance_phone where who = 'distributor:' || test.id('dist:gl')), 'dg');
 select pg_temp.adv(pg_temp.phone('m')), pg_temp.adv(pg_temp.phone('n'));
-insert into app.mobile_session (token_sha256, auth_id, platform, device) values (repeat('9', 64), '00000000-0000-0000-0000-0000000114a1', 'ios', 'Phone');
+select app.glance_card_of(jsonb_build_object('kind', 'advertiser', 'auth', '00000000-0000-0000-0000-0000000114a1', 'token', repeat('n', 40), 'key', 'drop:n-1', 'activity', 'n1', 'live', repeat('ef', 32)));
 select app.mobile_sessions_end_all('00000000-0000-0000-0000-0000000114a1');
 select test.eq('signed out everywhere: no phone of the advertiser is sent a card', (select count(*) from app.glance_phone where who like 'advertiser:%0114a1'), 0::bigint);
+select test.eq('the phone with a card is handed out once more, as nobody''s and with nothing to start', (select string_agg((x ->> 'who') || '|' || coalesce(x ->> 'start', '-') || '|' || (x ->> 'key'), ',') from jsonb_array_elements(app.glance_due(50)) x where x ->> 'token' = repeat('n', 40)), 'nobody:00000000-0000-0000-0000-000000000000|-|drop:n-1');
+select test.eq('nobody has nothing on, so the card is ended', app.glance_facts('nobody:00000000-0000-0000-0000-000000000000') ->> 'kind', 'none');
+select app.glance_result(jsonb_build_array(jsonb_build_object('token', repeat('n', 40), 'event', 'end', 'key', 'drop:n-1', 'hash', '', 'outcome', 'sent')));
+select pg_temp.due();
+select test.eq('then the phone is gone', (select count(*) from app.glance_phone where token = repeat('n', 40)), 0::bigint);
+insert into app.mobile_session (token_sha256, auth_id, platform, device) values (repeat('8', 64), '00000000-0000-0000-0000-0000000114a1', 'ios', 'Phone'), (repeat('7', 64), '00000000-0000-0000-0000-0000000114a1', 'ios', 'Phone 2');
+select pg_temp.adv(pg_temp.phone('m') || jsonb_build_object('session', repeat('8', 64))), pg_temp.adv(pg_temp.phone('n') || jsonb_build_object('session', repeat('7', 64)));
+select app.mobile_session_end(repeat('8', 64));
+select test.eq('signed out on one phone: the other one stays', (select string_agg(left(token, 1), '') from app.glance_phone where who like 'advertiser:%0114a1'), 'n');
+update app.mobile_session set created_at = now() - interval '91 days' where token_sha256 = repeat('7', 64);
+select pg_temp.due();
+select test.eq('a sign-in that ran out by itself lets its phone go', (select count(*) from app.glance_phone where who like 'advertiser:%0114a1'), 0::bigint);
 select app.glance_forget(repeat('g', 40));
 select test.eq('a phone nobody is signed in on is forgotten', (select count(*) from app.glance_phone where token = repeat('g', 40)), 0::bigint);
 -- the tick asks with no session: whose access ended is shown nothing

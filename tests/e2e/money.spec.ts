@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { axe, clearVisitorLimit, emailLink, PNG, shape, sql, staffSignIn, unique } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { axe, clearVisitorLimit, emailLink, PNG, shape, sql, staffSignIn, test, unique } from './helpers';
 
 // Money journeys, each total compared to the cent with a sum worked out here and not by the app.
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits`); });

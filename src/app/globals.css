@@ -571,6 +571,9 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
   .footer-end { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* wider than a phone there is no action bar: the chat button lies beside the last row of the footer, never on it */
+@media (min-width: 768px) { .footer-end { padding-right: calc(8.5rem + env(safe-area-inset-right, 0px)); } }
+
 /* The advertiser guide: contents beside the chapters on a wide screen */
 @media (min-width: 1024px) {
   .guide-cols { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 0 3rem; align-items: start; }
