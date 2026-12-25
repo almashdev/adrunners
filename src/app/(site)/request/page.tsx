@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Query }
 }
 
 // Slots are read fresh here (not from the shared copy), so the dates and the slots left are current.
-export default async function RequestPage({ searchParams }: { searchParams: Promise<{ area?: string; run?: string; promo?: string; ref?: string; industry?: string; qty?: string; slot?: string; hold?: string; again?: string }> }) {
+export default async function RequestPage({ searchParams }: { searchParams: Promise<{ area?: string; run?: string; promo?: string; ref?: string; industry?: string; qty?: string; slot?: string; need?: string; hold?: string; again?: string }> }) {
   const [q, site, jar] = await Promise.all([searchParams, siteDataFresh(), cookies()])
   // a referral partner's code: from their link (/r/CODE sets the cookie and passes it on) or typed by the visitor
   const ref = [q.ref, jar.get(REF_COOKIE)?.value].map((c) => (c ?? '').toUpperCase()).find(isRefCode) ?? ''
@@ -33,7 +33,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
       lead={`One business per industry on each run. Sending a request is free and books nothing. ${setting(site, 'reply_promise')}`}>
       <SiteProvider site={site}>
         {start.hold && <p role="status" className="mb-6 rounded-xl bg-brand-light p-4 text-base font-semibold text-black" data-testid="held">This place is held for you until {dayClock(start.hold.until)}.</p>}
-        <RequestForm initial={start.initial} hold={start.hold} initialArea={q.area ?? start.area} initialRun={q.run ?? start.run} initialPromo={/^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo : ''} initialReferral={ref} initialIndustry={q.industry ?? ''} initialQty={Number(q.qty) || 0} initialSlot={q.slot ?? ''} />
+        <RequestForm initial={start.initial} hold={start.hold} initialArea={q.area ?? start.area} initialRun={q.run ?? start.run} initialPromo={/^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo : ''} initialReferral={ref} initialIndustry={q.industry ?? ''} initialQty={Number(q.qty) || 0} initialSlot={q.slot ?? ''} initialNeed={q.need === 'delivery' ? 'delivery' : 'both'} />
       </SiteProvider>
     </Page>
   )

@@ -51,9 +51,7 @@ const industry = ([slug, name, text, aliases, blurb, t1, t2]: Row): Item => mk(s
 
 export const FORMATS: Item[] = [
   mk('door-hangers', 'Door hangers', 'door hangers', 'A door hanger is a die-cut card with a slot that hangs on the door handle, so the household sees it on the way in.', [['Format', 'Die-cut card with a slot'], ['Placed', 'On the door handle'], ['Seen by', 'The person who opens the door']], ['Keep the message short, as the card is read at the door.', 'Leave the slot area clear of text.'], ['door-hanger', 'door-hanger-cards']),
-  mk('door-jamb', 'Door jamb', 'door jamb', 'A door jamb piece is tucked into the frame beside the door, so it stays in place and can be seen from the step.', [['Format', 'Flat piece, tucked into the frame'], ['Placed', 'In the door jamb'], ['Seen by', 'The person at the step']], ['Use a clear top edge, as the lower part sits in the frame.', 'Keep key text away from the edges that get folded.'], ['door-jam', 'door-frame', 'doorjamb']),
-  mk('flyers', 'Flyers', 'flyers', 'A flyer is a printed sheet that tells households about a business, an offer or an event.', [['Format', 'Printed sheet'], ['Placed', 'In the mail slot or the door'], ['Seen by', 'The person who collects it']], ['Put the offer and the phone number first.', 'Print both sides only if the back adds something.'], ['leaflets', 'handbills', 'flyer']),
-  mk('direct-mail', 'Direct mail', 'direct mail', 'Direct mail is a printed piece that goes through the postal system to a list of addresses.', [['Format', 'Printed piece for the post'], ['Placed', 'In the mailbox, by the postal service'], ['Seen by', 'The person who opens the mail']], ['Plan the address list before you print.', 'Allow extra days for the postal service.'], ['mailers', 'postcards', 'mailing'])
+  mk('flyers', 'Flyers', 'flyers', 'A flyer is a printed sheet that tells households about a business, an offer or an event.', [['Format', 'Printed sheet'], ['Placed', 'In the mail slot or the door'], ['Seen by', 'The person who collects it']], ['Put the offer and the phone number first.', 'Print both sides only if the back adds something.'], ['leaflets', 'handbills', 'flyer'])
 ];
 export const SERVICES: Item[] = [
   mk('print-only', 'Print only', 'print only', 'With print only, AdRunners prints the pieces and hands them back, and you place them yourself or with another team.', [['Service', 'Print only'], ['AdRunners does', 'Prints and packs the order'], ['You do', 'Place the pieces']], ['Choose it when you have your own team for delivery.', 'Ask for the pieces counted and bundled in the quantity you need.'], ['printing-only', 'print-only-order']),
@@ -69,6 +67,15 @@ export const LAYOUTS: Item[] = [
   mk('half-page-both-sides', 'Half page, both sides', 'half page, both sides', 'A half page printed on both sides gives the front to the offer and the back to details, a map or a coupon. The rate card prices both sides at a higher print rate.', [['Size', '5.5 by 8.5 inches'], ['Sides', 'Two']], ['Use the back for a coupon or a map.', 'Keep the front clear enough to read alone.'], ['double-sided-half-page']),
   mk('full-sheet-both-sides', 'Full sheet, both sides', 'full sheet, both sides', 'A full sheet is a full letter page printed on both sides, the most room for a menu, a list or a long offer. It is larger than the sizes on the rate card, so a person reads the request and quotes it.', [['Size', 'Full letter sheet'], ['Sides', 'Two'], ['Quote', 'Read by a person']], ['Use the room for a list or a menu.', 'Ask for a proof before the full run.'], ['full-page', 'full-page-both-sides', 'letter-size'])
 ];
+
+/** What AdRunners does, one page each, for any product and place: "flyer printing", "door hanger delivery", "flyer printing and delivery". */
+const DOES: Record<string, string> = { 'print-only': 'printing', 'distribution-only': 'delivery', 'print-and-distribution': 'printing and delivery' };
+export const SERVICE_PAGES: Family = {
+  slug: 'services', name: 'Services', dims: [{ id: 'service', label: 'Service', items: SERVICES }, { id: 'format', label: 'Product', items: FORMATS }] as Dim[],
+  phrase: (s) => `${s[1] ? s[1].name.toLowerCase().replace(/s$/, '') : 'door hanger and flyer'} ${DOES[s[0]!.slug]}`,
+  ctaOf: (s) => ({ 'print-only': { label: 'Price your printing', href: '/#calculator' }, 'distribution-only': { label: 'Ask for delivery', href: '/request?need=delivery' } })[s[0]!.slug],
+  cta: { label: 'Get an estimate', href: '/request' }
+};
 
 export const CAMPAIGN: Family = {
   slug: 'campaign', name: 'Print and distribution campaigns', sitemapDepth: 3, noUseCases: true, deepCanadaOnly: true,

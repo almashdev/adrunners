@@ -36,7 +36,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
     <main>
       <Navbar />
       <PageJsonLd trail={[['Home', '/'], ['Areas', '/areas'], [area.name]]} path={path}
-        nodes={[service(seo, { name: `Door hanger printing and distribution in ${area.name}`, path, description: area.meta_description, serviceType: 'Door hanger distribution', areaServed: [area.name] })]} />
+        nodes={[service(seo, { name: `Door hanger and flyer printing and delivery in ${area.name}`, path, description: area.meta_description, serviceType: 'Door hanger and flyer distribution', areaServed: [area.name] })]} />
       <AreaHero area={area} card={rateCard(site)} />
       <Section id="runs">
           <SectionHead title={`Open runs in ${area.name}`} lead="One business per industry on each run. Pick a date to ask for your slot." />

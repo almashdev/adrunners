@@ -53,6 +53,8 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /notes
 - /notes/[slug]
 - /schedule
+- /services
+- /services/[...slug]
 - /schedule/[...slug]
 
 ## partner (7)

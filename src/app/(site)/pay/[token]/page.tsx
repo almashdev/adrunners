@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Pay for Your AdRunners Slot', description: 'Pay for your AdRunners slot securely by card. Your card details go straight to our payment provider and your slot is booked at once.', path: '/pay', noindex: true })
 
 interface View { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number
-  /** a staff page plan (0088) */ plan?: boolean; title?: string; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number }
+  /** a staff page plan (0088) */ plan?: boolean; title?: string; own_prints?: boolean; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number }
 
 // The card page. The pay link is the key: it lasts two hours and shows no contact details. Paying books the slot.
 export default async function PayPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ back?: string }> }) {
@@ -47,7 +47,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
         {f.status === 'paid' ? (
           <div role="status" data-testid="paid" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-900">
             <p className="font-semibold">{v.tip ? `Your tip of ${total} is paid.` : `Paid: ${total}. Slot ${v.number} is booked on the run.`}</p>
-            <p className="mt-2">{v.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</p>
+            <p className="mt-2">{v.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : v.own_prints ? 'Your receipt is on its way by email. Next, send us your printed pieces.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</p>
             <Link href={`/my-request/${v.token}`} className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open your request</Link>
           </div>
         ) : v.held ? (

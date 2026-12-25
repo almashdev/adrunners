@@ -60,6 +60,8 @@ A slot booked without artwork opens the To-do "Artwork missing".
 5. Changes asked open the To-do "Proof changes asked" with their words. Upload the new proof and press **Send a new proof**: the To-do closes.
 6. The approved proof goes on the print order of its run. Operations presses **Mark as printed** and **Mark as delivered** as the run goes out. When the run is marked out for delivery, every advertiser on it is emailed.
 
+7. A slot marked **Brings printed pieces** has no artwork and no proof, and opens no artwork To-do. Count the pieces when they arrive, then press **Their pieces are here**.
+
 > Watch out: An image below print size is refused with the exact size needed. Ask for a larger file or a PDF.
 
 ## QR codes, campaign pages and results {#results}

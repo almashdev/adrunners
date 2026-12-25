@@ -5,7 +5,7 @@ import { BackInSight, Button, Field, H2, Note, P, success, TextLink, useTheme } 
 import { brandInk, space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
-import { dollars, EMAIL, requestMissing } from './util';
+import { campaignConfig, dollars, EMAIL, requestMissing, type Need } from './util';
 import { Availability } from '../results/Availability';
 import { isFull, isTaken, type RequestStart } from '../results/model';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
@@ -172,13 +172,13 @@ export function RequestForm({ props, start = null }: Props & { start?: RequestSt
   const opts = useLoad(() => acct.requestOptions(), []);
   const o = opts.data;
   if (!o) return opts.error ? <Note kind="bad">{opts.error}</Note> : <Loading />;
-  return <RequestFormBody o={o} start={start} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? ''), industry: String(props?.industry ?? ''), qty: Number(props?.qty) || 0, slot: String(props?.slot ?? '') }} />;
+  return <RequestFormBody o={o} start={start} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? ''), industry: String(props?.industry ?? ''), qty: Number(props?.qty) || 0, slot: String(props?.slot ?? ''), need: props?.need === 'delivery' ? 'delivery' : 'both' }} />;
 }
 
-export function RequestFormBody({ o, initial, start = null }: { o: RequestOptions; start?: RequestStart | null; initial: { area: string; run: string; promo: string; ref: string; industry?: string; qty?: number; slot?: string } }) {
+export function RequestFormBody({ o, initial, start = null }: { o: RequestOptions; start?: RequestStart | null; initial: { area: string; run: string; promo: string; ref: string; industry?: string; qty?: number; slot?: string; need?: Need } }) {
   const hold = start?.hold, was = start?.initial ?? {};
   const [f, setF] = useState({ area: o.areas.some((a) => a.slug === initial.area) ? initial.area : '', run: initial.run, slot: (o.slot_types.find((t) => t.id === (was.slot || initial.slot)) ?? o.slot_types[0])?.id ?? '',
-    industry: o.industries.find((i) => i.id === (was.industry || initial.industry))?.id ?? '', quantity: was.quantity ?? String(initial.qty && initial.qty >= o.card.qty_min && initial.qty <= o.card.qty_max ? initial.qty : 2500), artwork: 'ready', months: '1',
+    industry: o.industries.find((i) => i.id === (was.industry || initial.industry))?.id ?? '', quantity: was.quantity ?? String(initial.qty && initial.qty >= o.card.qty_min && initial.qty <= o.card.qty_max ? initial.qty : 2500), need: (was.need === 'delivery' || initial.need === 'delivery' ? 'delivery' : 'both') as Need, artwork: 'ready', months: '1',
     promo: initial.promo.toUpperCase().slice(0, 24), referral: initial.ref.slice(0, 12), landing: was.landing ?? false, name: was.name ?? '', business: was.business ?? '', email: was.email ?? '', phone: was.phone ?? '', message: '' });
   const [consent, setConsent] = useState(false); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
@@ -189,15 +189,11 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
   const missing = requestMissing({ area: f.area, hasRuns: !!area && area.runs.length > 0, run: f.run, runFull: !!run && isFull(run, hold), industry: f.industry, taken, qty, qtyMin: o.card.qty_min, qtyMax: o.card.qty_max, name: f.name, business: f.business, email: f.email });
   const saving = o.bundle_tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100;
   const [price, setPrice] = useState<Estimate | null>(null); const [extras, setExtras] = useState(!!(initial.promo || initial.ref));
-  const pickOf = (m: Record<string, number>, want: string) => (want in m ? want : Object.keys(m)[0] ?? '');
   useEffect(() => {
     if (!area || !Number.isFinite(qty) || qty < o.card.qty_min || qty > o.card.qty_max) { setPrice(null); return; }
-    // The website's campaign price: 4 x 9 inch, full colour, both sides, printed and delivered once.
-    const c = o.card;
-    const t = setTimeout(() => { acct.estimate({ tab: 'Bundle Both', size: pickOf(c.print_base, '4x9'), color: pickOf(c.color_mult, 'Full Colour'), sides: pickOf(c.sides_mult, 'Double Sided'), paper: pickOf(c.paper_add, 'Standard'),
-      printQuantity: qty, distQuantity: qty, areas: [area.name], frequency: pickOf(c.freq_mult, 'One-Time') }).then((r) => { if (r.ok) setPrice(r.data); }); }, 350);
+    const t = setTimeout(() => { acct.estimate(campaignConfig(o.card, area.name, qty, f.need)).then((r) => { if (r.ok) setPrice(r.data); }); }, 350);
     return () => clearTimeout(t);
-  }, [area, qty, o.card]);
+  }, [area, qty, o.card, f.need]);
   const saved = useRef('');
   function saveDraft() {
     const email = f.email.trim();
@@ -210,9 +206,9 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
     if (missing.length) return;
     setBusy(true);
     const r = await acct.lead({ kind: 'slot_request', hold: hold?.token, area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
-      config: { tab: 'Distribution', areas: area ? [area.name] : [], distQuantity: qty, frequency: Object.keys(o.card.freq_mult)[0] },
+      config: campaignConfig(o.card, area?.name ?? '', qty, f.need),
       landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, referral: f.referral.trim().toUpperCase() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
-      message: [f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer in the app.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
+      message: [f.need === 'delivery' ? 'Delivery only: brings printed pieces.' : f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer in the app.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
       service: o.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent });
     setBusy(false);
     if (r.ok && r.data.token) { success(); go(`/my-request/${r.data.token}?sent=1`); } else setSaid({ kind: 'bad', text: r.ok ? 'We could not send that just now. Try again in a moment.' : r.error });
@@ -228,9 +224,11 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
         <Availability o={o} area={area} run={run} industry={f.industry} who={f} hold={hold} onPick={(a, r) => setF((p) => ({ ...p, area: a, run: r }))} />
         <Field label="How many doors" value={f.quantity} onChangeText={(v) => set('quantity')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
       </Step>
-      <Step n={2} title="Your piece" lead="No artwork yet is fine. You approve a proof before we print.">
+      <Step n={2} title="Your piece" lead={f.need === 'delivery' ? 'Send us the printed pieces before the run date.' : 'No artwork yet is fine. You approve a proof before we print.'}>
+        <Chips label="What do you need" value={f.need} onChange={set('need')} options={[{ id: 'both', label: 'Print and deliver' }, { id: 'delivery', label: 'Delivery only, I have the pieces' }]} />
+        <TextLink onPress={() => go('/#calculator')}>Printing only? Price it in the calculator</TextLink>
         <Chips label="Slot type" value={f.slot} onChange={set('slot')} options={o.slot_types.map((t) => ({ id: t.id, label: t.name }))} />
-        <Chips label="Artwork" value={f.artwork} onChange={set('artwork')} options={[{ id: 'ready', label: 'I have print-ready artwork' }, { id: 'help', label: 'I need help with design' }, { id: 'self', label: 'I will make it with your designer' }]} />
+        {f.need === 'both' ? <Chips label="Artwork" value={f.artwork} onChange={set('artwork')} options={[{ id: 'ready', label: 'I have print-ready artwork' }, { id: 'help', label: 'I need help with design' }, { id: 'self', label: 'I will make it with your designer' }]} /> : null}
         <Check label="Add a campaign landing page for the QR code on my piece." value={f.landing} onChange={set('landing')} />
         {extras ? (<>
           <Chips label="How many months" value={f.months} onChange={set('months')} options={months.map((n) => ({ id: String(n), label: n === 1 ? 'One run' : `${n} months, one run a month` }))} />
@@ -258,8 +256,8 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
         <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>{run ? runLabel(run) : area ? 'Pick a run date' : 'Pick an area to see dates'}</Text>
         {price && area ? (<>
           <Text style={{ color: brandInk.onDark, fontSize: 34, fontWeight: '700', marginTop: space.s }}>{dollars(price.total)}</Text>
-          <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>{`Estimate, printed and delivered. Printing ${dollars(price.printPrice)}, delivery ${dollars(price.distPrice)}${price.bundleDiscount > 0 ? `, bundle discount -${dollars(price.bundleDiscount)}` : ''}.`}</Text>
-          <Text style={{ color: brandInk.onDark2, fontSize: type.small, lineHeight: 18 }}>{`4 x 9 inch, full colour, both sides. ${o.estimate_note}`}</Text>
+          <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>{f.need === 'delivery' ? 'Estimate, delivery only.' : `Estimate, printed and delivered. Printing ${dollars(price.printPrice)}, delivery ${dollars(price.distPrice)}${price.bundleDiscount > 0 ? `, bundle discount -${dollars(price.bundleDiscount)}` : ''}.`}</Text>
+          <Text style={{ color: brandInk.onDark2, fontSize: type.small, lineHeight: 18 }}>{`${f.need === 'both' ? '4 x 9 inch, full colour, both sides. ' : ''}${o.estimate_note}`}</Text>
         </>) : <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>Pick an area and a number of doors to see a price.</Text>}
       </View>
       {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">Still needed:</Note>{missing.map((m) => <P key={m} quiet>{`• ${m}`}</P>)}</View> : null}

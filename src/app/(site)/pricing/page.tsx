@@ -10,8 +10,8 @@ import { setting } from '@/lib/site-types'
 import { siteData } from '@/server/site'
 
 const PATH = '/pricing'
-export const metadata = meta({ title: 'Door Hanger and Flyer Pricing', path: PATH,
-  description: 'Current AdRunners prices for door hanger printing and door-to-door distribution in the GTA, by size, quantity and area, with the bundle discount.' })
+export const metadata = meta({ title: 'Flyer and Door Hanger Distribution Cost, GTA', path: PATH,
+  description: 'What flyer and door hanger distribution costs in the GTA per door and per 1,000, with printing prices by size and quantity and the bundle discount.' })
 
 
 // Every number on this page is read from the rate card, the same rows the calculator and the staff quote use.

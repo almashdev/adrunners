@@ -28,6 +28,22 @@ create temp table bk as select pg_temp.req('rp1@example.test', 'roofing', (selec
 select test.throws('an empty run cannot go to print', format($$select pg_temp.d('rp_ops', 'ops_do', 'run_move', '{"id": "%s", "to": "printing"}')$$, (select id from r1)), 'Nothing is booked');
 select test.ok('and the page does not offer it', not (pg_temp.d('rp_ops', 'staff_read', 'run', jsonb_build_object('id', (select id from r1))) -> 'next') ? 'printing');
 update app.slot_booking set status = 'booked' where id in ((select a from bk), (select b from bk), (select c from bk));
+-- a customer who brings printed pieces is never asked for artwork (0104)
+select test.eq('artwork To dos only where we print', (select count(*) from app.todo where kind = 'artwork_missing' and done_at is null and subject_id in ((select a from bk), (select b from bk), (select c from bk))), 2::bigint);
+create temp table own_days as select value from app.setting where key = 'artwork_deadline_days';
+update app.setting set value = '400' where key = 'artwork_deadline_days';
+select app.job_booking_followups();
+update app.setting set value = (select value from own_days) where key = 'artwork_deadline_days';
+select test.ok('the artwork reminder goes to who we print for', (select artwork_reminded_at is not null from app.slot_booking where id = (select a from bk)));
+select test.ok('and not to who brings the pieces', (select artwork_reminded_at is null from app.slot_booking where id = (select c from bk)));
+select test.ok('Book the next run keeps delivery only', (app.request_again((select public_token from app.slot_booking where id = (select c from bk))) ->> 'own_prints')::boolean);
+select test.ok('and printing', not (app.request_again((select public_token from app.slot_booking where id = (select a from bk))) ->> 'own_prints')::boolean);
+select test.ok('their page knows it', (app.my_request((select public_token from app.slot_booking where id = (select c from bk))) ->> 'own_prints')::boolean);
+do $$ declare v text; begin
+  begin update app.slot_booking set status = 'artwork_ok' where id = (select c from bk) returning status into v; raise exception 'undo'; exception when raise_exception then null; end;
+  perform test.eq('their pieces can be marked as here without a file', v, 'artwork_ok');
+end $$;
+select test.throws('a slot we print still needs its artwork', format($$update app.slot_booking set status = 'artwork_ok' where id = '%s'$$, (select a from bk)), 'Add the artwork before');
 select test.ok('a booked run offers it', (pg_temp.d('rp_ops', 'staff_read', 'run', jsonb_build_object('id', (select id from r1))) -> 'next') ? 'printing');
 select test.throws('open proofs are named', format($$select pg_temp.d('rp_ops', 'ops_do', 'run_move', '{"id": "%s", "to": "printing"}')$$, (select id from r1)), 'No approved proof yet for AR-');
 select test.eq('a slot that brings its own prints needs no proof', cardinality(app.run_unready((select id from r1))), 2);

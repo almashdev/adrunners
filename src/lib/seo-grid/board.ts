@@ -23,7 +23,7 @@ const ownBlocks = (industry: { name: string; blurb: string; tips: string[] } | n
   if (industry) out.push({ id: 'industry', heading: `${industry.name}: what works`, icon: 'sparkle', paras: [industry.blurb, ...industry.tips] });
   out.push({ id: 'services', heading: 'Print only, distribution only, or both', icon: 'box', paras: ['Choose what AdRunners does for you. Each service says who prints and who places the pieces.'],
     table: { head: ['Service', 'AdRunners does', 'You do'], rows: SERVICES.map((s) => [s.name, s.facts.find(([k]) => k === 'AdRunners does')?.[1] ?? '', s.facts.find(([k]) => k === 'You do')?.[1] ?? '']) } });
-  out.push({ id: 'formats', heading: 'Door hanger, door jamb, flyer or direct mail', icon: 'tag', paras: ['How each format reaches a household.'],
+  out.push({ id: 'formats', heading: 'Door hanger or flyer', icon: 'tag', paras: ['How each format reaches a household.'],
     table: { head: ['Format', 'Placed', 'Seen by'], rows: FORMATS.map((f, i) => [f.name, factsOf(FORMATS, 'Placed')[i]!, factsOf(FORMATS, 'Seen by')[i]!]) } });
   out.push({ id: 'papers', heading: 'Paper and sizes', icon: 'palette', paras: ['The paper stocks and card sizes on the rate card.'],
     table: { head: ['Choice', 'Detail'], rows: [...PAPERS.filter((p) => p.blurb).map((p) => [p.name, p.blurb]), ...SIZES.filter((s) => s.blurb).map((s) => [s.name, s.blurb])] } });

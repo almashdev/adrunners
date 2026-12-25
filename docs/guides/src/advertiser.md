@@ -10,7 +10,7 @@ sort: 10
 
 1. On the home page, choose **Your area** and **Your industry**. You see the next run, the slots left and a price. Press **Request this slot** and the form opens with both filled in.
 2. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry or a full run shows other open dates, free areas nearby and the waitlist.
-3. **Your piece**: choose the **Slot type** and say whether your artwork is ready.
+3. **Your piece**: choose the **Slot type**, then **Print and deliver** or **Delivery only, I have the pieces**. When we print, say whether your artwork is ready.
 4. **Who do we reply to**: fill in **Your name**, **Business name** and **Email**. The box beside the form shows your run and the estimate as you go.
 5. Press **Send slot request**. We reply within one business day, and your confirmation email has a link to follow your request.
 
@@ -59,7 +59,7 @@ sort: 10
 
 1. In your account, open the request and press **Upload artwork**.
 2. Upload a PDF, or a PNG or JPEG at print size. A file that is too small is refused with the exact size needed.
-3. Send it by the artwork due date in your booking email. If it is missing close to the date, we email and text you once.
+3. Send it by the artwork due date in your booking email. When you bring printed pieces there is no artwork to send: bring the pieces by the date on your request. If it is missing close to the date, we email and text you once.
 
 ## Approve your proof {#proof}
 > blurb: Nothing is printed until you say yes.

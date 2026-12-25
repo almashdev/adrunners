@@ -30,7 +30,7 @@ describe('SEO grid (REQ-071)', () => {
     expect(get(`/compare/areas/${t.slug}/vs/${n.slug}`)).not.toBeNull(); expect(get(`/compare/areas/${t.slug}/vs/canada-ontario-ottawa`)).toBeNull();
   });
   it('counts addresses by arithmetic and every sitemap address resolves as indexable', () => {
-    const a = addressable(ADRUNNERS); expect(a.total).toBeGreaterThan(1_000_000_000); expect(a.total).toBeLessThan(5_000_000_000); expect(coreFiles(ADRUNNERS)).toBe(Math.ceil(coreCount(ADRUNNERS) / CORE_FILE));
+    const a = addressable(ADRUNNERS); expect(a.total).toBeGreaterThan(500_000_000); expect(a.total).toBeLessThan(5_000_000_000); expect(coreFiles(ADRUNNERS)).toBe(Math.ceil(coreCount(ADRUNNERS) / CORE_FILE));
     for (const i of [0, 1, coreCount(ADRUNNERS) - 1, 123_456]) { const r = get(coreUrl(ADRUNNERS, i)); expect(r, coreUrl(ADRUNNERS, i)).not.toBeNull(); expect(r!.index, coreUrl(ADRUNNERS, i)).toBe(true); }
   });
   it('keeps sampled pages within the SEO rules, positive and free of dashes', () => {
@@ -44,14 +44,27 @@ describe('SEO grid (REQ-071)', () => {
       expect(negativeHits(JSON.stringify([g.lead, g.sections, g.faqs])), path).toEqual([]); expect(new RegExp(String.fromCharCode(91, 0x2014, 0x2013, 93)).test(JSON.stringify(g)), `${path} dash`).toBe(false);
     }
   });
+  it('sells only what the rate card has: no door jamb or direct mail pages (almash REQ-012)', () => {
+    for (const p of ['/campaign/restaurants/door-jamb', '/campaign/roofing/direct-mail/print-only']) expect(get(p), p).toBeNull();
+  });
+  it('has a page for printing only, delivery only and both, for each product and place (almash REQ-012)', () => {
+    expect(get('/services/print-only')?.page.h1).toBe('Door hanger and flyer printing');
+    expect(get('/services/print-only')?.page.cta.href).toBe('/#calculator'); expect(get('/services/distribution-only/flyers')?.page.cta.href).toBe('/request?need=delivery'); expect(get('/services/print-and-distribution')?.page.cta.href).toBe('/request');
+    const f = get('/services/print-only/flyers/in/canada-ontario-toronto'); expect(f?.index).toBe(true); expect(f?.page.h1).toBe('Flyer printing in Toronto, Ontario');
+    expect(get('/services/distribution-only/door-hangers')?.page.h1).toBe('Door hanger delivery'); expect(get('/services/print-and-distribution/flyers')?.page.h1).toBe('Flyer printing and delivery');
+  });
+  it('never says coming soon inside the area we deliver to (almash REQ-012)', () => {
+    for (const p of ['canada-ontario-toronto', 'canada-ontario-etobicoke', 'canada-ontario-south-parkdale', 'canada-ontario-etobicoke-west-mall', 'canada-ontario-centennial-scarborough', 'canada-ontario-bayview-village', 'canada-ontario-newtonbrook-west', 'canada-ontario-keswick', 'canada-ontario-georgetown', 'canada-ontario-bowmanville']) { const r = get(`/advertise/flyers/in/${p}`); expect(r, p).not.toBeNull(); expect(r!.page.lead, p).not.toMatch(/coming soon/); }
+    for (const p of ['canada-ontario-parkdale', 'canada-ontario-hamilton', 'canada-ontario-barrie', 'canada-ontario-ottawa']) expect(get(`/advertise/flyers/in/${p}`)?.page.lead, p).toMatch(/coming soon/);
+  });
   it('builds the campaign family: industry synonyms, services, scope, layout, depth gate (REQ-025)', () => {
-    const a = get('/campaign/restaurants/door-jamb/print-only'); expect(a?.index).toBe(true);
-    expect(a?.page.h1).toMatch(/restaurant door jamb, print only/i); expect(JSON.stringify(a?.page.sections)).toMatch(/hands them back/);
-    expect(get('/campaign/pizzeria/doorjamb/distribution-only')?.index).toBe(false);
-    const syn = get('/campaign/pizzeria/door-jam/distribution-only'); expect(syn?.index).toBe(false); expect(syn?.page.canonical).toBe('/campaign/restaurants/door-jamb/distribution-only');
+    const a = get('/campaign/restaurants/door-hangers/print-only'); expect(a?.index).toBe(true);
+    expect(a?.page.h1).toMatch(/restaurant door hangers, print only/i); expect(JSON.stringify(a?.page.sections)).toMatch(/hands them back/);
+    expect(get('/campaign/pizzeria/leaflets/distribution-only')?.index).toBe(false);
+    const syn = get('/campaign/pizzeria/handbills/distribution-only'); expect(syn?.index).toBe(false); expect(syn?.page.canonical).toBe('/campaign/restaurants/flyers/distribution-only');
     expect(JSON.stringify(syn?.page.sections)).toMatch(/already printed/);
-    expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign')).not.toBeNull(); expect(get('/campaign/roofing/direct-mail/print-and-distribution/full-campaign/full-sheet-both-sides')).toBeNull();
-    expect(get('/campaign/roofing/direct-mail/nope')).toBeNull();
+    expect(get('/campaign/roofing/flyers/print-and-distribution/full-campaign')).not.toBeNull(); expect(get('/campaign/roofing/flyers/print-and-distribution/full-campaign/full-sheet-both-sides')).toBeNull();
+    expect(get('/campaign/roofing/flyers/nope')).toBeNull();
     expect(get('/campaign/roofing/flyers/print-only/for/gyms')).toBeNull();
     // scope is a page level again (5B cap); layout stays data
     expect(get(`/campaign/roofing/flyers/print-only/in/canada-ontario-toronto`)?.index).toBe(true);
@@ -66,7 +79,7 @@ describe('SEO grid (REQ-071)', () => {
         if (!base.startsWith('/campaign/')) continue; const u = `${base}/in/${slug}`;
         const g = get(u)!.page; n++; expect(seen.has(g.title), `${u} title`).toBe(false); expect(desc.has(g.description), `${u} description`).toBe(false); seen.add(g.title); desc.add(g.description);
       }
-      expect(n).toBeGreaterThan(600);
+      expect(n).toBeGreaterThan(300);
     }
   });
   it('shows only real data cards on a page (REQ-081/082)', () => {

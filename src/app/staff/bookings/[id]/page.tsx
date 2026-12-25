@@ -196,7 +196,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <Live topics={['bookings', 'runs']} />
       <p className="mb-2 text-sm"><Link href="/staff/bookings" className="text-brand-dark underline underline-offset-2">All slot requests</Link></p>
       <div className="mb-4"><h1 className="font-display text-2xl font-extrabold tracking-tight text-black">Slot request {b.number}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} /><span>Artwork</span><Badge status={b.artwork_status} /></p></div>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} />{b.config.tab === 'Distribution' ? <span>Brings printed pieces</span> : <><span>Artwork</span><Badge status={b.artwork_status} /></>}</p></div>
       <Timeline steps={bookingSteps(b)} cancelled={b.status === 'cancelled'} />
       <section aria-labelledby="next-step" data-testid="next-action" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-brand-dark bg-white p-4">
         <div className="min-w-0"><h2 id="next-step" className="font-display text-lg font-bold text-black">{next.title}</h2><p className="text-sm text-mid">{next.detail}</p></div>

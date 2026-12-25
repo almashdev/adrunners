@@ -12,7 +12,7 @@ export const metadata = meta({ title: 'Design Your Own Door Hanger, Free', path:
 // Works without an account. Signed in, the requests that still need artwork are offered as places to put the design.
 export default async function DesignPage() {
   const account = await currentAccount().catch(() => null)
-  const open: OpenRequest[] = (account?.bookings ?? []).filter((b) => b.artwork_status !== 'approved' && !['printed', 'delivered', 'cancelled'].includes(b.status)).map((b) => ({ number: b.number, token: b.token, area: b.area }))
+  const open: OpenRequest[] = (account?.bookings ?? []).filter((b) => !b.own_prints && b.artwork_status !== 'approved' && !['printed', 'delivered', 'cancelled'].includes(b.status)).map((b) => ({ number: b.number, token: b.token, area: b.area }))
   return (
     <main>
       <Navbar />

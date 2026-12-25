@@ -22,7 +22,7 @@ interface Money { quote_cents: number | null; tax_cents: number | null; quote_no
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
-  area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
+  area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string }; steps: Array<{ id: string; label: string; state: 'done' | 'now' | 'next'; at: string | null }>; suggested: { cents: number; basis: string } | null
   assignee_staff_id?: string | null; salesperson?: string | null; via_page?: string | null; sellers?: Array<{ id: string; name: string }> }
@@ -84,7 +84,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
   return (
     <View style={{ gap: space.m }}>
       <Panel title={`${b.number}${b.business_name ? `, ${b.business_name}` : ''}`}>
-        <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}><StaffBadge status={b.status} /><StaffBadge status={b.artwork_status} /></View>
+        <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}><StaffBadge status={b.status} />{b.config.tab === 'Distribution' ? <P quiet>Brings printed pieces</P> : <StaffBadge status={b.artwork_status} />}</View>
         <Steps steps={b.steps} />
       </Panel>
       <NextStep title={n.title} detail={n.detail}>

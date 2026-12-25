@@ -13,6 +13,7 @@ const site: SiteData = { settings: { dist_base_cents_per_door: 8 }, slot_types: 
   areas: [{ slug: 'oakville', name: 'Oakville', icon: null, headline: '', intro: '', meta_title: '', meta_description: '', dist_mult: 1.05, households: null, updated_at: '', runs: [], near: [], map: null }] };
 
 type Over = Partial<Omit<BookingFacts, 'money'>> & { money?: Partial<BookingFacts['money']> };
+const PRINT = { tab: 'Bundle Both', distQuantity: 2500, areas: ['Oakville'], frequency: 'One-Time' };
 const booking = (o: Over = {}): BookingFacts => ({ id: 'b', status: 'requested', created_at: '2026-12-01T10:00:00Z', run_id: 'r', run_date: '2027-01-15', artwork_status: 'missing', area: 'Oakville', industry_id: 'dental', quantity: 2500, estimate_cents: 43700,
   config: { tab: 'Distribution', distQuantity: 2500, areas: ['Oakville'], frequency: 'One-Time' }, next: [], history: [], ...o,
   money: { quote_cents: null, quote_expires_at: null, paid_cents: 0, balance_cents: 0, proof_status: 'none', changes: [], ...o.money } });
@@ -20,7 +21,7 @@ const now = new Date('2026-12-10T12:00:00Z');
 
 describe('a slot booking', () => {
   it('has one next step at every point', () => {
-    const next = (o: Over) => { const n = bookingNext(booking(o), now); return [n.title, n.tab ?? n.to ?? n.url ?? null]; };
+    const next = (o: Over) => { const n = bookingNext(booking({ config: PRINT, ...o }), now); return [n.title, n.tab ?? n.to ?? n.url ?? null]; };
     expect(next({ run_id: null })).toEqual(['Pick the run', 'run']);
     expect(next({})).toEqual(['Send the quote', 'money']);
     expect(next({ status: 'quoted', money: { quote_expires_at: '2026-12-20T00:00:00Z' } })).toEqual(['Waiting for them to pay', 'money']);
@@ -33,6 +34,10 @@ describe('a slot booking', () => {
     expect(next({ status: 'printed', run_status: 'out' })).toEqual(['Mark it as delivered', 'delivered']);
     expect(next({ status: 'delivered' })).toEqual(['Delivered', null]);
     expect(next({ status: 'booked', money: { changes: [{ status: 'waiting', what: 'Move' }] } })).toEqual(['Answer the change they asked for', 'run']);
+  });
+  it('asks a customer who brings printed pieces for the pieces, never for artwork', () => {
+    expect(bookingNext(booking({ status: 'booked' }), now)).toMatchObject({ title: 'Take in their pieces', to: 'artwork_ok' });
+    expect(bookingNext(booking({ status: 'artwork_ok' }), now)).toMatchObject({ title: 'Ready for the run' });
   });
   it('shows the steps reached and stops a cancelled one where it was', () => {
     const steps = bookingSteps(booking({ status: 'booked', history: [{ at: '2026-12-02T10:00:00Z', to: 'quoted' }, { at: '2026-12-03T10:00:00Z', to: 'booked' }] }));

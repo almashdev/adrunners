@@ -35,6 +35,8 @@ export function bookingNext(b: BookingFacts, now = new Date()): NextAction {
     return m.paid_cents > 0 ? { title: 'Collect the rest', detail: 'A part is paid. The slot books itself when the rest is in.', label: 'See the payment', tab: 'money' }
       : { title: 'Waiting for them to pay', detail: 'The slot books itself when the payment arrives. A call often helps.', label: 'See the quote', tab: 'money' }
   }
+  const own = b.config.tab === 'Distribution' // they bring printed pieces: no artwork and no proof
+  if (b.status === 'booked' && own) return { title: 'Take in their pieces', detail: 'They bring printed pieces. Count them when they arrive, then press the button.', label: 'Their pieces are here', to: 'artwork_ok' }
   if (b.status === 'booked') {
     if (b.artwork_status === 'missing') return { title: 'Get the artwork', detail: 'Upload the file, or note where it is.', label: 'Add the artwork', tab: 'artwork' }
     if (m.proof_status === 'none') return { title: 'Send the proof', detail: 'They check it and approve it online.', label: 'Open the proof', tab: 'artwork' }
@@ -43,6 +45,7 @@ export function bookingNext(b: BookingFacts, now = new Date()): NextAction {
     return { title: 'Approve the artwork', detail: 'The proof is approved. Pass it on to print.', label: 'Approve artwork', to: 'artwork_ok' }
   }
   const run = b.run_id ? `/staff/runs/${b.run_id}` : undefined
+  if (b.status === 'artwork_ok' && own) return { title: 'Ready for the run', detail: 'Their pieces are here. Mark the slot as printed when it is packed for the run.', label: 'Open the run', url: run }
   if (b.status === 'artwork_ok') return { title: 'Ready to print', detail: 'It goes to the printer with its run.', label: 'Open the run', url: run }
   if (b.status === 'printed') return b.run_status === 'out' || b.run_status === 'done' ? { title: 'Mark it as delivered', detail: 'The run is out. Close the slot when its doors are done.', label: 'Mark as delivered', to: 'delivered' }
     : { title: 'Printed, waiting for its run', detail: 'It goes out on the run date.', label: 'Open the run', url: run }

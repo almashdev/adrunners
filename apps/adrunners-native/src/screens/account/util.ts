@@ -1,3 +1,4 @@
+import type { EstimateConfig } from './api.ts';
 // REQ-094 account area: pure helpers (no React Native import), tested in util.test.ts.
 
 /** The query of a site path as a map: "/auth/confirm?t=abc&k=signup" -> { t: 'abc', k: 'signup' }. */
@@ -47,6 +48,9 @@ export const payLinkOf = (v: string): string | null => (/^[A-Za-z0-9_-]{20,64}$/
 
 /** Status words of the site's account page. */
 export const STATUS_WORDS: Record<string, string> = { requested: 'Received. We are on it.', quoted: 'Quote ready. Pay to book.', booked: 'Paid and booked on the run.', artwork_ok: 'Artwork approved.', printed: 'Printed.', delivered: 'Delivered.', cancelled: 'Cancelled.' };
+/** The same words for a customer who brings printed pieces: there is no artwork to approve and nothing for us to print. */
+const OWN_WORDS: Record<string, string> = { artwork_ok: 'Your pieces are here.', printed: 'Packed for the run.' };
+export const statusWords = (b: { status: string; own_prints: boolean }): string => (b.own_prints && OWN_WORDS[b.status]) || STATUS_WORDS[b.status] || b.status;
 export const ARTWORK_WORDS: Record<string, string> = { missing: 'Not received yet', received: 'Received, being checked', approved: 'Approved' };
 export const PROOF_WORDS: Record<string, string> = { none: 'Not sent yet', sent: 'Ready for you to check', approved: 'Approved', changes: 'Changes asked, a new proof is coming' };
 export const CHANGE_WORDS: Record<string, string> = { waiting: 'With our team', approved: 'Done', declined: 'Not possible' };
@@ -64,3 +68,12 @@ export const fileSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 /** "Nov 3, 2026" or "Nov 3, 2026 to Nov 5, 2026". */
 export const spanWords = (from: string, to: string): string => (from === to ? day(from) : `${day(from)} to ${day(to)}`);
+
+export type Need = 'both' | 'delivery';
+type Card = { print_base: Record<string, number>; color_mult: Record<string, number>; sides_mult: Record<string, number>; paper_add: Record<string, number>; freq_mult: Record<string, number> };
+const pickOf = (m: Record<string, number>, want: string) => (want in m ? want : Object.keys(m)[0] ?? '');
+/** The website's campaign (src/features/request/quick.ts): the price shown and the request sent use this one configuration. */
+export function campaignConfig(c: Card, area: string, qty: number, need: Need): EstimateConfig {
+  const delivery = { distQuantity: qty, areas: area ? [area] : [], frequency: pickOf(c.freq_mult, 'One-Time') };
+  return need === 'delivery' ? { tab: 'Distribution', ...delivery } : { tab: 'Bundle Both', size: pickOf(c.print_base, '4x9'), color: pickOf(c.color_mult, 'Full Colour'), sides: pickOf(c.sides_mult, 'Double Sided'), paper: pickOf(c.paper_add, 'Standard'), printQuantity: qty, ...delivery };
+}

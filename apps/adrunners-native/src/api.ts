@@ -7,7 +7,7 @@ export const API_VERSION = 1;
 export type { Answer, ApiError };
 
 export interface Me { id: string; name: string | null; email: string; business_name: string | null; quotes_open: number; artwork_missing: number; bookings: number }
-export interface Booking { number: string; status: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; proof_status: string;
+export interface Booking { number: string; status: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; own_prints: boolean; proof_status: string;
   quote_cents: number | null; tax_cents: number | null; total_cents: number | null; paid: boolean; balance_cents: number; quote_open: boolean; files: number; campaign: string | null; created_at: string; url: string }
 export interface Update { code: string; title: string; number: string | null; at: string }
 export interface ChoiceView { profile: { cadence: 'instant' | 'daily' | 'weekly'; quiet_on: boolean; quiet_from: number; quiet_until: number };

@@ -3,7 +3,7 @@ import type { MenuItem } from '@almash/kit/site-menu';
 
 export const MENU: MenuItem[] = [
   { label: 'Advertise', href: '/advertise', allLabel: 'Advertise with us', children: [
-    { label: 'Door hanger distribution', href: '/distribution' }, { label: 'Campaigns', href: '/campaign' },
+    { label: 'Door hanger and flyer delivery', href: '/distribution' }, { label: 'Printing, delivery or both', href: '/services' }, { label: 'Campaigns', href: '/campaign' },
     { label: 'Pricing', href: '/pricing' }, { label: 'Bundles', href: '/bundles' }, { label: 'Design your hanger', href: '/design' }, { label: 'Request a campaign', href: '/request' },
   ] },
   { label: 'How it works', href: '/how-it-works' },

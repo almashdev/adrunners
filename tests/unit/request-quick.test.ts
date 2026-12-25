@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { campaignEstimate, nextRun, requestHref } from '@/features/request/quick'
+import { campaignConfig, campaignEstimate, nextRun, requestHref } from '@/features/request/quick'
+import { campaignConfig as appConfig } from '../../apps/adrunners-native/src/screens/account/util'
 import { breakEven } from '@/features/site/home-copy'
 import { estimate, rateCard } from '@/lib/pricing'
 import type { SiteArea, SiteData } from '@/lib/site-types'
@@ -17,6 +18,14 @@ describe('the quick start', () => {
   it('carries the choices to the request form and drops the empty ones', () => {
     expect(requestHref({ area: 'oakville', run: 'b', industry: 'dental', qty: 2500 })).toBe('/request?area=oakville&run=b&industry=dental&qty=2500')
     expect(requestHref({ area: '', run: undefined })).toBe('/request')
+  })
+  it('says who prints: the print desk skips a "Distribution" slot, so only delivery only may send it (0094)', () => {
+    const card = rateCard(site)
+    expect(campaignConfig(card, 'Oakville', 2500)).toMatchObject({ tab: 'Bundle Both', size: '4x9', printQuantity: 2500, distQuantity: 2500 })
+    const own = campaignConfig(card, 'Oakville', 2500, 'delivery'); expect(own).toEqual({ tab: 'Distribution', distQuantity: 2500, areas: ['Oakville'], frequency: 'One-Time' })
+    const e = campaignEstimate(card, 'Oakville', 2500, 'delivery'); expect(e.printPrice).toBe(0); expect(e.total).toBe(e.distPrice)
+    // the app builds the same configuration
+    for (const need of ['both', 'delivery'] as const) expect(appConfig(card, 'Oakville', 2500, need)).toEqual(campaignConfig(card, 'Oakville', 2500, need))
   })
   it('quotes the same sum as the calculator: print and delivery less the bundle discount', () => {
     const card = rateCard(site), e = campaignEstimate(card, 'Oakville', 2500)

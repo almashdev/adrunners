@@ -16,7 +16,7 @@ export interface Changed { message: string; results: PhoneResults | null }
 export interface PublicPage { slug: string; ended: false; business: string; headline: string; offer: string; points: string[]; offer_code: string | null; hours: string | null; phone: string | null; address: string | null; colour: string; logo: string | null; photo: string | null; consent: string | null }
 export interface EndedPage { ended: true; business: string; colour: string; phone: string | null }
 export interface Place { status: 'waiting' | 'offered' | 'claimed' | 'missed' | 'left' | 'closed'; hold_until: string | null; area: string; area_name: string; run_id: string; run_date: string; industry: string; industry_name: string }
-export interface RequestStart { hold: { run_id: string; industry: string; token: string; until: string } | null; area: string; run: string; initial: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone', string>> & { landing?: boolean } }
+export interface RequestStart { hold: { run_id: string; industry: string; token: string; until: string } | null; area: string; run: string; initial: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone' | 'need', string>> & { landing?: boolean } }
 
 export interface Design { v: 1; slot: string; size: string; style: string; industry: string; face: string; main: string; accent: string; business: string; headline: string; offer: string; points: string[]; code: string; fine: string;
   phone: string; web: string; address: string; qr: string; qrLabel: string; back: boolean; backTitle: string; backText: string }

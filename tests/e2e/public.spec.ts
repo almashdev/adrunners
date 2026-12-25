@@ -71,6 +71,8 @@ test.describe('slot request', () => {
     expect(Date.now() - t0).toBeLessThan(6000);
     await staff.close();
     expect(sql(`select count(*) from app.notification_outbox where to_address = '${email}' and code = 'advertiser_request_received'`)).toBe('1');
+    // printed and delivered is what the form quotes, so it is what the print desk and the quote read (0094 own_prints)
+    expect(sql(`select (config ->> 'tab') || '|' || app.own_prints(b)::text from app.slot_booking b where number = '${number}'`)).toBe('Bundle Both|false');
   });
 
   test('a form that cannot send says what is missing and keeps what was typed', async ({ page }) => {
@@ -82,6 +84,14 @@ test.describe('slot request', () => {
     await expect(page.getByTestId('request-form').getByRole('listitem').filter({ hasText: 'Your name' })).toBeVisible();
     await expect(page.getByLabel(/business name/i)).toHaveValue('Kept Bakery');
     await expect(page).toHaveURL(/\/request/);
+  });
+
+  test('delivery only: the price drops the printing and the choice travels in the link', async ({ page }) => {
+    await page.goto('/request?area=oakville&need=delivery');
+    const sum = page.getByTestId('request-summary');
+    await expect(sum).toContainText('Estimate, delivery only'); await expect(sum).not.toContainText('Printing');
+    await page.getByText('Print and deliver', { exact: true }).click();
+    await expect(sum).toContainText('Estimate, printed and delivered'); await expect(sum).toContainText('Printing');
   });
 
   test('a full run cannot be requested, in plain words', async ({ page, request }) => {

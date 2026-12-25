@@ -42,6 +42,18 @@
       ]
     },
     {
+      "title": "Results",
+      "scenes": [
+        {
+          "caption": "Results shows each paid slot of the last 12 months, and the areas and industries with the most scans per 1,000 doors.",
+          "points": [
+            "Use it when you suggest the next run",
+            "The advertiser sees their own scans, visitors and enquiries on their request"
+          ]
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {

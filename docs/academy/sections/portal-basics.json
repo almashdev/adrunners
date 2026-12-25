@@ -41,6 +41,25 @@
       ]
     },
     {
+      "title": "Your agent",
+      "scenes": [
+        {
+          "caption": "Each staff role has an agent. An Admin switches it on or off. Open Agents, write what it should do, and press Ask.",
+          "points": [
+            "It answers people who wait over 10 minutes",
+            "It does simple checks"
+          ]
+        },
+        {
+          "caption": "When an agent cannot finish, a To-do starts with its number (AG-). Open it, decide, then press Done.",
+          "points": [
+            "Refunds, complaints and decisions always come to a person",
+            "Answer in a chat yourself and it is yours from then on"
+          ]
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {
@@ -166,6 +185,16 @@
       "answer": 3,
       "explain": "Mark all as read clears it.",
       "joke": 1
+    },
+    {
+      "prompt": "Who sends a refund: your agent or a person?",
+      "options": [
+        "The agent",
+        "A person",
+        "Whoever is faster"
+      ],
+      "answer": 1,
+      "explain": "An agent hands every refund, complaint and decision to a person."
     }
   ]
 }
