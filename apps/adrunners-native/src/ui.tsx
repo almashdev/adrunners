@@ -119,7 +119,7 @@ export function SwitchRow({ label, detail, value, onChange, disabled, icon }: { 
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: HIT + 4 }}>
       {icon ? <IconDot name={icon} /> : null}
       <View style={{ flex: 1, gap: 2 }}>{typeof label === 'string' ? <Text style={{ color: c.text, fontSize: type.body, lineHeight: 22 }}>{label}</Text> : label}{detail ? <Text style={{ color: c.text2, fontSize: type.small, lineHeight: 18 }}>{detail}</Text> : null}</View>
-      <Switch value={value} disabled={disabled} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={typeof label === 'string' ? label : undefined} trackColor={{ true: c.ink, false: tint(c.text2, 0.35) }} thumbColor={brandInk.onDark} />
+      <Switch value={value} disabled={disabled} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={typeof label === 'string' ? label : undefined} trackColor={{ true: c.ink, false: tint(c.text2, 0.35) }} thumbColor={brandInk.onDark} style={{ alignSelf: 'center' }} />
     </View>
   );
 }

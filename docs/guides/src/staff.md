@@ -233,7 +233,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 > blurb: The next run and what waits for your role.
 
 1. Install the app and sign in. On an iPhone, hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and pick AdRunners. On Android, hold an empty spot, tap Widgets and pick AdRunners.
-2. The widget shows the next run and what waits for your role: late routes, new slot requests, approvals or To dos. Tap a line to open it.
+2. The widget shows the next run and what waits for your role: late routes, new slot requests, approvals or To dos. For Admins and Operations a mark in the corner counts the late routes. Tap a line to open it. On an iPhone, hold the widget, tap Edit Widget and pick **Runs** or **Waiting for you** under Show.
 3. A distributor's widget shows their routes. While a route is open, a card with a clock stands on their Lock Screen and in the Dynamic Island until the route is finished.
 4. Hold the AdRunners icon to go straight to the pages of your role.
 

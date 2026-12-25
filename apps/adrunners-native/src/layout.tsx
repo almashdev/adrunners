@@ -36,9 +36,10 @@ export function useFoldHalf(): 'right' | 'bottom' | null {
 export function Panes({ list, detail, open }: { list: ReactNode; detail: ReactNode; open: boolean }) {
   const { width } = useWide(), taken = useContext(Taken), side = useSafeAreaInsets();
   const two = width >= PANES_AT, mine = listWidth(width);
+  // `width`, not `flexBasis`: React Native keeps the first flexBasis it worked out, so the list was 0 wide after the phone was opened
   return (
     <View style={{ flex: 1, flexDirection: 'row' }}>
-      <View style={{ display: open && !two ? 'none' : 'flex', flexGrow: two ? 0 : 1, flexShrink: two ? 0 : 1, flexBasis: two ? mine + side.left : 0, minWidth: 0 }}>
+      <View style={{ display: open && !two ? 'none' : 'flex', flexGrow: 0, flexShrink: 0, width: two ? mine + side.left : '100%', minWidth: 0 }}>
         <Taken.Provider value={two ? { bar: taken.bar, pane: taken.pane + width - mine } : taken}><SafeAreaInsetsContext.Provider value={two ? { ...side, right: 0 } : side}>{list}</SafeAreaInsetsContext.Provider></Taken.Provider>
       </View>
       <View style={{ display: open || two ? 'flex' : 'none', flex: 1, minWidth: 0 }}>
