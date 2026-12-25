@@ -77,5 +77,8 @@ select pg_temp.patch_fn('app._agent_own(uuid,text,jsonb)'::regprocedure, $o$    
 select pg_temp.patch_fn('app._agent_own(uuid,text,jsonb)'::regprocedure, $o$      v := app.chat_staff_do(p_staff, 'reply', jsonb_build_object('id', v_id, 'body', p ->> 'body'));$o$,
   $n$      if c.status = 'human' and not app._agent_is(c.assigned_to) then update app.chat_conversation set assigned_to = p_staff where id = v_id; end if;
       v := app.chat_staff_do(p_staff, 'reply', jsonb_build_object('id', v_id, 'body', p ->> 'body'));$n$);
+-- A refused giveaway no longer ends the answer: the agent leaves that sentence out and answers the rest.
+select pg_temp.patch_fn('app._agent_figure_error(uuid,text)'::regprocedure, $o$no half price, no discount. Hand back.$o$,
+  $n$no half price, no discount, and never the words costs nothing. Leave that sentence out and answer the rest. Hand back when it is all they ask.$n$);
 
 update app.schema_marker set version = 130, applied_at = now();

@@ -165,6 +165,7 @@ update app.chat_message set at = now() - interval '3 minutes' where conversation
 select test.eq('then Sales has it', pg_temp.waits('chat:' || pg_temp.i('b013')), 'sales');
 delete from app.chat_message where conversation_id = pg_temp.i('b013'); delete from app.chat_conversation where id = pg_temp.i('b013');
 delete from app.chat_message where conversation_id = pg_temp.i('b003') and body = 'Is it ready?';
+select test.ok('a refused giveaway asks for the rest of the answer', app._agent_figure_error(null, 'A quote costs nothing.') like '%Leave that sentence out and answer the rest%');
 
 -- Finance: the fee gets its proof
 update app.agent_item set priority = 5 where role = 'finance';
