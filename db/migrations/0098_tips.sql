@@ -348,7 +348,8 @@ create function app.distributor_portal(p_token text) returns jsonb language plpg
 declare v jsonb := app.distributor_portal_drops(p_token); v_id uuid;
 begin
   if v is null then return null; end if;
-  select id into v_id from app.distributor where link_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex');
+  v_id := (app.distributor_by_token(p_token)).id;   -- the statement link and the key in a route email both open it (0086)
+  if v_id is null then return v || jsonb_build_object('tips', '[]'::jsonb); end if;   -- no id means everyone to distributor_tips_owed
   return v || jsonb_build_object('owed_cents', (v ->> 'owed_cents')::bigint + app.distributor_tips_owed(v_id), 'tips', app.distributor_tips(v_id));
 end $$;
 select pg_temp.patch_fn('app.distributor_view(jsonb)'::regprocedure, $o$        'drops', (select count(*)$o$, $n$        'tips_cents', (select coalesce(sum(amount_cents), 0) from app.tip_share x where x.payout_id = o.id), 'drops', (select count(*)$n$);

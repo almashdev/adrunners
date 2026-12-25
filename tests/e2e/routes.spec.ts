@@ -122,7 +122,6 @@ test('a route from the office to the door and back to the advertiser', async ({ 
   await page.getByRole('button', { name: 'Confirm the route', exact: true }).click();
   await expect(page.getByText(/You gave out this route/)).toBeVisible();
   const here = page.url();
-  await page.goto('about:blank');
   await page.context().clearCookies();
   await staffSignIn(page, 'admin');
   await page.goto(here);

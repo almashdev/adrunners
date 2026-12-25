@@ -1,7 +1,7 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
 import { e164 } from '@almash/kit/comms';
-import { payments } from '@/integrations/payments';
+import { payments, refundSent } from '@/integrations/payments';
 import { parseBankLines } from '@/lib/bank-lines';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
@@ -170,12 +170,17 @@ export async function runRefund(staff: DoorStaff, form: Fields): Promise<ActStat
   };
   const unsure = { ok: false, message: 'The payment provider did not answer, so this refund may have gone out. Press Try the refund again: it is never made twice.' };
   let out: Awaited<ReturnType<ReturnType<typeof payments>['adapter']['refund']>>;
-  try { out = await payments().adapter.refund({ paymentIntentId: r.intent_id ?? null, chargeId: r.charge_id ?? null, amountCents: r.amount_cents ?? 0, idempotencyKey: r.key ?? `refund:${r.ask_id}`, metadata: { reference: r.number ?? '', refund_ask_id: r.ask_id ?? '' } }); }
+  // a second try first looks for the first one at the provider: a used request id can be answered with a refusal
+  const sent = again ? await refundSent(r.intent_id, r.ask_id, r.amount_cents ?? 0) : 'none';
+  const LOOK = { ok: false, message: 'This refund may have gone out the first time. Look at the payment in Airwallex: this page updates by itself when Airwallex reports the refund.' };
+  if (sent === 'unknown') return LOOK;
+  try { out = sent !== 'none' ? sent : await payments().adapter.refund({ paymentIntentId: r.intent_id ?? null, chargeId: r.charge_id ?? null, amountCents: r.amount_cents ?? 0, idempotencyKey: r.key ?? `refund:${r.ask_id}`, metadata: { reference: r.number ?? '', refund_ask_id: r.ask_id ?? '' } }); }
   catch (e) {
     // no answer is not a refusal: the money may be on its way, so the ask stays open and is sent again with the same key. On a
     // second try a refusal made here and not by the provider ("greater than the charge") can mean that the first one went out.
     if (noAnswer(e)) return unsure;
-    if (again && typeof (e as { status?: unknown } | null)?.status !== 'number') return { ok: false, message: 'This refund may have gone out the first time. Look at the payment in Airwallex: this page updates by itself when Airwallex reports the refund.' };
+    const x = e as { status?: unknown; code?: unknown } | null;
+    if (again && (typeof x?.status !== 'number' || x.code === 'duplicate_request')) return LOOK;
     return refused('The payment provider refused it.');
   }
   if (out.status === 'failed' || out.status === 'canceled') return refused(out.failureReason ?? 'The payment provider refused it.');

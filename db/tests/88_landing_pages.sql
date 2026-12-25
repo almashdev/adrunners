@@ -48,8 +48,10 @@ select test.throws('the tick is needed', $$select pg_temp.enq('{"name":"Ann","ph
 select pg_temp.enq('{"name":"Ann Asker","phone":"905 555 0100","email":"Ann@Example.test","message":"Can you come Friday?","consent":true}'), pg_temp.enq('{"name":"Ann Asker","phone":"905 555 0100","consent":true}');
 select test.eq('twice in ten minutes is one enquiry', (select count(*) from app.landing_enquiry where booking_id = (select id from bk)), 1::bigint);
 select test.eq('the advertiser gets it by email', (select x ->> 'to' from jsonb_array_elements(app.notices_due(200)) x where x ->> 'code' = 'advertiser_landing_enquiry'), 'page88@example.test');
-select pg_temp.do('save', '{"notify_email":"desk88@example.test"}'), pg_temp.enq('{"name":"Bo","phone":"905 555 0111","consent":true}');
-select test.ok('or at the address on the page', (select count(*) = 1 from jsonb_array_elements(app.notices_due(200)) x where x ->> 'to' = 'desk88@example.test'));
+select pg_temp.do('save', '{"notify_email":"desk88@example.test"}');
+select test.eq('a new address waits for a check like new words do', (select (live ->> 'notify_email') || ' ' || (app.landing_json(booking_id) ->> 'waiting') from app.landing_page where booking_id = (select id from bk)), 'page88@example.test true');
+select pg_temp.st('publish'), pg_temp.enq('{"name":"Bo","phone":"905 555 0111","consent":true}');
+select test.ok('a checked one gets them', (select count(*) = 1 from jsonb_array_elements(app.notices_due(200)) x where x ->> 'to' = 'desk88@example.test'));
 select test.eq('and sees them in the list', (select jsonb_array_length(app.my_results((select public_token from bk)) -> 'enquiries')), 2);
 select test.eq('staff see the count, not the people', (select (x -> 'results' ->> 'enquiries') || ' ' || jsonb_array_length(x -> 'enquiries') from app.booking_results((select id from bk), true) x), '2 0');
 select app.landing_tap((select slug from sl), 'call', 'phone', repeat('b', 32)), app.landing_tap((select slug from sl), 'enquiry', 'phone', repeat('b', 32));

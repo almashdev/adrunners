@@ -69,6 +69,8 @@ select test.eq('no HST and no income from a tip', (select count(*) from app.jour
 
 -- the distributor's statement and payout
 select test.eq('the statement counts the tip as owed', (app.distributor_portal(rpad('967', 64, '0')) ->> 'owed_cents')::int, 7556);
+create temp table rkey as select app.distributor_key_new(test.id('dist:a')) as t;
+select test.eq('the link in a route email counts this person''s own tips, never everyone''s', (select (v ->> 'owed_cents') || ' ' || jsonb_array_length(v -> 'tips') from rkey, app.distributor_portal(t) v), '7556 1');
 select test.ok('and names the run, never the advertiser', app.distributor_portal(rpad('967', 64, '0')) #>> '{tips,0,area}' = 'Oakville' and position('AR-TP001' in app.distributor_portal(rpad('967', 64, '0'))::text) = 0);
 select test.eq('the staff list too', (select (x ->> 'owed_cents')::int from jsonb_array_elements(pg_temp.d('tp_fin', 'staff_read', 'distributors') -> 'rows') x where x ->> 'id' = test.id('dist:a')::text), 7556);
 select pg_temp.d('tp_fin', 'staff_do', 'distributor_payout_prepare', jsonb_build_object('id', test.id('dist:a')));

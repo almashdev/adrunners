@@ -53,7 +53,8 @@ create function app.landing_ended(l app.landing_page) returns boolean language s
 -- so an advertiser's change to a live page waits for a check while the page stays up as it was.
 create function app.landing_face(l app.landing_page) returns jsonb language sql immutable set search_path = app, pg_temp as $$
   select jsonb_build_object('business', l.business, 'headline', l.headline, 'offer', l.offer, 'points', l.points, 'offer_code', l.offer_code, 'hours', l.hours, 'phone', l.phone, 'address', l.address, 'colour', l.colour,
-    'logo', substring(l.logo_key from '[^/]+$'), 'photo', substring(l.photo_key from '[^/]+$'), 'keys', jsonb_build_array(l.logo_key, l.photo_key)) $$;
+    'logo', substring(l.logo_key from '[^/]+$'), 'photo', substring(l.photo_key from '[^/]+$'), 'keys', jsonb_build_array(l.logo_key, l.photo_key),
+    'notify_email', l.notify_email) $$;   -- never shown (landing_public takes it out), but checked too: enquiries go only to an address staff saw
 create function app.landing_json(p_booking uuid) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
   select jsonb_build_object('slug', l.slug, 'status', l.status, 'ended', app.landing_ended(l), 'checked', l.approved_at is not null, 'waiting', l.status = 'live' and l.live is distinct from app.landing_face(l), 'staff_note', l.staff_note, 'business', l.business, 'headline', l.headline, 'offer', l.offer,
     'points', l.points, 'offer_code', l.offer_code, 'hours', l.hours, 'phone', l.phone, 'address', l.address, 'colour', l.colour, 'notify_email', l.notify_email, 'ends_on', l.ends_on,
@@ -200,7 +201,7 @@ begin
   returning id into v_id;
   perform app.result_hit(v, 'enquiry', p_device, p_visitor);
   perform app.notify('advertiser_landing_enquiry', v, jsonb_strip_nulls(jsonb_build_object('enquirer', v_name, 'enquirer_email', v_email, 'enquirer_phone', v_phone, 'note', left(btrim(p ->> 'message'), 2000),
-    'send_to', (select notify_email from app.landing_page where booking_id = v))), false, 'advertiser', 'enq:' || v_id);
+    'send_to', (select live ->> 'notify_email' from app.landing_page where booking_id = v))), false, 'advertiser', 'enq:' || v_id);
   return jsonb_build_object('ok', true);
 end $$;
 -- an enquiry goes to the address on the page when the advertiser set another one there

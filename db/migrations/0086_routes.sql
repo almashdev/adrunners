@@ -311,7 +311,7 @@ begin
   return jsonb_build_object('mail', app.route_tell(r.id, r.distributor_id, 'distributor_route_back', left(btrim(p_reason), 500), 'rback:' || p_drop));
 end $$;
 -- the distributor records the drop of a route, so the second person is anyone but the one who gave them the route
-select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $o$    update app.distributor_drop set status = 'confirmed'$o$, $n$    if not p_admin and exists (select 1 from app.route r where r.drop_id = x.id and p_staff in (r.offered_by, r.planned_by)) then raise exception 'You gave out this route or changed its doors, so someone else confirms it.' using errcode = '42501'; end if;
+select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $o$    update app.distributor_drop set status = 'confirmed'$o$, $n$    if not p_admin and exists (select 1 from app.route r where r.drop_id = x.id and p_staff in (r.created_by, r.offered_by, r.planned_by)) then raise exception 'You gave out this route or changed its doors, so someone else confirms it.' using errcode = '42501'; end if;
     update app.distributor_drop set status = 'confirmed'$n$);
 select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $o$  return jsonb_build_object('ok', true);$o$,
   $n$  return jsonb_build_object('ok', true) || app.route_drop_changed(x.id, p ->> 'what', p ->> 'reason', p_staff);$n$);

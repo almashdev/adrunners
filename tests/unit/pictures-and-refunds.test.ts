@@ -1,6 +1,7 @@
 import sharp from 'sharp';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { cleanPicture } from '@/server/picture';
+import { refundSent } from '@/integrations/payments';
 import { noAnswer } from '@/server/staff-act';
 
 describe('a picture is drawn again before it is kept', () => {
@@ -22,5 +23,23 @@ describe('a refund the provider did not answer is unsure, a refused one is refus
   it('tells them apart', () => {
     for (const e of [{ status: 500 }, { status: 503 }, { status: 408 }, { status: 409 }, { status: 429 }, new TypeError('fetch failed'), Object.assign(new Error('x'), { name: 'TimeoutError' })]) expect(noAnswer(e)).toBe(true);
     for (const e of [{ status: 400 }, { status: 422 }, new Error('declined'), null]) expect(noAnswer(e)).toBe(false);
+  });
+});
+
+describe('a second try of a refund looks for the first one', () => {
+  const g = globalThis as unknown as { __adrPayments?: unknown };
+  const at = (refunds: (() => Promise<unknown>) | unknown[]) => { g.__adrPayments = { provider: 'airwallex', adapter: { api: { refunds: async () => (typeof refunds === 'function' ? refunds() : { items: refunds, has_more: false }) } } }; };
+  afterEach(() => { delete g.__adrPayments; });
+  it('found: its answer is recorded, nothing is sent again', async () => {
+    at([{ id: 'rfd_1', amount: 50, status: 'SETTLED', metadata: { refund_ask_id: 'ask' } }]);
+    expect(await refundSent('int_1', 'ask', 5000)).toMatchObject({ id: 'rfd_1', status: 'succeeded', amountCents: 5000 });
+  });
+  it('certainly not there, or not known', async () => {
+    at([{ id: 'rfd_2', amount: 50, status: 'SETTLED', metadata: { refund_ask_id: 'other' } }]);
+    expect(await refundSent('int_1', 'ask', 5000)).toBe('none');
+    at([{ id: 'rfd_3', amount: 50, status: 'RECEIVED' }]);
+    expect(await refundSent('int_1', 'ask', 5000)).toBe('unknown');
+    at(async () => { throw new TypeError('fetch failed'); });
+    expect(await refundSent('int_1', 'ask', 5000)).toBe('unknown');
   });
 });
