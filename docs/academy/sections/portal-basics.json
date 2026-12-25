@@ -76,6 +76,24 @@
       ]
     },
     {
+      "title": "AdRunners on your phone's Home Screen",
+      "scenes": [
+        {
+          "caption": "The phone app has a widget. It shows the next run and what waits for your role. Tap a line to open it.",
+          "points": [
+            "Hold an empty spot on the Home Screen to add it",
+            "Hold the app icon for the pages of your role"
+          ]
+        },
+        {
+          "caption": "A distributor on a route sees a card with a clock on the Lock Screen. It ends when the route is finished.",
+          "points": [
+            "No name, address or amount shows on a Lock Screen"
+          ]
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {

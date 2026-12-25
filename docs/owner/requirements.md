@@ -345,3 +345,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "Make sure you build the agents for every single type of staff, for every single build"
 - Rule: one agent for each of Admin, Sales, Operations and Finance. It works through the staff door, previews every change, and never moves money, access or settings. The Admin agent only prepares. Every agent starts off.
 - Done when: merged, deployed, and each agent passed its academy and finished real work after an Admin switched it on.
+
+### REQ-120 iPhone features in the app: widget, Lock Screen card, icon menu (platform REQ-120)
+- Status: in progress
+- Proof: db/migrations/0114_glance.sql; src/features/mobile/glance-view.ts; apps/adrunners-native/src/glance.ts, src/quick.ts, src/widgets; docs/notifications/map.json
+- Test: db/tests/99_glance.sql; tests/unit/mobile-glance.test.ts; tests/unit/sim-site.test.ts; apps/adrunners-native/src/glance.test.ts; .github/workflows/widget-shots.yml (the Simulator)
+- Asked: Dec 24 2026 (owner, via the coordinator)
+- Owner: "It should be the best version of itself, not just an MVP"
+- Rule: a Lock Screen is public: no name, address or amount on the widget or the card. A tap opens the page it is about.
+- Done when: merged, deployed, and the Simulator pictures show the widget, the card, the Dynamic Island and the icon menu with data.

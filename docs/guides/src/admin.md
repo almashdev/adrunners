@@ -152,4 +152,4 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 | A refund waits under **Approvals** | Approve it if you did not ask for it; the person who asked cannot |
 | An advertiser cannot delete their account | They have a paid run not delivered yet; deliver it or approve a cancellation |
 | Signed copies are not in Documents | File storage is not set on the server; the copies wait and are made once it is |
-| "Card payments are not switched on yet" on the pay page | The Stripe keys are not on the server yet (owner steps) |
+| "Card payments are not switched on yet" on the pay page | The Airwallex keys are not on the server yet (owner steps) |

@@ -136,7 +136,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 2. Pick a view: **Trial balance**, **Profit and loss**, **Balance sheet**, **General ledger**, **GST/HST return** (by CRA line), **Payouts owed** or **Manual entries**. Press **Download CSV** or **Download PDF** to send a view to the accountant.
 3. For what the platform does not post itself (bank fees, bills with no print order, distributor pay, HST paid on bills, a remittance to the CRA), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
 4. A mistake is never edited. Use **Reverse a manual entry** with its entry number, then post the right one.
-5. On the 1st you get last month's statement by email. Check it against the bank and Stripe statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
+5. On the 1st you get last month's statement by email. Check it against the bank and Airwallex statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
 6. A payment that no slot booking claims waits in Unallocated payments until you move it with a manual entry. If an event cannot be posted, a To-do opens for Finance with the reason.
 
 > Watch out: Printing and distribution are booked by the share set in Settings (Payments, accounting). Confirm it with your accountant before the first month is closed.
@@ -225,9 +225,19 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 1. Open **Email choices**. Access, site health and money emails always come. The daily digests and the content plan are yours to switch off.
 2. Choose **At once**, **One email a day** or **One email a week** and press **Save my choices**.
-3. For alerts on this computer or phone, press **Turn on alerts** under **Alerts in this browser** and allow them when the browser asks. A new lead, a payment or a task then shows even with AdRunners closed. Alerts that are not urgent wait until your quiet hours end.
+3. For alerts on this computer or phone, press **Turn on alerts** under **Alerts in this browser** and allow them when the browser asks. A new lead, a missed call, a text, a payment or a task then shows even with AdRunners closed. Alerts that are not urgent wait until your quiet hours end.
 4. Press **Send a test alert** to see one. On an iPhone, add AdRunners to your Home Screen first; the card shows how.
 5. If a box says **Alerts stopped in this browser**, press **Turn on alerts** again. On a shared computer, press **Turn off in this browser** before you sign out.
+
+## AdRunners on your Home and Lock Screen {#widget}
+> blurb: The next run and what waits for your role.
+
+1. Install the app and sign in. On an iPhone, hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and pick AdRunners. On Android, hold an empty spot, tap Widgets and pick AdRunners.
+2. The widget shows the next run and what waits for your role: late routes, new slot requests, approvals or To dos. Tap a line to open it.
+3. A distributor's widget shows their routes. While a route is open, a card with a clock stands on their Lock Screen and in the Dynamic Island until the route is finished.
+4. Hold the AdRunners icon to go straight to the pages of your role.
+
+> Good to know: A Lock Screen is public. The widget and the card show request numbers, counts and days, never a name, an address or an amount.
 
 ## Work your leads {#leads}
 > blurb: Every form on the site in one list.

@@ -112,6 +112,16 @@ sort: 10
 6. Under **Rewards**, add the month and day of your birthday. On that day we send you a $25 credit as a code. Press **Use my credit** to start a slot request with it.
 7. Each request with a price has a **Receipt (PDF)** or **Invoice (PDF)** link. **Download my data** gives you everything we hold about your account in one file.
 
+## AdRunners on your Home and Lock Screen {#widget}
+> blurb: Your next drop without opening the app.
+
+1. Install the app and sign in. On an iPhone, hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and pick AdRunners. On Android, hold an empty spot, tap Widgets and pick AdRunners.
+2. The widget shows your next drop and what needs you: a quote, a proof or missing artwork. Tap it to open your account.
+3. While your run is being delivered, a card with a clock stands on the Lock Screen and in the Dynamic Island. It ends by itself.
+4. Hold the AdRunners icon to go straight to a new request, your slots or the designer.
+
+> Good to know: A Lock Screen is public. The widget and the card show request numbers, counts and days, never a name, an address or an amount.
+
 ## Your QR code {#qr}
 > blurb: Know how many people scanned your piece.
 

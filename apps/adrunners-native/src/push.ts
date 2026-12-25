@@ -1,10 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
-import { getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
+import { getMessaging, getToken, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
 import { api, platform } from './session';
-import { BRAND } from './brand';
-import { alertPath } from './alerts';
 
 // Phone alerts: the site sends through Firebase Cloud Messaging on both platforms (@almash/kit/push; iPhone through
 // APNs with the key in Firebase), so the app registers its FCM token, never the raw APNs one. The topics and quiet hours
@@ -49,16 +47,4 @@ export async function turnOffAlerts(): Promise<void> {
   await SecureStore.deleteItemAsync(YES);
   const t = Device.isDevice ? await fcmToken().catch(() => null) : null;
   await api.pushRemove(t);
-}
-/** A tapped alert opens its page: while the app runs, from the background, or as what started it. */
-export function onAlertTap(open: (path: string) => void): () => void {
-  let last = '';
-  const show = (data: unknown) => { const a = alertPath(data, BRAND.site); if (a && a.key !== last) { last = a.key; open(a.path); } };
-  void getInitialNotification(getMessaging()).then((m) => { if (m) show(m.data); }).catch(() => {});
-  const a = onNotificationOpenedApp(getMessaging(), (m) => show(m.data));
-  const b = Notifications.addNotificationResponseReceivedListener((r) => show(r.notification.request.content.data));
-  // the tap that started the app can come before this runs (iOS hands it to the scene): ask for it too
-  const first = Notifications.getLastNotificationResponse();
-  if (first) { Notifications.clearLastNotificationResponse(); show(first.notification.request.content.data); }
-  return () => { a(); b.remove(); };
 }

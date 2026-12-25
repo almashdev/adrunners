@@ -1,6 +1,10 @@
 // The partner area's API calls (server: src/server/mobile/partner.ts). Pure TypeScript: the transport is the kit's. The investor
 // session token goes in the bearer header; a referral partner or distributor link goes in the body (never in the address).
 import { createClient, type Answer } from '@almash/kit/native-app/api-core';
+import type { GlanceAnswer } from '@almash/kit/native-app/glance';
+
+/** What the widget and the card show, for the person this phone is signed in as. */
+export type GlanceSeen = Exclude<GlanceAnswer, 'out' | null>;
 
 export interface DocItem { id: string; title: string; detail: string; file: 'pdf' | 'link' }
 export interface DocSection { key: string; label: string; items: DocItem[] }
@@ -44,6 +48,8 @@ export function createPartnerApi(base: string, build: number, buildHeader: strin
     routes: (token: string) => open.post<RoutesPage>('/partner/routes', { token }),
     routeStep: (token: string, b: Record<string, string | boolean>) => open.post<RoutesPage>('/partner/routes/do', { ...b, token }),
     routePush: (token: string, push: string, platform: 'ios' | 'android', device: string) => open.post<Record<string, never>>('/partner/push', { token, push, platform, device }),
+    glance: (token: string, b: Record<string, unknown>) => open.post<GlanceSeen>('/partner/glance', { ...b, token }),
+    glanceCard: (token: string, b: Record<string, unknown>) => open.post<unknown>('/partner/glance/card', { ...b, token }),
     saveBank: (token: string, b: { holder: string; institution_no: string; transit_no: string; account_no: string }) => open.post<Record<string, never>>('/partner/distributor/bank', { token, ...b })
   };
 }

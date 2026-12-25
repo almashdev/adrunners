@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, AppState, Image, Text, View } from 'react-native';
+import { glance } from '../../glance';
 import { go } from '../../nav';
 import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Pressy, Screen, success, useTheme } from '../../ui';
 import { radius, space, type } from '../../theme';
@@ -50,7 +51,7 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
 
   const step = useCallback(async (b: Step): Promise<string | null> => {
     const r = await partnerApi.routeStep(token, b);
-    if (r.ok) { success(); setPage(r.data); setOffline(false); return null; }
+    if (r.ok) { success(); setPage(r.data); setOffline(false); void glance.run(true); return null; }
     if (r.code === 'offline') setOffline(true);
     return r.code === 'offline' ? NO_NET : r.error;
   }, [token]);

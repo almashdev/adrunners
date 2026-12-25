@@ -1,4 +1,5 @@
 import { runPush } from './push';
+import { runGlance } from './glance';
 import 'server-only';
 import { type Job, type TickResult } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
@@ -37,6 +38,7 @@ const jobs: Job[] = [
   { name: 'page_domains', every: 5, run: () => domainsTick() },
   { name: 'results', dailyAt: '10:10', run: () => rpc('results_job') },
   { name: 'push', every: 1, run: () => runPush() },
+  { name: 'glance', every: 1, run: () => runGlance() },
   { name: 'request_drafts', every: 5, run: () => sendDraftReminders() },
   { name: 'ledger', every: 1, run: () => sendLedgerNotices() },
   { name: 'texts', every: 1, run: () => sendTexts() },
@@ -67,6 +69,7 @@ const jobs: Job[] = [
   { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'visitor_purge', dailyAt: '03:30', run: () => rpc('job_visitor_purge') },
   { name: 'mobile_purge', dailyAt: '03:40', run: () => rpc('mobile_purge') },
+  { name: 'leads_waiting', every: 5, run: () => rpc('leads_waiting') },
   { name: 'requests_waiting', dailyAt: '09:00', weekdays: [1, 2, 3, 4, 5], run: async (now) => {
     const w = await rpc<{ count: number; oldest_hours: number; to: string | null }>('requests_waiting', { p_hours: 3 });
     if (!w.count || !w.to) return;

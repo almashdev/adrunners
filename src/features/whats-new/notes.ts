@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-widget', date: '2026-12-25', summary: 'The phone app gets a widget, and missed calls and texts now alert you.',
+    items: [
+      'The widget shows the next run and what waits for your role. Tap a line to open it.',
+      'Distributors see a card with a clock on their Lock Screen while a route is open. Advertisers see one while their run is delivered.',
+      'Hold the app icon to go straight to the pages of your role.',
+      'Sales gets an alert for a missed call, a new text and a lead nobody answered. Operations gets one when artwork arrives.'
+    ] },
   { release: 'p2026-12-25-sign-and-alerts', date: '2026-12-25', summary: 'Documents to sign, e-Transfers people say they sent, and alerts that clear themselves.',
     items: [
       'Documents: upload a PDF, check the places we found, send it, and get it back signed with a certificate.',
