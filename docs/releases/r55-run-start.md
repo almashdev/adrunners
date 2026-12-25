@@ -7,4 +7,4 @@ Investor update: Each run says Good to go or Not yet, and the team hears about a
 - **Free dates:** when a run is full or an industry is taken, staff and advertisers are shown the nearest free dates.
 - **Delivery photos:** staff add photos of doors that have no route, and missing photos are asked for each morning. The advertiser sees the ones staff pick.
 
-Guides: staff (Answer a slot request, Run the runs), admin (Prices and the rate card), advertiser (Move your slot). What's new: `p2026-12-25-run-start`. Change records: `docs/changes/0132_run_start.md`, `docs/changes/0133_learn_content.md`. App: no new native module, so the version stays and older app versions keep working.
+Guides: staff (Answer a slot request, Run the runs), admin (Prices and the rate card), advertiser (Move your slot). What's new: `p2026-12-25-run-start`. Change records: `docs/changes/0134_run_start.md`, `docs/changes/0135_learn_content.md`. App: no new native module, so the version stays and older app versions keep working.

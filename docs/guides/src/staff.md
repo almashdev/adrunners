@@ -281,7 +281,7 @@ Both sides get the signed PDF. Its last page is the certificate: who signed, whe
 
 1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back, balance owed, paid but not booked) close themselves when the work is done or the reason ends.
 2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.
-3. Press **Done** when you finish one. A To-do that names a role is closed by that role or an Admin.
+3. Press **Done** when you finish one. A To-do that names a role is closed by that role or an Admin. **Also:** on a To do means that the same person has more than one thing waiting. Do them all in one contact, then press **Done**.
 
 ## Agents {#agents}
 > blurb: Ask the agent of your role, and finish what it hands back.

@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import sharp from 'sharp';
 import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// The start of a run (0132): Good to go or Not yet, the refused start, the delivery photos of doors with no route, the nearest
+// The start of a run (0134): Good to go or Not yet, the refused start, the delivery photos of doors with no route, the nearest
 // free dates on a request, and the same card on a distributor's page.
 const shot = (page: import('@playwright/test').Page, name: string) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/ad-${name}-${page.viewportSize()!.width}.png`, fullPage: true }) : null);
 const photo = (n: number) => sharp({ create: { width: 900, height: 700, channels: 3, background: { r: (n * 53) % 255, g: (n * 31) % 255, b: 140 } } }).jpeg().toBuffer();
