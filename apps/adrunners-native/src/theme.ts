@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import type { BrandTheme } from '@almash/kit/native-app/theme';
 import { palette } from './palette';
+export { type } from './palette';
 
 // AdRunners' tokens for the app, the same values as the site's src/app/globals.css (logo blue, its AA-safe dark shades,
 // cream: src/palette.ts, which the widget reads too). Motion, spacing and reduced motion come from the kit.
@@ -8,8 +9,6 @@ export const adrunnersTheme: BrandTheme = palette;
 export { HIT, motion, space } from '@almash/kit/native-app/theme';
 /** Outer corners 16; what sits inside a card with `pad` around it takes the smaller corner. */
 export const radius = { outer: 16, pad: 6, inner: 10, pill: 999 } as const;
-/** Text sizes. Inputs are 16 or more so iOS never zooms. */
-export const type = { tiny: 11, small: 13, body: 16, input: 16, h3: 17, h2: 20, h1: 28, display: 36, hero: 52 } as const;
 /** The site's heading face (Plus Jakarta Sans, SIL Open Font License), built into the app by the expo-font plugin. The file is
  *  named after its PostScript name, so iOS and Android find it under one name. Body text is the phone's own font. */
 export const font = { bold: 'PlusJakartaSans-Bold', heavy: 'PlusJakartaSans-ExtraBold' } as const;

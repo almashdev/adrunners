@@ -1,0 +1,10 @@
+{
+  "theme": "src/palette.ts",
+  "css": "src/app/globals.css",
+  "light": {
+    "ink": "--brand-dark",
+    "bg": "--cream",
+    "accent": "--brand",
+    "text": "--black"
+  }
+}
