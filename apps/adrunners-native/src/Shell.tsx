@@ -13,6 +13,8 @@ import { Icon, InFront, Pressy, Row, Sheet, useTheme, type IconName } from './ui
 import { brandInk, HIT, space, tint, type } from './theme';
 import { Offline } from './Offline';
 
+/** The height of the tab bar on a phone, above the safe area. */
+export const TAB_BAR = 64;
 export type AppTab = Omit<PortalTab, 'icon'> & { icon?: IconName };
 export type AppPortal = Omit<Portal, 'tabs'> & { tabs: AppTab[]; icon?: IconName };
 

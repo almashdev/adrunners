@@ -1,9 +1,11 @@
+import { uploadKey } from '@almash/kit/uploads/server';
 import { cookieName } from '@almash/kit/sso';
 import { SLUG } from '@/lib/env';
 import { clearAreaMap, saveAreaMap } from '@/server/area-map';
 import { Refusal } from '@/server/db';
 import { crossSite, json } from '@/server/request';
 import { readSession } from '@/server/staff';
+import { once } from '@/server/uploads';
 
 export const dynamic = 'force-dynamic';
 const cookie = (req: Request, name: string) => (req.headers.get('cookie') ?? '').split(/;\s*/).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
@@ -26,6 +28,6 @@ export async function POST(req: Request) {
   }
   const file = form.get('file');
   if (!(file instanceof File)) return json({ ok: false, message: 'Pick a file to upload.' }, 400);
-  const out = await saveAreaMap(staff, areaId, file, String(form.get('label') ?? ''));
+  const out = await once(`staff:${staff.id}`, 'area-map', uploadKey(req.headers), () => saveAreaMap(staff, areaId, file, String(form.get('label') ?? '')));
   return out.ok ? json({ ok: true }) : json({ ok: false, message: out.message }, out.status);
 }

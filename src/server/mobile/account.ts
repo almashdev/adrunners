@@ -15,7 +15,9 @@ import { setting, writeTo } from '@/lib/site-types';
 import { transferWords, type Told } from '@/features/pay/transfer-words';
 import { PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readTransfer, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
-import { artworkResponse, saveArtwork } from '../artwork';
+import { artworkResponse, saveArtwork, sentLabel } from '../artwork';
+import { uploadKey } from '@almash/kit/uploads/server';
+import { once } from '../uploads';
 import { queueAccountEmail, type Account } from '../account';
 import { almashApp, provenSession } from '../almash-login';
 import { captureBody, cleanConfig } from '../capture';
@@ -226,12 +228,12 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!declared || declared > maxMb * 1024 * 1024 + 64 * 1024) return ctx.fail(`The file is larger than ${maxMb} MB.`, 'bad_request', 413);
       if (!(req.headers.get('content-type') ?? '').startsWith('multipart/form-data')) return ctx.fail('The file could not be read. Try again.', 'bad_request', 400);
       const key = await addressKey(clientIp(req), env.visitorSalt);
-      if ((await rpc<boolean>('rate_check', { p_key: `artwork:${authId}:${key ?? 'x'}`, p_max: 30, p_window: '1 hour' }).catch(() => false)) === false) return ctx.fail('That is a lot of uploads in a short time. Wait a little and try again.', 'rate', 429);
+      if ((await rpc<boolean>('rate_check', { p_key: `artwork:${authId}:${key ?? 'x'}`, p_max: 60, p_window: '1 hour' }).catch(() => false)) === false) return ctx.fail('That is a lot of uploads in a short time. Wait a little and try again.', 'rate', 429);
       let form: FormData;
       try { form = await req.formData(); } catch { return ctx.fail('The file could not be read. Try again.', 'bad_request', 400); }
       const file = form.get('file');
       if (!(file instanceof File)) return ctx.fail('Pick a file to upload.', 'bad_request', 400);
-      const out = await saveArtwork({ authId: authId! }, String(form.get('booking_id') ?? ''), file, maxMb);
+      const out = await once(authId!, 'artwork', uploadKey(req.headers), () => saveArtwork({ authId: authId! }, String(form.get('booking_id') ?? ''), file, maxMb, sentLabel(form)));
       return out.ok ? ctx.ok({ id: out.id }) : ctx.fail(out.message, 'refused', out.status);
     }
     case 'GET /artwork/:id/file': return artworkResponse({ authId: authId! }, ctx.id ?? '');

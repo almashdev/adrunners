@@ -259,7 +259,12 @@ try {
   ok('artwork: staff download it as an attachment that the browser may not run', dl.status === 200 && (dl.headers.get('content-disposition') ?? '').startsWith('attachment') && dl.headers.get('x-content-type-options') === 'nosniff' && /sandbox/.test(dl.headers.get('content-security-policy') ?? '') && new Uint8Array(await dl.arrayBuffer()).length === PNG.length, `${dl.status} ${dl.headers.get('content-disposition')} ${dl.headers.get('content-security-policy')}`);
   ok('artwork: without a sign-in the file is a 404', (await get(`/api/artwork/${goodJ.id}`)).status === 404);
   ok('artwork: the booking page lists the file', (await (await get(`/staff/bookings/${artId}`, { cookie: admin })).text()).includes(`/api/artwork/${goodJ.id}`));
+  const keyed = (cookie: string, key: string) => up(Uint8Array.from([...PNG, 1]), 'back.png', 'image/png', { cookie, 'idempotency-key': key });
+  const key1 = crypto.randomUUID(), before = Number(sql(`select count(*) from app.artwork_file where booking_id = '${artId}'`));
+  const once1 = await (await keyed(admin, key1)).json() as { id: string }, once2 = await (await keyed(admin, key1)).json() as { id: string };
+  ok('artwork: the same file sent twice with one key is stored once', !!once1.id && once1.id === once2.id && Number(sql(`select count(*) from app.artwork_file where booking_id = '${artId}'`)) === before + 1);
   const finance0 = await signIn('finance');
+  ok('artwork: another person who sends that key gets nothing of it', (await keyed(finance0, key1)).status === 409);
   ok('artwork: Finance reads only', (await up(PNG, 'a.png', 'image/png', { cookie: finance0 })).status === 409);
 
   // area coverage maps (Admin, Settings, Areas): only an Admin, PNG/JPEG/PDF read from the bytes, shown on the area page

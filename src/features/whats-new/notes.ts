@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-uploads', date: '2026-12-25', summary: 'Pick several artwork files at once and carry on while they send.',
+    items: [
+      'On a slot request, Artwork and proof takes up to 10 files from one pick, on the website and in the phone app.',
+      'You can open another page while files send. A line at the bottom says what is on its way or was refused.',
+      'Advertisers do the same from their account. Several files from one pick give one alert, not one a file.',
+      'Admins: an area map is still one file, and it sends in the background too.'
+    ] },
   { release: 'p2026-12-25-chat-seen', date: '2026-12-25', summary: 'Numbers go away once somebody opened the thing.',
     items: [
       'A live chat that one of you opened no longer counts for the others. It counts again when the visitor writes.',

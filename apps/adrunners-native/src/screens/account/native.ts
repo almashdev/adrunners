@@ -3,7 +3,6 @@
 import { Platform } from 'react-native';
 import { API_BASE, BUILD, getToken } from '../../session';
 import { BRAND } from '../../brand';
-import { uploadForm } from '../../upload';
 
 const base = () => API_BASE;
 const build = () => String(BUILD);
@@ -22,7 +21,7 @@ const PACKAGES = {
 /* eslint-enable @typescript-eslint/no-require-imports */
 const load = <T,>(name: keyof typeof PACKAGES): T | null => { try { return PACKAGES[name]() as T; } catch { return null; } };
 
-interface Picked { uri: string; name: string; type: string; size?: number }
+export interface Picked { uri: string; name: string; type: string; size?: number }
 interface PickerModule {
   requestMediaLibraryPermissionsAsync(): Promise<{ granted: boolean }>; requestCameraPermissionsAsync(): Promise<{ granted: boolean }>;
   launchImageLibraryAsync(o: object): Promise<{ canceled: boolean; assets?: Array<{ uri: string; fileName?: string | null; mimeType?: string | null; fileSize?: number }> }>;
@@ -30,38 +29,28 @@ interface PickerModule {
 }
 interface DocModule { getDocumentAsync(o: object): Promise<{ canceled: boolean; assets?: Array<{ uri: string; name: string; mimeType?: string; size?: number }> }> }
 
-/** Pick artwork: the photo library, the camera or a PDF from Files. Null when the person cancels. Throws plain words. */
-export async function pickArtwork(from: 'library' | 'camera' | 'files'): Promise<Picked | null> {
+/** Pick artwork: several from the photo library or from Files, or one from the camera. Empty when the person cancels. Throws plain words. */
+export async function pickFiles(from: 'library' | 'camera' | 'files', most: number): Promise<Picked[]> {
   if (from === 'files') {
     const d = load<DocModule>('documents');
     if (!d) throw new Error('Choosing a file is not available in this build. Use the photo library instead.');
-    const r = await d.getDocumentAsync({ type: ['application/pdf', 'image/png', 'image/jpeg'], copyToCacheDirectory: true });
-    const a = r.assets?.[0];
-    return r.canceled || !a ? null : { uri: a.uri, name: a.name, type: a.mimeType ?? 'application/pdf', size: a.size };
+    const r = await d.getDocumentAsync({ type: ['application/pdf', 'image/png', 'image/jpeg'], copyToCacheDirectory: true, multiple: most > 1 });
+    return r.canceled ? [] : (r.assets ?? []).map((a) => ({ uri: a.uri, name: a.name, type: a.mimeType ?? 'application/pdf', size: a.size }));
   }
   const p = load<PickerModule>('photos');
   if (!p) throw new Error('The photo picker is not available in this build.');
   const perm = from === 'camera' ? await p.requestCameraPermissionsAsync() : await p.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) throw new Error(from === 'camera' ? 'Allow the camera in Settings to take a photo of your artwork.' : 'Allow photo access in Settings to pick your artwork.');
-  const r = await (from === 'camera' ? p.launchCameraAsync : p.launchImageLibraryAsync)({ mediaTypes: ['images'], quality: 1, exif: false });
-  const a = r.assets?.[0];
-  if (r.canceled || !a) return null;
-  const type = a.mimeType ?? (/\.png$/i.test(a.uri) ? 'image/png' : 'image/jpeg');
-  return { uri: a.uri, name: a.fileName ?? `artwork.${type === 'image/png' ? 'png' : 'jpg'}`, type, size: a.fileSize };
+  const base = { mediaTypes: ['images'], quality: 1, exif: false };
+  const r = await (from === 'camera' ? p.launchCameraAsync(base) : p.launchImageLibraryAsync({ ...base, allowsMultipleSelection: most > 1, selectionLimit: most, orderedSelection: true, preferredAssetRepresentationMode: 'compatible' }));
+  if (r.canceled) return [];
+  return (r.assets ?? []).map((a) => {
+    const type = a.mimeType ?? (/\.png$/i.test(a.uri) ? 'image/png' : 'image/jpeg');
+    return { uri: a.uri, name: a.fileName ?? `artwork.${type === 'image/png' ? 'png' : 'jpg'}`, type, size: a.fileSize };
+  });
 }
-
-/** Send one artwork file for a slot booking (multipart, with the member's token). Three tries; the server runs the same checks as the site. */
-export async function uploadArtwork(bookingId: string, f: Picked, onProgress?: (pct: number) => void): Promise<{ ok: boolean; message: string; again: boolean }> {
-  const body = () => {
-    const d = new FormData();
-    d.append('booking_id', bookingId);
-    d.append('file', { uri: f.uri, name: f.name, type: f.type } as unknown as Blob);
-    return d;
-  };
-  const token = await getToken();
-  const r = await uploadForm(BRAND.site, `${base()}/artwork`, { accept: 'application/json', [BRAND.buildHeader]: build(), ...(token ? { authorization: `Bearer ${token}` } : {}) }, body, 'artwork', onProgress);
-  return { ok: r.ok, message: r.ok ? 'Uploaded. Thank you.' : r.message, again: r.again };
-}
+/** One file, for a place that takes one. Null when the person cancels. */
+export const pickArtwork = async (from: 'library' | 'camera' | 'files'): Promise<Picked | null> => (await pickFiles(from, 1))[0] ?? null;
 
 /** An image the server gives to anyone holding the link in its address. */
 export const publicSource = (path: string) => ({ uri: `${base()}${path}`, headers: { [BRAND.buildHeader]: build() } });

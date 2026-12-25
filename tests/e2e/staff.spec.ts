@@ -33,6 +33,20 @@ test.describe('staff portal', () => {
     expect(sql(`select count(*) from app.todo where kind = 'artwork_missing' and subject_id = '${id}' and done_at is null`)).toBe('0');
   });
 
+  test('area map: an Admin picks one file, goes on, and it is on the area; Take off removes it', async ({ page }) => {
+    const key = () => sql(`select coalesce(map_key, '') || '|' || coalesce(map_label, '') from app.area where slug = 'brampton'`);
+    await staffSignIn(page, 'admin');
+    await page.goto('/staff/settings');
+    await page.waitForLoadState('networkidle');
+    const box = page.getByTestId('area-map-brampton');
+    await box.locator('xpath=ancestor::div[2]').getByLabel('Caption').fill('Streets we cover');
+    await page.getByTestId('area-map-brampton-input').setInputFiles({ name: 'map.png', mimeType: 'image/png', buffer: PNG });
+    await expect.poll(key).toMatch(/^area-maps\/.+\|Streets we cover$/);
+    await page.reload();
+    await box.locator('xpath=ancestor::div[2]').getByRole('button', { name: 'Take off' }).click();
+    await expect.poll(key).toMatch(/^\|/);
+  });
+
   test('phone: the pop-up shows a known caller with the greeting, and a text goes out through the hub', async ({ page, request }) => {
     const email = `${unique('call')}@example.test`, digits = String(1000 + Math.floor(Math.random() * 8999));
     const phone = `+1555010${digits}`;

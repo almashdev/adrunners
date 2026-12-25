@@ -40,13 +40,28 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await axe(page, '/account');
 
   // the wrong kinds of file are refused before and after they reach the server
-  const upload = page.locator('input[type="file"]').first();
+  const upload = page.getByTestId('artwork-input').first(), picker = page.getByTestId('artwork').first();
   await upload.setInputFiles({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>') });
-  await expect(alertOf(page)).toContainText(/PNG, a JPEG or a PDF/);
+  await expect(picker).toContainText(/PNG, a JPEG or a PDF/);
+  await picker.getByRole('button', { name: /Remove/ }).click();
   await upload.setInputFiles({ name: 'really-a-script.png', mimeType: 'image/png', buffer: Buffer.from('<script>alert(1)</script>') });
-  await expect(alertOf(page)).toContainText(/not accepted/i);
-  await upload.setInputFiles({ name: 'door hanger.png', mimeType: 'image/png', buffer: PNG });
-  await expect(page.getByRole('status').filter({ hasText: 'Uploaded' })).toBeVisible();
+  await expect(picker).toContainText(/not accepted/i);
+  await picker.getByRole('button', { name: /Remove/ }).click();
+
+  // several at once, and the person goes on to another page while they send
+  let hold = true;
+  await page.route('**/api/artwork', async (r) => { while (hold) await new Promise((d) => setTimeout(d, 100)); await r.continue(); });
+  await upload.setInputFiles([{ name: 'door hanger.png', mimeType: 'image/png', buffer: PNG }, { name: 'door hanger back.png', mimeType: 'image/png', buffer: Buffer.concat([PNG, Buffer.from([1])]) }]);
+  await expect(picker).toContainText('0 of 2 sent. You can carry on.');
+  await page.locator('a[href="/account/notifications"]:visible').first().click();
+  await expect(page).toHaveURL(/\/account\/notifications/);
+  await expect(page.getByTestId('upload-tray')).toContainText('Sending 2 files');
+  await axe(page, 'the line of files on their way');
+  hold = false;
+  await expect(page.getByTestId('upload-tray')).toHaveCount(0);
+  await page.unroute('**/api/artwork');
+  await page.goto('/account');
+  await expect(page.getByRole('link', { name: 'door hanger back.png' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'door hanger.png' })).toBeVisible();
   expect(sql(`select b.artwork_status from app.slot_booking b join app.advertiser a on a.id = b.advertiser_id where a.email = '${email}'`)).toBe('received');
 

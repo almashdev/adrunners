@@ -125,7 +125,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <input id="artwork_note" name="artwork_note" defaultValue={b.artwork_note ?? ''} maxLength={500} className={sinput} placeholder="For example: emailed on Nov 13" />
               </Act>)}
             {files.length > 0 && <ul className="mt-4 divide-y divide-border" data-testid="artwork-files">{files.map((f) => <li key={f.id} className="py-2 text-sm"><a href={`/api/artwork/${f.id}`} className="font-medium text-brand-dark underline underline-offset-2">{f.label || 'Artwork file'}</a><p className="text-xs text-mid">{fileSize(f.bytes)}, {f.by}, {when(f.created_at)}</p></li>)}</ul>}
-            {staff.role !== 'finance' && !['printed', 'delivered', 'cancelled'].includes(b.status) && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={25} compact /></div>}
+            {staff.role !== 'finance' && !['printed', 'delivered', 'cancelled'].includes(b.status) && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={25} staff /></div>}
             <div className="mt-4 border-t border-border pt-4">
               <p className="text-sm text-black">Proof: <strong>{PROOF_WORD[b.money.proof_status] ?? b.money.proof_status}</strong></p>
               {b.money.proof_note && <p className="mt-1 whitespace-pre-wrap text-sm text-mid">{b.money.proof_note}</p>}

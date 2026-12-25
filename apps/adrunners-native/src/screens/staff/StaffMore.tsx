@@ -4,6 +4,7 @@ import { pathIcon } from '../../icon-names';
 import { Button, Card, Field, Header, P, Row, Screen } from '../../ui';
 import type { NavGroup, StaffMe } from './api';
 import { useLive } from './live';
+import { dropFiles } from '../../uploads';
 import { staffApi, staffMe, staffSignOut } from './session';
 import { StaffGate } from './StaffGate';
 
@@ -39,7 +40,7 @@ function More({ me: first }: { me: StaffMe }) {
           {open === g.id ? g.items.map((i) => <Row key={i.href} icon={pathIcon(i.href) ?? 'circle'} title={i.label} trailing={i.count > 0 ? String(i.count) : undefined} onPress={() => go(i.href)} />) : null}
         </Card>))}
       <Button kind="quiet" icon="bug" title="Report a problem" onPress={() => go('/staff/bug-reports')} />
-      <Button kind="quiet" icon="log-out" title="Sign out" onPress={staffSignOut} />
+      <Button kind="quiet" icon="log-out" title="Sign out" onPress={() => dropFiles('staff').then(staffSignOut)} />
     </Screen>
   );
 }

@@ -8,6 +8,7 @@ import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as QuickActions from 'expo-quick-actions';
 import { getInitialNotification, getMessaging, onNotificationOpenedApp } from '@react-native-firebase/messaging';
+import { UploadTray } from '@almash/kit/native-app/upload-parts';
 import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { useAlertTaps, useGlance, useQuickActions } from '@almash/kit/native-app/useGlance';
 import { BRAND } from './src/brand';
@@ -23,11 +24,12 @@ import { statePath } from './src/routing';
 import { go, navigationRef, onAuthChanged } from './src/nav';
 import { buildPortals } from './src/portals';
 import { Offline } from './src/Offline';
-import { Shell, Wordmark } from './src/Shell';
+import { Shell, TAB_BAR, Wordmark } from './src/Shell';
 import { RouteView } from './src/screens/RouteView';
 import { TermsGate } from './src/screens/TermsGate';
 import { staffRoles } from './src/screens/staff/portal';
 import { partnerRoles } from './src/screens/partner/portal';
+import { uploads, usePhone } from './src/uploads';
 import { openStore } from './src/store-link';
 
 type Stack = { Portal: undefined; Route: { path: string } };
@@ -69,6 +71,7 @@ function Stop({ icon, title, body, action, onAction }: { icon: IconName; title: 
 }
 
 function Root() {
+  const phone = usePhone();
   const [state, setState] = useState<'loading' | 'locked' | 'ready'>('loading');
   const [roles, setRoles] = useState<string[]>(['public']);
   const [first, setFirst] = useState<string | null>(null);
@@ -127,6 +130,7 @@ function Root() {
   return (
     <View style={{ flex: 1 }}>
       <Main roles={roles} first={first} signedOut={() => { void setToken(null).then(read); }} />
+      <UploadTray box={uploads} user={phone} open={go} bottom={TAB_BAR} />
       {state === 'locked' ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.bg }}><Stop icon="lock" title={`${BRAND.name} is locked`} body="Unlock with Face ID, your fingerprint or your phone's passcode." action="Unlock" onAction={() => { void unlock().then((ok) => { if (ok) { setState('ready'); void read(); } }); }} /></View> : null}
       {notice ? <Ended onClose={() => setNotice(false)} /> : null}
     </View>

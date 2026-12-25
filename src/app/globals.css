@@ -6,6 +6,9 @@
 @import '@almash/kit/site-menu/site-menu.css';
 @import 'tw-animate-css';
 
+/* the file picker and the line of files on their way (kit uploads) */
+:root { --akup-radius: 0.75rem; --akup-focus: var(--brand); }
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
