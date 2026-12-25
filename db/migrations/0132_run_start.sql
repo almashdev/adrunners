@@ -84,7 +84,7 @@ insert into app.setting (key, value, label, section, is_public) values
   ('run_sign_watch_days',  '14', 'Days before a run when a slot that is not signed or not paid becomes a To do for Sales', 'runs', false),
   ('run_ready_watch_days', '2',  'Days before a run when a run that is not ready becomes a To do for Operations', 'runs', false),
   ('run_photo_watch_days', '14', 'Days after a run in which missing delivery photos are asked for each morning', 'runs', false),
-  ('run_photo_watch_from', to_char(app.today(), 'YYYY-MM-DD'), 'Ask for missing delivery photos of runs from this date on (year-month-day)', 'runs', false),
+  ('run_photo_watch_from', to_jsonb(to_char(app.today(), 'YYYY-MM-DD')), 'Ask for missing delivery photos of runs from this date on (year-month-day)', 'runs', false),
   ('run_photo_max',        '60', 'The most delivery photos staff can add to one run', 'runs', false);
 
 insert into app.alert_rule (rule, label, grp, who, tier, topic, hint) values

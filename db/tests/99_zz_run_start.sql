@@ -85,7 +85,7 @@ select pg_temp.d('rs_ops', 'ops_do', 'distributor_drop_add', jsonb_build_object(
 select test.eq('doors typed by hand owe photos like a route', pg_temp.photos() ->> 'need', app.route_photos_needed(700)::text);
 select app.run_start_watch(pg_temp.at(8));
 select test.eq('a run from before this release is not asked for', pg_temp.open('run_photos_missing', '/staff/runs/' || test.id('run:rs1')), 0::bigint);
-update app.setting set value = to_char(app.today() - 1, 'YYYY-MM-DD') where key = 'run_photo_watch_from';
+update app.setting set value = to_jsonb(to_char(app.today() - 1, 'YYYY-MM-DD')) where key = 'run_photo_watch_from';
 select app.run_start_watch(pg_temp.at(9)), app.run_start_watch(pg_temp.at(9, 1));
 select test.eq('Operations is asked each morning', pg_temp.open('run_photos_missing', '/staff/runs/' || test.id('run:rs1')) || ':' || pg_temp.n('run_photos_missing', '/staff/runs/' || test.id('run:rs1')), '1:2');
 create function pg_temp.add(p_n integer, p_who text default 'rs_ops') returns jsonb language sql as $$ select pg_temp.d(p_who, 'ops_do', 'run_photo_add', jsonb_build_object('run_id', test.id('run:rs1'), 'storage_key', 'run-photos/rs' || p_n || '.jpg', 'bytes', '1000', 'sha256', md5('rs' || p_n))) $$;
