@@ -44,6 +44,7 @@ select test.eq('refunded printing leaves revenue (as refunded fees)', pg_temp.d2
 select test.throws('Sales cannot read the books', $$select pg_temp.d('f102', 'staff_read', 'accounting', '{"view":"tb"}')$$, 'Your role cannot do this');
 select test.ok('Finance reads the trial balance', (pg_temp.d('f101', 'staff_read', 'accounting', '{"view":"tb"}') ->> 'view') = 'tb');
 select test.ok('Finance reads the GST/HST return', pg_temp.d('f101', 'staff_read', 'accounting', '{"view":"tax"}') is not null);
+select test.ok('Finance opens the ' || v || ' report', pg_temp.d('f101', 'staff_read', 'accounting', jsonb_build_object('view', v)) ->> 'view' = v) from unnest(array['tb', 'pl', 'bs', 'gl', 'tax', 'payouts', 'journal']) v;
 select test.throws('a manual entry must balance', $$select pg_temp.d('f101', 'staff_do', 'ledger_entry', '{"memo":"Bank fee","account_1":"5000","debit_1":"10","account_2":"1010","credit_2":"9"}')$$, 'must be equal');
 select pg_temp.d('f101', 'staff_do', 'ledger_entry', '{"posted_on":"2026-01-15","memo":"Bank fee","account_1":"5000","debit_1":"10","account_2":"1010","credit_2":"10"}');
 select test.eq('a manual entry is audited', (select count(*) from app.audit_log where action = 'ledger.entry'), 1::bigint);

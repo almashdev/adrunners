@@ -59,7 +59,13 @@ select app.api_ledger_sweep('{}');
 select test.eq('nothing is owed after the payout', pg_temp.d2('2000'), 0::bigint);
 select test.eq('the bank paid it', pg_temp.d2('1010'), -(8947 + 14507)::bigint);
 select test.ok('every entry balances', (select sum(debit_cents) = sum(credit_cents) from app.journal_line));
-select test.eq('the Payouts owed view names the distributor', (select count(*) from app.journal_line where account_code = '2000' and party_id = (select id from dd)) > 0, true);
+-- the Accounting reports themselves (0119): one amount owed, read, then taken back
+select test.ok('the general ledger names the distributor beside the line', exists (select 1 from jsonb_array_elements(app.ledger_report(jsonb_build_object('view', 'gl', 'from', current_date - 60, 'to', current_date + 1)) -> 'rows') r
+  where r ->> 'code' = '2000' and r ->> 'party' = (select name from app.distributor where id = (select id from dd))));
+select app.ledger_post('test:owed', 'manual', current_date, 'T', 'Owed', jsonb_build_array(jsonb_build_object('a', '5110', 'cents', 4200), jsonb_build_object('a', '2000', 'cents', -4200, 'party', (select id from dd))));
+select test.ok('the Payouts owed view names the distributor and the amount', exists (select 1 from jsonb_array_elements(app.ledger_report('{"view":"payouts"}') -> 'rows') r
+  where (r ->> 'cents')::bigint = 4200 and r ->> 'name' = (select name from app.distributor where id = (select id from dd)) and r ->> 'email' is not distinct from (select email from app.distributor where id = (select id from dd))));
+select app.ledger_post('test:owed back', 'manual', current_date, 'T', 'Owed back', jsonb_build_array(jsonb_build_object('a', '5110', 'cents', -4200), jsonb_build_object('a', '2000', 'cents', 4200, 'party', (select id from dd))));
 select test.throws('the same drop twice is refused', format($$select pg_temp.d('dp_ops', 'ops_do', 'distributor_drop_add', '{"distributor_id": "%s", "doors": "50", "drop_on": "%s", "proof": "Again"}')$$, (select id from dd), current_date - 3), 'already recorded');
 select test.throws('Operations cannot change where a distributor is paid', format($$select pg_temp.d('dp_ops', 'ops_do', 'distributor_save', '{"id": "%s", "payout_email": "elsewhere@example.test"}')$$, (select id from dd)), 'Only an administrator changes');
 select test.eq('the browser roles cannot run the functions', has_function_privilege('anon', 'app.distributor_portal(text)', 'execute') or has_function_privilege('authenticated', 'app.distributor_drop_add(jsonb, uuid)', 'execute'), false);
