@@ -67,10 +67,10 @@ test('a sales person makes a page in the app, a phone writes to it, and Admin ta
   const get = async (path: string, token?: string) => { const r = await request.get(`${API}${path}`, { headers: headers(token) }); return { status: r.status(), ...(await r.json()) }; };
   const token = await appToken(page, 'sales'), handle = `app-${info.project.name}`.slice(0, 30);
   const act = (data: object) => post(request, '/staff/my-page', data, token);
-  sql(`delete from app.personal_page where handle = '${handle}'`);
+  // a clean start: another test may have bought Pro for the same person
+  sql(`delete from app.plan_charge; delete from app.plan_subscription; delete from app.personal_page`);
   const start = await get('/staff/my-page', token);
   expect(start.ok, JSON.stringify(start)).toBe(true);
-  if (start.data.mine.page?.live) await act({ do: 'unpublish' });
   expect((await act({ do: 'save', name: 'Sky Sales', handle: 'admin', headline: '', bio: '', items: [] })).ok).toBe(false);   // a kept name
   const items = [start.data.choices[0].id, start.data.choices.find((c: { id: string }) => c.id.startsWith('run:')).id];
   const saved = await act({ do: 'save', name: 'Sky Sales', handle, headline: 'Door hangers in Oakville', bio: 'Write to me.', items });
