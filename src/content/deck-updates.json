@@ -90,5 +90,19 @@
       "Admin sees every lead. The hub shows a Sales person only their own leads and the pool.",
       "Kit 0.1.4: the hub places every call; this site holds no phone keys."
     ]
+  },
+  {
+    "id": "2026-12-25-complete",
+    "title": "December 25, 2026: the complete AdRunners, website and app",
+    "date": null,
+    "summary": "Not live yet: the site has no domain. Everything below is built, in the website and in the phone app.",
+    "points": [
+      "Counted QR codes, a campaign page of their own, results in scans and enquiries, a hanger designer with a print file, and a waitlist when a run is full.",
+      "Proof of delivery: doors, neighbourhoods, dates and photos. Tips after delivery, shared with the distributor.",
+      "Sign in with a password, an emailed link, Google or the Almash login. Sign out everywhere.",
+      "A private page for each distributor: accept a route, count doors, add photos with their place, see pay.",
+      "A private page for the printer: price, answer, dispatch and bill.",
+      "A menu in seven groups with numbers for what waits, search, and an Overview that starts with what to do next."
+    ]
   }
 ]
