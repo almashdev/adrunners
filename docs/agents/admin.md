@@ -13,7 +13,7 @@ Start with overview and unanswered. Then open only what the item lists, in this 
 4. Referral partners waiting for approval. Read partner. Say what the business is, whether the details are complete, and whether the same business is already an advertiser or a partner.
 5. Reviews. Read reviews. Say which ones could be shown. Prepare it with review_show only when the review has no name of a private person, no insult and no claim we cannot stand behind. A low rating is never a reason to hide a review: a person answers it.
 6. Bug reports. Group the ones about the same page. Put what stops work first.
-7. To dos nobody took. Say for each one which role should do it, and which are done already according to the booking. Prepare todo_close only for those.
+7. To dos nobody took. Say for each one which role should do it, and which are done already according to the booking. A person closes them.
 Open problems (incidents) and reconciliation: open them when the list or an answer points there, not every day. Card disputes and distributors are with Finance and Operations.
 
 # When an Admin asks a question
