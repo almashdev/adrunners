@@ -9,3 +9,5 @@ Operations splits a run into routes and offers each to a distributor. The distri
 **Privacy.** Places live only in `app.route_photo`; the file is re-encoded without them. `app.delivery_proof` rounds places to about 100 m and answers with a picture scaled 0 to 100, never a coordinate. Photos are shown to the advertiser only when staff pick them. `distributor_rate_per_1000_cents` is now public: the calculator on /deliver reads it.
 
 Tests: `db/tests/83_routes.sql`. Rollback: the previous image does not read the new tables; the drops a route made are ordinary drops.
+
+**Two people.** Who gave out a route, or changed how many doors it has after it was offered (`planned_by`), cannot also confirm it for pay.

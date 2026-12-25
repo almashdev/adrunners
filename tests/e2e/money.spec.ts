@@ -66,7 +66,7 @@ test('part payment, balance by card, a proof sent back once, delivery, a review,
 
   // the proof goes back once, then is approved
   await as(page, 'sales');
-  await page.goto(`/staff/bookings/${b.id}?tab=money`);
+  await page.goto(`/staff/bookings/${b.id}?tab=artwork`);
   await page.waitForLoadState('networkidle');
   await page.locator('main input[type="file"]').first().setInputFiles({ name: 'épreuve.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByTestId('artwork-files')).toContainText('épreuve.png');
@@ -78,7 +78,7 @@ test('part payment, balance by card, a proof sent back once, delivery, a review,
   await page.getByRole('button', { name: /change/i }).click();
   await expect.poll(() => sql(`select proof_status from app.slot_booking where id = '${b.id}'`)).toBe('changes');
   await as(page, 'sales');
-  await page.goto(`/staff/bookings/${b.id}?tab=money`);
+  await page.goto(`/staff/bookings/${b.id}?tab=artwork`);
   await page.getByRole('button', { name: 'Send a new proof' }).click();
   await expect(page.getByText('Sent, waiting for the advertiser')).toBeVisible();
   await page.goto(`/my-request/${b.token}`);
@@ -90,7 +90,7 @@ test('part payment, balance by card, a proof sent back once, delivery, a review,
   const dist = sql(`insert into app.distributor (name, email, rate_per_1000_cents) values ('Dana Doors', '${unique('dana')}@example.test', 7000) returning id`);
   sql(`insert into app.distributor_drop (distributor_id, run_id, drop_on, doors, rate_per_1000_cents, proof, status, confirmed_at) values ('${dist}', '${b.run}', current_date, 2500, 7000, 'photos', 'confirmed', now())`);
   await as(page, 'operations');
-  await page.goto(`/staff/bookings/${b.id}?tab=money`);
+  await page.goto(`/staff/bookings/${b.id}`);
   await page.getByRole('button', { name: /printed/i }).click();
   await expect.poll(() => sql(`select status from app.slot_booking where id = '${b.id}'`)).toBe('printed');
   await page.reload();
@@ -149,7 +149,7 @@ for (const [when, share] of [['before the proof is approved', 1], ['after the pr
     await expect(page.getByTestId('changes')).toContainText('With our team');
     expect(sql(`select count(*) || ':' || max(refund_cents) from app.change_ask where booking_id = '${b.id}'`)).toBe(`1:${back}`);
     await as(page, 'sales');
-    await page.goto(`/staff/bookings/${b.id}?tab=money`);
+    await page.goto(`/staff/bookings/${b.id}?tab=run`);
     await page.getByRole('button', { name: 'Approve the cancellation' }).click();
     await expect.poll(() => sql(`select status from app.slot_booking where id = '${b.id}'`)).toBe('cancelled');
     await as(page, 'finance');
@@ -346,7 +346,7 @@ test('an extra run on a close date: bundle saving and late fee together, paid to
   await page.getByRole('button', { name: 'Send my request' }).click();
   await expect(page.getByTestId('changes')).toContainText('With our team');
   await as(page, 'sales');
-  await page.goto(`/staff/bookings/${b.id}?tab=money`);
+  await page.goto(`/staff/bookings/${b.id}?tab=run`);
   await page.getByLabel(/Price of the extra run/).fill('333.35');
   await page.getByRole('button', { name: 'Approve and send the quote' }).click();
   await expect.poll(() => sql(`select count(*) from app.slot_booking where copied_from = '${b.id}'`)).toBe('1');

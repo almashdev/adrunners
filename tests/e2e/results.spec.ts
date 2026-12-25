@@ -92,7 +92,7 @@ test('a campaign page: written, checked once by staff, live, an enquiry reaches 
   await page.goto('/staff/results');
   await expect(page.getByTestId('page-checks')).toContainText('Rita Plumbing');
   await axe(page, '/staff/results'); await shape(page, '/staff/results');
-  await page.goto(`/staff/bookings/${id}`);
+  await page.goto(`/staff/bookings/${id}?tab=run`);
   await page.getByTestId('staff-page').getByRole('button', { name: 'Approve and publish' }).click();
   await expect(page.getByTestId('staff-page')).toContainText('Your page is live.');
   await axe(page, 'staff booking results');

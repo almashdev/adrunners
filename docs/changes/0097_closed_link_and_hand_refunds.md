@@ -7,3 +7,5 @@
 **A slot not booked yet counts what is held.** Money given back before a slot is booked can be asked for again. Once it is booked, a refund does not reopen the balance, as before.
 
 Tests: `db/tests/95_closed_link_hand_refunds.sql`, `tests/unit/pay-webhook.test.ts`, `tests/e2e/money.spec.ts`. Rollback: the previous image still reads `payreq_status`, which stays for it; drop it in the next release.
+
+**After the second review (Dec 25).** A refund the provider did not answer stays open as unsure, never as refused. Its confirmation is matched to the ask that made it. While the bank confirms, staff see "Sent, waiting for the bank" and no second button. Money left over after a booking is paid is shown and handed back whole.

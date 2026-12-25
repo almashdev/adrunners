@@ -13,3 +13,7 @@ Every active person in Sales can have a public page at `/p/<handle>`: who they a
 **Own domains.** `app.page_host_allowed` says yes only for a proven domain of a live page whose plan has it. `/internal/tls-allowed` answers Caddy, `src/proxy.ts` shows the page there and nothing else of the site. Names of this site are refused in the database and never looked up by the proxy.
 
 Tests: `db/tests/86_staff_pages.sql`, `tests/e2e/staff-pages.spec.ts`. Rollback: the previous image does not read the new tables; `via_page` is a new nullable column.
+
+**After the second review (Dec 25).** `app.page_plans_check` runs each tick before the renewals. Pro is not sold or renewed while the page is taken down, pages are off or the person may not have one (`app.page_plan_ok`); an open pay link of such a person closes; a month refunded in full ends the plan; a plan that ran out while cards were down for longer than the grace days ends, so nobody is charged months later. A second message with other words, or to another person's page, within ten minutes is a lead of its own. An address a page once had stays with its person (`past_handles`). A `?via=` visit counts only for a live page. The Contact page lists people with their own domain too. "Look up PLAN-" To-dos are one per charge and close when it is answered.
+
+**Before own domains are sold:** `sites.adrunners.ca` (or the new domain's `sites.` name) needs a DNS-only record to the server, and Caddy must ask `/internal/tls-allowed` before it gets a certificate.

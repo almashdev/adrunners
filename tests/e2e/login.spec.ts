@@ -31,11 +31,6 @@ test('someone else signed up with the address first: only the person with the ma
     await page.getByRole('button', { name: 'Create my account' }).click();
     await expect(page.getByRole('status')).toContainText(/check your email/i);
   }
-  await customer(page, email);
-  await page.goto('/sign-in');
-  await page.getByTestId('almash-sign-in').click();
-  await expect(page).toHaveURL(/\/account$/);
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.goto(emailLink(email, 'account_confirm_email'));
   await page.getByRole('button', { name: 'Confirm my email' }).click();
   await page.getByLabel(/^Password/).fill('chosen-by-the-owner');

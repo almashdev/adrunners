@@ -7,3 +7,5 @@ One fast page for one campaign at `/c/<slug>` (`app.landing_page`): headline, of
 **Enquiries** (`app.landing_enquiry`) go to the advertiser by email and are listed on their request. Consent words come from `landing_consent`, a bot check and a limit per address guard the form, and rows are deleted after `landing_enquiry_keep_days`. Staff see the count, not the people. Deleting an account takes its pages and enquiries with it.
 
 Settings: `landing_on`, `landing_consent`, `landing_enquiry_keep_days`. Tests: `db/tests/88_landing_pages.sql`, `tests/e2e/results.spec.ts`. Rollback: safe, the previous image ignores both tables.
+
+**After the second review (Dec 25).** What staff take down or send back is checked again before it returns: the checked copy is dropped. Staff approve the pictures they saw: when one changed in between, the approval is refused.
