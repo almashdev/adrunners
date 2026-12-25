@@ -95,7 +95,8 @@ A slot booked without artwork opens the To-do "Artwork missing".
 6. A balance still owed after the pay-by date is chased once a week by email and text, and opens a To-do for you.
 7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself. A slot paid in two parts needs a refund for each part: the To-do stays until both are asked for. Cancelling a paid slot yourself opens the same To-do.
 8. A payment that came by e-Transfer, cheque or cash is refunded the same way, but a person sends the money: an Admin sends it, then presses **Record it as sent** on the booking.
-9. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it.
+9. An advertiser can say they sent an e-Transfer. You get a To-do, and it shows on **Reconciliation** under **e-Transfers to check**. Look for the money at the bank, then press **It is in the bank**: that records the payment and books the slot. Not there? Press **Not found, tell them**. A pasted bank line with the same amount can be matched to it too.
+10. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it.
 
 ### Tips
 
@@ -246,7 +247,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 ## Your To-dos {#todos}
 > blurb: Automatic and your own.
 
-1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back) close themselves when the work is done.
+1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back, balance owed, paid but not booked) close themselves when the work is done or the reason ends.
 2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.
 3. Press **Done** when you finish one. A To-do that names a role is closed by that role or an Admin.
 
@@ -303,6 +304,8 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 2. **Texts and calls** has one thread per phone number. Write in the box and press **Send text**. Your first name is added at the end.
 3. A missed call from a number we know opens the To-do "Call back". It closes itself when you text or reach them.
 4. If a person texts STOP, they get no more marketing texts from any Almash business. You can still answer a question about their request.
+5. A person who sends us their phone number gets one text that says we got their message, at most once a day. It never closes a To-do: you still call or write.
+6. A text you send that does not go out within 2 hours is marked **not sent** in the thread and you get an alert. Call or email instead. An automatic text that late is dropped.
 
 > Note: Finance staff read threads but do not send texts.
 

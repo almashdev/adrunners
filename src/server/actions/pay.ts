@@ -8,8 +8,8 @@ import { payLinkFacts, type FakePayments } from '@almash/kit/payments';
 import { env } from '@/lib/env';
 import { payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
-import { readTip } from '@/features/mobile/account-input';
-import { beginPayment, beginTip, settleLink, type Who } from '../pay-core';
+import { PAY_TOKEN, readTip, readTransfer } from '@/features/mobile/account-input';
+import { beginPayment, beginTip, settleLink, tellTransfer, type Who } from '../pay-core';
 
 // Signing the advertising terms and paying a quote, adding a promo code, asking for a change and answering a proof,
 // all from the advertiser's request page (the long request link is the key, as in
@@ -86,6 +86,18 @@ export async function askChange(_p: PayState, f: FormData): Promise<PayState> {
 export async function settlePayment(link: string): Promise<PayState> {
   if (await busy('pay-settle', 60)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
   return settleLink(link);
+}
+
+/** The advertiser says they sent an e-Transfer for this pay link. Finance checks the bank; nothing is paid by this. */
+export async function transferSent(_p: PayState, f: FormData): Promise<PayState> {
+  const link = String(f.get('link') ?? '');
+  if (!PAY_TOKEN.test(link)) return { ok: false, message: 'That payment link was not found.' };
+  const t = readTransfer({ amount: f.get('amount'), bank_reference: f.get('bank_reference') });
+  if (!t) return { ok: false, message: 'Enter the amount you sent, in dollars.' };
+  if (await busy('etransfer', 10)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
+  const r = await tellTransfer(link, t);
+  if (r.ok) revalidatePath(`/pay/${link}`);
+  return { ok: r.ok, message: r.message };
 }
 
 /** Tests and local work only: the fake provider plays the card frame. Refused when the provider is real. */

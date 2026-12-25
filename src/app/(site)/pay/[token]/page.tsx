@@ -5,6 +5,8 @@ import { runDate } from '@/features/request/OpenRuns'
 import { AirwallexCard } from '@/features/pay/AirwallexCard'
 import { ETransferPay } from '@/features/pay/ETransferPay'
 import { TestCard } from '@/features/pay/TestCard'
+import { TransferSent } from '@/features/pay/TransferSent'
+import { transferWords, type Told } from '@/features/pay/transfer-words'
 import { card, Page } from '@/features/site/Page'
 import { payDb, payments } from '@/integrations/payments'
 import { dollarsCents } from '@/lib/money'
@@ -16,7 +18,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Pay for Your AdRunners Slot', description: 'Pay for your AdRunners slot securely by card. Your card details go straight to our payment provider and your slot is booked at once.', path: '/pay', noindex: true })
 
 interface View { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number
-  /** a staff page plan (0088) */ plan?: boolean; title?: string; own_prints?: boolean; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number }
+  /** a staff page plan (0088) */ plan?: boolean; title?: string; own_prints?: boolean; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number; etransfer?: Told | null }
 
 // The card page. The pay link is the key: it lasts two hours and shows no contact details. Paying books the slot.
 export default async function PayPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ back?: string }> }) {
@@ -37,6 +39,13 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     ['Doors', v.quantity ? v.quantity.toLocaleString('en-CA') : null], ['Price', v.quote_cents ? dollarsCents(v.quote_cents) : null], ['HST', v.tax_cents ? dollarsCents(v.tax_cents) : null],
     ['Already paid', v.paid_before_cents ? `-${dollarsCents(v.paid_before_cents)}` : null], [v.tip ? 'Your tip' : v.paid_before_cents ? 'Left to pay' : 'Total', total]]
   const off = !setup || setup.provider === 'off'
+  const words = transferWords(v.etransfer)
+  // cards off: say that the e-Transfer was sent, also after the link's two hours
+  const tell = off && !v.plan && v.status !== 'cancelled' && (
+    <div className="mt-4 space-y-3">
+      {words && <p role="status" data-testid="transfer-told" className="text-sm font-semibold text-black">{words.message}</p>}
+      {!words?.waiting && <TransferSent link={token} amount={(v.total_cents / 100).toFixed(2)} />}
+    </div>)
   if (v.plan) return <PlanPay v={v} status={f.status} total={total} token={token} setup={setup} secret={intent?.clientSecret ?? null} />
   return (
     <Page tag="Payment" title={v.tip ? (f.status === 'paid' ? 'Thank you' : 'Leave your tip') : f.status === 'paid' ? 'You are booked' : v.held ? 'We have your payment' : 'Pay for your slot'} trail={[['Home', '/'], ['Payment']]} path="/pay">
@@ -55,7 +64,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             <Link href={`/my-request/${v.token}`} className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open your request</Link></div>
         ) : f.status !== 'open' ? (
           <div role="status" className={card}><p className="text-sm text-black">This payment link is no longer open. Start again from your request.</p>
-            <Link href={`/my-request/${v.token}`} className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open your request</Link></div>
+            <Link href={`/my-request/${v.token}`} className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open your request</Link>
+            {tell}</div>
         ) : (
           <div className={card}>
             <h2 className="font-display text-xl font-bold text-black">{off ? 'Interac e-Transfer' : 'Card'}</h2>
@@ -65,6 +75,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                 : off ? <ETransferPay reference={v.reference ?? v.number} amountCents={v.total_cents} what={v.tip ? 'Send your tip' : 'Pay for your slot'} />
                 : <p role="alert" className="text-sm font-semibold text-red-700">The card form could not be shown. Reload the page in a moment.</p>}
             </div>
+            {tell}
             {!off && <p className="mt-4 text-xs text-mid">Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</p>}
           </div>
         )}

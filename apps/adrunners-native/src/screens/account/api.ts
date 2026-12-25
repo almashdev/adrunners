@@ -26,7 +26,9 @@ export interface EstimateConfig { tab: 'Printing' | 'Distribution' | 'Bundle Bot
 export interface Estimate { printPrice: number; distPrice: number; bundleDiscount: number; total: number; nudge?: { text: string; button: string; addQty: number } | null }
 
 export interface TipOffer { title: string; body: string; options: Array<{ percent_bp: number; cents: number }> }
-export interface MyRequest { tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
+/** An e-Transfer they told us about: the words to show, and whether we are still looking for it. */
+export interface Told { waiting: boolean; message: string }
+export interface MyRequest { told: Told | null; tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
   artwork_status: string; own_prints: boolean; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
@@ -36,7 +38,7 @@ export interface MyRequest { tip?: TipOffer | null; id: string; number: string; 
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
 export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
 export interface PayView { plan?: boolean; own_prints?: boolean; title?: string; tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
-  mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null }
+  mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null; tell: boolean; told: Told | null }
 export interface ReviewView { number: string; area: string | null; run_date: string | null; delivered: boolean; rating: number | null; body: string | null; public_url: string | null }
 export interface NotifyView { profile: { cadence: 'instant' | 'daily' | 'weekly'; quiet_on: boolean; quiet_from: number; quiet_until: number };
   topics: Array<{ topic: string; label: string; hint: string; locked: boolean; channels: Array<'email' | 'push' | 'text'>; on: Record<string, boolean> }> }
@@ -70,6 +72,7 @@ export function accountApi(c: Client) {
     proof: (token: string, approve: boolean, note: string) => c.post<Msg>(`/my-request/${t(token)}/proof`, { approve, note }),
     payView: (link: string) => c.get<PayView>(`/pay/${t(link)}`),
     settle: (link: string) => c.post<Msg>(`/pay/${t(link)}/settle`, {}),
+    transferSent: (link: string, amount: string, bank_reference: string) => c.post<Msg>(`/pay/${t(link)}/transfer`, { amount, bank_reference }),
     review: (token: string) => c.get<ReviewView>(`/review/${t(token)}`),
     sendReview: (token: string, rating: number, body: string) => c.post<Msg & { public_url: string | null }>(`/review/${t(token)}`, { rating, body }),
     tokenChoices: (token: string) => c.get<NotifyView>(`/notifications/${t(token)}`),

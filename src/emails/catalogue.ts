@@ -251,6 +251,14 @@ export const CATALOGUE = {
         { p: 'Your money is safe. A person on our team books your slot with it or sends it back, and writes to you either way. Please do not pay again.' },
         { button: { label: 'Open your request', url: req(v, 'url') } }] })
   },
+  advertiser_etransfer_not_found: {
+    trigger: 'Finance looked for an e-Transfer the advertiser told us about and did not find it (0107; urgent: also a text)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$452.00', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `We did not find your e-Transfer for ${req(v, 'number')}`, preheader: 'Check it with your bank, then tell us again.', heading: 'We did not find your e-Transfer',
+      blocks: [{ p: `You told us you sent ${req(v, 'paid')} by e-Transfer for request ${req(v, 'number')}. We looked at the bank and it is not there.` },
+        { p: 'Check in your bank app that it was sent to the address on the payment page, and that it was not returned to you. Then tell us again, or reply to this email with the date and the bank\'s reference.' },
+        { button: { label: 'Open your request', url: req(v, 'url') } }] })
+  },
   advertiser_tip_received: {
     trigger: 'An advertiser leaves a tip after delivery (0098): a thank-you that is also the receipt', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$60.00', url: 'https://adrunners.ca/my-request/sample' },
@@ -635,6 +643,7 @@ export type EmailCode = keyof typeof CATALOGUE;
 export const URGENT_TEXT: Partial<Record<EmailCode, (v: Vars) => string>> = {
   advertiser_payment_failed: (v) => `Hi ${first(v)}, your card payment for request ${req(v, 'number')} did not go through, so nothing was charged. Try again here: ${req(v, 'url')}`,
   advertiser_balance_overdue: (v) => `Hi ${first(v)}, ${req(v, 'balance')} is still owed on your slot ${req(v, 'number')}. Pay the rest to keep your place on the run: ${req(v, 'url')}`,
+  advertiser_etransfer_not_found: (v) => `Hi ${first(v)}, we looked for your e-Transfer of ${req(v, 'paid')} for request ${req(v, 'number')} and did not find it. Check it with your bank, then tell us again: ${req(v, 'url')}`,
   advertiser_artwork_reminder: (v) => `Hi ${first(v)}, your slot ${req(v, 'number')} on the ${req(v, 'run_date')} run still needs its artwork. Please upload it by ${req(v, 'artwork_due')}: ${req(v, 'url')}`
 };
 /** The words a notice shows in the advertiser's own pages (in-app). */
@@ -643,7 +652,7 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
-  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
+  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_etransfer_not_found: 'e-Transfer not found', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
   advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible', advertiser_change_run_moved: 'New run date',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
   advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit',

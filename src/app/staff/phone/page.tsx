@@ -8,7 +8,7 @@ import { Badge, Empty, Panel, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Thread { id: string; phone: string; last_at: string; unread: number; opted_out: boolean; name: string | null; business_name: string | null; last: { body: string; direction: string } | null; missed: boolean }
-interface Event { type: 'text' | 'call'; id: string; at: string; direction: 'in' | 'out'; body?: string; by?: string | null; status?: string; missed?: boolean; seconds?: number | null }
+interface Event { type: 'text' | 'call'; id: string; at: string; direction: 'in' | 'out'; body?: string; by?: string | null; status?: string; why?: string | null; missed?: boolean; seconds?: number | null }
 interface Detail { id: string; phone: string; opted_out: boolean; person: Person; events: Event[]; notes: Array<{ id: string; body: string; at: string; by: string }> }
 
 // Texts and calls: one thread per phone number, on the shared line. Texts leave through the hub and are signed with
@@ -65,7 +65,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
                       <li key={`t${e.id}`} className={`flex ${e.direction === 'out' ? 'justify-end' : 'justify-start'}`}>
                         <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${e.direction === 'out' ? 'bg-brand-light text-black' : 'bg-cream text-black'}`}>
                           <p className="whitespace-pre-wrap break-words">{e.body}</p>
-                          <p className="mt-1 text-xs text-mid">{e.direction === 'out' ? `${e.by ?? 'Staff'}, ` : ''}{when(e.at)}{e.status === 'queued' ? ', waiting to send' : e.status === 'failed' ? ', not sent' : ''}</p>
+                          <p className="mt-1 text-xs text-mid">{e.direction === 'out' ? `${e.by ?? 'Staff'}, ` : ''}{when(e.at)}{e.status === 'queued' ? ', waiting to send' : e.status === 'failed' || e.status === 'dropped' ? `, not sent${e.why ? `. ${e.why}` : ''}` : ''}</p>
                         </div>
                       </li>))}
                   </ol>)}

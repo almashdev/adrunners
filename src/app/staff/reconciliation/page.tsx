@@ -11,7 +11,8 @@ import { door, requireStaff } from '@/server/staff'
 interface Candidate { kind: string; id: string; label: string; on: string; days: number }
 interface Line { id: string; line_on: string; amount_cents: number; description: string; status: string; match_kind: string | null; note: string | null; candidates: Candidate[]; matched: string | null }
 interface Slot { id: string; number: string; status: string }
-interface View { open_lines: number; bank_to: string | null; lines: Line[]
+interface Told { id: string; number: string; booking_id: string; amount_cents: number; bank_reference: string | null; at: string; cancelled: boolean; owed_cents: number }
+interface View { open_lines: number; bank_to: string | null; lines: Line[]; etransfers: Told[]
   owing: Array<Slot & { total_cents: number; paid_cents: number; owed_cents: number; run_date: string | null }>
   overpaid: Array<Slot & { total_cents: number; paid_cents: number; extra_cents: number }>
   cancelled_kept: Array<{ id: string; number: string; kept_cents: number }>
@@ -36,6 +37,22 @@ export default async function Reconciliation() {
       <Title sub={`${v.open_lines} bank lines to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}>Reconciliation</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
+          {v.etransfers.length > 0 && (
+            <Panel title="e-Transfers to check">
+              <p className={sub}>The advertiser says they sent these. Look for the money at the bank first: nothing counts as paid until you confirm it.</p>
+              <ul className="divide-y divide-border">
+                {v.etransfers.map((e) => (
+                  <li key={e.id} data-testid="etransfer-row" className="space-y-2 py-3 text-sm text-black">
+                    <p><Link className="font-semibold underline" href={`/staff/bookings/${e.booking_id}`}>{e.number}</Link>: {dollarsCents(e.amount_cents)} sent, {dollarsCents(e.owed_cents)} {e.cancelled ? 'on the quote. This request is cancelled' : 'owed'}. Told us on {day(e.at)}{e.bank_reference ? `, bank reference ${e.bank_reference}` : ''}.</p>
+                    <div className="flex flex-wrap items-end gap-3">
+                      {!e.cancelled && <Act action="etransfer_act" hidden={{ id: e.id, what: 'confirm' }} label="It is in the bank" className="space-y-1"><label className={sub} htmlFor={`et-${e.id}`}>Amount that came in, dollars</label><input id={`et-${e.id}`} name="amount" inputMode="decimal" required maxLength={12} defaultValue={(e.amount_cents / 100).toFixed(2)} className={sinput} /></Act>}
+                      <Act action="etransfer_act" hidden={{ id: e.id, what: 'not_found' }} label="Not found, tell them" quiet />
+                    </div>
+                    <details><summary className="cursor-pointer py-3.5 text-xs font-semibold text-mid">Something else</summary>
+                      <Act action="etransfer_act" hidden={{ id: e.id, what: 'other' }} label="Close without a payment" quiet className="mt-1 space-y-1"><label className={sub} htmlFor={`eo-${e.id}`}>Why it is closed (the advertiser is not told)</label><input id={`eo-${e.id}`} name="note" maxLength={500} required className={sinput} /></Act></details>
+                  </li>))}
+              </ul>
+            </Panel>)}
           <Panel title="Bank lines">
             {v.lines.length === 0 ? <Empty>Paste the bank&apos;s lines to start. Each line is matched to a payment, a refund or a payout.</Empty> : (
               <Table head={['Date', 'Amount', 'Line', 'Match']} label="Bank lines">

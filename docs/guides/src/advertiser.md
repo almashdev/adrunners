@@ -51,6 +51,7 @@ sort: 10
 3. Read the advertising terms, type your full name as your signature and tick the box to sign electronically.
 4. Press the pay button and enter your card on the secure card form. Tick **Keep my card** to pay your next quote in one tap. Your slot is booked at once and the confirmation email is your receipt.
 5. Paying by e-Transfer or cheque instead? Reply to the quote email. We record it and your slot is booked once the quote is paid in full.
+6. When the payment page shows the steps for an Interac e-Transfer, send it, then come back to that page, enter the amount and press **I sent an e-Transfer**. We check the bank and email you when it is in, or when we cannot find it.
 
 > Tip: A card that does not go through charges nothing. You get an email and a text with a link to try again.
 
