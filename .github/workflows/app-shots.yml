@@ -1,0 +1,49 @@
+name: app-shots
+
+# The real app on the iPhone, iPad and iPhone Duo Simulator, with a picture of every public screen (REQ-120). Started by hand
+# after a change to the app: Macs are short, and a new push must not cancel a run that waits for one. The app reads saved pages (scripts/saved-site.mjs), never a live site.
+# Pictures: the app-shots branch, <run id>/<device>/. A Mac that GitHub drops after 15 minutes: run the failed jobs again.
+on:
+  workflow_dispatch:
+
+permissions: { contents: write }
+concurrency: { group: 'app-shots-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  phone_and_tablet:
+    uses: almashdev/almash/.github/workflows/native-shots.yml@main
+    with:
+      app_dir: apps/adrunners-native
+      scheme: adrunners
+      saved_site: scripts/saved-site.mjs
+      runner: macos-26
+      devices: '["iphone","ipad"]'
+      screens: &screens >-
+        [{"name":"home","path":""},
+        {"name":"pricing","path":"pricing"},
+        {"name":"services","path":"services"},
+        {"name":"door-hangers","path":"services/print-and-distribution/door-hangers"},
+        {"name":"request","path":"request"},
+        {"name":"schedule","path":"schedule"},
+        {"name":"areas","path":"areas"},
+        {"name":"bundles","path":"bundles"},
+        {"name":"how-it-works","path":"how-it-works"},
+        {"name":"blog-post","path":"blog/how-door-hangers-get-read"},
+        {"name":"distribution","path":"distribution"},
+        {"name":"for-business","path":"for/restaurants"},
+        {"name":"faq","path":"faq"},
+        {"name":"blog","path":"blog"},
+        {"name":"contact","path":"contact"},
+        {"name":"deliver","path":"deliver"},
+        {"name":"partners","path":"partners"},
+        {"name":"sign-in","path":"sign-in"},
+        {"name":"sign-up","path":"sign-up"}]
+  duo:
+    uses: almashdev/almash/.github/workflows/native-shots.yml@main
+    with:
+      app_dir: apps/adrunners-native
+      scheme: adrunners
+      saved_site: scripts/saved-site.mjs
+      runner: xcode-27
+      devices: '["duo"]'
+      screens: *screens

@@ -6,6 +6,7 @@
 // careers from the hub feed, a slot request end to end (form, email queued and sent by the tick, staff sees it
 // inside 2 seconds), a full run refused in plain words, the cross-site guard, staff pages as every role, the
 // internal API contract (kit conformance), and suspension ending access.
+import { spawnSync } from 'node:child_process';
 import { startStack } from './stack.ts';
 import { whitePng } from '../tests/fixtures/png.ts';
 import { report, runConformance } from '@almash/kit/src/internal/conformance.ts';
@@ -329,6 +330,9 @@ try {
   ok('an SEO tool reads the public pages (no crawler is refused)', (await get('/', { 'user-agent': 'AhrefsBot/7.0' })).status === 200);
   ok('a search crawler is kept out of the portal', (await get('/staff', { 'user-agent': 'Googlebot/2.1' })).status === 403);
   ok('the server log shows no error', !/Error:|TypeError|unhandled/i.test(S.log()), S.log().split('\n').filter((l) => /Error|unhandled/i.test(l)).slice(0, 3).join(' | '));
+  // ---- card messages: signed Airwallex messages through the real route, read back from this database
+  const cards = spawnSync('npx', ['vitest', 'run'], { encoding: 'utf8', env: { ...process.env, TEST_DB_ADMIN: S.DB_ADMIN, DATABASE_URL: S.dbUrl } });
+  ok('a signed Airwallex refund and dispute message are recorded', cards.status === 0, `${cards.stdout}${cards.stderr}`.slice(-1500));
   // ---- the discount game last: its code email would change the outbox counts above
   const game = await fetch(BASE + '/api/game', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ email: 'smoke-game@example.test', remind: true }) });
   const gj = await game.json() as { ok: boolean; code?: string };

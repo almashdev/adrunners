@@ -13,13 +13,13 @@ describe('Airwallex refund and dispute events', () => {
     expect(recordsOf('payment_attempt.settled')).toBe(false);
   });
   it('a refund is read again and recorded in cents', async () => {
-    expect(await eventCalls(api, { name: 'refund.accepted', object: { id: 'rf_1', payment_intent_id: 'int_1' } })).toEqual([{ fn: 'refund_event', args: { refund_id: 'rf_1', status: 'succeeded', amount: 1250, intent_id: 'int_1', charge_id: null, ask_id: null, failure_reason: null } }]);
+    expect(await eventCalls(api, { name: 'refund.accepted', object: { id: 'rf_1', payment_intent_id: 'int_1' } })).toEqual([{ fn: 'refund_event', args: { p: { refund_id: 'rf_1', status: 'succeeded', amount: 1250, intent_id: 'int_1', charge_id: null, ask_id: null, failure_reason: null } } }]);
     const f = await eventCalls(api, { name: 'refund.failed', object: { id: 'rf_2', payment_intent_id: null } });
-    expect(f[0]!.args).toMatchObject({ status: 'failed', failure_reason: 'Bank said no' });
+    expect(f[0]!.args.p).toMatchObject({ status: 'failed', failure_reason: 'Bank said no' });
   });
   it('a dispute is read again and recorded', async () => {
     const [c] = await eventCalls(api, { name: 'payment_dispute.updated', object: { id: 'dp_1', payment_intent_id: 'int_1' } });
-    expect(c).toEqual({ fn: 'dispute_event', args: { dispute_id: 'dp_1', status: 'won', amount: 4000, reason: 'FRAUD', intent_id: 'int_1', charge_id: null, evidence_due_at: '2026-12-20T00:00:00Z' } });
+    expect(c).toEqual({ fn: 'dispute_event', args: { p: { dispute_id: 'dp_1', status: 'won', amount: 4000, reason: 'FRAUD', intent_id: 'int_1', charge_id: null, evidence_due_at: '2026-12-20T00:00:00Z' } } });
   });
   it('an object Airwallex does not know throws, so the webhook is retried', async () => {
     await expect(eventCalls(api, { name: 'refund.accepted', object: { id: 'nope', payment_intent_id: 'int_1' } })).rejects.toThrow(/not found/);

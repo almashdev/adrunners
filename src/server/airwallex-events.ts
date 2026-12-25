@@ -3,7 +3,7 @@ import type { AirwallexApi } from '@almash/kit/payments';
 // Refund and dispute events from Airwallex carry only the event name and the object id, so the object is read again
 // from Airwallex before anything is recorded (the same database calls the other processors use: refund_event and
 // dispute_event). Each is claimed once by the webhook route. A missing object throws, so Airwallex retries.
-export interface Call { fn: 'refund_event' | 'dispute_event'; args: Record<string, unknown> }
+export interface Call { fn: 'refund_event' | 'dispute_event'; args: { p: Record<string, unknown> } }
 type Other = { name: string; object: Record<string, unknown> };
 const cents = (n: unknown): number => Math.round(Number(n ?? 0) * 100);
 const WINDOW_DAYS = 14;
@@ -21,12 +21,12 @@ export async function eventCalls(api: Pick<AirwallexApi, 'refunds' | 'disputes'>
     if (!r) throw new Error('refund not found at Airwallex');
     const s = String(r.status).toUpperCase();
     const status = s === 'ACCEPTED' || s === 'SETTLED' ? 'succeeded' : s === 'FAILED' ? 'failed' : 'pending';
-    return [{ fn: 'refund_event', args: { refund_id: r.id, status, amount: cents(r.amount), intent_id: r.payment_intent_id ?? intent ?? null, charge_id: null, ask_id: r.metadata?.refund_ask_id ?? null, failure_reason: status === 'failed' ? r.failure_details?.message ?? 'Airwallex could not refund it' : null } }];
+    return [{ fn: 'refund_event', args: { p: { refund_id: r.id, status, amount: cents(r.amount), intent_id: r.payment_intent_id ?? intent ?? null, charge_id: null, ask_id: r.metadata?.refund_ask_id ?? null, failure_reason: status === 'failed' ? r.failure_details?.message ?? 'Airwallex could not refund it' : null } } }];
   }
   const page = await api.disputes(intent ? { payment_intent_id: intent, size: 100 } : { from_created_at: since(), to_created_at: new Date().toISOString(), size: 100 });
   const d = page.items.find((x) => x.id === id);
   if (!d) throw new Error('dispute not found at Airwallex');
   const s = String(d.status ?? d.stage ?? 'unknown').toLowerCase();
   const status = s === 'won' ? 'won' : s === 'lost' || s === 'accepted' ? 'lost' : s;
-  return [{ fn: 'dispute_event', args: { dispute_id: d.id, status, amount: d.amount === undefined ? null : cents(d.amount), reason: d.reason?.type ?? null, intent_id: d.payment_intent_id ?? intent ?? null, charge_id: null, evidence_due_at: d.due_at ?? null } }];
+  return [{ fn: 'dispute_event', args: { p: { dispute_id: d.id, status, amount: d.amount === undefined ? null : cents(d.amount), reason: d.reason?.type ?? null, intent_id: d.payment_intent_id ?? intent ?? null, charge_id: null, evidence_due_at: d.due_at ?? null } } }];
 }

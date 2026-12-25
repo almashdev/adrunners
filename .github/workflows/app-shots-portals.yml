@@ -1,0 +1,58 @@
+name: app-shots-portals
+
+# The signed-in screens of app-shots.yml: advertiser, Admin, distributor, referral partner and printer, all made-up people
+# (scripts/saved-portals.mjs). A run of its own, because both make the same artifacts.
+# Pictures: the app-shots branch, <run id>/<device>/. A Mac that GitHub drops after 15 minutes: run the failed jobs again.
+on:
+  workflow_dispatch:
+
+permissions: { contents: write }
+concurrency: { group: 'app-shots-portals-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  phone_and_tablet:
+    uses: almashdev/almash/.github/workflows/native-shots.yml@main
+    with:
+      app_dir: apps/adrunners-native
+      scheme: adrunners
+      saved_site: scripts/saved-portals.mjs
+      runner: macos-26
+      devices: '["iphone","ipad"]'
+      screens: &screens >-
+        [{"name":"staff-home","path":"staff"},
+        {"name":"staff-bookings","path":"staff/bookings"},
+        {"name":"staff-booking","path":"staff/bookings/b05a0e61-c288-471d-816a-0b897d1b66e1"},
+        {"name":"my-request","path":"my-request/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0"},
+        {"name":"account","path":"account"},
+        {"name":"my-notifications","path":"account/notifications"},
+        {"name":"staff-leads","path":"staff/leads"},
+        {"name":"staff-todos","path":"staff/todos"},
+        {"name":"staff-approvals","path":"staff/approvals"},
+        {"name":"staff-advertisers","path":"staff/advertisers"},
+        {"name":"staff-runs","path":"staff/runs"},
+        {"name":"staff-distributors","path":"staff/distributors"},
+        {"name":"staff-accounting","path":"staff/accounting"},
+        {"name":"staff-visitors","path":"staff/visitors"},
+        {"name":"staff-alerts","path":"staff/alerts"},
+        {"name":"staff-chat","path":"staff/chat"},
+        {"name":"staff-unanswered","path":"staff/unanswered"},
+        {"name":"staff-reviews","path":"staff/reviews"},
+        {"name":"staff-incidents","path":"staff/incidents"},
+        {"name":"staff-phone","path":"staff/phone"},
+        {"name":"staff-agents","path":"staff/agents"},
+        {"name":"staff-academy","path":"staff/academy"},
+        {"name":"staff-guide","path":"staff/guide"},
+        {"name":"staff-settings","path":"staff/settings"},
+        {"name":"distributor-routes","path":"my-routes/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"},
+        {"name":"distributor-statement","path":"my-statement/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"},
+        {"name":"referral-partner","path":"my-partner/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2"},
+        {"name":"print-order","path":"print-job/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee5"}]
+  duo:
+    uses: almashdev/almash/.github/workflows/native-shots.yml@main
+    with:
+      app_dir: apps/adrunners-native
+      scheme: adrunners
+      saved_site: scripts/saved-portals.mjs
+      runner: xcode-27
+      devices: '["duo"]'
+      screens: *screens

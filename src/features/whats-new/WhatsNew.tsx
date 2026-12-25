@@ -12,6 +12,5 @@ export async function WhatsNew() {
   const r = await door<{ seen: string[] }>(staff, 'staff_read', 'release_seen').catch(() => null)
   const pick = r ? pickRelease(STAFF_NOTES, r.seen) : null
   if (!pick) return null
-  const shown = [pick.latest, ...(pick.latest.older ?? [])].map((n) => n.release)
-  return <Popup {...pick.latest} autoOpen={pick.autoOpen} onSeen={markReleasesSeen.bind(null, shown)} className={TOOL} />
+  return <Popup {...pick.latest} autoOpen={pick.autoOpen} onSeen={markReleasesSeen} onSeenAll={markReleasesSeen} className={TOOL} />
 }
