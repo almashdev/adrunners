@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { StackActions, useNavigation } from '@react-navigation/native';
 import * as Device from 'expo-device';
-import { go } from '../../nav';
-import { authChanged } from '../../nav';
+import { authChanged, finishTo, go } from '../../nav';
 import { api, platform, setToken } from '../../session';
 import { Button, Field, H1, Note, P, Segmented, success, TextLink } from '../../ui';
 import { space } from '../../theme';
@@ -19,16 +17,15 @@ const device = () => Device.modelName ?? 'Phone';
 
 /** Sign-in done: keep the token, tell the app shell, and replace this screen with where the person was going. */
 function useFinish() {
-  const nav = useNavigation();
   return async (token: string, next: string) => {
     await setToken(token); success(); authChanged();
-    nav.dispatch(StackActions.replace('Route', { path: next }));
+    finishTo(next);
   };
 }
 
 export function SignInScreen({ path }: RouteProps) {
   const q = queryOf(path), next = safeNext(q.next);
-  const finish = useFinish(), nav = useNavigation();
+  const finish = useFinish();
   const opts = useLoad(() => acct.authOptions(), []);
   const [mode, setMode] = useState<'password' | 'link'>('password');
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
@@ -38,8 +35,8 @@ export function SignInScreen({ path }: RouteProps) {
   useEffect(() => almash.on((r) => {
     setBusy(false);
     // the token is kept by then: this screen gives way to where the person was going
-    if (r.ok) { success(); nav.dispatch(StackActions.replace('Route', { path: next })); } else setSaid({ kind: 'bad', text: r.message });
-  }), [nav, next]);
+    if (r.ok) { success(); finishTo(next); } else setSaid({ kind: 'bad', text: r.message });
+  }), [next]);
   async function withAlmash() {
     setSaid(null);
     try { await almash.start(); } catch { setSaid({ kind: 'bad', text: 'The browser did not open. Try again.' }); }
@@ -152,7 +149,6 @@ const CONFIRM_WORDS: Record<string, [string, string, string]> = {
 export function ConfirmScreen({ path }: RouteProps) {
   const q = queryOf(path);
   const finish = useFinish();
-  const nav = useNavigation();
   const ok = /^[A-Za-z0-9_-]{16,200}$/.test(q.t ?? '') && q.k in CONFIRM_WORDS;
   const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   if (!ok) return <Page narrow><H1>That link did not work</H1><Note kind="bad">That link has expired or was already used. Ask for a new one.</Note><Button title="Go to sign in" onPress={() => go('/sign-in?why=link')} /></Page>;
@@ -166,14 +162,13 @@ export function ConfirmScreen({ path }: RouteProps) {
     if (choose && r.data.reset) setReset(r.data.reset);
     await setToken(r.data.token); success(); authChanged();
     setBusy(false);
-    nav.dispatch(StackActions.replace('Route', { path: choose ? '/account/password' : safeNext(q.next) }));
+    finishTo(choose ? '/account/password' : safeNext(q.next));
   }
   return <Page narrow><H1>{title}</H1><P quiet>{body}</P><Says said={said} /><Button title={button} onPress={run} busy={busy} /></Page>;
 }
 
 /** The new password step: works for 15 minutes after the reset link (the short-lived key is kept in memory only). */
 export function PasswordScreen(_: RouteProps) {
-  const nav = useNavigation();
   const [password, setPassword] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   async function save() {
     if (password.length < 10) return setSaid({ kind: 'bad', text: 'Choose a password of at least 10 characters.' });
@@ -184,7 +179,7 @@ export function PasswordScreen(_: RouteProps) {
     setBusy(false);
     if (!r.ok) return setSaid({ kind: 'bad', text: r.error });
     await setToken(r.data.token); success(); authChanged();
-    nav.dispatch(StackActions.replace('Route', { path: '/account?saved=password' }));
+    finishTo('/account?saved=password');
   }
   return (
     <Page narrow>

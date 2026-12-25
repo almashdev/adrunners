@@ -8,20 +8,23 @@ import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as QuickActions from 'expo-quick-actions';
 import { getInitialNotification, getMessaging, onNotificationOpenedApp } from '@react-native-firebase/messaging';
+import { BarFrame, BarProvider } from '@almash/kit/native-app/bar';
 import { UploadTray } from '@almash/kit/native-app/upload-parts';
 import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { useAlertTaps, useGlance, useQuickActions } from '@almash/kit/native-app/useGlance';
 import { BRAND } from './src/brand';
 import { WindowEdges } from './src/layout';
 import { adrunnersTheme } from './src/theme';
-import { Button, Empty, IconButton, P, Screen, Sheet, Skeleton, ThemeProvider, useTheme, type IconName } from './src/ui';
+import { Button, Empty, P, Screen, Sheet, Skeleton, ThemeProvider, useTheme, type IconName } from './src/ui';
 import { api, BUILD, getToken, lastPortal, onSessionEnded, sendSignOuts, setToken, unlock } from './src/session';
 import { refreshAlerts } from './src/push';
 import { glance } from './src/glance';
 import { QUICK } from './src/quick';
 import { gate, tooOld } from './src/gate';
 import { statePath } from './src/routing';
-import { go, navigationRef, onAuthChanged } from './src/nav';
+import { dropAccount, go, navigationRef, onAuthChanged } from './src/nav';
+import { useBar } from './src/bar';
+import { PageTop } from './src/page-top';
 import { buildPortals } from './src/portals';
 import { Offline } from './src/Offline';
 import { Shell, TAB_BAR, Wordmark } from './src/Shell';
@@ -48,19 +51,22 @@ function Main({ roles, first, signedOut }: { roles: string[]; first: string | nu
   const { c, dark } = useTheme();
   const base = dark ? DarkTheme : DefaultTheme;
   const [ready, setReady] = useState(false);
+  const bar = useBar(roles);
   // a tapped alert and a pick from the icon's menu open their page once a page can open, also when they started the app
   useAlertTaps(Notifications, taps, go, ready);
   useQuickActions(QuickActions, QUICK, roles, go, ready);
   return (
+    <BarProvider bar={bar}>
     <NavigationContainer ref={navigationRef} onReady={() => setReady(true)} linking={linking} theme={{ ...base, colors: { ...base.colors, primary: c.ink, background: c.bg, card: c.bg, text: c.text, border: c.line } }}>
-      <S.Navigator screenLayout={({ children }) => <ScreenGuard>{children}</ScreenGuard>} screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: c.bg }, headerTintColor: c.ink, headerBackButtonDisplayMode: 'minimal' }}>
-        <S.Screen name="Portal" options={{ headerShown: false, title: 'Back' }}>{() => <Shell portals={buildPortals(signedOut, { advertiser: roles.includes('advertiser') })} roles={roles} first={first} onPortal={(id) => { void lastPortal.set(id); }} />}</S.Screen>
-        <S.Screen name="Route" options={({ navigation }) => ({ title: '', headerRight: navigation.getState().routes.length > 3 ? () => <IconButton icon="house" label="Back to the start" color={c.ink} onPress={() => navigation.popToTop()} /> : undefined })}>
-          {({ route }) => <><Offline /><RouteView path={route.params.path} /></>}
+      <S.Navigator screenLayout={({ children }) => <ScreenGuard>{children}</ScreenGuard>} screenOptions={{ headerShown: false }}>
+        <S.Screen name="Portal" options={{ title: 'Back' }}>{() => <Shell portals={buildPortals(signedOut, { advertiser: roles.includes('advertiser') })} roles={roles} first={first} onPortal={(id) => { void lastPortal.set(id); }} />}</S.Screen>
+        <S.Screen name="Route">
+          {({ route }) => <BarFrame at={{ path: route.params.path }}><PageTop><Offline /><RouteView path={route.params.path} /></PageTop></BarFrame>}
         </S.Screen>
       </S.Navigator>
       {roles.includes('advertiser') ? <TermsGate /> : null}
     </NavigationContainer>
+    </BarProvider>
   );
 }
 
@@ -115,7 +121,7 @@ function Root() {
   // another sign-in or private link on this phone: the widget and the card are that person's
   useEffect(() => onAuthChanged(() => { void read(); void glance.run(true); }), [read]);
   useGlance(glance, roles.join(), state === 'ready');
-  useEffect(() => { onSessionEnded(() => { setNotice(true); void read(); }); }, [read]);
+  useEffect(() => { onSessionEnded(() => { dropAccount(); setNotice(true); void read(); }); }, [read]);
   // coming back after more than a minute away asks for Face ID or fingerprint again, when it is on (the Face ID sheet itself makes the app inactive for a moment)
   useEffect(() => {
     let left = 0;

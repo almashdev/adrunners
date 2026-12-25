@@ -1,6 +1,7 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Text, View } from 'react-native';
-import { Icon, useSides, useTheme } from './ui';
+import { useIsFocused } from '@react-navigation/native';
+import { Icon, useInFront, useSides, useTheme } from './ui';
 import { space, type } from './theme';
 import { isOffline, onBack, onNet } from './net';
 import { api } from './session';
@@ -18,5 +19,11 @@ export function Offline() {
     </View>
   );
 }
-/** Loads again when the connection comes back. */
-export const useBack = (reload: () => void) => useEffect(() => onBack(reload), [reload]);
+/** Loads again when the connection comes back, and when the person comes back to this page or tab: what they did on the page over it shows. */
+export function useBack(reload: () => void): void {
+  useEffect(() => onBack(reload), [reload]);
+  const front = useInFront(), focused = useIsFocused();
+  const here = front && focused, was = useRef(here), newest = useRef(reload);
+  useEffect(() => { newest.current = reload; }, [reload]);
+  useEffect(() => { if (here && !was.current) newest.current(); was.current = here; }, [here]);
+}
