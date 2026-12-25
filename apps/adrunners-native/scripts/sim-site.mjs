@@ -22,7 +22,7 @@ const DAYS = {
 export const signIn = `my-routes/${'a'.repeat(63)}1`;
 export const menu = 'My routes|Contact us';
 export const people = [
-  { who: 'distributor-walking', home: 'On a route|New route offer', live: 'Route in progress' },
+  { who: 'distributor-walking', home: 'On a route|Route in progress', live: 'Route in progress' },
   { who: 'distributor-offer', home: 'New route offer|Next route', live: null },
   { who: 'advertiser', home: 'Out now|Quote ready', live: 'Your drop is on' },
   { who: 'admin', home: 'Next run|New slot requests', live: null },

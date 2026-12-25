@@ -57,6 +57,8 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await expect(page).toHaveURL(/\/account\/notifications/);
   await expect(page.getByTestId('upload-tray')).toContainText('Sending 2 files');
   await axe(page, 'the line of files on their way');
+  const tray = await page.getByTestId('upload-tray').boundingBox(), cookies = await page.locator('.ckbar-chip, .ckbar').first().boundingBox();
+  expect(tray!.y + tray!.height <= cookies!.y || cookies!.y + cookies!.height <= tray!.y, 'the cookie button is not on the line').toBe(true);
   hold = false;
   await expect(page.getByTestId('upload-tray')).toHaveCount(0);
   await page.unroute('**/api/artwork');
