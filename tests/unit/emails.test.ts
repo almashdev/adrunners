@@ -94,6 +94,8 @@ describe('the investor portal', () => {
     const feed = investorFeed(investorUpdates, { brands: [] });
     expect(feed.length).toBe(investorUpdates.length);
     expect(feed.length).toBeGreaterThanOrEqual(5);
+    expect(feed.every((f) => f.date && !/\d{4}:/.test(f.title))).toBe(true);
+    expect(feed.at(-1)).toMatchObject({ id: 'r49-complete', date: '2026-12-25', title: 'The complete AdRunners, website and app' });
     expect(investorUpdates.some((u) => /^r([1-9]|[1-3]\d|4[0-8])b?-/.test(u.id))).toBe(false);
   });
 });
