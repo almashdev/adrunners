@@ -17,6 +17,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 2. The **Rate card** holds the print price per piece and the multipliers for colour, sides, paper, quantity breaks and frequency.
 3. Runs: the advertiser slots per run, the day of the month a run goes out and how many months are planned ahead.
    Routes: one photo for so many doors, the fewest and the most photos a route takes, the largest photo, the photos one link may send in an hour, and the days a private link in a route email works.
+   The start of a run: how many days before it an unsigned slot and a run that is not ready open a To-do, how many days after it missing delivery photos are asked for, and the most photos on one run.
 4. Payments: the HST rate, the days a quote can be paid, when the one reminder goes, the Finance refund limit and the version of the advertising terms. Change the terms version whenever the terms page changes.
 5. Artwork: the days before a run when artwork is due, and the smallest image size for print. Printing: the days before a run when the prints are due, and the usual delivery address on a print order.
 6. Pricing: the bundle saving (slots in a campaign and the saving on each), **Late booking** (on or off, and the extra by days to the run), the most a bundle and a code together can take off, for the bundle saving and a code together, and the most months on the request form. **Repeat advertiser saving**: on or off, and the steps (paid slots in the last 12 months and the saving on each new quote).

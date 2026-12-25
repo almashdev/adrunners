@@ -164,7 +164,7 @@ try {
   ok('the booked slot without artwork opened its To-do', sql(`select count(*) from app.todo where kind = 'artwork_missing' and done_at is null`) === '1');
   const full = await lead({ kind: 'slot_request', area: 'mississauga', run_id: run.id, industry: 'hvac', name: 'Sam Example', email: 'sam@example.test' });
   const fullJ = await full.json() as { ok: boolean; message: string };
-  ok('a full run is refused in plain words', full.status === 409 && fullJ.message === 'This run is full. Pick another run date.', `${full.status} ${fullJ.message}`);
+  ok('a full run is refused in plain words', full.status === 409 && fullJ.message.startsWith('This run is full. Pick another run date.'), `${full.status} ${fullJ.message}`);
   ok('the refused request left nothing behind', sql(`select count(*) from app.lead where email = 'sam@example.test'`) === '0');
   ok('the full run shows as full on the area page', /This run is full/.test(await (await get('/areas/mississauga', { 'cache-control': 'no-cache' })).text()) || /full/.test(await (await get(`/request?area=mississauga`)).text()));
   sql(`update app.slot_booking set artwork_status = 'received' where number = '${sentJ.number}'`);

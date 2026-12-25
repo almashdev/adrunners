@@ -17,4 +17,4 @@ const form = formSender('/api/artwork')
 /** The file's own name goes with it: it is the label staff and the advertiser see on the slot booking. */
 const artwork: Sender = (job, ctx) => form({ ...job, args: { ...job.args, label: job.name } }, ctx)
 export const uploads = createUploads({ name: 'adrunners-account', senders: { artwork }, words: FILE_WORDS })
-export const staffUploads = createUploads({ name: 'adrunners-staff', senders: { artwork, areaMap: formSender('/api/area-map') }, words: FILE_WORDS })
+export const staffUploads = createUploads({ name: 'adrunners-staff', senders: { artwork, areaMap: formSender('/api/area-map'), runPhoto: formSender('/api/run-photo') }, words: FILE_WORDS })

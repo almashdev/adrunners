@@ -109,6 +109,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 
 - Fixed Dec 5 (0050): unfinished slot request capture and one reminder per address every 14 days.
 - Review request after a run is done: built (0048), the delivered email links to /review/<token>; a 3 star or lower review raises the staff alert `review_low`.
+- The start of a run (0130), staff alerts that open a To do and come back until it is done: `booking_unsigned` (Admin and Sales, once a day from 14 days before the run), `run_not_ready` (Admin and Operations, every four hours from 2 days before) and `run_photos_missing` (Admin and Operations, once a day for 14 days after). Between 20:00 and 8:00 the To do stands and nobody is called. The days are in Settings.
 - Live chat (0052): a chat waiting for a person raises the urgent staff alert `chat_waiting` (Admin and Sales) and shows in the Unanswered desk (0053).
 - Verified Dec 5: the contact form and the chat both queue advertiser_enquiry_received (src/server/capture.ts:94, src/server/chat.ts:81). Not a gap.
 - Guarded: tests/unit/notification-registry.test.ts fails the build when a catalogue email has no registry row, a row has no template, or nothing queues a template (REQ-030).

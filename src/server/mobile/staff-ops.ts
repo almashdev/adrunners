@@ -26,7 +26,7 @@ import { investorDeps } from '../investor';
 import { disputeKitPdf, type Kit } from '../pdf';
 import { storedDownload } from '../print-job';
 import { readJson } from '../request';
-import { MAP_MAX, saveRouteMap, staffRouteFile } from '../routes';
+import { addRunPhoto, dropRunPhoto, MAP_MAX, RUN_PHOTO_MAX, saveRouteMap, staffRouteFile } from '../routes';
 import { door } from '../staff';
 import type { MobileCtx, MobileModule } from './ctx';
 import { BUG_SEVERITY_LABEL, BUG_STATUS_LABEL } from '@almash/kit/bug-report';
@@ -43,13 +43,13 @@ const UUID = /^[0-9a-f-]{36}$/;
 const MB = 1024 * 1024;
 
 /** A multipart upload: the declared size first (before any byte is read), then the rate limit, then the form. */
-async function readUpload(ctx: MobileCtx, maxBytes: number, scope: string): Promise<{ form: FormData } | { fail: Response }> {
+async function readUpload(ctx: MobileCtx, maxBytes: number, scope: string, most = 60): Promise<{ form: FormData } | { fail: Response }> {
   const declared = Number(ctx.req.headers.get('content-length') ?? '0');
   const mb = Math.round(maxBytes / MB);
   if (!declared || declared > maxBytes + 64 * 1024) return { fail: ctx.fail(`The file is larger than ${mb} MB.`, 'bad_request', 413) };
   if (!(ctx.req.headers.get('content-type') ?? '').startsWith('multipart/form-data')) return { fail: ctx.fail('The file could not be read. Try again.', 'bad_request', 400) };
   const key = await addressKey(clientIp(ctx.req.headers), env.visitorSalt);
-  if ((await rpc<boolean>('rate_check', { p_key: `${scope}:${ctx.staff!.id}:${key ?? 'x'}`, p_max: 60, p_window: '1 hour' }).catch(() => false)) === false)
+  if ((await rpc<boolean>('rate_check', { p_key: `${scope}:${ctx.staff!.id}:${key ?? 'x'}`, p_max: most, p_window: '1 hour' }).catch(() => false)) === false)
     return { fail: ctx.fail('That is a lot of uploads in a short time. Wait a little and try again.', 'rate', 429) };
   try { return { form: await ctx.req.formData() }; } catch { return { fail: ctx.fail('The file could not be read. Try again.', 'bad_request', 400) }; }
 }
@@ -116,6 +116,19 @@ export const staffOpsModule: MobileModule = async (ctx) => {
     }
     case 'GET /staff/ops/route-photo/:id/file': return staffRouteFile(ds, 'photo', ctx.id ?? '', ctx.url.searchParams.has('s'));
     case 'GET /staff/ops/route/:id/map': return staffRouteFile(ds, 'map', ctx.id ?? '');
+    case 'GET /staff/ops/run-photo/:id/file': return staffRouteFile(ds, 'run', ctx.id ?? '', ctx.url.searchParams.has('s'));
+    case 'POST /staff/ops/run-photo': {
+      const up = await readUpload(ctx, RUN_PHOTO_MAX, 'runphoto', 240);
+      if ('fail' in up) return up.fail;
+      if (up.form.get('remove') === '1') {
+        const off = await dropRunPhoto(ds, String(up.form.get('id') ?? ''));
+        return off.ok ? ctx.ok({ message: 'Photo removed.' }) : ctx.fail(off.message, 'refused', off.status);
+      }
+      const f = up.form.get('file');
+      if (!(f instanceof File)) return ctx.fail('Pick a photo to add.', 'bad_request', 400);
+      const out = await once(`staff:${s.id}`, 'run-photo', uploadKey(ctx.req.headers), () => addRunPhoto(ds, String(up.form.get('run_id') ?? ''), f));
+      return out.ok ? ctx.ok({ id: out.id }) : ctx.fail(out.message, 'refused', out.status);
+    }
     case 'POST /staff/ops/route-map': {
       const up = await readUpload(ctx, MAP_MAX, 'routemap');
       if ('fail' in up) return up.fail;

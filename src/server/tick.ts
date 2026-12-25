@@ -51,6 +51,8 @@ const jobs: Job[] = [
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts(sendMail) },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
+  // the start of a run (0130): slots not signed, runs not ready and missing delivery photos open a To do and come back in the day
+  { name: 'run_start_watch', every: 5, run: () => rpc('run_start_watch') },
   { name: 'print_late', dailyAt: '08:05', run: () => rpc('job_print_late') },
   // late routes and runs alert Operations once; a distributor hears the day before (0086)
   { name: 'routes', dailyAt: '08:10', run: async () => sendMail((await rpc<{ mail: unknown }>('job_routes')).mail) },

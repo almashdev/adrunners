@@ -1,5 +1,6 @@
 // The partner area's API calls (server: src/server/mobile/partner.ts). Pure TypeScript: the transport is the kit's. The investor
 // session token goes in the bearer header; a referral partner or distributor link goes in the body (never in the address).
+import type { ReadyLine } from '@almash/kit/ready/model';
 import { createClient, type Answer } from '@almash/kit/native-app/api-core';
 import type { GlanceAnswer } from '@almash/kit/native-app/glance';
 
@@ -25,7 +26,7 @@ export interface MyRoute { id: string; name: string; hood: string; area: string;
   photos: Array<{ id: string; taken_at: string; place: boolean }>; problems: Array<{ id: string; kind: string; note: string | null; at: string }> }
 /** The routes page (server: routesView in src/features/mobile/partner-views.ts). */
 export interface RoutesPage { name: string; today: string; rate_per_1000_cents: number; photos_min: number; photos_doors_each: number; photos_max: number; routes: MyRoute[];
-  groups: Array<{ key: string; title: string; ids: string[] }>; lines: Record<string, { sub: string; state: string; pay: string }>;
+  groups: Array<{ key: string; title: string; ids: string[] }>; lines: Record<string, { sub: string; state: string; pay: string; ready?: ReadyLine[] }>;
   words: { tag: string; none: string; statement: string; expired: string; rules: string[]; rules_done: string; problems: Record<string, string> } }
 export interface OpenDoc { url: string; pdf: boolean; filename: string | null }
 
