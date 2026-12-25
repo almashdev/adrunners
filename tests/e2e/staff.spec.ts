@@ -3,7 +3,7 @@ import { clearVisitorLimit, axe, PNG, shape, sql, staffSignIn, unique } from './
 
 test.beforeEach(clearVisitorLimit);
 
-const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/runs', '/staff/phone', '/staff/visitors', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
+const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/agents', '/staff/runs', '/staff/phone', '/staff/visitors', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
 
 test.describe('staff portal', () => {
   for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {
@@ -130,4 +130,29 @@ test.describe('staff portal', () => {
     await expect(page).not.toHaveURL(/\/staff\/runs$/);
     sql(`update app.staff set active = true where role = 'ops'`);
   });
+});
+
+// REQ-050: an Admin switches a trained agent on, Sales asks it, and only an Admin sees the switches. No agent runs here.
+test('agents: an Admin switches one on and Sales asks it', async ({ page }) => {
+  sql(`update app.agent_role set enabled = false`);
+  sql(`select app._agent_setup_make((select jsonb_object_agg(role, md5(role) || md5(role)) from app.agent_role where staff_id is null)) where exists (select 1 from app.agent_role where staff_id is null)`);
+  sql(`insert into app.academy_attempt (staff_id, section_id, correct, total, score_bps, passed) select distinct r.staff_id, ps.section_id, 1, 1, 10000, true from app.agent_role r join app.academy_path p on r.role = any (p.roles) join app.academy_path_section ps on ps.path_code = p.code where r.role = 'sales'`);
+  await staffSignIn(page, 'admin');
+  await page.goto('/staff/agents');
+  await expect(page.getByTestId('agent-ops')).toContainText('academy sections passed');
+  await page.getByTestId('agent-sales').getByRole('button', { name: /^Switch/ }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Switched on.' })).toBeVisible();
+  await shape(page, 'agents as admin'); await axe(page, 'agents as admin');
+  await page.context().clearCookies();
+  await staffSignIn(page, 'sales');
+  await page.goto('/staff/agents');
+  await expect(page.getByTestId('agents').getByRole('button', { name: /^Switch/ })).toHaveCount(0);
+  await page.getByLabel('What should it do').fill('Check the area of AR-10001');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await expect(page.getByTestId('agents')).toContainText('Check the area of AR-10001');
+  await shape(page, 'agents as sales'); await axe(page, 'agents as sales');
+  await page.screenshot({ path: test.info().outputPath('agents.png'), fullPage: true });
+  await page.getByRole('button', { name: /^Cancel AG-/ }).first().click();
+  await expect(page.getByTestId('agents')).toContainText('Cancelled');
+  sql(`update app.agent_role set enabled = false`);
 });

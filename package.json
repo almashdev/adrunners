@@ -24,15 +24,16 @@
     "learn:check": "node --experimental-strip-types --no-warnings node_modules/@almash/kit/bin/learn.mjs check",
     "check:old-features": "node scripts/check-old-features.mjs",
     "check:migrations": "node scripts/check-migrations.mjs",
+    "check:agents": "node node_modules/@almash/kit/bin/agents-sql.mjs --check",
     "check:registry": "node node_modules/@almash/kit/bin/check-notification-registry.mjs",
     "smoke": "node --experimental-strip-types --no-warnings scripts/smoke.ts",
-    "check": "npm run check:text && npm run -s check:checkin-wording && npm run check:design && npm run -s learn:check && npm run -s check:old-features && npm run check:migrations && npm run lint && npm run typecheck && npm run test:unit && npm run test:db && npm run build && npm run smoke",
+    "check": "npm run check:text && npm run -s check:checkin-wording && npm run check:design && npm run -s learn:check && npm run -s check:old-features && npm run check:migrations && npm run -s check:agents && npm run lint && npm run typecheck && npm run test:unit && npm run test:db && npm run build && npm run smoke",
     "db:types": "node scripts/db-types.mjs",
     "lighthouse": "node --experimental-strip-types --no-warnings scripts/lighthouse.ts",
     "e2e": "node --experimental-strip-types --no-warnings scripts/e2e.ts"
   },
   "dependencies": {
-    "@almash/kit": "github:almashdev/almash#kit-v0.50.0",
+    "@almash/kit": "github:almashdev/almash#kit-v0.56.0",
     "date-fns": "4.1.0",
     "lucide-react": "^0.564.0",
     "next": "16.4.6",

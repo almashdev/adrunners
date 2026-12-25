@@ -34,7 +34,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       <header className="border-b border-border bg-black text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/staff" className="font-display text-lg font-extrabold">Ad<span className="text-brand">Runners</span> <span className="text-sm font-semibold text-white/60">staff</span></Link>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-2 text-sm sm:gap-3">
             <StaffGuide role={staff.role} />
             <span className="text-white/70">{ROLE_LABEL[staff.role]}</span>
             <WhatsNew />

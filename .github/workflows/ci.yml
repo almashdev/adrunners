@@ -52,6 +52,8 @@ jobs:
         run: npm run check:old-features
       - name: Notification registry (REQ-030)
         run: node node_modules/@almash/kit/bin/check-notification-registry.mjs
+      - name: Agents in docs match the migration
+        run: npm run check:agents
       - run: npm run lint
       - run: npm run typecheck
       - name: Migration guard and schema marker

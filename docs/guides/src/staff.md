@@ -10,7 +10,7 @@ sort: 1
 
 1. Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.
 2. You land on **Overview**: slot requests to answer, new leads, open To-dos, booked slots, artwork missing, visitors now and the next runs.
-3. The menu: **Slot requests**, **Leads**, **To do**, **Runs**, **Texts and calls**, **Visitors**, **Alerts**, **SEO**, **Logs**, **Guide** and **Academy**. Admins also see **Settings**, **Academy setup** and **Investor deck**.
+3. The menu: **Slot requests**, **Leads**, **To do**, **Agents**, **Runs**, **Texts and calls**, **Visitors**, **Alerts**, **SEO**, **Logs**, **Guide** and **Academy**. Admins also see **Settings**, **Academy setup** and **Investor deck**.
 4. Press **Sign out** at the top right when you finish on a shared computer.
 
 | Role | Mostly works in |
@@ -187,6 +187,18 @@ A slot booked without artwork opens the To-do "Artwork missing".
 1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back) close themselves when the work is done.
 2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.
 3. Press **Done** when you finish one.
+
+## Agents {#agents}
+> blurb: Ask the agent of your role, and finish what it hands back.
+
+An agent works in one staff role: Sales, Operations or Finance. It answers people who wait over 10 minutes, does simple checks, and gives a person everything about refunds, complaints and decisions. An Admin switches each agent on or off.
+
+1. Open **Agents**. Pick your agent, write what it should do, add the request number under **Details**, and press **Ask**.
+2. Its answer shows under **Your requests, and what your agent gave to a person**. Press **Cancel** to stop a request that waits.
+3. When an agent cannot finish, a To do starts with its number (AG-) and says what it found. Open it, decide, then press **Done**.
+4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours.
+
+> Good to know: An agent never sends a refund, marks a payment, confirms a drop or approves a proof. You do.
 
 ## Run the runs (Operations) {#runs}
 > blurb: One shared run per area per month.
