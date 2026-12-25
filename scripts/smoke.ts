@@ -122,7 +122,8 @@ try {
     config: { tab: 'Bundle Both', areas: ['Mississauga'], printQuantity: 2500, distQuantity: 2500, frequency: 'One-Time', total: 1 }, consent_marketing: true });
   const sentJ = await sent.json() as { ok: boolean; number: string; token: string };
   ok('a slot request is accepted and numbered', sent.status === 200 && sentJ.ok && /^AR-\d+$/.test(sentJ.number), JSON.stringify(sentJ));
-  ok('the server priced it from the rate card, not from what the browser sent', sql(`select estimate_cents from app.slot_booking where number = '${sentJ.number}'`) === '20000');
+  // 2,500 pieces: 2500 x 0.075 x 0.80 to print, 2500 x 0.08 to deliver, 10% off for both
+  ok('the server priced it from the rate card, not from what the browser sent', sql(`select estimate_cents from app.slot_booking where number = '${sentJ.number}'`) === '31500');
   const mine = await get(`/my-request/${sentJ.token}`); const mineHtml = await mine.text();
   ok('the advertiser sees the request page', mine.status === 200 && mineHtml.includes(sentJ.number) && /noindex/.test(mineHtml));
   ok('two branded emails are queued (advertiser and staff)', sql(`select string_agg(code, ',' order by code) from app.notification_outbox`) === 'advertiser_request_received,staff_slot_request_new');
