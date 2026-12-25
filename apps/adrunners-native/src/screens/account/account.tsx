@@ -11,7 +11,7 @@ import { Details } from '../Details';
 import { Choices, type ChoiceSource } from '../Choices';
 import { acct, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
 import { ArtworkUpload, FileButton, ProofAnswer } from './parts';
-import { ARTWORK_WORDS, fileSize, queryOf, STATUS_WORDS } from './util';
+import { ARTWORK_WORDS, fileSize, queryOf, statusWords } from './util';
 import type { AccountBooking } from './api';
 
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
@@ -23,7 +23,7 @@ function BookingCard({ b, maxMb, reload }: { b: AccountBooking; maxMb: number; r
     <Section>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.s }}>
         <Text style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>Request {b.number}</Text>
-        <Badge kind={b.status === 'delivered' ? 'ok' : b.status === 'cancelled' ? 'quiet' : b.status === 'quoted' ? 'warn' : 'accent'}>{STATUS_WORDS[b.status] ?? b.status}</Badge>
+        <Badge kind={b.status === 'delivered' ? 'ok' : b.status === 'cancelled' ? 'quiet' : b.status === 'quoted' ? 'warn' : 'accent'}>{statusWords(b)}</Badge>
       </View>
       <View>
       <KV k="Area" v={b.area ?? 'To be confirmed'} /><KV k="Run date" v={b.run_date ? longDate(b.run_date) : 'To be confirmed'} /><KV k="Slot" v={b.slot_type} />

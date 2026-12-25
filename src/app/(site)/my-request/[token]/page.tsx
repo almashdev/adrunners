@@ -49,7 +49,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', (r.own_prints && OWN_WORDS[r.status]) || (WORDS[r.status] ?? r.status)], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
     ['Slot', r.slot_type], ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? dollarsCents(r.estimate_cents) : null],
     r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', r.artwork_status === 'missing' ? 'Not received yet' : r.artwork_status === 'received' ? 'Received' : 'Approved'], [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? runDate(r.artwork_due) : null],
-    ['Proof', r.artwork_status === 'missing' && r.proof_status === 'none' ? null : PROOF[r.proof_status] ?? r.proof_status]]
+    ['Proof', (r.own_prints || r.artwork_status === 'missing') && r.proof_status === 'none' ? null : PROOF[r.proof_status] ?? r.proof_status]]
   return (
     <Page tag="Your request" title={q.sent ? 'Your request is in' : `Request ${r.number}`} trail={[['Home', '/'], ['Your request']]} path="/my-request"
       lead={q.sent ? `Thanks. ${setting(site, 'reply_promise')} We also sent this page to your email.` : undefined}>

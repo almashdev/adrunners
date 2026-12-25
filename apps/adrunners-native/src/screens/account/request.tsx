@@ -13,7 +13,7 @@ import { ResultsSection } from '../results/ResultsSection';
 import { untilWords } from '../results/WaitlistScreen';
 import { isToken } from '../results/model';
 import { res } from '../results/native';
-import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, STATUS_WORDS } from './util';
+import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, STATUS_WORDS, statusWords } from './util';
 import type { MyRequest, PayView, TipOffer } from './api';
 import { payWithCardSheet } from './native';
 
@@ -135,9 +135,9 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
   const waiting = r.changes.some((x) => x.status === 'waiting');
   const quoteOpen = r.quote_open;
   const total = money(r.balance_cents);
-  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', STATUS_WORDS[r.status] ?? r.status], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
+  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', statusWords(r)], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
     ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? money(r.estimate_cents) : null], r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', ARTWORK_WORDS[r.artwork_status] ?? r.artwork_status],
-    [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? longDate(r.artwork_due) : null], ['Proof', r.artwork_status === 'missing' && r.proof_status === 'none' ? null : PROOF_WORDS[r.proof_status] ?? r.proof_status]];
+    [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? longDate(r.artwork_due) : null], ['Proof', (r.own_prints || r.artwork_status === 'missing') && r.proof_status === 'none' ? null : PROOF_WORDS[r.proof_status] ?? r.proof_status]];
   return (
     <Page reload={m.load} busy={m.busy}>
       <H1>{sent ? 'Your request is in' : `Request ${r.number}`}</H1>
@@ -197,7 +197,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
         </Section>) : null}
       {r.notices.length ? <Section title="Updates"><View>{r.notices.map((n, i) => <KV key={i} k={n.title} v={dayOf(n.at)} />)}</View></Section> : null}
       </Columns>
-      <P quiet>{r.estimate_note} Upload artwork and see every request in your account. Questions? Write to {r.support_email}.</P>
+      <P quiet>{r.estimate_note} {r.own_prints ? 'See' : 'Upload artwork and see'} every request in your account. Questions? Write to {r.support_email}.</P>
       <Button kind="quiet" title="Your account" onPress={() => go('/account')} />
       <Button kind="quiet" title="Back to the AdRunners home page" onPress={() => go('/')} />
     </Page>
@@ -233,7 +233,7 @@ export function PayScreen({ params }: RouteProps) {
       <Columns>
       <Section><View>{rows.map(([k, x]) => <KV key={k} k={k} v={x} strong={x === total} />)}</View></Section>
       {d.mode === 'paid' ? (
-        <Section><Note kind="ok">{d.tip ? `Your tip of ${total} is paid.` : `Paid: ${total}. Slot ${d.number} is booked on the run.`}</Note><P>{d.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
+        <Section><Note kind="ok">{d.tip ? `Your tip of ${total} is paid.` : `Paid: ${total}. Slot ${d.number} is booked on the run.`}</Note><P>{d.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : d.own_prints ? 'Your receipt is on its way by email. Next, send us your printed pieces.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
       ) : d.mode === 'held' ? (
         <Section><P>Your payment of {total} came in after this link closed, so the slot is not booked yet. Your money is safe. A person books your slot or sends the money back, and writes to you either way.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
       ) : d.mode === 'closed' ? (

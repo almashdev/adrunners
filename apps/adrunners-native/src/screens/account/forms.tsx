@@ -224,7 +224,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
         <Availability o={o} area={area} run={run} industry={f.industry} who={f} hold={hold} onPick={(a, r) => setF((p) => ({ ...p, area: a, run: r }))} />
         <Field label="How many doors" value={f.quantity} onChangeText={(v) => set('quantity')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
       </Step>
-      <Step n={2} title="Your piece" lead="No artwork yet is fine. You approve a proof before we print.">
+      <Step n={2} title="Your piece" lead={f.need === 'delivery' ? 'Send us the printed pieces before the run date.' : 'No artwork yet is fine. You approve a proof before we print.'}>
         <Chips label="What do you need" value={f.need} onChange={set('need')} options={[{ id: 'both', label: 'Print and deliver' }, { id: 'delivery', label: 'Delivery only, I have the pieces' }]} />
         <TextLink onPress={() => go('/#calculator')}>Printing only? Price it in the calculator</TextLink>
         <Chips label="Slot type" value={f.slot} onChange={set('slot')} options={o.slot_types.map((t) => ({ id: t.id, label: t.name }))} />

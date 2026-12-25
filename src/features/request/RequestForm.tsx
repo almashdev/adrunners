@@ -114,7 +114,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
           </div>
           <Availability site={site} area={area} run={run} industry={f.industry} who={f} bot={token} hold={hold} onPick={(a, r) => setF((p) => ({ ...p, area: a, run: r }))} />
         </Step>
-        <Step n={2} title="Your piece" lead="No artwork yet is fine. You approve a proof before we print.">
+        <Step n={2} title="Your piece" lead={need === 'delivery' ? 'Send us the printed pieces before the run date.' : 'No artwork yet is fine. You approve a proof before we print.'}>
           <fieldset className="min-w-0 md:col-span-2">
             <legend className={label}>What do you need</legend>
             <div className="flex flex-wrap gap-2">{([['both', 'Print and deliver'], ['delivery', 'Delivery only, I have the pieces']] as const).map(([v, l]) => <Choice key={v} name="need" value={v} on={need === v} onChange={set('need')}>{l}</Choice>)}</div>

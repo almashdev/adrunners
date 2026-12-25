@@ -24,6 +24,7 @@ select pg_temp.patch_fn('app.request_again(text)'::regprocedure, $o$'landing_pag
 select pg_temp.patch_fn('app.booking_money_public(uuid)'::regprocedure, $o$'proof_note', b.proof_note,$o$, $n$'proof_note', b.proof_note, 'own_prints', app.own_prints(b),$n$);
 select pg_temp.patch_fn('app.account_data(uuid)'::regprocedure, $o$'artwork_status', b.artwork_status,$o$, $n$'artwork_status', b.artwork_status, 'own_prints', app.own_prints(b),$n$);
 select pg_temp.patch_fn('app.staff_bookings(jsonb)'::regprocedure, $o$'artwork_status', b.artwork_status,$o$, $n$'artwork_status', b.artwork_status, 'own_prints', app.own_prints(b),$n$);
+select pg_temp.patch_fn('app.pay_view_slot(text)'::regprocedure, $o$'terms_version', b.terms_version,$o$, $n$'terms_version', b.terms_version, 'own_prints', app.own_prints(b),$n$);
 select pg_temp.patch_fn('app.notices_due(integer)'::regprocedure, $o$'proof_note', b.proof_note,$o$, $n$'proof_note', b.proof_note, 'own_prints', b.id is not null and app.own_prints(b),$n$);
 select pg_temp.patch_fn('app.job_booking_followups()'::regprocedure, $o$sb.artwork_status = 'missing' and$o$, $n$sb.artwork_status = 'missing' and not app.own_prints(sb) and$n$);
 select pg_temp.patch_fn('app.slot_booking_todos()'::regprocedure, $o$new.artwork_status = 'missing' then$o$, $n$new.artwork_status = 'missing' and not app.own_prints(new) then$n$);

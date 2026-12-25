@@ -119,7 +119,7 @@ try {
   ok('the request page lists the run with its open slots', reqPage.includes('slots open') && reqPage.includes(run.id));
   const t0 = Date.now();
   const sent = await lead({ kind: 'slot_request', area: 'mississauga', run_id: run.id, slot_type: 'door_hanger', industry: 'dental', quantity: 2500, name: 'Pat Example', business_name: 'Example Dental', email: 'pat@example.test', phone: '(555) 010-0101',
-    config: { tab: 'Distribution', areas: ['Mississauga'], distQuantity: 2500, frequency: 'One-Time', total: 1 }, consent_marketing: true });
+    config: { tab: 'Bundle Both', areas: ['Mississauga'], printQuantity: 2500, distQuantity: 2500, frequency: 'One-Time', total: 1 }, consent_marketing: true });
   const sentJ = await sent.json() as { ok: boolean; number: string; token: string };
   ok('a slot request is accepted and numbered', sent.status === 200 && sentJ.ok && /^AR-\d+$/.test(sentJ.number), JSON.stringify(sentJ));
   ok('the server priced it from the rate card, not from what the browser sent', sql(`select estimate_cents from app.slot_booking where number = '${sentJ.number}'`) === '20000');

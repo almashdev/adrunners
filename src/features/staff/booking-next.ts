@@ -36,7 +36,7 @@ export function bookingNext(b: BookingFacts, now = new Date()): NextAction {
       : { title: 'Waiting for them to pay', detail: 'The slot books itself when the payment arrives. A call often helps.', label: 'See the quote', tab: 'money' }
   }
   const own = b.config.tab === 'Distribution' // they bring printed pieces: no artwork and no proof
-  if (b.status === 'booked' && own) return { title: 'Take in their pieces', detail: 'They bring printed pieces. Count them when they arrive, then mark them as here.', label: 'Their pieces are here', to: 'artwork_ok' }
+  if (b.status === 'booked' && own) return { title: 'Take in their pieces', detail: 'They bring printed pieces. Count them when they arrive, then press the button.', label: 'Their pieces are here', to: 'artwork_ok' }
   if (b.status === 'booked') {
     if (b.artwork_status === 'missing') return { title: 'Get the artwork', detail: 'Upload the file, or note where it is.', label: 'Add the artwork', tab: 'artwork' }
     if (m.proof_status === 'none') return { title: 'Send the proof', detail: 'They check it and approve it online.', label: 'Open the proof', tab: 'artwork' }

@@ -10,6 +10,8 @@ import { space } from '../theme';
 export const STATUS: Record<string, string> = { requested: 'Received', quoted: 'Quote ready', booked: 'Paid and booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled' };
 const TONE: Record<string, Kind | 'quiet'> = { quoted: 'warn', delivered: 'ok', cancelled: 'quiet', requested: 'quiet' };
 
+const word = (b: Booking): string => (b.own_prints && ({ artwork_ok: 'Pieces received', printed: 'Packed' } as Record<string, string>)[b.status]) || STATUS[b.status] || b.status;
+
 /** What needs the advertiser next, in one line. */
 export const nextStep = (b: Booking): string =>
   b.quote_open ? `Pay ${money(b.total_cents ?? 0)} to book the slot`
@@ -44,8 +46,8 @@ export function Bookings({ open }: { open: (token: string) => void }) {
     <CardList rows={rows} keyOf={(r) => r.number} head={head} onRefresh={load}
       empty={<Empty icon="calendar-days" title="No slots yet" body="Ask for a slot and it shows here with its quote, proof and run date." action="Request a slot" onAction={() => go('/request')} />}
       card={(item) => { const next = nextStep(item); return (
-        <Card label={`${item.slot_type}${item.area ? `, ${item.area}` : ''}, ${STATUS[item.status] ?? item.status}${next ? `. ${next}` : ''}`} onPress={() => open(item.url.split('/').pop() ?? '')}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.m }}><Badge kind={TONE[item.status] ?? 'accent'}>{STATUS[item.status] ?? item.status}</Badge><Icon name="chevron-right" size={18} color={c.text2} /></View>
+        <Card label={`${item.slot_type}${item.area ? `, ${item.area}` : ''}, ${word(item)}${next ? `. ${next}` : ''}`} onPress={() => open(item.url.split('/').pop() ?? '')}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.m }}><Badge kind={TONE[item.status] ?? 'accent'}>{word(item)}</Badge><Icon name="chevron-right" size={18} color={c.text2} /></View>
           <H3>{item.slot_type}{item.area ? `, ${item.area}` : ''}</H3>
           <P quiet>{item.number}{item.run_date ? `, run ${longDate(item.run_date)}` : ''}</P>
           {next ? <Note kind="warn">{next}</Note> : null}
