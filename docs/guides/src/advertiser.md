@@ -55,6 +55,17 @@ sort: 10
 
 > Tip: A card that does not go through charges nothing. You get an email and a text with a link to try again.
 
+## See what is still to pay {#owed}
+> blurb: One list, with a Pay button for each amount.
+
+1. Open your account. **Still to pay** at the top lists every open amount: the slot, what it is for, the amount and the day it is due. With two or more you also see the total. Nothing open? The list is not there.
+2. Press the pay button of a row. An open quote opens its page, where you sign the terms. A balance goes straight to the payment page.
+3. We can change the price of a booked slot, for example when you ask for more doors. You get one email with what changed, the new total and what is left. Your slot stays booked.
+4. When the price goes down after you paid, your request shows what is **Coming back to you**. A person checks it, then it goes back the way you paid.
+5. Paid by e-Transfer? The row says that we are checking it, so you do not pay twice.
+
+> Good to know: You pay each amount by itself. Paid in another tab already? The page says so, and nothing more is charged.
+
 ## Send your artwork {#artwork}
 > blurb: A print-ready file for your slot.
 
@@ -156,6 +167,7 @@ sort: 10
 | Received. We are on it. | We are preparing your price |
 | Quote ready. Pay to book. | Your price is ready to pay |
 | Paid and booked on the run. | Your slot is on the run |
+| Booked on the run. A part is still to pay. | Your slot is on the run, and the rest is under **Still to pay** |
 | Artwork approved. | Your file is ready to print |
 
 ## See the proof of delivery {#delivery}
@@ -178,7 +190,9 @@ sort: 10
 | "This place is gone" | The holding time ran out. Pick another date, or join the waitlist again |
 | "That file type is not accepted" | Upload a PNG, a JPEG or a PDF |
 | "Print needs at least" a size | Upload a larger image, or a PDF |
-| "This quote has expired" | Reply to the quote email and we send a fresh one |
+| "This quote passed its pay-by date", or "We took this quote back" | Nothing is owed. Press **Ask for a fresh quote** on your request |
+| "That run is closed" on your quote | Press **Ask for a fresh quote**, or pick another date under **Change, extra run or cancel** |
+| "This is paid already" | Nothing more was charged. Your request shows the payment |
 | "Type your full name to sign the advertising terms" | Type your name in the signature box, then tick the box |
 | "That code ended" or "has been used up" | Press **Take the code off** to pay the new total |
 | "We are still answering your last request" | Wait for our answer; it comes within 1 business day |

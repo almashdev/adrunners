@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildEmail, CATALOGUE, NOTICE_TITLE, URGENT_TEXT, type EmailCode } from '@/emails/catalogue';
 import { imageSize, tooSmall } from '@/lib/image-size';
 import { dollarsCents } from '@/lib/money';
@@ -10,6 +10,7 @@ const R2 = ['advertiser_quote_ready', 'advertiser_quote_reminder', 'advertiser_q
   'staff_quote_paid', 'staff_payment_failed', 'staff_approval_needed', 'staff_proof_answered'] as const;
 
 describe('R2 notices', () => {
+  afterEach(() => { vi.useRealTimers(); });
   it('every R2 moment has its email, and every advertiser one a title in the advertiser pages', () => {
     for (const c of R2) expect(Object.keys(CATALOGUE)).toContain(c);
     for (const c of R2.filter((x) => x.startsWith('advertiser_'))) expect(NOTICE_TITLE[c as EmailCode], c).toBeTruthy();
@@ -23,6 +24,7 @@ describe('R2 notices', () => {
     }
   });
   it('the tick turns database facts into the words of the templates', () => {
+    vi.useFakeTimers({ now: new Date('2026-11-20T15:00:00Z') });
     const v = noticeVars({ code: 'advertiser_quote_ready', audience: 'advertiser', vars: { name: 'Quinn Quote', number: 'AR-10007', token: 'a'.repeat(64), quote_cents: 40000, tax_cents: 5200, total_cents: 45200,
       run_date: '2026-12-15', quote_expires_at: '2026-11-29T15:00:00Z', quote_note: 'Includes printing.', proof_note: 'not this' } }, 'https://adrunners.ca');
     expect(v).toMatchObject({ quote: '$400.00', tax: '$52.00', total: '$452.00', run_date: 'December 15, 2026', expires: 'November 29, 2026', note: 'Includes printing.', url: `https://adrunners.ca/my-request/${'a'.repeat(64)}` });

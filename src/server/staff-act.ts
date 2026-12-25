@@ -16,9 +16,11 @@ import { sameShape } from '@/server/setting-shape';
 // form can ask for; the database decides who may do what and says no in plain words.
 export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbers?: readonly string[] }> = {
   booking_move: { call: 'staff_do', fields: ['id', 'to'] },
-  booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents', 'assignee_staff_id'] },
+  booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents', 'assignee_staff_id', 'tell'] },
   booking_note: { call: 'staff_do', fields: ['id', 'note'] },
-  booking_quote: { call: 'staff_do', fields: ['id', 'amount', 'note'] },
+  booking_quote: { call: 'staff_do', fields: ['id', 'amount', 'note', 'tell'] },
+  booking_price: { call: 'staff_do', fields: ['id', 'amount', 'reason', 'tell'] },
+  booking_tell: { call: 'staff_do', fields: ['id'] },
   proof_send: { call: 'staff_do', fields: ['id', 'note'] },
   payment_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note'] },
   held_payment_book: { call: 'staff_do', fields: ['id'] },
@@ -136,6 +138,8 @@ export async function runAct(staff: ActStaff, name: string, form: Fields): Promi
   if (!spec) return { ok: false, message: 'That action is not available.' };
   const p: Record<string, unknown> = {};
   for (const f of spec.fields) if (form.has(f)) p[f] = String(form.get(f) ?? '').slice(0, 4000);
+  // "Tell the customer by email" without its tick: a form sends nothing for an empty box
+  if (form.has('tell_shown') && !form.has('tell')) p.tell = 'false';
   const stop = moneyStop(staff.money);
   if (stop) {
     // matching a bank line to a reported e-Transfer records the payment; these settings say where money is sent and who may refund it
@@ -174,6 +178,7 @@ export async function runAct(staff: ActStaff, name: string, form: Fields): Promi
     revalidatePath('/staff', 'layout');
     // a partner or distributor email the write asked for (0055, 0056); the write stands even when queueing fails
     if (out && typeof out === 'object' && 'mail' in out && !(await sendMail(out.mail))) return { ok: true, message: 'Saved. The email did not queue: send a new link from this page.' };
+    if (out && typeof out === 'object' && (out as { quiet?: unknown }).quiet === true) return { ok: true, message: 'Saved. No email went out. You can send it later from Quote and payment.' };
     const told = out && typeof out === 'object' && 'told' in out ? Number((out as { told: unknown }).told) : 0;
     return { ok: true, message: told > 0 ? `Saved. ${told === 1 ? '1 advertiser is' : `${told} advertisers are`} told by email.` : 'Saved.' };
   } catch (e) {
@@ -194,7 +199,7 @@ export async function runRefund(staff: ActStaff, form: Fields): Promise<ActState
   const stop = moneyStop(staff.money);
   if (stop) return stop;
   const act = String(form.get('_action') ?? ''), decide = act === 'refund_decide', again = act === 'refund_retry';
-  const p = again ? { id: String(form.get('id') ?? '') } : decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true' }
+  const p = again ? { id: String(form.get('id') ?? '') } : decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true', amount_cents: String(form.get('amount_cents') ?? '').slice(0, 12) }
     : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
   let r: Ready;
   try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : again ? 'refund_retry' : 'refund_ask', p); }

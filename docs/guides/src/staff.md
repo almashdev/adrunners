@@ -31,10 +31,10 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 2. Reply to the advertiser the same hour. Add a note with what was said and press **Add note**.
 3. Open **Run**. Under **Run and industry**, set the run and the industry, then press **Save run and industry**. A quote needs a run that can still take the slot.
 4. Open **Quote and payment**. The price is filled in from the request, with today's rate card price beside it. Check it, add a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings.
-5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price, press **Send a new quote**: the old pay link closes.
+5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price before they pay, press **Send a new quote**: the old pay link closes, and the email shows the price before and the new one.
 6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived.
 
-> Tip: A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready.
+> Tip: A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready. An advertiser can press **Ask for a fresh quote**: the booking then says so, and your new quote answers it.
 
 > Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.
 
@@ -47,6 +47,17 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 | Printed | The run is printed |
 | Delivered | The run is delivered |
 | Cancelled | The slot will not run |
+
+## Change the price of a booked slot {#price}
+> blurb: More doors, an add-on or a mistake.
+
+1. Open the booking and its **Quote and payment** tab. Under **Change the price**, type the new slot price before HST and what changed. The advertiser reads the reason.
+2. Press **Save the new price**. The savings, the code and the late booking extra stay as they were agreed.
+3. A higher price: the advertiser gets one email with what is left and a pay button, and the amount shows in their account under **Still to pay**. The slot stays booked.
+4. A lower price: one refund waits under **Approvals**. It follows every later change. An Admin who did not change the price approves it.
+5. Untick **Tell the customer by email** for a quiet change. **Price history** then says **Not emailed**, and **Email it now** sends it later. A quiet balance is not chased.
+
+> Watch out: The price can change once the payment is recorded. Paid by e-Transfer or cheque? Finance records it first.
 
 ## Handle artwork {#artwork}
 > blurb: Get the file, check it, approve it.
@@ -92,7 +103,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 4. A card that did not go through emails and texts the advertiser a link to try again, and you get an alert. Call them if it fails twice.
 
 5. A payment made another way (e-Transfer, cheque, cash): under **Payment made another way**, enter the amount, how and the reference, then press **Record the payment**. Paid in full books the slot and emails the receipt; a part payment is acknowledged and the rest stays open. Your role has a limit per payment, set by an Admin.
-6. A balance still owed after the pay-by date is chased once a week by email and text, and opens a To-do for you.
+6. A balance still owed after the pay-by date, on a quote paid in part or on a booked slot whose price went up, is chased once a week by email and text, and opens a To-do for you.
 7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself. A slot paid in two parts needs a refund for each part: the To-do stays until both are asked for. Cancelling a paid slot yourself opens the same To-do.
 8. A payment that came by e-Transfer, cheque or cash is refunded the same way, but a person sends the money: an Admin sends it, then presses **Record it as sent** on the booking.
 9. An advertiser can say they sent an e-Transfer. You get a To-do, and it shows on **Reconciliation** under **e-Transfers to check**. Look for the money at the bank, then press **It is in the bank**: that records the payment and books the slot. Not there? Press **Not found, tell them**. A pasted bank line with the same amount can be matched to it too.
@@ -361,6 +372,8 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 | "Pick a run before sending the quote" | Set the run under **Run and industry** first |
 | "A refund above" the limit waits | An Admin approves it under **Approvals** |
 | "You asked for this refund" | Another Admin approves it |
+| "You changed the price of this slot" on a refund | Another Admin approves it |
+| "The payment of this slot is not recorded yet" | Ask Finance to record the payment, then change the price |
 | "Your role cannot record payments" | Finance or an Admin records payments made another way |
 | "The balance is" an amount | Record up to the balance; anything more is not owed |
 | "Write the reason for the advertiser" | A decline always says why |

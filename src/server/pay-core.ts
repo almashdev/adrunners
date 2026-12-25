@@ -10,8 +10,10 @@ import { Refusal, rpc } from './db';
 // (src/server/actions/pay.ts) and by the native app's API (src/server/mobile/account.ts). Callers check the rate limit
 // and read their own input; every rule below is the same for both.
 
-export interface PayCore { ok: boolean; message: string; link?: string }
+/** `paid`: nothing is owed any more (it was paid in another tab), so the caller shows the page that says so. */
+export interface PayCore { ok: boolean; message: string; link?: string; paid?: boolean }
 export interface Who { ip: string | null; ua: string | null }
+export const PAID_ALREADY = 'This is paid already. Nothing more was charged.';
 export const said = (e: unknown, fallback: string) => (e instanceof Refusal ? e.message : fallback);
 
 interface Begin { payreq_id: string; reference: string; amount_cents: number; currency: string; party: { id: string; email: string; name: string }; customer_id: string | null; keep_card: boolean; method_id: string | null }
@@ -55,25 +57,37 @@ export async function beginPayment(a: { token: string; signer: string; saved: bo
       metadata: { reference: b.reference, payment_request_id: b.payreq_id, purpose: 'link_charge' }, idempotencyKey: `payreq:${b.payreq_id}` });
     await rpc('payreq_attach', { p_id: b.payreq_id, p_intent: intent.id });
     return { ok: true, message: '', link };
-  } catch (e) { return { ok: false, message: said(e, 'Card payments are not available right now. Try again in a moment, or reply to your quote email.') }; }
+  } catch (e) {
+    if (e instanceof Refusal && e.message === 'This slot is already paid.') return { ok: true, message: PAID_ALREADY, paid: true };
+    return { ok: false, message: said(e, 'Card payments are not available right now. Try again in a moment, or reply to your quote email.') };
+  }
 }
 
-interface TipBegin { payreq_id: string; reference: string; amount_cents: number; currency: string; party: { id: string; email: string; name: string }; customer_id: string | null }
+interface LinkBegin { payreq_id: string; reference: string; amount_cents: number; currency: string; party: { id: string; email: string; name: string }; customer_id: string | null }
 
-/** Leave a tip on a delivered run (0098): one pay link for the amount. With cards off the link shows the e-Transfer steps. */
-export async function beginTip(a: { token: string; amountCents: number; percentBp: number | null }): Promise<PayCore> {
+/** One pay link for the amount the database gives. With cards off the link shows the e-Transfer steps. */
+async function openLink(begin: (sha: string) => Promise<LinkBegin | { nothing_due: true }>, what: string): Promise<PayCore> {
   try {
     const { adapter, provider } = payments();
     const link = newLinkToken();
-    const b = await rpc<TipBegin>('tip_begin', { p: { token: a.token, amount_cents: String(a.amountCents), percent_bp: a.percentBp === null ? null : String(a.percentBp), token_sha256: await linkTokenHash(link) } });
+    const b = await begin(await linkTokenHash(link));
+    if ('nothing_due' in b) return { ok: true, message: PAID_ALREADY, paid: true };
     if (provider === 'off') return { ok: true, message: '', link };
     const customerId = await ensureCustomer(adapter, payDb, b.party, b.customer_id);
-    const intent = await adapter.createIntent({ amountCents: b.amount_cents, currency: b.currency, customerId, capture: 'manual', saveCard: false, description: `AdRunners tip ${b.reference}`,
+    const intent = await adapter.createIntent({ amountCents: b.amount_cents, currency: b.currency, customerId, capture: 'manual', saveCard: false, description: `AdRunners ${what} ${b.reference}`,
       metadata: { reference: b.reference, payment_request_id: b.payreq_id, purpose: 'link_charge' }, idempotencyKey: `payreq:${b.payreq_id}` });
     await rpc('payreq_attach', { p_id: b.payreq_id, p_intent: intent.id });
     return { ok: true, message: '', link };
   } catch (e) { return { ok: false, message: said(e, 'Card payments are not available right now. Try again in a moment.') }; }
 }
+
+/** Leave a tip on a delivered run (0098). */
+export const beginTip = (a: { token: string; amountCents: number; percentBp: number | null }): Promise<PayCore> =>
+  openLink((sha) => rpc<LinkBegin>('tip_begin', { p: { token: a.token, amount_cents: String(a.amountCents), percent_bp: a.percentBp === null ? null : String(a.percentBp), token_sha256: sha } }), 'tip');
+
+/** Pay what is left on a booked slot (REQ-112). The terms were signed when it was booked. An earlier open link of this slot closes. */
+export const beginBalance = (token: string): Promise<PayCore> =>
+  openLink((sha) => rpc<LinkBegin | { nothing_due: true }>('balance_begin', { p: { token, token_sha256: sha } }), 'balance');
 
 /** After the card was confirmed in the provider's form (and on the pay page's return): read the payment from the provider and book. */
 export async function settleLink(link: string): Promise<PayCore> {
@@ -81,10 +95,13 @@ export async function settleLink(link: string): Promise<PayCore> {
     const f = await payLinkFacts(payDb, link);
     if (!f) return { ok: false, message: 'This payment link is not valid.' };
     if (f.status === 'paid') return { ok: true, message: '' };
-    if (f.status !== 'open') return { ok: false, message: 'This payment link has expired. Start again from your request.' };
+    if (f.status !== 'open') {
+      const v = await rpc<{ paid_up?: boolean } | null>('pay_view', { p_token_sha256: await linkTokenHash(link) });
+      return v?.paid_up ? { ok: true, message: PAID_ALREADY, paid: true } : { ok: false, message: 'This payment link has expired. Start again from your request.' };
+    }
     const r = await settlePayLink(payments().adapter, payDb, f);
     if (r.ok) await planPaid(payDb, f.reference); // a staff page plan (0088): the month is on as soon as it is paid
-    return r.ok ? { ok: true, message: '' } : { ok: false, message: r.reason === 'held' ? 'Your payment came in after this link closed. It is safe with us: a person books your slot or sends it back today.' : r.message };
+    return r.ok ? { ok: true, message: '' } : { ok: false, message: r.reason === 'held' ? 'Your payment came in after this link closed. It is safe with us: a person checks it and writes to you today.' : r.message };
   } catch (e) { return { ok: false, message: said(e, 'The payment could not be confirmed. Nothing was charged twice: try again.') }; }
 }
 

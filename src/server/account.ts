@@ -6,6 +6,7 @@ import { cache } from 'react';
 import type { AuthSession } from '@/integrations/auth';
 import { buildEmail, type EmailCode } from '@/emails/catalogue';
 import { env } from '@/lib/env';
+import type { Owed } from '@/features/pay/owed-rows';
 import { emailSite, setting } from '@/lib/site-types';
 import { rpc } from './db';
 import { constantTimeEqual } from './request';
@@ -47,7 +48,7 @@ export interface AccountBooking { id: string; number: string; status: string; cr
   quote_cents: number | null; tax_cents: number | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number }
 export interface Account { authId: string; id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[]; notices: Array<{ code: string; at: string; number: string | null }>
   saved_card: { brand: string | null; last4: string | null } | null; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>
-  rewards: RewardStatus | null }
+  rewards: RewardStatus | null; owed: Owed[] }
 
 export const currentAccount = cache(async (): Promise<Account | null> => {
   const authId = await accountFrom((await cookies()).get(ACCOUNT_COOKIE)?.value);

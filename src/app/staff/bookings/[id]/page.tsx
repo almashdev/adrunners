@@ -4,6 +4,7 @@ import { ArtworkUpload } from '@/features/account/ArtworkUpload'
 import { fileSize } from '@/lib/file-size'
 import { rewardStaff } from '@/features/site/pages-copy'
 import { Act } from '@/features/staff/Act'
+import { TellBox } from '@/features/staff/TellBox'
 import { sbtn, sinput } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
@@ -26,7 +27,8 @@ interface Booking { referral: { id: string; business_name: string; code: string;
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
-interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
+interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on: string | null; untold: boolean; credit_cents: number; can_reprice: boolean
+  price_changes: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
   held: Held[]; tips: Tips; refunds: Array<{ id: string; by_hand: boolean; at_bank?: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null; created_at: string }>
@@ -73,7 +75,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
     money: <>
           {['requested', 'quoted'].includes(b.status) && staff.role !== 'finance' && (
             <Panel title="Quote">
-              {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(b.money.quote_expires_at.slice(0, 10))}` : ''}.
+              {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(new Date(b.money.quote_expires_at).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }))}` : ''}.
                 {b.money.base_cents && b.money.base_cents !== b.money.quote_cents ? ` Your price ${dollarsCents(b.money.base_cents)}${b.money.bundle_cents ? `, bundle saving ${dollarsCents(b.money.bundle_cents)}` : ''}${b.money.late_cents ? `, late booking ${dollarsCents(b.money.late_cents)}` : ''}${b.money.reward_cents ? `, repeat advertiser saving ${dollarsCents(b.money.reward_cents)}` : ''}${b.money.promo_cents ? `, code ${b.money.promo_code} ${dollarsCents(b.money.promo_cents)}` : ''}.` : ''}</p> : null}
               {b.money.rewards?.bp ? <p className="mb-3 text-sm text-mid" data-testid="quote-reward">{rewardStaff(b.money.rewards)}</p> : null}
               <Act action="booking_quote" guide="booking-quote" hidden={{ id: b.id }} label={b.money.quote_cents ? 'Send a new quote' : 'Send the quote'} className="space-y-3">
@@ -83,12 +85,32 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_note">Note for the advertiser</label>
                   <textarea id="quote_note" name="note" rows={2} maxLength={1000} defaultValue={b.money.quote_note ?? ''} className={`${sinput} py-2`} /></div>
                 <p className="text-xs text-mid">The bundle saving, the repeat advertiser saving or a promo code (the larger one) and the late-booking extra are worked out from the settings, then HST at {b.money.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.</p>
+                {b.status === 'quoted' && <TellBox id="quote_tell" />}
               </Act>
+            </Panel>)}
+          {b.money.can_reprice && staff.role !== 'finance' && (
+            <Panel title="Change the price">
+              <p className="mb-3 text-sm text-mid">For more doors, an add-on or a mistake. A higher price asks the advertiser for the difference. A lower price prepares one refund, and an Admin who did not change the price approves it.</p>
+              <Act action="booking_price" hidden={{ id: b.id }} label="Save the new price" className="space-y-3">
+                <div><label className={lbl} htmlFor="price_amount">Slot price before HST, dollars</label>
+                  <input id="price_amount" name="amount" inputMode="decimal" required defaultValue={String((b.money.base_cents ?? b.money.quote_cents ?? 0) / 100)} className={sinput} />
+                  <p className="mt-1 text-xs text-mid">Now {dollarsCents(b.money.base_cents ?? b.money.quote_cents)}. The savings, the code and the late booking extra stay as they were agreed. The total is {dollarsCents((b.money.quote_cents ?? 0) + (b.money.tax_cents ?? 0))} with HST.</p></div>
+                <div><label className={lbl} htmlFor="price_reason">What changed (the advertiser reads this)</label>
+                  <input id="price_reason" name="reason" required minLength={3} maxLength={500} className={sinput} placeholder="For example: 2,000 more doors" /></div>
+                <TellBox id="price_tell" />
+              </Act>
+            </Panel>)}
+          {(b.money.price_changes.length > 1 || b.money.untold) && (
+            <Panel title="Price history">
+              <ul className="divide-y divide-border text-sm" data-testid="price-history">{b.money.price_changes.map((c, i) => <li key={i} className="py-2"><p className="text-black">{c.from_cents ? `${dollarsCents(c.from_cents)} to ${dollarsCents(c.to_cents)}` : dollarsCents(c.to_cents)} with HST{c.reason ? `: ${c.reason}` : ''}</p>
+                <p className="text-xs text-mid">{when(c.at)}{c.by ? `, by ${c.by}` : ''}. {c.told ? 'Emailed' : <strong className="text-black">Not emailed</strong>}</p></li>)}</ul>
+              {b.money.untold && canWrite && <Act action="booking_tell" hidden={{ id: b.id }} label="Email it now" quiet className="mt-3" />}
             </Panel>)}
           <Panel title="Payment">
             <HeldMoney id={b.id} held={b.money.held} can={staff.role === 'finance' || staff.role === 'admin'} />
-            {b.money.paid_at ? <p className="text-sm text-black">{`Paid ${when(b.money.paid_at)}${b.money.terms_version ? `, terms ${b.money.terms_version} signed` : ''}`.replace(/\.?$/, '.')}</p>
+            {b.money.paid_at ? <p className="text-sm text-black">{`Paid ${when(b.money.paid_at)}${b.money.terms_version ? `, terms ${b.money.terms_version} signed` : ''}`.replace(/\.?$/, '.')}{b.money.balance_cents > 0 ? ` Left to pay after a change: ${dollarsCents(b.money.balance_cents)}${b.money.balance_due_on ? `, by ${day(b.money.balance_due_on)}` : ''}.` : ''}</p>
               : b.money.paid_cents > 0 ? <p className="text-sm text-black">Paid so far {dollarsCents(b.money.paid_cents)}, left to pay {dollarsCents(b.money.balance_cents)}.</p> : <p className="text-sm text-mid">Not paid yet.</p>}
+            {b.money.credit_cents > 0 && <p className="mt-1 text-sm text-black">{dollarsCents(b.money.credit_cents)} goes back to the advertiser when an Admin approves it under <Link href="/staff/approvals" className="text-brand-dark underline underline-offset-2">Approvals</Link>.</p>}
             {b.money.reward_cents > 0 && <p className="mt-1 text-sm text-mid">Repeat advertiser saving {dollarsCents(b.money.reward_cents)}, taken off before HST.</p>}
             {b.money.terms_document_id && <p className="mt-1 text-sm"><a href={`/api/documents/${b.money.terms_document_id}`} className="text-brand-dark underline underline-offset-2">Signed advertising terms (PDF)</a></p>}
             {b.money.payments.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="payments">{b.money.payments.map((y) => <li key={y.id} className="py-2"><p className="text-black">{dollarsCents(y.amount_cents)}, {PAY_WORD[y.status] ?? y.status}{y.card ? `, ${y.card}` : ''}{y.refunded_cents ? `, refunded ${dollarsCents(y.refunded_cents)}` : ''}</p><p className="text-xs text-mid">{when(y.created_at)}{y.error ? `: ${y.error}` : ''}</p></li>)}</ul>}
@@ -148,11 +170,11 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                   <p className="text-xs text-mid">{when(c.created_at)}{c.refund_cents !== null ? `, refund by tier ${dollarsCents(c.refund_cents)}` : ''}{c.status !== 'waiting' ? `, ${c.status}${c.answer ? `: ${c.answer}` : ''}` : ''}{c.new_number ? `, became ${c.new_number}` : ''}</p>
                   {c.status === 'waiting' && staff.role !== 'finance' && (
                     <div className="mt-2 space-y-2">
-                      <Act action="change_decide" hidden={{ id: c.id, approve: 'true' }} label={c.kind === 'cancel' ? 'Approve the cancellation' : c.kind === 'extra_run' ? 'Approve and send the quote' : 'Approve'} className="space-y-2">
+                      {c.kind === 'new_quote' ? <p><Link href={`/staff/bookings/${b.id}?tab=money`} className="text-brand-dark underline underline-offset-2">Send the new quote</Link>. It answers this by itself.</p> : <Act action="change_decide" hidden={{ id: c.id, approve: 'true' }} label={c.kind === 'cancel' ? 'Approve the cancellation' : c.kind === 'extra_run' ? 'Approve and send the quote' : 'Approve'} className="space-y-2">
                         {c.kind === 'extra_run' && <div><label className={lbl} htmlFor={`x_${c.id}`}>Price of the extra run before HST, dollars</label><input id={`x_${c.id}`} name="amount" inputMode="decimal" defaultValue={b.money.base_cents ? String(b.money.base_cents / 100) : ''} className={sinput} /></div>}
                         {c.kind === 'cancel' && <div><label className={lbl} htmlFor={`r_${c.id}`}>Refund, dollars</label><input id={`r_${c.id}`} name="refund" inputMode="decimal" defaultValue={String((c.refund_cents ?? 0) / 100)} className={sinput} /></div>}
                         <div><label className={lbl} htmlFor={`a_${c.id}`}>Note for the advertiser (optional)</label><input id={`a_${c.id}`} name="answer" maxLength={1000} className={sinput} /></div>
-                      </Act>
+                      </Act>}
                       <Act action="change_decide" hidden={{ id: c.id, approve: 'false' }} label="Decline" quiet className="space-y-2">
                         <div><label className={lbl} htmlFor={`d_${c.id}`}>Reason for the advertiser</label><input id={`d_${c.id}`} name="answer" maxLength={1000} required className={sinput} /></div>
                       </Act>
@@ -170,6 +192,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <select id="industry_id" name="industry_id" defaultValue={b.industry_id ?? ''} className={sinput}><option value="">Not set</option>{industries.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></div>
               <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="estimate_cents">Price, dollars</label>
                 <input id="estimate_cents" name="estimate_cents" inputMode="decimal" defaultValue={b.estimate_cents === null ? '' : String(b.estimate_cents / 100)} className={sinput} /></div>
+              {b.status === 'quoted' && b.money.quote_cents ? <><p className="text-xs text-mid">Another run is a new version of the quote: the late booking extra and the pay-by date follow the run date.</p><TellBox id="run_tell" /></> : null}
             </Act>
           </Panel>
           {staff.role !== 'finance' && b.status !== 'cancelled' && (

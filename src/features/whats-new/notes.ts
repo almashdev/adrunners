@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-still-to-pay', date: '2026-12-25', summary: 'Change the price of a booked slot, and advertisers see all they still owe in one list.',
+    items: [
+      'On a booked slot, Quote and payment has Change the price. A higher price asks for the difference. A lower price prepares one refund for an Admin.',
+      'The Admin who changed a price does not approve its refund: another Admin does.',
+      'Tell the customer by email can be switched off for one change. Price history shows it as not emailed, and Email it now sends it later.',
+      'Advertisers have Still to pay at the top of their account, and one tap to ask for a fresh quote when the old one ended. Send a new quote to answer it.'
+    ] },
   { release: 'p2026-12-25-uploads', date: '2026-12-25', summary: 'Pick several artwork files at once and carry on while they send.',
     items: [
       'On a slot request, Artwork and proof takes up to 10 files from one pick, on the website and in the phone app.',

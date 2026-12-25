@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
-import { ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
+import { AskFreshQuote, ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
+import { quoteStop, type Owed } from '@/features/pay/owed-rows'
+import { StillToPay } from '@/features/pay/StillToPay'
 import { TipCard } from '@/features/pay/TipCard'
 import { transferWords, type Told } from '@/features/pay/transfer-words'
 import { codeKept } from '@/features/site/pages-copy'
@@ -24,6 +26,7 @@ interface Mine { id: string; number: string; status: string; created_at: string;
   quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; proof_note: string | null
   terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ code: string; at: string }>
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number; etransfer: Told | null
+  owed: Owed[]; quote_problem: string | null; credit_cents: number; price_changes: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>
   campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
@@ -37,7 +40,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Your Slot Request', description: 'The status of your AdRunners slot request: the area, the run date, your quote, your payment, your proof and what happens next.', path: '/my-request', noindex: true })
 
 // Opened by the long token in each email. The token is the key: it shows this one request and nothing else.
-export default async function MyRequestPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ sent?: string }> }) {
+export default async function MyRequestPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ sent?: string; paid?: string }> }) {
   const [{ token }, q, site] = await Promise.all([params, searchParams, siteData()])
   const [r, agreement] = /^[0-9a-f]{64}$/.test(token) ? await Promise.all([rpc<Mine | null>('my_request', { p_token: token }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' })]) : [null, null]
   if (!r) notFound()
@@ -48,13 +51,17 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   const told = r.balance_cents > 0 ? transferWords(r.etransfer) : null
   const waiting = r.changes.some((c) => c.status === 'waiting')
   const quoteOpen = r.quote_open
-  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', (r.own_prints && OWN_WORDS[r.status]) || (WORDS[r.status] ?? r.status)], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
+  const stop = quoteStop(r)
+  const balance = r.owed.find((o) => o.kind === 'balance')
+  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', (r.own_prints && OWN_WORDS[r.status]) || (balance && r.status === 'booked' ? 'Booked on the run. A part is still to pay.' : WORDS[r.status] ?? r.status)], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
     ['Slot', r.slot_type], ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? dollarsCents(r.estimate_cents) : null],
     r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', r.artwork_status === 'missing' ? 'Not received yet' : r.artwork_status === 'received' ? 'Received' : 'Approved'], [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? runDate(r.artwork_due) : null],
     ['Proof', (r.own_prints || r.artwork_status === 'missing') && r.proof_status === 'none' ? null : PROOF[r.proof_status] ?? r.proof_status]]
   return (
     <Page tag="Your request" title={q.sent ? 'Your request is in' : `Request ${r.number}`} trail={[['Home', '/'], ['Your request']]} path="/my-request"
       lead={q.sent ? `Thanks. ${setting(site, 'reply_promise')} We also sent this page to your email.` : undefined}>
+      {q.paid && r.owed.length === 0 && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">This is paid already. Nothing more was charged.</p>}
+      {balance && <StillToPay owed={[balance]} site={site} />}
       <RequestSteps status={r.status} proof={r.proof_status} own={r.own_prints} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className={card} data-testid="my-request">
@@ -64,8 +71,8 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
         </div>
         <div className="space-y-6">
           {r.quote_cents ? (
-            <section className={card} data-testid="quote" data-guide="advertiser-quote" aria-labelledby="quote-h">
-              <h2 id="quote-h" className="font-display text-xl font-bold text-black">{r.paid_at ? 'Your receipt' : 'Your quote'}</h2>
+            <section id="pay" className={`${card} scroll-mt-28`} data-testid="quote" data-guide="advertiser-quote" aria-labelledby="quote-h">
+              <h2 id="quote-h" className="font-display text-xl font-bold text-black">{balance ? 'Your price' : r.paid_at ? 'Your receipt' : 'Your quote'}</h2>
               <dl className="mt-3 divide-y divide-border text-sm">
                 {r.base_cents && r.base_cents !== r.quote_cents ? <div className="flex justify-between py-2"><dt className="text-mid">Slot price</dt><dd className="font-medium text-black">{dollarsCents(r.base_cents)}</dd></div> : null}
                 {r.bundle_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Bundle saving</dt><dd className="font-medium text-emerald-800">-{dollarsCents(r.bundle_cents)}</dd></div>}
@@ -76,19 +83,21 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
                 <div className="flex justify-between py-2"><dt className="text-mid">HST</dt><dd className="font-medium text-black">{dollarsCents(r.tax_cents)}</dd></div>
                 <div className="flex justify-between py-2"><dt className="font-semibold text-black">Total</dt><dd className="font-bold text-black">{dollarsCents(r.total_cents)}</dd></div>
                 {r.paid_at ? <div className="flex justify-between py-2"><dt className="text-mid">Paid</dt><dd className="font-medium text-black">{day(r.paid_at)}</dd></div>
-                  : r.quote_expires_at ? <div className="flex justify-between py-2"><dt className="text-mid">Pay by</dt><dd className="font-medium text-black">{day(r.quote_expires_at)}</dd></div> : null}
-                {!r.paid_at && r.paid_cents > 0 && <><div className="flex justify-between py-2"><dt className="text-mid">Paid so far</dt><dd className="font-medium text-black">{dollarsCents(r.paid_cents)}</dd></div>
+                  : r.quote_expires_at && r.status === 'quoted' ? <div className="flex justify-between py-2"><dt className="text-mid">Pay by</dt><dd className="font-medium text-black">{day(r.quote_expires_at)}</dd></div> : null}
+                {(balance || !r.paid_at) && r.paid_cents > 0 && <><div className="flex justify-between py-2"><dt className="text-mid">Paid so far</dt><dd className="font-medium text-black">{dollarsCents(r.paid_cents)}</dd></div>
                   <div className="flex justify-between py-2"><dt className="font-semibold text-black">Left to pay</dt><dd className="font-bold text-black">{dollarsCents(r.balance_cents)}</dd></div></>}
                 {r.refunded_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Refunded</dt><dd className="font-medium text-black">{dollarsCents(r.refunded_cents)}</dd></div>}
+                {r.credit_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Coming back to you</dt><dd className="font-medium text-black">{dollarsCents(r.credit_cents)}</dd></div>}
               </dl>
+              {r.credit_cents > 0 && <p className="mt-3 text-sm text-mid">Your price came down after you paid. A person checks the refund, then it goes back the way you paid.</p>}
+              {r.price_changes.length > 0 && <div className="mt-4 text-sm" data-testid="price-changes"><h3 className="font-semibold text-black">What changed</h3><ul className="mt-1 space-y-1 text-mid">{r.price_changes.map((c) => <li key={c.at}>{day(c.at)}: {c.reason}. The total went from {dollarsCents(c.from_cents)} to {dollarsCents(c.to_cents)}.</li>)}</ul></div>}
               {r.quote_note && !r.paid_at && <p className="mt-3 whitespace-pre-wrap text-sm text-black">{r.quote_note}</p>}
               {r.promo_problem && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">Your code {r.promo_code}: {r.promo_problem} Take it off to pay the new total.</p>}
               {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <p className="mt-3 text-sm text-mid">{codeKept(r.promo_code)}</p> : null}
-              {quoteOpen && <PromoForm token={token} code={r.promo_code} />}
+              {quoteOpen && !stop && <PromoForm token={token} code={r.promo_code} />}
               {r.terms_signed && r.paid_at && <p className="mt-3 text-sm text-mid">You signed the advertising terms. The signed copy is under Documents in <Link href="/account#documents" className="underline">your account</Link>.</p>}
               {told && <p role="status" data-testid="transfer-told" className="mt-3 text-sm font-semibold text-black">{told.message}</p>}
-              {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <p role="status" className="mt-3 text-sm font-semibold text-black">We have your payment. A person on our team confirms your slot and writes to you.</p> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} />
-                : ['requested', 'quoted'].includes(r.status) && !r.paid_at ? <p className="mt-3 text-sm text-mid">This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</p> : null}
+              {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <p role="status" className="mt-3 text-sm font-semibold text-black">We have your payment. A person on our team confirms your slot and writes to you.</p> : stop ? <><p role="status" className="mt-3 text-sm font-semibold text-black" data-testid="quote-stop">{stop.text}</p>{stop.ask && <AskFreshQuote token={token} />}</> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} /> : null}
             </section>
           ) : null}
           {r.status === 'delivered' && <TipCard token={token} />}
