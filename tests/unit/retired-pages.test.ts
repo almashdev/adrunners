@@ -26,6 +26,8 @@ describe('removed pages', () => {
     expect(retiredTarget('/campaign/restaurants/door-hangers/print-only', live)).toBeNull();
     expect(retiredTarget('/in/canada-ontario-toronto', live)).toBeNull();
     expect(retiredTarget('/nonsense/page', live)).toBeNull();
+    expect(retiredTarget('/campaign/restaurants/door-jamb/print-only/part-campaign', live)).toBe('/campaign/restaurants/door-hangers/print-only/part-campaign');
+    expect(retiredTarget('/campaign/restaurants/direct-mail/in/canada-ontario-toronto', live)).toBe('/campaign/restaurants/flyers/in/canada-ontario-toronto');
     const map: Record<string, string> = {};
     for (const r of rows.filter((x) => !placeIndex().bySlug.has(x.slug)).slice(0, 400)) { const p = `/in/${r.slug}`; const to = retiredTarget(p, live); if (to) map[p] = to; }
     expect(Object.keys(map).length).toBeGreaterThan(300);
