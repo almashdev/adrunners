@@ -10,8 +10,8 @@ export interface Numbers { scans: number; visitors: number; calls: number; direc
   delivered_at: string | null; jobs: number | null; job_value_cents: number | null; earned_cents: number | null; days: DayCount[] }
 export interface Results { number: string; status: string; code: string; target: 'url' | 'page'; url: string | null; landing_on: boolean; landing_asked: boolean; contact: { business: string | null; phone: string | null; email: string | null };
   page: LandingPage | null; results: Numbers; enquiries: Array<{ id: string; name: string; email: string | null; phone: string | null; message: string | null; at: string }> }
-/** What the results routes add for the phone: today in Toronto, the counted link and its QR picture. */
-export type PhoneResults = Results & { today: string; scan_url: string; qr_svg: string };
+/** What the results routes add for the phone: today in Toronto, the counted link and its QR picture (null while our web address is being set up). */
+export type PhoneResults = Results & { today: string; scan_url: string | null; qr_svg: string | null };
 export interface Changed { message: string; results: PhoneResults | null }
 export interface PublicPage { slug: string; ended: false; business: string; headline: string; offer: string; points: string[]; offer_code: string | null; hours: string | null; phone: string | null; address: string | null; colour: string; logo: string | null; photo: string | null; consent: string | null }
 export interface EndedPage { ended: true; business: string; colour: string; phone: string | null }

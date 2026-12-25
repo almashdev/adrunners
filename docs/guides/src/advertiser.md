@@ -116,7 +116,7 @@ sort: 10
 > blurb: Know how many people scanned your piece.
 
 1. Open your request and go to **Your QR code**. Under **Web address**, type where a scan should lead and press **Save**. It must be a secure address (https).
-2. Download the code as a PDF, SVG or PNG for your own artwork. In the app you can also share the link.
+2. Download the code as a PDF, SVG or PNG for your own artwork. In the app you can also share the link. A line in place of the code means our web address is being set up: the code comes back when it is ready, and codes already printed keep their results here.
 3. You can change the address at any time, also after printing: the printed code stays the same.
 
 > Tip: We count scans by day. We do not store who scanned.

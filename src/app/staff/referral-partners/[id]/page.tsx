@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { NotForRole } from '@/features/staff/NotForRole'
-import { SITE_DOMAIN } from '@/lib/domain'
+import { ADDRESS_SOON, bareAddress } from '@/lib/site-types'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
@@ -13,7 +13,7 @@ import { door, requireStaff } from '@/server/staff'
 
 interface Partner { id: string; kind: keyof typeof PARTNER_KINDS; status: string; business_name: string; contact_name: string | null; email: string | null; phone: string | null; city: string | null
   payout_method: string; payout_email: string | null; rate_kind: 'flat' | 'percent'; flat_cents: number; rate_bp: number; code: string; source: string; signup_note: string | null; staff_note: string | null
-  rate_text: string; has_link: boolean; created_at: string; decided_at: string | null; decided_by_name: string | null }
+  link: string | null; rate_text: string; has_link: boolean; created_at: string; decided_at: string | null; decided_by_name: string | null }
 interface Earning { id: string; kind: 'earning' | 'clawback'; status: string; base_cents: number; amount_cents: number; reason: string | null; earned_at: string | null; payout_id: string | null; taken_back: boolean
   created_at: string; booking_id: string; number: string; booking_status: string; advertiser: string | null }
 interface Payout { id: string; status: string; amount_cents: number; method: string | null; reference: string | null; paid_on: string | null; created_at: string; note: string | null; fees: number }
@@ -35,7 +35,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
   const prepared = v.payouts.find((o) => o.status === 'prepared')
   const toPay = v.earnings.filter((e) => e.status === 'approved' && !e.payout_id).reduce((s, e) => s + e.amount_cents, 0)
   const facts: Array<[string, string | null]> = [['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code],
-    ['Link', `${SITE_DOMAIN}/r/${p.code}`], ['Rate', p.rate_text], ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`],
+    ['Link', p.link ? bareAddress(p.link) : ADDRESS_SOON], ['Rate', p.rate_text], ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`],
     ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]
   return (
     <>
@@ -47,7 +47,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
           <Panel title="Details">
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{facts.filter((f): f is [string, string] => !!f[1]).map(([k, val]) => <div key={k}><dt className={lbl}>{k}</dt><dd className="text-sm text-black break-words">{val}</dd></div>)}</dl>
             {p.signup_note && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{p.signup_note}</p>}
-            {p.status === 'active' && <p className="mt-4"><a className="text-sm font-semibold text-brand-dark underline" href={`/staff/referral-partners/${p.id}/flyer`} data-testid="partner-flyer">Download the flyer with the QR code (PDF)</a></p>}
+            {p.status === 'active' && p.link && <p className="mt-4"><a className="text-sm font-semibold text-brand-dark underline" href={`/staff/referral-partners/${p.id}/flyer`} data-testid="partner-flyer">Download the flyer with the QR code (PDF)</a></p>}
           </Panel>
           <Panel title="Fees">
             {v.earnings.length === 0 ? <Empty>No fees yet. A fee starts when a slot request with this partner&apos;s code arrives.</Empty> : (

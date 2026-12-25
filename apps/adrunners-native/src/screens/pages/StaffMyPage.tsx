@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Image, Share, Text, View } from 'react-native';
+import { ADDRESS_SOON } from '../../brand';
 import { go } from '../../nav';
 import { Badge, Button, Card, Empty, Field, Fold, H2, H3, Icon, KV, Note, P, Sheet, Small, success, useTheme } from '../../ui';
 import { font, radius, space, type } from '../../theme';
@@ -32,12 +33,12 @@ function useAct(reload: () => void) {
 function State({ d, reload }: { d: MyPageData; reload: () => void }) {
   const g = d.mine.page, { act, busy, said } = useAct(reload);
   if (!g) return <Note kind="accent">Save your page first. Then you can publish it.</Note>;
-  const url = g.domain?.live ? `https://${g.domain.name}` : `${d.origin}/p/${g.handle}`;
+  const url = g.domain?.live ? `https://${g.domain.name}` : d.origin ? `${d.origin}/p/${g.handle}` : null;
   return (
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}><H2>{g.live ? 'Your page is live' : 'Your page is a draft'}</H2><Badge kind={g.taken_down ? 'bad' : g.live ? 'ok' : 'quiet'}>{g.taken_down ? 'Taken down' : g.live ? 'Live' : 'Draft'}</Badge></View>
-      {g.taken_down ? <Note kind="bad">{`An Admin took your page down: ${g.taken_down_reason ?? ''}`}</Note> : <Small>{g.live ? url.replace(/^https?:\/\//, '') : 'Only you can see it.'}</Small>}
-      {g.live ? <><Button icon="share-2" title="Share my page" onPress={() => Share.share({ message: url }).catch(() => undefined)} /><Button kind="quiet" title="Open my page" onPress={() => go(`/p/${g.handle}`)} /></> : null}
+      {g.taken_down ? <Note kind="bad">{`An Admin took your page down: ${g.taken_down_reason ?? ''}`}</Note> : <Small>{g.live ? url?.replace(/^https?:\/\//, '') ?? ADDRESS_SOON : 'Only you can see it.'}</Small>}
+      {g.live ? <>{url ? <Button icon="share-2" title="Share my page" onPress={() => Share.share({ message: url }).catch(() => undefined)} /> : null}<Button kind="quiet" title="Open my page" onPress={() => go(`/p/${g.handle}`)} /></> : null}
       {g.taken_down ? null : <Button kind={g.live ? 'ghost' : 'primary'} title={g.live ? 'Unpublish' : 'Publish'} busy={busy === 'live'} onPress={() => act('live', { do: g.live ? 'unpublish' : 'publish' })} />}
       <Says said={said} />
     </Card>
@@ -80,7 +81,7 @@ function Editor({ d, reload }: { d: MyPageData; reload: () => void }) {
     <Card>
       <H2>What people see</H2>
       <Field label="Name" value={f.name} onChangeText={set('name')} maxLength={80} />
-      <Field label="Page address" value={f.handle} onChangeText={(v) => setF((x) => ({ ...x, handle: typedHandle(v) }))} editable={!g?.live} autoCapitalize="none" autoCorrect={false} maxLength={30} hint={g?.live ? 'Unpublish the page to change its address.' : `${d.origin.replace(/^https?:\/\//, '')}/p/${f.handle || 'your-name'}`} />
+      <Field label="Page address" value={f.handle} onChangeText={(v) => setF((x) => ({ ...x, handle: typedHandle(v) }))} editable={!g?.live} autoCapitalize="none" autoCorrect={false} maxLength={30} hint={g?.live ? 'Unpublish the page to change its address.' : d.origin ? `${d.origin.replace(/^https?:\/\//, '')}/p/${f.handle || 'your-name'}` : ADDRESS_SOON} />
       <Field label="Headline" value={f.headline} onChangeText={set('headline')} maxLength={120} />
       <Field label="About you" value={f.bio} onChangeText={set('bio')} multiline maxLength={2000} />
       <View style={{ gap: space.m }}>

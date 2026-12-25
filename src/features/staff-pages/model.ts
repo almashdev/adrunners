@@ -1,7 +1,7 @@
 import type { PageItem } from '@almash/kit/personal-page/model'
 import { planAction, planLines, planMoney, planNotice, type PlanData, type PlanDo, type PlanLine, type PlanWords } from '@almash/kit/plans/model'
 import type { PersonalPageMine } from '@almash/kit/personal-page/model'
-import type { SiteData } from '@/lib/site-types'
+import { bareAddress, type SiteData } from '@/lib/site-types'
 import { calendarDay } from '@/lib/clock'
 
 // Staff pages and plans (REQ-115, 0088): what the site, the portal and the app share. Pure code.
@@ -75,7 +75,7 @@ export function foreignHost(raw: string | null | undefined, ours: readonly strin
   return ours.some((d) => d && (h === d || h.endsWith(`.${d}`))) ? null : h
 }
 /** Where a customer's DNS points: a DNS-only name of this site, beside the proxied main address. */
-export const cnameTarget = (domain: string): string => `sites.${domain}`
+export const cnameTarget = (own: string | null): string => (own ? `sites.${bareAddress(own).replace(/[:/].*$/, '')}` : 'We show it here when our own web address is ready')
 
 /** The title and description a page has in search and when it is shared. */
 export function pageMetaOf(p: { name: string; headline: string | null; bio: string | null }): { title: string; description: string } {

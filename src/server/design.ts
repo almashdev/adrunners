@@ -6,7 +6,7 @@ import { readDesign } from '@/features/design/model';
 import { imageSize } from '@/lib/image-size';
 import { saveArtwork } from './artwork';
 import { cleanPicture } from './picture';
-import { readResults, resultsDo, scanLink } from './results';
+import { readResults, resultsDo } from './results';
 
 // The hanger designer on the server: the print file is drawn from the same shapes as the preview on the screen
 // (src/features/design/engine.ts), so what a person saw is what is printed.
@@ -17,11 +17,12 @@ export const DESIGN_BODY_MAX = 15 * 1024 * 1024;
 type Files = Partial<Record<PictureId, { bytes: Uint8Array; ext: 'png' | 'jpg'; w: number; h: number }>>;
 export interface Job { design: Design; files: Files; pics: Pictures; sides: Side[]; checks: Check[] }
 
-/** A design and its pictures from a request body. The kind of a picture is read from its bytes, never from its name. */
+/** A design and its pictures from a request body. `qr` is the counted code of a request; '' (no web address of our own yet) leaves
+ *  the code to the web address on the piece. The kind of a picture is read from its bytes, never from its name. */
 export function readJob(body: Record<string, unknown> | null, qr?: string): { ok: true; job: Job } | { ok: false; message: string } {
   const d = readDesign(body?.design);
   if (!d) return { ok: false, message: 'That design could not be read. Reload the page and try again.' };
-  const design = qr ? { ...d, qr } : d, files: Files = {}, raw = (body?.pictures ?? {}) as Record<string, unknown>;
+  const design = qr === undefined ? d : { ...d, qr }, files: Files = {}, raw = (body?.pictures ?? {}) as Record<string, unknown>;
   for (const id of ['logo', 'photo'] as const) {
     if (typeof raw[id] !== 'string' || !raw[id]) continue;
     const bytes = new Uint8Array(Buffer.from((raw[id] as string).replace(/^data:[^,]*,/, ''), 'base64'));
@@ -95,7 +96,7 @@ async function drawPdf(job: Job): Promise<Uint8Array> {
 /** For the phone app: the drawings and the checks. A picture is named, not sent back; the app puts its own copy in. */
 export function designPreview(raw: unknown, sizes: unknown, qr?: string): { sides: string[]; checks: Check[] } | null {
   const d = readDesign(raw); if (!d) return null;
-  const design = qr ? { ...d, qr } : d, pics: Pictures = {}, s = (sizes ?? {}) as Record<string, { w?: unknown; h?: unknown } | undefined>;
+  const design = qr === undefined ? d : { ...d, qr }, pics: Pictures = {}, s = (sizes ?? {}) as Record<string, { w?: unknown; h?: unknown } | undefined>;
   for (const id of ['logo', 'photo'] as const) { const w = Number(s[id]?.w), h = Number(s[id]?.h); if (w > 0 && h > 0 && w < 20_000 && h < 20_000) pics[id] = { w, h }; }
   const sides = layout(design, faces, pics);
   return { sides: sides.map((x, i) => toSvg(x, { logo: 'pic:logo', photo: 'pic:photo' }, { title: i ? 'Back' : 'Front', id: `p${i}`, hole: design.slot === 'door_hanger' })), checks: printChecks(design, sides) };
@@ -109,7 +110,7 @@ export interface Attached { ok: boolean; status?: number; message: string; numbe
 export async function attachDesign(req: Request, token: string, body: Record<string, unknown> | null, maxMb: number): Promise<Attached> {
   const r = await readResults({ token }).catch(() => null);
   if (!r) return { ok: false, status: 404, message: 'That request was not found. Open the link in the email about your request.' };
-  const read = readJob(body, await scanLink(r.code));
+  const read = readJob(body, r.scan_url ?? '');
   if (!read.ok) return { ok: false, status: 400, message: read.message };
   const stop = read.job.checks.find((c) => c.level === 'stop');
   if (stop) return { ok: false, status: 422, message: stop.text };
@@ -118,7 +119,8 @@ export async function attachDesign(req: Request, token: string, body: Record<str
   const out = await saveArtwork({ token }, '', new File([pdf as BlobPart], name, { type: 'application/pdf' }), maxMb, name);
   if (!out.ok) return { ok: false, status: out.status, message: out.message };
   let where = '';
-  if (r.url || (r.target === 'page' && r.page?.status === 'live')) where = '';
+  if (!r.scan_url) where = read.job.design.web.trim() ? ` The QR code opens ${read.job.design.web.trim()}.` : '';
+  else if (r.url || (r.target === 'page' && r.page?.status === 'live')) where = '';
   else if (read.job.design.web.trim()) {
     const set = await resultsDo(req, { token }, 'tracking', { url: read.job.design.web, target: 'url' });
     where = set.ok ? ` The QR code opens ${read.job.design.web.trim()} and counts each scan.` : ' Tell us on your request page where the QR code should lead.';

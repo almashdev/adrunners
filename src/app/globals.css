@@ -538,6 +538,9 @@ html:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-g
   .ways td { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.55rem 0.7rem; border-radius: 0.6rem; }
   .ways td::before { content: attr(data-label); font-size: 0.8125rem; font-weight: 600; opacity: 0.75; }
   .ways td > span { grid-column: 2; }
+  /* large text: the label stands above its answer */
+  .ways tbody { container-type: inline-size; }
+  @container (max-width: 15rem) { .ways td { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } .ways td > span { grid-column: 1; } }
 }
 
 /* A hand of door hangers */

@@ -7,6 +7,7 @@ import { storage } from '@/integrations/storage';
 import { calendarDay } from '@/lib/clock';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
+import { ADDRESS_SOON } from '@/lib/site-types';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
 import { cleanPicture } from './picture';
@@ -89,8 +90,9 @@ export async function sendDoc(staff: DoorStaff, id: string, updatedAt: unknown):
 }
 
 /** A fresh private link to give to the signer another way. */
-export async function docLink(staff: DoorStaff, id: string, origin: string): Promise<Answer<{ url: string }>> {
-  try { return { ok: true, url: `${origin}/sign/${(await door<{ token: string }>(staff, 'staff_do', 'sign_doc_act', { id, what: 'link' })).token}` }; } catch (e) { return said(e); }
+export async function docLink(staff: DoorStaff, id: string, own: string | null): Promise<Answer<{ url: string }>> {
+  if (!own) return no(409, ADDRESS_SOON);
+  try { return { ok: true, url: `${own}/sign/${(await door<{ token: string }>(staff, 'staff_do', 'sign_doc_act', { id, what: 'link' })).token}` }; } catch (e) { return said(e); }
 }
 export async function staffDocFile(staff: DoorStaff | null, id: string): Promise<Response> {
   const f = staff && /^[0-9a-f-]{36}$/.test(id) ? await door<{ storage_key: string; number: string } | null>(staff, 'staff_read', 'sign_doc_files', { id }).catch(() => null) : null;

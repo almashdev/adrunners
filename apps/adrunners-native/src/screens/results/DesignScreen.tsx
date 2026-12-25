@@ -73,7 +73,7 @@ function Designer({ o, draft, token }: { o: DesignOptions; draft: { design: Desi
         {text('business', 'Business name')}{text('headline', 'Headline')}{text('offer', 'Your offer')}
         <Field label="Points, one on each line" value={d.points.join('\n')} onChangeText={(v) => set('points')(v.split('\n').slice(0, o.limits.points ?? 5).map((x) => x.slice(0, o.limits.point ?? 60)))} multiline style={{ minHeight: 100, textAlignVertical: 'top' }} />
         {text('code', 'Offer code (optional)', { autoCapitalize: 'characters' })}{text('phone', 'Phone', { keyboardType: 'phone-pad' })}{text('web', 'Web address', { keyboardType: 'url', autoCapitalize: 'none', autoCorrect: false })}{text('address', 'Address (optional)')}{text('fine', 'Small print (optional)', { multiline: true })}
-        {token ? <P quiet>The QR code on your piece is the counted code of your request.</P> : <Field label="QR code leads to (empty: your web address)" value={d.qr} onChangeText={set('qr')} keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={o.limits.qr} />}
+        {token ? <P quiet>The QR code on your piece is the counted code of your request, or your web address while ours is being set up.</P> : <Field label="QR code leads to (empty: your web address)" value={d.qr} onChangeText={set('qr')} keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={o.limits.qr} />}
         {text('qrLabel', 'Words by the QR code')}
       </Section>
       <Section title="Pictures">

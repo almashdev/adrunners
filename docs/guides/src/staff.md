@@ -210,6 +210,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 1. On the 20th a plan for the next month is written for each channel and you get an alert. Open **Content**.
 2. Read each post. Change the words if you like, then press **Approve**, or **Reject** with a reason so the next plan is better.
 3. Post an approved one yourself on its day, then press **Mark as posted**. A post that is not approved cannot be marked posted.
+4. While our web address is being set up, a line at the top says so: captions show without a link, and posts wait and cannot be approved. You can still edit them. The link comes back by itself.
 
 ## Details to fix, advertisers and merging {#advertisers}
 > blurb: Find an advertiser, see their account, fix a duplicate.
@@ -240,7 +241,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 ## Your own page (Sales) {#my-page}
 > blurb: A page on the web with your name, what you sell and a form that comes to you.
 
-1. Open **My page** under **Sales**, on the website or in the app. Add your name, a headline and a few lines about you, then pick a page address. It is on adrunners.ca/p/ and stays yours.
+1. Open **My page** under **Sales**, on the website or in the app. Add your name, a headline and a few lines about you, then pick a page address. It stays yours. The full address shows on the page. While our web address is being set up, a line says so instead, and there is nothing to share yet.
 2. Add a photo, and tick the areas and runs you sell. A run that is full or over leaves the page by itself.
 3. Press **Save**, then **Publish**. Before that only you can see it. **Unpublish** hides it at any time, and you need it to change the address.
 4. Share the address. When someone writes from your page, the lead is yours and you get an email. When someone opens your page and then asks for a slot or a quote, within the days an Admin set, the request is yours too and says **Came through a staff page**.

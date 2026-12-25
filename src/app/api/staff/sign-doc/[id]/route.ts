@@ -1,4 +1,4 @@
-import { setting } from '@/lib/site-types';
+import { ownAddress } from '@/lib/site-types';
 import { crossSite, json, readJson } from '@/server/request';
 import { docLink, saveDoc, sendDoc, staffDocFile } from '@/server/sign-doc';
 import { siteData } from '@/server/site';
@@ -15,6 +15,6 @@ export async function POST(req: Request, ctx: Ctx) {
   if (!staff) return json({ ok: false, message: 'Your session ended. Sign in again.' }, 401);
   const b = await readJson(req, 200_000), { id } = await ctx.params;
   const r = !b ? { ok: false as const, status: 400, message: 'That could not be read. Try again.' } : b.what === 'send' ? await sendDoc(staff, id, b.updated_at)
-    : b.what === 'link' ? await docLink(staff, id, setting(await siteData(), 'site_origin')) : await saveDoc(staff, id, b);
+    : b.what === 'link' ? await docLink(staff, id, ownAddress(await siteData())) : await saveDoc(staff, id, b);
   return r.ok ? json(r) : json({ ok: false, message: r.message }, r.status);
 }

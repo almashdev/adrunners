@@ -15,6 +15,7 @@ export interface Numbers {
 }
 export interface Results {
   number: string; status: string; code: string; target: 'url' | 'page'; url: string | null; landing_on: boolean; landing_asked: boolean; contact: { business: string | null; phone: string | null; email: string | null }; page: LandingPage | null; results: Numbers; enquiries: Enquiry[];
+  /** the address inside the QR code; null while our web address is being set up */ scan_url: string | null;
   log?: Array<{ at: string; from: string | null; to: string | null; by: string }>;
 }
 export interface StaffResultRow { id: string; number: string; status: string; doors: number; business_name: string | null; area: string | null; industry: string | null; run_date: string | null; linked: boolean; page: string | null; scans: number; visitors: number; enquiries: number; calls: number }

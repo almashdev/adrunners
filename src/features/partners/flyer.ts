@@ -1,5 +1,4 @@
 import 'server-only'
-import { SITE_DOMAIN } from '@/lib/domain'
 
 // The one-page flyer for a referral partner's counter (ported from carmacars web/src/features/referral/flyer.ts, 0164): who sent
 // you, the QR code of the partner's link and the short address. Plain Latin text only (the standard PDF fonts).
@@ -51,6 +50,6 @@ export async function flyerPdf(i: FlyerInput): Promise<Uint8Array> {
   centre(`Tell us the code ${i.code} if you ask for a quote another way.`, 188, 13, reg, grey)
   ;['Printed door hangers and flyers, delivered by hand', 'Pick the neighbourhoods and the number of doors', 'Proof of delivery photos for every run']
     .forEach((f, k) => centre(`- ${f}`, 140 - k * 20, 13, reg, ink))
-  centre(SITE_DOMAIN, 40, 12, reg, grey)
+  centre(new URL(i.link).host, 40, 12, reg, grey)
   return pdf.save()
 }

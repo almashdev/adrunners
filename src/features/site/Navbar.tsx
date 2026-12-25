@@ -10,7 +10,7 @@ import { MENU } from '@/features/site/menu'
 import { SiteSearch } from '@almash/kit/search/widget'
 import { GROUPS } from '@/features/search/items'
 import { useSite } from './SiteContext'
-import { setting } from '@/lib/site-types'
+import { bareAddress, ownAddress } from '@/lib/site-types'
 
 const menuVars = { "--sm-fg": "rgba(0,0,0,.7)", "--sm-hover": "#000", "--sm-panel-bg": "#fff", "--sm-panel-fg": "#000", "--sm-border": "rgba(0,0,0,.12)", "--sm-gap": "clamp(.9rem, 1.6vw, 1.5rem)", "--sm-size": ".875rem" } as CSSProperties
 
@@ -18,7 +18,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const router = useRouter()
-  const { site } = useSite()
+  const { site } = useSite(), own = ownAddress(site)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -129,7 +129,7 @@ export function Navbar() {
           </div>
 
           <p className="mt-6 text-xs text-mid">
-            {setting(site, 'site_origin').replace(/^https?:\/\//, '')} · GTA Door Hangers
+            {own ? `${bareAddress(own)} · ` : ''}GTA Door Hangers
           </p>
         </div>
       </div>

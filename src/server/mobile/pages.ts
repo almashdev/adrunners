@@ -2,8 +2,7 @@ import 'server-only';
 import { readPageSave } from '@/features/mobile/routes-pages';
 import { cnameTarget, ITEMS_TITLE, pageCards, pageChoices, planScreen } from '@/features/staff-pages/model';
 import { paymentsReady } from '@/integrations/payments';
-import { SITE_DOMAIN } from '@/lib/domain';
-import { setting } from '@/lib/site-types';
+import { ownAddress } from '@/lib/site-types';
 import { pageRoute } from '../page-host';
 import { clientIp, readJson } from '../request';
 import { siteData, siteDataFresh } from '../site';
@@ -20,7 +19,7 @@ const short = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, m
 async function mine(s: DoorStaff) {
   const [me, site] = await Promise.all([myPage(s), siteDataFresh()]);
   const key = me.mine.page?.photo_key ?? null;
-  return { name: me.name, mine: me.mine, origin: setting(site, 'site_origin'), cname: cnameTarget(SITE_DOMAIN), items_title: ITEMS_TITLE, photo: photoFile(key),
+  return { name: me.name, mine: me.mine, origin: ownAddress(site) ?? '', cname: cnameTarget(ownAddress(site)), items_title: ITEMS_TITLE, photo: photoFile(key),
     choices: pageChoices(site).map(({ id, title, note }) => ({ id, title, note })), plan: planScreen(me.plan, paymentsReady()) };
 }
 const after = async (ctx: MobileCtx, s: DoorStaff, r: Done & { go?: string }) => (r.ok ? ctx.ok({ message: r.message, go: r.go ?? null, page: await mine(s).catch(() => null) }) : ctx.fail(r.message, 'refused', 422));

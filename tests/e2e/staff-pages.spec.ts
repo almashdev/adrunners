@@ -94,13 +94,13 @@ test('a page from the first save to a lead, a booking, Pro and the take down', a
   // the own domain: only when proven, only the page, never this site's own name
   const host = `www.${handle}.example`, at = (path: string, h = host) => guest.request.get(path, { headers: { host: h }, maxRedirects: 0 });
   await page.goto('/staff/my-page');
-  await page.getByLabel('Domain', { exact: true }).fill('www.adrunners.ca');
+  await page.getByLabel('Domain', { exact: true }).fill('www.adrunners.example.test');
   await page.getByRole('button', { name: 'Save the domain' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'belongs to AdRunners' })).toBeVisible();
   await page.getByLabel('Domain', { exact: true }).fill(host);
   await page.getByRole('button', { name: 'Save the domain' }).click();
   await expect(page.getByText(`_page-verify.${host}`)).toBeVisible();
-  await expect(page.getByText('sites.adrunners.ca')).toBeVisible();
+  await expect(page.getByText('sites.adrunners.example.test')).toBeVisible();
   await shape(page, 'my page with a domain');
   expect((await guest.request.get(`/internal/tls-allowed?domain=${host}`)).status()).toBe(404);
   sql(`update app.personal_page set domain_verified_at = now() where handle = '${handle}'`);

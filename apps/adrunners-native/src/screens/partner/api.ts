@@ -9,7 +9,7 @@ export interface InvestorHome { title: string; lead: string; unread: number; sec
 export interface InvestorDocs { title: string; lead: string; empty: string; sections: DocSection[] }
 export interface InvestorUpdates { title: string; noticesHeading: string; notices: Array<{ item: string; title: string; when: string; read: boolean }>; feedHeading: string; feedLead: string; empty: string; feed: FeedRow[] }
 export interface Tile { label: string; value: string }
-export interface ReferralPage { kind: 'referral'; tag: string; title: string; lead: string; code: string; link: string; tiles: Tile[]; shareHeading: string; shareText: string;
+export interface ReferralPage { kind: 'referral'; tag: string; title: string; lead: string; code: string; link: string | null; tiles: Tile[]; shareHeading: string; shareText: string;
   referralsHeading: string; noReferrals: string; head: string[]; rows: Array<{ who: string; month: string; state: string; fee: string }>; paidHeading: string; payouts: string[] }
 export interface DistributorPage { kind: 'distributor'; tag: string; title: string; lead: string; tiles: Tile[]; dropsHeading: string; noDrops: string; head: string[];
   drops: Array<{ date: string; area: string; doors: string; rate: string; amount: string; state: string }>; paidHeading: string; payouts: string[]; tipsHeading?: string; tipsIntro?: string; tips?: string[];

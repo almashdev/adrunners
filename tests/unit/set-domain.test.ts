@@ -24,6 +24,10 @@ describe('the domain setting', () => {
 });
 
 describe('scripts/set-domain.mjs', () => {
+  it('leaves the test for the lost address alone: it lives in the database, out of its reach', () => {
+    expect(inScope('db/migrations/0111_own_address.sql')).toBe(false);
+    expect(inScope('db/tests/99_own_address.sql')).toBe(false);
+  });
   it('changes addresses, emails and subdomains, and leaves look-alikes and the bundle id', () => {
     const t = 'https://old.ca/x sales@old.ca hello@mail.old.ca Old.ca. my-old.ca old.ca.uk old.cat ca.old.app';
     expect(swap(t, 'old.ca', 'new-ads.ca')).toBe('https://new-ads.ca/x sales@new-ads.ca hello@mail.new-ads.ca new-ads.ca. my-old.ca old.ca.uk old.cat ca.old.app');

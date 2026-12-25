@@ -42,7 +42,7 @@ function main(args) {
   for (const f of list) writeFileSync(join(root, f), swap(read(f), from, to));
   const l = left(from);
   if (l.length) { console.error(`Still naming ${from}:\n${l.join('\n')}`); return 1; }
-  console.log(`${list.length} files changed from ${from} to ${to}. No file in scope names ${from}.\nLeft on purpose: db/ (migrations are history; the saved settings change in Admin, Settings) and the records under docs/owner, docs/releases and docs/handoff.\nNext: docs/hosting/domain-switch.md.`);
+  console.log(`${list.length} files changed from ${from} to ${to}. No file in scope names ${from}.\nLeft on purpose: db/ (migrations are history; the saved settings change in Admin, Settings) and the records under docs/owner, docs/releases and docs/handoff.\nThe website address in the database still is the old one: links, QR codes and the content calendar come back when an Admin saves the new one there (step 8).\nNext: docs/hosting/domain-switch.md.`);
   return 0;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exit(main(process.argv.slice(2)));

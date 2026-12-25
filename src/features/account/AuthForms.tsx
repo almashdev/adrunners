@@ -49,7 +49,7 @@ export function SignInForm({ next, password, link }: { next: string; password: b
   return (
     <div className="space-y-6">
       {password && link && (
-        <div role="group" aria-label="How to sign in" className="grid grid-cols-2 gap-2 rounded-xl bg-cream p-1">
+        <div role="group" aria-label="How to sign in" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-2 rounded-xl bg-cream p-1">
           {(['password', 'link'] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`min-h-[44px] rounded-lg text-sm font-semibold ${mode === m ? 'bg-white text-black shadow-sm' : 'text-mid'}`}>{m === 'password' ? 'Password' : 'Email me a link'}</button>)}
         </div>)}
       {mode === 'password' ? (

@@ -12,6 +12,7 @@ import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/staff/
 import { agentForm, healBody, investorForm, readLedgerQuery } from '@/features/mobile/routes-staff-ops';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
+import { ADDRESS_SOON } from '@/lib/site-types';
 import { agentsAct, agentsOverview } from '../agents';
 import { saveArtwork, artworkResponse } from '../artwork';
 import { clearAreaMap, saveAreaMap } from '../area-map';
@@ -98,9 +99,10 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       if (!UUID.test(id)) return ctx.fail('Not found.', 'not_found', 404);
       try {
         const { flyerPdf } = await import('@/features/partners/flyer');
-        const v = await door<{ partner: { business_name: string; code: string; status: string } }>(ds, 'staff_read', 'referral_partner', { id });
+        const v = await door<{ partner: { business_name: string; code: string; status: string; link: string | null } }>(ds, 'staff_read', 'referral_partner', { id });
         if (v.partner.status !== 'active') return ctx.fail('The flyer is ready once the partner is active.', 'refused', 422);
-        const body = await flyerPdf({ business: v.partner.business_name, code: v.partner.code, link: `${ctx.origin}/r/${v.partner.code}` });
+        if (!v.partner.link) return ctx.fail(ADDRESS_SOON, 'refused', 409);
+        const body = await flyerPdf({ business: v.partner.business_name, code: v.partner.code, link: v.partner.link });
         return file(`adrunners-flyer-${v.partner.code.toLowerCase()}.pdf`, 'application/pdf', Buffer.from(body));
       } catch (e) { return ctx.fail(said(e, 'The flyer could not be made.'), 'refused', 422); }
     }

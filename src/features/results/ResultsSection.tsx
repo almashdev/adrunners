@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
 import { dayClock } from '@/lib/clock'
 import { dollarsCents } from '@/lib/money'
+import { ADDRESS_SOON } from '@/lib/site-types'
 import { change, type Answer, type OwnerRef } from './client'
 import { DayChart } from './DayChart'
 import { returnTimes, telHref, type Results } from './model'
@@ -49,13 +50,13 @@ export function CodeCard({ who, r, onChange }: { who: OwnerRef; r: Results; onCh
   return (
     <section className={cardC} aria-labelledby="qr-h" data-testid="results-code">
       <h2 id="qr-h" className={h}>{'token' in who ? 'Your QR code' : 'QR code'}</h2>
-      <div className="mt-4 flex flex-wrap gap-5">
+      {!r.scan_url ? <p className="mt-2 text-base text-mid" data-testid="address-soon">{ADDRESS_SOON}</p> : <div className="mt-4 flex flex-wrap gap-5">
         <img src={`/api/qr/${r.code}/svg`} alt="QR code for this request" width={148} height={148} className="size-37 rounded-xl bg-white ring-1 ring-black/10" />
         <div className="min-w-0 flex-1 basis-52">
           <p className="text-base text-black">Print it on {'token' in who ? 'your' : 'the'} piece and each scan is counted.{nowhere ? ' First tell us where it should lead.' : ''}</p>
           <div className="mt-3 flex flex-wrap gap-2">{(['pdf', 'svg', 'png'] as const).map((x) => <a key={x} href={`/api/qr/${r.code}/${x}`} className={quiet} download><Download aria-hidden="true" className="size-4" />{x.toUpperCase()}</a>)}</div>
         </div>
-      </div>
+      </div>}
       <form onSubmit={save} noValidate className="mt-5 space-y-3">
         {page && <fieldset><legend className="text-sm font-semibold text-black">A scan opens</legend><div className="mt-2 flex flex-wrap gap-2">
           {([['url', 'My website'], ['page', 'My campaign page']] as const).map(([v, l]) => <label key={v} className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border px-4 text-sm font-semibold focus-within:ring-2 focus-within:ring-brand ${target === v ? 'border-brand-dark bg-brand-light text-black' : 'border-border bg-white text-mid'}`}><input type="radio" name="qr-target" className="sr-only" checked={target === v} onChange={() => setTarget(v)} />{l}</label>)}</div></fieldset>}
@@ -98,11 +99,11 @@ function Enquiries({ r }: { r: Results }) {
 }
 
 /** Shown when this browser holds a design from /design and the request can still take artwork. */
-function DesignCard({ token }: { token: string }) {
+function DesignCard({ token, counted }: { token: string; counted: boolean }) {
   const saved = useSyncExternalStore(() => () => undefined, () => { try { return !!localStorage.getItem('adr_design') } catch { return false } }, () => false)
   return (
     <section className={cardC} aria-labelledby="des-h"><h2 id="des-h" className={h}>{saved ? 'Your design is ready to add' : 'No artwork yet?'}</h2>
-      <p className="mt-2 text-base text-mid">{saved ? 'Open it, check it and put it on this request.' : 'Make it yourself in a few minutes. Your counted QR code is already on it.'}</p>
+      <p className="mt-2 text-base text-mid">{saved ? 'Open it, check it and put it on this request.' : `Make it yourself in a few minutes.${counted ? ' Your counted QR code is already on it.' : ''}`}</p>
       <Link href={`/design#request=${token}`} className={`${main} mt-4`}><FileText aria-hidden="true" className="size-5" />{saved ? 'Open my design' : 'Design my hanger'}</Link></section>
   )
 }
@@ -114,7 +115,7 @@ export function ResultsSection({ token, first, today, artwork, waiting = false }
   const paid = !['requested', 'quoted'].includes(r.status)
   return (
     <div id="results" className="mt-8 scroll-mt-24 space-y-6" data-testid="results">
-      {artwork && !waiting && <DesignCard token={token} />}
+      {artwork && !waiting && <DesignCard token={token} counted={!!r.scan_url} />}
       {paid && <NumbersCard r={r} today={today} />}
       {done && <div className="grid items-start gap-6 lg:grid-cols-2"><Outcome who={who} r={r} onChange={setR} />
         <section className={cardC}><h2 className={h}>Ready for the next run?</h2><p className="mt-2 text-base text-mid">Same details, already filled in. You only pick the date.</p><Link href={`/request?again=${token}`} prefetch={false} className={`${main} mt-4`} data-testid="book-again">Book the next run<ArrowRight aria-hidden="true" className="size-5" /></Link></section></div>}

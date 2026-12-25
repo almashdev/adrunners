@@ -3,7 +3,7 @@ import { deflateSync } from 'node:zlib';
 import { qrRows } from '@/features/design/engine';
 import { scanLink } from './results';
 
-// A booking's QR code as a print file: black on white with the four-square quiet edge a phone camera needs.
+// A booking's QR code as a print file (null while our web address is being set up): black on white with the four-square quiet edge a phone camera needs.
 const EDGE = 4;
 
 /** A black and white PNG, written by hand: one bit a pixel, no image library. */
@@ -24,8 +24,10 @@ function png(rows: boolean[][], cell: number): Uint8Array {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-export async function qrFile(code: string, format: 'svg' | 'png' | 'pdf'): Promise<{ type: string; body: string | Uint8Array }> {
-  const rows = qrRows(await scanLink(code)), n = rows.length + 2 * EDGE;
+export async function qrFile(code: string, format: 'svg' | 'png' | 'pdf'): Promise<{ type: string; body: string | Uint8Array } | null> {
+  const link = await scanLink(code);
+  if (!link) return null;
+  const rows = qrRows(link), n = rows.length + 2 * EDGE;
   if (format === 'png') return { type: 'image/png', body: png(rows, Math.ceil(1500 / n)) };
   if (format === 'svg') {
     const d = rows.flatMap((r, y) => r.map((on, x) => (on ? `M${x + EDGE} ${y + EDGE}h1v1h-1z` : ''))).join('');
