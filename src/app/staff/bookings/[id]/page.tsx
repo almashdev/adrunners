@@ -29,7 +29,7 @@ interface Booking { referral: { id: string; business_name: string; code: string;
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
-  held: Held[]; tips: Tips; refunds: Array<{ id: string; by_hand: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null; created_at: string }>
+  held: Held[]; tips: Tips; refunds: Array<{ id: string; by_hand: boolean; at_bank?: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null; created_at: string }>
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null; cancel_refund_cents: number
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }

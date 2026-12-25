@@ -41,7 +41,7 @@ create table app.route (
   drop_id uuid references app.distributor_drop (id),
   back_reason text check (length(back_reason) <= 500),
   late_at timestamptz, reminded_at timestamptz,
-  created_by uuid references app.staff (id), offered_by uuid references app.staff (id),
+  created_by uuid references app.staff (id), offered_by uuid references app.staff (id), planned_by uuid references app.staff (id),
   check (due_to >= due_from), check ((map_key is null) = (map_type is null)),
   check ((status in ('unassigned', 'cancelled')) or distributor_id is not null)
 );
@@ -50,6 +50,7 @@ create index route_distributor on app.route (distributor_id);
 create index route_drop on app.route (drop_id);
 create index route_created_by on app.route (created_by);
 create index route_offered_by on app.route (offered_by);
+create index route_planned_by on app.route (planned_by);
 create index route_open on app.route (due_to) where status not in ('approved', 'cancelled');
 
 create table app.route_event (
@@ -250,7 +251,7 @@ begin
     insert into app.route (id, run_id, name, hood, instructions, streets, doors_planned, due_from, due_to, distributor_id, status, created_by, offered_by)
     values (r.id, r.run_id, r.name, r.hood, r.instructions, r.streets, r.doors_planned, r.due_from, r.due_to, r.distributor_id, r.status, p_staff, case when r.distributor_id is not null then p_staff end);
   else
-    update app.route set name = r.name, hood = r.hood, instructions = r.instructions, streets = r.streets, doors_planned = r.doors_planned, due_from = r.due_from, due_to = r.due_to,
+    update app.route set name = r.name, hood = r.hood, instructions = r.instructions, streets = r.streets, doors_planned = r.doors_planned, planned_by = case when r.doors_planned is distinct from o.doors_planned then p_staff else planned_by end, due_from = r.due_from, due_to = r.due_to,
       distributor_id = r.distributor_id, offered_by = case when r.distributor_id is distinct from o.distributor_id then p_staff else offered_by end, status = r.status, late_at = r.late_at, reminded_at = r.reminded_at, updated_at = now() where id = r.id;
   end if;
   if o.distributor_id is not null and o.distributor_id is distinct from r.distributor_id then
@@ -310,7 +311,7 @@ begin
   return jsonb_build_object('mail', app.route_tell(r.id, r.distributor_id, 'distributor_route_back', left(btrim(p_reason), 500), 'rback:' || p_drop));
 end $$;
 -- the distributor records the drop of a route, so the second person is anyone but the one who gave them the route
-select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $o$    update app.distributor_drop set status = 'confirmed'$o$, $n$    if not p_admin and exists (select 1 from app.route r where r.drop_id = x.id and r.offered_by = p_staff) then raise exception 'You gave out this route, so someone else confirms it.' using errcode = '42501'; end if;
+select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $o$    update app.distributor_drop set status = 'confirmed'$o$, $n$    if not p_admin and exists (select 1 from app.route r where r.drop_id = x.id and p_staff in (r.offered_by, r.planned_by)) then raise exception 'You gave out this route or changed its doors, so someone else confirms it.' using errcode = '42501'; end if;
     update app.distributor_drop set status = 'confirmed'$n$);
 select pg_temp.patch_fn('app.distributor_drop_act(jsonb, uuid, boolean)'::regprocedure, $o$  return jsonb_build_object('ok', true);$o$,
   $n$  return jsonb_build_object('ok', true) || app.route_drop_changed(x.id, p ->> 'what', p ->> 'reason', p_staff);$n$);

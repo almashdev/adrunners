@@ -123,7 +123,7 @@ begin
   else raise exception 'That action is not available.' using errcode = 'P0001';
   end if;
   update app.landing_page set status = v_status, staff_note = case when p_to = 'back' then left(btrim(p_note), 500) when p_to = 'publish' then null else staff_note end,
-    live = case when p_to = 'publish' and not v_wait then app.landing_face(l) else live end,
+    live = case when p_to = 'publish' and not v_wait then app.landing_face(l) when v_status = 'draft' or (v_status = 'off' and p_staff is not null) then null else live end,   -- what staff take down or send back is checked again
     approved_at = case when v_status = 'draft' then null when v_status = 'live' then coalesce(approved_at, now()) else approved_at end,
     approved_by = case when v_status = 'draft' then null when v_status = 'live' and approved_at is null then p_staff else approved_by end, updated_at = now() where booking_id = p_booking;
   if v_wait then perform app.todo_open('landing_check', p_booking, case when v_status = 'live' then 'Check the changes to the campaign page of ' else 'Check the campaign page of ' end || v_number, 'sales', '/staff/bookings/' || p_booking || '#results', null, 1);
@@ -160,7 +160,11 @@ begin
 end $$;
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$    when 'staff_do:booking_note' then$o$,
   $n$    when 'staff_do:landing_save' then return app.landing_save((p ->> 'id')::uuid, p, p_staff::text);
-    when 'staff_do:landing_move' then return app.landing_move((p ->> 'id')::uuid, p ->> 'to', p ->> 'note', p_staff);
+    when 'staff_do:landing_move' then
+      if p ->> 'to' = 'publish' and p ? 'pictures' and p ->> 'pictures' is distinct from (select coalesce(substring(l.logo_key from '[^/]+$'), '') || '|' || coalesce(substring(l.photo_key from '[^/]+$'), '') from app.landing_page l where l.booking_id = (p ->> 'id')::uuid for update) then
+        raise exception 'A picture changed while you were looking. Look at the page again, then approve it.' using errcode = 'P0001';
+      end if;
+      return app.landing_move((p ->> 'id')::uuid, p ->> 'to', p ->> 'note', p_staff);
     when 'staff_do:landing_image' then return app.landing_image_save((p ->> 'id')::uuid, p ->> 'which', nullif(p ->> 'key', ''));
     when 'staff_do:booking_note' then$n$);
 

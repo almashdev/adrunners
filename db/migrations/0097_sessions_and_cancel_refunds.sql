@@ -23,17 +23,53 @@ create or replace function app.mobile_sessions_end_all(p_auth uuid) returns inte
 revoke all on function app.account_session(uuid) from public, anon, authenticated;
 grant execute on function app.account_session(uuid) to service_role;
 
+-- ------------------------------------------------------------------ staff, as the hub knows them
+-- The hub says at once when a person's role changes or they are suspended or have left (POST /staff/sync), and when their sessions end
+-- (POST /staff/revoke with staff_id). hub_ended: the hub switched them off, so the hub can switch them on again. A person an Admin
+-- suspended here stays suspended.
+alter table app.staff add column hub_ended boolean not null default false, add column sessions_from bigint not null default 0;
+comment on column app.staff.sessions_from is 'Seconds. A session the hub last confirmed before this no longer counts.';
+create function app.staff_sync(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
+declare s app.staff; v_role text := p ->> 'role'; v_on boolean := p ->> 'status' = 'active';
+begin
+  if coalesce(p ->> 'status', '') not in ('active', 'ended') then raise exception 'The status is active or ended.' using errcode = 'P0001'; end if;
+  if v_on and coalesce(v_role, '') not in ('admin', 'sales', 'ops', 'finance') then v_on := false; end if;   -- a role this business does not have opens nothing
+  select * into s from app.staff where id = (p ->> 'staff_id')::uuid for update;
+  if s.id is null then return jsonb_build_object('ok', true, 'known', false); end if;   -- their row is made at their first sign-in
+  update app.staff set role = case when v_on then v_role else role end, name = coalesce(nullif(left(btrim(p ->> 'name'), 120), ''), name), email = coalesce(lower(nullif(btrim(p ->> 'email'), '')), email),
+      active = case when v_on then active or hub_ended else false end, hub_ended = case when v_on then false else hub_ended or active end where id = s.id;
+  if s.role is distinct from v_role or s.active is distinct from v_on then
+    insert into app.audit_log (actor, action, subject, detail) values ('hub', 'staff.sync', s.id::text, jsonb_build_object('status', p ->> 'status', 'role', v_role, 'before', s.role));
+    perform app.live_bump(array['pages', 'staff']);
+  end if;
+  return jsonb_build_object('ok', true, 'known', true);
+end $$;
+create function app.staff_revoke(p_staff uuid) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+begin
+  update app.staff set sessions_from = extract(epoch from now())::bigint where id = p_staff;
+  update app.staff_mobile_session set revoked_at = now() where staff_id = p_staff and revoked_at is null;
+end $$;
+drop function app.session_revoked(text, uuid);
+create function app.session_revoked(p_sid text, p_staff uuid, p_checked bigint default null) returns boolean language sql stable security definer set search_path = app, pg_temp as $$
+  select exists (select 1 from app.revoked_sessions where sid = p_sid) or not exists (select 1 from app.staff where id = p_staff and active and (p_checked is null or p_checked >= sessions_from)) $$;
+-- signing in again through the hub is the hub's own word that the person is back
+select pg_temp.patch_fn('app.staff_upsert(uuid, text, text, text, boolean)'::regprocedure, 'last_sign_in_at = now()
+  returning', 'last_sign_in_at = now(), active = app.staff.active or app.staff.hub_ended, hub_ended = false
+  returning');
+revoke all on function app.staff_sync(jsonb), app.staff_revoke(uuid), app.session_revoked(text, uuid, bigint) from public, anon, authenticated;
+grant execute on function app.staff_sync(jsonb), app.staff_revoke(uuid), app.session_revoked(text, uuid, bigint) to service_role;
+
 -- ------------------------------------------------------------------ money after a cancellation
 create function app.booking_held_cents(p_number text) returns bigint language sql stable security definer set search_path = app, pg_temp as $$
   select coalesce(sum(captured_cents - refunded_cents), 0)::bigint from app.payment where reference = p_number and kind in ('charge', 'manual') and status = 'succeeded' $$;
 revoke all on function app.booking_held_cents(text) from public, anon, authenticated, service_role;
 
+-- The terms keep a share of the slot's price. Money above the price (a second payment) always goes back in full, and what
+-- already went back counts.
 create or replace function app.cancel_refund_cents(p_booking uuid) returns bigint language sql stable security definer set search_path = app, pg_temp as $$
-  select greatest(0, case when b.status in ('printed', 'delivered') or r.status in ('out', 'done') then 0
-              when b.proof_status = 'approved' then round(app.booking_paid_cents(b.number) * app.setting_int('cancel_after_proof_refund_bp', 5000) / 10000.0)::bigint
-              else app.booking_paid_cents(b.number) end
-       - coalesce((select sum(y.refunded_cents) from app.payment y where y.reference = b.number and y.kind in ('charge', 'manual')), 0))
-  from app.slot_booking b left join app.run r on r.id = b.run_id where b.id = p_booking $$;
+  with x as (select b.*, r.status run_status, least(app.booking_paid_cents(b.number), coalesce(b.quote_cents, 0) + coalesce(b.tax_cents, 0)) used from app.slot_booking b left join app.run r on r.id = b.run_id where b.id = p_booking)
+  select greatest(0, app.booking_held_cents(number) - case when status in ('printed', 'delivered') or run_status in ('out', 'done') then used
+    when proof_status = 'approved' then used - round(used * app.setting_int('cancel_after_proof_refund_bp', 5000) / 10000.0)::bigint else 0 end) from x $$;
 select pg_temp.patch_fn('app.change_ask_decide(jsonb)'::regprocedure, 'app.cancel_refund_cents(b.id))), app.booking_paid_cents(b.number));', 'app.cancel_refund_cents(b.id))), app.booking_held_cents(b.number));');
 select pg_temp.patch_fn('app.change_ask_decide(jsonb)'::regprocedure, $o$jsonb_build_object('refund_cents', v_refund, 'answer', v_answer)$o$, $n$jsonb_build_object('refund_cents', v_refund, 'paid_cents', app.booking_held_cents(b.number), 'answer', v_answer)$n$);
 

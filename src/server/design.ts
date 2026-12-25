@@ -39,6 +39,7 @@ const rounded = (x: number, y: number, w: number, h: number, r: number) => `M${x
 // One print file is made at a time, and a few may wait: a burst of large pictures never holds up the rest of the site.
 let line: Promise<unknown> = Promise.resolve(), waiting = 0;
 export class Busy extends Error {}
+export const BUSY = 'Many files are being made right now. Try again in a minute.';
 export function designPdf(job: Job): Promise<Uint8Array> {
   if (waiting >= 6) return Promise.reject(new Busy('busy'));
   waiting++;
@@ -112,7 +113,8 @@ export async function attachDesign(req: Request, token: string, body: Record<str
   if (!read.ok) return { ok: false, status: 400, message: read.message };
   const stop = read.job.checks.find((c) => c.level === 'stop');
   if (stop) return { ok: false, status: 422, message: stop.text };
-  const pdf = await designPdf(read.job), name = pdfName(read.job.design);
+  const pdf = await designPdf(read.job).catch((e) => { if (e instanceof Busy) return null; throw e; }), name = pdfName(read.job.design);
+  if (!pdf) return { ok: false, status: 503, message: BUSY };
   const out = await saveArtwork({ token }, '', new File([pdf as BlobPart], name, { type: 'application/pdf' }), maxMb, name);
   if (!out.ok) return { ok: false, status: out.status, message: out.message };
   let where = '';

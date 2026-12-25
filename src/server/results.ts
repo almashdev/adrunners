@@ -81,7 +81,7 @@ export async function resultsDo(req: Request, who: Owner, act: string, p: Record
     if (!(await within(req, 'results', 90, '1 hour'))) return SLOW;
   }
   const page = (what: 'save' | 'publish' | 'off', q: Record<string, unknown> = {}) => ('token' in who ? rpc<Moved>('landing_act', { p_token: who.token, p_what: what, p: q })
-    : what === 'save' ? door<Moved>(who.staff, 'staff_do', 'landing_save', { ...q, id: who.booking }) : door<Moved>(who.staff, 'staff_do', 'landing_move', { id: who.booking, to: what }));
+    : what === 'save' ? door<Moved>(who.staff, 'staff_do', 'landing_save', { ...q, id: who.booking }) : door<Moved>(who.staff, 'staff_do', 'landing_move', { ...q, id: who.booking, to: what }));
   try {
     switch (act) {
       case 'tracking': {
@@ -92,7 +92,8 @@ export async function resultsDo(req: Request, who: Owner, act: string, p: Record
       case 'page_save': return { ok: true, message: (await page('save', pageFields(p))).waiting ? CHECKING : 'Saved.' };
       case 'page_publish': {
         if (Object.keys(p).length) await page('save', pageFields(p));
-        const r = await page('publish');
+        // what staff approve is what they saw: the picture names on their screen go along, and the database refuses when one has changed
+        const r = await page('publish', 'token' in who || typeof p.pictures !== 'string' ? {} : { pictures: p.pictures.slice(0, 120) });
         return { ok: true, message: r.status === 'live' ? (r.waiting ? CHECKING : 'Your page is live.') : 'Sent to us for a quick check. We email you when it is live.' };
       }
       case 'page_off': await page('off'); return { ok: true, message: 'The page is taken down.' };

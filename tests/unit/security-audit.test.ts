@@ -104,7 +104,7 @@ describe('finding 9 and checklist 2', () => {
     expect(passwordTooLong('a'.repeat(73))).toBe(true);
     expect(passwordTooLong('é'.repeat(37))).toBe(true);
     const actions = readFileSync('src/server/actions/account.ts', 'utf8');
-    expect(actions.match(/passwordTooLong\(password\)/g)?.length).toBe(2);
+    expect(actions.match(/passwordTooLong\(password\)/g)?.length).toBe(1);
   });
 });
 

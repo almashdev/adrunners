@@ -8,7 +8,7 @@ const client = { get: async (p: string) => { calls.push(['GET', p, undefined]); 
 
 test('the api builds the routes the server lists', async () => {
   const a = accountApi(client as never);
-  await a.myRequest('a'.repeat(64)); await a.promo('b'.repeat(64), 'SAVE10', false); await a.payView('Zz_-' + 'x'.repeat(20)); await a.signUp('Ada', 'ada@example.test', 'longenough1'); await a.unsubscribe('e', 's');
+  await a.myRequest('a'.repeat(64)); await a.promo('b'.repeat(64), 'SAVE10', false); await a.payView('Zz_-' + 'x'.repeat(20)); await a.signUp('Ada', 'ada@example.test'); await a.unsubscribe('e', 's');
   assert.deepEqual(calls.map((c) => `${c[0]} ${c[1].replace(/[a-z]{64}/, ':token')}`), ['GET /my-request/:token', 'POST /my-request/:token/promo', 'GET /pay/Zz_-xxxxxxxxxxxxxxxxxxxx', 'POST /auth/sign-up', 'POST /unsubscribe']);
   assert.equal((calls[3]![2] as { website: string }).website, '');
 });
@@ -29,8 +29,8 @@ test('safeNext keeps to site paths', () => {
   assert.equal(safeNext(undefined, '/request'), '/request');
 });
 test('sign-up and request lists use the website words', () => {
-  assert.deepEqual(signUpMissing({ name: '', email: 'x', password: 'short' }), ['your name', 'a valid email address', 'a password of at least 10 characters']);
-  assert.deepEqual(signUpMissing({ name: 'Ada', email: 'ada@example.test', password: 'longenough1' }), []);
+  assert.deepEqual(signUpMissing({ name: '', email: 'x' }), ['your name', 'a valid email address']);
+  assert.deepEqual(signUpMissing({ name: 'Ada', email: 'ada@example.test' }), []);
   const base = { area: 'a', hasRuns: true, run: 'r', runFull: false, industry: 'x', taken: false, qty: 2500, qtyMin: 500, qtyMax: 25000, name: 'A', business: 'B', email: 'a@example.test' };
   assert.deepEqual(requestMissing(base), []);
   assert.deepEqual(requestMissing({ ...base, run: '', industry: '', qty: 100, email: '' }), ['Pick a run date', 'Pick your industry', 'Quantity between 500 and 25,000', 'A valid email address']);

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { customerSignInNotice } from '@almash/kit/customer-login';
 import { ALMASH_WORDS } from '../../apps/adrunners-native/src/screens/account/almash-words';
@@ -9,7 +10,8 @@ import { goTrue } from '@/integrations/auth/gotrue';
 describe('an address first proven by a sign-in', () => {
   it('fake: a password set before the proof is gone, and one set after it stays', async () => {
     const a = new FakeAuth();
-    await a.signUp('pat@example.test', 'set-by-someone-else', 'Not Pat');
+    await a.signUp('pat@example.test', 'Not Pat');
+    a.people.get('pat@example.test')!.hash = createHash('sha256').update('fake:set-by-someone-else').digest('hex');
     const link = await a.magicLink('pat@example.test');
     const s = await a.verify(link.value.tokenHash, link.value.kind);
     expect(s).toMatchObject({ ok: true, value: { firstProof: true } });
@@ -54,10 +56,10 @@ describe('an address first proven by a sign-in', () => {
     expect(await service(300, [500, 500]).a.verify('t', 'magiclink')).toMatchObject({ ok: false, reason: 'down' });
     expect(await service(300, [500, 200]).a.verify('t', 'magiclink')).toMatchObject({ ok: true });
   });
-  it('auth service: the sign-up link keeps the password the person just chose, and an account made by the link is a sign-up', async () => {
+  it('auth service: the sign-up link replaces the password too (a stranger may have signed up first), and an account made by the link is a sign-up', async () => {
     const { a, seen } = service(300);
-    expect((await a.verify('t', 'signup')).ok).toBe(true);
-    expect(seen).toEqual(['session']);
+    expect((await a.verify('t', 'signup'))).toMatchObject({ ok: true, value: { firstProof: true } });
+    expect(seen).toEqual(['session', 'password random']);
     expect(await a.magicLink('new@example.test')).toEqual({ ok: true, value: { tokenHash: 'h', kind: 'signup' } });
   });
 });

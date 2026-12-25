@@ -45,7 +45,7 @@ export default async function CampaignPage({ params }: P) {
       <LandingView page={p} pictures={{ logo: pic(p.logo), photo: pic(p.photo) }} form={<LandingForm slug={p.slug} business={p.business} colour={p.colour} consent={p.consent || `${p.business} may use what I wrote to answer me.`} />} />
       <LandingCounter slug={p.slug} />
       {foot}
-      <div className="fixed inset-x-0 bottom-0 flex gap-3 border-t border-black/10 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 flex gap-3 border-t border-black/10 bg-white p-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
         {p.phone && <a href={telHref(p.phone)} data-tap="call" className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl font-semibold ring-1 ring-inset ring-black/10" style={{ backgroundColor: p.colour, color: onColour(p.colour) }}><Phone aria-hidden="true" className="size-5" />Call</a>}
         <a href="#write" className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl font-semibold ring-1 ring-inset ring-black/15">Send a message</a>
       </div>

@@ -162,18 +162,26 @@ export async function runRefund(staff: DoorStaff, form: Fields): Promise<ActStat
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
   revalidatePath('/staff', 'layout');
   if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : r.by_hand ? 'This was paid by hand, so an Admin sends the money back and records it here. The To do is made.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
-  try {
-    const out = await payments().adapter.refund({ paymentIntentId: r.intent_id ?? null, chargeId: r.charge_id ?? null, amountCents: r.amount_cents ?? 0, idempotencyKey: r.key ?? `refund:${r.ask_id}`, metadata: { reference: r.number ?? '', refund_ask_id: r.ask_id ?? '' } });
-    if (out.status !== 'failed' && out.status !== 'canceled') await rpc('refund_event', { p: { refund_id: out.id, status: out.status, amount: out.amountCents, intent_id: r.intent_id ?? null, charge_id: r.charge_id ?? null } });
-    await rpc('refund_result', { p: { id: r.ask_id, ok: out.status !== 'failed' && out.status !== 'canceled', error: out.failureReason } });
-    revalidatePath('/staff', 'layout');
-    return out.status === 'failed' || out.status === 'canceled' ? { ok: false, message: 'The payment provider refused the refund. Nothing was refunded.' } : { ok: true, message: 'Refund sent. The advertiser is emailed.' };
-  } catch (e) {
-    // no answer is not a refusal: the money may be on its way, so the ask stays open and is sent again with the same key
-    if (noAnswer(e)) return { ok: false, message: 'The payment provider did not answer, so this refund may have gone out. Press Try the refund again: it is never made twice.' };
-    await rpc('refund_result', { p: { id: r.ask_id, ok: false, error: 'The payment provider refused it.' } }).catch(() => undefined);
+  const refused = async (why: string): Promise<ActState> => {
+    await rpc('refund_result', { p: { id: r.ask_id, ok: false, error: why } }).catch(() => undefined);
     return { ok: false, message: 'The payment provider refused the refund. Nothing was refunded.' };
+  };
+  const unsure = { ok: false, message: 'The payment provider did not answer, so this refund may have gone out. Press Try the refund again: it is never made twice.' };
+  let out: Awaited<ReturnType<ReturnType<typeof payments>['adapter']['refund']>>;
+  try { out = await payments().adapter.refund({ paymentIntentId: r.intent_id ?? null, chargeId: r.charge_id ?? null, amountCents: r.amount_cents ?? 0, idempotencyKey: r.key ?? `refund:${r.ask_id}`, metadata: { reference: r.number ?? '', refund_ask_id: r.ask_id ?? '' } }); }
+  catch (e) {
+    // no answer is not a refusal: the money may be on its way, so the ask stays open and is sent again with the same key. On a
+    // second try a refusal made here and not by the provider ("greater than the charge") can mean that the first one went out.
+    if (noAnswer(e)) return unsure;
+    if (again && typeof (e as { status?: unknown } | null)?.status !== 'number') return { ok: false, message: 'This refund may have gone out the first time. Look at the payment in Airwallex: this page updates by itself when Airwallex reports the refund.' };
+    return refused('The payment provider refused it.');
   }
+  if (out.status === 'failed' || out.status === 'canceled') return refused(out.failureReason ?? 'The payment provider refused it.');
+  // the provider has it: a fault on our side now must not read as a refusal (its webhook records the refund as well)
+  try { await rpc('refund_event', { p: { refund_id: out.id, status: out.status, amount: out.amountCents, intent_id: r.intent_id ?? null, charge_id: r.charge_id ?? null, ask_id: r.ask_id ?? null } }); }
+  catch { return { ok: true, message: 'Refund sent. This page shows it in a few minutes.' }; }
+  revalidatePath('/staff', 'layout');
+  return { ok: true, message: out.status === 'succeeded' ? 'Refund sent. The advertiser is emailed.' : 'Refund sent. It waits for the bank, and this page updates when it goes through.' };
 }
 
 /** Paste bank statement lines (0057): read here, matched by the database. A row that cannot be read stops the paste. */

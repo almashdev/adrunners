@@ -1,7 +1,7 @@
 import { addressKey } from '@almash/kit/security';
 import { env } from '@/lib/env';
 import { rpc } from '@/server/db';
-import { designPdf, DESIGN_BODY_MAX, pdfName, readJob } from '@/server/design';
+import { BUSY, Busy, designPdf, DESIGN_BODY_MAX, pdfName, readJob } from '@/server/design';
 import { clientIp, crossSite, json, readJson } from '@/server/request';
 
 export const dynamic = 'force-dynamic';
@@ -15,5 +15,8 @@ export async function POST(req: Request) {
   if (!r.ok) return json({ ok: false, message: r.message }, 400);
   try {
     return new Response((await designPdf(r.job)) as BodyInit, { headers: { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${pdfName(r.job.design)}"`, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } });
-  } catch (e) { console.error(`design pdf failed: ${e instanceof Error ? e.name : 'error'}`); return json({ ok: false, message: 'The file could not be made. Try a different picture, or try again in a moment.' }, 422); }
+  } catch (e) {
+    if (e instanceof Busy) return json({ ok: false, message: BUSY }, 503);
+    console.error(`design pdf failed: ${e instanceof Error ? e.name : 'error'}`); return json({ ok: false, message: 'The file could not be made. Try a different picture, or try again in a moment.' }, 422);
+  }
 }

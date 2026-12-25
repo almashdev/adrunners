@@ -100,11 +100,11 @@ export const accountModule: MobileModule = async (ctx) => {
       const [a, site] = await Promise.all([auth(), siteData()]);
       if (!a || site.settings.signin_password === false) return ctx.fail(WORDS.down, 'refused', 503);
       if (await tooMany(ctx, 'up', r.v.email, 5)) return ctx.fail(BUSY, 'rate', 429);
-      const s = await a.signUp(r.v.email, r.v.password, r.v.name);
+      const s = await a.signUp(r.v.email, r.v.name);
       if (!s.ok && s.reason !== 'exists') return ctx.fail(s.message, 'refused', 422);
       // one confirmation email per sign-up; an address that already has an account gets a sign-in link instead, and the answer is the same
       const base = setting(site, 'site_origin');
-      if (s.ok) await queueAccountEmail('account_confirm_email', r.v.email, { name: r.v.name, url: `${base}/auth/confirm?t=${s.value.tokenHash}&k=signup`, minutes: '60' }, `confirm:${s.value.tokenHash.slice(0, 24)}`);
+      if (s.ok) await queueAccountEmail('account_confirm_email', r.v.email, { name: r.v.name, url: `${base}/auth/confirm?t=${s.value.tokenHash}&k=signup&next=/account/password`, minutes: '60' }, `confirm:${s.value.tokenHash.slice(0, 24)}`);
       else { const m = await a.magicLink(r.v.email); if (m.ok) await queueAccountEmail('account_sign_in_link', r.v.email, { url: `${base}/auth/confirm?t=${m.value.tokenHash}&k=${m.value.kind}`, minutes: '60' }, `magic:${m.value.tokenHash.slice(0, 24)}`); }
       return ctx.ok({ message: CONFIRM_SENT });
     }
@@ -141,8 +141,8 @@ export const accountModule: MobileModule = async (ctx) => {
       const v = await a.verify(c.t, c.k);
       if (!v.ok) return ctx.fail(BAD_LINK, 'refused', 422);
       const token = await startSession(v.value, c.platform, c.device);
-      // a recovery link goes on to the new password step, which needs the auth service's short-lived token (kept in memory in the app)
-      return ctx.ok({ token, expires_in_days: 90, reset: c.k === 'recovery' ? v.value.accessToken : null });
+      // a recovery link and the link of a sign-up go on to the password step, which needs the auth service's short-lived token (kept in memory in the app)
+      return ctx.ok({ token, expires_in_days: 90, reset: c.k !== 'magiclink' ? v.value.accessToken : null });
     }
 
     case 'POST /auth/almash': {

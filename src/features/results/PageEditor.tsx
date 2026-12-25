@@ -63,7 +63,7 @@ export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerR
         </details>
         <div className="flex flex-wrap items-center gap-3">
           {live && !staff ? <button type="submit" className={main} disabled={!!busy}>{busy === 'save' ? 'Saving' : 'Save changes'}</button> : <>
-            <button type="button" className={main} disabled={!!busy} onClick={() => void go('publish', () => change(who, 'page_publish', f))}>{busy === 'publish' ? 'Sending' : staff ? (live ? (p?.waiting ? 'Approve the changes' : 'Save and keep live') : 'Approve and publish') : p?.checked ? 'Publish' : p?.status === 'review' ? 'Send again' : 'Publish'}</button>
+            <button type="button" className={main} disabled={!!busy} onClick={() => void go('publish', () => change(who, 'page_publish', { ...f, pictures: `${p?.logo ?? ''}|${p?.photo ?? ''}` }))}>{busy === 'publish' ? 'Sending' : staff ? (live ? (p?.waiting ? 'Approve the changes' : 'Save and keep live') : 'Approve and publish') : p?.checked ? 'Publish' : p?.status === 'review' ? 'Send again' : 'Publish'}</button>
             <button type="submit" className={quiet} disabled={!!busy}>{busy === 'save' ? 'Saving' : 'Save draft'}</button></>}
           {(live || p?.status === 'review') && <button type="button" className={quiet} disabled={!!busy} onClick={() => void go('off', () => change(who, 'page_off'))}>Take it down</button>}
         </div>

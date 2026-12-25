@@ -58,6 +58,9 @@ select test.eq('a tap counts a call and nothing else', (select (r ->> 'calls') |
 select pg_temp.do('image', '{"which":"logo","key":"landing/2026/12/00000000-0000-4000-8000-000000000088.png"}');
 select test.eq('the logo is served from the page', app.landing_image_key((select slug from sl), '00000000-0000-4000-8000-000000000088.png'), 'landing/2026/12/00000000-0000-4000-8000-000000000088.png');
 select test.ok('a pattern does not open a picture', app.landing_image_key((select slug from sl), '%') is null);
+select pg_temp.st('off');
+select test.eq('what staff took down does not come back without a check', pg_temp.do('publish') ->> 'status', 'review');
+select test.throws('staff approve only the pictures they saw', $$select app.door('00000000-0000-0000-0000-0000000088a1', 'aal2', 'staff_do', 'landing_move', jsonb_build_object('id', (select id from bk), 'to', 'publish', 'pictures', 'other.png|'))$$, 'picture changed');
 select pg_temp.st('publish');
 select test.ok('a logo people still see is kept until the change is checked', pg_temp.do('image', '{"which":"logo","key":"landing/2026/12/00000000-0000-4000-8000-000000000089.png"}') ->> 'replaced' is null);
 select test.ok('and still opens', app.landing_image_key((select slug from sl), '00000000-0000-4000-8000-000000000088.png') is not null);

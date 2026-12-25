@@ -148,13 +148,12 @@ begin
   select * into t from app.tip where reference = new.reference;
   if t.id is null then return null; end if;
   if tg_op = 'UPDATE' and new.refunded_cents > old.refunded_cents then
-    update app.refund_ask set status = 'done' where payment_id = new.id and status = 'approved' and not by_hand;
     perform app.notify('advertiser_refund_issued', t.booking_id, jsonb_build_object('refund_cents', new.refunded_cents - old.refunded_cents, 'card_last4', new.card_last4, 'tip', true), false, 'advertiser', 'refund:' || new.id || ':' || new.refunded_cents);
   end if;
   perform app.tip_sync(t.id);
   return null;
 end $$;
-create trigger payment_tip after insert or update of status, captured_cents, refunded_cents on app.payment for each row when (new.kind in ('charge', 'manual') and new.reference like '%-TIP%') execute function app.tip_payment();
+create trigger payment_tip after insert or update of status, captured_cents, refunded_cents, disputed on app.payment for each row when (new.kind in ('charge', 'manual') and new.reference like '%-TIP%') execute function app.tip_payment();
 
 -- and the drops of its run
 create function app.tip_drop() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
@@ -370,6 +369,18 @@ select pg_temp.patch_fn('app.ledger_extra_due(integer)'::regprocedure, $o$    un
 -- a payout sent through Airwallex is already in the books as payout:<id>; it was posted a second time as dpay:<id>
 select pg_temp.patch_fn('app.ledger_extra_due(integer)'::regprocedure, $o$where o.status = 'paid' and not exists (select 1 from app.journal j where j.source_key = 'dpay:' || o.id)$o$,
   $n$where o.status = 'paid' and not exists (select 1 from app.payout y where y.id = o.payout_id and y.status in ('sent', 'reversed')) and not exists (select 1 from app.journal j where j.source_key = 'dpay:' || o.id)$n$);
+-- a transfer that failed after it was sent: its entry is taken back, and the next try (awx_gen is higher) has an entry of its own
+select pg_temp.patch_fn('app.api_ledger_sweep(jsonb)'::regprocedure, $o$select 'payout:' || o.id, 60, o.id::text from app.payout o where o.status in ('sent', 'reversed') and not exists (select 1 from app.journal j where j.source_key = 'payout:' || o.id)$o$,
+  $n$select app.payout_key(o), 60, o.id::text from app.payout o where o.status in ('sent', 'reversed') and not exists (select 1 from app.journal j where j.source_key = app.payout_key(o))$n$);
+create function app.payout_key(o app.payout) returns text language sql immutable set search_path = '' as $$ select 'payout:' || o.id || case when o.awx_gen > 0 then ':' || o.awx_gen else '' end $$;
+revoke all on function app.payout_key(app.payout) from public, anon, authenticated, service_role;
+select pg_temp.patch_fn('app.ledger_extra_due(integer)'::regprocedure, $o$    union all select 'dpay:'$o$, $n$    union all select 'payout_back:' || substr(j.source_key, 8), 64, j.id::text from app.journal j join app.payout o on o.id::text = split_part(j.source_key, ':', 2)
+      where j.source_key like 'payout:%' and j.source_key <> app.payout_key(o) and not exists (select 1 from app.journal k where k.source_key = 'payout_back:' || substr(j.source_key, 8))
+    union all select 'dpay:'$n$);
+select pg_temp.patch_fn('app.ledger_extra_post(text, integer, text)'::regprocedure, $o$  elsif p_o = 65 then$o$, $n$  elsif p_o = 64 then
+    perform app.ledger_post(p_key, 'payout_reversal', (now() at time zone 'America/Toronto')::date, j.ref, 'Transfer failed: ' || j.memo,
+      (select jsonb_agg(jsonb_build_object('a', l.account_code, 'party', l.party_id, 'cents', l.credit_cents - l.debit_cents)) from app.journal_line l where l.journal_id = j.id)) from app.journal j where j.id = p_i::bigint;
+  elsif p_o = 65 then$n$);
 select pg_temp.patch_fn('app.ledger_extra_post(text, integer, text)'::regprocedure, $o$  elsif p_o = 65 then$o$, $n$  elsif p_o = 45 then
     -- from the tips held to the person it is for; a negative share goes the other way
     perform app.ledger_post(p_key, 'tip_share', (x.created_at at time zone 'America/Toronto')::date, t.reference, 'Tip share for ' || coalesce(s.name, dd.name),

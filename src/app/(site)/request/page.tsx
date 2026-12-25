@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { REF_COOKIE, isRefCode } from '@/features/partners/model'
 import { RequestForm } from '@/features/request/RequestForm'
@@ -11,8 +12,14 @@ import { requestStart } from '@/server/waitlist'
 
 
 const PATH = '/request'
-export const metadata = meta({ title: 'Request an Ad Slot on a Run', path: PATH,
+const base = meta({ title: 'Request an Ad Slot on a Run', path: PATH,
   description: 'Pick your area and run date, tell us your industry and quantity, and ask for your slot on the next AdRunners door hanger or flyer run.' })
+type Query = Promise<{ hold?: string; again?: string }>
+/** A private link (a held place, an earlier request) stays out of search. */
+export async function generateMetadata({ searchParams }: { searchParams: Query }): Promise<Metadata> {
+  const { hold, again } = await searchParams
+  return hold || again ? { ...base, alternates: undefined, robots: { index: false, follow: false } } : base
+}
 
 // Slots are read fresh here (not from the shared copy), so the dates and the slots left are current.
 export default async function RequestPage({ searchParams }: { searchParams: Promise<{ area?: string; run?: string; promo?: string; ref?: string; industry?: string; qty?: string; slot?: string; hold?: string; again?: string }> }) {

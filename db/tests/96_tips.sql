@@ -130,6 +130,15 @@ select test.eq('the open link still works', pg_temp.taken((select r from t5), 'i
 select test.eq('both are counted', (select amount_cents from app.tip where reference = 'AR-TP001-TIP2'), 1600::bigint);
 select test.ok('no money of a tip is listed as unclaimed', not exists (select 1 from jsonb_array_elements(app.recon_view() -> 'unclaimed') u where u ->> 'reference' like 'AR-TP%'));
 
+-- a tip lost in a dispute is not owed any more
+create temp table t6 as select pg_temp.due('dist:a') had;
+select app.dispute_event('{"dispute_id":"dp_96","status":"needs_response","amount":900,"intent_id":"int_96c"}');
+select test.eq('an open dispute changes nothing yet', pg_temp.due('dist:a'), (select had from t6));
+select app.dispute_event('{"dispute_id":"dp_96","status":"lost","amount":900,"intent_id":"int_96c"}');
+select test.ok('a lost one takes the shares back', pg_temp.due('dist:a') < (select had from t6));
+select app.dispute_event('{"dispute_id":"dp_96","status":"won","amount":900,"intent_id":"int_96c"}');
+select test.eq('and winning it after all gives them again', pg_temp.due('dist:a'), (select had from t6));
+
 -- the percentages are a setting
 select pg_temp.d('tp_adm', 'admin_do', 'setting_set', '{"key":"tip_percents_bp","value":[500,1250]}');
 select test.eq('other percentages', (select string_agg(x ->> 'cents', ',') from jsonb_array_elements(app.my_tip(pg_temp.tok()) -> 'options') x), '1667,4167');

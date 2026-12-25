@@ -11,7 +11,8 @@ export type LinkKind = 'signup' | 'magiclink' | 'recovery';
 
 export interface AuthAdapter {
   /** Makes the account (not yet confirmed) and returns the one-time token for the confirmation email. */
-  signUp(email: string, password: string, name: string): Promise<AuthResult<{ tokenHash: string }>>;
+  /** Makes the account without a usable password: the person chooses one after the link in the email proves the address. */
+  signUp(email: string, name: string): Promise<AuthResult<{ tokenHash: string }>>;
   /** A one-time sign-in token for this address. The account is made when it does not exist yet. */
   magicLink(email: string): Promise<AuthResult<{ tokenHash: string; kind: LinkKind }>>;
   /** A one-time token to choose a new password. `value` is null when no account has this address (the caller answers the same either way). */

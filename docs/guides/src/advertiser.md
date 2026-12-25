@@ -38,7 +38,7 @@ sort: 10
 ## Make an account {#account}
 > blurb: Every request, its status and run date, and your artwork.
 
-1. Press **Create an account** and use the email address you sent your slot request with. Your requests appear in your account.
+1. Press **Create an account** and use the email address you sent your slot request with. Open the link we email you and choose your password. Your requests appear in your account.
 2. Sign in with your password, with **Email me a sign-in link**, with **Continue with Google**, or with **Sign in with Almash**. The Almash login is one login for every Almash business; it opens the account with the same email address.
 3. **Your slot requests** lists each request with its area, run date, slot and artwork.
 4. Forgot your password? Press **Forgot your password** and choose a new one from the link we email you.

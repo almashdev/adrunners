@@ -57,11 +57,10 @@ export async function signIn(_p: FormState, f: FormData): Promise<FormState> {
 }
 
 export async function signUp(_p: FormState, f: FormData): Promise<FormState> {
-  const email = foldIdentity(text(f, 'email', 254)), name = text(f, 'name', 120), password = String(f.get('password') ?? '').slice(0, 200);
+  const email = foldIdentity(text(f, 'email', 254)), name = text(f, 'name', 120);
   const fields = { email, name };
-  const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address', password.length < 10 && 'a password of at least 10 characters'].filter(Boolean);
+  const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address'].filter(Boolean);
   if (missing.length) return { ok: false, message: `Still needed: ${missing.join(', ')}.`, fields };
-  if (passwordTooLong(password)) return { ok: false, message: TOO_LONG, fields };
   // look-alike letters from other scripts cannot register a second address that reads the same as someone else's
   const lookalike = signupEmailProblem(email);
   if (lookalike) return { ok: false, message: lookalike, fields };
@@ -70,11 +69,11 @@ export async function signUp(_p: FormState, f: FormData): Promise<FormState> {
   if (!a || !(await methodOn('signin_password'))) return { ok: false, message: WORDS.down, fields };
   if (!(await person(f))) return { ok: false, message: NOT_PERSON, fields };
   if (await limited('up', email, 5)) return { ok: false, message: BUSY, fields };
-  const r = await a.signUp(email, password, name);
+  const r = await a.signUp(email, name);
   if (!r.ok && r.reason !== 'exists') return { ok: false, message: r.message, fields };
   // one confirmation email per sign-up; an address that already has an account gets a sign-in link instead, and the page says the same
   const base = await origin();
-  if (r.ok) await queueAccountEmail('account_confirm_email', email, { name, url: `${base}/auth/confirm?t=${r.value.tokenHash}&k=signup`, minutes: '60' }, `confirm:${r.value.tokenHash.slice(0, 24)}`);
+  if (r.ok) await queueAccountEmail('account_confirm_email', email, { name, url: `${base}/auth/confirm?t=${r.value.tokenHash}&k=signup&next=/account/password`, minutes: '60' }, `confirm:${r.value.tokenHash.slice(0, 24)}`);
   else { const m = await a.magicLink(email); if (m.ok) await queueAccountEmail('account_sign_in_link', email, { url: `${base}/auth/confirm?t=${m.value.tokenHash}&k=${m.value.kind}`, minutes: '60' }, `magic:${m.value.tokenHash.slice(0, 24)}`); }
   return { ok: true, message: 'Check your email for the link that confirms your address.' };
 }

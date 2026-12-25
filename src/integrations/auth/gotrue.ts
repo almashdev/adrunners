@@ -58,11 +58,12 @@ export function goTrue(c: GoTrueConfig, f: typeof fetch = fetch): AuthAdapter {
       const r = await call(`/admin/users/${id}`, { method: 'DELETE' });
       return !!r && (r.status < 300 || r.status === 404);
     },
-    async signUp(email, password, name) {
-      const r = await link('signup', email, { password, data: { name } });
+    async signUp(email, name) {
+      // no password from the form: the service keeps the first one it was given, so a stranger who signed up first would keep theirs
+      const r = await link('signup', email, { password: randomPassword(), data: { name } });
       if (r.fail) return r.fail;
       if (r.hash) return { ok: true, value: { tokenHash: r.hash } };
-      if (/exists|registered/.test(r.code ?? '') || r.status === 422) return /weak/.test(r.code ?? '') ? fail('weak', WORDS.weak) : fail('exists', WORDS.exists);
+      if (/exists|registered/.test(r.code ?? '') || r.status === 422) return fail('exists', WORDS.exists);
       return fail('down', WORDS.down);
     },
     async magicLink(email) {
@@ -83,7 +84,7 @@ export function goTrue(c: GoTrueConfig, f: typeof fetch = fetch): AuthAdapter {
     async verify(tokenHash, kind) {
       const r = await call('/verify', { body: { type: kind, token_hash: tokenHash } });
       if (!r) return fail('down', WORDS.down);
-      return r.status >= 300 ? fail('expired', WORDS.expired) : kind === 'signup' ? session(r.body) : proven(r, LINK_MS);
+      return r.status >= 300 ? fail('expired', WORDS.expired) : proven(r, LINK_MS);
     },
     async password(email, password) {
       const r = await call('/token?grant_type=password', { body: { email, password } });

@@ -184,7 +184,7 @@ export const FUNCTIONS = {
   page_live_paths: {  },
   page_plans_check: {  },
   page_public: { p: 'jsonb' },
-  page_route: { p_host: 'text' },
+  page_route: { p_host: 'text', p_via: 'text' },
   pay_begin: { p: 'jsonb' },
   pay_view: { p_token_sha256: 'text' },
   payment_customer_set: { p_party: 'uuid', p_customer: 'text' },
@@ -273,7 +273,7 @@ export const FUNCTIONS = {
   seo_page: { p_family: 'text', p_term: 'text', p_place: 'text' },
   seo_terms_json: {  },
   session_revoke: { p_sid: 'text', p_reason: 'text' },
-  session_revoked: { p_sid: 'text', p_staff: 'uuid' },
+  session_revoked: { p_sid: 'text', p_staff: 'uuid', p_checked: 'bigint' },
   setting_int: { p_key: 'text', p_default: 'integer' },
   setting_text: { p_key: 'text' },
   sha256_hex: { p: 'text' },
@@ -291,7 +291,9 @@ export const FUNCTIONS = {
   staff_mobile_checked: { p_hash: 'text', p_role: 'text', p_functions: 'text[]', p_sfa: 'bigint', p_mv: 'bigint' },
   staff_mobile_end: { p_hash: 'text', p_reason: 'text' },
   staff_mobile_exchange: { p_code: 'text', p_challenge: 'text', p_token: 'text', p_platform: 'text', p_device: 'text' },
+  staff_revoke: { p_staff: 'uuid' },
   staff_sso_code_create: { p_hash: 'text', p_challenge: 'text', p_staff: 'uuid', p_sid: 'text', p_role: 'text', p_functions: 'text[]', p_aal: 'text', p_sfa: 'bigint', p_mv: 'bigint' },
+  staff_sync: { p: 'jsonb' },
   staff_upsert: { p_id: 'uuid', p_email: 'text', p_name: 'text', p_role: 'text', p_owner: 'boolean' },
   texts_due: { p_limit: 'integer' },
   texts_result: { p: 'jsonb' },
@@ -489,7 +491,7 @@ export interface FnArgs {
   page_live_paths: {  };
   page_plans_check: {  };
   page_public: { p: Json };
-  page_route: { p_host?: string | null };
+  page_route: { p_host?: string | null; p_via?: string | null };
   pay_begin: { p: Json };
   pay_view: { p_token_sha256: string };
   payment_customer_set: { p_party: string; p_customer: string };
@@ -578,7 +580,7 @@ export interface FnArgs {
   seo_page: { p_family: string; p_term: string; p_place: string };
   seo_terms_json: {  };
   session_revoke: { p_sid: string; p_reason: string };
-  session_revoked: { p_sid: string; p_staff: string };
+  session_revoked: { p_sid: string; p_staff: string; p_checked?: number | null };
   setting_int: { p_key: string; p_default: number };
   setting_text: { p_key: string };
   sha256_hex: { p: string };
@@ -596,7 +598,9 @@ export interface FnArgs {
   staff_mobile_checked: { p_hash: string; p_role: string; p_functions: string[]; p_sfa: number; p_mv: number };
   staff_mobile_end: { p_hash: string; p_reason: string };
   staff_mobile_exchange: { p_code: string; p_challenge: string; p_token: string; p_platform: string; p_device: string };
+  staff_revoke: { p_staff: string };
   staff_sso_code_create: { p_hash: string; p_challenge: string; p_staff: string; p_sid: string; p_role: string; p_functions: string[]; p_aal: string; p_sfa: number; p_mv: number };
+  staff_sync: { p: Json };
   staff_upsert: { p_id: string; p_email: string; p_name: string; p_role: string; p_owner: boolean };
   texts_due: { p_limit?: number | null };
   texts_result: { p: Json };
@@ -899,7 +903,9 @@ export interface FnReturns {
   staff_mobile_checked: null;
   staff_mobile_end: null;
   staff_mobile_exchange: Json;
+  staff_revoke: null;
   staff_sso_code_create: boolean;
+  staff_sync: Json;
   staff_upsert: boolean;
   texts_due: Json;
   texts_result: number;
@@ -1036,13 +1042,13 @@ export interface Tables {
   payment_dispute: { dispute_id: string; payment_id: string | null; intent_id: string | null; charge_id: string | null; status: string; amount_cents: number | null; reason: string | null; evidence_due_at: string | null; updated_at: string };
   payment_event: { id: string; type: string; received_at: string; claimed_at: string | null; done_at: string | null; attempts: number };
   payment_part: { payment_id: string; part: string; amount_cents: number };
-  payment_request: { id: string; created_at: string; created_by: string | null; token_sha256: string; reference: string; party_id: string | null; kind: string; amount_cents: number; reason: string | null; status: string; expires_at: string; opened_at: string | null; settled_at: string | null; intent_id: string | null; payment_id: string | null };
+  payment_request: { id: string; created_at: string; created_by: string | null; token_sha256: string; reference: string; party_id: string | null; kind: string; amount_cents: number; reason: string | null; status: string; expires_at: string; opened_at: string | null; settled_at: string | null; intent_id: string | null; payment_id: string | null; used_cents: number };
   payment_unlinked: { intent_id: string; seen_at: string; amount_cents: number; currency: string; status: string; description: string | null; email: string | null; resolution: string | null; payment_id: string | null; resolved_by: string | null; resolved_at: string | null };
   payout: { id: string; created_at: string; updated_at: string; party_id: string; reference: string; source_payment: string | null; amount_cents: number; reversed_cents: number; currency: string; eligible_at: string; status: string; transfer_id: string | null; attempts: number; claimed_at: string | null; sent_at: string | null; error: string | null; held_by: string | null; hold_reason: string | null; approved_by: string | null; approved_at: string | null; bank_id: string | null; request_id: string | null; awx_status: string | null; checked_at: string | null; awx_gen: number };
   payout_bank: { id: string; created_at: string; party_id: string; account_holder: string; institution_no: string; transit_no: string; account_no: string; account_last4: string; beneficiary_id: string | null; is_current: boolean; verified_at: string | null; verified_by: string | null };
   payout_switch: { one: boolean; on_: boolean };
   pdf_job: { id: string; created_at: string; kind: string; ref: string; payload: Json; status: string; attempts: number; run_after: string; claimed_at: string | null; done_at: string | null; document_id: string | null; error: string | null };
-  personal_page: { id: string; subject: string; kind: string; handle: string; name: string; headline: string | null; bio: string | null; photo_key: string | null; items: string[]; status: string; taken_down_at: string | null; taken_down_reason: string | null; custom_domain: string | null; domain_token: string | null; domain_verified_at: string | null; domain_checked_at: string | null; created_at: string; updated_at: string };
+  personal_page: { id: string; subject: string; kind: string; handle: string; name: string; headline: string | null; bio: string | null; photo_key: string | null; items: string[]; status: string; taken_down_at: string | null; taken_down_reason: string | null; custom_domain: string | null; domain_token: string | null; domain_verified_at: string | null; domain_checked_at: string | null; created_at: string; updated_at: string; past_handles: string[] };
   phone_call: { id: string; thread_id: string; direction: string; line: string | null; started_at: string; answered_at: string | null; ended_at: string | null; missed: boolean; answered_by: string | null; matched_brand: string | null; followup_sent_at: string | null };
   phone_message: { id: string; thread_id: string; direction: string; at: string; body: string; sent_by: string | null; kind: string };
   phone_note: { id: string; thread_id: string; brand_id: string | null; body: string; author: string | null; from_call: string | null; at: string };
@@ -1064,7 +1070,7 @@ export interface Tables {
   referral_earning: { id: string; created_at: string; updated_at: string; booking_id: string; partner_id: string; kind: string; clawback_of: string | null; rate_kind: string; flat_cents: number; rate_bp: number; base_cents: number; amount_cents: number; status: string; reason: string | null; earned_at: string | null; approved_at: string | null; approved_by: string | null; payout_id: string | null; paid_at: string | null; taken_back: boolean; admin_hold: boolean };
   referral_partner: { id: string; created_at: string; updated_at: string; kind: string; status: string; business_name: string; contact_name: string | null; email: string | null; phone: string | null; city: string | null; payout_method: string; payout_email: string | null; rate_kind: string; flat_cents: number; rate_bp: number; code: string; link_hash: string | null; source: string; signup_note: string | null; staff_note: string | null; decided_at: string | null; decided_by: string | null; created_by: string | null };
   referral_payout: { id: string; created_at: string; partner_id: string; status: string; amount_cents: number; method: string | null; reference: string | null; paid_on: string | null; note: string | null; prepared_by: string | null; paid_by: string | null; paid_at: string | null; cancelled_at: string | null };
-  refund_ask: { id: string; booking_id: string; payment_id: string; amount_cents: number; reason: string; asked_by: string; status: string; decided_by: string | null; decided_at: string | null; error: string | null; created_at: string; by_hand: boolean };
+  refund_ask: { id: string; booking_id: string; payment_id: string; amount_cents: number; reason: string; asked_by: string; status: string; decided_by: string | null; decided_at: string | null; error: string | null; created_at: string; by_hand: boolean; refund_id: string | null };
   reply_channel: { channel: string; label: string; sort: number; enabled: boolean; connected: boolean; missing: string | null; window_minutes: number };
   reply_event: { id: number; channel: string; ref: string; received_at: string; replied_at: string | null; replied_by: string | null; alerted: boolean };
   request_draft: { id: string; created_at: string; updated_at: string; email: string; name: string | null; area: string | null; run_id: string | null; promo: string | null; reminded_at: string | null };
@@ -1072,7 +1078,7 @@ export interface Tables {
   result_seen: { booking_id: string; day: string; kind: string; visitor: string };
   review: { id: string; booking_id: string; advertiser_id: string | null; rating: number; body: string | null; status: string; created_at: string };
   revoked_sessions: { sid: string; revoked_at: string; reason: string | null };
-  route: { id: string; created_at: string; updated_at: string; run_id: string; name: string; hood: string; instructions: string | null; streets: string | null; map_key: string | null; map_type: string | null; doors_planned: number; due_from: string; due_to: string; distributor_id: string | null; status: string; started_at: string | null; start_lat: number | null; start_lng: number | null; finished_at: string | null; doors_done: number | null; finish_note: string | null; drop_id: string | null; back_reason: string | null; late_at: string | null; reminded_at: string | null; created_by: string | null; offered_by: string | null };
+  route: { id: string; created_at: string; updated_at: string; run_id: string; name: string; hood: string; instructions: string | null; streets: string | null; map_key: string | null; map_type: string | null; doors_planned: number; due_from: string; due_to: string; distributor_id: string | null; status: string; started_at: string | null; start_lat: number | null; start_lng: number | null; finished_at: string | null; doors_done: number | null; finish_note: string | null; drop_id: string | null; back_reason: string | null; late_at: string | null; reminded_at: string | null; created_by: string | null; offered_by: string | null; planned_by: string | null };
   route_event: { id: number; at: string; route_id: string; kind: string; who: string; note: string | null };
   route_photo: { id: string; created_at: string; route_id: string; taken_at: string; lat: number | null; lng: number | null; accuracy_m: number | null; storage_key: string; bytes: number; sha256: string; shared: boolean; shared_by: string | null };
   route_problem: { id: string; at: string; route_id: string; kind: string; note: string | null; lat: number | null; lng: number | null };
@@ -1090,7 +1096,7 @@ export interface Tables {
   social_post: { id: string; month: string; channel: string; day: string; pillar: string; caption: string; status: string; note: string | null; decided_by: string | null; decided_at: string | null; posted_at: string | null; created_at: string };
   social_topic: { id: number; pillar: string; format: string; caption: string; path: string | null; sort: number; active: boolean };
   sso_jti: { jti: string; expires_at: string };
-  staff: { id: string; email: string; name: string; role: string; owner: boolean; active: boolean; created_at: string; last_sign_in_at: string | null };
+  staff: { id: string; email: string; name: string; role: string; owner: boolean; active: boolean; created_at: string; last_sign_in_at: string | null; hub_ended: boolean; sessions_from: number };
   staff_mobile_session: { token_sha256: string; staff_id: string; sid: string; role: string; functions: string[]; aal: string; sfa: number; mv: number; platform: string; device: string; checked_at: string; created_at: string; expires_at: string; last_used_at: string; revoked_at: string | null };
   staff_release_seen: { staff_id: string; release: string; seen_at: string };
   staff_sso_code: { code_sha256: string; challenge: string; staff_id: string; sid: string; role: string; functions: string[]; aal: string; sfa: number; mv: number; created_at: string; expires_at: string };

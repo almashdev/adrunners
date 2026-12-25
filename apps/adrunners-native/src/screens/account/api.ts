@@ -46,7 +46,7 @@ export function accountApi(c: Client) {
   const t = (token: string) => seg(token);
   return {
     authOptions: () => c.get<AuthOptions>('/auth/options'),
-    signUp: (name: string, email: string, password: string) => c.post<Msg>('/auth/sign-up', { name, email, password, website: '' }),
+    signUp: (name: string, email: string) => c.post<Msg>('/auth/sign-up', { name, email, website: '' }),
     emailLink: (email: string) => c.post<Msg>('/auth/email-link', { email, website: '' }),
     reset: (email: string) => c.post<Msg>('/auth/reset', { email, website: '' }),
     confirm: (token: string, kind: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string; reset: string | null }>('/auth/confirm', { t: token, k: kind, platform, device }),

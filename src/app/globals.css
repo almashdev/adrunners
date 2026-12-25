@@ -327,6 +327,12 @@ input[type="range"]::-moz-range-thumb {
   color: var(--mid);
 }
 
+/* The side areas of a phone held sideways and of iPhone Duo (84 pt): the colour of a section runs to the edge, its content does not.
+   A see-through border does it, so no padding is replaced; in the base layer, so a card keeps its own border. */
+@layer base {
+  main > *, main > article > *, footer, nav.fixed, header { border-left: env(safe-area-inset-left, 0px) solid transparent; border-right: env(safe-area-inset-right, 0px) solid transparent; }
+}
+
 /* Phone net (ported from the reference platform's Release 46). At 375 and 320 px: every dialog, panel and pop-up (Report a bug, the
    caller card) stays inside the screen and its safe area, a long word, number or link wraps instead of running past the
    sides, and the staff menu wraps with each label inside its own button. */
@@ -531,9 +537,12 @@ html:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-g
 html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
 .abar { display: none; }
 @media (max-width: 767px) {
-  .abar { position: fixed; inset: auto 0 0; z-index: 53; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem max(0.6rem, env(safe-area-inset-bottom)); background: var(--black); box-shadow: 0 -12px 30px -18px rgb(0 0 0 / 0.7); transform: translateY(110%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base); }
+  .abar { position: fixed; inset: auto 0 0; z-index: 53; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem max(1rem, env(safe-area-inset-right, 0px)) max(0.6rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left, 0px)); background: var(--black); box-shadow: 0 -12px 30px -18px rgb(0 0 0 / 0.7); transform: translateY(110%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base); }
   .abar[data-on] { transform: none; visibility: visible; }
   body:has(.abar[data-on]) :is([data-ak-float], [data-ak-card], .ckbar, .ckbar-chip) { margin-bottom: 4.25rem; }
+  /* the notice is centred: the launchers in the corners step above it */
+  body:has(.ckbar) [data-ak-float] { margin-bottom: 4.5rem; }
+  body:has(.ckbar):has(.abar[data-on]) [data-ak-float] { margin-bottom: 8.75rem; }
   /* the cookie bar on a phone: one short line and two buttons, so the page's own button stays in view */
   .ckbar { padding: 0.35rem 0.5rem 0.35rem 0.85rem !important; flex-wrap: nowrap !important; }
   body:has(.ckbar) [data-ak-card] { bottom: 6.75rem !important; }

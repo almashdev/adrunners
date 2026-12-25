@@ -86,7 +86,7 @@ export function SignInScreen({ path }: RouteProps) {
 }
 
 export function SignUpScreen(_: RouteProps) {
-  const [f, setF] = useState({ name: '', email: '', password: '' });
+  const [f, setF] = useState({ name: '', email: '' });
   const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   const opts = useLoad(() => acct.authOptions(), []);
   const missing = signUpMissing(f);
@@ -94,7 +94,7 @@ export function SignUpScreen(_: RouteProps) {
     setTried(true);
     if (missing.length) return;
     setBusy(true); setSaid(null);
-    const r = await acct.signUp(f.name.trim(), f.email.trim(), f.password);
+    const r = await acct.signUp(f.name.trim(), f.email.trim());
     setBusy(false);
     setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error });
     if (r.ok) success();
@@ -110,7 +110,7 @@ export function SignUpScreen(_: RouteProps) {
           <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
           <Field label="Email address" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
           {isAppleRelay(f.email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
-          <Field label="Password (10 characters or more)" value={f.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" textContentType="newPassword" maxLength={200} />
+          <P quiet>We email you a link. Open it, and you choose your password there.</P>
           <Missing items={missing} tried={tried} />
           <Says said={said} />
           <Button title="Create my account" onPress={send} busy={busy} />
@@ -156,15 +156,17 @@ export function ConfirmScreen({ path }: RouteProps) {
   const ok = /^[A-Za-z0-9_-]{16,200}$/.test(q.t ?? '') && q.k in CONFIRM_WORDS;
   const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   if (!ok) return <Page narrow><H1>That link did not work</H1><Note kind="bad">That link has expired or was already used. Ask for a new one.</Note><Button title="Go to sign in" onPress={() => go('/sign-in?why=link')} /></Page>;
-  const [title, body, button] = CONFIRM_WORDS[q.k]!;
+  const choose = q.k === 'recovery' || (q.k === 'signup' && q.next === '/account/password');
+  const [title, words, button] = CONFIRM_WORDS[q.k]!;
+  const body = q.k === 'signup' && choose ? 'Press the button to confirm your email address, then choose your password.' : words;
   async function run() {
     setBusy(true); setSaid(null);
     const r = await acct.confirm(q.t!, q.k!, platform, device());
     if (!r.ok) { setBusy(false); return setSaid({ kind: 'bad', text: r.error }); }
-    if (q.k === 'recovery' && r.data.reset) setReset(r.data.reset);
+    if (choose && r.data.reset) setReset(r.data.reset);
     await setToken(r.data.token); success(); authChanged();
     setBusy(false);
-    nav.dispatch(StackActions.replace('Route', { path: q.k === 'recovery' ? '/account/password' : safeNext(q.next) }));
+    nav.dispatch(StackActions.replace('Route', { path: choose ? '/account/password' : safeNext(q.next) }));
   }
   return <Page narrow><H1>{title}</H1><P quiet>{body}</P><Says said={said} /><Button title={button} onPress={run} busy={busy} /></Page>;
 }
@@ -186,11 +188,11 @@ export function PasswordScreen(_: RouteProps) {
   }
   return (
     <Page narrow>
-      <H1>Choose a new password</H1>
-      <P quiet>This page works for 15 minutes after you open the link from your email.</P>
-      <Field label="New password (10 characters or more)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" maxLength={200} enterKeyHint="done" onSubmitEditing={save} />
+      <H1>Choose your password</H1>
+      <P quiet>This page works for 15 minutes after you open the link from your email. You can also sign in with an email link and no password.</P>
+      <Field label="Password (10 characters or more)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" maxLength={200} enterKeyHint="done" onSubmitEditing={save} />
       <Says said={said} />
-      <Button title="Save my new password" onPress={save} busy={busy} />
+      <Button title="Save my password" onPress={save} busy={busy} />
     </Page>
   );
 }

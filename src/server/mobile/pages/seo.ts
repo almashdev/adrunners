@@ -188,7 +188,7 @@ const day = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Ameri
 registerPage('/notes', async () => {
   const posts = await publishedNotes();
   return page('/notes', [['Home', '/'], ['Notes']], [
-    hero(undefined, `Notes from ${NOTES.brandName}`),
+    hero(undefined, `Notes from ${NOTES.brandName}`, posts.length ? undefined : 'No notes yet. The first one shows here when it is published.'),
     ...cards(posts.map((x): CardItem => ({ title: x.title, body: x.description, badge: `${bylineOf(NOTES, x)}${x.publishedAt ? ` · ${day(x.publishedAt)}` : ''}`, href: `/notes/${x.slug}` })))]);
 });
 

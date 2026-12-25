@@ -13,7 +13,7 @@ describe('Airwallex refund and dispute events', () => {
     expect(recordsOf('payment_attempt.settled')).toBe(false);
   });
   it('a refund is read again and recorded in cents', async () => {
-    expect(await eventCalls(api, { name: 'refund.accepted', object: { id: 'rf_1', payment_intent_id: 'int_1' } })).toEqual([{ fn: 'refund_event', args: { refund_id: 'rf_1', status: 'succeeded', amount: 1250, intent_id: 'int_1', charge_id: null, failure_reason: null } }]);
+    expect(await eventCalls(api, { name: 'refund.accepted', object: { id: 'rf_1', payment_intent_id: 'int_1' } })).toEqual([{ fn: 'refund_event', args: { refund_id: 'rf_1', status: 'succeeded', amount: 1250, intent_id: 'int_1', charge_id: null, ask_id: null, failure_reason: null } }]);
     const f = await eventCalls(api, { name: 'refund.failed', object: { id: 'rf_2', payment_intent_id: null } });
     expect(f[0]!.args).toMatchObject({ status: 'failed', failure_reason: 'Bank said no' });
   });

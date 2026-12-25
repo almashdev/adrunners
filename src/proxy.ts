@@ -76,7 +76,8 @@ export async function proxy(req: NextRequest) {
   res.headers.set('content-security-policy', csp);
   // a visit to a staff page, or from one on its own domain (?via=): the next form this visitor sends is that person's
   const from = /^\/p\/([^/]+)$/.exec(path)?.[1] ?? req.nextUrl.searchParams.get('via') ?? '';
-  if (req.method === 'GET' && HANDLE_RE.test(from)) res.headers.append('set-cookie', pageRefCookie(from, (await pageRoute(null).catch(() => null))?.ref_days ?? 30));
+  const visit = req.method === 'GET' && HANDLE_RE.test(from) ? await pageRoute(null, from).catch(() => null) : null;
+  if (visit?.via) res.headers.append('set-cookie', pageRefCookie(visit.via, visit.ref_days));
   return res;
 }
 

@@ -20,8 +20,8 @@ export function safeNext(next: string | undefined, fallback = '/account'): strin
 export const EMAIL = /^[^@\s,;<>()]+@[^@\s,;<>()]+\.[^@\s,;<>()]{2,}$/;
 
 /** What is still missing from the sign-up form, in the website's words (empty when it can be sent). */
-export function signUpMissing(f: { name: string; email: string; password: string }): string[] {
-  return [!f.name.trim() && 'your name', !EMAIL.test(f.email.trim()) && 'a valid email address', f.password.length < 10 && 'a password of at least 10 characters'].filter((x): x is string => !!x);
+export function signUpMissing(f: { name: string; email: string }): string[] {
+  return [!f.name.trim() && 'your name', !EMAIL.test(f.email.trim()) && 'a valid email address'].filter((x): x is string => !!x);
 }
 
 /** What is still missing from the slot request form (the website's list, in its words). */

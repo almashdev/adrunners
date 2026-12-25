@@ -65,10 +65,10 @@ export const CATALOGUE = {
   },
   account_confirm_email: {
     why: 'You get this because someone signed up with this address.',
-    trigger: 'An advertiser signs up with an email address and a password (one email per sign-up)', to: 'account', category: 'transactional',
-    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/auth/confirm?t=sample&k=signup', minutes: '60' },
+    trigger: 'An advertiser signs up with an email address (one email per sign-up)', to: 'account', category: 'transactional',
+    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/auth/confirm?t=sample&k=signup&next=/account/password', minutes: '60' },
     build: (v) => ({ subject: 'Confirm your email for AdRunners', preheader: 'One tap confirms your address and opens your account.', heading: `Almost there, ${req(v, 'name').split(' ')[0] || 'there'}`,
-      blocks: [{ p: `Confirm your email address to open your AdRunners account. The link works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Confirm my email', url: req(v, 'url') } }, { note: 'If you did not sign up, you can ignore this email. No account is opened without this step.' }] })
+      blocks: [{ p: `Confirm your email address, then choose your password. The link works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Confirm my email', url: req(v, 'url') } }, { note: 'If you did not sign up, you can ignore this email. No account is opened without this step.' }] })
   },
   account_password_reset: {
     why: 'You get this because someone asked for a new password for this address.',

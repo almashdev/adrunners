@@ -21,7 +21,7 @@ export async function sitemapUrls(): Promise<SitemapUrl[]> {
     ...FIXED_PAGES.map((path) => ({ path })),
     ...site.areas.map((a) => ({ path: `/areas/${a.slug}`, lastmod: a.updated_at })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.published_at && !Number.isNaN(Date.parse(p.published_at)) ? p.published_at : null })),
-    ...people.map((p) => ({ path: `/p/${p.handle}`, lastmod: p.updated_at })),
+    ...people.filter((p) => !p.domain).map((p) => ({ path: `/p/${p.handle}`, lastmod: p.updated_at })),
     ...noteUrls,
     ...[...hubs].map((path) => ({ path })),
     ...gated.map((g) => ({ path: g.path, lastmod: g.lastmod }))

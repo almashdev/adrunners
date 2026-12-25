@@ -12,7 +12,7 @@ import { GROUPS } from '@/features/search/items'
 import { useSite } from './SiteContext'
 import { setting } from '@/lib/site-types'
 
-const menuVars = { "--sm-fg": "rgba(0,0,0,.7)", "--sm-hover": "#000", "--sm-panel-bg": "#fff", "--sm-panel-fg": "#000", "--sm-border": "rgba(0,0,0,.12)", "--sm-gap": "1.5rem", "--sm-size": ".875rem" } as CSSProperties
+const menuVars = { "--sm-fg": "rgba(0,0,0,.7)", "--sm-hover": "#000", "--sm-panel-bg": "#fff", "--sm-panel-fg": "#000", "--sm-border": "rgba(0,0,0,.12)", "--sm-gap": "clamp(.9rem, 1.6vw, 1.5rem)", "--sm-size": ".875rem" } as CSSProperties
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -47,7 +47,7 @@ export function Navbar() {
           <div className="flex h-16 items-center justify-between">
 
             {/* LOGO */}
-            <Link href="/" className="flex items-center group"><span className="sr-only">AdRunners home</span>
+            <Link href="/" className="flex shrink-0 items-center group"><span className="sr-only">AdRunners home</span>
               <Image
                 src="/logo.svg"
                 alt="AdRunners"
@@ -59,11 +59,11 @@ export function Navbar() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden items-center gap-7 lg:flex">
+            <div className="hidden shrink-0 items-center gap-5 pl-6 lg:flex xl:gap-7">
               <div style={menuVars}><SiteMenu items={MENU} /></div>
               <Link
                 href="/request"
-                className="btn btn--primary btn--sm btn-shimmer rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white
+                className="btn btn--primary btn--sm btn-shimmer whitespace-nowrap rounded-xl bg-brand-dark px-4 py-2.5 text-sm xl:px-5 font-semibold text-white
                   transition-all duration-200 hover:bg-brand-deep hover:shadow-lg hover:shadow-brand/20
                   hover:-translate-y-px active:translate-y-0"
               >
@@ -98,7 +98,7 @@ export function Navbar() {
         />
 
         <div
-          className={`absolute right-0 top-0 bottom-0 w-full max-w-sm overflow-y-auto bg-white p-6 shadow-2xl
+          className={`absolute right-0 top-0 bottom-0 w-full max-w-sm overflow-y-auto bg-white p-6 pr-[max(1.5rem,env(safe-area-inset-right))] shadow-2xl
             transition-transform duration-300 ease-out ${
             mobileOpen ? 'translate-x-0' : 'translate-x-full'
           }`}

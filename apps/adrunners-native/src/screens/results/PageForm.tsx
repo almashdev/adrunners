@@ -17,7 +17,7 @@ export function PageForm({ r, send, picture, staff = false }: { r: Results; send
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   async function run(act: string, extra?: Record<string, unknown>) {
     setBusy(act); setSaid(null);
-    const a = await send(act, extra ?? { ...f, points: f.points.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 5) });
+    const a = await send(act, extra ?? { ...f, points: f.points.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 5), ...(act === 'page_publish' ? { pictures: `${p?.logo ?? ''}|${p?.photo ?? ''}` } : {}) });
     setBusy(''); setSaid({ kind: a.ok ? 'ok' : 'bad', text: a.message }); if (a.ok) success();
   }
   async function pic(which: 'logo' | 'photo', remove = false) {

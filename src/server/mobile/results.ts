@@ -5,7 +5,7 @@ import { TEMPLATES } from '@/features/design/model';
 import { SCAN_CODE, TOKEN, torontoDay, type Results } from '@/features/results/model';
 import { env } from '@/lib/env';
 import { rpc } from '../db';
-import { attachDesign, DESIGN_BODY_MAX, designPdf, designPreview, pdfName, readJob } from '../design';
+import { attachDesign, BUSY, Busy, DESIGN_BODY_MAX, designPdf, designPreview, pdfName, readJob } from '../design';
 import { qrFile } from '../qr-file';
 import { clientIp, readJson } from '../request';
 import { pageEnquiry, pageTap, publicPage, readResults, resultsDo, savePicture, scanLink, type Done, type Owner } from '../results';
@@ -94,7 +94,7 @@ export const resultsModule: MobileModule = async (ctx) => {
       const r = readJob(await readJson(req, DESIGN_BODY_MAX));
       if (!r.ok) return ctx.fail(r.message, 'bad_request', 400);
       try { return ctx.ok({ name: pdfName(r.job.design), pdf: Buffer.from(await designPdf(r.job)).toString('base64') }); }
-      catch (e) { console.error(`design pdf failed: ${e instanceof Error ? e.name : 'error'}`); return ctx.fail('The file could not be made. Try a different picture, or try again in a moment.', 'refused', 422); }
+      catch (e) { if (e instanceof Busy) return ctx.fail(BUSY, 'rate', 503); console.error(`design pdf failed: ${e instanceof Error ? e.name : 'error'}`); return ctx.fail('The file could not be made. Try a different picture, or try again in a moment.', 'refused', 422); }
     }
     case 'POST /design/attach': {
       if (heavy(ctx)) return ctx.fail('Your pictures are too large. Pick smaller ones.', 'bad_request', 413);

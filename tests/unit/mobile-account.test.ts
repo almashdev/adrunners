@@ -13,11 +13,10 @@ describe('native account routes (REQ-094)', () => {
     expect(matchRoute('GET', '/artwork/../me/file')).toBeNull();
   });
   it('reads the sign-up like the website does', () => {
-    expect(readSignUp({ name: 'Ada', email: ' ADA@Example.test ', password: 'longenough1' })).toMatchObject({ ok: true, v: { email: 'ada@example.test' } });
-    const bad = readSignUp({ name: '', email: 'x', password: 'short' });
-    expect(!bad.ok && bad.message).toBe('Still needed: your name, a valid email address, a password of at least 10 characters.');
-    expect(readSignUp({ name: 'A', email: 'a@example.test', password: 'x'.repeat(80) }).ok).toBe(false);
-    expect(readSignUp({ name: 'A', email: 'a@example.test', password: 'longenough1', website: 'bot' })).toMatchObject({ ok: true, v: { trap: true } });
+    expect(readSignUp({ name: 'Ada', email: ' ADA@Example.test ' })).toMatchObject({ ok: true, v: { email: 'ada@example.test' } });
+    const bad = readSignUp({ name: '', email: 'x' });
+    expect(!bad.ok && bad.message).toBe('Still needed: your name, a valid email address.');
+    expect(readSignUp({ name: 'A', email: 'a@example.test', website: 'bot' })).toMatchObject({ ok: true, v: { trap: true } });
   });
   it('reads emails, link tokens and passwords', () => {
     expect(readEmail({ email: 'nope' }).ok).toBe(false);

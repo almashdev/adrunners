@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clearVisitorLimit, alertOf, axe, shape, sql, staffSignIn, unique } from './helpers';
+import { clearVisitorLimit, alertOf, axe, emailLink, shape, sql, staffSignIn, unique } from './helpers';
 
 test.beforeEach(clearVisitorLimit);
 
@@ -21,24 +21,31 @@ test('sign in with Almash opens the account of that address, new or known', asyn
   expect(sql(`select count(*) from app.advertiser where email = '${email}'`)).toBe('1');
 });
 
-test('a password set by someone who never proved the address is gone after the Almash login', async ({ page }) => {
-  const email = `${unique('taken')}@example.test`, password = 'set-by-someone-else';
-  await page.goto('/sign-up');
-  await page.getByLabel('Your name').fill('Someone Else');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel(/^Password/).fill(password);
-  await page.getByRole('button', { name: 'Create my account' }).click();
-  await expect(page.getByRole('status')).toContainText(/check your email/i);
-
+test('someone else signed up with the address first: only the person with the mailbox chooses the password', async ({ page }) => {
+  const email = `${unique('taken')}@example.test`;
+  for (const name of ['Someone Else', 'The Owner']) {
+    await page.goto('/sign-up');
+    await expect(page.getByLabel(/^Password/)).toHaveCount(0);
+    await page.getByLabel('Your name').fill(name);
+    await page.getByLabel('Email address').fill(email);
+    await page.getByRole('button', { name: 'Create my account' }).click();
+    await expect(page.getByRole('status')).toContainText(/check your email/i);
+  }
   await customer(page, email);
   await page.goto('/sign-in');
   await page.getByTestId('almash-sign-in').click();
   await expect(page).toHaveURL(/\/account$/);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.goto(emailLink(email, 'account_confirm_email'));
+  await page.getByRole('button', { name: 'Confirm my email' }).click();
+  await page.getByLabel(/^Password/).fill('chosen-by-the-owner');
+  await page.getByRole('button', { name: 'Save my password' }).click();
+  await expect(page).toHaveURL(/\/account\?saved=password$/);
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Password', { exact: true }).fill('chosen-by-the-owner');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(alertOf(page)).toContainText(/do not match/i);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test('a closed account and a person who changed their mind come back with words', async ({ page }) => {

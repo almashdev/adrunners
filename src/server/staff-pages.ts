@@ -29,7 +29,7 @@ const RETRY = 'That did not save. Try again in a moment.';
 export const staffPage = (handle: string): Promise<PersonalPageData | null> => (HANDLE_RE.test(handle) ? rpc<PersonalPageData | null>('page_public', { p: { handle } }) : Promise.resolve(null));
 export const photoFile = (key: string | null): string | null => key?.split('/').pop() ?? null;
 export const photoPath = (p: { handle: string; photo_key: string | null }): string | null => (p.photo_key ? `/p/${p.handle}/photo/${photoFile(p.photo_key)}` : null);
-export interface LivePage { handle: string; name: string; headline: string | null; updated_at: string }
+export interface LivePage { handle: string; name: string; headline: string | null; updated_at: string; domain: string | null }
 export const livePages = (): Promise<LivePage[]> => rpc<LivePage[]>('page_live_paths');
 
 async function photo(key: string | null, cache: string): Promise<Response> {

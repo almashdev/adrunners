@@ -15,15 +15,14 @@ export const TOO_LONG = 'Choose a password of 72 characters or fewer (fewer when
 
 export type Read<T> = { ok: true; v: T } | { ok: false; message: string };
 
-export function readSignUp(b: unknown): Read<{ name: string; email: string; password: string; trap: boolean }> {
+export function readSignUp(b: unknown): Read<{ name: string; email: string; trap: boolean }> {
   const o = obj(b);
-  const email = foldIdentity(text(o.email, 254)), name = text(o.name, 120), password = typeof o.password === 'string' ? o.password.slice(0, 200) : '';
-  const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address', password.length < 10 && 'a password of at least 10 characters'].filter(Boolean);
+  const email = foldIdentity(text(o.email, 254)), name = text(o.name, 120);
+  const missing = [!name && 'your name', !EMAIL.test(email) && 'a valid email address'].filter(Boolean);
   if (missing.length) return { ok: false, message: `Still needed: ${missing.join(', ')}.` };
-  if (passwordTooLong(password)) return { ok: false, message: TOO_LONG };
   const lookalike = signupEmailProblem(email);
   if (lookalike) return { ok: false, message: lookalike };
-  return { ok: true, v: { name, email, password, trap: !!text(o.website, 200) } };
+  return { ok: true, v: { name, email, trap: !!text(o.website, 200) } };
 }
 
 /** An email address and the honeypot, for the sign-in link and the password reset. */

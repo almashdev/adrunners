@@ -8,7 +8,7 @@ import { day, Panel, when } from './ui'
 // payment, a refund that a person sends by hand, and tips.
 export interface MoneyPayment { id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; created_at: string }
 export interface Held { payment_id: string; cents: number; at: string; booked: boolean }
-export interface HandRefund { id: string; amount_cents: number; status: string; by_hand: boolean }
+export interface HandRefund { id: string; amount_cents: number; status: string; by_hand: boolean; at_bank?: boolean }
 export interface Tips { can: boolean; rows: Array<{ id: string; reference: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number } | null; shares: Array<{ name: string; cents: number }> }> }
 export const METHODS: Array<[string, string]> = [['etransfer', 'e-Transfer'], ['cheque', 'Cheque'], ['cash', 'Cash'], ['bank', 'Bank transfer'], ['other', 'Another way']]
 const HOW: Record<string, string> = Object.fromEntries(METHODS)
@@ -61,8 +61,9 @@ export function OpenRefunds({ refunds }: { refunds: HandRefund[] }) {
   return (
     <>{refunds.filter((a) => !a.by_hand && a.status === 'approved').map((a) => (
       <div key={a.id} className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3" data-testid="open-refund">
-        <p className="text-sm text-black">The payment provider has not confirmed the refund of <b>{dollarsCents(a.amount_cents)}</b>.</p>
-        <RefundForm action="refund_retry" hidden={{ id: a.id }} label="Try the refund again" quiet className="mt-2" />
+        {a.at_bank ? <p className="text-sm text-black">The refund of <b>{dollarsCents(a.amount_cents)}</b> is sent. We are waiting for the bank to confirm it.</p> : <>
+          <p className="text-sm text-black">The payment provider has not confirmed the refund of <b>{dollarsCents(a.amount_cents)}</b>.</p>
+          <RefundForm action="refund_retry" hidden={{ id: a.id }} label="Try the refund again" quiet className="mt-2" /></>}
       </div>))}</>
   )
 }

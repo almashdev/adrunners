@@ -107,7 +107,30 @@ select test.eq('recorded once, by bank', (select status || ':' || reference from
 create temp table klw as select value from app.setting where key = 'ledger_on';
 update app.setting set value = 'true' where key = 'ledger_on';
 select app.api_ledger_sweep('{}');
+create function pg_temp.owes() returns numeric language sql as $$ select coalesce(sum(credit_cents - debit_cents), 0) from app.journal_line where account_code = '2000' and party_id = (select id from kd) $$;
 select test.eq('an Airwallex payout is in the books once', (select sum(credit_cents - debit_cents) from app.journal_line where account_code = '2000' and party_id = (select id from kd)), 0::numeric);
+update app.setting set value = (select value from klw) where key = 'ledger_on';
+-- a transfer that fails after it was sent leaves the books as they were, and the next try is posted once
+update app.setting set value = 'true' where key = 'ledger_on';
+create temp table kpf as select pg_temp.prep(3) id;
+select app.api_ledger_sweep('{}');
+create temp table kwf as select pg_temp.owes() had;
+select pg_temp.k('k5_adm', 'admin_do', 'distributor_payout_approve', jsonb_build_object('id', (select id from kpf)));
+create temp table kzf as select payout_id id from app.distributor_payout where id = (select id from kpf);
+select app.payout_awx_claim((select id from kzf));
+select app.payout_awx_result((select id from kzf), '{"transfer_id": "tr_k5_3", "status": "SENT"}');
+select app.api_ledger_sweep('{}');
+select test.eq('sent: no longer owed', pg_temp.owes(), (select had - 7000 from kwf));
+select app.payout_awx_result((select id from kzf), '{"status": "FAILED"}');
+select app.api_ledger_sweep('{}'); select app.api_ledger_sweep('{}');
+select test.eq('the transfer failed: owed again, once', pg_temp.owes(), (select had from kwf));
+select pg_temp.k('k5_adm', 'admin_do', 'distributor_payout_approve', jsonb_build_object('id', (select id from kpf)));
+update kzf set id = (select payout_id from app.distributor_payout where id = (select id from kpf));
+select app.payout_awx_claim((select id from kzf));
+select app.payout_awx_result((select id from kzf), '{"transfer_id": "tr_k5_3b", "status": "PAID"}');
+select app.distributor_payouts_awx_settle();
+select app.api_ledger_sweep('{}');
+select test.eq('sent again and paid: in the books once', pg_temp.owes(), (select had - 7000 from kwf));
 update app.setting set value = (select value from klw) where key = 'ledger_on';
 -- no key on the server: the watch still runs
 create temp table kp2 as select pg_temp.prep(2) id;
@@ -131,7 +154,7 @@ select test.eq('and it is in the audit log', (select count(*) from app.audit_log
 select test.eq('cancelled after a look: the drops are free and the To do closes', (select count(*) from app.distributor_drop where distributor_id = (select id from kd) and status = 'confirmed' and payout_id is null) || ':' || (select count(*) from app.todo where source like 'payout_failed:%:unsure' and done_at is null), '1:0');
 -- a transfer that was not approved in Airwallex: cancelled there first, then here
 select pg_temp.k('k5_adm', 'admin_do', 'payout_switch', '{"on": true}');
-create temp table kp3 as select pg_temp.prep(3) id;
+create temp table kp3 as select pg_temp.prep(4) id;
 select pg_temp.k('k5_adm', 'admin_do', 'distributor_payout_approve', jsonb_build_object('id', (select id from kp3)));
 create temp table ky3 as select payout_id id from app.distributor_payout where id = (select id from kp3);
 select app.payout_awx_claim((select id from ky3));

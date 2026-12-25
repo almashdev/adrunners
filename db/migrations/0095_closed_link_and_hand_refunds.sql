@@ -54,7 +54,7 @@ create function app.money_text(p_cents bigint) returns text language sql immutab
 -- Finance (or an Admin) keeps the money and books the slot, once what came in covers the price. The advertiser gets the
 -- same receipt as for any payment.
 create function app.held_payment_book(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
-declare b app.slot_booking; v_role text := current_setting('app.staff_role', true); v_staff uuid := nullif(current_setting('app.staff_id', true), '')::uuid; v_pay uuid;
+declare b app.slot_booking; v_role text := current_setting('app.staff_role', true); v_staff uuid := nullif(current_setting('app.staff_id', true), '')::uuid; v_pay uuid; v_due bigint; v_q record;
 begin
   if v_role not in ('admin', 'finance') and not coalesce((select owner from app.staff where id = v_staff), false) then raise exception 'Finance or an Admin decides on this money.' using errcode = '42501'; end if;
   select * into b from app.slot_booking where id = (p ->> 'id')::uuid for update;
@@ -69,6 +69,13 @@ begin
   if app.booking_balance(b.id) > 0 then
     raise exception 'The price is now higher: % is still to pay. Ask the advertiser to pay the rest from their request page, or refund.', app.money_text(app.booking_balance(b.id)) using errcode = 'P0001';
   end if;
+  -- what the slot takes from the held payments, oldest first; the rest stays in front of Finance
+  v_due := coalesce(b.quote_cents, 0) + coalesce(b.tax_cents, 0) - coalesce((select sum(y.captured_cents) from app.payment y where y.reference = b.number and y.kind in ('charge', 'manual') and y.status = 'succeeded'
+    and not exists (select 1 from app.payment_request q where q.payment_id = y.id and q.status in ('canceled', 'expired'))), 0);
+  for v_q in select q.id, y.captured_cents cents from app.payment_request q join app.payment y on y.id = q.payment_id where q.reference = b.number and q.status in ('canceled', 'expired') order by q.settled_at, q.id loop
+    update app.payment_request set used_cents = greatest(0, least(v_due, v_q.cents)) where id = v_q.id;
+    v_due := v_due - v_q.cents;
+  end loop;
   update app.slot_booking set status = 'booked', paid_at = now(), payment_id = v_pay where id = b.id;
   perform app.notify('advertiser_booking_confirmed', b.id, jsonb_build_object('paid_cents', app.booking_paid_cents(b.number)), false, 'advertiser', 'paid:' || b.id);
   insert into app.activity (kind, summary, url, actor) values ('payment', 'Booked with money from a closed link: ' || b.number, '/staff/bookings/' || b.id, v_staff::text);
@@ -76,25 +83,22 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
--- Money held above the price of a slot that is booked: it can only go back.
-create function app.booking_over_cents(p_booking uuid) returns bigint language sql stable security definer set search_path = app, pg_temp as $$
-  select greatest(0, coalesce((select sum(y.captured_cents - y.refunded_cents) from app.payment y where y.reference = b.number and y.kind in ('charge', 'manual') and y.status = 'succeeded'), 0) - coalesce(b.quote_cents, 0) - coalesce(b.tax_cents, 0))
-  from app.slot_booking b where b.id = p_booking $$;
--- What staff see on the booking: money that waits for the decision.
+-- What of one held payment is not used for the slot: that part can only go back. `used_cents` is what the slot was booked with.
+alter table app.payment_request add column used_cents bigint not null default 0 check (used_cents >= 0);
+comment on column app.payment_request.used_cents is 'Money that came in on a closed link: the part the slot was booked with (0095)';
+create function app.held_over_cents(q app.payment_request) returns bigint language sql stable security definer set search_path = app, pg_temp as $$
+  select case when q.payment_id is null or q.status not in ('canceled', 'expired') then 0 else coalesce((select greatest(0, y.captured_cents - y.refunded_cents - q.used_cents) from app.payment y where y.id = q.payment_id), 0) end $$;
+-- What staff see on the booking: money that waits for the decision (`booked`: the slot does not need it, so it goes back).
 create function app.held_payments(p_number text) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
-  select coalesce(jsonb_agg(jsonb_build_object('payment_id', y.id, 'cents', case when b.paid_at is null then y.captured_cents - y.refunded_cents else least(y.captured_cents - y.refunded_cents, app.booking_over_cents(b.id)) end, 'booked', b.paid_at is not null, 'at', q.settled_at) order by q.settled_at), '[]'::jsonb)
-  from app.payment_request q join app.payment y on y.id = q.payment_id join app.slot_booking b on b.number = q.reference
-  where q.reference = p_number and q.status in ('canceled', 'expired') and (b.paid_at is null or app.booking_over_cents(b.id) > 0) and y.captured_cents > y.refunded_cents $$;
+  select coalesce(jsonb_agg(jsonb_build_object('payment_id', q.payment_id, 'cents', app.held_over_cents(q), 'booked', b.paid_at is not null or b.status = 'cancelled', 'at', q.settled_at) order by q.settled_at), '[]'::jsonb)
+  from app.payment_request q join app.slot_booking b on b.number = q.reference
+  where q.reference = p_number and app.held_over_cents(q) > 0 $$;
 
--- The To do closes by itself once the slot is booked or the money is back.
+-- The To do of a payment closes by itself once the slot uses all of it or the rest is back.
 create function app.held_payment_todos() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
 begin
-  if tg_table_name = 'slot_booking' then
-    if app.booking_over_cents(new.id) > 0 then return null; end if;   -- booked with other money: this payment still goes back
-    perform app.todo_close('closed_link_paid', q.id) from app.payment_request q where q.reference = new.number and q.payment_id is not null and q.status in ('canceled', 'expired');
-  elsif new.refunded_cents >= new.captured_cents or exists (select 1 from app.slot_booking b where b.number = new.reference and b.paid_at is not null and app.booking_over_cents(b.id) = 0) then
-    perform app.todo_close('closed_link_paid', q.id) from app.payment_request q where q.payment_id = new.id;
-  end if;
+  perform app.todo_close('closed_link_paid', q.id) from app.payment_request q
+    where q.payment_id is not null and (case when tg_table_name = 'slot_booking' then q.reference = to_jsonb(new) ->> 'number' else q.payment_id = new.id end) and app.held_over_cents(q) = 0;
   return null;
 end $$;
 create trigger slot_booking_held_todos after update of paid_at on app.slot_booking for each row when (new.paid_at is not null and old.paid_at is null) execute function app.held_payment_todos();
@@ -177,8 +181,65 @@ begin
   perform app.live_bump(array['bookings', 'money']);
   return jsonb_build_object('ok', true);
 end $$;
--- a card refund on a payment never closes an ask that a person still has to send by hand
-select pg_temp.patch_fn('app.slot_payment_notice()'::regprocedure, $o$where payment_id = new.id and status = 'approved';$o$, $n$where payment_id = new.id and status = 'approved' and not by_hand;$n$);
+-- An ask is done when its own refund went through. Any refund on the payment used to close every open ask on it, and a refund
+-- the bank had only received counted as made. The ask now keeps the number of its refund and follows that one.
+alter table app.refund_ask add column refund_id text;
+create unique index refund_ask_refund on app.refund_ask (refund_id) where refund_id is not null;
+comment on column app.refund_ask.refund_id is 'The refund at the card processor; while the ask is approved it waits for the bank (0095)';
+select pg_temp.patch_fn('app.slot_payment_notice()'::regprocedure, $o$
+    update app.refund_ask set status = 'done' where payment_id = new.id and status = 'approved';$o$, '');
+
+-- Money that still has to go back after a cancellation is a To do again when its refund was refused or declined.
+create function app.refund_todo_again(p_booking uuid) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+declare b app.slot_booking; c app.change_ask; v_left bigint;
+begin
+  select * into b from app.slot_booking where id = p_booking;
+  if b.id is null or b.status <> 'cancelled' then return; end if;
+  select * into c from app.change_ask where booking_id = b.id and kind = 'cancel' and status = 'approved' order by decided_at desc limit 1;
+  select case when c.id is null then coalesce((select sum(y.captured_cents - y.refunded_cents) from app.payment y where y.reference = b.number and y.kind in ('charge', 'manual') and y.status = 'succeeded'), 0) else c.refund_cents end
+    - coalesce((select sum(r.amount_cents) from app.refund_ask r join app.payment y on y.id = r.payment_id where y.reference = b.number
+        and (r.status in ('waiting', 'approved') or (c.id is not null and r.status = 'done' and r.created_at >= c.decided_at))), 0) into v_left;
+  if v_left > 0 then
+    perform app.todo_open('cancel_refund', coalesce(c.id, b.id), 'Refund ' || app.money_text(v_left) || ' for cancelled ' || b.number || ': the last refund did not go through', 'finance', '/staff/bookings/' || b.id, null, 1);
+  end if;
+end $$;
+
+create function app.refund_ask_follow(p_payment uuid, p_row uuid, p jsonb, p_status text) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+declare a app.refund_ask; v_kept text;
+begin
+  select * into a from app.refund_ask where refund_id = p ->> 'refund_id' for update;
+  if a.id is null then
+    -- the ask the refund names, else the oldest open one of the same amount (a refund seen first by the webhook)
+    select * into a from app.refund_ask r where r.payment_id = p_payment and not r.by_hand and r.refund_id is null
+        and case when nullif(p ->> 'ask_id', '') is not null then r.id::text = p ->> 'ask_id' and r.status in ('approved', 'failed') else r.status = 'approved' and r.amount_cents = (p ->> 'amount')::bigint end
+      order by r.created_at limit 1 for update;
+  end if;
+  select status into v_kept from app.payment where id = p_row;
+  if p_status in ('failed', 'canceled') and v_kept = 'succeeded' then
+    -- the bank sent back a refund that had gone through: the books say it is refunded, so a person looks at it
+    perform app.todo_open('refund_bounced', p_row, 'The bank returned a refund on ' || (select reference from app.payment where id = p_row) || ': look at it in Airwallex and pay the person another way', 'finance', '/staff/approvals', (now() at time zone 'America/Toronto')::date, 1);
+    return;
+  end if;
+  if a.id is null then return; end if;
+  update app.refund_ask set refund_id = p ->> 'refund_id', status = case when p_status = 'succeeded' then 'done' when p_status in ('failed', 'canceled') then 'failed' else 'approved' end,
+    error = case when p_status in ('failed', 'canceled') then coalesce(left(p ->> 'failure_reason', 300), 'The bank refused it.') end where id = a.id;
+  if p_status in ('failed', 'canceled') and a.status <> 'failed' then perform app.refund_todo_again(a.booking_id); end if;
+  perform app.live_bump(array['bookings']);
+end $$;
+select pg_temp.patch_fn('app.refund_event(jsonb)'::regprocedure, $o$    where id = v_parent.id;
+  return v_id;$o$, $n$    where id = v_parent.id;
+  if not coalesce((p ->> 'total')::boolean, false) then perform app.refund_ask_follow(v_parent.id, v_id, p, v_status); end if;
+  return v_id;$n$);
+create or replace function app.refund_result(p jsonb) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+declare a app.refund_ask;
+begin
+  -- the provider refused before it made a refund; one it made is followed by refund_event
+  if (p ->> 'ok')::boolean then return; end if;
+  update app.refund_ask set status = 'failed', error = left(p ->> 'error', 300) where id = (p ->> 'id')::uuid and status = 'approved' and refund_id is null returning * into a;
+  if a.id is not null then perform app.refund_todo_again(a.booking_id); perform app.live_bump(array['bookings']); end if;
+end $$;
+select pg_temp.patch_fn('app.refund_decide(jsonb)'::regprocedure, $o$  if not v_approve then return$o$, $n$  if not v_approve then perform app.refund_todo_again(a.booking_id); end if;
+  if not v_approve then return$n$);
 -- The provider did not answer: the refund may have gone out. The ask stays approved and is sent again with its own key, so the
 -- provider makes it once at most; a new ask would have a new key.
 create function app.refund_retry(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
@@ -186,11 +247,11 @@ declare a app.refund_ask;
 begin
   if current_setting('app.staff_role', true) not in ('admin', 'finance') and not coalesce((select owner from app.staff where id = nullif(current_setting('app.staff_id', true), '')::uuid), false) then raise exception 'Refunds are made by Finance or an Admin.' using errcode = '42501'; end if;
   select * into a from app.refund_ask where id = (p ->> 'id')::uuid for update;
-  if a.id is null or a.by_hand or a.status <> 'approved' then raise exception 'This refund is not waiting for an answer.' using errcode = 'P0001'; end if;
+  if a.id is null or a.by_hand or a.status <> 'approved' or a.refund_id is not null then raise exception 'This refund is not waiting for an answer.' using errcode = 'P0001'; end if;
   return app.refund_ready(a);
 end $$;
 select pg_temp.patch_fn('app.staff_approvals()'::regprocedure, $o$'reason', a.reason,$o$, $n$'reason', a.reason, 'by_hand', a.by_hand,$n$);
-select pg_temp.patch_fn('app.booking_money_staff(uuid)'::regprocedure, $o$'reason', a.reason,$o$, $n$'reason', a.reason, 'by_hand', a.by_hand,$n$);
+select pg_temp.patch_fn('app.booking_money_staff(uuid)'::regprocedure, $o$'reason', a.reason,$o$, $n$'reason', a.reason, 'by_hand', a.by_hand, 'at_bank', a.refund_id is not null and a.status = 'approved',$n$);
 -- a refund by hand shows on the advertiser's page too
 select pg_temp.patch_fn('app.booking_money_public(uuid)'::regprocedure, $o$where y.reference = b.number and y.kind = 'charge')$o$, $n$where y.reference = b.number and y.kind in ('charge', 'manual'))$n$);
 -- the books: a refund leaves the account its payment came into (the bank for money taken by hand); it always left the card
@@ -207,7 +268,7 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
 
 do $g$ declare r record; begin
   for r in select p.oid::regprocedure f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'app' and p.proname in ('payreq_held', 'money_text', 'held_payment_book', 'held_payments', 'held_payment_todos', 'payment_known', 'refund_sent', 'refund_retry', 'booking_over_cents', 'booking_net_cents') loop
+    where n.nspname = 'app' and p.proname in ('payreq_held', 'money_text', 'held_payment_book', 'held_payments', 'held_payment_todos', 'payment_known', 'refund_sent', 'refund_retry', 'held_over_cents', 'booking_net_cents', 'refund_todo_again', 'refund_ask_follow') loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', r.f);
   end loop;
 end $g$;

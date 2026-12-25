@@ -781,6 +781,10 @@ create or replace function app.page_items_ok(p_subject uuid, p_items text[]) ret
 alter table app.slot_booking add column via_page text check (via_page ~ '^[a-z0-9](-?[a-z0-9]){2,29}$');
 comment on column app.slot_booking.via_page is 'The staff page (/p/<handle>) the advertiser came through; the person is assignee_staff_id.';
 
+-- A second message with other words, or to another person's page, within ten minutes is a message of its own.
+select pg_temp.patch_fn('app.capture(jsonb)'::regprocedure, $o$where l.kind = v_kind and l.created_at > now() - interval '10 minutes'$o$, $n$where l.kind = v_kind and l.created_at > now() - interval '10 minutes'
+    and (v_kind <> 'contact' or (coalesce(l.message, '') = coalesce(v_message, '') and l.source = coalesce(nullif(left(p ->> 'source', 60), ''), 'website')))$n$);
+
 -- A form sent after a visit to a live page: the lead and the booking (every month of a campaign) go to that person, unless somebody
 -- has them already. The To-do is theirs, and the alert reaches them and the administrators, not the rest of Sales.
 create function app.page_credit(p_lead uuid, p_booking uuid, p_handle text) returns void language plpgsql security definer set search_path = app, pg_temp as $$
@@ -831,7 +835,7 @@ begin
   if p ->> 'kind' = 'refund_due' then
     perform app.todo_open('plan_refund', (p ->> 'payment_id')::uuid, format('Refund %s for %s in Airwallex: this plan month needed no payment', v_money, p ->> 'number'), 'finance', '/staff/reconciliation', current_date, 1);
   elsif p ->> 'kind' = 'in_doubt' then
-    perform app.todo_open('plan_doubt', (p ->> 'subscription_id')::uuid, format('Look up %s (%s) in Airwallex: no answer for a day', p ->> 'number', v_money), 'finance', '/staff/reconciliation', current_date, 1);
+    perform app.todo_open('plan_doubt', (select c.id from app.plan_charge c where c.number = p ->> 'number'), format('Look up %s (%s) in Airwallex: no answer for a day', p ->> 'number', v_money), 'finance', '/staff/reconciliation', current_date, 1);
   end if;
 end $$;
 create function app.plan_mails_due(p_limit integer default 20) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
@@ -840,27 +844,60 @@ create function app.plan_mails_due(p_limit integer default 20) returns jsonb lan
 create function app.plan_mails_sent(p_ids bigint[]) returns void language sql security definer set search_path = app, pg_temp as $$
   update app.plan_event set mailed_at = now() where id = any (p_ids) and mailed_at is null $$;
 
--- The tick, before the renewals: nobody is charged again for a page they may not have (suspended, or no longer in Sales). The month
--- they paid stays paid, and the page comes back with them. A refund To-do closes when the money has gone back.
-create function app.page_plans_check() returns integer language plpgsql security definer set search_path = app, pg_temp as $$
-declare r record; n integer := 0;
+-- An address a page once had stays with its person: old links and printed cards never lead to somebody else.
+alter table app.personal_page add column past_handles text[] not null default '{}';
+create function app.page_handle_keep() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
 begin
-  for r in select subject, family from app.plan_subscription where source = 'card' and status in ('active', 'past_due') and not cancel_at_period_end and not app.page_subject_ok('staff', subject) loop
+  if exists (select 1 from app.personal_page g where g.subject <> new.subject and new.handle = any (g.past_handles)) then raise exception 'That address is taken. Choose another.' using errcode = 'P0001'; end if;
+  if tg_op = 'UPDATE' and new.handle <> old.handle and old.handle <> all (old.past_handles) then new.past_handles := old.past_handles || old.handle; end if;
+  return new;
+end $$;
+create trigger page_handle_keep before insert or update of handle on app.personal_page for each row execute function app.page_handle_keep();
+
+-- Pro is sold and renewed only while its page can be shown: pages on, the person in Sales, and the page not taken down.
+create function app.page_plan_ok(p_subject uuid) returns boolean language sql stable security definer set search_path = app, pg_temp as $$
+  select app.page_subject_ok('staff', p_subject) and coalesce((app.plan_config() #>> '{page,on}')::boolean, true)
+    and not exists (select 1 from app.personal_page g where g.subject = p_subject and g.taken_down_at is not null) $$;
+select pg_temp.patch_fn('app.plan_start(jsonb)'::regprocedure, $o$  perform pg_advisory_xact_lock(hashtextextended('plan:' || v_subject$o$, $n$  if not app.page_plan_ok(v_subject) then raise exception 'Your page is off right now, so there is nothing to pay for. Write to an Admin first.' using errcode = 'P0001'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('plan:' || v_subject$n$);
+
+-- The tick, before the renewals: nobody is charged again for a page that cannot be shown (suspended, no longer in Sales, taken down,
+-- pages off). The month they paid stays paid, and the page comes back with them. An open pay link closes, a month given back in full
+-- ends the plan, and a plan that ran out while cards were down for longer than the grace days ends: nobody is charged months later
+-- without a word. The To-dos close when their question is answered.
+create function app.page_plans_check() returns integer language plpgsql security definer set search_path = app, pg_temp as $$
+declare r record; s app.plan_subscription; n integer := 0;
+begin
+  for r in select subject, family from app.plan_subscription where source = 'card' and status in ('active', 'past_due') and not cancel_at_period_end and not app.page_plan_ok(subject) loop
     begin perform app.plan_cancel(r.subject, r.family); n := n + 1;
     exception when sqlstate 'P0001' then null; end;  -- a payment is being taken right now: the next run
   end loop;
+  perform app.plan_end(u.id, 'closed') from app.plan_subscription u where u.status = 'pending' and not app.page_plan_ok(u.subject);
+  for r in select u.subject, u.family from app.plan_subscription u join app.plan_charge c on c.subscription_id = u.id and c.period_no = u.periods and c.status = 'paid' join app.payment y on y.id = c.payment_id
+            where u.source = 'card' and u.status in ('active', 'past_due') and y.refunded_cents >= y.captured_cents loop
+    begin perform app.plan_cancel(r.subject, r.family, true); n := n + 1;
+    exception when sqlstate 'P0001' then null; end;
+  end loop;
+  for s in select * from app.plan_subscription u where u.source = 'card' and u.status = 'active' and not u.cancel_at_period_end and not app.plan_is_live(u)
+             and not exists (select 1 from app.plan_charge c where c.subscription_id = u.id and c.status = 'open') for update skip locked loop
+    s := app.plan_end(s.id, 'unpaid');
+    perform app.plan_log(s, 'ended', 'ended:' || s.id, jsonb_build_object('reason', s.end_reason));
+  end loop;
+  perform app.todo_close('plan_doubt', c.id) from app.todo t join app.plan_charge c on c.id = t.subject_id where t.kind = 'plan_doubt' and t.done_at is null
+    and (c.status = 'paid' or (c.status = 'open' and c.doubt_since is null) or exists (select 1 from app.payment y where y.reference = c.number and y.status in ('succeeded', 'failed', 'canceled') and y.updated_at >= coalesce(c.doubt_since, t.created_at)));
   perform app.todo_close('plan_refund', y.id) from app.todo t join app.payment y on y.id = t.subject_id where t.kind = 'plan_refund' and t.done_at is null and y.refunded_cents >= y.captured_cents;
   return n;
 end $$;
 
 -- ---------------------------------------------------------------- what the site asks
 -- The proxy: whose page a host shows (null: none), and how long a visit counts.
-create function app.page_route(p_host text default null) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
+create function app.page_route(p_host text default null, p_via text default null) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
   select jsonb_build_object('handle', (select g.handle from app.personal_page g where g.custom_domain = lower(p_host) and app.page_domain_live(g)),
+    'via', app.page_ref(p_via) ->> 'handle',   -- a visit counts only for a page that is live
     'ref_days', least(greatest(coalesce((app.plan_config() #>> '{page,ref_days}')::integer, 30), 1), 365)) $$;
--- The sitemap and the Contact page: live pages whose address is on this site (a page on its own domain has its canonical there).
+-- The Contact page lists every live page. The sitemap leaves out the ones with a `domain`: their canonical is there.
 create function app.page_live_paths() returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
-  select coalesce(jsonb_agg(jsonb_build_object('handle', g.handle, 'name', g.name, 'headline', g.headline, 'updated_at', g.updated_at) order by g.name, g.handle), '[]'::jsonb) from app.personal_page g where app.page_is_live(g) and not app.page_domain_live(g) $$;
+  select coalesce(jsonb_agg(jsonb_build_object('handle', g.handle, 'name', g.name, 'headline', g.headline, 'updated_at', g.updated_at, 'domain', case when app.page_domain_live(g) then g.custom_domain end) order by g.name, g.handle), '[]'::jsonb) from app.personal_page g where app.page_is_live(g) $$;
 
 -- Who gets the email of a message sent through a page.
 create function app.page_lead_to(p_lead uuid) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
@@ -948,6 +985,6 @@ begin
   end loop;
 end $$;
 grant execute on function app.plan_start(jsonb), app.plan_settle(text), app.plan_sweep(), app.plan_renew_claim(integer), app.plan_renew_result(jsonb), app.plan_pay_view(text), app.plan_mails_due(integer), app.plan_mails_sent(bigint[]),
-  app.page_plans_check(), app.page_public(jsonb), app.page_host_allowed(text), app.page_route(text), app.page_live_paths(), app.page_lead(jsonb), app.page_lead_to(uuid), app.page_domains_due(), app.page_domain_result(jsonb) to service_role;
+  app.page_plans_check(), app.page_public(jsonb), app.page_host_allowed(text), app.page_route(text, text), app.page_live_paths(), app.page_lead(jsonb), app.page_lead_to(uuid), app.page_domains_due(), app.page_domain_result(jsonb) to service_role;
 
 update app.schema_marker set version = 86, applied_at = now();
