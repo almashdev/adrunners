@@ -3,6 +3,7 @@
 //   node scripts/saved-site.mjs record <base>      save the public pages again after one changed
 //   node scripts/saved-portals.mjs record <base>   the signed-in screens: passes the app's reads on to the test site and saves them,
 //                                                  until it is stopped. Open every screen once, signed in, with the app on port 4602.
+//                                                  Run the secret scan after it: a setting whose name looks like a key comes out.
 //   node scripts/saved-(site|portals).mjs prepare  point this checkout of the app at the saved pages (on the build Mac only)
 //   node scripts/saved-(site|portals).mjs serve    answer on port 4602
 import { readFileSync, writeFileSync } from 'node:fs';
