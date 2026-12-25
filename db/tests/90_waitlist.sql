@@ -1,4 +1,4 @@
--- The sold-out waitlist (0090): who may join, the order, the hold, its expiry, quotes that keep their place, and claiming.
+-- The sold-out waitlist (0092): who may join, the order, the hold, its expiry, quotes that keep their place, and claiming.
 select test.suite('90_waitlist');
 insert into app.staff (id, email, name, role, owner) values ('00000000-0000-0000-0000-0000000090a1', 'sales90@example.test', 'Suki Sales', 'sales', false);
 create temp table rn as with i as (insert into app.run (area_id, run_date, capacity) select id, current_date + 91, 2 from app.area where slug = 'oakville' returning id) select id from i;

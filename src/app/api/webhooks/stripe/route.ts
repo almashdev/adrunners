@@ -37,7 +37,7 @@ async function applyEvent(setup: ReturnType<typeof payments>, e: { id: string; t
   const o = e.data.object as { object?: string; id?: string; metadata?: Record<string, string> };
   const link = o.object === 'payment_intent' ? o.metadata?.payment_request_id : undefined;
   if (link && /^[0-9a-f-]{36}$/.test(link) && typeof o.id === 'string' && ['payment_intent.amount_capturable_updated', 'payment_intent.succeeded'].includes(e.type)) {
-    // a closed link is let go or its money held for Finance by the database (payreq_settle, 0095); a paid link that could not be settled fails the event, so it is retried rather than left unbooked
+    // a closed link is let go or its money held for Finance by the database (payreq_settle, 0097); a paid link that could not be settled fails the event, so it is retried rather than left unbooked
     await settlePayLink(setup.adapter, payDb, { id: link, kind: 'charge', intent_id: o.id });
   }
 }

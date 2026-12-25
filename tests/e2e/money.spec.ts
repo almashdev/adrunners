@@ -74,7 +74,7 @@ test('part payment, balance by card, a proof sent back once, delivery, a review,
   await expect(page.getByText('Sent, waiting for the advertiser')).toBeVisible();
   await page.goto(`/my-request/${b.token}`);
   await snap(page, 'proof');
-  await page.getByTestId('proof-answer').getByRole('textbox').fill('The phone number is wrong: use 905 555 0100.');
+  await page.getByTestId('proof-answer').getByRole('textbox').fill('The phone number is wrong: use 905 555 0102.');
   await page.getByRole('button', { name: /change/i }).click();
   await expect.poll(() => sql(`select proof_status from app.slot_booking where id = '${b.id}'`)).toBe('changes');
   await as(page, 'sales');

@@ -7,7 +7,7 @@ import { Refusal, rpc } from './db';
 import { clientIp } from './request';
 import { siteData, siteDataChanged } from './site';
 
-// The waitlist of a full run or a taken industry (0090). The database keeps the line and the holds; this sends the emails.
+// The waitlist of a full run or a taken industry (0092). The database keeps the line and the holds; this sends the emails.
 export interface Place { status: 'waiting' | 'offered' | 'claimed' | 'missed' | 'left' | 'closed'; hold_until: string | null; area: string; area_name: string; run_id: string; run_date: string; industry: string; industry_name: string; name: string; business: string | null; email: string; phone: string | null }
 export interface Offer { id: string; token: string; email: string; name: string; area: string; run_date: string; industry: string; hold_until: string }
 

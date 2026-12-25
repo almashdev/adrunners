@@ -15,7 +15,7 @@ import { myPage, photoFile } from '@/server/staff-pages'
 
 export const dynamic = 'force-dynamic'
 
-// A sales person's own public page and its plan (REQ-115, 0086).
+// A sales person's own public page and its plan (REQ-115, 0088).
 export default async function MyPageScreen() {
   const staff = await requireStaff('/staff/my-page')
   if (staff.role !== 'sales') return <NotForRole title="My page" who="Sales" />

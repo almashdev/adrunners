@@ -1,4 +1,4 @@
--- Campaign landing pages (0088): the staff check once, what a visitor sees, enquiries, the end date and the clean-up.
+-- Campaign landing pages (0090): the staff check once, what a visitor sees, enquiries, the end date and the clean-up.
 select test.suite('88_landing_pages');
 insert into app.staff (id, email, name, role, owner) values ('00000000-0000-0000-0000-0000000088a1', 'sales88@example.test', 'Sky Sales', 'sales', false);
 create temp table adv as with i as (insert into app.advertiser (email, contact_name, business_name, phone, auth_user_id) values ('page88@example.test', 'Pat Page', 'Pat''s Lawn & Garden', '905 555 0188', '00000000-0000-0000-0000-00000000e088') returning id) select id from i;

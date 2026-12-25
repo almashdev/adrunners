@@ -13,7 +13,7 @@ const pro = { ...free, key: 'pro', name: 'Pro', price_cents: 1500, features: ['o
 const plan: PlanData = { on: true, currency: 'cad', grace_days: 7, plans: [free, pro], current: 'free', subscription: null, card: null, receipts: [] };
 const sub = { plan: 'pro', status: 'active' as const, source: 'card' as const, price_cents: 1500, period: 'month' as const, period_end: '2027-02-01T12:00:00Z', cancel_at_period_end: false, grace_until: null, paying: false, live: true };
 
-describe('staff pages (0086)', () => {
+describe('staff pages (0088)', () => {
   it('offers areas, then runs with an open slot by date, and shows them in the order picked', () => {
     expect(pageChoices(site).map((c) => c.id)).toEqual(['area:oakville', 'area:milton', 'run:r1', 'run:r2']);
     const cards = pageCards(site, ['run:r2', 'run:full', 'area:milton'], 'https://x.test', 'sky');

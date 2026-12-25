@@ -1,4 +1,4 @@
--- 0084: routes, the distributor's page, photo and place proof, the review and the advertiser's delivery proof.
+-- 0086: routes, the distributor's page, photo and place proof, the review and the advertiser's delivery proof.
 select test.suite('83 routes');
 select test.mk_staff('rt_adm', 'admin'), test.mk_staff('rt_ops', 'ops'), test.mk_staff('rt_ops2', 'ops'), test.mk_staff('rt_sal', 'sales'), test.mk_staff('rt_fin', 'finance');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
@@ -140,7 +140,7 @@ update app.run set status = 'done' where id = (select id from u);
 select test.ok('its To-do closes when the run is done', not exists (select 1 from app.todo where kind = 'run_late' and subject_id = (select id from u) and done_at is null));
 select test.throws('a done run takes no new route', $$select pg_temp.mk('{}')$$, 'run is done');
 
--- places are cleared after a while, the photos stay (0085)
+-- places are cleared after a while, the photos stay (0087)
 update app.route set status = 'cancelled', updated_at = now() - interval '181 days' where id = (select id from rt);
 select test.ok('the daily job clears old places', app.job_route_places_clear() > 0);
 select test.ok('none is left', not exists (select 1 from app.route_photo where route_id = (select id from rt) and lat is not null) and (select start_lat is null from app.route where id = (select id from rt)));

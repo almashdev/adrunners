@@ -4,7 +4,7 @@ import { sinput } from './styles'
 import { RefundForm } from './Refund'
 import { day, Panel, when } from './ui'
 
-// The money parts of a slot booking (0095, 0096): money that came in on a closed payment link, the refund of any one
+// The money parts of a slot booking (0097, 0098): money that came in on a closed payment link, the refund of any one
 // payment, a refund that a person sends by hand, and tips.
 export interface MoneyPayment { id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; created_at: string }
 export interface Held { payment_id: string; cents: number; at: string; booked: boolean }

@@ -8,7 +8,7 @@ import { door, requireStaff } from '@/server/staff'
 const h2 = 'mb-3 font-display text-lg font-bold text-black'
 const link = 'font-semibold text-brand-dark underline underline-offset-2'
 
-// The desk of each role (0094): what to do next, the coming runs, then the numbers of the last 30 days.
+// The desk of each role (0096): what to do next, the coming runs, then the numbers of the last 30 days.
 export default async function StaffHome() {
   const staff = await requireStaff('/staff')
   // its own fallback: a read that fails (the database busy) leaves the page up and says so (the reference platform's Release 46)

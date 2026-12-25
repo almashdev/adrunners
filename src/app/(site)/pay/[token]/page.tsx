@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Pay for Your AdRunners Slot', description: 'Pay for your AdRunners slot securely by card. Your card details go straight to our payment provider and your slot is booked at once.', path: '/pay', noindex: true })
 
 interface View { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number
-  /** a staff page plan (0086) */ plan?: boolean; title?: string; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number }
+  /** a staff page plan (0088) */ plan?: boolean; title?: string; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number }
 
 // The card page. The pay link is the key: it lasts two hours and shows no contact details. Paying books the slot.
 export default async function PayPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ back?: string }> }) {

@@ -26,5 +26,5 @@ export function compare(n: DeskNumber): { text: string; dir: 'up' | 'down' | 'sa
   return { text: `${n.now > n.before ? 'Up' : 'Down'} from ${numberText(n, n.before)}`, dir: n.now > n.before ? 'up' : 'down' }
 }
 
-/** The word for a lead's heat (app.lead_heat, 0091): a fresh slot request with a phone number is hot. */
+/** The word for a lead's heat (app.lead_heat, 0093): a fresh slot request with a phone number is hot. */
 export const heatWord = (score: number): 'Hot' | 'Warm' | 'Cool' => (score >= 60 ? 'Hot' : score >= 35 ? 'Warm' : 'Cool')

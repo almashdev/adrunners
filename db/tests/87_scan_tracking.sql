@@ -1,4 +1,4 @@
--- Scan tracking and results (0087, 0089): the code, what counts, unique visitors, the address rules, the change log, the
+-- Scan tracking and results (0089, 0091): the code, what counts, unique visitors, the address rules, the change log, the
 -- cost lines, the two emails and staff figures.
 select test.suite('87_scan_tracking');
 insert into app.staff (id, email, name, role, owner) values ('00000000-0000-0000-0000-0000000087a1', 'sales87@example.test', 'Sia Sales', 'sales', false), ('00000000-0000-0000-0000-0000000087f1', 'fin87@example.test', 'Finn Finance', 'finance', false);

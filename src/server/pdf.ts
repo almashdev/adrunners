@@ -132,7 +132,7 @@ export function disputeKitPdf(k: Kit): Promise<Uint8Array> {
   return write(`Dispute kit ${k.dispute.id}`, `${k.business.name}, ${k.business.origin.replace(/^https?:\/\//, '')}. Made ${when(new Date().toISOString())}.`, sections, `${k.business.name}. Contact ${k.business.support_email}`);
 }
 
-/** The advertiser's delivery report (0084): doors, neighbourhoods and dates, the picture of where photos were taken (rounded, no
+/** The advertiser's delivery report (0086): doors, neighbourhoods and dates, the picture of where photos were taken (rounded, no
  *  addresses) and the photos staff picked. */
 export function deliveryPdf(d: DeliveryProofData, photos: Array<{ bytes: Uint8Array; line: string }>, site: { origin: string; support_email: string }): Promise<Uint8Array> {
   const n = (v: number) => v.toLocaleString('en-CA'), span = (a: string, b: string) => (a === b ? when(a) : `${when(a)} to ${when(b)}`);

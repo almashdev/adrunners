@@ -14,7 +14,7 @@ const sum = 'inline-flex min-h-[44px] cursor-pointer items-center text-sm font-s
 const State = ({ r }: { r: StaffPageRow }) => r.taken_down ? <><Badge status="taken_down" /><span className="mt-1 block text-xs text-mid">{r.reason}</span></>
   : r.live ? <Badge status="active" /> : <><Badge status="draft" /><span className="mt-1 block text-xs text-mid">{!r.handle ? 'No page yet' : !r.sales || !r.active ? 'Hidden: not in Sales now' : 'Not published'}</span></>
 
-// Admin: every sales person's page and plan (REQ-115, 0086). Take a page down, include Pro at no charge, and the settings.
+// Admin: every sales person's page and plan (REQ-115, 0088). Take a page down, include Pro at no charge, and the settings.
 export default async function StaffPages() {
   const staff = await requireStaff('/staff/staff-pages')
   const d = await door<StaffPagesData>(staff, 'admin_read', 'staff_pages')

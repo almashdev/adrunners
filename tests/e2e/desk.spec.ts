@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { axe, clearVisitorLimit, shape, sql, staffSignIn, unique } from './helpers';
 
-// The print journey (0092, 0093): Operations open a run, make the print order from its approved proof and send it; the
+// The print journey (0094, 0095): Operations open a run, make the print order from its approved proof and send it; the
 // printer opens the private link, sends a price, staff agree it, the printer prints and ships, the prints arrive and the
 // cost waits as a bill for an Admin. Then a run date moves and the business on it is told.
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits where key like 'print_%'`); });

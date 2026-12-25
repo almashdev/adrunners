@@ -15,7 +15,7 @@ interface View { on: boolean; sales_share_bp: number; distributors_cents: number
 const HOW: Record<string, string> = { payroll: 'With their pay', etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', cash: 'Cash', other: 'Another way' }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 
-// Tips (0096): what each salesperson is owed, what the distributors get with their payout, and every tip with its split.
+// Tips (0098): what each salesperson is owed, what the distributors get with their payout, and every tip with its split.
 export default async function TipsPage() {
   const staff = await requireStaff('/staff/tips')
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')

@@ -1,4 +1,4 @@
--- 0096: tips after a delivered run. The split, the rounding, refunds, payouts, the statement and the books, to the cent.
+-- 0098: tips after a delivered run. The split, the rounding, refunds, payouts, the statement and the books, to the cent.
 select test.suite('96_tips');
 update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin'); -- an earlier file lowers it
 select test.mk_staff('tp_adm', 'admin'), test.mk_staff('tp_fin', 'finance'), test.mk_staff('tp_sal', 'sales'), test.mk_staff('tp_ops', 'ops'), test.mk_staff('tp_ops2', 'ops');

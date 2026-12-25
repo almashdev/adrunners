@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 const H = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' };
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// The QR code on a door hanger (0087). Counts the scan, then goes to the address the advertiser set (checked again by the
+// The QR code on a door hanger (0089). Counts the scan, then goes to the address the advertiser set (checked again by the
 // database on every scan) or to their campaign page. No address yet: a short page with the business name, never an error.
 async function go(req: Request, { params }: { params: Promise<{ code: string }> }): Promise<Response> {
   const s = await scan(req, (await params).code.toLowerCase()).catch(() => null);

@@ -5,7 +5,7 @@ import { deliveryProof } from '@/server/routes'
 import { Coverage } from './Coverage'
 import { dueWords } from './model'
 
-/** The advertiser's proof of delivery (0084) on /my-request/[token]: doors, neighbourhoods, dates, a picture of the points and
+/** The advertiser's proof of delivery (0086) on /my-request/[token]: doors, neighbourhoods, dates, a picture of the points and
  *  the photos staff picked. Nothing shows until a route or a drop of the run is confirmed. */
 export async function DeliveryProof({ token, status }: { token: string; status: string }) {
   const d = await deliveryProof(token).catch(() => null)

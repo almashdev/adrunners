@@ -1,4 +1,4 @@
--- 0100: the Live map and the Visitors page (REQ-112). Who may read them, what a visit keeps, and the leads and bookings on the map.
+-- 0102: the Live map and the Visitors page (REQ-112). Who may read them, what a visit keeps, and the leads and bookings on the map.
 select test.suite('98_live_map');
 insert into app.staff (id, email, name, role, owner, active) values ('00000000-0000-0000-0000-0000000098a1', 'sales98@example.test', 'Sol Sales', 'sales', false, true),
   ('00000000-0000-0000-0000-0000000098b1', 'admin98@example.test', 'Ada Admin', 'admin', false, true), ('00000000-0000-0000-0000-0000000098c1', 'ops98@example.test', 'Olly Ops', 'ops', false, true),

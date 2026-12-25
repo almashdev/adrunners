@@ -7,7 +7,7 @@ import { calendarDay } from '@/lib/clock';
 import { Refusal, rpc } from './db';
 import { door, type DoorStaff } from './staff';
 
-// Routes (0084): everything a private link or a staff member does with a route's files. The rules, in order: the link and
+// Routes (0086): everything a private link or a staff member does with a route's files. The rules, in order: the link and
 // the route are checked in the database before a byte is read, uploads are limited for each link, the type comes from the
 // bytes, the picture is drawn again (so no place, time or phone name stays inside the file), the key is made here, and every
 // file is served through a route that asks the database first. Used by the site and by the native app's API.

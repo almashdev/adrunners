@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { axe, shape, sql, staffSignIn, unique } from './helpers';
 
-// The whole loop (0084): Operations makes a route and offers it, the distributor accepts it, walks it with a phone that
+// The whole loop (0086): Operations makes a route and offers it, the distributor accepts it, walks it with a phone that
 // loses its signal, finishes; Operations sends it back, then picks a photo and confirms; the advertiser sees the proof.
 const photo = (n: number) => sharp({ create: { width: 900, height: 700, channels: 3, background: { r: (n * 37) % 255, g: (n * 91) % 255, b: 120 } } })
   .withExif({ IFD0: { Make: 'SecretPhone' }, IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '43/1 35/1 0/1' } }).jpeg().toBuffer();

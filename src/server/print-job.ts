@@ -7,7 +7,7 @@ import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
 import { Refusal, rpc } from './db';
 
-// The printer's private page (0093): one set of rules for the website and the native app. The link is the only key; the
+// The printer's private page (0095): one set of rules for the website and the native app. The link is the only key; the
 // database keeps its hash, decides what the order allows, and never returns an advertiser's price or contact.
 export const PRINT_TOKEN = /^[0-9a-f]{64}$/;
 type Hdrs = { get(name: string): string | null };

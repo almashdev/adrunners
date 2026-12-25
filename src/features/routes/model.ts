@@ -1,7 +1,7 @@
 import { calendarDay } from '../../lib/clock.ts'
 import { dollarsCents } from '../../lib/money.ts'
 
-// Routes (0084): the words and the small rules of the distributor's page, the staff pages and the advertiser's delivery
+// Routes (0086): the words and the small rules of the distributor's page, the staff pages and the advertiser's delivery
 // proof. Pure code, shared by the website and the native app's API (src/server/mobile/partner.ts). The database decides.
 export type RouteStatus = 'unassigned' | 'offered' | 'accepted' | 'started' | 'finished' | 'sent_back' | 'approved' | 'cancelled'
 export interface MyRoute {

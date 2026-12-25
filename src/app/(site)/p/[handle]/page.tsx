@@ -13,7 +13,7 @@ import { meta } from '@/lib/page-meta'
 import { siteData } from '@/server/site'
 import { photoPath, staffPage } from '@/server/staff-pages'
 
-// A sales person's public page (REQ-115, 0086) on this site's address. A draft, a page taken down and a suspended person are a 404.
+// A sales person's public page (REQ-115, 0088) on this site's address. A draft, a page taken down and a suspended person are a 404.
 const read = cache((handle: string) => staffPage(handle))
 type P = { params: Promise<{ handle: string }> }
 

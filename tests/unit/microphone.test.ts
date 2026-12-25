@@ -7,7 +7,7 @@ test('only the staff portal may use the microphone', async () => {
   expect(rules.map((r) => r[0])).toEqual(['/:path*', '/staff/:path*', '/my-routes/:path*'])
   expect(rules[0]![1]).toContain('microphone=()')
   expect(rules[1]![1]).toContain('microphone=(self)')
-  // the distributor's page (0084) stamps a photo with its place; nobody else may ask for one
+  // the distributor's page (0086) stamps a photo with its place; nobody else may ask for one
   expect(rules[2]![1]).toBe('camera=(self), microphone=(), geolocation=(self)')
   for (const r of rules.slice(0, 2)) expect(r[1]).toContain('geolocation=()')
 })

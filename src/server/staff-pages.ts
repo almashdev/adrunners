@@ -18,7 +18,7 @@ import { constantTimeEqual } from './request';
 import { siteData, siteDataFresh } from './site';
 import { door, type DoorStaff } from './staff';
 
-// Staff pages and their plans (REQ-115, 0086), for the website, the staff portal and the phone app. The rules are in the
+// Staff pages and their plans (REQ-115, 0088), for the website, the staff portal and the phone app. The rules are in the
 // database (app.page_*, app.plan_*); the session is the subject, so no call names another person's page.
 
 export interface Done { ok: boolean; message: string }

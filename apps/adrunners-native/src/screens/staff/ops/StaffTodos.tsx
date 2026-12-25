@@ -15,7 +15,7 @@ const ROLE_LABEL: Record<string, string> = { admin: 'Admin', sales: 'Sales', ops
 export function StaffTodos({ path }: RouteProps) {
   return <StaffGate path="/staff/todos">{(me) => <Body path={path} role={me.role} />}</StaffGate>;
 }
-/** A To do that names a role is closed by that role or an Admin (0098). */
+/** A To do that names a role is closed by that role or an Admin (0100). */
 function Body({ path, role }: { path: string; role: string }) {
   const load = useCallback(() => staffApi.read<Todo[]>('todos'), []);
   return (

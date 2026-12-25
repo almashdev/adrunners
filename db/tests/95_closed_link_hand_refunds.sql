@@ -1,4 +1,4 @@
--- 0095: money on a closed card link is recorded and handed to Finance, never booked by itself; money taken by hand can be
+-- 0097: money on a closed card link is recorded and handed to Finance, never booked by itself; money taken by hand can be
 -- refunded on the record.
 select test.suite('95_closed_link_hand_refunds');
 update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin'); -- an earlier file lowers it

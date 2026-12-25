@@ -12,7 +12,7 @@ export const metadata = meta({ title: 'Print order', description: 'A print order
 const input = 'mt-1 min-h-[48px] w-full rounded-lg border border-mid/50 bg-white px-3 py-2 text-black'
 const label = 'block text-sm font-semibold text-black'
 
-// The printer's page (0093), opened by the link in their email only. It never shows what an advertiser pays or how to reach them.
+// The printer's page (0095), opened by the link in their email only. It never shows what an advertiser pays or how to reach them.
 export default async function PrintJobPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   const j = await printJob(token)

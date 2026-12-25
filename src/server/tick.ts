@@ -31,7 +31,7 @@ const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'waitlist', every: 1, run: () => waitlistTick() },
-  // staff pages (0086): plan renewals, ends and their emails; the DNS records of own domains
+  // staff pages (0088): plan renewals, ends and their emails; the DNS records of own domains
   { name: 'page_plans', every: 5, run: () => plansTick() },
   { name: 'page_domains', every: 5, run: () => domainsTick() },
   { name: 'results', dailyAt: '10:10', run: () => rpc('results_job') },
@@ -49,7 +49,7 @@ const jobs: Job[] = [
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
   { name: 'print_late', dailyAt: '08:05', run: () => rpc('job_print_late') },
-  // late routes and runs alert Operations once; a distributor hears the day before (0084)
+  // late routes and runs alert Operations once; a distributor hears the day before (0086)
   { name: 'routes', dailyAt: '08:10', run: async () => sendMail((await rpc<{ mail: unknown }>('job_routes')).mail) },
   { name: 'route_places', dailyAt: '03:35', run: () => rpc('job_route_places_clear') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },

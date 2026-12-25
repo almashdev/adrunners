@@ -1,4 +1,4 @@
--- 0091 to 0094: leads hottest first, run planning, print orders and their bills, and the staff desk.
+-- 0093 to 0096: leads hottest first, run planning, print orders and their bills, and the staff desk.
 select test.suite('91 runs, print and desk');
 select test.mk_staff('rp_adm', 'admin'), test.mk_staff('rp_ops', 'ops'), test.mk_staff('rp_fin', 'finance'), test.mk_staff('rp_sal', 'sales');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;

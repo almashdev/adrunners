@@ -10,10 +10,10 @@ import { pageRoute } from '@/server/page-host';
 // guard, and a per-request nonce for the content security policy. Signed senders (/internal, webhooks, one-click
 // unsubscribe) check their own signatures.
 const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'print-job', 'my-routes', 'r', 'q'] });
-// a route's photos and map (0084), for its distributor, staff and the advertiser
+// a route's photos and map (0086), for its distributor, staff and the advertiser
 const ROUTE_FILE = /^\/(my-routes\/[^/]+\/file|my-request\/[^/]+\/delivery|api\/route-file)\//;
 const TURNSTILE = 'https://challenges.cloudflare.com';
-// this site's own names: never looked up as somebody's own domain (0086)
+// this site's own names: never looked up as somebody's own domain (0088)
 const OURS = [SITE_DOMAIN, DEFAULT_DOMAIN, new URL(ORIGIN).hostname];
 const PAGE_PHOTO = /^\/p\/[^/]+\/photo\/[^/]+$/;
 

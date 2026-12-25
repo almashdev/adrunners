@@ -9,7 +9,7 @@ import { LandingView } from '@/features/landing/LandingView'
 import { telHref } from '@/features/results/model'
 import { publicPage } from '@/server/results'
 
-// An advertiser's campaign page (0088): one offer, fast, no menus. It belongs to the advertiser, so it carries their name
+// An advertiser's campaign page (0090): one offer, fast, no menus. It belongs to the advertiser, so it carries their name
 // and colour, is kept out of search, and closes politely after its end date.
 export const dynamic = 'force-dynamic'
 const read = cache((slug: string) => publicPage(slug))

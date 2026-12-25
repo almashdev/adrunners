@@ -1,4 +1,4 @@
--- 0098: who may close a To do, who may export contacts, and the role of every staff action kept as a list.
+-- 0100: who may close a To do, who may export contacts, and the role of every staff action kept as a list.
 select test.suite('98_roles_and_exports');
 update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin'); -- an earlier file lowers it
 select test.mk_staff('ro_admin', 'admin'), test.mk_staff('ro_finance', 'finance'), test.mk_staff('ro_sales', 'sales'), test.mk_staff('ro_ops', 'ops');
@@ -54,7 +54,7 @@ do $$ declare r record; ro text; st text; begin
     end loop;
   end loop; end $$;
 select test.ok('the list has every action', (select count(distinct call || name) from mx) > 100);
-select test.eq('an administrator reaches everything', (select string_agg(name, ',' order by name) from mx where role = 'admin' and not let_in and name not in ('lead_take', 'my_page', 'page_save', 'page_publish', 'page_domain', 'page_plan')), null); -- lead_take answers so for a lead that is not there; a page of one's own comes with the Sales role (0086)
+select test.eq('an administrator reaches everything', (select string_agg(name, ',' order by name) from mx where role = 'admin' and not let_in and name not in ('lead_take', 'my_page', 'page_save', 'page_publish', 'page_domain', 'page_plan')), null); -- lead_take answers so for a lead that is not there; a page of one's own comes with the Sales role (0088)
 select test.eq('no other role reaches an Admin action', (select string_agg(role || ':' || name, ',') from mx where call like 'admin\_%' and role <> 'admin' and let_in), null);
 select test.eq('Operations actions are for Operations and Admin', (select string_agg(role || ':' || name, ',') from mx where call like 'ops\_%' and role in ('finance', 'sales') and let_in), null);
 select test.eq('Sales and Operations reach no action that moves or matches money', (select string_agg(role || ':' || name, ',') from mx where role in ('sales', 'ops') and let_in

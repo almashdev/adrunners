@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { axe, clearVisitorLimit, PNG, shape, sql, staffSignIn, unique } from './helpers';
 
-// A sales person's page (0086): made and published, a visitor writes and the lead is theirs, a booking after a visit is theirs,
+// A sales person's page (0088): made and published, a visitor writes and the lead is theirs, a booking after a visit is theirs,
 // an Admin includes Pro and takes the page down, the own domain, and paying for Pro.
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits where key ~ '^page_lead'`); });
 const jobs = (page: Page, list: string[]) => page.request.post(`${process.env.E2E_CONTROL_URL}/tick`, { data: { jobs: list } });

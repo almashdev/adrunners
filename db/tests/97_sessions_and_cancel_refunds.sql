@@ -1,4 +1,4 @@
--- 0097: a session number ends old website sign-ins; money after we cancel a slot goes to Finance and the email is true.
+-- 0099: a session number ends old website sign-ins; money after we cancel a slot goes to Finance and the email is true.
 select test.suite('97_sessions_and_cancel_refunds');
 update app.manual_payment_limit set max_cents = case role when 'finance' then 500000 else 2000000 end where role in ('finance', 'admin'); -- an earlier file lowers it
 select test.mk_staff('sc_adm', 'admin'), test.mk_staff('sc_fin', 'finance'), test.mk_staff('sc_sal', 'sales');

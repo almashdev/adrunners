@@ -60,7 +60,7 @@ export async function beginPayment(a: { token: string; signer: string; saved: bo
 
 interface TipBegin { payreq_id: string; reference: string; amount_cents: number; currency: string; party: { id: string; email: string; name: string }; customer_id: string | null }
 
-/** Leave a tip on a delivered run (0096): one pay link for the amount. With cards off the link shows the e-Transfer steps. */
+/** Leave a tip on a delivered run (0098): one pay link for the amount. With cards off the link shows the e-Transfer steps. */
 export async function beginTip(a: { token: string; amountCents: number; percentBp: number | null }): Promise<PayCore> {
   try {
     const { adapter, provider } = payments();
@@ -83,7 +83,7 @@ export async function settleLink(link: string): Promise<PayCore> {
     if (f.status === 'paid') return { ok: true, message: '' };
     if (f.status !== 'open') return { ok: false, message: 'This payment link has expired. Start again from your request.' };
     const r = await settlePayLink(payments().adapter, payDb, f);
-    if (r.ok) await planPaid(payDb, f.reference); // a staff page plan (0086): the month is on as soon as it is paid
+    if (r.ok) await planPaid(payDb, f.reference); // a staff page plan (0088): the month is on as soon as it is paid
     return r.ok ? { ok: true, message: '' } : { ok: false, message: r.reason === 'held' ? 'Your payment came in after this link closed. It is safe with us: a person books your slot or sends it back today.' : r.message };
   } catch (e) { return { ok: false, message: said(e, 'The payment could not be confirmed. Nothing was charged twice: try again.') }; }
 }

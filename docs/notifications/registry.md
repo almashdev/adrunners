@@ -22,40 +22,40 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `account_security_notice` | account | transactional | A password or sign-in detail changes  | yes |
 | `staff_slot_request_new` | staff | staff | A slot request or an estimate is sent from the site | yes |
 | `staff_lead_new` | staff | staff | The contact form is sent | yes |
-| `staff_page_message` | staff | staff | Someone sends the form of a sales person's page; the email goes to that person (0086, src/server/staff-pages.ts) | yes |
-| `staff_plan_started` | staff | staff | A sales person pays the first month of a page plan: the receipt (0086, tick job page_plans) | yes |
-| `staff_plan_renewed` | staff | staff | A page plan renews from the card on file, or an overdue month is paid: the receipt (0086) | yes |
-| `staff_plan_payment_failed` | staff | staff | The card refuses a renewal: the plan stays on for the days of grace (0086) | yes |
-| `staff_plan_last_days` | staff | staff | The days of grace are almost over (0086) | yes |
-| `staff_plan_canceling` | staff | staff | A page plan is set to stop at the end of the paid month: by its owner, or because the person left Sales or is suspended (0086) | yes |
-| `staff_plan_resumed` | staff | staff | A page plan that was set to stop goes on (0086) | yes |
-| `staff_plan_granted` | staff | staff | An Admin includes Pro for a sales person (0086) | yes |
-| `staff_plan_ended` | staff | staff | A page plan ends: the page stays on its free address (0086) | yes |
+| `staff_page_message` | staff | staff | Someone sends the form of a sales person's page; the email goes to that person (0088, src/server/staff-pages.ts) | yes |
+| `staff_plan_started` | staff | staff | A sales person pays the first month of a page plan: the receipt (0088, tick job page_plans) | yes |
+| `staff_plan_renewed` | staff | staff | A page plan renews from the card on file, or an overdue month is paid: the receipt (0088) | yes |
+| `staff_plan_payment_failed` | staff | staff | The card refuses a renewal: the plan stays on for the days of grace (0088) | yes |
+| `staff_plan_last_days` | staff | staff | The days of grace are almost over (0088) | yes |
+| `staff_plan_canceling` | staff | staff | A page plan is set to stop at the end of the paid month: by its owner, or because the person left Sales or is suspended (0088) | yes |
+| `staff_plan_resumed` | staff | staff | A page plan that was set to stop goes on (0088) | yes |
+| `staff_plan_granted` | staff | staff | An Admin includes Pro for a sales person (0088) | yes |
+| `staff_plan_ended` | staff | staff | A page plan ends: the page stays on its free address (0088) | yes |
 | `advertiser_quote_ready` | advertiser | transactional | Staff send the price of a slot request (R2) | yes |
 | `advertiser_quote_reminder` | advertiser | transactional | A quote is close to its pay-by date and is not paid (daily job, once per quote) | yes |
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
 | `advertiser_booking_confirmed` | advertiser | transactional | An advertiser pays a quote (the pay page or the payment webhook) | yes |
 | `advertiser_payment_failed` | advertiser | transactional | A card payment for a quote does not go through (urgent: also a text) | yes |
-| `advertiser_refund_issued` | advertiser | transactional | Money is given back on a payment: by card, by hand (0095) or on a tip (0096) | yes |
+| `advertiser_refund_issued` | advertiser | transactional | Money is given back on a payment: by card, by hand (0097) or on a tip (0098) | yes |
 | `advertiser_booking_cancelled_by_us` | advertiser | transactional | Staff cancel a slot request or a booked slot | yes |
 | `advertiser_proof_ready` | advertiser | transactional | Staff send the proof of the artwork for approval | yes |
 | `advertiser_artwork_reminder` | advertiser | transactional | A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text) | yes |
 | `advertiser_run_started` | advertiser | transactional | Operations mark the run as out for delivery | yes |
-| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with links to the delivery proof, the review page /review/<token>, and to leave a tip when tips are on, 0096) | yes |
+| `advertiser_run_done` | advertiser | transactional | Staff mark a slot as delivered (with links to the delivery proof, the review page /review/<token>, and to leave a tip when tips are on, 0098) | yes |
 | `advertiser_landing_live` | advertiser | transactional | Staff check a campaign page and it goes live (once) | yes |
 | `advertiser_landing_changes` | advertiser | transactional | Staff send a campaign page back with a note | yes |
 | `advertiser_landing_enquiry` | advertiser | transactional | Someone sends the form on an advertiser's campaign page (/c/<name>) | yes |
 | `advertiser_results_first` | advertiser | transactional | A set number of days after delivery (Settings, 7 at the start), once, when the QR code or campaign page was in use | yes |
 | `advertiser_results_second` | advertiser | transactional | A set number of days after delivery (Settings, 21 at the start), once, when the QR code or campaign page was in use | yes |
 | `advertiser_waitlist_open` | advertiser | transactional | A place opens on a run and this business is next on the waitlist (one email per place held) | yes |
-| `advertiser_payment_review` | advertiser | transactional | A card payment comes in on a payment link that had closed (0095, `app.payreq_held`): the money is safe and Finance decides | yes |
-| `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0096, `app.tip_sync`): a thank-you that is also the receipt | yes |
+| `advertiser_payment_review` | advertiser | transactional | A card payment comes in on a payment link that had closed (0097, `app.payreq_held`): the money is safe and Finance decides | yes |
+| `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0098, `app.tip_sync`): a thank-you that is also the receipt | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
 | `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |
 | `advertiser_change_request_received` | advertiser | transactional | An advertiser asks to move a slot, add an extra run, cancel, or change something | yes |
 | `advertiser_change_request_approved` | advertiser | transactional | Staff approve a change (a new run date or another change) | yes |
-| `advertiser_change_run_moved` | advertiser | transactional | Staff move a run to another date, or skip it and move its slots to another run (0092) | yes |
+| `advertiser_change_run_moved` | advertiser | transactional | Staff move a run to another date, or skip it and move its slots to another run (0094) | yes |
 | `advertiser_change_request_declined` | advertiser | transactional | Staff cannot make a change an advertiser asked for (with the reason) | yes |
 | `advertiser_extension_approved` | advertiser | transactional | Staff approve an extra run: a new slot in the campaign with its own quote | yes |
 | `advertiser_cancellation_confirmed` | advertiser | transactional | A slot is cancelled at the advertiser's request (at once when nothing was paid, or when staff approve it) | yes |
@@ -87,13 +87,13 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `partner_payout_sent` | partner | transactional | An Admin records a referral payout as sent (0055) | yes |
 | `distributor_statement_link` | distributor | transactional | An Admin sends a distributor the link to their statement (0056) | yes |
 | `distributor_payout_sent` | distributor | transactional | An Admin records a distributor payout as sent (0056) | yes |
-| `distributor_route_offered` | distributor | transactional | Operations offer a distributor a route (0084) | yes (db/migrations/0084_routes.sql, with a phone alert) |
-| `distributor_route_changed` | distributor | transactional | Operations change, cancel or take back a route (0084) | yes (db/migrations/0084_routes.sql, with a phone alert) |
-| `distributor_route_tomorrow` | distributor | transactional | The day before a route starts (0084) | yes (db/migrations/0084_routes.sql, with a phone alert) |
-| `distributor_route_back` | distributor | transactional | Operations send a finished route back with the reason (0084) | yes (db/migrations/0084_routes.sql, with a phone alert) |
+| `distributor_route_offered` | distributor | transactional | Operations offer a distributor a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
+| `distributor_route_changed` | distributor | transactional | Operations change, cancel or take back a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
+| `distributor_route_tomorrow` | distributor | transactional | The day before a route starts (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
+| `distributor_route_back` | distributor | transactional | Operations send a finished route back with the reason (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
-| `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0093) | yes |
-| `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0093) | yes |
+| `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0095) | yes |
+| `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0095) | yes |
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |

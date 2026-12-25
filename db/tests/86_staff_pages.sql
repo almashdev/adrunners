@@ -1,4 +1,4 @@
--- Staff pages and plans (0086): who has a page, what it may show, whose lead and booking it brings, take down, Pro, and the money.
+-- Staff pages and plans (0088): who has a page, what it may show, whose lead and booking it brings, take down, Pro, and the money.
 select test.suite('86_staff_pages');
 insert into app.staff (id, email, name, role, owner) values
   ('00000000-0000-0000-0000-0000000086a1', 'sales86@example.test', 'Sky Sales', 'sales', false), ('00000000-0000-0000-0000-0000000086a2', 'other86@example.test', 'Oli Other', 'sales', false),

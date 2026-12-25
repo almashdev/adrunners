@@ -1,4 +1,4 @@
--- 0099: a distributor's phone alerts end with the private link the phone was set up with; unused staff emails are gone.
+-- 0101: a distributor's phone alerts end with the private link the phone was set up with; unused staff emails are gone.
 select test.suite('99_login');
 select test.mk_staff('lg_adm', 'admin'), test.mk_staff('lg_ops', 'ops');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;

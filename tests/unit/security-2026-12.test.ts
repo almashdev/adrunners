@@ -38,7 +38,7 @@ describe('a body is read no further than its limit', () => {
 });
 
 describe('a CSV cell never runs as a formula', () => {
-  it.each([['=HYPERLINK("http://x")', `"'=HYPERLINK(""http://x"")"`], ['+1 905 555 0100', "'+1 905 555 0100"], ['@SUM(A1)', "'@SUM(A1)"], ['\t=1', "'\t=1"], ['-5', '-5'], [-12.5, '-12.5'], ['-x', "'-x"], ["O'Neil, Bo", `"O'Neil, Bo"`], [null, '']])('%s', (v, out) => {
+  it.each([['=HYPERLINK("http://x")', `"'=HYPERLINK(""http://x"")"`], ['+1 905 555 0102', "'+1 905 555 0102"], ['@SUM(A1)', "'@SUM(A1)"], ['\t=1', "'\t=1"], ['-5', '-5'], [-12.5, '-12.5'], ['-x', "'-x"], ["O'Neil, Bo", `"O'Neil, Bo"`], [null, '']])('%s', (v, out) => {
     expect(csvCell(v)).toBe(out);
   });
 });

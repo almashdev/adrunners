@@ -64,7 +64,7 @@ export async function captureForm(req: Request): Promise<Response> {
   if (key && (await rpc<boolean>('rate_check', { p_key: `capture:${key}`, p_max: LIMITS.visitorWrite.limit, p_window: LIMITS.visitorWrite.window }).catch(() => false)) === false) {
     return json({ ok: false, message: 'That is a lot of requests in a short time. Wait a little and try again, or email us.' }, 429);
   }
-  // the staff page this visitor came through (0086): the cookie, never the form
+  // the staff page this visitor came through (0088): the cookie, never the form
   return captureBody({ ...body, page_ref: readPageRef(req.headers.get('cookie')) }, key);
 }
 

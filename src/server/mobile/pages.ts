@@ -12,7 +12,7 @@ import { myPage, myPhoto, pageAct, PHOTO_MAX, photoFile, photoPath, savePage, se
 import type { MobileCtx, MobileModule } from './ctx';
 import { doorStaff } from './staff-auth';
 
-// The phone app's side of staff pages (REQ-115, 0086). Routes: src/features/mobile/routes-pages.ts. Every write is the one the
+// The phone app's side of staff pages (REQ-115, 0088). Routes: src/features/mobile/routes-pages.ts. Every write is the one the
 // website makes (src/server/staff-pages.ts); the token says whose page it is.
 const GONE = 'That page is not here any more.';
 const short = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');

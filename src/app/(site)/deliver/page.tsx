@@ -15,7 +15,7 @@ export const metadata = meta({ title: 'Deliver Door Hangers and Get Paid', path:
   description: 'Walk a route near you, hang door hangers and get paid for each door we confirm. See the rate, what the work is, what you need and how to apply.' })
 const ICONS = [Bell, Footprints, Camera, Wallet]
 
-// Distributor recruiting (0084). The rate is the setting new distributors start at; Apply goes to the central Almash
+// Distributor recruiting (0086). The rate is the setting new distributors start at; Apply goes to the central Almash
 // application, as on /careers: no applicant is kept here.
 export default async function DeliverPage() {
   const [site, roles] = await Promise.all([siteData(), openRoles()])

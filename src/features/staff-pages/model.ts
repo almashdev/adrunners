@@ -4,7 +4,7 @@ import type { PersonalPageMine } from '@almash/kit/personal-page/model'
 import type { SiteData } from '@/lib/site-types'
 import { calendarDay } from '@/lib/clock'
 
-// Staff pages and plans (REQ-115, 0086): what the site, the portal and the app share. Pure code.
+// Staff pages and plans (REQ-115, 0088): what the site, the portal and the app share. Pure code.
 
 /** What app.door answers for a sales person's own page (staff_read:my_page and every page write). */
 export interface MyPage { mine: PersonalPageMine; plan: PlanData; name: string; email: string; replaced?: string | null }
@@ -20,7 +20,7 @@ export interface StaffPageSettings {
 export interface StaffPagesData { settings: StaffPageSettings; mrr_cents: number; rows: StaffPageRow[] }
 
 export const ITEMS_TITLE = 'Where I can put your ad'
-/** The plan cards in this site's words. Only what the database enforces is on sale (0086). */
+/** The plan cards in this site's words. Only what the database enforces is on sale (0088). */
 export const WORDS: PlanWords = {
   features: { own_domain: 'Your own web address', no_badge: 'No "Powered by" line' },
   limits: { items: (n) => (n === null ? 'As many areas and runs as you like' : `Up to ${n} areas and runs`) },
