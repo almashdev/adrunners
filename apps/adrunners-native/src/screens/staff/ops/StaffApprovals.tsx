@@ -8,7 +8,7 @@ import { day, when } from '../words';
 import { ActButton, Line, OpsPage, Panel } from './parts';
 import { APPROVAL_WORD, dollarsCents } from './util';
 
-interface Ask { id: string; booking_id: string; number: string; business_name: string | null; amount_cents: number; reason: string; status: string; asked_by: string | null; asked_by_id: string | null; changed_price?: boolean; decided_by: string | null; created_at: string; error: string | null; by_hand?: boolean }
+interface Ask { id: string; booking_id: string; number: string; business_name: string | null; amount_cents: number; reason: string; status: string; asked_by: string | null; asked_by_id: string | null; changed_price?: boolean; refunded_cents?: number; decided_by: string | null; created_at: string; error: string | null; by_hand?: boolean }
 interface Change { id: string; booking_id: string; number: string; business_name: string | null; what: string; run_date: string | null; note: string | null; refund_cents: number | null; created_at: string }
 
 /** /staff/approvals: changes advertisers asked for, and refunds above the Finance limit (an Admin other than the asker decides). */
@@ -35,6 +35,7 @@ export function StaffApprovals({ path }: RouteProps) {
               {waiting.length === 0 ? <P quiet>No refund is waiting. New ones appear here on their own.</P> : waiting.map((a) => (
                 <View key={a.id} style={{ gap: space.xs }}>
                   <Line sub={`${a.reason}. Asked by ${a.asked_by ?? 'staff'}, ${when(a.created_at)}`}>{`${a.number}${a.business_name ? `, ${a.business_name}` : ''}: refund ${dollarsCents(a.amount_cents)}`}</Line>
+                  {a.refunded_cents ? <P>{`Already refunded on this slot: ${dollarsCents(a.refunded_cents)}. Check that this is not the same money.`}</P> : null}
                   <Button kind="quiet" title="Open the slot booking" onPress={() => go(`/staff/bookings/${a.booking_id}`)} />
                   {me.role === 'admin' && a.asked_by_id !== me.id && !a.changed_price ? (
                     <Pair>

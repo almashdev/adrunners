@@ -32,7 +32,7 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 3. Open **Run**. Under **Run and industry**, set the run and the industry, then press **Save run and industry**. A quote needs a run that can still take the slot.
 4. Open **Quote and payment**. The price is filled in from the request, with today's rate card price beside it. Check it, add a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings.
 5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price before they pay, press **Send a new quote**: the old pay link closes, and the email shows the price before and the new one.
-6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived.
+6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived. When only a part is on record, a box asks about the rest. Leave it empty when the rest came another way: the advertiser is asked for nothing. Tick it when the rest is still to be paid: it shows in their account, and they can pay it online.
 
 > Tip: A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready. An advertiser can press **Ask for a fresh quote**: the booking then says so, and your new quote answers it.
 
@@ -99,7 +99,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 
 1. Open the booking and its **Quote and payment** tab. **Payment** lists every card payment, what the bank said and any refund.
 2. To refund, write the amount and why, then press **Refund**. Up to the Finance limit in Settings the refund goes at once and the advertiser is emailed.
-3. Above the limit, the refund waits under **Approvals**. An Admin other than the person who asked presses **Approve and refund** or **Decline**.
+3. Above the limit, the refund waits under **Approvals**. An Admin other than the person who asked presses **Approve and refund** or **Decline**. The refund of a lower price always waits there. While it waits, the slot takes no other refund, so the same money never goes back twice. The list also shows what was refunded on that slot before.
 4. A card that did not go through emails and texts the advertiser a link to try again, and you get an alert. Call them if it fails twice.
 
 5. A payment made another way (e-Transfer, cheque, cash): under **Payment made another way**, enter the amount, how and the reference, then press **Record the payment**. Paid in full books the slot and emails the receipt; a part payment is acknowledged and the rest stays open. Your role has a limit per payment, set by an Admin.
@@ -107,7 +107,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself. A slot paid in two parts needs a refund for each part: the To-do stays until both are asked for. Cancelling a paid slot yourself opens the same To-do.
 8. A payment that came by e-Transfer, cheque or cash is refunded the same way, but a person sends the money: an Admin sends it, then presses **Record it as sent** on the booking.
 9. An advertiser can say they sent an e-Transfer. You get a To-do, and it shows on **Reconciliation** under **e-Transfers to check**. Look for the money at the bank, then press **It is in the bank**: that records the payment and books the slot. Not there? Press **Not found, tell them**. A pasted bank line with the same amount can be matched to it too.
-10. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it.
+10. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it. On a booked slot with a part still to pay, press **Count it toward the slot**. Until then the advertiser reads that the payment is being checked and cannot pay it twice.
 11. Recording, sending, refunding or approving money needs your second sign-in step from the last 15 minutes. If it is older, press **Confirm with your second step**. You come back to the same page. Check what you typed, then press the button again.
 
 ### Tips
@@ -290,17 +290,17 @@ Both sides get the signed PDF. Its last page is the certificate: who signed, whe
 
 1. Open **To do**. Automatic To-dos (reply to a request, artwork missing, run due, call back, balance owed, paid but not booked) close themselves when the work is done or the reason ends.
 2. Add your own under **Add a To-do**, with an optional due date, and press **Add**.
-3. Press **Done** when you finish one. A To-do that names a role is closed by that role or an Admin.
+3. Press **Done** when you finish one. A To-do that names a role is closed by that role or an Admin. **Also:** on a To do means that the same person has more than one thing waiting. Do them all in one contact, then press **Done**.
 
 ## Agents {#agents}
 > blurb: Ask the agent of your role, and finish what it hands back.
 
-An agent works in one staff role: Sales, Operations or Finance. It answers people who wait over 10 minutes, does simple checks, and gives a person everything about refunds, complaints and decisions. An Admin switches each agent on or off.
+An agent works in one staff role: Sales, Operations or Finance. It answers a live chat nobody took after about 2 minutes, answers other people who wait over 10 minutes, does simple checks, and gives a person everything about refunds, complaints and decisions. An Admin switches each agent on or off.
 
 1. Open **Agents**. Pick your agent, write what it should do, add the request number under **Details**, and press **Ask**.
 2. Its answer shows under **Your requests, and what your agent gave to a person**. Press **Cancel** to stop a request that waits.
 3. When an agent cannot finish, a To do starts with its number (AG-) and says what it found. Open it, decide, then press **Done**.
-4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours.
+4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours. If the visitor writes again and you do not answer for 10 minutes, the agent may answer. It stays out while you type.
 
 > Good to know: An agent never sends a refund, marks a payment, confirms a drop or approves a proof. You do.
 
@@ -356,7 +356,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 1. **Visitors** (Sales and Admin) opens with a map of the site. A dot is a visitor, a ring is a lead and a dot in a ring is a slot request. Press one, or its line in the list, to see the place, the page and a button to the record. A place is the area a connection reports, to about 1 km, never an address. **World** shows people outside Ontario, and **Full screen** suits a TV.
 2. Under the map is what each visitor did in the last 24 hours, and **Lens**: clicks, heat maps and replays of people who chose **OK** in the cookie notice.
 3. **Alerts** shows new requests and leads for you, under **Unread** and **All**. Opening an alert, or the page it points at, marks it read, on the website and in the app. A live chat that a colleague opened no longer counts for you, until the visitor writes again. Press **Mark all as read** to clear the rest.
-4. See something wrong? Press **Report a bug** (at the top on a computer, at the foot on a phone), say what happened, choose how bad it is and send it. In the app, open **More** and press **Report a problem**.
+4. See something wrong? Press **Report a bug** (at the top on a computer, at the foot on a phone), say what happened, choose how bad it is and send it. You can add up to 6 pictures at once and carry on while they send. In the app, open **More** and press **Report a problem**.
 
 ## If something goes wrong {#trouble}
 > kind: reference

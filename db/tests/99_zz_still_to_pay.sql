@@ -1,4 +1,4 @@
--- What the advertiser still owes (0130, REQ-112): one list, a price that changes after booking, quiet changes, a fresh quote.
+-- What the advertiser still owes (0134, REQ-112): one list, a price that changes after booking, quiet changes, a fresh quote.
 select test.suite('99_zz_still_to_pay');
 update app.manual_payment_limit set max_cents = 2000000 where role in ('finance', 'admin');
 select test.mk_staff('ow_adm', 'admin'), test.mk_staff('ow_ad2', 'admin'), test.mk_staff('ow_fin', 'finance'), test.mk_staff('ow_sal', 'sales');
@@ -193,8 +193,8 @@ select pg_temp.mk('old2'), pg_temp.quote('old2', '400');
 update app.slot_booking set quote_expires_at = now() - interval '1 minute' where id = test.id('book:old2');
 select test.eq('an expired quote is not owed', pg_temp.owed('old2'), 'nothing');
 select pg_temp.mk('early'), pg_temp.quote('early', '400'), pg_temp.d('ow_fin', 'payment_manual', jsonb_build_object('id', test.id('book:early'), 'amount', '100', 'method', 'cash'));
-select pg_temp.d('ow_sal', 'booking_move', jsonb_build_object('id', test.id('book:early'), 'to', 'booked'));
-select test.eq('booked before the rest is paid: the rest can still be paid', pg_temp.owed('early'), 'balance 35200');
+select pg_temp.d('ow_sal', 'booking_move', jsonb_build_object('id', test.id('book:early'), 'to', 'booked', 'rest_owed', 'true'));
+select test.eq('booked with "the rest is still to be paid" ticked: the rest can be paid', pg_temp.owed('early'), 'balance 35200');
 select pg_temp.settle(pg_temp.rest('early', 'ow-e1'), 'int_owe1');
 select test.eq('and then it is paid and confirmed', pg_temp.owed('early') || ' ' || pg_temp.said('early', 'advertiser_booking_confirmed'), 'nothing 1');
 
@@ -240,4 +240,124 @@ select app.refund_event('{"refund_id":"re_owr","status":"succeeded","amount":113
 select test.eq('a lower price is taken off the fee once', pg_temp.fee(), 'pending_approval 40000');
 select test.eq('two payments, and one refund from the larger one', (select count(*) || ' ' || min(y.intent_id) from app.refund_ask a join app.payment y on y.id = a.payment_id where a.booking_id = test.id('book:r')), '1 int_owr1');
 select test.eq('the receipt agrees', (select (x ->> 'status') || ' ' || (x ->> 'balance_cents') from app.receipt_for(null, pg_temp.tok('r')) x), 'paid 0');
+-- ---------------------------------------------------------------- after the review
+create function pg_temp.approve(p_name text) returns jsonb language sql as $$ select pg_temp.d('ow_ad2', 'refund_decide', jsonb_build_object('id', a.id, 'approve', true, 'amount_cents', a.amount_cents), 'admin_do') from app.refund_ask a where booking_id = test.id('book:' || p_name) and price_credit and status = 'waiting' order by created_at, amount_cents desc limit 1 $$;
+create function pg_temp.bank(p_ref text, p_status text, p_cents bigint, p_intent text) returns uuid language sql as $$ select app.refund_event(jsonb_build_object('refund_id', p_ref, 'status', p_status, 'amount', p_cents, 'intent_id', p_intent)) $$;
+create function pg_temp.todo(p_name text, p_kind text) returns text language sql as $$ select coalesce(string_agg(title, ' | '), 'none') from app.todo where done_at is null and kind = p_kind and url like '%' || test.id('book:' || p_name) || '%' $$;
+create function pg_temp.mv(p_name text, p_to text, p_more jsonb default '{}') returns jsonb language sql as $$ select pg_temp.d('ow_sal', 'booking_move', jsonb_build_object('id', test.id('book:' || p_name), 'to', p_to) || p_more) $$;
+
+-- 1. a deposit on record, the rest by cheque and not recorded, booked by hand
+select pg_temp.mk('chq'), pg_temp.quote('chq', '400'), pg_temp.d('ow_fin', 'payment_manual', jsonb_build_object('id', test.id('book:chq'), 'amount', '100', 'method', 'cash'));
+create temp table m1 as select pg_temp.mail('chq') n;
+select pg_temp.mv('chq', 'booked');
+update app.slot_booking set balance_due_on = current_date - 1, quote_expires_at = now() - interval '1 day' where id = test.id('book:chq');
+select app.job_promo_balance(), app.job_booking_followups();
+select test.eq('booked by hand without the tick: nothing is owed and nothing is emailed', pg_temp.owed('chq') || ' ' || (pg_temp.mail('chq') - (select n from m1)), 'nothing 0');
+select test.eq('and neither the request page nor the account names a rest', (app.my_request(pg_temp.tok('chq')) ->> 'balance_cents') || ' ' || (select x ->> 'balance_cents' from jsonb_array_elements(app.account_data((select auth_user_id from app.advertiser where email = 'chq@owed.example.test')) -> 'bookings') x), '0 0');
+select pg_temp.mv('chq', 'booked', '{"rest_owed":"true"}');
+select test.eq('pressed again on a booked slot: still nothing', pg_temp.owed('chq'), 'nothing');
+select pg_temp.d('ow_fin', 'payment_manual', jsonb_build_object('id', test.id('book:chq'), 'amount', '50', 'method', 'cheque'));
+select test.eq('its receipt for a later cheque asks for nothing', (select vars ->> 'balance_cents' from app.notice where booking_id = test.id('book:chq') and code = 'advertiser_payment_received' order by created_at desc limit 1), null);
+select test.eq('staff still see what is not on record', (pg_temp.d('ow_sal', 'booking', jsonb_build_object('id', test.id('book:chq')), 'staff_read') #>> '{money,balance_cents}'), '30200');
+
+-- 2. a price refund the bank refuses is never lost
+select pg_temp.mk('b1'), pg_temp.quote('b1', '400'), pg_temp.settle(pg_temp.pay('b1', 'ow-b11'), 'int_b1'), pg_temp.price('b1', '300'), pg_temp.approve('b1'), pg_temp.bank('re_b1', 'pending', 11300, 'int_b1');
+select pg_temp.price('b1', '250');
+select pg_temp.bank('re_b1', 'failed', 11300, 'int_b1');
+select test.eq('refused while a newer cut waits: the waiting refund takes both', (select sum(amount_cents) from app.refund_ask where booking_id = test.id('book:b1') and price_credit and status = 'waiting'), 16950::numeric);
+select pg_temp.mk('b2'), pg_temp.quote('b2', '400'), pg_temp.settle(pg_temp.pay('b2', 'ow-b21'), 'int_b2'), pg_temp.price('b2', '800'), pg_temp.settle(pg_temp.rest('b2', 'ow-b22'), 'int_b22'), pg_temp.price('b2', '200');
+select pg_temp.approve('b2'); select pg_temp.approve('b2');
+create temp table b2 as select a.amount_cents, y.intent_id, row_number() over (order by a.amount_cents desc) n from app.refund_ask a join app.payment y on y.id = a.payment_id where a.booking_id = test.id('book:b2') and a.price_credit;
+select test.eq('one credit over two payments', (select count(*) || ' ' || sum(amount_cents) from b2), '2 67800');
+select pg_temp.bank('re_b2_1', 'succeeded', amount_cents, intent_id) from b2 where n = 2;
+select pg_temp.bank('re_b2_2', 'failed', amount_cents, intent_id) from b2 where n = 1;
+select test.eq('the refused one waits again', (select sum(amount_cents) from app.refund_ask where booking_id = test.id('book:b2') and price_credit and status = 'waiting'), (select amount_cents::numeric from b2 where n = 1));
+select pg_temp.mk('b3'), pg_temp.quote('b3', '400'), pg_temp.settle(pg_temp.pay('b3', 'ow-b31'), 'int_b3'), pg_temp.price('b3', '300'), pg_temp.approve('b3'), pg_temp.bank('re_b3', 'pending', 11300, 'int_b3');
+select app.change_ask_create(pg_temp.tok('b3'), '{"kind":"cancel"}');
+select pg_temp.d('ow_sal', 'change_decide', jsonb_build_object('id', (select id from app.change_ask where booking_id = test.id('book:b3')), 'approve', 'true'));
+select pg_temp.d('ow_fin', 'refund_ask', jsonb_build_object('id', test.id('book:b3'), 'amount', '339', 'reason', 'Cancelled'));
+select pg_temp.bank('re_b32', 'succeeded', 33900, 'int_b3');
+select test.eq('cancelled and refunded, the price refund still on its way: nothing to do', pg_temp.todo('b3', 'cancel_refund'), 'none');
+select pg_temp.bank('re_b3', 'failed', 11300, 'int_b3');
+select test.ok('then the bank refuses it: Finance gets the To do for it', pg_temp.todo('b3', 'cancel_refund') like 'Refund $113.00 for cancelled%');
+select pg_temp.d('ow_fin', 'refund_ask', jsonb_build_object('id', test.id('book:b3'), 'amount', '113', 'reason', 'Cancelled'));
+select test.eq('and it closes when that is sent', pg_temp.todo('b3', 'cancel_refund'), 'none');
+
+-- 3. a balance paid on a link that closed a moment before
+select pg_temp.mk('h1'), pg_temp.quote('h1', '400'), pg_temp.settle(pg_temp.pay('h1', 'ow-h11'), 'int_h1'), pg_temp.price('h1', '450');
+create temp table h1 as select pg_temp.rest('h1', 'ow-h12') r;
+select app.payreq_attach((select (r ->> 'payreq_id')::uuid from h1), 'int_h12');
+select pg_temp.rest('h1', 'ow-h13');
+select app.payreq_settle((select (r ->> 'payreq_id')::uuid from h1), '{"id":"int_h12","status":"succeeded","amount":5650,"amount_received":5650,"currency":"cad"}');
+select test.eq('the other open link closes', pg_temp.link('ow-h13'), 'canceled 5650');
+select test.eq('the list says that the payment is being checked', (select x ->> 'checking' from jsonb_array_elements(app.owed_rows((select advertiser_id from app.slot_booking where id = test.id('book:h1')))) x), 'true');
+select test.throws('and nobody can pay it twice', $$select pg_temp.rest('h1', 'ow-h14')$$, 'being checked');
+update app.slot_booking set balance_due_on = current_date - 1 where id = test.id('book:h1');
+select app.job_promo_balance();
+select test.eq('nor is chased for it', pg_temp.said('h1', 'advertiser_balance_overdue'), 0::bigint);
+select test.throws('Sales does not decide on it', $$select pg_temp.d('ow_sal', 'held_payment_book', jsonb_build_object('id', test.id('book:h1')))$$, null);
+select pg_temp.price('h1', '430');
+select pg_temp.d('ow_fin', 'held_payment_book', jsonb_build_object('id', test.id('book:h1')));
+select test.eq('Finance counts it toward the slot, and what is too much stays in front of them', pg_temp.owed('h1') || ' ' || (select settled_cents from app.slot_booking where id = test.id('book:h1')) || ' ' || app.held_cents((select number from app.slot_booking where id = test.id('book:h1'))), 'nothing 48590 2260');
+select test.ok('so its To do stays', pg_temp.todo('h1', 'closed_link_paid') <> 'none');
+select test.throws('and is not counted again', $$select pg_temp.d('ow_fin', 'held_payment_book', jsonb_build_object('id', test.id('book:h1')))$$, 'Nothing is left to pay');
+select pg_temp.d('ow_fin', 'refund_ask', jsonb_build_object('id', test.id('book:h1'), 'payment_id', (select id from app.payment where intent_id = 'int_h12'), 'amount', '22.60', 'reason', 'Too much'));
+select pg_temp.bank('re_h1', 'succeeded', 2260, 'int_h12');
+select test.eq('sent back: done', pg_temp.todo('h1', 'closed_link_paid') || ' ' || pg_temp.owed('h1'), 'none nothing');
+
+-- 4. one price cut goes back once
+select pg_temp.mk('o1'), pg_temp.quote('o1', '400'), pg_temp.settle(pg_temp.pay('o1', 'ow-o11'), 'int_o1'), pg_temp.price('o1', '300', '{}', 'ow_adm');
+select test.throws('the refund form is closed while the refund of a lower price waits', $$select pg_temp.d('ow_adm', 'refund_ask', jsonb_build_object('id', test.id('book:o1'), 'amount', '113', 'reason', 'Lower price'))$$, 'refund of $113.00 for the lower price waits');
+select pg_temp.approve('o1');
+select pg_temp.mk('o2'), pg_temp.quote('o2', '400'), pg_temp.settle(pg_temp.pay('o2', 'ow-o21'), 'int_o2');
+select pg_temp.d('ow_fin', 'refund_ask', jsonb_build_object('id', test.id('book:o2'), 'amount', '113', 'reason', 'Fewer doors'));
+select pg_temp.price('o2', '300');
+select test.eq('the approver reads what went back already, also when it is still on its way', (select x ->> 'refunded_cents' from jsonb_array_elements(pg_temp.d('ow_ad2', 'approvals', '{}', 'staff_read')) x where x ->> 'booking_id' = test.id('book:o2')::text and x ->> 'status' = 'waiting'), '11300');
+
+-- 5. the Admin who only sent the first quote may approve
+select pg_temp.mk('fq'), pg_temp.d('ow_ad2', 'booking_quote', jsonb_build_object('id', test.id('book:fq'), 'amount', '400')), pg_temp.settle(pg_temp.pay('fq', 'ow-fq1'), 'int_fq'), pg_temp.price('fq', '300');
+select test.eq('a first quote is no price change: that Admin approves the refund', pg_temp.approve('fq') ->> 'amount_cents', '11300');
+
+-- 6. part paid, booked with the rest open, then the price falls to what was paid
+select pg_temp.mk('pp'), pg_temp.quote('pp', '400'), pg_temp.d('ow_fin', 'payment_manual', jsonb_build_object('id', test.id('book:pp'), 'amount', '226', 'method', 'cash')), pg_temp.mv('pp', 'booked', '{"rest_owed":"true"}'), pg_temp.price('pp', '200');
+select test.ok('it counts as paid', (select paid_at is not null from app.slot_booking where id = test.id('book:pp')));
+
+-- 7. an e-Transfer they told us about, then the price goes back
+select pg_temp.mk('e7'), pg_temp.quote('e7', '400'), pg_temp.settle(pg_temp.pay('e7', 'ow-e71'), 'int_e7'), pg_temp.price('e7', '500'), pg_temp.rest('e7', 'ow-e72');
+select app.etransfer_sent(jsonb_build_object('token_sha256', encode(sha256('ow-e72'::bytea), 'hex'), 'amount', '113'));
+select pg_temp.price('e7', '400');
+select test.throws('Finance cannot record more than they told us', $$select pg_temp.d('ow_fin', 'etransfer_act', jsonb_build_object('id', (select id from app.etransfer_report where booking_id = test.id('book:e7')), 'what', 'confirm', 'amount', '1130'))$$, 'Record up to');
+select pg_temp.d('ow_fin', 'etransfer_act', jsonb_build_object('id', (select id from app.etransfer_report where booking_id = test.id('book:e7')), 'what', 'confirm', 'amount', '113'));
+select test.eq('it is on record and waits to go back', app.booking_held_cents((select number from app.slot_booking where id = test.id('book:e7'))) || ' ' || pg_temp.credits('e7'), '56500 waiting 11300');
+
+-- 8. a referral fee that was paid out follows the price both ways
+create function pg_temp.fees(p_status text[]) returns bigint language sql as $$ select coalesce(sum(amount_cents), 0)::bigint from app.referral_earning where booking_id = test.id('book:rp') and status = any (p_status) $$;
+select pg_temp.mk('rp'), pg_temp.quote('rp', '400'), pg_temp.settle(pg_temp.pay('rp', 'ow-rp1'), 'int_rp');
+update app.slot_booking set referral_partner_id = (select id from app.referral_partner where code = 'OWEDREF'), artwork_status = 'received', status = 'artwork_ok' where id = test.id('book:rp'); update app.slot_booking set status = 'printed' where id = test.id('book:rp'); update app.slot_booking set status = 'delivered' where id = test.id('book:rp');
+update app.referral_earning set status = 'paid', paid_at = now(), approved_at = now() where booking_id = test.id('book:rp');
+select pg_temp.price('rp', '500');
+select test.eq('nothing is added while the rise is not paid', pg_temp.fees('{pending_approval,approved}'), 0::bigint);
+select pg_temp.settle(pg_temp.rest('rp', 'ow-rp2'), 'int_rp2');
+select test.eq('the rise adds the difference, and it waits for approval', pg_temp.fees('{paid}') || ' ' || pg_temp.fees('{pending_approval}'), '4000 1000');
+select pg_temp.price('rp', '300'), pg_temp.approve('rp');
+select pg_temp.bank('re_rp', 'succeeded', a.amount_cents, y.intent_id) from app.refund_ask a join app.payment y on y.id = a.payment_id where a.booking_id = test.id('book:rp') and a.status = 'approved';
+select test.eq('a cut takes back what is too much', pg_temp.fees('{paid}') || ' ' || pg_temp.fees('{pending_approval,approved}'), '4000 -1000');
+select pg_temp.price('rp', '500'), pg_temp.settle(pg_temp.rest('rp', 'ow-rp3'), 'int_rp3');
+select test.eq('up again: the partner has what 500 gives', pg_temp.fees('{paid}') + pg_temp.fees('{pending_approval,approved}'), 5000::bigint);
+
+-- 9. a later run gives the days to pay back
+insert into app.run (area_id, run_date, capacity, status) select id, current_date + 3, 20, 'planned' from app.area where slug = 'oakville' on conflict do nothing;
+update app.run set status = 'planned', capacity = 20 where run_date = current_date + 3 and area_id = (select id from app.area where slug = 'oakville');
+create function pg_temp.to_run(p_name text, p_days integer) returns jsonb language sql as $$ select pg_temp.d('ow_sal', 'booking_set', jsonb_build_object('id', test.id('book:' || p_name), 'run_id', (select id from app.run where run_date = current_date + p_days and area_id = (select id from app.area where slug = 'oakville')))) $$;
+create function pg_temp.pay_by(p_name text) returns integer language sql as $$ select (quote_expires_at at time zone 'America/Toronto')::date - (now() at time zone 'America/Toronto')::date from app.slot_booking where id = test.id('book:' || p_name) $$;
+select pg_temp.mk('pb'), pg_temp.quote('pb', '400'), pg_temp.to_run('pb', 3);
+create temp table pb as select pg_temp.pay_by('pb') n;
+select pg_temp.to_run('pb', 85);
+select test.eq('the pay-by day follows the run both ways', case when (select n from pb) <= 3 then 'early' end || ' ' || pg_temp.pay_by('pb'), 'early ' || app.setting_int('quote_valid_days', 14));
+
+-- 11. a cancellation asked for before the price refund was approved
+select pg_temp.mk('cf'), pg_temp.quote('cf', '400'), pg_temp.settle(pg_temp.pay('cf', 'ow-cf1'), 'int_cf'), pg_temp.price('cf', '300'), app.change_ask_create(pg_temp.tok('cf'), '{"kind":"cancel"}'), pg_temp.approve('cf');
+select test.eq('the form and the list show what is left to give back', (pg_temp.d('ow_sal', 'booking', jsonb_build_object('id', test.id('book:cf')), 'staff_read') #>> '{money,changes,0,refund_cents}') || ' ' || (select x ->> 'refund_cents' from jsonb_array_elements(app.staff_changes()) x where x ->> 'booking_id' = test.id('book:cf')::text), '33900 33900');
+select pg_temp.d('ow_sal', 'change_decide', jsonb_build_object('id', (select id from app.change_ask where booking_id = test.id('book:cf')), 'approve', 'true', 'refund', '452'));
+select test.ok('and a larger amount is cut to it', pg_temp.todo('cf', 'cancel_refund') like 'Refund $339.00 for%');
 update app.setting set value = 'true' where key = 'terms_esign';

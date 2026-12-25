@@ -30,7 +30,7 @@ function BookingCard({ b, owes, maxMb, reload }: { b: AccountBooking; owes: bool
       <KV k="Area" v={b.area ?? 'To be confirmed'} /><KV k="Run date" v={b.run_date ? longDate(b.run_date) : 'To be confirmed'} /><KV k="Slot" v={b.slot_type} />
       <KV k={b.own_prints ? 'Pieces' : 'Artwork'} v={b.own_prints ? 'You bring them, printed' : ARTWORK_WORDS[b.artwork_status] ?? b.artwork_status} />
       {b.quote_cents ? <KV k={owes ? 'Total, with HST' : b.paid_at ? 'Paid' : 'Quote, with HST'} v={money(total)} /> : null}
-      {(owes || !b.paid_at) && b.quote_cents && b.balance_cents < total ? <KV k="Left to pay" v={money(b.balance_cents)} /> : null}
+      {(owes || !b.paid_at) && b.quote_cents && b.balance_cents > 0 && b.balance_cents < total ? <KV k="Left to pay" v={money(b.balance_cents)} /> : null}
       <KV k="Campaign" v={b.campaign} />
       </View>
       {b.status === 'quoted' && !b.paid_at ? <Button title={`Pay and book ${b.number}`} onPress={() => go(`/my-request/${b.token}`)} /> : null}

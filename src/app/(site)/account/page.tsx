@@ -53,7 +53,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <div><dt className="font-semibold text-mid">Slot</dt><dd className="text-black">{b.slot_type}</dd></div>
                 <div><dt className="font-semibold text-mid">{b.own_prints ? 'Pieces' : 'Artwork'}</dt><dd className="text-black">{b.own_prints ? 'You bring them, printed' : ART[b.artwork_status] ?? b.artwork_status}</dd></div>
                 {b.quote_cents ? <div><dt className="font-semibold text-mid">{owes ? 'Total, with HST' : b.paid_at ? 'Paid' : 'Quote, with HST'}</dt><dd className="text-black">{dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}</dd></div> : null}
-                {(owes || !b.paid_at) && b.quote_cents && b.balance_cents < b.quote_cents + (b.tax_cents ?? 0) ? <div><dt className="font-semibold text-mid">Left to pay</dt><dd className="text-black">{dollarsCents(b.balance_cents)}</dd></div> : null}
+                {(owes || !b.paid_at) && b.quote_cents && b.balance_cents > 0 && b.balance_cents < b.quote_cents + (b.tax_cents ?? 0) ? <div><dt className="font-semibold text-mid">Left to pay</dt><dd className="text-black">{dollarsCents(b.balance_cents)}</dd></div> : null}
                 {b.campaign ? <div><dt className="font-semibold text-mid">Campaign</dt><dd className="text-black">{b.campaign}</dd></div> : null}
               </dl>
               {b.status === 'quoted' && !b.paid_at && <p className="mt-3 text-sm"><Link href={`/my-request/${b.token}`} className="font-semibold text-brand-dark underline underline-offset-2">Pay and book {b.number}</Link></p>}

@@ -19,7 +19,7 @@ interface Money { quote_cents: number | null; tax_cents: number | null; quote_no
   price_changes?: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
   proof_status: string; proof_note: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
-  held: Array<{ payment_id: string; cents: number; at: string; booked?: boolean }>; refunds: Array<{ id: string; by_hand: boolean; at_bank?: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null }>
+  held: Array<{ payment_id: string; cents: number; at: string; booked?: boolean; balance?: boolean }>; refunds: Array<{ id: string; by_hand: boolean; at_bank?: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null }>
   tips: { can: boolean; rows: Array<{ id: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number } | null; shares: Array<{ name: string; cents: number }> }> }
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null
@@ -91,7 +91,9 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
       <Panel title="Change the status">
-        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
+        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => to === 'booked' && !m.paid_at && m.paid_cents > 0 && m.balance_cents > 0 ? (
+          <ActForm key={to} title={MOVE_LABEL[to] ?? to} action="booking_move" extra={{ id: b.id, to }} initial={{ rest_owed: 'false' }} fields={[{ name: 'rest_owed', label: `The rest, ${money(m.balance_cents)}, is still to be paid. Leave this off when it came another way.`, kind: 'switch' }]} onDone={reload} />
+        ) : <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
       </Panel>
       {role === 'admin' && b.sellers ? (
         <Panel title="Salesperson">
@@ -132,9 +134,9 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           {m.untold && !finance ? <ActButton label="Email it now" name="booking_tell" p={{ id: b.id }} confirm="The advertiser gets one email with the price as it is now." onDone={reload} /> : null}
         </Panel>) : null}
       <Panel title="Payment">
-        {m.held.map((h) => <Note key={h.payment_id} kind="warn">{`${money(h.cents)} came in ${when(h.at)} on a payment link that was already closed. ${h.booked ? `The slot is booked with other money, so this goes back. ${money$ ? 'Refund it below.' : 'Finance sends it back.'}` : `The slot is not booked. ${money$ ? 'Book the slot with it when it is paid in full, or refund it below.' : 'Finance books the slot with it or sends it back.'}`}`}</Note>)}
-        {m.held.some((h) => !h.booked) && money$ ? <ActButton label="Book the slot with this money" name="held_payment_book" p={{ id: b.id }} confirm="The slot is booked and the advertiser gets the receipt." onDone={reload} /> : null}
-        <P quiet={!m.paid_at}>{m.paid_at ? dots(`Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.`) : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, left to pay ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
+        {m.held.map((h) => <Note key={h.payment_id} kind="warn">{`${money(h.cents)} came in ${when(h.at)} on a payment link that was already closed. ${h.booked ? `The slot is booked with other money, so this goes back. ${money$ ? 'Refund it below.' : 'Finance sends it back.'}` : h.balance ? `A part of the slot is still to pay. ${money$ ? 'Count it toward what is left to pay, or refund it below.' : 'Finance counts it toward the slot or sends it back.'}` : `The slot is not booked. ${money$ ? 'Book the slot with it when it is paid in full, or refund it below.' : 'Finance books the slot with it or sends it back.'}`}`}</Note>)}
+        {m.held.some((h) => !h.booked) && money$ ? <ActButton label={m.held.some((h) => h.balance && !h.booked) ? 'Count it toward the slot' : 'Book the slot with this money'} name="held_payment_book" p={{ id: b.id }} confirm={m.held.some((h) => h.balance && !h.booked) ? 'It pays what is left on the slot and the advertiser gets the receipt.' : 'The slot is booked and the advertiser gets the receipt.'} onDone={reload} /> : null}
+        <P quiet={!m.paid_at}>{m.paid_at ? dots(`Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.`) : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, ${m.balance_due_on || ['requested', 'quoted'].includes(b.status) ? 'left to pay' : 'not on record'} ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
         {m.paid_at && m.balance_cents > 0 ? <P>{`Left to pay after a change: ${money(m.balance_cents)}${m.balance_due_on ? `, by ${day(m.balance_due_on)}` : ''}.`}</P> : null}
         {m.credit_cents ? <P>{`${money(m.credit_cents)} goes back to the advertiser when an Admin approves it under Approvals.`}</P> : null}
         {m.reward_cents ? <P quiet>{`Repeat advertiser saving ${money(m.reward_cents)}, taken off before HST.`}</P> : null}

@@ -1,56 +1,22 @@
-import { SITE_DOMAIN } from '@/lib/domain'
-import { bugShotKey, MAX_SHOTS, MAX_SHOT_BYTES, readBugReport } from '@almash/kit/bug-report'
 import { cookieName } from '@almash/kit/sso'
-import { SCHEMA_MARKER } from '@/lib/schema-marker'
 import { SLUG } from '@/lib/env'
-import { storage } from '@/integrations/storage'
 import { bugPicture } from '@/server/bug-picture'
-import { rpc } from '@/server/db'
-import { crossSite, readForm } from '@/server/request'
+import { saveBugReport } from '@/server/bug-report'
+import { crossSite } from '@/server/request'
 import { readSession } from '@/server/staff'
 
-// Report a bug (0069, kit bug-report): POST the form a BugReportButton sends (checked and cleaned again here), the pictures kept
-// in storage (private, bug-reports/<id>/, key made here). GET ?id=<report>&n=<i>: one picture, for its reporter or an Admin
+// Report a bug (0069, kit bug-report): POST takes what a BugReportButton sends: a picture ahead of its report, or the report. GET ?id=<report>&n=<i>: one picture, for its reporter or an Admin
 // (the database decides who may read the report). Never cached.
 export const dynamic = 'force-dynamic'
 const H = { 'cache-control': 'private, no-store' }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const cookie = (req: Request) => (req.headers.get('cookie') ?? '').split(/;\s*/).find((c) => c.startsWith(`${cookieName(SLUG)}=`))?.slice(cookieName(SLUG).length + 1)
-const words = (e: unknown, d: string) => (e instanceof Error ? e.message.replace(/^.*?ERROR:\s*/, '') : d)
-type Shot = { path: string; mime: string; bytes: number; kind: string }
 
 export async function POST(req: Request) {
   if (crossSite(req)) return Response.json({ ok: false, message: 'This form was sent from another website, so it was not accepted.' }, { status: 403, headers: H })
   const { staff } = await readSession(cookie(req))
   if (!staff) return Response.json({ ok: false, message: 'Sign in again.' }, { status: 401, headers: H })
-  const host = req.headers.get('host') ?? SITE_DOMAIN
-  const r = await readBugReport(await readForm(req, MAX_SHOTS * MAX_SHOT_BYTES + 1_000_000), { origin: `https://${host}`, portals: ['staff'], schema: SCHEMA_MARKER, userAgent: req.headers.get('user-agent') })
-  if (!r.ok) return Response.json({ ok: false, message: r.message }, { status: r.status, headers: H })
-  try {
-    const store = await storage()
-    if (r.shots.length && !store) return Response.json({ ok: false, message: 'Pictures cannot be kept right now. Send the report without them.' }, { status: 503, headers: H })
-    const shots: Shot[] = []
-    const put = async () => {
-      for (const s of r.shots) {
-        const path = bugShotKey(r.report.id, s.ext)
-        await store!.put(path, s.bytes, s.mime)
-        shots.push({ path, mime: s.mime, bytes: s.bytes.length, kind: s.kind })
-      }
-    }
-    // The database checks the 20 a day limit and the report. Pictures are stored first (their keys go in the report), so if
-    // the report is refused the stored pictures are deleted again.
-    let out: { id: string; number: string }
-    try {
-      await put()
-      out = await rpc<{ id: string; number: string }>('bug_report_create', { p_by: staff.id, p: { ...r.report, portal: 'staff', screenshots: shots } })
-    } catch (e) {
-      await Promise.all(shots.map((s) => store!.delete(s.path).catch(() => null)))
-      throw e
-    }
-    return Response.json({ ok: true, data: out }, { headers: H })
-  } catch (e) {
-    return Response.json({ ok: false, message: words(e, 'The report was not sent.') }, { status: 400, headers: H })
-  }
+  return saveBugReport(req, staff.id)
 }
 
 export async function GET(req: Request) {

@@ -147,6 +147,26 @@ select test.eq('no agent takes that To do', (select count(*) from app.agent_role
 select app.chat_staff_do(test.id('staff:ag_sal'), 'reply', jsonb_build_object('id', pg_temp.i('b003'), 'body', 'Sam here, I make it now.'));
 select test.eq('a person can take over a chat an agent answered', (select sender || ':' || staff_id from app.chat_message where conversation_id = pg_temp.i('b003') order by id desc limit 1), 'staff:' || test.id('staff:ag_sal'));
 
+-- REQ-050 (0130): a chat nobody has waits 2 minutes, one a person has waits 10, and an agent stays out while a person types
+select test.eq('a chat a person answered waits for nobody', pg_temp.waits('chat:' || pg_temp.i('b003')), null);
+insert into app.chat_message (conversation_id, sender, body, at) values (pg_temp.i('b003'), 'visitor', 'Is it ready?', now() - interval '9 minutes');
+select test.eq('and stays theirs for 10 minutes after the next question', pg_temp.waits('chat:' || pg_temp.i('b003')), null);
+select test.eq('an agent is told so', app._agent_chat_turn(pg_temp.i('b003')), 'A colleague has this chat. Leave it to them.');
+update app.chat_message set at = now() - interval '11 minutes' where conversation_id = pg_temp.i('b003') and body = 'Is it ready?';
+select test.eq('then Sales has it', pg_temp.waits('chat:' || pg_temp.i('b003')), 'sales');
+update app.chat_conversation set staff_typing_at = now() - interval '1 minute' where id = pg_temp.i('b003');
+select test.eq('not while a person types', pg_temp.waits('chat:' || pg_temp.i('b003')), null);
+select test.throws('nor may an agent answer then', format($$select app._agent_own((select staff_id from app.agent_role where role = 'sales'), 'chat_reply', '{"id":"%s","body":"Hello."}')$$, pg_temp.i('b003')), 'is writing in this chat');
+update app.chat_conversation set staff_typing_at = null where id = pg_temp.i('b003');
+insert into app.chat_conversation (id, name, status, human_requested_at, visitor_seen_at) values (pg_temp.i('b013'), 'New Visitor', 'waiting', now() - interval '1 minute', now());
+insert into app.chat_message (conversation_id, sender, body, at) values (pg_temp.i('b013'), 'visitor', 'Anybody there?', now() - interval '1 minute');
+select test.eq('a new chat is left to people for 2 minutes', pg_temp.waits('chat:' || pg_temp.i('b013')), null);
+update app.chat_message set at = now() - interval '3 minutes' where conversation_id = pg_temp.i('b013');
+select test.eq('then Sales has it', pg_temp.waits('chat:' || pg_temp.i('b013')), 'sales');
+delete from app.chat_message where conversation_id = pg_temp.i('b013'); delete from app.chat_conversation where id = pg_temp.i('b013');
+delete from app.chat_message where conversation_id = pg_temp.i('b003') and body = 'Is it ready?';
+select test.ok('a refused giveaway asks for the rest of the answer', app._agent_figure_error(null, 'A quote costs nothing.') like '%Leave that sentence out and answer the rest%');
+
 -- Finance: the fee gets its proof
 update app.agent_item set priority = 5 where role = 'finance';
 update app.agent_item set priority = 1 where role = 'finance' and kind = 'fee_evidence' and detail like '%' || pg_temp.i('a00c') || '%';

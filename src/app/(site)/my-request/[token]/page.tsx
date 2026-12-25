@@ -53,6 +53,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   const quoteOpen = r.quote_open
   const stop = quoteStop(r)
   const balance = r.owed.find((o) => o.kind === 'balance')
+  const asked = !r.paid_at && ['requested', 'quoted'].includes(r.status)   // booked by hand: the rest may have come another way
   const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', (r.own_prints && OWN_WORDS[r.status]) || (balance && r.status === 'booked' ? 'Booked on the run. A part is still to pay.' : WORDS[r.status] ?? r.status)], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
     ['Slot', r.slot_type], ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? dollarsCents(r.estimate_cents) : null],
     r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', r.artwork_status === 'missing' ? 'Not received yet' : r.artwork_status === 'received' ? 'Received' : 'Approved'], [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? runDate(r.artwork_due) : null],
@@ -84,7 +85,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
                 <div className="flex justify-between py-2"><dt className="font-semibold text-black">Total</dt><dd className="font-bold text-black">{dollarsCents(r.total_cents)}</dd></div>
                 {r.paid_at ? <div className="flex justify-between py-2"><dt className="text-mid">Paid</dt><dd className="font-medium text-black">{day(r.paid_at)}</dd></div>
                   : r.quote_expires_at && r.status === 'quoted' ? <div className="flex justify-between py-2"><dt className="text-mid">Pay by</dt><dd className="font-medium text-black">{day(r.quote_expires_at)}</dd></div> : null}
-                {(balance || !r.paid_at) && r.paid_cents > 0 && <><div className="flex justify-between py-2"><dt className="text-mid">Paid so far</dt><dd className="font-medium text-black">{dollarsCents(r.paid_cents)}</dd></div>
+                {(balance || asked) && r.paid_cents > 0 && <><div className="flex justify-between py-2"><dt className="text-mid">Paid so far</dt><dd className="font-medium text-black">{dollarsCents(r.paid_cents)}</dd></div>
                   <div className="flex justify-between py-2"><dt className="font-semibold text-black">Left to pay</dt><dd className="font-bold text-black">{dollarsCents(r.balance_cents)}</dd></div></>}
                 {r.refunded_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Refunded</dt><dd className="font-medium text-black">{dollarsCents(r.refunded_cents)}</dd></div>}
                 {r.credit_cents > 0 && <div className="flex justify-between py-2"><dt className="text-mid">Coming back to you</dt><dd className="font-medium text-black">{dollarsCents(r.credit_cents)}</dd></div>}
@@ -97,7 +98,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               {quoteOpen && !stop && <PromoForm token={token} code={r.promo_code} />}
               {r.terms_signed && r.paid_at && <p className="mt-3 text-sm text-mid">You signed the advertising terms. The signed copy is under Documents in <Link href="/account#documents" className="underline">your account</Link>.</p>}
               {told && <p role="status" data-testid="transfer-told" className="mt-3 text-sm font-semibold text-black">{told.message}</p>}
-              {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <p role="status" className="mt-3 text-sm font-semibold text-black">We have your payment. A person on our team confirms your slot and writes to you.</p> : stop ? <><p role="status" className="mt-3 text-sm font-semibold text-black" data-testid="quote-stop">{stop.text}</p>{stop.ask && <AskFreshQuote token={token} />}</> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} /> : null}
+              {asked && r.paid_cents > 0 && r.balance_cents === 0 ? <p role="status" className="mt-3 text-sm font-semibold text-black">We have your payment. A person on our team confirms your slot and writes to you.</p> : stop ? <><p role="status" className="mt-3 text-sm font-semibold text-black" data-testid="quote-stop">{stop.text}</p>{stop.ask && <AskFreshQuote token={token} />}</> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={dollarsCents(r.balance_cents)} termsVersion={r.terms_version} terms={terms} savedCard={saved} /> : null}
             </section>
           ) : null}
           {r.status === 'delivered' && <TipCard token={token} />}

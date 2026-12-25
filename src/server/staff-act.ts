@@ -15,7 +15,7 @@ import { sameShape } from '@/server/setting-shape';
 // Every staff write goes through one action and then through the door. The action names here are the only ones a
 // form can ask for; the database decides who may do what and says no in plain words.
 export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]; numbers?: readonly string[] }> = {
-  booking_move: { call: 'staff_do', fields: ['id', 'to'] },
+  booking_move: { call: 'staff_do', fields: ['id', 'to', 'rest_owed'] },
   booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents', 'assignee_staff_id', 'tell'] },
   booking_note: { call: 'staff_do', fields: ['id', 'note'] },
   booking_quote: { call: 'staff_do', fields: ['id', 'amount', 'note', 'tell'] },

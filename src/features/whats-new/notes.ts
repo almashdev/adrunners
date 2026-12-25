@@ -5,9 +5,25 @@ export const STAFF_NOTES: ReleaseNote[] = [
   { release: 'p2026-12-25-still-to-pay', date: '2026-12-25', summary: 'Change the price of a booked slot, and advertisers see all they still owe in one list.',
     items: [
       'On a booked slot, Quote and payment has Change the price. A higher price asks for the difference. A lower price prepares one refund for an Admin.',
-      'The Admin who changed a price does not approve its refund: another Admin does.',
+      'The Admin who changed a price does not approve its refund: another Admin does. In the phone app, update it first.',
+      'Book the slot asks about the rest when only a part is on record. Leave the box empty when it came another way.',
       'Tell the customer by email can be switched off for one change. Price history shows it as not emailed, and Email it now sends it later.',
       'Advertisers have Still to pay at the top of their account, and one tap to ask for a fresh quote when the old one ended. Send a new quote to answer it.'
+    ] },
+  { release: 'p2026-12-25-todos', date: '2026-12-25', summary: 'One To do for each person, and To dos that close by themselves.',
+    items: [
+      'Two reasons to contact the same person now make one To do. The other reason shows after "Also:". Do them all in one contact.',
+      'Work an agent handed back closes by itself once somebody answered the person.',
+      'A To do goes to the role that can do it. An Admin only gets what no other role may do.',
+      'You get an alert when an Admin says yes or no to a refund you asked for.',
+      'Admins: a bug report opens again if the fault comes back after the fix.'
+    ] },
+  { release: 'p2026-12-25-faster', date: '2026-12-25', summary: 'The live map follows visitors within seconds, and an agent answers a waiting chat sooner.',
+    items: [
+      'Visitors: a dot appears, moves and goes about 5 seconds after the visitor does. It was up to 30 seconds.',
+      'Report a bug takes up to 6 pictures at once, in the phone app too. Press Send and carry on: the report goes when its pictures are there.',
+      'When the Sales agent is on, it answers a live chat nobody took after about 2 minutes. A chat of yours stays yours for 10 minutes, and while you type.',
+      'Tables in the guides fit a phone: each row is a block with its headings.'
     ] },
   { release: 'p2026-12-25-uploads', date: '2026-12-25', summary: 'Pick several artwork files at once and carry on while they send.',
     items: [

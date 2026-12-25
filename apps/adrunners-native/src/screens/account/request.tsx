@@ -142,6 +142,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
   const waiting = r.changes.some((x) => x.status === 'waiting');
   const quoteOpen = r.quote_open;
   const balance = r.owed?.find((o) => o.kind === 'balance');
+  const asked = !r.paid_at && ['requested', 'quoted'].includes(r.status);   // booked by hand: the rest may have come another way
   const total = money(r.balance_cents);
   const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', statusWords(r, !!balance)], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
     ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? money(r.estimate_cents) : null], r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', ARTWORK_WORDS[r.artwork_status] ?? r.artwork_status],
@@ -163,7 +164,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {r.promo_cents > 0 ? <KV k={`Code ${r.promo_code}`} v={`-${money(r.promo_cents)}`} /> : null}
           <KV k="Price" v={money(r.quote_cents)} /><KV k="HST" v={money(r.tax_cents ?? 0)} /><KV k="Total" v={money(r.total_cents ?? 0)} strong />
           {r.paid_at ? <KV k="Paid" v={dayOf(r.paid_at)} /> : r.quote_expires_at && r.status === 'quoted' ? <KV k="Pay by" v={dayOf(r.quote_expires_at)} /> : null}
-          {(balance || !r.paid_at) && r.paid_cents > 0 ? <><KV k="Paid so far" v={money(r.paid_cents)} /><KV k="Left to pay" v={money(r.balance_cents)} strong /></> : null}
+          {(balance || asked) && r.paid_cents > 0 ? <><KV k="Paid so far" v={money(r.paid_cents)} /><KV k="Left to pay" v={money(r.balance_cents)} strong /></> : null}
           {r.refunded_cents > 0 ? <KV k="Refunded" v={money(r.refunded_cents)} /> : null}
           {r.credit_cents ? <KV k="Coming back to you" v={money(r.credit_cents)} /> : null}
           </View>
@@ -175,7 +176,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {quoteOpen && !r.stop ? <PromoForm token={token} code={r.promo_code} onDone={m.load} /> : null}
           {r.terms_signed && r.paid_at ? <P quiet>You signed the advertising terms. The signed copy is under Documents in your account.</P> : null}
           {r.told ? <Note kind={r.told.waiting ? 'ok' : 'warn'}>{r.told.message}</Note> : null}
-          {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <Note kind="ok">We have your payment. A person on our team confirms your slot and writes to you.</Note> : r.stop ? <><Note kind="warn">{r.stop.text}</Note>{r.stop.ask ? <AskFreshQuote token={token} onDone={m.load} /> : null}</> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} /> : null}
+          {asked && r.paid_cents > 0 && r.balance_cents === 0 ? <Note kind="ok">We have your payment. A person on our team confirms your slot and writes to you.</Note> : r.stop ? <><Note kind="warn">{r.stop.text}</Note>{r.stop.ask ? <AskFreshQuote token={token} onDone={m.load} /> : null}</> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} /> : null}
           <FileButton title={r.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'} path={`/my-request/${token}/receipt`} filename={`${r.number}.pdf`} signedIn={false} />
         </Section>) : null}
       {r.tip ? <TipForm token={token} tip={r.tip} /> : null}

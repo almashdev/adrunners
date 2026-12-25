@@ -132,3 +132,29 @@ test('a quote that expired says so, and one tap asks for a fresh one', async ({ 
   await page.goto(`/my-request/${a.token}`);
   await expect(page.getByRole('button', { name: 'Pay $463.30 and book' })).toBeVisible();
 });
+
+test('booked by staff with a part on record: the rest is owed only when staff say so', async ({ page }, info) => {
+  const wide = info.project.name.startsWith('desktop') ? 1 : 0;
+  await staffSignIn(page, 'admin');
+  for (const [n, rest] of [false, true].entries()) {
+    const a = slot(`${unique('part')}@example.test`, 130 + wide + n * 2);
+    await quote(page, a.id, '400');
+    const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Record the payment' }) });
+    await form.locator('[name=amount]').fill('100');
+    await form.locator('[name=method]').selectOption('cheque');
+    await form.getByRole('button', { name: 'Record the payment' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
+    await page.goto(`/staff/bookings/${a.id}`);
+    const box = page.getByLabel(/The rest, \$352\.00, is still to be paid/);
+    await expect(box).not.toBeChecked();
+    if (rest) await box.check();
+    await shape(page, 'staff booking, book the slot');
+    await axe(page, 'staff booking, book the slot');
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/staff-book-rest-${wide ? 1440 : 375}.png`, fullPage: true });
+    await page.getByRole('button', { name: 'Book the slot' }).click();
+    await expect(page.getByRole('button', { name: 'Book the slot' })).toHaveCount(0);
+    await page.goto(`/my-request/${a.token}`);
+    if (rest) await expect(page.getByTestId('owed')).toContainText('$352.00');
+    else await expect(page.getByTestId('owed')).toHaveCount(0);
+  }
+});

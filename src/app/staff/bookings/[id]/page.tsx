@@ -4,7 +4,7 @@ import { ArtworkUpload } from '@/features/account/ArtworkUpload'
 import { fileSize } from '@/lib/file-size'
 import { rewardStaff } from '@/features/site/pages-copy'
 import { Act } from '@/features/staff/Act'
-import { TellBox } from '@/features/staff/TellBox'
+import { RestOwed, TellBox } from '@/features/staff/TellBox'
 import { sbtn, sinput } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
@@ -67,7 +67,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           </Panel>
           <Panel title="Change the status">
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
-              <div className="flex flex-wrap gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet />)}</div>)}
+              <div className="flex flex-wrap gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet>
+                {to === 'booked' && !b.money.paid_at && b.money.paid_cents > 0 && b.money.balance_cents > 0 && <RestOwed left={dollarsCents(b.money.balance_cents)} />}</Act>)}</div>)}
           </Panel>
           {staff.role === 'admin' && <Salesperson id={b.id} now={b.assignee_staff_id} sellers={b.sellers} />}
           {b.via_page && <Panel title="Came through a staff page"><p className="text-sm text-black" data-testid="via-page">/p/{b.via_page}{b.salesperson ? `. Salesperson: ${b.salesperson}.` : ''}</p></Panel>}
@@ -109,7 +110,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           <Panel title="Payment">
             <HeldMoney id={b.id} held={b.money.held} can={staff.role === 'finance' || staff.role === 'admin'} />
             {b.money.paid_at ? <p className="text-sm text-black">{`Paid ${when(b.money.paid_at)}${b.money.terms_version ? `, terms ${b.money.terms_version} signed` : ''}`.replace(/\.?$/, '.')}{b.money.balance_cents > 0 ? ` Left to pay after a change: ${dollarsCents(b.money.balance_cents)}${b.money.balance_due_on ? `, by ${day(b.money.balance_due_on)}` : ''}.` : ''}</p>
-              : b.money.paid_cents > 0 ? <p className="text-sm text-black">Paid so far {dollarsCents(b.money.paid_cents)}, left to pay {dollarsCents(b.money.balance_cents)}.</p> : <p className="text-sm text-mid">Not paid yet.</p>}
+              : b.money.paid_cents > 0 ? <p className="text-sm text-black">Paid so far {dollarsCents(b.money.paid_cents)}, {b.money.balance_due_on || ['requested', 'quoted'].includes(b.status) ? 'left to pay' : 'not on record'} {dollarsCents(b.money.balance_cents)}.</p> : <p className="text-sm text-mid">Not paid yet.</p>}
             {b.money.credit_cents > 0 && <p className="mt-1 text-sm text-black">{dollarsCents(b.money.credit_cents)} goes back to the advertiser when an Admin approves it under <Link href="/staff/approvals" className="text-brand-dark underline underline-offset-2">Approvals</Link>.</p>}
             {b.money.reward_cents > 0 && <p className="mt-1 text-sm text-mid">Repeat advertiser saving {dollarsCents(b.money.reward_cents)}, taken off before HST.</p>}
             {b.money.terms_document_id && <p className="mt-1 text-sm"><a href={`/api/documents/${b.money.terms_document_id}`} className="text-brand-dark underline underline-offset-2">Signed advertising terms (PDF)</a></p>}
