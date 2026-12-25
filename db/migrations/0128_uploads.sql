@@ -1,4 +1,4 @@
--- 0127 Files sent in the background, several at once (almash REQ-112, Dec 25 2026). See docs/changes/0127_uploads.md
+-- 0128 Files sent in the background, several at once (almash REQ-112, Dec 25 2026). See docs/changes/0128_uploads.md
 -- Uploads sent in the background (kit uploads): what was already stored for a key the device made, so a retry stores nothing
 -- twice. After platform. One table behind the server role; storeOnce in @almash/kit/uploads/server calls the functions.
 --   upload_claim(owner, place, key)          {"state":"new","try":n}, {"state":"busy"} or {"state":"done","answer":{...}}
@@ -56,4 +56,4 @@ select pg_temp.patch_fn('app.artwork_add(jsonb,uuid,uuid,text)'::regprocedure, $
 $o$, $n$  if p_staff is null and not exists (select 1 from app.artwork_file f where f.booking_id = b.id and f.id <> v_id and f.by_staff is null and f.created_at > now() - interval '10 minutes') then
 $n$);
 
-update app.schema_marker set version = 127, applied_at = now();
+update app.schema_marker set version = 128, applied_at = now();

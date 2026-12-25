@@ -1,4 +1,4 @@
--- Files sent in the background (0127): one key is stored once for one person, and a pick of several files is one alert.
+-- Files sent in the background (0128): one key is stored once for one person, and a pick of several files is one alert.
 select test.suite('99_zz_uploads');
 \set key 0f8fad5b-d9cb-469f-a165-70867728950e
 select test.eq('the first try stores', app.upload_claim('person-a', 'artwork', :'key') ->> 'state', 'new');

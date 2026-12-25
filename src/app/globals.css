@@ -367,7 +367,7 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
 
 /* The kit's guide, academy and deck screens colour links and buttons with --accent and --accent-fg. Here --accent is the
    pale brand tint (a background), so those screens get the text shade instead: links read at 4.5:1 on cream and white. */
-.lr, .gd { --accent: var(--brand-dark); --accent-fg: #ffffff; }
+.lr, .gd, .lens { --accent: var(--brand-dark); --accent-fg: #ffffff; }
 
 /* The Live map (kit live-map) on the Visitors page, in the brand's black and blue. */
 .lm { --lm-accent: var(--black); --lm-line: var(--border-color); --lm-visitor: var(--brand-dark); }

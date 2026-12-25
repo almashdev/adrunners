@@ -9,6 +9,11 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Advertisers do the same from their account. Several files from one pick give one alert, not one a file.',
       'Admins: an area map is still one file, and it sends in the background too.'
     ] },
+  { release: 'p2026-12-25-plain-words', date: '2026-12-25', summary: 'A visitor who asks for a person waits for you again.',
+    items: [
+      'When a visitor asks for a person after an automatic answer, the chat waits for staff again. A To do opens after ten minutes.',
+      'Recent changes in Settings now read as sentences, such as "Closed a To do".'
+    ] },
   { release: 'p2026-12-25-chat-seen', date: '2026-12-25', summary: 'Numbers go away once somebody opened the thing.',
     items: [
       'A live chat that one of you opened no longer counts for the others. It counts again when the visitor writes.',

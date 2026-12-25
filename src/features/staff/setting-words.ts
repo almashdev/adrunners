@@ -136,13 +136,37 @@ export function readWords(key: string, raw: string): { value: unknown } | { erro
   }
 }
 
+/** An action name ends in what was done (todo_close): the word for it, before the thing it was done to. */
+const DID: Record<string, string> = {
+  act: 'Worked on', add: 'Added', approve: 'Approved', ask: 'Asked for', block: 'Blocked or unblocked', book: 'Booked', cancel: 'Cancelled', clear: 'Took down', close: 'Closed', connect: 'Connected',
+  copy: 'Copied', decide: 'Decided on', delete: 'Deleted', disconnect: 'Disconnected', hold: 'Held back', image: 'Changed the picture of', link: 'Made a link for', manual: 'Recorded', merge: 'Merged',
+  move: 'Moved', new: 'Started', note: 'Wrote a note on', paid: 'Marked as paid:', prepare: 'Prepared', publish: 'Published', quote: 'Quoted', read: 'Read', release: 'Released', remind: 'Sent a reminder about',
+  remove: 'Removed', resolve: 'Closed', retry: 'Tried again:', review: 'Checked', save: 'Saved', send: 'Sent', sent: 'Marked as sent:', set: 'Changed', skip: 'Skipped', status: 'Changed the status of',
+  take: 'Took', takedown: 'Took down', verify: 'Confirmed',
+}
+/** Things the code names in its own way. */
+const THING: Record<string, string> = {
+  advertiser: 'an advertiser', artwork: 'artwork', bank_lines: 'bank lines', change: 'an asked change', data_check: 'a detail to fix', etransfer: 'an e-Transfer', fee_evidence: 'the evidence of a fee',
+  gsc: 'Search Console', landing: 'a campaign page', lens_settings: 'the page recording settings', page: 'a sales page', payment: 'a payment by hand', phone: 'a call', place: 'a neighbourhood', print_line: 'a line of a print order', promo: 'a promo code',
+  release_seen: "What's new", sign_doc: 'a document to sign', social: 'a post', supplier: 'a print partner', supplier_bill: "a print partner's bill", terms: 'the terms', text: 'a text', thread: 'a conversation', todo: 'a To do', tracking: 'the scan counts', waitlist: 'somebody from a waitlist',
+}
+/** Names that do not read as "did a thing". */
+const SAID: Record<string, string> = {
+  bug_report: 'Reported a problem', data_check_answer: 'Answered a detail to fix', data_check_remind_undo: 'Took back a reminder', distributor_bank_verify: "Confirmed a distributor's bank details", distributor_link: 'Made a private link for a distributor', lead_email: 'Emailed a lead', ledger_entry: 'Added a line in Accounting', ledger_period: 'Closed or opened a month in Accounting', notify_save: 'Changed their alert choices',
+  page_domain: 'Changed the address of a sales page', page_plan: 'Changed the plan of a sales page', page_settings: 'Changed the settings of sales pages', payout_switch: 'Switched payouts on or off', payout_airwallex_checked: 'Checked a payout at Airwallex', plan_grant: 'Gave a page plan', plan_grant_end: 'Ended a given page plan',
+  release_seen_mark: "Read What's new", referral_booking_credit: 'Credited a booking to a referral partner', route_photo_share: 'Showed or hid a route photo', scan_link: 'Opened a counted code', staff_active: "Changed a staff member's access", terms_accept: 'Accepted the staff terms', tip_no_distributor: 'Set a tip that has no distributor', tip_staff_paid: 'Marked as paid: a tip',
+  sign_in: 'Signed in', staff_app_sign_in: 'Signed in to the app', staff_app_sign_out: 'Signed out of the app', staff_app_sign_in_refused: 'Was refused in the app', view_as_advertiser: 'Looked at the site as an advertiser', web_push: 'Changed alerts on this browser',
+}
+
 /** One audit line in plain words: what was done, without ids or the name of the door it went through. */
 export function auditWords(action: string, subject: string | null): string {
-  const said = (s: string): string => s.replace(/[._]/g, ' ').trim();
+  const spaced = (s: string): string => s.replace(/[._]/g, ' ').trim();
   const isId = subject !== null && (/^[0-9a-f-]{36}$/i.test(subject) || /^\d+$/.test(subject));
-  const thing = subject && !isId ? said(subject) : '';
-  const words = action.endsWith('_do') && thing ? thing : [said(action), thing].filter(Boolean).join(', ');
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  const byDoor = action.endsWith('_do') && !!subject && !isId, name = (byDoor ? subject : action).replace(/\./g, '_');
+  const cut = name.lastIndexOf('_'), did = DID[name.slice(cut + 1)], key = name.slice(0, cut), noun = spaced(key);
+  const words = SAID[name] ?? (cut > 0 && did ? `${did} ${THING[key] ?? `${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun}`}` : spaced(name));
+  const about = !byDoor && subject && !isId && !SAID[name] ? `, ${spaced(subject)}` : '';
+  return words.charAt(0).toUpperCase() + words.slice(1) + about;
 }
 
 /** Who did it: an investor signs in by a link, and the log keeps only an id for them. */
