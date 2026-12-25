@@ -156,7 +156,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 3. On the route you can add a map (PNG, JPEG or PDF). A distributor needs an email address before you can offer them a route.
 4. The distributor gets an email with their own private page. They accept or give the route back with a reason. A route given back is unassigned again and Operations gets an alert.
 5. While they work you see the photos arrive with their time and place, and their notes, such as a dog or a no flyers sign.
-6. When the route is finished it shows under **Waiting for review**. Look at the photos, the dots and the doors. Press **Confirm the route**, or **Send it back** with what is missing.
+6. When the route is finished it shows under **Waiting for review**. Look at the photos, the dots and the doors. Press **Confirm the route**, or **Send it back** with what is missing. The person who gave out the route, or changed its number of doors, cannot confirm it: someone else in Operations or an Admin does.
 7. **Show to advertisers** on a photo puts it on the delivery proof of every advertiser on that run. No photo is shown until you pick it.
 
 > Good to know: Finishing a route records the drop for the distributor's pay. Confirming the route confirms that drop: do not type it again under Distributors.

@@ -12,6 +12,7 @@ export async function pageRoute(host: string | null, via: string | null = null, 
   const key = `${host ?? ''}|${via ?? ''}`, hit = seen.get(key);
   if (hit && now - hit.at < KEEP) return hit.v;
   const v = await rpc<PageRoute>('page_route', { p_host: host, p_via: via });
+  if (via && !v.via) return v;   // a page published a moment ago counts at once
   if (seen.size >= MOST) seen.clear();
   seen.set(key, { at: now, v });
   return v;

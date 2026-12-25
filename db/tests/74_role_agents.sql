@@ -164,9 +164,17 @@ select pg_temp.call('admin', id, 'reviews', '{}') from a_id;
 select test.eq('it previews showing a review', (select pg_temp.call('admin', id, 'review_show', jsonb_build_object('id', pg_temp.i('a00d'), 'status', 'published')) ->> 'preview' from a_id), 'true');
 select test.eq('it can never do it', (select pg_temp.call('admin', id, 'review_show', jsonb_build_object('id', pg_temp.i('a00d'), 'status', 'published'), true) ->> 'message' from a_id), 'This agent can only preview. Hand back with the preview, so a person does it.');
 select test.eq('the review stays private', (select status from app.review where id = pg_temp.i('a00d')), 'private');
-insert into app.todo (id, title, kind, role, source) values (pg_temp.i('a00e'), 'Pay a distributor', 'distributor_payout', 'admin', 'auto'), (pg_temp.i('a00f'), 'Add money to the wallet', 'manual', null, 'payout_wallet');
-select test.ok('a To do about a payout is closed by a person', (select pg_temp.call('admin', id, 'todo_close', jsonb_build_object('id', pg_temp.i('a00e'))) ->> 'message' like 'A person closes this%' and pg_temp.call('admin', id, 'todo_close', jsonb_build_object('id', pg_temp.i('a00f'))) ->> 'message' like 'This To do is about money%' from a_id));
-delete from app.todo where id in (pg_temp.i('a00e'), pg_temp.i('a00f'));
+-- money To dos: the engine refuses those named after a payout, refund or deposit (by kind or source), our own guard the rest; between them, all
+create temp table money_todo as select k.*, gen_random_uuid() as id from (values ('distributor_payout', 'auto', 'engine'), ('referral_payout', 'auto', 'engine'), ('payout_bank', 'auto', 'engine'), ('cancel_refund', 'auto', 'engine'),
+  ('manual', 'payout_wallet', 'engine'), ('dispute', 'auto', 'own'), ('balance_overdue', 'auto', 'own'), ('paid_not_booked', 'auto', 'own')) k (kind, source, guard);
+insert into app.todo (id, title, kind, role, source) select id, 'Money: ' || kind, kind, 'admin', source from money_todo;
+select test.eq('a To do about ' || m.kind || ' (' || m.source || ') is closed by a person', case when x.msg like 'This To do is about money%' then 'engine' when x.msg like 'A person closes this%' then 'own' else x.msg end, m.guard)
+  from money_todo m, a_id, lateral (select pg_temp.call('admin', a_id.id, 'todo_close', jsonb_build_object('id', m.id)) ->> 'message' as msg) x;
+select test.eq('and stays open', (select count(*)::int from app.todo t join money_todo m on m.id = t.id where t.done_at is null), 8);
+delete from app.todo where id in (select id from money_todo);
+insert into app.todo (id, title, kind, role, source) values (pg_temp.i('a00f'), 'Call the printer', 'manual', null, 'staff');
+select test.eq('another To do passes both guards', (select pg_temp.call('admin', id, 'todo_close', jsonb_build_object('id', pg_temp.i('a00f'))) ->> 'preview' from a_id), 'true');
+delete from app.todo where id = pg_temp.i('a00f');
 select pg_temp.op('admin', 'finish', jsonb_build_object('id', id, 'result', 'hand_back', 'summary', 'One review can be shown.')) from a_id;
 select test.ok('an Admin gets the To do', exists (select 1 from app.todo where source = 'agent_handback:admin:daily' and role = 'admin' and url = '/staff/agents' and done_at is null));
 

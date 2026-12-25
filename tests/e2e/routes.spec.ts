@@ -118,6 +118,12 @@ test('a route from the office to the door and back to the advertiser', async ({ 
   await page.reload();
   await page.getByTestId('photo-grid').getByRole('button', { name: 'Show to advertisers' }).first().click();
   await expect(page.getByRole('button', { name: 'Shown: hide it' })).toHaveCount(1);
+  // who gave the route out cannot also confirm it for pay: an Admin does
+  await page.getByRole('button', { name: 'Confirm the route', exact: true }).click();
+  await expect(page.getByText(/You gave out this route/)).toBeVisible();
+  const here = page.url();
+  await staffSignIn(page, 'admin');
+  await page.goto(here);
   await save(page, 'Confirm the route', status, 'approved');
   expect(sql(`select status || ':' || doors || ':' || amount_cents from app.distributor_drop where id = (select drop_id from app.route where id = '${id}')`)).toBe('confirmed:290:2030');
   await page.goto(`/my-request/${token}`);
