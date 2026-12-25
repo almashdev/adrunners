@@ -1,3 +1,5 @@
+import type { Site } from '@/emails/catalogue';
+
 // The shape of app.site_data(): what the public site reads in one call.
 export interface SiteRun { id: string; run_date: string; capacity: number; open_slots: number; taken: string[] }
 export interface SiteArea {
@@ -15,6 +17,8 @@ export interface SiteData {
   rates: Array<{ kind: string; key: string; value: number }>;
 }
 export const setting = (s: SiteData, key: string): string => String(s.settings[key] ?? '');
+/** What every email says about us. prefsUrl is the reader's own link to their email choices. */
+export const emailSite = (s: SiteData, prefsUrl?: string): Site => ({ origin: setting(s, 'site_origin'), supportEmail: setting(s, 'support_email'), phone: setting(s, 'phone') || undefined, mailAddress: setting(s, 'mail_address') || undefined, prefsUrl });
 /** Our own web address (app.own_address, 0112), or null while it is being set up. Every link, code and card we hand out for people
  *  to share starts here: without it they show ADDRESS_SOON instead. */
 export const ownAddress = (s: SiteData): string | null => setting(s, 'own_address') || null;

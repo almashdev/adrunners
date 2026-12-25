@@ -1,7 +1,7 @@
 import 'server-only';
 import { buildEmail, isEmailCode } from '@/emails/catalogue';
 import { dollarsCents } from '@/lib/money';
-import { setting } from '@/lib/site-types';
+import { emailSite, setting } from '@/lib/site-types';
 import { rpc } from './db';
 import { siteData } from './site';
 
@@ -16,7 +16,7 @@ export async function sendLedgerNotices(): Promise<{ posted: number; failed: num
   if (!r.notices.length) return { posted: r.posted, failed: r.failed, sent: 0 };
   const site = await siteData();
   const origin = setting(site, 'site_origin');
-  const brand = { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined };
+  const brand = emailSite(site);
   let sent = 0;
   for (const n of r.notices) {
     if (n.code !== 'staff_ledger_statement' || !isEmailCode(n.code)) continue;

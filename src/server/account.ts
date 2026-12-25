@@ -6,7 +6,7 @@ import { cache } from 'react';
 import type { AuthSession } from '@/integrations/auth';
 import { buildEmail, type EmailCode } from '@/emails/catalogue';
 import { env } from '@/lib/env';
-import { setting } from '@/lib/site-types';
+import { emailSite, setting } from '@/lib/site-types';
 import { rpc } from './db';
 import { constantTimeEqual } from './request';
 import { siteData } from './site';
@@ -64,7 +64,7 @@ export async function requireAccount(next = '/account'): Promise<Account> {
 
 export async function queueAccountEmail(code: EmailCode, to: string, vars: Record<string, string | undefined>, dedupe: string): Promise<void> {
   const site = await siteData();
-  const mail = buildEmail(code, vars, { origin: setting(site, 'site_origin'), supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined });
+  const mail = buildEmail(code, vars, emailSite(site));
   await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
 }
 

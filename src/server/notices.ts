@@ -1,7 +1,7 @@
 import 'server-only';
 import { buildEmail, isEmailCode, URGENT_TEXT } from '@/emails/catalogue';
 import { dollarsCents } from '@/lib/money';
-import { setting } from '@/lib/site-types';
+import { emailSite, setting } from '@/lib/site-types';
 import { rpc } from './db';
 import { siteData } from './site';
 
@@ -59,7 +59,7 @@ export async function sendNotices(): Promise<{ sent: number; texts: number }> {
   if (!due.length) return { sent: 0, texts: 0 };
   const site = await siteData();
   const origin = setting(site, 'site_origin');
-  const brand = { origin, supportEmail: setting(site, 'support_email'), phone: setting(site, 'phone') || undefined };
+  const brand = emailSite(site);
   const done: Array<{ id: string; text: string | null }> = [];
   for (const n of due) {
     if (!isEmailCode(n.code)) { done.push({ id: n.id, text: null }); continue; }

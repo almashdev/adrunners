@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
 import { BRAND, esc, renderEmail, safeUrl } from '@/emails/theme';
+import { emailSite } from '@/lib/site-types';
 import { privateName } from '@almash/kit/seo';
 
 const site = { origin: 'https://adrunners.ca', supportEmail: 'sales@adrunners.ca' };
@@ -30,6 +31,16 @@ describe('emails: every template in the AdRunners theme', () => {
     expect(m.text).toMatch(/You get this /);
     expect(m.html).toContain('prefers-color-scheme:dark');
     if (CATALOGUE[code].category === 'staff') expect(m.html).toContain('/staff/notifications');
+  });
+  it('our mailing address stands at the foot for everyone outside the team, and the line is left out while it is empty (REQ-130)', () => {
+    const at = '1 Sample Street, Toronto, ON';
+    for (const c of codes) {
+      const m = buildEmail(c, CATALOGUE[c].sample, { ...site, mailAddress: at });
+      const staff = CATALOGUE[c].category === 'staff';
+      expect(m.html.includes(`AdRunners, ${at}`), c).toBe(!staff); expect(m.text.includes(`AdRunners, ${at}`), c).toBe(!staff);
+    }
+    const data = (v: string) => emailSite({ settings: { site_origin: 'https://adrunners.ca', mail_address: v } } as never);
+    expect(data('').mailAddress).toBeUndefined(); expect(data(at).mailAddress).toBe(at);
   });
   it('says the truth about money after a cancellation', () => {
     const c = (paid?: string, refund?: string) => buildEmail('advertiser_cancellation_confirmed', { number: 'AR-1', paid, refund, url: 'https://adrunners.ca/request' }, site).text;
