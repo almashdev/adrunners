@@ -1,0 +1,6 @@
+{
+  "/own-page/[handle]": "none: the inside of a person's own domain, opened in a browser; in the app the same page is /p/[handle]",
+  "/p/[handle]": "PersonScreen",
+  "/staff/my-page": "StaffMyPage",
+  "/staff/staff-pages": "StaffPages"
+}

@@ -35,7 +35,7 @@ export interface MyRequest { tip?: TipOffer | null; id: string; number: string; 
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
 export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
-export interface PayView { tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
+export interface PayView { plan?: boolean; title?: string; tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
   mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null }
 export interface ReviewView { number: string; area: string | null; run_date: string | null; delivered: boolean; rating: number | null; body: string | null; public_url: string | null }
 export interface NotifyView { profile: { cadence: 'instant' | 'daily' | 'weekly'; quiet_on: boolean; quiet_from: number; quiet_until: number };

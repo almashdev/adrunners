@@ -54,7 +54,7 @@ do $$ declare r record; ro text; st text; begin
     end loop;
   end loop; end $$;
 select test.ok('the list has every action', (select count(distinct call || name) from mx) > 100);
-select test.eq('an administrator reaches everything', (select string_agg(name, ',' order by name) from mx where role = 'admin' and not let_in and name <> 'lead_take'), null); -- lead_take answers so for a lead that is not there
+select test.eq('an administrator reaches everything', (select string_agg(name, ',' order by name) from mx where role = 'admin' and not let_in and name not in ('lead_take', 'my_page', 'page_save', 'page_publish', 'page_domain', 'page_plan')), null); -- lead_take answers so for a lead that is not there; a page of one's own comes with the Sales role (0086)
 select test.eq('no other role reaches an Admin action', (select string_agg(role || ':' || name, ',') from mx where call like 'admin\_%' and role <> 'admin' and let_in), null);
 select test.eq('Operations actions are for Operations and Admin', (select string_agg(role || ':' || name, ',') from mx where call like 'ops\_%' and role in ('finance', 'sales') and let_in), null);
 select test.eq('Sales and Operations reach no action that moves or matches money', (select string_agg(role || ':' || name, ',') from mx where role in ('sales', 'ops') and let_in

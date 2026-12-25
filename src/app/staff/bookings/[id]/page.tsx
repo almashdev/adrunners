@@ -25,7 +25,7 @@ interface Booking { referral: { id: string; business_name: string; code: string;
   area_id?: string | null; area: string | null; run_status: string | null; artwork_due: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
-  assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
+  via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
@@ -68,6 +68,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               <div className="flex flex-wrap gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet />)}</div>)}
           </Panel>
           {staff.role === 'admin' && <Salesperson id={b.id} now={b.assignee_staff_id} sellers={b.sellers} />}
+          {b.via_page && <Panel title="Came through a staff page"><p className="text-sm text-black" data-testid="via-page">/p/{b.via_page}{b.salesperson ? `. Salesperson: ${b.salesperson}.` : ''}</p></Panel>}
     </>,
     money: <>
           {['requested', 'quoted'].includes(b.status) && staff.role !== 'finance' && (

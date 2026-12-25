@@ -172,6 +172,15 @@ export const FUNCTIONS = {
   outbox_due: { p_limit: 'integer' },
   outbox_result: { p: 'jsonb' },
   outcome_set: { p_token: 'text', p: 'jsonb' },
+  page_domain_result: { p: 'jsonb' },
+  page_domains_due: {  },
+  page_host_allowed: { p_host: 'text' },
+  page_lead: { p: 'jsonb' },
+  page_lead_to: { p_lead: 'uuid' },
+  page_live_paths: {  },
+  page_plans_check: {  },
+  page_public: { p: 'jsonb' },
+  page_route: { p_host: 'text' },
   pay_begin: { p: 'jsonb' },
   pay_view: { p_token_sha256: 'text' },
   payment_customer_set: { p_party: 'uuid', p_customer: 'text' },
@@ -210,6 +219,14 @@ export const FUNCTIONS = {
   phone_event: { p: 'jsonb' },
   phone_keyword: { p_phone: 'text', p_stop: 'boolean' },
   phone_thread_for: { p_phone: 'text' },
+  plan_mails_due: { p_limit: 'integer' },
+  plan_mails_sent: { p_ids: 'bigint[]' },
+  plan_pay_view: { p_token_sha256: 'text' },
+  plan_renew_claim: { p_limit: 'integer' },
+  plan_renew_result: { p: 'jsonb' },
+  plan_settle: { p_number: 'text' },
+  plan_start: { p: 'jsonb' },
+  plan_sweep: {  },
   print_job_act: { p_token: 'text', p: 'jsonb' },
   print_job_file: { p_token: 'text', p_id: 'uuid' },
   print_job_view: { p_token: 'text' },
@@ -454,6 +471,15 @@ export interface FnArgs {
   outbox_due: { p_limit?: number | null };
   outbox_result: { p: Json };
   outcome_set: { p_token: string; p: Json };
+  page_domain_result: { p: Json };
+  page_domains_due: {  };
+  page_host_allowed: { p_host: string };
+  page_lead: { p: Json };
+  page_lead_to: { p_lead: string };
+  page_live_paths: {  };
+  page_plans_check: {  };
+  page_public: { p: Json };
+  page_route: { p_host?: string | null };
   pay_begin: { p: Json };
   pay_view: { p_token_sha256: string };
   payment_customer_set: { p_party: string; p_customer: string };
@@ -492,6 +518,14 @@ export interface FnArgs {
   phone_event: { p: Json };
   phone_keyword: { p_phone: string; p_stop: boolean };
   phone_thread_for: { p_phone: string };
+  plan_mails_due: { p_limit?: number | null };
+  plan_mails_sent: { p_ids: unknown };
+  plan_pay_view: { p_token_sha256: string };
+  plan_renew_claim: { p_limit?: number | null };
+  plan_renew_result: { p: Json };
+  plan_settle: { p_number: string };
+  plan_start: { p: Json };
+  plan_sweep: {  };
   print_job_act: { p_token: string; p: Json };
   print_job_file: { p_token: string; p_id: string };
   print_job_view: { p_token: string };
@@ -734,6 +768,15 @@ export interface FnReturns {
   outbox_due: Json;
   outbox_result: number;
   outcome_set: Json;
+  page_domain_result: null;
+  page_domains_due: Json;
+  page_host_allowed: boolean;
+  page_lead: Json;
+  page_lead_to: Json;
+  page_live_paths: Json;
+  page_plans_check: number;
+  page_public: Json;
+  page_route: Json;
   pay_begin: Json;
   pay_view: Json;
   payment_customer_set: null;
@@ -772,6 +815,14 @@ export interface FnReturns {
   phone_event: Json;
   phone_keyword: null;
   phone_thread_for: string;
+  plan_mails_due: Json;
+  plan_mails_sent: null;
+  plan_pay_view: Json;
+  plan_renew_claim: Json;
+  plan_renew_result: Json;
+  plan_settle: Json;
+  plan_start: Json;
+  plan_sweep: Json;
   print_job_act: Json;
   print_job_file: Json;
   print_job_view: Json;
@@ -973,12 +1024,17 @@ export interface Tables {
   payout_bank: { id: string; created_at: string; party_id: string; account_holder: string; institution_no: string; transit_no: string; account_no: string; account_last4: string; beneficiary_id: string | null; is_current: boolean; verified_at: string | null; verified_by: string | null };
   payout_switch: { one: boolean; on_: boolean };
   pdf_job: { id: string; created_at: string; kind: string; ref: string; payload: Json; status: string; attempts: number; run_after: string; claimed_at: string | null; done_at: string | null; document_id: string | null; error: string | null };
+  personal_page: { id: string; subject: string; kind: string; handle: string; name: string; headline: string | null; bio: string | null; photo_key: string | null; items: string[]; status: string; taken_down_at: string | null; taken_down_reason: string | null; custom_domain: string | null; domain_token: string | null; domain_verified_at: string | null; domain_checked_at: string | null; created_at: string; updated_at: string };
   phone_call: { id: string; thread_id: string; direction: string; line: string | null; started_at: string; answered_at: string | null; ended_at: string | null; missed: boolean; answered_by: string | null; matched_brand: string | null; followup_sent_at: string | null };
   phone_message: { id: string; thread_id: string; direction: string; at: string; body: string; sent_by: string | null; kind: string };
   phone_note: { id: string; thread_id: string; brand_id: string | null; body: string; author: string | null; from_call: string | null; at: string };
   phone_thread: { id: string; phone: string; person_id: string | null; matched_brands: string[]; tagged_brand: string | null; last_at: string; unread: number; marketing_opt_out: boolean; opted_out_at: string | null };
   place: { slug: string; name: string; official_name: string; province: string; tier: string; parent_slug: string | null; area: string; csd_type: string; population: number | null; lat: number | null; lng: number | null; updated_at: string; facts_source: string | null };
   place_area: { place_slug: string; area_id: string };
+  plan_charge: { id: string; subscription_id: string; period_no: number; number: string; amount_cents: number; status: string; attempt: number; period_start: string | null; period_end: string | null; payment_id: string | null; paid_at: string | null; link_until: string | null; doubt_since: string | null; last_error: string | null; created_at: string };
+  plan_event: { id: number; at: string; subscription_id: string; kind: string; dedupe: string; data: Json; mailed_at: string | null };
+  plan_setting: { one: boolean; value: Json; updated_at: string; updated_by: string | null };
+  plan_subscription: { id: string; subject: string; family: string; plan: string; source: string; status: string; party_id: string | null; email: string | null; name: string | null; price_cents: number; currency: string; period: string; anchor: string | null; anchor_no: number; periods: number; period_end: string | null; cancel_at_period_end: boolean; failed_at: string | null; grace_until: string | null; next_try_at: string | null; claimed_at: string | null; granted_by: string | null; note: string | null; created_at: string; updated_at: string; ended_at: string | null; end_reason: string | null };
   print_order: { id: string; number: string; created_at: string; updated_at: string; run_id: string; supplier_id: string; status: string; paper: string | null; due_on: string; deliver_to: string | null; note: string | null; link_hashes: string[]; cost_cents: number | null; ready_on: string | null; printer_note: string | null; agreed_at: string | null; tracking: string | null; photo_key: string | null; sent_at: string | null; accepted_at: string | null; printed_at: string | null; shipped_at: string | null; received_at: string | null; cancelled_at: string | null; cancel_reason: string | null; late_alerted_at: string | null; created_by: string | null };
   print_order_line: { id: string; order_id: string; booking_id: string; label: string; size: string | null; sides: string | null; colour: string | null; paper: string | null; quantity: number; file_id: string | null };
   promo_code: { id: string; code: string; label: string; percent_bp: number | null; amount_cents: number | null; starts_at: string; ends_at: string | null; max_uses: number | null; first_run_only: boolean; advertiser_id: string | null; source: string; active: boolean; remind: boolean; reminded_3d_at: string | null; reminded_1d_at: string | null; created_by: string | null; created_at: string };
@@ -1010,7 +1066,7 @@ export interface Tables {
   sign_request: { id: string; created_at: string; created_by: string | null; token_sha256: string; agreement_version_id: string; subject: string; party_id: string | null; signer_name: string; signer_email: string | null; fields: Json; content_sha256: string; status: string; expires_at: string; opened_at: string | null; closed_at: string | null; closed_reason: string | null; document_id: string | null };
   signature: { id: string; sign_request_id: string; signed_at: string; method: string; signed_name: string; drawn_key: string | null; consent_text: string; content_sha256: string; ip: string | null; user_agent: string | null; previous_sha256: string | null; evidence_sha256: string };
   site_error: { id: number; at: string; kind: string; path: string; message: string; digest: string | null; signature: string };
-  slot_booking: { id: string; number: string; public_token: string; advertiser_id: string; lead_id: string | null; area_id: string | null; run_id: string | null; slot_type_id: string; industry_id: string | null; status: string; service: string | null; quantity: number | null; config: Json; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; assignee_staff_id: string | null; created_at: string; updated_at: string; quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; quote_reminded_at: string | null; terms_version: string | null; terms_accepted_at: string | null; paid_at: string | null; payment_id: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; artwork_reminded_at: string | null; campaign_id: string | null; copied_from: string | null; base_cents: number | null; bundle_cents: number; late_cents: number; promo_id: string | null; promo_cents: number; terms_sign_id: string | null; balance_chased_at: string | null; referral_partner_id: string | null; reward_cents: number; reward_bp: number };
+  slot_booking: { id: string; number: string; public_token: string; advertiser_id: string; lead_id: string | null; area_id: string | null; run_id: string | null; slot_type_id: string; industry_id: string | null; status: string; service: string | null; quantity: number | null; config: Json; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; assignee_staff_id: string | null; created_at: string; updated_at: string; quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; quote_reminded_at: string | null; terms_version: string | null; terms_accepted_at: string | null; paid_at: string | null; payment_id: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; artwork_reminded_at: string | null; campaign_id: string | null; copied_from: string | null; base_cents: number | null; bundle_cents: number; late_cents: number; promo_id: string | null; promo_cents: number; terms_sign_id: string | null; balance_chased_at: string | null; referral_partner_id: string | null; reward_cents: number; reward_bp: number; via_page: string | null };
   slot_type: { id: string; name: string; active: boolean; sort: number };
   social_plan_post: { id: string; month: string; channel: string; day: string; post_time: unknown; seed: number; pillar: string; format: string; caption: string; path: string | null; status: string; decided_by: string | null; decided_at: string | null; posted_at: string | null; posted_url: string | null; created_at: string; note: string | null };
   social_post: { id: string; month: string; channel: string; day: string; pillar: string; caption: string; status: string; note: string | null; decided_by: string | null; decided_at: string | null; posted_at: string | null; created_at: string };

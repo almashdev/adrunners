@@ -1,4 +1,5 @@
 import { airwallexWebhook, paymentEventCalls, settlePayLink } from '@almash/kit/payments';
+import { planPaid } from '@almash/kit/plans/run';
 import type { FnName } from '@/lib/db/types';
 import { airwallexOnly, payDb, payments } from '@/integrations/payments';
 import { rpc } from '@/server/db';
@@ -32,6 +33,7 @@ export async function POST(req: Request): Promise<Response> {
       const link = o.metadata?.payment_request_id;
       if (link && /^[0-9a-f-]{36}$/.test(link) && ['payment_intent.amount_capturable_updated', 'payment_intent.succeeded'].includes(w.event.type)) {
         await settlePayLink(a, payDb, { id: link, kind: 'charge', intent_id: o.id });
+        await planPaid(payDb, o.metadata?.reference ?? '');
       }
     }
   } catch {

@@ -349,7 +349,7 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!isLinkToken(t) || !PAY_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
       const f = await payLinkFacts(payDb, t);
       if (!f) return ctx.fail(NO_PAGE, 'not_found', 404);
-      const v = await rpc<{ number: string; reference?: string; tip?: boolean; held?: boolean; paid_before_cents?: number; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) });
+      const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; paid_before_cents?: number; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
       if (!v) return ctx.fail(NO_PAGE, 'not_found', 404);
       let setup: ReturnType<typeof payments> | null = null;
       try { setup = payments(); } catch { setup = null; }
@@ -359,7 +359,7 @@ export const accountModule: MobileModule = async (ctx) => {
       let transfer: { steps: string[] | null; email: string; reference: string } | null = null;
       if (mode === 'unavailable') {
         if (setup?.provider === 'airwallex' && intent?.clientSecret) { card = readDropInToken(intent.clientSecret); if (card) mode = 'card'; }
-        else if (!setup || setup.provider === 'off') {
+        else if (!v.plan && (!setup || setup.provider === 'off')) {
           const site = await siteData();
           const steps = eTransferSteps({ email: setting(site, 'etransfer_email'), reference: v.reference ?? v.number, amountCents: v.total_cents });
           mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: setting(site, 'support_email'), reference: v.reference ?? v.number };

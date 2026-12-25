@@ -22,6 +22,7 @@ import { sendNotifyDigests } from './choices';
 import { sendDraftReminders } from './request-draft';
 import { runNotes } from './notes';
 import { waitlistTick } from './waitlist';
+import { domainsTick, plansTick } from './staff-pages';
 
 // The one minute endpoint (kit platform tick). The server's scheduler calls it every minute with the shared secret.
 // Times are Toronto time (src/lib/toronto.ts).
@@ -30,6 +31,9 @@ const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'waitlist', every: 1, run: () => waitlistTick() },
+  // staff pages (0086): plan renewals, ends and their emails; the DNS records of own domains
+  { name: 'page_plans', every: 5, run: () => plansTick() },
+  { name: 'page_domains', every: 5, run: () => domainsTick() },
   { name: 'results', dailyAt: '10:10', run: () => rpc('results_job') },
   { name: 'push', every: 1, run: () => runPush() },
   { name: 'request_drafts', every: 5, run: () => sendDraftReminders() },

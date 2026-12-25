@@ -117,3 +117,9 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/terms
 - /staff/todos
 
+
+## pages (4)
+- /own-page/[handle]
+- /p/[handle]
+- /staff/my-page
+- /staff/staff-pages

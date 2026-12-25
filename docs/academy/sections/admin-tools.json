@@ -95,6 +95,18 @@
           }
         }
       ]
+    },
+    {
+      "title": "Staff pages",
+      "scenes": [
+        {
+          "caption": "Staff pages lists every sales person's public page and plan. Take a page down with a reason, or include Pro at no charge.",
+          "points": [
+            "Switching a person off hides their page at once",
+            "A new price is for new plans only"
+          ]
+        }
+      ]
     }
   ],
   "questions": [

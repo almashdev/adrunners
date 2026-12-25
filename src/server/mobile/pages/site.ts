@@ -19,6 +19,7 @@ import { FAQ } from '@/lib/faq';
 import { dollarsCents } from '@/lib/money';
 import { calcDistPrice, calcPrintPrice, rateCard } from '@/lib/pricing';
 import { phoneDigits, setting, type SiteData } from '@/lib/site-types';
+import { livePages, type LivePage } from '@/server/staff-pages';
 import { guideBlocks } from './guide-html';
 import { registerPage } from './registry';
 
@@ -187,7 +188,7 @@ export function guidePage(g: GuideData, site: SiteData): ViewDoc {
   ], site);
 }
 
-export function contactPage(site: SiteData): ViewDoc {
+export function contactPage(site: SiteData, people: Pick<LivePage, 'handle' | 'name' | 'headline'>[] = []): ViewDoc {
   const details = [
     ...(phoneDigits(site) ? [{ label: setting(site, 'phone'), href: `tel:${phoneDigits(site)}`, detail: 'Phone' }] : []),
     { label: setting(site, 'support_email'), href: `mailto:${setting(site, 'support_email')}`, detail: 'Email' },
@@ -198,6 +199,7 @@ export function contactPage(site: SiteData): ViewDoc {
     section(CONTACT_COPY.tag, CONTACT_COPY.title, CONTACT_COPY.lead),
     h3(CONTACT_COPY.expectTitle), bullets(CONTACT_COPY.expect, 'checks'),
     links(details), custom('contact', { extended: true }),
+    ...(people.length ? [section('Our people', 'Write to one of us'), links(people.slice(0, 60).map((x) => ({ label: x.name, href: `/p/${x.handle}`, detail: x.headline ?? 'Sales' })))] : []),
   ], site);
 }
 
@@ -247,7 +249,7 @@ registerPage('/pricing', async () => pricingPage(await site()));
 registerPage('/bundles', async () => bundlesPage(await site()));
 registerPage('/partners', async () => partnersPage(await site()));
 registerPage('/faq', async () => faqPage(await site()));
-registerPage('/contact', async () => contactPage(await site()));
+registerPage('/contact', async () => contactPage(await site(), await livePages().catch(() => [])));
 registerPage('/privacy', async () => privacyPage(await site()));
 registerPage('/terms', async () => termsPage(await site()));
 registerPage('/cancellation', async () => cancellationPage(await site()));

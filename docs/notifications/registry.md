@@ -22,6 +22,15 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `account_security_notice` | account | transactional | A password or sign-in detail changes  | yes |
 | `staff_slot_request_new` | staff | staff | A slot request or an estimate is sent from the site | yes |
 | `staff_lead_new` | staff | staff | The contact form is sent | yes |
+| `staff_page_message` | staff | staff | Someone sends the form of a sales person's page; the email goes to that person (0086, src/server/staff-pages.ts) | yes |
+| `staff_plan_started` | staff | staff | A sales person pays the first month of a page plan: the receipt (0086, tick job page_plans) | yes |
+| `staff_plan_renewed` | staff | staff | A page plan renews from the card on file, or an overdue month is paid: the receipt (0086) | yes |
+| `staff_plan_payment_failed` | staff | staff | The card refuses a renewal: the plan stays on for the days of grace (0086) | yes |
+| `staff_plan_last_days` | staff | staff | The days of grace are almost over (0086) | yes |
+| `staff_plan_canceling` | staff | staff | A page plan is set to stop at the end of the paid month: by its owner, or because the person left Sales or is suspended (0086) | yes |
+| `staff_plan_resumed` | staff | staff | A page plan that was set to stop goes on (0086) | yes |
+| `staff_plan_granted` | staff | staff | An Admin includes Pro for a sales person (0086) | yes |
+| `staff_plan_ended` | staff | staff | A page plan ends: the page stays on its free address (0086) | yes |
 | `advertiser_quote_ready` | advertiser | transactional | Staff send the price of a slot request (R2) | yes |
 | `advertiser_quote_reminder` | advertiser | transactional | A quote is close to its pay-by date and is not paid (daily job, once per quote) | yes |
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |

@@ -49,6 +49,16 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 1. People and roles are managed in the Almash hub.
 2. Under **Staff**, **Switch off** ends that person's AdRunners session at once. **Switch on** gives it back.
 
+## Staff pages and plans {#staff-pages}
+> blurb: The public pages of your sales people, and Pro.
+
+1. Open **Staff pages** under **Settings**. Everyone in Sales is listed with their page and plan.
+2. **Take down**: write the reason and press **Take the page down**. The page is gone at once, on its own domain within half a minute, and the person reads your reason. **Allow it again** gives it back as a draft.
+3. **Include Pro** gives a person Pro at no charge, with a last day or without an end. If they pay for Pro now, that plan stops.
+4. Switching a person off, or moving them out of Sales, hides their page at once. A plan they pay for stops at the end of its month.
+5. **Settings** on the same page: pages on or off, Pro on sale or not, its price with HST in it, how many areas and runs a free page shows, how many days a visit counts for a booking, and the addresses and words nobody may use. A new price is for new plans only.
+6. A plan payment that was not needed opens a To-do for Finance. Send it back in Airwallex and record it: AdRunners never sends money by itself.
+
 ## Search pages and places {#seo}
 > blurb: Google Search Console and the places behind the search pages.
 
