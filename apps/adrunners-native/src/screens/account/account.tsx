@@ -27,7 +27,7 @@ function BookingCard({ b, maxMb, reload }: { b: AccountBooking; maxMb: number; r
       </View>
       <View>
       <KV k="Area" v={b.area ?? 'To be confirmed'} /><KV k="Run date" v={b.run_date ? longDate(b.run_date) : 'To be confirmed'} /><KV k="Slot" v={b.slot_type} />
-      <KV k="Artwork" v={ARTWORK_WORDS[b.artwork_status] ?? b.artwork_status} />
+      <KV k={b.own_prints ? 'Pieces' : 'Artwork'} v={b.own_prints ? 'You bring them, printed' : ARTWORK_WORDS[b.artwork_status] ?? b.artwork_status} />
       {b.quote_cents ? <KV k={b.paid_at ? 'Paid' : 'Quote, with HST'} v={money(total)} /> : null}
       {!b.paid_at && b.quote_cents && b.balance_cents < total ? <KV k="Left to pay" v={money(b.balance_cents)} /> : null}
       <KV k="Campaign" v={b.campaign} />
@@ -35,7 +35,7 @@ function BookingCard({ b, maxMb, reload }: { b: AccountBooking; maxMb: number; r
       {b.status === 'quoted' && !b.paid_at ? <Button title={`Pay and book ${b.number}`} onPress={() => go(`/my-request/${b.token}`)} /> : null}
       {b.proof_status === 'sent' ? <View style={{ gap: space.s }}><P>Your proof is ready. Download it below, check it, then answer.</P><ProofAnswer token={b.token} onDone={reload} /></View> : null}
       {b.files.map((f) => <FileButton key={f.id} title={`${f.label || 'Artwork file'} (${fileSize(f.bytes)})`} path={`/artwork/${f.id}/file`} filename={`${b.number}-${f.label || 'artwork'}`} />)}
-      {!['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' ? <ArtworkUpload bookingId={b.id} maxMb={maxMb} onDone={reload} /> : null}
+      {!b.own_prints && !['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' ? <ArtworkUpload bookingId={b.id} maxMb={maxMb} onDone={reload} /> : null}
       <Button kind="quiet" title={`Open request ${b.number}`} onPress={() => go(`/my-request/${b.token}`)} />
       {b.quote_cents ? <FileButton title={b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'} path={`/receipt/${b.number}/file`} filename={`${b.number}.pdf`} /> : null}
     </Section>

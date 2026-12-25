@@ -17,4 +17,19 @@ begin
 end $$;
 select pg_temp.patch_fn('app.seo_page(text, text, text)'::regprocedure, $o$jsonb_build_object('page_slug', pl.slug, 'area_slug', v_area));$o$,
   $n$jsonb_build_object('page_slug', pl.slug, 'area_slug', v_area, 'part', not exists (select 1 from app.place where slug = v_area)));$n$);
+
+--  3. A customer who brings their own pieces (app.own_prints, 0094) has no artwork for us to get: no reminder, no To do and
+--     no count. "Book the next run" keeps the choice, and the customer's pages know it.
+select pg_temp.patch_fn('app.request_again(text)'::regprocedure, $o$'landing_page', b.landing_page,$o$, $n$'landing_page', b.landing_page, 'own_prints', app.own_prints(b),$n$);
+select pg_temp.patch_fn('app.booking_money_public(uuid)'::regprocedure, $o$'proof_note', b.proof_note,$o$, $n$'proof_note', b.proof_note, 'own_prints', app.own_prints(b),$n$);
+select pg_temp.patch_fn('app.account_data(uuid)'::regprocedure, $o$'artwork_status', b.artwork_status,$o$, $n$'artwork_status', b.artwork_status, 'own_prints', app.own_prints(b),$n$);
+select pg_temp.patch_fn('app.staff_bookings(jsonb)'::regprocedure, $o$'artwork_status', b.artwork_status,$o$, $n$'artwork_status', b.artwork_status, 'own_prints', app.own_prints(b),$n$);
+select pg_temp.patch_fn('app.notices_due(integer)'::regprocedure, $o$'proof_note', b.proof_note,$o$, $n$'proof_note', b.proof_note, 'own_prints', b.id is not null and app.own_prints(b),$n$);
+select pg_temp.patch_fn('app.job_booking_followups()'::regprocedure, $o$sb.artwork_status = 'missing' and$o$, $n$sb.artwork_status = 'missing' and not app.own_prints(sb) and$n$);
+select pg_temp.patch_fn('app.slot_booking_todos()'::regprocedure, $o$new.artwork_status = 'missing' then$o$, $n$new.artwork_status = 'missing' and not app.own_prints(new) then$n$);
+select pg_temp.patch_fn('app.slot_booking_guard()'::regprocedure, $o$if new.artwork_status = 'missing' then$o$, $n$if new.artwork_status = 'missing' and not app.own_prints(new) then$n$);
+select pg_temp.patch_fn('app.staff_overview()'::regprocedure, $o$from app.slot_booking where status = 'booked' and artwork_status = 'missing')$o$,
+  $n$from app.slot_booking k where k.status = 'booked' and k.artwork_status = 'missing' and not app.own_prints(k))$n$);
+select pg_temp.patch_fn('app.digest_lines(text)'::regprocedure, $o$from app.slot_booking where status = 'booked' and artwork_status = 'missing')$o$,
+  $n$from app.slot_booking k where k.status = 'booked' and k.artwork_status = 'missing' and not app.own_prints(k))$n$);
 update app.schema_marker set version = 104, applied_at = now();

@@ -185,9 +185,9 @@ export const CATALOGUE = {
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', slot_type: 'Door hanger', paid: '$452.00', artwork_due: 'December 5, 2026', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: `Paid and booked: ${req(v, 'number')}`, preheader: `Your receipt for ${req(v, 'paid')}. Your slot is on the ${req(v, 'area')} run.`, heading: 'You are booked on the run',
       blocks: [{ p: `Thank you, ${first(v)}. Your payment went through and your slot is booked. This email is your receipt.` },
-        rows([['Request', v.number], ['Area', v.area], ['Run date', v.run_date], ['Slot', v.slot_type], ['Paid', v.paid], ['Artwork due', v.artwork_due]]),
-        { p: 'Next: upload your print-ready artwork. We send you a proof to approve before anything is printed.' },
-        { button: { label: 'Upload artwork', url: req(v, 'url') } }] })
+        rows([['Request', v.number], ['Area', v.area], ['Run date', v.run_date], ['Slot', v.slot_type], ['Paid', v.paid], [v.own_prints === 'yes' ? 'Pieces due' : 'Artwork due', v.artwork_due]]),
+        { p: v.own_prints === 'yes' ? 'Next: send us your printed pieces by the date above. Reply to this email and we tell you where to bring them.' : 'Next: upload your print-ready artwork. We send you a proof to approve before anything is printed.' },
+        { button: { label: v.own_prints === 'yes' ? 'Open your request' : 'Upload artwork', url: req(v, 'url') } }] })
   },
   advertiser_payment_failed: {
     trigger: 'A card payment for a quote does not go through (urgent: also a text)', to: 'advertiser', category: 'transactional',

@@ -1,5 +1,7 @@
 # December 25, 2026: the complete AdRunners, website and app
 
+Investor update: The whole product is built and tested: the website, the phone app, the staff portal, and private pages for distributors and printers. It opens to the public when its web address is set.
+
 Not live yet: the site has no domain. Everything below is built, in the website and in the phone app.
 
 **Advertisers**

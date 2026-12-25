@@ -19,7 +19,40 @@
       "title": "Estimates",
       "scenes": [
         {
-          "caption": "An estimate is approximate; the final price is confirmed after the consultation and saved on the booking."
+          "caption": "An estimate is approximate. The final price is the quote you send from the booking."
+        }
+      ]
+    },
+    {
+      "title": "Refunds and closed links",
+      "scenes": [
+        {
+          "caption": "Refund on the booking gives money back. Above the Finance limit it waits for an Admin under Approvals.",
+          "points": [
+            "A cancellation opens a refund To-do with the amount by the terms"
+          ]
+        },
+        {
+          "caption": "Money can arrive on a payment link that was already closed. The money is here, but the slot is not booked.",
+          "points": [
+            "Paid in full: press Book the slot with this money",
+            "Otherwise refund it"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tips",
+      "scenes": [
+        {
+          "caption": "After delivery an advertiser can leave a tip. Half goes to the salesperson, half to the distributor who delivered the run.",
+          "points": [
+            "No HST is added",
+            "The distributor's half joins their next payout"
+          ]
+        },
+        {
+          "caption": "Tips lists what each salesperson is owed. An Admin pays it, then presses Record it as sent."
         }
       ]
     },
@@ -31,19 +64,19 @@
           "visual": {
             "kind": "flow",
             "heading": "A price, step by step",
-            "alt": "Three steps: the site gives an estimate, the consultation confirms it, the price is saved on the booking",
+            "alt": "Three steps: the site gives an estimate, you check it, you send the quote",
             "steps": [
               {
                 "icon": "money",
                 "label": "Estimate on the site"
               },
               {
-                "icon": "chat",
-                "label": "Consultation"
+                "icon": "pen",
+                "label": "You check it"
               },
               {
-                "icon": "check",
-                "label": "Saved on the booking"
+                "icon": "mail",
+                "label": "Send the quote"
               }
             ]
           }
@@ -56,7 +89,7 @@
             "alt": "Do say the estimate is approximate; do not promise it as final",
             "pairs": [
               {
-                "do": "Say the estimate is confirmed after the consultation",
+                "do": "Say the quote we send is the final price",
                 "dont": "Promise the estimate as the final price"
               },
               {
@@ -106,7 +139,7 @@
       "prompt": "Is the estimate on the site the final price?",
       "options": [
         "Yes, always",
-        "No, it is confirmed after the consultation",
+        "No, the quote we send is",
         "Only for bundles"
       ],
       "answer": 1,
@@ -117,10 +150,10 @@
       "options": [
         "In an email only",
         "Nowhere",
-        "On the booking, with Save run and industry"
+        "On the booking, with Send the quote"
       ],
       "answer": 2,
-      "explain": "The booking holds the confirmed price."
+      "explain": "The booking holds the quote and what was paid."
     },
     {
       "prompt": "Who may change the rate card?",
@@ -141,6 +174,26 @@
       ],
       "answer": 1,
       "explain": "Every change is in the audit log."
+    },
+    {
+      "prompt": "Money came in on a closed payment link, paid in full. What now?",
+      "options": [
+        "Ignore it",
+        "Press Book the slot with this money, or refund it",
+        "Ask them to pay again"
+      ],
+      "answer": 1,
+      "explain": "The money is already here. Never ask for it twice."
+    },
+    {
+      "prompt": "Who shares a tip?",
+      "options": [
+        "The salesperson and the distributor",
+        "Only the Admin",
+        "The printer"
+      ],
+      "answer": 0,
+      "explain": "Half each. Several distributors share by doors."
     }
   ]
 }

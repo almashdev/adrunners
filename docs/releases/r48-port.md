@@ -1,5 +1,7 @@
 # R48 port: ledger, run-time keys, native app, design rules, sturdier sign-in
 
+Investor update: A phone app for advertisers, and books that post every payment by themselves.
+
 Built 2026-11-20 on branch `almash-rebuild`, from the reference platform Release 48 upgrades that apply to AdRunners. Schema marker 0034. Change record: `docs/changes/r48-port.md`. Not deployed.
 
 ## For advertisers

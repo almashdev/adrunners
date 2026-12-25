@@ -14,6 +14,7 @@ const TONE: Record<string, Kind | 'quiet'> = { quoted: 'warn', delivered: 'ok', 
 export const nextStep = (b: Booking): string =>
   b.quote_open ? `Pay ${money(b.total_cents ?? 0)} to book the slot`
   : b.balance_cents > 0 ? `${money(b.balance_cents)} is still owed`
+  : b.status === 'booked' && b.own_prints ? 'Send us your printed pieces'
   : b.status === 'booked' && b.artwork_status === 'missing' ? 'Upload your artwork'
   : b.proof_status === 'sent' ? 'Check your proof'
   : '';

@@ -40,6 +40,21 @@
       ]
     },
     {
+      "title": "Visitors on the live map",
+      "scenes": [
+        {
+          "caption": "Visitors opens with a map of who is on the site now. A dot is a visitor, a ring is a lead, a dot in a ring is a slot request.",
+          "points": [
+            "Press one to see the page they read and open their record",
+            "A place is the area a connection reports, never an address"
+          ]
+        },
+        {
+          "caption": "Results in the menu shows which areas and industries got the most scans. Use it on a call to suggest the next run."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {
@@ -175,6 +190,18 @@
       ],
       "answer": 1,
       "explain": "A visit to your page counts for the days an Admin set."
+    },
+    {
+      "prompt": "What is a dot inside a ring on the live map?",
+      "options": [
+        "A slot request",
+        "A lost pizza driver",
+        "A member of staff",
+        "A full run"
+      ],
+      "answer": 0,
+      "explain": "A dot is a visitor, a ring is a lead, both together are a slot request.",
+      "joke": 1
     }
   ]
 }

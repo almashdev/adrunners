@@ -32,7 +32,7 @@ export function RequestScreen({ path }: RouteProps) {
       <H1>Request your slot on a run</H1>
       <P quiet>One business per industry on each run. Sending a request is free and books nothing.</P>
       {s?.hold ? <Note kind="ok">{`This place is held until ${untilWords(s.hold.until)} for you.`}</Note> : null}
-      <RequestForm start={s} props={{ area: q.area ?? s?.area ?? '', run: q.run ?? s?.run ?? '', promo: /^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo! : '', ref: q.ref ?? '', industry: q.industry ?? '', qty: Number(q.qty) || 0, slot: q.slot ?? '' }} />
+      <RequestForm start={s} props={{ area: q.area ?? s?.area ?? '', run: q.run ?? s?.run ?? '', promo: /^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo! : '', ref: q.ref ?? '', industry: q.industry ?? '', qty: Number(q.qty) || 0, slot: q.slot ?? '', need: q.need ?? '' }} />
     </Page>
   );
 }
@@ -136,8 +136,8 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
   const quoteOpen = r.quote_open;
   const total = money(r.balance_cents);
   const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', STATUS_WORDS[r.status] ?? r.status], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
-    ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? money(r.estimate_cents) : null], ['Artwork', ARTWORK_WORDS[r.artwork_status] ?? r.artwork_status],
-    ['Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? longDate(r.artwork_due) : null], ['Proof', r.artwork_status === 'missing' && r.proof_status === 'none' ? null : PROOF_WORDS[r.proof_status] ?? r.proof_status]];
+    ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? money(r.estimate_cents) : null], r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', ARTWORK_WORDS[r.artwork_status] ?? r.artwork_status],
+    [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? longDate(r.artwork_due) : null], ['Proof', r.artwork_status === 'missing' && r.proof_status === 'none' ? null : PROOF_WORDS[r.proof_status] ?? r.proof_status]];
   return (
     <Page reload={m.load} busy={m.busy}>
       <H1>{sent ? 'Your request is in' : `Request ${r.number}`}</H1>
@@ -176,7 +176,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
         </Section>) : null}
       {r.proof_status === 'approved' || r.proof_status === 'changes' ? <Section><Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{r.proof_status === 'approved' ? 'Your proof is approved and goes to print.' : 'Thank you. We are making the changes you asked for and send you a new proof.'}</Text></Section> : null}
       <DeliveryProof token={token} delivered={r.status === 'delivered'} />
-      <ResultsSection token={token} artwork={!['approved', 'received'].includes(r.artwork_status) && !['printed', 'delivered', 'cancelled'].includes(r.status)} />
+      <ResultsSection token={token} artwork={!r.own_prints && !['approved', 'received'].includes(r.artwork_status) && !['printed', 'delivered', 'cancelled'].includes(r.status)} />
       {r.campaign ? (
         <Section title={`Campaign ${r.campaign.number}`}>
           <P quiet>Slots booked together share the bundle saving.</P>

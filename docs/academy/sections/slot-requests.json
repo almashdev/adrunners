@@ -10,7 +10,7 @@
           "caption": "Every request lands in Slot requests, newest first. Reply the same hour and add a note of what was said."
         },
         {
-          "caption": "Set the run, the industry and the confirmed price, then press Save run and industry."
+          "caption": "Set the run and the industry on the Run tab, then press Save run and industry."
         }
       ]
     },
@@ -18,10 +18,44 @@
       "title": "Quote and book",
       "scenes": [
         {
-          "caption": "Press Mark as quoted when the price is sent, and Book the slot when the advertiser says yes.",
+          "caption": "Open Quote and payment. The price is filled in: check it, then press Send the quote. The advertiser gets a link to pay.",
+          "points": [
+            "Paid online, the slot books itself",
+            "Paid another way, press Book the slot when Finance confirms the money"
+          ]
+        },
+        {
+          "caption": "The stages after that.",
           "points": [
             "Requested, Quoted, Booked",
             "Then Artwork approved, Printed, Delivered"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Savings for repeat advertisers",
+      "scenes": [
+        {
+          "caption": "Type your full price. The site takes off the bundle saving, then the repeat advertiser saving or a promo code, whichever is larger.",
+          "points": [
+            "Repeat savings count the paid slots of the last 12 months",
+            "They show on the quote by themselves"
+          ]
+        },
+        {
+          "caption": "A price already sent stays as it is, also when the advertiser pays for another slot."
+        }
+      ]
+    },
+    {
+      "title": "Delivery only",
+      "scenes": [
+        {
+          "caption": "Some advertisers bring pieces they already printed. Their slot has no artwork and no proof.",
+          "points": [
+            "The price covers delivery only",
+            "Press Their pieces are here when you have counted them"
           ]
         }
       ]
@@ -34,7 +68,7 @@
           "visual": {
             "kind": "flow",
             "heading": "From request to booking",
-            "alt": "Four steps: reply the same hour, save run and industry, Mark as quoted, Book the slot",
+            "alt": "Four steps: reply the same hour, save run and industry, send the quote, they pay and the slot is booked",
             "steps": [
               {
                 "icon": "chat",
@@ -46,11 +80,11 @@
               },
               {
                 "icon": "mail",
-                "label": "Mark as quoted"
+                "label": "Send the quote"
               },
               {
                 "icon": "check",
-                "label": "Book the slot"
+                "label": "They pay, it is booked"
               }
             ]
           }
@@ -78,7 +112,7 @@
           "visual": {
             "kind": "icons",
             "heading": "The buttons",
-            "alt": "Save run and industry, Mark as quoted, Book the slot, Add note",
+            "alt": "Save run and industry, Send the quote, Book the slot, Add note",
             "items": [
               {
                 "icon": "pen",
@@ -86,7 +120,7 @@
               },
               {
                 "icon": "mail",
-                "text": "Mark as quoted"
+                "text": "Send the quote"
               },
               {
                 "icon": "check",
@@ -116,24 +150,24 @@
       "joke": 1
     },
     {
-      "prompt": "What do you press when the price is sent?",
+      "prompt": "The price is right. What do you press?",
       "options": [
         "Book the slot",
         "Approve artwork",
-        "Mark as quoted"
+        "Send the quote"
       ],
       "answer": 2,
-      "explain": "Quoted means the advertiser has the price."
+      "explain": "The advertiser gets an email with a link to pay."
     },
     {
-      "prompt": "The advertiser says yes. What do you press?",
+      "prompt": "The advertiser pays the quote online. What books the slot?",
       "options": [
-        "Book the slot",
-        "Mark as quoted",
-        "Mark as delivered"
+        "It books itself",
+        "You press Book the slot",
+        "Finance books it at the end of the month"
       ],
       "answer": 0,
-      "explain": "Booking puts the slot on the run."
+      "explain": "Press Book the slot only for money that came another way."
     },
     {
       "prompt": "Where do you record what was said on the call?",
@@ -166,6 +200,16 @@
       ],
       "answer": 0,
       "explain": "Never change a business's industry to get round the rule."
+    },
+    {
+      "prompt": "A repeat advertiser also has a promo code. What comes off the quote?",
+      "options": [
+        "Both savings",
+        "The larger of the two",
+        "Neither"
+      ],
+      "answer": 1,
+      "explain": "The site picks the larger one by itself."
     }
   ]
 }

@@ -25,7 +25,7 @@ const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v 
 export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: string): Record<string, string | undefined> {
   const v = n.vars;
   return {
-    name: str(v.name), number: str(v.number), area: str(v.area), slot_type: str(v.slot_type), run_date: longDate(v.run_date), artwork_due: longDate(v.artwork_due),
+    name: str(v.name), number: str(v.number), area: str(v.area), slot_type: str(v.slot_type), run_date: longDate(v.run_date), artwork_due: longDate(v.artwork_due), own_prints: str(v.own_prints),
     quote: money(v.quote_cents), tax: money(v.tax_cents), total: money(v.total_cents), expires: longDate(v.quote_expires_at), note: n.code === 'advertiser_quote_ready' ? str(v.quote_note) : n.code === 'advertiser_proof_ready' ? str(v.proof_note) : str(v.note),
     paid: n.audience === 'staff' || 'paid_cents' in v ? (money(v.paid_cents) ?? str(v.paid)) : str(v.paid), refund: money(v.refund_cents), card: str(v.card_last4),
     error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/review/${str(v.token)}` : str(v.review_url),

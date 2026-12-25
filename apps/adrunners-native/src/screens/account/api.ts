@@ -11,7 +11,7 @@ type Msg = { message: string };
 export interface AuthOptions { open: boolean; password: boolean; link: boolean; google: boolean; almash?: boolean }
 export interface AccountFile { id: string; label: string | null; content_type: string; bytes: number; created_at: string }
 export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null;
-  estimate_cents: number | null; artwork_status: string; token: string; files: AccountFile[]; quote_cents: number | null; tax_cents: number | null; total_cents: number | null;
+  estimate_cents: number | null; artwork_status: string; own_prints: boolean; token: string; files: AccountFile[]; quote_cents: number | null; tax_cents: number | null; total_cents: number | null;
   quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number }
 export interface AccountView { id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[];
   notices: Array<{ code: string; at: string; number: string | null; title: string }>; saved_card: { brand: string | null; last4: string | null } | null;
@@ -27,7 +27,7 @@ export interface Estimate { printPrice: number; distPrice: number; bundleDiscoun
 
 export interface TipOffer { title: string; body: string; options: Array<{ percent_bp: number; cents: number }> }
 export interface MyRequest { tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
-  artwork_status: string; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
+  artwork_status: string; own_prints: boolean; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
   campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null;

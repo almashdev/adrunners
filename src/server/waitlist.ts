@@ -45,13 +45,13 @@ export async function waitlistTick(): Promise<{ offered: number }> {
   return { offered: due.length };
 }
 
-interface Again { area: string | null; slot_type: string; industry: string | null; quantity: number | null; landing_page: boolean; name: string | null; business: string | null; email: string | null; phone: string | null; run_id: string | null }
-export interface RequestStart { hold: { run_id: string; industry: string; token: string; until: string } | null; area: string; run: string; initial: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone', string>> & { landing?: boolean } }
+interface Again { area: string | null; slot_type: string; industry: string | null; quantity: number | null; landing_page: boolean; own_prints: boolean; name: string | null; business: string | null; email: string | null; phone: string | null; run_id: string | null }
+export interface RequestStart { hold: { run_id: string; industry: string; token: string; until: string } | null; area: string; run: string; initial: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone' | 'need', string>> & { landing?: boolean } }
 /** What the request form starts with: a held place from the waitlist email, or the details of an earlier request ("Book the next run"). */
 export async function requestStart(hold: string | null | undefined, again: string | null | undefined): Promise<RequestStart> {
   const ok = (v: string | null | undefined): v is string => /^[0-9a-f]{64}$/.test(v ?? ''), has = (v: string | null | undefined) => v ?? '';
   const [place, a] = await Promise.all([ok(hold) ? placeView(hold).catch(() => null) : null, ok(again) ? rpc<Again | null>('request_again', { p_token: again }).catch(() => null) : null]);
   const held = place?.status === 'offered' ? place : null, who = held ?? a;
   return { hold: held ? { run_id: held.run_id, industry: held.industry, token: hold!, until: held.hold_until! } : null, area: held?.area ?? has(a?.area), run: held?.run_id ?? has(a?.run_id),
-    initial: { ...(a ? { slot: a.slot_type, quantity: String(a.quantity ?? 2500), landing: a.landing_page } : {}), ...(who ? { industry: has(who.industry), name: has(who.name), business: has(who.business), email: has(who.email), phone: has(who.phone) } : {}) } };
+    initial: { ...(a ? { slot: a.slot_type, quantity: String(a.quantity ?? 2500), landing: a.landing_page, need: a.own_prints ? 'delivery' : 'both' } : {}), ...(who ? { industry: has(who.industry), name: has(who.name), business: has(who.business), email: has(who.email), phone: has(who.phone) } : {}) } };
 }
