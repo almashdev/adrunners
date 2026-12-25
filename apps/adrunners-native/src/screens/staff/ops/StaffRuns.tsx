@@ -52,7 +52,7 @@ function RunRow({ r }: { r: PlanRun }) {
   return (
     <Pressy role="link" label={`${r.area}, ${day(r.run_date)}, ${r.fill_word}, ${r.booked} of ${r.capacity} booked${words ? `, ${words}` : ''}`} onPress={() => go(`/staff/runs/${r.id}`)}>
       <View style={{ borderWidth: 1, borderColor: edge, borderStyle: r.fill === 'skipped' ? 'dashed' : 'solid', backgroundColor: c.card, borderRadius: radius.outer, padding: space.m, gap: space.s }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.s }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: '700', flexShrink: 1 }}>{r.area}, {day(r.run_date)}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{r.fill_word}</Text></View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.s }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: '700', flexShrink: 1 }}>{r.area}, {day(r.run_date)}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{r.fill_word}</Text></View>
         {r.fill === 'skipped' ? null : <Fill booked={r.booked} capacity={r.capacity} />}
         {words ? <Text style={{ color: c.text, fontSize: type.small, fontWeight: '600' }}>{words}</Text> : null}
       </View>

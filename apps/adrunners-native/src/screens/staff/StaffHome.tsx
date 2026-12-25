@@ -42,7 +42,7 @@ function Overview({ me }: { me: StaffMe }) {
         {d.runs.length === 0 ? <P quiet>No runs are planned yet. They are planned each night.</P> : d.runs.slice(0, week ? 8 : 4).map((r) => (
           <Pressy key={r.id} role="link" label={`${r.area}, ${day(r.run_date)}, ${r.booked} of ${r.capacity} booked`} onPress={() => go(`/staff/runs/${r.id}`)}>
             <View style={{ gap: space.xs, paddingVertical: space.s, minHeight: 44 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.s }}><Text style={{ fontWeight: '600', color: c.text, fontSize: type.body, flexShrink: 1 }}>{r.area}, {day(r.run_date)}</Text><StaffBadge status={r.status} /></View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.s }}><Text style={{ fontWeight: '600', color: c.text, fontSize: type.body, flexShrink: 1 }}>{r.area}, {day(r.run_date)}</Text><StaffBadge status={r.status} /></View>
               <Fill booked={r.booked} capacity={r.capacity} />
               {r.status === 'planned' && r.unready > 0 ? <Text style={{ color: c.text, fontSize: type.small, fontWeight: '600' }}>{`${r.unready} ${r.unready === 1 ? 'proof' : 'proofs'} to finish`}</Text> : null}
             </View>

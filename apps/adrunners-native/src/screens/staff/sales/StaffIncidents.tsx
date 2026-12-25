@@ -35,7 +35,7 @@ function Body({ canResolve, canAdd }: { canResolve: boolean; canAdd: boolean }) 
       {data && data.rows.length === 0 ? <Empty title="No incidents recorded." /> : (data?.rows ?? []).map((i, n) => (
         <Enter key={i.id} index={n}>
           <Card>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m }}><H2>{INCIDENT_KIND[i.kind] ?? i.kind}</H2><StaffBadge status={i.status === 'resolved' ? 'done' : 'new'} /></View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.m }}><H2>{INCIDENT_KIND[i.kind] ?? i.kind}</H2><StaffBadge status={i.status === 'resolved' ? 'done' : 'new'} /></View>
             <P>{i.body}</P>
             {i.resolution ? <Text style={{ color: c.text2 }}>Settled: {i.resolution}</Text> : null}
             <Small>{[i.reporter, when(i.created_at)].filter(Boolean).join(', ')}</Small>
