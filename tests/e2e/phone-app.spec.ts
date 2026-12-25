@@ -1,6 +1,6 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { createHash, randomBytes } from 'node:crypto';
-import { PNG, shape, sql, staffSignIn } from './helpers';
+import { PNG, shape, sql, staffSignIn, test } from './helpers';
 
 // The phone app's own journey against the running site: what it reads and sends through /api/m/v1, and the staff sign-in it uses.
 const API = '/api/m/v1';

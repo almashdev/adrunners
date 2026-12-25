@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { axe, clearVisitorLimit } from './helpers';
+import { expect } from '@playwright/test';
+import { axe, clearVisitorLimit, test } from './helpers';
 
 test.beforeEach(clearVisitorLimit);
 

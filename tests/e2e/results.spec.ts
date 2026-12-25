@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { axe, clearVisitorLimit, PNG, shape, sql, staffSignIn, unique } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { axe, clearVisitorLimit, PNG, shape, sql, staffSignIn, test, unique } from './helpers';
 
 // What the door hanger did for its advertiser: design it, put it on a request, scan the code, a campaign page with an
 // enquiry, the results and the return, the next run, and the waitlist of a taken industry.

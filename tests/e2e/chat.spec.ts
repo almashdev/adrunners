@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { axe, clearVisitorLimit, sql, staffSignIn } from './helpers';
+import { expect } from '@playwright/test';
+import { axe, clearVisitorLimit, sql, staffSignIn, test } from './helpers';
 
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits where key like 'chat:%'`); });
 

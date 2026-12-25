@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { test } from '@playwright/test';
-import { staffSignIn } from './helpers';
+import { staffSignIn, test } from './helpers';
 
 // What's new and Report a bug fit a phone for every staff role (kit portal-widgets-width, REQ-055): the kit script opens the
 // staff home at 360 and 1440 with the signed-in cookie, opens both dialogs and fails when any part is past the window.

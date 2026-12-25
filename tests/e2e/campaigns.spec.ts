@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { alertOf, axe, clearVisitorLimit, emailLink, sql, staffSignIn, unique } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { alertOf, axe, clearVisitorLimit, emailLink, sql, staffSignIn, test, unique } from './helpers';
 
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits where key like 'auth:%' or key like 'game:%' or key like 'pay%' or key like 'change:%' or key like 'promo:%'`); });
 const tick = (page: Page) => page.request.post(`${process.env.E2E_CONTROL_URL}/tick`);

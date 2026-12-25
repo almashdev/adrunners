@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { agreementPdfFile, scannedPdfFile } from '../fixtures/pdf';
-import { axe, shape, sql, staffSignIn, unique } from './helpers';
+import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
 // The whole loop (0111, REQ-008): Sales upload a PDF, the tool finds the places, they move one and add one, send it; the signer
 // opens the link in the email, fills, draws and signs; both sides download the signed PDF; a withdrawn link shows nothing.

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { alertOf, axe, clearVisitorLimit, PNG, shape, sql, staffSignIn, TINY_PNG, unique } from './helpers';
+import { expect } from '@playwright/test';
+import { alertOf, axe, clearVisitorLimit, PNG, shape, sql, staffSignIn, test, TINY_PNG, unique } from './helpers';
 
 test.beforeEach(clearVisitorLimit);
 const tick = (page: import('@playwright/test').Page) => page.request.post(`${process.env.E2E_CONTROL_URL}/tick`);

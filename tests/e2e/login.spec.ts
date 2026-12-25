@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { clearVisitorLimit, alertOf, axe, emailLink, shape, sql, staffSignIn, unique } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { alertOf, axe, clearVisitorLimit, emailLink, shape, sql, staffSignIn, test, unique } from './helpers';
 
 test.beforeEach(clearVisitorLimit);
 

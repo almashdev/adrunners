@@ -1,8 +1,20 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { whitePng } from '../fixtures/png';
 import { STAFF_NOTES } from '../../src/features/whats-new/notes';
+
+/** The test with a page that is read only when it has settled. A page that streams in holds a hidden copy of its content for a
+ * moment (React's <div hidden id="S:0">, gone within 0.3 s), and a look at that moment finds everything twice. */
+export const test = base.extend({
+  page: async ({ page }, give) => {
+    const settled = () => page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'), null, { timeout: 10_000 });
+    const goto = page.goto.bind(page), reload = page.reload.bind(page);
+    page.goto = async (...a) => { const r = await goto(...a); await settled(); return r; };
+    page.reload = async (...a) => { const r = await reload(...a); await settled(); return r; };
+    await give(page);
+  }
+});
 
 /** Accessibility: no WCAG 2.1 A or AA violation on the page as it stands. Entrance fades are let finish first: a frame
  * caught half way through a fade is not what a reader sees (endless loops such as the marquee are left running). */
