@@ -13,7 +13,7 @@ import { api, API_BASE, BUILD, getToken } from './session';
 // Files sent behind the person (kit uploads, REQ-112). One queue for the phone: an advertiser and a staff member may both be signed
 // in on it, so each file belongs to a side and leaves with that side's sign-out.
 type Side = 'member' | 'staff';
-const SIDE: Record<string, Side> = { artwork: 'member', staffArtwork: 'staff', areaMap: 'staff', 'bug-shot': 'staff' };
+const SIDE: Record<string, Side> = { artwork: 'member', staffArtwork: 'staff', areaMap: 'staff', runPhoto: 'staff', 'bug-shot': 'staff' };
 type Who = { phone: string } & Partial<Record<Side, string>>;
 const KEPT = `${FileSystem.documentDirectory}uploads-who.json`;   // this phone's own id, and whose files wait on it (ids only)
 let kept: Promise<Who> | null = null;
@@ -58,6 +58,7 @@ export const uploads: AppUploads = createAppUploads({
     artwork: named(appSender({ url: `${API_BASE}/artwork`, getToken: tokenOf('member'), headers })),
     staffArtwork: named(appSender({ url: `${API_BASE}/staff/ops/artwork`, getToken: tokenOf('staff'), headers })),
     areaMap: appSender({ url: `${API_BASE}/staff/ops/area-map`, getToken: tokenOf('staff'), headers }),
+    runPhoto: appSender({ url: `${API_BASE}/staff/ops/run-photo`, getToken: tokenOf('staff'), headers }),
     'bug-shot': appSender({ url: BUG, getToken: tokenOf('staff'), headers, field: 'shot' })
   },
   finishers: { 'bug-report': async (args, shots, ctx) => {

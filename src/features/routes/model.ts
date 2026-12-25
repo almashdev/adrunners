@@ -1,4 +1,5 @@
 import { calendarDay } from '../../lib/clock.ts'
+import type { ReadyLine } from '@almash/kit/ready/model'
 import { dollarsCents } from '../../lib/money.ts'
 
 // Routes (0086): the words and the small rules of the distributor's page, the staff pages and the advertiser's delivery
@@ -6,7 +7,7 @@ import { dollarsCents } from '../../lib/money.ts'
 export type RouteStatus = 'unassigned' | 'offered' | 'accepted' | 'started' | 'finished' | 'sent_back' | 'approved' | 'cancelled'
 export interface MyRoute {
   id: string; name: string; hood: string; area: string; instructions: string | null; streets: string | null; map: string | null; doors_planned: number; doors_done: number | null
-  due_from: string; due_to: string; status: RouteStatus; back_reason: string | null; started_at: string | null; finished_at: string | null
+  due_from: string; due_to: string; status: RouteStatus; flyers?: boolean; back_reason: string | null; started_at: string | null; finished_at: string | null
   photos: Array<{ id: string; taken_at: string; place: boolean }>; problems: Array<{ id: string; kind: string; note: string | null; at: string }>
 }
 export interface MyRoutes { name: string; today: string; rate_per_1000_cents: number; photos_min: number; photos_doors_each: number; photos_max: number; photo_max_mb: number; routes: MyRoute[] }
@@ -14,6 +15,12 @@ export interface DeliveryProofData {
   number: string; area: string | null; doors: number; other_doors: number; first_on: string; last_on: string; photo_count: number
   hoods: Array<{ hood: string; doors: number; first_on: string; last_on: string }>; photos: Array<{ id: string; hood: string; on: string }>; points: Array<[number, number]>
 }
+
+/** Good to go or Not yet, before a distributor starts a route they accepted. */
+export const routeReady = (r: Pick<MyRoute, 'due_from' | 'due_to' | 'flyers'>, today: string): ReadyLine[] => [
+  { key: 'day', label: 'The first day is here', done: r.due_from <= today, hint: `You can start on ${dueWords(r.due_from, r.due_from)}.` },
+  { key: 'flyers', label: 'The flyers are ready', done: r.flyers !== false, hint: 'Our office tells you when to pick them up. Call us before you go out.' }
+]
 
 export const LINK_TOKEN = /^[0-9a-f]{64}$/
 export const ROUTE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/

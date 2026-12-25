@@ -1,21 +1,25 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
+import { GoodToGo } from '@almash/kit/ready'
+import type { ReadyLine } from '@almash/kit/ready/model'
+import '@almash/kit/ready/ready.css'
+import { RunPhotos, type RunPhotoSet } from '@/features/staff/RunPhotos'
 import { sbtn, sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { RunRoutesSlot } from '@/features/staff/RunRoutesSlot'
-import { PRINT_WORD, runNext, type RunPrint, type RunTab } from '@/features/staff/runs-view'
+import { PRINT_WORD, readyFor, runNext, type RunPrint, type RunTab } from '@/features/staff/runs-view'
 import { Tabs } from '@/features/staff/Tabs'
 import { Badge, day, Empty, FillBar, Panel, STATUS_WORD, Table, td, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
-interface Run { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; artwork_due: string; unready: string[]; next: string[]; print: RunPrint | null
+interface Run { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; artwork_due: string; unready: string[]; next: string[]; print: RunPrint | null; ready: ReadyLine[] | null; photos: RunPhotoSet
   bookings: Array<{ id: string; number: string; status: string; business_name: string | null; industry: string | null; quantity: number | null; size: string | null; artwork_status: string; proof_status: string; own_prints: boolean; ready: boolean }>
   open_industries: Array<{ id: string; name: string }>; other_runs: Array<{ id: string; run_date: string; open_slots: number }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }> }
 const lbl = 'mb-1 block text-xs font-semibold text-mid'
 const link = 'font-semibold text-brand-dark underline underline-offset-2'
 const PROOF: Record<string, string> = { none: 'Proof not sent', sent: 'Waiting for their approval', approved: 'Proof approved', changes: 'Changes asked' }
-const TABS: Array<[RunTab, string]> = [['slots', 'Slots'], ['print', 'Print'], ['routes', 'Routes'], ['plan', 'Date and notes'], ['history', 'History']]
+const TABS: Array<[RunTab, string]> = [['slots', 'Slots'], ['print', 'Print'], ['routes', 'Routes and photos'], ['plan', 'Date and notes'], ['history', 'History']]
 
 export default async function RunPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -57,7 +61,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
             </Act>
           </Panel>)}
       </>),
-    routes: <RunRoutesSlot runId={r.id} />,
+    routes: <><RunRoutesSlot runId={r.id} />{canRun && r.photos.open && <div className="mt-4"><Panel title={`Delivery photos: ${r.photos.have}`}><RunPhotos runId={r.id} photos={r.photos} when={Object.fromEntries(r.photos.list.map((p) => [p.id, when(p.at)]))} /></Panel></div>}</>,
     plan: !canRun ? <Panel title="Notes"><p className="whitespace-pre-wrap text-sm text-black">{r.notes || 'No notes.'}</p></Panel> : <>
       <Panel title="Slots and notes">
         <Act action="run_set" hidden={{ id: r.id }} label="Save" className="space-y-3">
@@ -98,6 +102,15 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         <div className="min-w-0"><h2 id="run-next" className="font-display text-lg font-bold text-black">{next.title}</h2><p className="text-sm text-mid">{next.detail}</p></div>
         {next.to ? canRun && <Act action="run_move" hidden={{ id: r.id, to: next.to }} label={next.label!} /> : next.label && (!next.url || staff.role !== 'sales') ? <Link href={next.url ?? `/staff/runs/${r.id}?tab=${next.tab}`} scroll={!!next.url} className={`${sbtn} min-h-[44px]`}>{next.label}</Link> : null}
       </section>
+      {r.ready && booked > 0 && (
+        <div className="mb-5 space-y-3">
+          <GoodToGo lines={readyFor(r.ready, staff.role)} what="this run" />
+          {canRun && !next.to && r.status === 'printing' && (
+            <details className="rounded-xl border border-border bg-white px-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-black">Send it out anyway</summary>
+              <Act action="run_move" hidden={{ id: r.id, to: 'out' }} label="Out for delivery" quiet className="space-y-3 pb-4">
+                <label className="flex min-h-[44px] items-center gap-2 text-sm text-black"><input type="checkbox" name="anyway" value="true" required className="size-5 shrink-0" />I know what is missing and the runners leave now</label>
+              </Act></details>)}
+        </div>)}
       <Tabs label="Parts of this run" tabs={TABS.map(([t, label]) => ({ id: t, label, dot: next.tab === t, panel: panels[t] }))} />
     </>
   )

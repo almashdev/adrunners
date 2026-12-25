@@ -5,6 +5,7 @@ import { go } from '../../nav';
 import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Pressy, Screen, success, useTheme } from '../../ui';
 import { radius, space, type } from '../../theme';
 import { Check, Chips } from '../account/controls';
+import { Ready } from '../../ready';
 import type { RouteProps } from '../registry';
 import type { MyRoute, RoutesPage } from './api';
 import { photosNeeded, type Waiting } from './route-queue';
@@ -111,12 +112,12 @@ function RouteCard({ r, d, token, open, onOpen, step, added, waits, onDrop }: { 
               <P quiet>{line?.pay}</P>
               <Rules d={d} />
               {r.status === 'offered' ? <Button title="Accept this route" busy={busy === 'accept'} disabled={!!busy} onPress={() => act('accept')} /> : null}
+              {r.status === 'accepted' && line?.ready ? <Ready lines={line.ready} what="this route" open={() => null} /> : null}
               {r.status === 'accepted' && r.due_from <= d.today ? (
                 <>
                   <Button title="Start the route" busy={busy === 'start'} disabled={!!busy} onPress={() => act('start', place)} />
                   <P quiet>Your phone asks to use your location. Our office sees where each photo was taken. The advertiser only sees rounded dots, never your name.</P>
                 </>) : null}
-              {r.status === 'accepted' && r.due_from > d.today ? <P>You can start on the first day of this route.</P> : null}
               {no ? (
                 <View style={{ gap: space.s }}>
                   <Field label="Why not?" value={why} onChangeText={setWhy} maxLength={500} multiline />

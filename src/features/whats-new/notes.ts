@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-run-start', date: '2026-12-25', summary: 'See whether a run is Good to go, and hear about it before the day when it is not.',
+    items: [
+      'Operations: a run says Good to go or Not yet, with a button for each thing that is missing. It does not go out until the list is done, or you tick Send it out anyway.',
+      'Operations: add the delivery photos of doors that have no route under Routes and photos. A run with missing photos is asked for each morning.',
+      'Sales: a slot that is not signed or not paid 14 days before its run opens a To-do. The alert comes back once a day until it is done.',
+      'Sales: when a run is full or the industry is taken, the request shows the nearest free dates. Press one to move it.'
+    ] },
   { release: 'p2026-12-25-todos', date: '2026-12-25', summary: 'One To do for each person, and To dos that close by themselves.',
     items: [
       'Two reasons to contact the same person now make one To do. The other reason shows after "Also:". Do them all in one contact.',
