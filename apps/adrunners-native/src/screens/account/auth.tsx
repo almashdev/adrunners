@@ -11,6 +11,8 @@ import type { RouteProps } from '../registry';
 import { acct, Loading, Missing, Page, Says, useLoad, type Said } from './controls';
 import { queryOf, safeNext, signUpMissing, EMAIL } from './util';
 import { setReset, takeReset } from './reset';
+import { almash } from './almash';
+import { almashWords } from './almash-words';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 const device = () => Device.modelName ?? 'Phone';
@@ -26,13 +28,22 @@ function useFinish() {
 
 export function SignInScreen({ path }: RouteProps) {
   const q = queryOf(path), next = safeNext(q.next);
-  const finish = useFinish();
+  const finish = useFinish(), nav = useNavigation();
   const opts = useLoad(() => acct.authOptions(), []);
   const [mode, setMode] = useState<'password' | 'link'>('password');
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   const o = opts.data;
   useEffect(() => { if (o && !o.password && o.link) setMode('link'); }, [o]);
+  useEffect(() => almash.on((r) => {
+    setBusy(false);
+    // the token is kept by then: this screen gives way to where the person was going
+    if (r.ok) { success(); nav.dispatch(StackActions.replace('Route', { path: next })); } else setSaid({ kind: 'bad', text: r.message });
+  }), [nav, next]);
+  async function withAlmash() {
+    setSaid(null);
+    try { await almash.start(); } catch { setSaid({ kind: 'bad', text: 'The browser did not open. Try again.' }); }
+  }
   async function signIn() {
     const missing = [...(email.trim() ? [] : ['your email address']), ...(password ? [] : ['your password'])];
     if (missing.length) return setSaid({ kind: 'bad', text: `Add ${missing.join(' and ')}.` });
@@ -55,6 +66,7 @@ export function SignInScreen({ path }: RouteProps) {
       <P quiet>See your slot requests, your run dates and your artwork in one place.</P>
       {q.out ? <Note kind="ok">You are signed out.</Note> : null}
       {q.why === 'link' ? <Note kind="bad">That link has expired or was already used. Ask for a new one below.</Note> : null}
+      {q.almash ? <Note kind="warn">{almashWords(q.almash)}</Note> : null}
       {opts.busy && !o ? <Loading /> : o && !o.open ? <Note kind="warn">Accounts open soon. Until then, follow your request with the link in your confirmation email.</Note> : (
         <View style={{ gap: space.m }}>
           {o?.password && o.link ? (
@@ -64,6 +76,7 @@ export function SignInScreen({ path }: RouteProps) {
           <Says said={said} />
           <Button title={mode === 'password' ? 'Sign in' : 'Email me a sign-in link'} onPress={mode === 'password' ? signIn : sendLink} busy={busy} />
           {mode === 'password' ? <TextLink onPress={() => go('/reset-password')}>Forgot your password</TextLink> : null}
+          {o?.almash ? <><Button kind="quiet" title="Sign in with Almash" onPress={withAlmash} /><P quiet>One login for every Almash business. Your browser opens, then brings you back here. We only receive your email address.</P></> : null}
         </View>)}
       <P quiet>New here?</P>
       <TextLink onPress={() => go('/sign-up')}>Create an account</TextLink>

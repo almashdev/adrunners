@@ -1,6 +1,7 @@
 // REQ-094 account area: the native app's request bodies, read and capped before anything else touches them (checklist 2).
 // Pure code (no server or database import) so it runs in the unit tests. The words are the website's own.
 import { foldIdentity, passwordTooLong, signupEmailProblem } from '../../lib/identity.ts';
+import { B64U43 } from './routes-staff.ts';
 
 type Obj = Record<string, unknown>;
 const obj = (b: unknown): Obj => (b && typeof b === 'object' && !Array.isArray(b) ? (b as Obj) : {});
@@ -40,6 +41,12 @@ export function readConfirm(b: unknown): { t: string; k: (typeof LINK_KINDS)[num
   const o = obj(b);
   const t = typeof o.t === 'string' ? o.t : '', k = o.k;
   return /^[A-Za-z0-9_-]{16,200}$/.test(t) && LINK_KINDS.includes(k as never) ? { t, k: k as (typeof LINK_KINDS)[number], ...readDevice(o) } : null;
+}
+
+/** The Almash login's return: the hub's one-time code and the app's PKCE verifier, 43 characters each. */
+export function readAlmash(b: unknown): { code: string; verifier: string; platform: 'ios' | 'android'; device: string } | null {
+  const o = obj(b), { code, verifier } = o;
+  return typeof code === 'string' && B64U43.test(code) && typeof verifier === 'string' && B64U43.test(verifier) ? { code, verifier, ...readDevice(o) } : null;
 }
 
 export function readNewPassword(b: unknown): Read<{ password: string; reset: string; platform: 'ios' | 'android'; device: string }> {

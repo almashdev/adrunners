@@ -3,7 +3,7 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { go } from '../../nav';
 import { Button, Field, H1, Note, P, success, useTheme } from '../../ui';
-import { space, type } from '../../theme';
+import { paper, space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { Check, Chips, Loading, Page, Says, Section, useLoad, type Said } from '../account/controls';
 import { designToken, startDesign, withPictures, type Design, type DesignOptions, type Pictures, type PictureId, type Preview } from './model';
@@ -56,7 +56,7 @@ function Designer({ o, draft, token }: { o: DesignOptions; draft: { design: Desi
       <H1>Design your hanger</H1>
       <P quiet>Free, and no account needed. Your design stays on this phone until you use it.</P>
       <View style={{ alignSelf: 'center', gap: space.s }}>
-        <View style={{ width: w, height: h, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: c.line }} accessible accessibilityRole="image" accessibilityLabel={`${side === 'front' ? 'Front' : 'Back'} of your design`}>{xml ? <SvgXml xml={xml} width={w} height={h} /> : <Loading />}</View>
+        <View style={{ width: w, height: h, backgroundColor: paper.white, borderWidth: 1, borderColor: c.line }} accessible accessibilityRole="image" accessibilityLabel={`${side === 'front' ? 'Front' : 'Back'} of your design`}>{xml ? <SvgXml xml={xml} width={w} height={h} /> : <Loading />}</View>
       </View>
       {bad ? <Note kind="bad">{bad}</Note> : null}
       {d.back ? <Chips label="Show" value={side} onChange={setSide} options={[{ id: 'front', label: 'Front' }, { id: 'back', label: 'Back' }]} /> : null}

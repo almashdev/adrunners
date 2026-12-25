@@ -3,7 +3,7 @@ import { Image, Linking, Text, View } from 'react-native';
 import { siteUrl } from '../../brand';
 import { go } from '../../nav';
 import { Button, Empty, Field, H2, Note, P, Pressy, success, useTheme } from '../../ui';
-import { HIT, radius, space, type } from '../../theme';
+import { HIT, paper, radius, space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { Check, KV, Loading, Page, Says, useLoad, type Said } from '../account/controls';
 import { onColour, type PublicPage } from './model';
@@ -45,9 +45,9 @@ export function CampaignScreen({ params }: RouteProps) {
   return (
     <Page reload={m.load} busy={m.busy}>
       <View style={{ backgroundColor: p.colour, borderRadius: radius.outer, padding: space.xl, gap: space.m }}>
-        {p.logo ? <Image source={{ uri: siteUrl(`/c/${p.slug}/${p.logo}`) }} style={{ height: 64, width: '60%', backgroundColor: '#FFFFFF', borderRadius: 12 }} resizeMode="contain" accessibilityLabel={`${p.business} logo`} /> : null}
+        {p.logo ? <Image source={{ uri: siteUrl(`/c/${p.slug}/${p.logo}`) }} style={{ height: 64, width: '60%', backgroundColor: paper.white, borderRadius: 12 }} resizeMode="contain" accessibilityLabel={`${p.business} logo`} /> : null}
         <Text style={{ color: on, fontSize: type.body, fontWeight: '600' }}>{p.business}</Text>
-        <Text accessibilityRole="header" style={{ color: on, fontSize: 32, lineHeight: 36, fontWeight: '800' }}>{p.headline}</Text>
+        <Text accessibilityRole="header" style={{ color: on, fontSize: type.h1, lineHeight: 34, fontWeight: '700' }}>{p.headline}</Text>
       </View>
       {p.photo ? <Image source={{ uri: siteUrl(`/c/${p.slug}/${p.photo}`) }} style={{ width: '100%', height: 220, borderRadius: radius.outer }} resizeMode="cover" accessible={false} /> : null}
       <Text style={{ color: c.text, fontSize: 20, lineHeight: 27, fontWeight: '600' }}>{p.offer}</Text>

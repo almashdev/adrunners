@@ -30,12 +30,13 @@ test('every link the app claims opens its page, with its token kept', () => {
   const none = ['app', 'area-map'];
   for (const p of json('../brand.json').linkPrefixes as string[]) {
     if (none.includes(p)) continue;
-    const route = Object.keys(site).find((k) => k.split('/')[1] === p);
+    const route = Object.keys(site).find((k) => k === `/${p}` || k.startsWith(`/${p}/`));
     assert.ok(route, `/${p} has no screen`);
     const link = route!.replace(/\[\[?(\.\.\.)?\w+\]\]?/g, 'abc123');
     assert.notEqual(resolveRoute(statePath(`${link}?x=1`)!, site).pattern, '', link);
   }
   assert.deepEqual(resolveRoute(statePath('/investor/in/tok_1-2')!, site).params, { token: 'tok_1-2' });
   assert.equal(statePath('/app/staff-callback?code=x'), null);
+  assert.equal(statePath('/app/account-callback?error=closed'), null);
   assert.equal(statePath('/'), null);
 });

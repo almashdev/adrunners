@@ -6,9 +6,14 @@
   "appleId": "",
   "buildHeader": "x-adrunners-build",
   "color": "#1872AD",
+  "linkExact": [
+    "",
+    "account"
+  ],
   "linkPrefixes": [
     "about",
-    "account",
+    "account/notifications",
+    "account/password",
     "advertise",
     "app",
     "area-map",

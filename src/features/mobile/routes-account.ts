@@ -10,6 +10,7 @@ export const ACCOUNT_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/auth/email-link', auth: 'public', perMinute: 5, what: 'Send a one-time sign-in link' },
   { method: 'POST', path: '/auth/reset', auth: 'public', perMinute: 5, what: 'Send a link to choose a new password' },
   { method: 'POST', path: '/auth/confirm', auth: 'public', perMinute: 10, what: 'Trade a one-time link token for a phone session' },
+  { method: 'POST', path: '/auth/almash', auth: 'public', perMinute: 10, what: 'Trade the Almash login\'s one-time code and its verifier for a phone session' },
   // my account
   { method: 'GET', path: '/account', auth: 'member', perMinute: 120, what: 'Everything on the account page' },
   { method: 'POST', path: '/account/profile', auth: 'member', perMinute: 20, what: 'Save name, business and phone' },

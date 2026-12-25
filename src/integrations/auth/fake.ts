@@ -35,8 +35,10 @@ export class FakeAuth implements AuthAdapter {
     this.tokens.delete(tokenHash);
     const p = t && t.kind === kind ? this.people.get(t.email) : undefined;
     if (!p) return fail('expired', WORDS.expired);
+    const first = !p.confirmed && kind !== 'signup';
+    if (first) p.hash = '';
     p.confirmed = true;
-    return { ok: true as const, value: this.session(p) };
+    return { ok: true as const, value: { ...this.session(p), ...(first ? { firstProof: true as const } : {}) } };
   }
   async password(email: string, password: string) {
     const p = this.people.get(email);

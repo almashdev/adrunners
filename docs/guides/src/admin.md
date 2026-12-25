@@ -78,7 +78,7 @@ Each crash of the site makes one To do per error (it counts the pages and times)
 
 ### Emails to you
 
-Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour). A payment that did not go through, a refund waiting for approval, a site alert and your morning and end of day summaries come at once by default. Set each kind in **Settings**, **Emails to you**: at once, daily email or off. Security codes, legal notices, pay and receipts always come at once.
+Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour). A payment that did not go through, a refund waiting for approval and your morning and end of day summaries come at once by default. Set each kind in **Settings**, **Emails to you**: at once, daily email or off. Security codes, legal notices, pay and receipts always come at once.
 
 ## Reply channels {#reply-channels}
 > blurb: Each way customers write to us, and who waits too long.

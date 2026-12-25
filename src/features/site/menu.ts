@@ -11,6 +11,8 @@ export const MENU: MenuItem[] = [
   { label: 'Resources', href: '/guide', allLabel: 'Advertiser guide', children: [
     { label: 'Guide', href: '/guide' }, { label: 'Blog', href: '/blog' }, { label: 'Compare', href: '/compare' }, { label: 'FAQ', href: '/faq' },
   ] },
-  { label: 'About', href: '/about' },
+  { label: 'About', href: '/about', allLabel: 'About AdRunners', children: [
+    { label: 'Hand out flyers with us', href: '/deliver' }, { label: 'Careers', href: '/careers' }, { label: 'Refer an advertiser', href: '/partners' },
+  ] },
   { label: 'Contact', href: '/contact' },
 ];

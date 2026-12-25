@@ -44,7 +44,7 @@ function Figure({ n }: { n: El }) {
         {overlays.map((o, i) => {
           const s = styleOf(o.attrs.style);
           return o.cls.includes('gd-pin')
-            ? <View key={i} accessible={false} style={{ position: 'absolute', left: s.left as never, top: s.top as never, width: 22, height: 22, borderRadius: 11, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontSize: 12, fontWeight: '700' }}>{textOf(o)}</Text></View>
+            ? <View key={i} accessible={false} style={{ position: 'absolute', left: s.left as never, top: s.top as never, width: 22, height: 22, borderRadius: 11, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.onInk, fontSize: type.tiny, fontWeight: '700' }}>{textOf(o)}</Text></View>
             : <View key={i} accessible={false} style={{ position: 'absolute', left: s.left as never, top: s.top as never, width: s.width as never, height: s.height as never, borderWidth: 2, borderColor: c.accentInk, borderRadius: 4 }} />;
         })}
       </View>

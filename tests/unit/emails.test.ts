@@ -7,8 +7,8 @@ const site = { origin: 'https://adrunners.ca', supportEmail: 'sales@adrunners.ca
 const codes = Object.keys(CATALOGUE) as EmailCode[];
 
 describe('emails: every template in the AdRunners theme', () => {
-  it('has the eleven R1 moments and their staff and advertiser copies', () => {
-    for (const c of ['account_password_reset', 'account_sign_in_link', 'account_security_notice', 'advertiser_account_created', 'advertiser_continue_request', 'staff_site_alert', 'staff_site_recovered', 'staff_job_failed', 'advertiser_request_received', 'staff_slot_request_new', 'staff_request_waiting']) expect(codes).toContain(c);
+  it('has the R1 moments and their staff and advertiser copies', () => {
+    for (const c of ['account_password_reset', 'account_sign_in_link', 'account_security_notice', 'advertiser_account_created', 'advertiser_continue_request', 'advertiser_request_received', 'staff_slot_request_new', 'staff_request_waiting']) expect(codes).toContain(c);
   });
   it.each(codes)('%s renders branded, complete and clean', (code) => {
     const m = buildEmail(code, CATALOGUE[code].sample, site);

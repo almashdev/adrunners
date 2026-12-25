@@ -81,6 +81,7 @@ export async function endAllSessions(authId: string, keep: boolean): Promise<voi
 /** After the auth service proved the person: link or make the account, set the cookie. Throws a Refusal when the account is closed. */
 export async function startAccountSession(s: AuthSession): Promise<{ isNew: boolean }> {
   const a = await rpc<{ id: string; new: boolean; name: string | null }>('advertiser_link', { p_auth: s.user.id, p_email: s.user.email, p_name: s.user.name ?? null });
+  if (s.firstProof) await rpc('mobile_sessions_end_all', { p_auth: s.user.id });
   await setAccountCookie(s.user.id);
   if (a.new) {
     const site = await siteData();

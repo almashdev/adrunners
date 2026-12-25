@@ -1,6 +1,7 @@
 // Scan tracking, campaign pages, results, the designer and the waitlist: shapes and pure helpers (no React Native import),
 // tested in results.test.ts. Server twins: src/features/results/model.ts, src/features/design and src/features/waitlist/rules.ts.
 import { query, seg, type Answer } from '@almash/kit/native-app/api-core';
+import { pageColours, paper } from '../../tokens.ts';
 
 export interface LandingPage { slug: string; status: 'draft' | 'review' | 'live' | 'off'; ended: boolean; checked: boolean; staff_note: string | null; business: string; headline: string; offer: string; points: string[];
   offer_code: string | null; hours: string | null; phone: string | null; address: string | null; colour: string; notify_email: string | null; ends_on: string | null; logo: string | null; photo: string | null }
@@ -79,9 +80,9 @@ export function otherOptions<A extends Area>(areas: A[], area: A, run: Run, indu
 }
 
 /** Black or white, whichever reads better on a colour (WCAG contrast). */
-export function onColour(hex: string): '#FFFFFF' | '#111111' {
+export function onColour(hex: string): string {
   const lum = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0);
-  return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.056 ? '#FFFFFF' : '#111111';
+  return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.056 ? paper.white : paper.text;
 }
 /** A start design in the shape the server reads. */
 export function startDesign(t: DesignOptions['templates'][number], keep: Partial<Design> = {}): Design {
@@ -91,4 +92,4 @@ export function startDesign(t: DesignOptions['templates'][number], keep: Partial
 /** The server's drawing with the phone's own pictures put in. */
 export const withPictures = (svg: string, pics: Pictures): string => svg.replace(/href="pic:(logo|photo)"/g, (all, id: PictureId) => (pics[id] ? `href="${pics[id]!.data}"` : all));
 export const PAGE_STATE: Record<LandingPage['status'], string> = { draft: 'Draft, only you see it', review: 'With us for a quick check', live: 'Live', off: 'Taken down' };
-export const COLOURS = ['#125C8C', '#1F6B3A', '#A3211F', '#7A3E9D', '#C2410C', '#0F7C86', '#1E2A3A', '#F2B134'];
+export const COLOURS: readonly string[] = pageColours;

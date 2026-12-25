@@ -3,6 +3,7 @@ import { Flame } from 'lucide-react'
 import { Act } from '@/features/staff/Act'
 import { sbtn, sbtn2 } from '@/features/staff/styles'
 import { heatWord } from '@/features/staff/desk-view'
+import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
@@ -56,6 +57,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       <Live topics={['leads']} />
       <Title sub="Hottest first, with the reason. A lead without an owner is open to anyone in Sales.">Leads</Title>
       {views}
+      {rows.length > 0 && <ExportLink kind="leads" role={staff.role} />}
       {rows.length === 0 ? <Empty>No leads yet. Every form on the site lands here. See where people are under <Link href="/staff/visitors" className="font-semibold text-brand-dark underline underline-offset-2">Visitors</Link>.</Empty>
         : open.length === 0 ? <Empty>Every lead has an outcome. New ones land here on their own.</Empty> : <ul className="space-y-3">{open.map(card)}</ul>}
       {closed.length > 0 && <details className="mt-6"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-black">Closed or booked ({closed.length})</summary><ul className="mt-2 space-y-3">{closed.map(card)}</ul></details>}

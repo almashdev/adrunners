@@ -448,21 +448,6 @@ export const CATALOGUE = {
     build: (v) => ({ subject: 'We have updated the staff rules', preheader: 'One click in the portal confirms you have read them.', heading: 'We have updated the staff rules',
       blocks: [{ p: req(v, 'summary') }, { button: { label: 'Read them', url: req(v, 'url') } }] })
   },
-  staff_site_alert: {
-    trigger: 'The site check fails', to: 'staff', category: 'staff',
-    sample: { what: 'The database did not answer', when: 'November 13, 2026 at 2:10 PM' },
-    build: (v) => ({ subject: 'AdRunners site check failed', preheader: req(v, 'what'), heading: 'The site check failed', blocks: [rows([['What', v.what], ['When', v.when]]), { p: 'The outage runbook is docs/runbook-outage.md.' }] })
-  },
-  staff_site_recovered: {
-    trigger: 'The site check passes again', to: 'staff', category: 'staff',
-    sample: { when: 'November 13, 2026 at 2:25 PM', minutes: '15' },
-    build: (v) => ({ subject: 'AdRunners site is back', preheader: `Down for about ${req(v, 'minutes')} minutes.`, heading: 'The site is back', blocks: [rows([['Back at', v.when], ['Down for', `${req(v, 'minutes')} minutes`]])] })
-  },
-  staff_job_failed: {
-    trigger: 'A scheduled job fails three runs in a row', to: 'staff', category: 'staff',
-    sample: { job: 'outbox', when: 'November 13, 2026 at 2:10 PM' },
-    build: (v) => ({ subject: `Scheduled job failed: ${req(v, 'job')}`, preheader: 'It will be tried again on the next run.', heading: 'A scheduled job failed', blocks: [rows([['Job', v.job], ['When', v.when]]), { p: 'It runs again on its next turn. If it keeps failing, check the logs for that job name.' }] })
-  },
   // The Admin's daily email (0045, kit sql/admin-email-quiet.sql.tmpl): the staff emails held back since the last one,
   // one line per kind with how many more like it.
   admin_digest: {

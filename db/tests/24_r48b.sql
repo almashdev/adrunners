@@ -46,7 +46,7 @@ select test.ok('no quiet hours in the afternoon', app.quiet_end('advertiser:pat2
 select test.ok('the link to the choices is the same each time', app.notify_token('advertiser', 'pat24@example.test') = app.notify_token('advertiser', 'pat24@example.test'));
 select test.ok('the link opens the choices and saves them', app.notify_by_token(app.notify_token('advertiser', 'pat24@example.test'), '{"cadence": "instant"}') -> 'profile' ->> 'cadence' = 'instant');
 select test.ok('a made-up link opens nothing', app.notify_by_token(repeat('a', 64)) is null);
-select test.eq('staff have their own topics', jsonb_array_length(pg_temp.d('a1', 'staff_read', 'notify') -> 'topics'), 4);
+select test.eq('staff have their own topics', jsonb_array_length(pg_temp.d('a1', 'staff_read', 'notify') -> 'topics'), 3);
 select test.eq('Finance can save their own choices', pg_temp.d('f1', 'staff_do', 'notify_save', '{"cadence": "daily"}') ->> 'audience', 'staff');
 
 -- ---------------------------------------------------------------- 2. terms

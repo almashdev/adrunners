@@ -10,7 +10,7 @@ import { TakenWidth, useWide } from './layout';
 import { gained, tabOf } from './shell-logic';
 import { LOGO_AD, LOGO_BOX, LOGO_RUNNERS } from './logo';
 import { Icon, InFront, Pressy, Row, Sheet, useTheme, type IconName } from './ui';
-import { HIT, space, tint, type } from './theme';
+import { brandInk, HIT, space, tint, type } from './theme';
 import { Offline } from './Offline';
 
 export type AppTab = PortalTab & { icon?: IconName };
@@ -21,7 +21,7 @@ export function Wordmark({ size = 20 }: { size?: number }) {
   const { c } = useTheme();
   return (
     <View accessible accessibilityRole="image" accessibilityLabel="AdRunners">
-      <Svg width={(size * 32133) / 5036} height={size} viewBox={LOGO_BOX}>{LOGO_AD.map((d) => <Path key={d} d={d} fill="#0E98E6" fillRule="evenodd" />)}{LOGO_RUNNERS.map((d) => <Path key={d} d={d} fill={c.text} fillRule="evenodd" />)}</Svg>
+      <Svg width={(size * 32133) / 5036} height={size} viewBox={LOGO_BOX}>{LOGO_AD.map((d) => <Path key={d} d={d} fill={brandInk.logo} fillRule="evenodd" />)}{LOGO_RUNNERS.map((d) => <Path key={d} d={d} fill={c.text} fillRule="evenodd" />)}</Svg>
     </View>
   );
 }
@@ -66,7 +66,7 @@ export function Shell({ portals, roles, first, onPortal }: { portals: AppPortal[
         <View style={side && roomy ? { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 48, paddingHorizontal: space.m, borderRadius: 12, backgroundColor: on ? tint(c.ink, 0.12) : 'transparent' } : { alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: side ? 64 : 56 }}>
           <View style={side && roomy ? null : { width: 52, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? tint(c.ink, 0.13) : 'transparent' }}>
             <Icon name={t.icon ?? 'layers'} size={21} color={on ? c.ink : c.text2} stroke={on ? 2.4 : 2} />
-            {t.badge ? <View style={{ position: 'absolute', top: -3, left: 28, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bad }}><Text style={{ color: c.bg, fontSize: type.tiny, fontWeight: '800' }}>{t.badge > 99 ? '99+' : t.badge}</Text></View> : null}
+            {t.badge ? <View style={{ position: 'absolute', top: -3, left: 28, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bad }}><Text style={{ color: c.bg, fontSize: type.tiny, fontWeight: '700' }}>{t.badge > 99 ? '99+' : t.badge}</Text></View> : null}
           </View>
           <Text numberOfLines={side ? 2 : 1} maxFontSizeMultiplier={1.3} style={{ color: on ? c.ink : c.text2, fontSize: side && roomy ? type.body - 1 : type.tiny + 0.5, fontWeight: on ? '700' : '600', textAlign: side && roomy ? 'left' : 'center', flexShrink: 1 }}>{t.label}</Text>
         </View>

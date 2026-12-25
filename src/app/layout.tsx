@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(ORIGIN), verification: searchVerification(process.env),
   authors: [{ name: 'AdRunners' }],
   manifest: '/manifest.webmanifest',
-  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon-dark-32x32.png', sizes: '32x32' }], apple: '/apple-icon.png' },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon-32.png', type: 'image/png', sizes: '32x32' }], apple: '/apple-icon.png' },
 }
 export const viewport: Viewport = { themeColor: '#0d0d0d', width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 

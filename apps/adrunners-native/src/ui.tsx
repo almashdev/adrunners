@@ -8,7 +8,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '@almash/kit/native-app/theme';
 import { Icon, type IconName } from './icons';
 import { Columns, Grid, useWide, whole } from './layout';
-import { font, HIT, lift, motion, radius, space, tint, type } from './theme';
+import { brandInk, font, HIT, lift, motion, radius, space, tint, type } from './theme';
 
 export { useTheme, ThemeProvider } from '@almash/kit/native-app/theme';
 export { Icon, type IconName } from './icons';
@@ -56,9 +56,9 @@ type ButtonKind = 'primary' | 'accent' | 'quiet' | 'danger' | 'ghost';
 export function Button({ title, onPress, kind = 'primary', busy = false, disabled = false, icon, trail, onDark = false, small = false }: { title: string; onPress: () => void | Promise<unknown>; kind?: ButtonKind; busy?: boolean; disabled?: boolean; icon?: IconName; trail?: IconName; onDark?: boolean; small?: boolean }) {
   const { c } = useTheme();
   const solid = kind === 'primary' || kind === 'accent';
-  const bg = solid ? (onDark ? '#1872AD' : c.ink) : kind === 'quiet' ? (onDark ? 'transparent' : c.card) : kind === 'danger' ? tint(c.bad, 0.1) : 'transparent';
-  const fg = onDark ? '#FFFFFF' : solid ? c.onInk : kind === 'danger' ? c.bad : c.ink;
-  const border = onDark && !solid ? 'rgba(255,255,255,0.28)' : kind === 'quiet' ? c.line : 'transparent';
+  const bg = solid ? (onDark ? brandInk.blueDark : c.ink) : kind === 'quiet' ? (onDark ? 'transparent' : c.card) : kind === 'danger' ? tint(c.bad, 0.1) : 'transparent';
+  const fg = onDark ? brandInk.onDark : solid ? c.onInk : kind === 'danger' ? c.bad : c.ink;
+  const border = onDark && !solid ? brandInk.lineDark : kind === 'quiet' ? c.line : 'transparent';
   return (
     <Pressy onPress={onPress} disabled={disabled || busy} label={title}>
       <View style={[s.btn, small ? s.btnSmall : null, { backgroundColor: bg, borderColor: border, opacity: disabled && !busy ? 0.45 : 1 }]}>
@@ -114,7 +114,7 @@ export function SwitchRow({ label, detail, value, onChange, disabled, icon }: { 
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: HIT + 4 }}>
       {icon ? <IconDot name={icon} /> : null}
       <View style={{ flex: 1, gap: 2 }}>{typeof label === 'string' ? <Text style={{ color: c.text, fontSize: type.body, lineHeight: 22 }}>{label}</Text> : label}{detail ? <Text style={{ color: c.text2, fontSize: type.small, lineHeight: 18 }}>{detail}</Text> : null}</View>
-      <Switch value={value} disabled={disabled} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={typeof label === 'string' ? label : undefined} trackColor={{ true: c.ink, false: tint(c.text2, 0.35) }} thumbColor="#FFFFFF" />
+      <Switch value={value} disabled={disabled} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={typeof label === 'string' ? label : undefined} trackColor={{ true: c.ink, false: tint(c.text2, 0.35) }} thumbColor={brandInk.onDark} />
     </View>
   );
 }
@@ -202,7 +202,7 @@ const headFont = (f: string): TextStyle => ({ fontFamily: f, letterSpacing: -0.3
 export function Header({ title, lead, side, eyebrow }: { title: string; lead?: string; side?: ReactNode; eyebrow?: string }) {
   return <View style={{ gap: 6 }}>{eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}<View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><View style={{ flex: 1 }}><H1>{title}</H1></View>{side}</View>{lead ? <P quiet>{lead}</P> : null}</View>;
 }
-export function Eyebrow({ children, color }: { children: ReactNode; color?: string }) { const { c } = useTheme(); return <Text style={{ color: color ?? c.ink, fontSize: type.tiny + 1, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' }}>{children}</Text>; }
+export function Eyebrow({ children, color }: { children: ReactNode; color?: string }) { const { c } = useTheme(); return <Text style={{ color: color ?? c.ink, fontSize: type.tiny + 1, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' }}>{children}</Text>; }
 export function H1({ children }: { children: ReactNode }) { const { c } = useTheme(); return <Text accessibilityRole="header" maxFontSizeMultiplier={1.6} style={[headFont(font.heavy), { fontSize: type.h1, lineHeight: 35, color: c.text }]}>{children}</Text>; }
 export function H2({ children }: { children: ReactNode }) { const { c } = useTheme(); return <Text accessibilityRole="header" style={[headFont(font.bold), { fontSize: type.h2, lineHeight: 26, color: c.text }]}>{children}</Text>; }
 export function H3({ children }: { children: ReactNode }) { const { c } = useTheme(); return <Text accessibilityRole="header" style={{ fontSize: type.h3, lineHeight: 23, fontWeight: '700', color: c.text }}>{children}</Text>; }
@@ -261,7 +261,7 @@ export function KV({ k, v, strong, last }: { k: string; v: string | number | nul
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.l, paddingVertical: space.s + 1, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: c.line }}>
       <Text style={{ color: c.text2, fontSize: type.small + 1, lineHeight: 21, flexShrink: 0, maxWidth: '50%' }}>{k}</Text>
-      <Text selectable style={{ flex: 1, minWidth: 0, textAlign: 'right', color: c.text, fontSize: strong ? type.body + 1 : type.small + 2, lineHeight: 21, fontWeight: strong ? '800' : '600' }}>{String(v)}</Text>
+      <Text selectable style={{ flex: 1, minWidth: 0, textAlign: 'right', color: c.text, fontSize: strong ? type.body + 1 : type.small + 2, lineHeight: 21, fontWeight: strong ? '700' : '600' }}>{String(v)}</Text>
     </View>
   );
 }
@@ -343,10 +343,11 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   const { cls, height } = useWide();
   const side = useSides();
   const wide = cls !== 'compact';
+  const enter = reduce ? 'none' : 'fade';
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (!open) return; Keyboard.dismiss(); if (reduce) { v.setValue(1); return; } v.setValue(0); Animated.timing(v, { toValue: 1, duration: motion.t3, easing: ease, useNativeDriver: true }).start(); }, [open, reduce, v]);
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait', 'landscape']}>
+    <Modal visible={open} transparent animationType={enter} onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait', 'landscape']}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center' }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)' }} onPress={onClose} />
         <Animated.View accessibilityViewIsModal style={{ width: '100%', maxWidth: 520, maxHeight: height * 0.86, backgroundColor: c.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: wide ? 22 : 0, borderBottomRightRadius: wide ? 22 : 0, paddingBottom: wide ? 0 : side.bottom, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>

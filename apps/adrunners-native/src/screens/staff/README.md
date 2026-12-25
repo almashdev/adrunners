@@ -4,7 +4,7 @@ Shared by staff-core, staff-sales and staff-ops. Server: `src/server/mobile/staf
 
 ## Sign-in and the token
 - `StaffSignIn` opens the phone's own browser at `/sso/start?app=1&challenge=<S256>`. The hub signs the person in with two steps.
-  The site sends the browser to `/app/staff-callback?code=...`, a link the app owns; `session.ts` trades code and verifier for a staff token.
+  The site sends the browser to `/app/staff-callback?code=...`, a link the app owns; `src/browser-signin.ts` (shared with the advertiser's Almash login) trades code and verifier for a staff token.
 - The token is in the Keychain or Keystore under `adrunners.staff.token`, apart from the advertiser token. It lasts 12 hours and
   ends at sign-out, when an Admin switches the person off, or when the hub says the person is no longer active.
 

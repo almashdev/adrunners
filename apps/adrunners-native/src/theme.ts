@@ -12,12 +12,13 @@ export { HIT, motion, space } from '@almash/kit/native-app/theme';
 /** Outer corners 16; what sits inside a card with `pad` around it takes the smaller corner. */
 export const radius = { outer: 16, pad: 6, inner: 10, pill: 999 } as const;
 /** Text sizes. Inputs are 16 or more so iOS never zooms. */
-export const type = { tiny: 11, small: 13, body: 16, input: 16, h3: 17, h2: 20, h1: 28, display: 36 } as const;
+export const type = { tiny: 11, small: 13, body: 16, input: 16, h3: 17, h2: 20, h1: 28, display: 36, hero: 52 } as const;
 /** The site's heading face (Plus Jakarta Sans, SIL Open Font License), built into the app by the expo-font plugin. The file is
  *  named after its PostScript name, so iOS and Android find it under one name. Body text is the phone's own font. */
 export const font = { bold: 'PlusJakartaSans-Bold', heavy: 'PlusJakartaSans-ExtraBold' } as const;
 /** The brand's near black (the site's --black) and the logo blue, for the dark panels in both colour schemes. */
-export const brandInk = { black: '#0D0D0D', night: '#141D26', blue: '#2B92D9', blueDark: '#1872AD', onDark: '#FFFFFF', onDark2: 'rgba(255,255,255,0.72)', lineDark: 'rgba(255,255,255,0.16)' } as const;
+export const brandInk = { black: '#0D0D0D', night: '#141D26', blue: '#2B92D9', blueDark: '#1872AD', logo: '#0E98E6', onDark: '#FFFFFF', onDark2: 'rgba(255,255,255,0.72)', lineDark: 'rgba(255,255,255,0.16)', raisedDark: 'rgba(255,255,255,0.08)' } as const;
+export { art, pageColours, paper } from './tokens';
 /** A soft tint of a tone colour, for the ground behind an icon, a note or a pill. */
 export const tint = (hex: string, a = 0.12): string => {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
