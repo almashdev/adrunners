@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { rewriteReasonText } from '@almash/kit/seo'
-import { Act, sbtn } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sbtn } from '@/features/staff/classes'
 import { Live } from '@/features/staff/Live'
 import { Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { gscConfig } from '@/integrations/search'

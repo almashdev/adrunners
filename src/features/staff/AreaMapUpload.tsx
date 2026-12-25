@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
-import { sinput } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/classes'
 import { Said } from '@almash/kit/ui/said'
 
 // Settings, Areas: upload, replace or take off an area's coverage map. The server reads the real type from the bytes;

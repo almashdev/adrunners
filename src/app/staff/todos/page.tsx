@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/classes'
 import { Live } from '@/features/staff/Live'
 import { day, Empty, Panel, Title, when } from '@/features/staff/ui'
 import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'

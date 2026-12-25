@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { e164 } from '@almash/kit/comms'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/classes'
 import { Live } from '@/features/staff/Live'
 import type { Person } from '@/features/staff/Phone'
 import { Badge, Empty, Panel, Title, when } from '@/features/staff/ui'

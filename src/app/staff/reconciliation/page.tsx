@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/classes'
 import { Live } from '@/features/staff/Live'
 import { PasteLines } from '@/features/recon/Paste'
 import { day, Empty, Panel, Table, td, Title } from '@/features/staff/ui'

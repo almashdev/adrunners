@@ -2,7 +2,7 @@
 
 import { useActionState, type ReactNode } from 'react'
 import { refundAct, type ActState } from '@/server/actions/staff'
-import { sbtn, sbtn2 } from './Act'
+import { sbtn, sbtn2 } from './classes'
 import { Said } from '@almash/kit/ui/said'
 
 const start: ActState = { ok: true, message: '' }

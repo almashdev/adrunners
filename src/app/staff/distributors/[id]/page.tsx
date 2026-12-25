@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/classes'
 import { Live } from '@/features/staff/Live'
 import { PAYOUT_METHOD } from '@/features/partners/model'
 import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'

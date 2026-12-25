@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/classes'
 import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { dollarsCents } from '@/lib/money'

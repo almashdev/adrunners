@@ -1,7 +1,8 @@
 'use client'
 
 import { publishTerms, remindDetails } from '@/server/actions/choices'
-import { field, SelfForm } from './SelfForm'
+import { SelfForm } from './SelfForm'
+import { field } from './classes'
 
 export function RemindForm({ id, subject = 'advertiser' }: { id: string; subject?: 'advertiser' | 'distributor' }) {
   return <SelfForm run={remindDetails} label="Email a reminder" quiet className="flex flex-wrap items-center gap-3" fields={{ id, subject }} />

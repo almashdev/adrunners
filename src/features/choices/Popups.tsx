@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { acceptTerms, fixDetail } from '@/server/actions/choices'
-import { field, SelfForm } from './SelfForm'
+import { SelfForm } from './SelfForm'
+import { field } from './classes'
 
 export interface TermsPending { audience: string; version: number; summary: string; url: string; published: string }
 export interface DataCheck { code: string; level: 'blocking' | 'warning'; title: string; text: string; field?: string; label?: string; value?: string; href?: string }

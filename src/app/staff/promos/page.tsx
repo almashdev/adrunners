@@ -1,4 +1,5 @@
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/classes'
 import { Live } from '@/features/staff/Live'
 import { Panel, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'

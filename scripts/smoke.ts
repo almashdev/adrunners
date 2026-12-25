@@ -178,6 +178,8 @@ try {
     else ok(`${role}: settings is closed`, s.status === 307 && s.headers.get('location') === '/staff');
     for (const p of ['/staff/academy-setup', '/staff/deck']) { const r = await get(p, { cookie }); if (role === 'admin') ok(`admin: ${p} opens`, r.status === 200 && /<h1/.test(await r.text()), String(r.status)); else ok(`${role}: ${p} is closed`, r.status === 307 && r.headers.get('location') === '/staff'); }
   }
+  // a server page that reads a class string from a 'use client' file prints function text as the class (REQ-112)
+  for (const p of ['/staff/promos', '/staff/runs', `/staff/bookings/${bookingId}`]) ok(`${p} fields carry real classes`, !/class="function/.test(await (await get(p, { cookie: admin })).text()), p);
   ok('roles from the hub are mapped (operations is Operations here)', sql(`select role from app.staff where email = 'operations@example.test'`) === 'ops');
 
   // ---- suspension ends access at once

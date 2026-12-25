@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Act, sinput } from '@/features/staff/Act'
+import { Act } from '@/features/staff/Act'
+import { sinput } from '@/features/staff/classes'
 import { Live } from '@/features/staff/Live'
 import { PARTNER_KINDS, PAYOUT_METHOD } from '@/features/partners/model'
 import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
