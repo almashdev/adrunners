@@ -20,7 +20,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/staff/distributors', label: 'Distributors', group: 'runs', more: 'drops drivers', roles: ['admin', 'ops', 'finance'] }, { href: '/staff/incidents', label: 'Incidents', group: 'runs' },
   { href: '/staff/accounting', label: 'Accounting', group: 'money', more: 'books ledger tax', money: true }, { href: '/staff/bills', label: 'Bills to pay', group: 'money', more: 'suppliers printer', money: true },
   { href: '/staff/tips', label: 'Tips', group: 'money', more: 'gratuity', money: true }, { href: '/staff/reconciliation', label: 'Reconciliation', group: 'money', more: 'bank', money: true }, { href: '/staff/evidence', label: 'Fee evidence', group: 'money', money: true }, { href: '/staff/disputes', label: 'Card disputes', group: 'money', more: 'chargeback', money: true },
-  { href: '/staff/results', label: 'Results', group: 'growth', more: 'scans enquiries qr' }, { href: '/staff/visitors', label: 'Visitors', group: 'growth', more: 'traffic' }, { href: '/staff/seo', label: 'SEO', group: 'growth', more: 'google search' }, { href: '/staff/places', label: 'Places', group: 'growth', more: 'cities' },
+  { href: '/staff/results', label: 'Results', group: 'growth', more: 'scans enquiries qr' }, { href: '/staff/visitors', label: 'Visitors', group: 'growth', more: 'traffic map live', sales: true }, { href: '/staff/seo', label: 'SEO', group: 'growth', more: 'google search' }, { href: '/staff/places', label: 'Places', group: 'growth', more: 'cities' },
   { href: '/staff/social', label: 'Content', group: 'growth', more: 'social posts', sales: true }, { href: '/staff/promos', label: 'Promo codes', group: 'growth', more: 'discount' },
   { href: '/staff/referral-partners', label: 'Referral partners', group: 'growth', roles: ['admin', 'sales', 'finance'] }, { href: '/staff/reviews', label: 'Reviews', group: 'growth', roles: ['admin', 'sales', 'ops'] },
   { href: '/staff/data-checks', label: 'Details to fix', group: 'records', more: 'missing' }, { href: '/staff/logs', label: 'Logs', group: 'records', more: 'activity audit' }, { href: '/staff/bug-reports', label: 'Bug reports', group: 'records' },
@@ -51,5 +51,5 @@ export function currentHref(path: string, items: ReadonlyArray<{ href: string }>
 }
 export const countText = (n: number): string => (n > 99 ? '99+' : String(n));
 
-/** True when a path is an Admin-only page that this role may not open (the site redirects to /staff). */
-export const adminOnlyBlocked = (role: string, path: string): boolean => role !== 'admin' && NAV.some((n) => n.admin && (path === n.href || path.startsWith(`${n.href}/`)));
+/** True when a path is a page for Admin, or for Sales and Admin, that this role may not open (the site redirects to /staff). */
+export const roleBlocked = (role: string, path: string): boolean => role !== 'admin' && NAV.some((n) => (n.admin || (n.sales && role !== 'sales')) && (path === n.href || path.startsWith(`${n.href}/`)));

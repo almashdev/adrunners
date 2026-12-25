@@ -59,7 +59,7 @@ export async function proxy(req: NextRequest) {
   const awx = pay && (process.env.PAYMENTS_PROVIDER ?? (process.env.NODE_ENV === 'production' ? 'airwallex' : '')) === 'airwallex' ? ' https://*.airwallex.com' : '';
   const csp = [
     "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''} ${TURNSTILE}${awx}`, "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https:", "font-src 'self'", `connect-src 'self'${awx}`, `frame-src ${TURNSTILE}${awx}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
+    "img-src 'self' data: blob: https:", "worker-src 'self'", "font-src 'self'", `connect-src 'self'${awx}`, `frame-src ${TURNSTILE}${awx}`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
   ].join('; ');
   const h = new Headers(req.headers);
   h.set('x-nonce', nonce);

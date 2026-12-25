@@ -169,15 +169,19 @@ try {
   ok('the artwork To-do closed itself', sql(`select count(*) from app.todo where kind = 'artwork_missing' and done_at is null`) === '0');
 
   // ---- every staff page as every role
-  const NAV = ['/staff', '/staff/bookings', `/staff/bookings/${bookingId}`, '/staff/leads', '/staff/todos', '/staff/runs', '/staff/print', '/staff/print/partners', '/staff/bills', '/staff/disputes', '/staff/distributors', '/staff/visitors', '/staff/alerts', '/staff/guide', '/staff/academy'];
+  const NAV = ['/staff', '/staff/bookings', `/staff/bookings/${bookingId}`, '/staff/leads', '/staff/todos', '/staff/runs', '/staff/print', '/staff/print/partners', '/staff/bills', '/staff/disputes', '/staff/distributors', '/staff/alerts', '/staff/guide', '/staff/academy'];
   for (const role of ['admin', 'sales', 'operations', 'finance']) {
     const cookie = role === 'admin' ? admin : await signIn(role);
     for (const p of NAV) { const r = await get(p, { cookie }); const body = await r.text(); ok(`${role}: ${p} answers 200 without an error`, r.status === 200 && !/Application error|Internal Server Error/.test(body), String(r.status)); ok(`${role}: ${p} is noindex`, /noindex/.test(r.headers.get('x-robots-tag') ?? '')); }
+    const vis = await get('/staff/visitors', { cookie }), map = await get('/api/staff/live-map', { cookie });
+    if (role === 'admin' || role === 'sales') ok(`${role}: the visitors page and its map open`, vis.status === 200 && /class="lm/.test(await vis.text()) && map.status === 200 && Array.isArray((await map.json() as { pins: unknown }).pins), `${vis.status} ${map.status}`);
+    else ok(`${role}: the visitors page and its map are closed`, vis.status === 307 && vis.headers.get('location') === '/staff' && map.status === 403, `${vis.status} ${map.status}`);
     const s = await get('/staff/settings', { cookie });
     if (role === 'admin') ok('admin: settings opens with the rate card and the audit log', s.status === 200 && /Rate card/.test(await s.text()));
     else ok(`${role}: settings is closed`, s.status === 307 && s.headers.get('location') === '/staff');
     for (const p of ['/staff/academy-setup', '/staff/deck']) { const r = await get(p, { cookie }); if (role === 'admin') ok(`admin: ${p} opens`, r.status === 200 && /<h1/.test(await r.text()), String(r.status)); else ok(`${role}: ${p} is closed`, r.status === 307 && r.headers.get('location') === '/staff'); }
   }
+  ok('the live map is closed without a sign-in, and its files are served', (await get('/api/staff/live-map')).status === 401 && (await get('/live-map/world.geojson')).status === 200);
   ok('roles from the hub are mapped (operations is Operations here)', sql(`select role from app.staff where email = 'operations@example.test'`) === 'ops');
 
   // ---- suspension ends access at once

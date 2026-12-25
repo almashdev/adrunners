@@ -12,7 +12,7 @@ import { WhatsNew } from '@/features/whats-new/WhatsNew'
 import { TermsPopup, type TermsPending } from '@/features/choices/Popups'
 import { Shell } from '@/features/staff/Shell'
 import { TOOL } from '@/features/staff/tool'
-import { adminOnlyBlocked, groupsFor } from '@/features/staff/nav'
+import { groupsFor, roleBlocked } from '@/features/staff/nav'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'AdRunners staff', robots: { index: false, follow: false } }
@@ -23,8 +23,8 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   // the page asked for, so sign-in brings the person back to it (it used to land on Overview)
   const path = (await headers()).get('x-path') ?? '/staff'
   const staff = await requireStaff(path)
-  // Admin-only pages are closed here, before the page's loading shape streams, so other roles get a real redirect (307)
-  if (adminOnlyBlocked(staff.role, path)) redirect('/staff')
+  // pages for Admin, or for Sales and Admin, are closed here, before the page's loading shape streams, so other roles get a real redirect (307)
+  if (roleBlocked(staff.role, path)) redirect('/staff')
   // the academy gate (off unless an Admin turns it on): until their path is passed, only the academy and the guide open
   if (!gateAllows(path, LEARN) && (await learn.gate(staff.id).catch(() => null))?.blocked) redirect(LEARN.academy)
   // what waits behind each page; a failed read leaves the menu without numbers
