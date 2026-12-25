@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { isLinkToken, linkTokenHash, payLinkFacts } from '@almash/kit/payments'
+import { isLinkToken, linkTokenHash, payLinkFacts, payLinkNow } from '@almash/kit/payments'
 import { runDate } from '@/features/request/OpenRuns'
 import { AirwallexCard } from '@/features/pay/AirwallexCard'
 import { ETransferPay } from '@/features/pay/ETransferPay'
@@ -25,12 +25,15 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   if (!f) notFound()
   // back from the bank's own check (3-D Secure): read the payment again
   if (sp.back && f.status === 'open') { await settlePayment(token); f = (await payLinkFacts(payDb, token)) ?? f }
-  const v = await rpc<View | null>('pay_view', { p_token_sha256: await linkTokenHash(token) })
-  if (!v) notFound()
   let setup: ReturnType<typeof payments> | null = null
   try { setup = payments() } catch { setup = null }
+  // the card form, opened again when it was over, so a page opened hours later still takes the payment; one that went
+  // through while nobody looked is booked here
+  const now = setup ? await payLinkNow(setup.adapter, payDb, token, f, () => settlePayment(token)) : null
+  f = now?.facts ?? f
+  const v = await rpc<View | null>('pay_view', { p_token_sha256: await linkTokenHash(token) })
+  if (!v) notFound()
   const total = dollarsCents(v.total_cents)
-  const intent = setup && f.status === 'open' && f.intent_id ? await setup.adapter.retrieveIntent(f.intent_id).catch(() => null) : null
   const rows: Array<[string, string | null]> = [['Request', v.number], ['Area', v.area], ['Run date', v.run_date ? runDate(v.run_date) : null], ['Slot', v.slot_type],
     ['Doors', v.quantity ? v.quantity.toLocaleString('en-CA') : null], ['Price', dollarsCents(v.quote_cents)], ['HST', dollarsCents(v.tax_cents)], ['Total', total]]
   return (
@@ -53,7 +56,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             <h2 className="font-display text-xl font-bold text-black">Card</h2>
             <div className="mt-4">
               {setup?.mode === 'fake' ? <TestCard link={token} total={total} />
-                : setup?.provider === 'airwallex' && intent?.clientSecret ? <AirwallexCard checkoutToken={intent.clientSecret} link={token} total={total} />
+                : now?.checking ? <p role="status" className="text-sm text-black">Your payment is being checked. Please do not pay again. We email you when it is done.</p>
+                : setup?.provider === 'airwallex' && now?.intent?.clientSecret ? <AirwallexCard checkoutToken={now.intent.clientSecret} link={token} total={total} />
                 : !setup || setup.provider === 'off' ? <ETransferPay reference={v.number} amountCents={v.total_cents} />
                 : <p role="alert" className="text-sm font-semibold text-red-700">The card form could not be shown. Reload the page in a moment.</p>}
             </div>

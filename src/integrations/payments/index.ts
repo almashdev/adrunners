@@ -11,14 +11,15 @@ import { rpc } from '@/server/db';
 // off and the pay page shows Interac e-Transfer instead. The fake provider
 // is for tests and local work and is off in production. Chosen once per server process; the fake provider's memory must
 // be one for every route, so it lives on globalThis.
+/** Airwallex refused to open a payment, or the card form did not open for the payer: the Admins and Finance hear of it at once,
+ *  one To do for each payment (0083, kit sql/card-refused.sql.tmpl). */
+export const cardRefused = cardRefusedAlert(() => payDb);
 const g = globalThis as unknown as { __adrPayments?: CardSetup };
 export function payments(): CardSetup {
   g.__adrPayments ??= cardSetupFromEnv({ PAYMENTS_PROVIDER: env.raw('PAYMENTS_PROVIDER'),
     AIRWALLEX_CLIENT_ID: env.raw('AIRWALLEX_CLIENT_ID'), AIRWALLEX_API_KEY: env.raw('AIRWALLEX_API_KEY'), AIRWALLEX_WEBHOOK_SECRET: env.raw('AIRWALLEX_WEBHOOK_SECRET'), AIRWALLEX_ENV: env.raw('AIRWALLEX_ENV'),
     ALMASH_ENV: env.isProduction ? 'production' : env.appEnv },
-  (c) => airwallexAdapter(airwallexApi({ clientId: c.clientId, apiKey: c.apiKey, env: c.env }), { env: c.env, descriptor: 'ADRUNNERS', brand: 'AdRunners', customerPrefix: 'AR',
-    // Airwallex refused to open a payment: the Admins and Finance hear of it at once (0083, kit sql/card-refused.sql.tmpl)
-    onRefused: cardRefusedAlert(() => payDb) }));
+  (c) => airwallexAdapter(airwallexApi({ clientId: c.clientId, apiKey: c.apiKey, env: c.env }), { env: c.env, descriptor: 'ADRUNNERS', brand: 'AdRunners', customerPrefix: 'AR', onRefused: cardRefused }));
   return g.__adrPayments;
 }
 /** Cards can be taken now (a real or test processor, not off). */

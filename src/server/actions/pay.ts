@@ -4,9 +4,9 @@ import { clientIp } from '@/lib/identity';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { addressKey } from '@almash/kit/security';
-import { payLinkFacts, type FakePayments } from '@almash/kit/payments';
+import { payLinkFacts, payLinkTrouble, type FakePayments } from '@almash/kit/payments';
 import { env } from '@/lib/env';
-import { payDb, payments } from '@/integrations/payments';
+import { cardRefused, payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
 import { beginPayment, settleLink, type Who } from '../pay-core';
 
@@ -74,6 +74,11 @@ export async function askChange(_p: PayState, f: FormData): Promise<PayState> {
 export async function settlePayment(link: string): Promise<PayState> {
   if (await busy('pay-settle', 60)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
   return settleLink(link);
+}
+
+/** The card form did not open in the payer's browser: staff hear of it once for each payment, while its link is open. */
+export async function cardFormTrouble(link: string, what: string): Promise<void> {
+  if (!(await busy('card-trouble', 10))) await payLinkTrouble(payDb, link, what, cardRefused);
 }
 
 /** Tests and local work only: the fake provider plays the card frame. Refused when the provider is real. */
