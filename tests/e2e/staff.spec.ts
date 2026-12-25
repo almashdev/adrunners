@@ -86,6 +86,8 @@ test.describe('staff portal', () => {
     const popup = page.getByTestId('whats-new');
     await expect(popup).toBeVisible();
     await axe(page, "/staff with What's new open");
+    await expect(page.getByTestId('whats-new-dismiss')).toBeDisabled(); // it works once the notes are read to the end
+    await page.getByTestId('whats-new-body').evaluate((e) => { e.scrollTop = e.scrollHeight; });
     await page.getByTestId('whats-new-dismiss').click();
     await expect(popup).toBeHidden();
     await page.goto('/staff/runs');
