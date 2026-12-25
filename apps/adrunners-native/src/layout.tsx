@@ -3,6 +3,7 @@ import { Dimensions, Platform, useWindowDimensions, View, type LayoutChangeEvent
 import { SafeAreaInsetsContext, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 import { useHinge } from 'expo-hinge';
 import { foldHalf, listWidth, pageSize, PANES_AT, placeCards, samePlace, wholeOnes, type Cls } from './layout-logic';
+import { usePageMoved } from './page-top';
 import { space } from './theme';
 
 // Phones, folding phones, tablets and windows beside another app. A screen learns how wide its own part of the window is (a side bar, a
@@ -94,6 +95,7 @@ export function Grid({ children, min = 150, gap = space.m }: { children: ReactNo
 /** Keeps the place on a scrolled page when the phone folds or opens. Give the answer to a ScrollView or FlatList; `scrollTo` moves it without motion. */
 export function useKeepPlace(scrollTo: (y: number) => void) {
   const { width } = useWide();
+  const moved = usePageMoved();
   const s = useRef({ y: 0, content: 0, view: 0, width, until: 0, was: { y: 0, content: 0, view: 0 } }).current;
   useLayoutEffect(() => {
     if (s.width === width) return;
@@ -108,7 +110,7 @@ export function useKeepPlace(scrollTo: (y: number) => void) {
   const settle = () => { if (Date.now() < s.until && s.was.y > 1 && s.view > 0) scrollTo(samePlace(s.was, s)); };
   return {
     scrollEventThrottle: 32,
-    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => { s.y = e.nativeEvent.contentOffset.y; },
+    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => { s.y = e.nativeEvent.contentOffset.y; moved?.(s.y); },
     onContentSizeChange: (_w: number, h: number) => { s.content = h; settle(); },
     onLayout: (e: LayoutChangeEvent) => { s.view = e.nativeEvent.layout.height; settle(); },
     onScrollBeginDrag: () => { s.until = 0; }

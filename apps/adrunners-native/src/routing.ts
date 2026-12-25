@@ -49,6 +49,23 @@ export const isList = (path: string, table: Table): boolean => {
 /** An address that leaves the app (another site, a phone number, a mail address), or null for a site path. */
 export const outside = (href: string): string | null => (/^(https?:|tel:|mailto:|sms:)/.test(href) ? href : null);
 
+/** Pages a person only passes through: once they lead on, Back must not return to them. */
+const PASSING = ['/auth/confirm', '/investor/sign-in', '/investor/in', '/pay'];
+/** How a path opens over the pages that are open now, oldest first (null: a portal): on top, in place of the page in front, back to the one
+ *  just under it ("Back to runs" in a run), or as the same page with other settings ("/staff/bookings?status=booked"). */
+export function nextMove(open: Array<string | null>, href: string): 'push' | 'replace' | 'back' | 'same' {
+  const bare = (p: string) => p.split(/[?#]/)[0]!.replace(/(.)\/$/, '$1');
+  const front = open.at(-1), under = open.at(-2);
+  if (!front) return 'push';
+  // the page under it may have been opened with settings of its own ("?status=booked", "?sent=1")
+  const back = !!under && (under === href || (bare(under) === href && !byQuery(under)));
+  if (bare(front) === bare(href)) return byQuery(front) === byQuery(href) || front === href ? 'same' : back ? 'back' : 'push';
+  if (back) return 'back';
+  const at = bare(front);
+  if (PASSING.some((p) => at === p || at.startsWith(`${p}/`)) || (at === '/request' && href.startsWith('/my-request/'))) return 'replace';
+  return 'push';
+}
+
 /** The screen path of a link that opened the app, "/" for the app's start, or null for the return of a browser sign-in (src/browser-signin.ts reads those itself). */
 export function statePath(p: string): string | null {
   const path = (p.split('#')[0] || '/').replace(/^(?!\/)/, '/');

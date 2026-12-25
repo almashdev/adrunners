@@ -1,4 +1,5 @@
 import 'server-only';
+import { phoneAlertsRefused } from '@almash/kit/push';
 import { pushSender, type AlertDue } from '@/integrations/push';
 import { rpc } from './db';
 
@@ -12,5 +13,8 @@ export async function runPush(): Promise<{ sent: number; waiting?: boolean }> {
   const results: Array<Record<string, unknown>> = [];
   for (const d of due.rows) results.push({ id: d.id, ...(await sender.send(d)) });
   if (results.length) await rpc('push_result', { p: { results } });
+  // said also on a minute with nothing due: the failed job tells the Admins through self-healing until an alert goes through
+  const why = phoneAlertsRefused();
+  if (why) throw new Error(why);
   return { sent: results.filter((r) => r.outcome === 'sent').length };
 }
