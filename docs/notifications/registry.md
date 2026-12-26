@@ -96,6 +96,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `distributor_route_changed` | distributor | transactional | Operations change, cancel or take back a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_tomorrow` | distributor | transactional | The day before a route starts (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_back` | distributor | transactional | Operations send a finished route back with the reason (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
+| `distributor_step` | distributor | transactional | A step of a new distributor waits for them: after 1, 3 and 6 days, or when staff press Remind them of this step (0150) | yes (db/migrations/0150_suppliers.sql) |
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
 | `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0095) | yes |
 | `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0095) | yes |

@@ -46,6 +46,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         {staff.role !== 'sales' && <p className="mt-3"><Link href={`/staff/print/${r.print.id}`} className={sbtn}>Open the order</Link></p>}</Panel>
     ) : !['planned', 'printing'].includes(r.status) ? <Empty>This run had no print order.</Empty> : booked === 0 ? <Empty>Nothing is booked on this run yet, so there is nothing to print.</Empty> : !canRun ? <Empty>Operations makes the print order for this run.</Empty> : (
       <>
+        <p><Link href={`/staff/supplier-prices?run=${r.id}`} className={`${link} inline-flex min-h-11 items-center`}>Compare print prices for this run</Link></p>
         <Panel title="Make a print order">
           {printers.length === 0 ? <p className="text-sm text-black">Add your printer first, under <Link href="/staff/print/partners" className={link}>Print partners</Link>.</p> : (
             <Act action="print_order_new" hidden={{ run_id: r.id }} label="Make the order" className="space-y-3">

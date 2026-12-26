@@ -113,6 +113,7 @@
   "/staff/settings": "StaffSettings",
   "/staff/social": "StaffSocial",
   "/staff/staff-pages": "StaffPages",
+  "/staff/supplier-prices": "StaffSupplierPrices",
   "/staff/terms": "StaffTerms",
   "/staff/tips": "StaffTips",
   "/staff/todos": "StaffTodos",

@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-suppliers', date: '2026-12-26', summary: 'New distributors start step by step, and supplier prices stand side by side.',
+    items: [
+      'A new distributor sees the one thing to do now, why and how long it takes. They get a reminder email after 1, 3 and 6 days. After the last one, Operations gets a To do to call.',
+      'Operations and Admins: Getting started on a distributor says whose turn it is and what to say when you call.',
+      'Operations, Finance and Admins: Supplier prices compares print work. Paste an email or add a PDF, check what the page read, then confirm the price.',
+      'Admins: make one distributor the first choice. Each route nobody has is offered to them. A route you give to somebody else stays theirs.',
+      'A distributor sees their money first when they open their routes.'
+    ] },
   { release: 'p2026-12-26-follow-up', date: '2026-12-26', summary: 'Turn a call or a message into an offer faster, and undo what an agent changed.',
     items: [
       'Sales: after a call, press what came of it. The lead moves on, and a To do opens when it is time to call again.',

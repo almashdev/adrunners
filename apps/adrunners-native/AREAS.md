@@ -104,6 +104,7 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/distributors/[id]
 - /staff/documents
 - /staff/documents/[id]
+- /staff/supplier-prices
 - /staff/evidence
 - /staff/investors
 - /staff/places

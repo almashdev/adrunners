@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import '@almash/kit/steps/steps.css'
+import type { Track } from '@almash/kit/steps'
+import { StepsCard } from '@almash/kit/steps/StepsCard'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
@@ -12,11 +15,11 @@ import { Refusal } from '@/server/db'
 import { StaffDataChecks } from '@/features/staff/DataChecks'
 import { door, requireStaff } from '@/server/staff'
 
-interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; created_at: string }
+interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; first_choice: boolean; created_at: string }
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number; tips_cents?: number }
-interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips: TipShare[]; tips_owed_cents: number; data_checks?: unknown }
+interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips: TipShare[]; tips_owed_cents: number; data_checks?: unknown; steps: Track | null }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null
   airwallex: Record<string, { status: string; approved: boolean; tried: boolean; stopped: boolean; ref: string | null; error: string | null }> }
 const AWX: Record<string, string> = { pending: 'Airwallex: approved, sends within minutes', held: 'Airwallex: held', sending: 'Airwallex: sending', sent: 'Airwallex: sent', failed: 'Airwallex: failed, pay it by hand or send again', canceled: 'Airwallex: cancelled', reversed: 'Airwallex: returned by the bank' }
@@ -48,7 +51,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
     <>
       <Live topics={['runs', 'money']} />
       <p className="mb-2 text-sm"><Link href="/staff/distributors" className="text-brand-dark underline underline-offset-2">All distributors</Link></p>
-      <Title sub={<span className="flex items-center gap-2"><Badge status={d.status === 'active' ? 'approved' : d.status} /> {dollarsCents(d.rate_per_1000_cents)} per 1,000 doors</span>}>{d.name}</Title>
+      <Title sub={<span className="flex items-center gap-2"><Badge status={d.status === 'active' ? 'approved' : d.status} /> {dollarsCents(d.rate_per_1000_cents)} per 1,000 doors{d.first_choice && d.status === 'active' ? '. First choice for routes' : ''}</span>}>{d.name}</Title>
       <StaffDataChecks issues={v.data_checks} who={d.name} subject="distributor" subjectId={d.id} canRemind={!!(d.email || d.payout_email)} />
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
@@ -95,6 +98,17 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
           </Panel>
         </div>
         <div className="space-y-5">
+          {v.steps?.stage && (
+            <Panel title="Getting started">
+              <StepsCard t={v.steps} viewer="staff" brand="AdRunners" supplier="the distributor" script={{ first_name: d.name.split(' ')[0]! }}
+                actions={ops && v.steps.actor === 'owner' && <Act action="distributor_step_nudge" hidden={{ id: d.id }} label="Remind them of this step" quiet />} />
+            </Panel>)}
+          {admin && (d.status === 'active' || d.first_choice) && (
+            <Panel title="First choice">
+              <p className="mb-2 text-sm text-mid">{!d.first_choice ? 'Each route nobody has is then offered to them first, about 15 minutes after it is saved, the open ones of today too. You can still pick somebody else on a route.'
+                : d.status === 'active' ? 'Each route nobody has is offered to them. A route you give to somebody else stays theirs.' : 'They are the first choice, but get no routes until they are active again.'}</p>
+              <Act action="distributor_first" hidden={{ id: d.id, on: d.first_choice ? 'false' : 'true' }} label={d.first_choice ? 'No first choice' : 'Make them the first choice'} quiet />
+            </Panel>)}
           {money && (
             <Panel title="Pay">
               {prepared ? (

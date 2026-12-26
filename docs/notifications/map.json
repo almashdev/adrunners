@@ -85,6 +85,7 @@
   "distributor_route_changed": {"roles": ["distributor"], "channels": ["email", "push"], "surfaces": ["alert", "widget"], "opens": "/my-routes"},
   "distributor_route_tomorrow": {"roles": ["distributor"], "channels": ["email", "push"], "surfaces": ["alert", "widget"], "opens": "/my-routes"},
   "distributor_route_back": {"roles": ["distributor"], "channels": ["email", "push"], "surfaces": ["alert", "widget"], "opens": "/my-routes"},
+  "distributor_step": {"roles": ["distributor"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only: a step can wait for days, so it does not ring the phone"},
   "distributor_data_check": {"roles": ["distributor"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "printer_job_sent": {"roles": ["supplier"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the person works from a private link in the email"},
   "printer_job_update": {"roles": ["supplier"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the person works from a private link in the email"},

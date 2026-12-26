@@ -33,6 +33,7 @@
   "/staff/runs/[id]": "StaffRun",
   "/staff/self-healing": "StaffSelfHealing",
   "/staff/settings": "StaffSettings",
+  "/staff/supplier-prices": "StaffSupplierPrices",
   "/staff/terms": "StaffTerms",
   "/staff/tips": "StaffTips",
   "/staff/todos": "StaffTodos"

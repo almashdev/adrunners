@@ -1,6 +1,8 @@
 import { calendarDay } from '../../lib/clock.ts'
 import type { ReadyLine } from '@almash/kit/ready/model'
+import type { Track } from '@almash/kit/steps'
 import { dollarsCents } from '../../lib/money.ts'
+import { DISTRIBUTOR_TILES } from '../partner/copy.ts'
 
 // Routes (0086): the words and the small rules of the distributor's page, the staff pages and the advertiser's delivery
 // proof. Pure code, shared by the website and the native app's API (src/server/mobile/partner.ts). The database decides.
@@ -10,7 +12,8 @@ export interface MyRoute {
   due_from: string; due_to: string; status: RouteStatus; flyers?: boolean; back_reason: string | null; started_at: string | null; finished_at: string | null
   photos: Array<{ id: string; taken_at: string; place: boolean }>; problems: Array<{ id: string; kind: string; note: string | null; at: string }>
 }
-export interface MyRoutes { name: string; today: string; rate_per_1000_cents: number; photos_min: number; photos_doors_each: number; photos_max: number; photo_max_mb: number; routes: MyRoute[] }
+export interface MyRoutes { name: string; today: string; rate_per_1000_cents: number; photos_min: number; photos_doors_each: number; photos_max: number; photo_max_mb: number; routes: MyRoute[]
+  money?: { waiting_cents: number; owed_cents: number; paid_cents: number }; steps?: Track | null }
 export interface DeliveryProofData {
   number: string; area: string | null; doors: number; other_doors: number; first_on: string; last_on: string; photo_count: number
   hoods: Array<{ hood: string; doors: number; first_on: string; last_on: string }>; photos: Array<{ id: string; hood: string; on: string }>; points: Array<[number, number]>
@@ -39,6 +42,10 @@ export const RULES: readonly string[] = [
 ]
 export const RULES_DONE = 'I skipped every door with a no flyers or no junk mail sign.'
 export const PORTAL = { tag: 'Your routes', none: 'No routes right now. We email you when there is one for you.', statement: 'Your pay statement', expired: 'This link has expired. Ask us for a new one.' }
+
+/** The money first: the same three amounts as on the statement. */
+export const moneyTiles = (m: MyRoutes['money']): Array<{ label: string; value: string }> =>
+  m ? DISTRIBUTOR_TILES.map((label, i) => ({ label, value: dollarsCents([m.waiting_cents, m.owed_cents, m.paid_cents][i]!) || '$0.00' })) : []
 
 /** One photo for so many doors, never under the minimum and never over the most a route holds (app.route_photos_needed). */
 export const photosNeeded = (doors: number, s: Pick<MyRoutes, 'photos_min' | 'photos_doors_each' | 'photos_max'>): number =>
