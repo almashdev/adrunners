@@ -1,4 +1,4 @@
-# 0143: what every agent changed, with undo and a look at one promo code (almash REQ-112)
+# 0144: what every agent changed, with undo and a look at one promo code (almash REQ-112)
 
 An Admin sees each thing an agent did, in plain words, and can put it back.
 
