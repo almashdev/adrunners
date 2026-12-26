@@ -1,0 +1,186 @@
+{
+ "kind": "iphone",
+ "pictures": [
+  {
+   "name": "tall-staff-home",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-bookings",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-booking",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-my-request",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-account",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-my-notifications",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-leads",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-todos",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-approvals",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-advertisers",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-runs",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-distributors",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-accounting",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-visitors",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-alerts",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-chat",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-unanswered",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-reviews",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-incidents",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-phone",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-agents",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-academy",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-guide",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-staff-settings",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-distributor-routes",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-distributor-statement",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-referral-partner",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-print-order",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-dark-staff-home",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-dark-staff-bookings",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-dark-staff-booking",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-dark-my-request",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-large-text-staff-home",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-large-text-staff-bookings",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-large-text-staff-booking",
+   "size": "1206x2622",
+   "alive": true
+  },
+  {
+   "name": "tall-large-text-my-request",
+   "size": "1206x2622",
+   "alive": true
+  }
+ ],
+ "faults": []
+}
