@@ -29,6 +29,11 @@ test('quote, pay, artwork, proof: the booking ends at artwork approved', async (
   await expect(page.getByTestId('quote')).toContainText('$452.00');
   await shape(page, '/my-request quote');
   await axe(page, '/my-request quote');
+  // a refused form keeps what was typed (REQ-135)
+  await page.getByLabel('Promo code').fill('NOTACODE');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.getByTestId('promo').getByRole('alert')).toBeVisible();
+  await expect(page.getByLabel('Promo code')).toHaveValue('NOTACODE');
   await page.getByRole('button', { name: 'Pay $452.00 and book' }).click();
   await expect(page.locator('input[name="signer"]:invalid')).toHaveCount(1);
   await page.getByLabel('Your full name, as your signature').fill('Pat Payer');
@@ -39,6 +44,7 @@ test('quote, pay, artwork, proof: the booking ends at artwork approved', async (
   await page.getByLabel('Test card').selectOption('4000000000000002');
   await page.getByRole('button', { name: 'Pay $452.00' }).click();
   await expect(alertOf(page)).toContainText(/declined/i);
+  await expect(page.getByLabel('Test card')).toHaveValue('4000000000000002'); // the choice is put back first (REQ-135)
   await page.getByLabel('Test card').selectOption('4242424242424242');
   await page.getByRole('button', { name: 'Pay $452.00' }).click();
   await expect(page.getByTestId('paid')).toContainText('is booked on the run');
