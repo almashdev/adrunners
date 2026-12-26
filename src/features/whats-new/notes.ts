@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-in-words', date: '2026-12-26', summary: 'When a save is refused, the page says what to correct and keeps your words.',
+    items: [
+      'A form that is refused keeps what you typed. The reason stands beside it, such as an email that already belongs to somebody.',
+      'On a phone, the Speak and Chat buttons no longer cover the field or the Save button.',
+      'In the app, Live chat shows the newest message above the keyboard. This needs the next version from the store.'
+    ] },
   { release: 'p2026-12-26-suppliers', date: '2026-12-26', summary: 'New distributors start step by step, and supplier prices stand side by side.',
     items: [
       'A new distributor sees the one thing to do now, why and how long it takes. They get a reminder email after 1, 3 and 6 days. After the last one, Operations gets a To do to call.',
