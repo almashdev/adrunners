@@ -2,6 +2,10 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-caller-address', date: '2026-12-26', summary: 'Add the email address of a caller to their lead.',
+    items: [
+      'Sales: a lead who called and left no email address has a field for it now, on the website and in the app. Ask for it, type it and press Save email address. The slot request and its quote use it too.'
+    ] },
   { release: 'p2026-12-26-your-work', date: '2026-12-26', summary: 'Your To do list and the numbers in the menu show only what your role can do.',
     items: [
       'To do holds the work of your role, what is given to you and what anybody can do. Admins still see everything.',

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { runAct, runRefund, type ActState } from '../staff-act';
 import { lineCall } from '../staff-call';
 import { callTap } from '@almash/kit/leads';
-import { sendLeadEmail, type LeadEmailResult } from '@almash/kit/email';
+import { addLeadEmail, sendLeadEmail, type LeadEmailResult } from '@almash/kit/email';
 import { currentStaff, door } from '../staff';
 import { investorDeps } from '../investor';
 import { Refusal } from '../db';
@@ -52,4 +52,11 @@ export async function emailLead(id: string, v: { subject: string; body: string }
   if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
   const me = await door<{ name: string }>(staff, 'staff_read', 'whoami');
   return sendLeadEmail({ brand: investorDeps().brand, id, subject: v.subject, body: v.body, from: me.name, send: (p) => door(staff, 'staff_do', 'lead_email', p), refusal: (e) => (e instanceof Refusal ? e.message : null) });
+}
+
+/** The email address of a lead who left none, as they said it on the phone. */
+export async function addLeadAddress(id: string, email: string): Promise<LeadEmailResult> {
+  const staff = await currentStaff();
+  if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
+  return addLeadEmail({ id, email, save: (p) => door(staff, 'staff_do', 'lead_email_add', p), refusal: (e) => (e instanceof Refusal ? e.message : null) });
 }
