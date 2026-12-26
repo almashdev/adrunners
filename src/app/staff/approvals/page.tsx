@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Live } from '@/features/staff/Live'
 import { RefundForm } from '@/features/staff/Refund'
-import { Empty, Panel, Title, when } from '@/features/staff/ui'
+import { Empty, Panel, Records, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
 
@@ -18,16 +18,16 @@ export default async function Approvals() {
   return (
     <>
       <Live topics={['bookings']} />
-      <Title sub="Changes, extra runs and cancellations advertisers asked for, and refunds above the Finance limit (an Admin other than the person who asked approves each one).">Approvals</Title>
+      <Title sub="What advertisers asked to change, and refunds that another Admin must approve.">Approvals</Title>
       <div className="space-y-5">
         <Panel title="Changes asked by advertisers">
           {changes.length === 0 ? <p className="text-sm text-mid">Nothing is waiting. New requests appear here on their own.</p> : (
-            <ul className="divide-y divide-border text-sm" data-testid="changes-waiting">{changes.map((c) => <li key={c.id} className="py-2">
+            <Records id="changes" className="divide-y divide-border text-sm" testId="changes-waiting">{changes.map((c) => <li key={c.id} className="py-2">
               <p className="font-semibold text-black"><Link className="underline underline-offset-2" href={`/staff/bookings/${c.booking_id}`}>{c.number}</Link>{c.business_name ? `, ${c.business_name}` : ''}: {c.what}{c.run_date ? `, ${new Date(`${c.run_date}T12:00:00Z`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'UTC' })}` : ''}</p>
-              <p className="text-xs text-mid">{c.note ? `${c.note}. ` : ''}{c.refund_cents !== null ? `Refund by tier ${dollarsCents(c.refund_cents)}. ` : ''}Asked {when(c.created_at).replace(/\.$/, '')}. Answer it on the slot booking.</p></li>)}</ul>)}
+              <p className="text-xs text-mid">{c.note ? `${c.note}. ` : ''}{c.refund_cents !== null ? `Refund by tier ${dollarsCents(c.refund_cents)}. ` : ''}Asked {when(c.created_at).replace(/\.$/, '')}. Answer it on the slot booking.</p></li>)}</Records>)}
         </Panel>
         {waiting.length === 0 ? <Empty>No refund is waiting. New ones appear here on their own.</Empty> : (
-          <ul className="space-y-2" data-testid="approvals">
+          <Records id="approvals" className="space-y-2" testId="approvals">
             {waiting.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-4">
                 <div><p className="font-semibold text-black"><Link className="underline underline-offset-2" href={`/staff/bookings/${a.booking_id}`}>{a.number}</Link>{a.business_name ? `, ${a.business_name}` : ''}: refund {dollarsCents(a.amount_cents)}</p>
@@ -38,8 +38,8 @@ export default async function Approvals() {
                     <RefundForm action="refund_decide" hidden={{ id: a.id, approve: 'false' }} label="Decline" quiet />
                   </div>) : <p className="text-xs text-mid">{a.asked_by_id === staff.id ? 'You asked: another Admin approves it.' : 'An Admin decides.'}</p>}
               </li>))}
-          </ul>)}
-        {past.length > 0 && <Panel title="Decided"><ul className="space-y-1 text-sm text-mid">{past.map((a) => <li key={a.id}><Link className="underline underline-offset-2" href={`/staff/bookings/${a.booking_id}`}>{a.number}</Link>: {dollarsCents(a.amount_cents)}, {a.by_hand && a.status === 'approved' ? 'Approved, an Admin sends it by hand and records it on the booking' : WORD[a.status] ?? a.status}{a.decided_by ? ` by ${a.decided_by}` : ''}{a.error ? ` (${a.error})` : ''}</li>)}</ul></Panel>}
+          </Records>)}
+        {past.length > 0 && <Panel title="Decided"><Records id="decided" className="space-y-1 text-sm text-mid">{past.map((a) => <li key={a.id}><Link className="underline underline-offset-2" href={`/staff/bookings/${a.booking_id}`}>{a.number}</Link>: {dollarsCents(a.amount_cents)}, {a.by_hand && a.status === 'approved' ? 'Approved, an Admin sends it by hand and records it on the booking' : WORD[a.status] ?? a.status}{a.decided_by ? ` by ${a.decided_by}` : ''}{a.error ? ` (${a.error})` : ''}</li>)}</Records></Panel>}
       </div>
     </>
   )

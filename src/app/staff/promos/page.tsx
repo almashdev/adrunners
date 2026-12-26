@@ -1,7 +1,7 @@
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
-import { Panel, Title, when } from '@/features/staff/ui'
+import { Panel, Records, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
 
@@ -18,16 +18,16 @@ export default async function Promos() {
   return (
     <>
       <Live topics={['settings']} />
-      <Title sub="Codes advertisers add to a request or to a quote before paying. Discounts apply to the slot price, never to HST, and stop at the cap in Settings.">Promo codes</Title>
+      <Title sub="A code takes money off the slot price, never off HST, up to the cap in Settings.">Promo codes</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Panel title="Codes">
           {rows.length === 0 ? <p className="text-sm text-mid">No codes yet.</p> : (
-            <ul className="divide-y divide-border text-sm" data-testid="promos">{rows.map((c) => (
+            <Records id="promos" className="divide-y divide-border text-sm" testId="promos">{rows.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
                 <div><p className="font-semibold text-black">{c.code} <span className="font-normal text-mid">{c.label}</span></p>
                   <p className="text-xs text-mid">{c.percent_bp ? `${c.percent_bp / 100} percent off` : `${dollarsCents(c.amount_cents)} off`}{c.first_run_only ? ', first run only' : ''}, used {c.uses}{c.max_uses ? ` of ${c.max_uses}` : ''}{c.ends_at ? `, ends ${when(c.ends_at)}` : ''}{c.source === 'game' ? `, won in the game${c.for ? ` by ${c.for}` : ''}` : ''}{c.active ? '' : ', switched off'}</p></div>
                 {admin && c.active && <Act action="promo_save" hidden={{ id: c.id, active: 'false' }} label="Switch off" quiet />}
-              </li>))}</ul>)}
+              </li>))}</Records>)}
         </Panel>
         {admin && (
           <Panel title="New code">

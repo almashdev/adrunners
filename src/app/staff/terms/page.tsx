@@ -9,7 +9,7 @@ export default async function Terms() {
   const rows = await door<Row[]>(staff, 'admin_read', 'terms')
   return (
     <>
-      <Title sub="The one-click pop-up for advertisers and staff. Each agreement is logged with the version and the time.">Updated terms</Title>
+      <Title sub="The pop-up for advertisers and staff. Each agreement is logged.">Updated terms</Title>
       <div className="space-y-5">
         <Panel title="Publish new terms"><PublishTermsForm /></Panel>
         {rows.length === 0 ? <Empty>No versions yet.</Empty> : (

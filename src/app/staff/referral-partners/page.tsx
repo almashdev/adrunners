@@ -27,7 +27,7 @@ export default async function ReferralPartners() {
       <Title sub={`${d.pending} waiting for approval. Fees waiting for approval: ${dollarsCents(d.to_approve_cents)}. Approved, to pay: ${dollarsCents(d.owed_cents)}.`}>Referral partners</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="Partners">
-          {d.rows.length === 0 ? <Empty>No referral partners yet. Businesses sign up on the Referral program page, or add one here.</Empty> : (
+          {d.rows.length === 0 ? <Empty>No partners yet. They sign up on the website, or add one here.</Empty> : (
             <Table head={['Partner', 'State', 'Code and rate', 'Slots', 'Fees']} label="Referral partners">
               {d.rows.map((r) => (
                 <tr key={r.id} data-testid="partner-row" className="border-t border-border">

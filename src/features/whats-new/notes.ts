@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-lists', date: '2026-12-26', summary: 'Find, filter and sort every list, and see what is late or not paid on Overview.',
+    items: [
+      'A list with 8 rows or more has a box to find a row. Tables also have filters and the order. The site remembers your order on every device.',
+      'A long list opens with 50 rows. The line below them shows the rest.',
+      'Operations: Overview counts late runs, routes and print orders. Press a number to open them.',
+      'Finance: Overview counts slots that are not paid and overdue bills, with the amount.',
+      'Each page says less at the top. The details are in the Guide.'
+    ] },
   { release: 'p2026-12-25-run-start', date: '2026-12-25', summary: 'See whether a run is Good to go, and hear about it before the day when it is not.',
     items: [
       'Operations: a run says Good to go or Not yet, with a button for each thing that is missing. It does not go out until the list is done, or you tick Send it out anyway.',

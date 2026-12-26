@@ -25,13 +25,13 @@ export default async function StaffPages() {
       <Title sub={`${d.rows.filter((r) => r.live).length} live. Plans paid by card: ${dollarsCents(d.mrr_cents)} a month.`}>Staff pages</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="People in Sales">
-          {d.rows.length === 0 ? <Empty>Nobody has the Sales role yet. Each person in Sales gets a page they can publish.</Empty> : (
-            <Table head={['Person', 'Page', 'Plan', 'Change']} label="Staff pages">
+          {d.rows.length === 0 ? <Empty>Nobody has the Sales role yet. Each person in Sales gets a page.</Empty> : (
+            <Table head={['Person', 'Page', 'Plan', 'Change']} label="Staff pages" list={{ filters: ['Page'] }}>
               {d.rows.map((r) => (
                 <tr key={r.id} data-testid="staff-page-row" className="border-t border-border">
                   <td className={td}><span className="font-semibold">{r.name}</span>
                     {r.handle && <span className="block text-xs text-mid">{r.live ? <a className="inline-flex min-h-[32px] items-center underline underline-offset-2" href={`/p/${r.handle}`}>/p/{r.handle}</a> : `/p/${r.handle}`}{r.domain ? `, ${r.domain} (${r.domain_live ? 'on' : 'off'})` : ''}</span>}</td>
-                  <td className={td}><State r={r} /></td>
+                  <td className={td}>{State({ r })}</td>
                   <td className={td}>{r.plan === 'pro' ? 'Pro' : 'Free'}
                     <span className="block text-xs text-mid">{r.source === 'granted' ? `Included${r.period_end ? ` until ${day(r.period_end)}` : ''}${r.note ? `. ${r.note}` : ''}` : r.source === 'card' ? (r.status === 'past_due' ? 'Payment did not go through' : r.ending ? `Ends ${day(r.period_end)}` : `Renews ${day(r.period_end)}`) : ''}</span></td>
                   <td className={td}>

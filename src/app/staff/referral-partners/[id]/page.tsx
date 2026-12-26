@@ -50,7 +50,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
             {p.status === 'active' && p.link && <p className="mt-4"><a className="text-sm font-semibold text-brand-dark underline" href={`/staff/referral-partners/${p.id}/flyer`} data-testid="partner-flyer">Download the flyer with the QR code (PDF)</a></p>}
           </Panel>
           <Panel title="Fees">
-            {v.earnings.length === 0 ? <Empty>No fees yet. A fee starts when a slot request with this partner&apos;s code arrives.</Empty> : (
+            {v.earnings.length === 0 ? <Empty>No fees yet. A slot request with this partner&apos;s code starts one.</Empty> : (
               <Table head={['Slot', 'Fee', 'State', '']} label="Fees">
                 {v.earnings.map((e) => (
                   <tr key={e.id} data-testid="fee-row" className="border-t border-border">

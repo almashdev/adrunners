@@ -5,6 +5,7 @@ import { type Job, type TickResult } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
 import { adminDigest, type DigestLine } from '@almash/kit/email';
 import { buildEmail } from '@/emails/catalogue';
+import { SLUG } from '@/lib/env';
 import { rpc, rpcRows } from './db';
 import { sendMail } from './mail';
 import { sendAirwallexPayouts } from '@/integrations/payments';
@@ -159,7 +160,7 @@ export async function runTick(now = new Date()): Promise<TickResult[]> {
   const results = await tickWithHeal(jobs, {
     report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error })) }),
     heal: () => rpc('job_heal')
-  }, now, torontoOffset(now));
+  }, now, torontoOffset(now), SLUG);
   for (const r of results) if (!r.ok) console.error(`tick job ${r.name} failed: ${r.error ?? 'error'}`);
   return results;
 }

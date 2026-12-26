@@ -3,7 +3,7 @@ import { isShow, SHOW, shown, type Show, type StaffRoute } from '@/features/rout
 import { RouteFields, RouteState, dueStaff } from '@/features/routes/Staff'
 import { Act } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
-import { day, Empty, Title } from '@/features/staff/ui'
+import { day, Empty, Records, Title } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Data { today: string; routes: StaffRoute[]; distributors: Array<{ id: string; name: string; has_email: boolean }>; runs: Array<{ id: string; run_date: string; area: string; status: string; routes: number; doors: number }> }
@@ -35,12 +35,12 @@ export default async function Routes({ searchParams }: { searchParams: Promise<{
           </Act>)}
       </details>
       {list.length === 0 ? <Empty>No routes here.</Empty> : (
-        <ul className="grid gap-3 lg:grid-cols-2" data-testid="routes">{list.map((r) => (
+        <Records id="routes" className="grid gap-3 lg:grid-cols-2" testId="routes">{list.map((r) => (
           <li key={r.id}><Link href={`/staff/routes/${r.id}`} className="block rounded-xl border border-border bg-white p-4 hover:border-mid" data-testid="route-row">
-            <span className="flex flex-wrap items-center justify-between gap-2"><span className="font-display text-lg font-bold text-black">{r.name}</span><RouteState r={r} /></span>
+            <span className="flex flex-wrap items-center justify-between gap-2"><span className="font-display text-lg font-bold text-black">{r.name}</span>{RouteState({ r })}</span>
             <span className="mt-1 block text-sm text-mid">{r.hood}, {r.area}. {(r.doors_done ?? r.doors_planned).toLocaleString('en-CA')} doors{r.doors_done ? '' : ' planned'}. {dueStaff(r)}</span>
             <span className="mt-1 block text-sm text-black">{r.distributor ?? 'Nobody yet'}{r.photos ? `, ${r.photos} photos` : ''}{r.problems ? `, ${r.problems} ${r.problems === 1 ? 'note' : 'notes'}` : ''}</span></Link></li>))}
-        </ul>)}
+        </Records>)}
     </>
   )
 }
