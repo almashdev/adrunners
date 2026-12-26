@@ -1,4 +1,4 @@
--- 0167 A chat that ended no longer stands on the list of people who wait, and a chat an agent answered does not stay open for ever (REQ-050).
+-- 0169 A chat that ended no longer stands on the list of people who wait, and a chat an agent answered does not stay open for ever (REQ-050).
 -- Test: 99_zzzzz_agents_always.sql, at its end.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
@@ -21,4 +21,4 @@ select pg_temp.patch_fn('app.job_chat_auto_close(timestamptz)'::regprocedure, $o
 update app.chat_conversation c set status = 'closed', closed_at = now(), closed_reason = 'staff'
  where c.closed_reason is distinct from 'staff' and exists (select 1 from app.chat_message m where m.conversation_id = c.id and m.sender = 'visitor' and m.body ilike '%test by our own team%');
 
-update app.schema_marker set version = 167, applied_at = now();
+update app.schema_marker set version = 169, applied_at = now();

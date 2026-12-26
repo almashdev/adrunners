@@ -1,4 +1,4 @@
--- 0166 A bonus, a better price, more days on an offer and money by a day are promises too, so an agent never writes them (REQ-050). The kit's sql/agents-always-answer.sql.tmpl.
+-- 0168 A bonus, a better price, more days on an offer and money by a day are promises too, so an agent never writes them (REQ-050). The kit's sql/agents-always-answer.sql.tmpl.
 -- Test: 99_zzzzz_agents_always.sql, at its end.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
@@ -28,4 +28,4 @@ select pg_temp.patch_fn('app._agent_gives(text,text)'::regprocedure, $o$  -- not
      or v_said ~ '\y(you(''ll| will)?( be| get)?|you(''re| are)( being| getting)?) paid\y[^,]{0,20}\y(today|tonight|tomorrow|this week|next week|right away|(in|within|by|on|before) (the next |a |an |about )?(\d+|few|monday|tuesday|wednesday|thursday|friday|saturday|sunday|day|week|hour|end of))\y' then return 'free'; end if;
   -- nothing is charged. How a request$n$);
 
-update app.schema_marker set version = 166, applied_at = now();
+update app.schema_marker set version = 168, applied_at = now();
