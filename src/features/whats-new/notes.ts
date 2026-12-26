@@ -5,7 +5,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
   { release: 'p2026-12-26-your-work', date: '2026-12-26', summary: 'Your To do list and the numbers in the menu show only what your role can do.',
     items: [
       'To do holds the work of your role, what is given to you and what anybody can do. Admins still see everything.',
-      'Finance can add a To do and write a note on a booking. Buttons that belong to Sales or Operations are gone from the booking page.',
+      'Finance can add a To do and write a note on a booking. Buttons that belong to Sales or Operations are gone from bookings and leads.',
       'Operations: when email to a distributor does not arrive, the To do is now on your list.',
       'Admins: an email that is tried again and again counts as late after an hour.'
     ] },

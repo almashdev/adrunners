@@ -32,6 +32,7 @@ export function StaffLeads({ path }: RouteProps) {
 }
 
 function LeadDetail({ id, role }: { id: string; role: string }) {
+  const finance = role === 'finance';   // reads here
   const { c } = useTheme();
   const { data, err, reload } = useRead<Lead[]>('leads', {}, ['leads']);
   const calls = useRead<{ line: string }>('calls');
@@ -52,20 +53,20 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
         { title: 'The lead', rows: [['From', LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Next', nextLine(l)], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
       ]}
       actions={[
-        ...(l.owner ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),
-        ...(l.phone && ['new', 'contacted'].includes(l.status) && role !== 'finance' && role !== 'ops' ? CALL_TAPS.map((t) => ({ label: `Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
-        ...l.next.map((to) => ({ label: STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
+        ...(l.owner || finance ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),
+        ...(l.phone && ['new', 'contacted'].includes(l.status) && !finance && role !== 'ops' ? CALL_TAPS.map((t) => ({ label: `Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
+        ...(finance ? [] : l.next).map((to) => ({ label: STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
       ]}>
       {l.kind === 'unfinished' && l.next.length ? <P>They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</P> : null}
       {l.repeat_of ? (
         <View style={{ gap: space.s }}>
           <Text style={{ color: c.warn, fontSize: type.body, fontWeight: '600' }}>Repeat of {l.repeat_of_name ?? 'an open lead'}</Text>
-          <ActButton label="Merge" name="lead_merge" p={{ id: l.id }} onDone={reload} />
+          {finance ? null : <ActButton label="Merge" name="lead_merge" p={{ id: l.id }} onDone={reload} />}
         </View>) : null}
       <Pair>
       {l.email ? <Button kind="quiet" icon="mail" title="Email" onPress={() => Linking.openURL(`mailto:${l.email}`)} /> : null}
       {l.phone && l.owner_id ? <Button kind="quiet" icon="phone" title="Call" onPress={call} /> : null}
-      {l.phone && line && role !== 'finance' ? <Button kind="quiet" icon="message-circle" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
+      {l.phone && line && !finance ? <Button kind="quiet" icon="message-circle" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
       </Pair>
       {l.areas && (role === 'sales' || role === 'admin') ? (
         <ActForm title="Make an offer" action="lead_request" extra={{ id: l.id }} send="Start the request" onDone={reload}
