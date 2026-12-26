@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { emitTrack } from '@almash/kit/track/emit'
 import { useKept } from '@almash/kit/forms/keep'
+import { CaptureForm } from '@almash/kit/leads/capture';
 import { Consent, sendLead, Trap, Turnstile } from '@/features/site/forms'
 import { useSite } from '@/features/site/SiteContext'
 import { btn, DateTile, SlotMeter } from '@/features/site/Parts'
@@ -85,6 +86,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
   return (
     <form onSubmit={submit} noValidate className="relative grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8" data-testid="request-form">
       <div className="min-w-0 space-y-5">
+        <CaptureForm form="slot_request" />
         <Step n={1} title="Your run" lead="Where, when and how many doors.">
           <div>
             <label className={label} htmlFor="rq-area">Area</label>
@@ -155,10 +157,10 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
           </details>
         </Step>
         <Step n={3} title="Who do we reply to" lead="A person reads this and answers. Nothing is charged now.">
-          <div><label className={label} htmlFor="rq-name">Your name</label><input id="rq-name" className={input} autoComplete="name" value={f.name} onChange={set('name')} /></div>
+          <div><label className={label} htmlFor="rq-name">Your name</label><input id="rq-name" name="name" className={input} autoComplete="name" value={f.name} onChange={set('name')} /></div>
           <div><label className={label} htmlFor="rq-business">Business name</label><input id="rq-business" className={input} autoComplete="organization" value={f.business} onChange={set('business')} /></div>
-          <div><label className={label} htmlFor="rq-email">Email</label><input id="rq-email" className={input} type="email" autoComplete="email" inputMode="email" value={f.email} onChange={set('email')} onBlur={saveDraft} /><AppleRelayNote inputId="rq-email" className="text-xs text-gray-600" /><p className={hint}>If you do not finish, we send one reminder email with a link back.</p></div>
-          <div><label className={label} htmlFor="rq-phone">Phone (optional)</label><input id="rq-phone" className={input} type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>
+          <div><label className={label} htmlFor="rq-email">Email</label><input id="rq-email" name="email" className={input} type="email" autoComplete="email" inputMode="email" value={f.email} onChange={set('email')} onBlur={saveDraft} /><AppleRelayNote inputId="rq-email" className="text-xs text-gray-600" /><p className={hint}>If you do not finish, we send one reminder email with a link back.</p></div>
+          <div><label className={label} htmlFor="rq-phone">Phone (optional)</label><input id="rq-phone" name="phone" className={input} type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>
           <div className="md:col-span-2"><label className={label} htmlFor="rq-message">Anything we should know (optional)</label><textarea id="rq-message" className={input} rows={3} value={f.message} onChange={set('message')} /></div>
           <div className="md:col-span-2"><Consent id="rq-consent" checked={consent} onChange={setConsent} /></div>
         </Step>

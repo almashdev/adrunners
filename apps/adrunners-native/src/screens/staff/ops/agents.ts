@@ -7,8 +7,10 @@ export interface AgentItem {
   id: string; number: string; role: string; source: 'inbox' | 'todo' | 'routine' | 'staff'; title: string; status: 'queued' | 'running' | 'done' | 'handed_back' | 'failed' | 'cancelled';
   outcome: string | null; created_at: string; finished_at: string | null; asked_by: string | null; calls: Array<{ tool: string; state: string }> | null;
 }
-export interface AgentOverview { admin: boolean; roles: AgentRole[]; items: AgentItem[] }
-export type AgentAsk = { action: 'ask'; role: string; title: string; detail: string } | { action: 'cancel' | 'retry'; id: string } | { action: 'switch'; role: string; on: boolean } | { action: 'note'; role: string; note: string };
+/** What an agent changed, worded by the server. */
+export interface AgentChange { id: string; meta: string; what: string; label: string | null; lines: string[]; undo: boolean; end: string | null }
+export interface AgentOverview { admin: boolean; roles: AgentRole[]; items: AgentItem[]; changes?: AgentChange[] }
+export type AgentAsk = { action: 'ask'; role: string; title: string; detail: string } | { action: 'cancel' | 'retry' | 'undo'; id: string } | { action: 'switch'; role: string; on: boolean } | { action: 'note'; role: string; note: string };
 
 export const STATUS_WORDS: Record<AgentItem['status'], string> = { queued: 'Waiting', running: 'Working', done: 'Done', handed_back: 'Needs a person', failed: 'Failed', cancelled: 'Cancelled' };
 export const SOURCE_WORDS: Record<AgentItem['source'], string> = { inbox: 'Someone waited for an answer', todo: 'Open To do', routine: 'Daily check', staff: 'Asked by staff' };

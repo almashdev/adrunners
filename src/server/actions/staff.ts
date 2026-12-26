@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { runAct, runRefund, type ActState } from '../staff-act';
 import { lineCall } from '../staff-call';
+import { callTap } from '@almash/kit/leads';
 import { sendLeadEmail, type LeadEmailResult } from '@almash/kit/email';
 import { currentStaff, door } from '../staff';
 import { investorDeps } from '../investor';
@@ -16,6 +17,14 @@ export async function act(_prev: ActState, form: FormData): Promise<ActState> {
   const staff = await currentStaff();
   if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
   return runAct(staff, String(form.get('_action') ?? ''), form);
+}
+
+/** What came of a call, in one tap (kit leads/call). */
+export async function callResult(form: FormData): Promise<void> {
+  const p = callTap(form), staff = p && await currentStaff();
+  if (!p) return;
+  const r = staff ? await runAct(staff, 'lead_outcome', { has: (k) => k in p, get: (k) => p[k] }) : { ok: false };
+  redirect(`/staff/leads${r.ok ? '' : '?call=no'}#lead-${p.id}`);
 }
 
 /** Call on the shared line (r44 port, kit 0.1.4): the call is placed in the Almash hub's browser phone from the shared

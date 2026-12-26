@@ -3,6 +3,7 @@
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useEffect, useState } from 'react'
 import { useKept } from '@almash/kit/forms/keep'
+import { CaptureForm } from '@almash/kit/leads/capture'
 import { X } from 'lucide-react'
 import { Icon } from './icons'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
@@ -160,9 +161,11 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <CaptureForm form="estimate" />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <input
                   type="text"
+                  name="name"
                   placeholder="Name"
                   aria-label="Name"
                   required
@@ -186,6 +189,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <input id="rl-estimate"
+                  name="email"
                   type="email"
                   placeholder="Email"
                   aria-label="Email"
@@ -198,6 +202,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
                 /><AppleRelayNote inputId="rl-estimate" className="text-xs text-gray-600" />
                 <input
                   type="tel"
+                  name="phone"
                   placeholder="Phone"
                   aria-label="Phone"
                   value={formState.phone}

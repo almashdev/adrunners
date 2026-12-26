@@ -17,6 +17,8 @@ const control = createServer(async (req, res) => {
   if (req.url === '/tick') { for (const job of (JSON.parse(body || '{}') as { jobs?: string[] }).jobs ?? ['documents', 'notices', 'texts', 'outbox']) await fetch(`${S.BASE}/api/tick?job=${job}`, { method: 'POST', headers: { 'x-tick-secret': S.TICK } }); res.end('{}'); return; }
   res.statusCode = 404; res.end('{}');
 });
+// Node closes an idle connection after 5 seconds; a spec that called at that moment got "socket hang up". Keep it open.
+control.keepAliveTimeout = 0;
 await new Promise<void>((r) => control.listen(0, '127.0.0.1', () => r()));
 const code = await new Promise<number>((resolve) => {
   const p = spawn('npx', ['playwright', 'test', ...process.argv.slice(2)], { stdio: 'inherit',

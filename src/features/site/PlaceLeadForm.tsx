@@ -3,6 +3,7 @@
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
 import { useKept } from '@almash/kit/forms/keep'
+import { CaptureForm } from '@almash/kit/leads/capture'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
 import { btn } from './Parts'
 
@@ -26,8 +27,9 @@ export function PlaceLeadForm({ place, service }: { place: string; service: stri
   if (state.ok) return <p role="status" className="mt-3 text-sm font-medium text-emerald-800">{state.message}</p>
   return (
     <form onSubmit={send} noValidate className="relative mt-3 space-y-3">
-      <div><label htmlFor="pl-name" className="mb-1 block text-sm font-semibold text-black">Your name</label><input id="pl-name" autoComplete="name" maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} /></div>
-      <div><label htmlFor="pl-email" className="mb-1 block text-sm font-semibold text-black">Email address</label><input id="pl-email" type="email" autoComplete="email" maxLength={254} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={field} /><AppleRelayNote inputId="pl-email" className="text-xs text-gray-600" /></div>
+      <CaptureForm form="place_lead" />
+      <div><label htmlFor="pl-name" className="mb-1 block text-sm font-semibold text-black">Your name</label><input id="pl-name" name="name" autoComplete="name" maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} /></div>
+      <div><label htmlFor="pl-email" className="mb-1 block text-sm font-semibold text-black">Email address</label><input id="pl-email" name="email" type="email" autoComplete="email" maxLength={254} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={field} /><AppleRelayNote inputId="pl-email" className="text-xs text-gray-600" /></div>
       <div><label htmlFor="pl-business" className="mb-1 block text-sm font-semibold text-black">Business name (optional)</label><input id="pl-business" autoComplete="organization" maxLength={160} value={f.business} onChange={(e) => setF({ ...f, business: e.target.value })} className={field} /></div>
       <Consent id="pl-consent" checked={consent} onChange={setConsent} />
       <Trap value={trap} onChange={setTrap} />
