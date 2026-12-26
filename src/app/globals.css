@@ -376,6 +376,9 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
 /* The Live map (kit live-map) on the Visitors page, in the brand's black and blue. */
 .lm { --lm-accent: var(--black); --lm-line: var(--border-color); --lm-visitor: var(--brand-dark); }
 
+/* Documents to sign (kit sign-docs), for staff and for the person who signs. */
+.sd { --sd-accent: var(--brand-dark); --sd-on: #ffffff; --sd-ink: var(--black); --sd-muted: var(--mid); --sd-line: var(--border-color); --sd-radius: 0.75rem; }
+
 /* Holiday greetings (kit greetings) on the Promo codes page: the staff button and fields. */
 .hgr h2 { font-size: 1.125rem; font-weight: 700; color: var(--black); }
 .hgr .hgr__sum, .hgr small { color: var(--mid); }

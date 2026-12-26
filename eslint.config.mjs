@@ -1,7 +1,7 @@
 import next from 'eslint-config-next';
 
 const config = [
-  { ignores: ['public/live-map/**', '.next/**', 'node_modules/**', 'packages/**', 'next-env.d.ts'] },
+  { ignores: ['public/live-map/**', 'public/vendor/**', '.next/**', 'node_modules/**', 'packages/**', 'next-env.d.ts'] },
   ...next,
   {
     rules: {

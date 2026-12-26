@@ -91,6 +91,7 @@
   "document_to_sign": {"roles": ["signer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the person works from a private link in the email"},
   "document_reminder": {"roles": ["signer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the person works from a private link in the email"},
   "document_signed": {"roles": ["signer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the person works from a private link in the email"},
+  "document_withdrawn": {"roles": ["signer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the person works from a private link in the email"},
   "staff_document_signed": {"roles": ["staff"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only: it has no alert rule"},
   "investor_sign_in": {"roles": ["investor"], "channels": ["email"], "surfaces": [], "opens": null, "why": "investors get email only: the app has no alerts for them"},
   "investor_invite": {"roles": ["investor"], "channels": ["email"], "surfaces": [], "opens": null, "why": "investors get email only: the app has no alerts for them"},

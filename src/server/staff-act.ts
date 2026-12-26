@@ -100,7 +100,6 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   distributor_bank_verify: { call: 'admin_do', fields: ['id'] },
   payout_switch: { call: 'admin_do', fields: ['on'] },
   distributor_payout_cancel: { call: 'staff_do', fields: ['id', 'note', 'checked'] },
-  sign_doc_act: { call: 'staff_do', fields: ['id', 'what', 'note'] },
   bank_line_act: { call: 'staff_do', fields: ['id', 'what', 'pick', 'note'] },
   etransfer_act: { call: 'staff_do', fields: ['id', 'what', 'amount', 'note'] }
 };

@@ -9,7 +9,7 @@
   "scripts": {
     "predev": "npm run -s prebuild",
     "dev": "next dev --port 3104",
-    "prebuild": "node node_modules/@almash/kit/bin/live-map-assets.mjs public && node scripts/vendor-pdfjs.mjs",
+    "prebuild": "node node_modules/@almash/kit/bin/live-map-assets.mjs public && almash-vendor-pdfjs",
     "build": "next build",
     "start": "next start --port 3104",
     "typecheck": "tsc --noEmit",

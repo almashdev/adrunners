@@ -288,19 +288,17 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 7. When an Admin takes your page down, the reason is on **My page**. Fix it and ask for the page to be allowed again.
 
 ## Documents to sign (Sales, Operations and Admin) {#documents}
-> blurb: Send a PDF, get it back filled in and signed.
+> blurb: Send a PDF to one or more people, get it back filled in and signed.
 
-Open **Records**, then **Documents to sign**. Sales send to advertisers, Operations to distributors and print partners. Both can also send to a name and an email.
+1. Open **Records**, then **Documents to sign**. Pick the PDF (up to 15 MB and 60 pages), give it a title that the signer understands, and name up to 10 people. Sales find advertisers, Operations find distributors and print partners. For anybody else, type the full name and the email.
+2. Press **Upload and find the places**. The page marks what is to be filled in: names, dates, boxes and signatures. Check each one. Drag a place to move it, and choose who fills it in. Fill in the places that are ours yourself: they are printed on the PDF before it goes out.
+3. If someone must act once it is signed, write it under **What we must do once it is signed**. It becomes a To do. Leave it empty if nobody must act.
+4. Press **Send to be signed**. Each person gets an email with a private link. They read the PDF, fill in their places, agree and sign, typed or drawn, on a phone or a computer.
+5. The page of the document shows who opened it and who signed. **Send a reminder** sends a new email, once a day at most. **Copy the link** is for a person who does not find the email: give it to that person only, because it opens the document.
+6. When everyone has signed, each person and you get the signed PDF by email. Its certificate says who signed, when and how. An advertiser finds it in their account too.
+7. A document that was sent does not change. Nobody signed yet: **Withdraw it**, then **Change it and send again**. Somebody signed: write why, and that person is told. Everyone signed: it stays. For a longer period or new terms, press **Make a new one from it**. The first one stays valid for its own period.
 
-1. Pick the PDF (up to 15 MB and 60 pages), check the title, and find who signs. Press **Upload and find the places**.
-2. The tool marks the places it found: form fields, lines to fill in, signature, date. Check each one. Drag a place to move it, drag its corner to size it, or press **Add** for a new one.
-3. Press a place to say who fills it in. Green places are ours: write the value before you send. The name, the date and the initials fill themselves in when the person signs.
-4. If someone must act once it is signed, write it under **What we must do once it is signed**. It becomes a To do. Leave it empty if nobody must act.
-5. Press **Send to be signed**. The person gets an email with a private link, fills in their places and signs on a phone or a computer.
-
-The list shows **Sent**, **Opened**, **Signed**, **Withdrawn** or **Link expired**. On the page of a document you can send one reminder a day, copy the link, or withdraw it. A withdrawn link stops at once. To change a document that is sent, withdraw it, then press **Change it and send again**.
-
-Both sides get the signed PDF. Its last page is the certificate: who signed, when and how. Nobody can change or delete a signed document. In the phone app you see the list, remind, withdraw and open the signed PDF.
+Nobody can change or delete a signed document. In the phone app you see the list, remind, withdraw and open the signed PDF.
 
 ## Your To-dos {#todos}
 > blurb: Automatic and your own.

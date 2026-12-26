@@ -10,6 +10,7 @@ import { Refusal, rpc } from '../db';
 import { readJson } from '../request';
 import { siteData } from '../site';
 import { door, ROLE_LABEL, type Role } from '../staff';
+import { signDocs } from '../sign-docs';
 import { ACTIONS, runAct, runBankPaste, runRefund, type ActState, type Fields } from '../staff-act';
 import type { MobileModule } from './ctx';
 import { doorStaff, endStaffToken, exchangeStaffCode } from './staff-auth';
@@ -81,7 +82,10 @@ export const staffModule: MobileModule = async (ctx) => {
       // setting_set: the site's form sends the setting's type as _kind; the app sends it as kind
       if (Object.hasOwn(ACTIONS, b.name)) r = await runAct(ds, b.name, fields(p, b.name === 'setting_set' ? { _kind: String(p.kind ?? 'string') } : {}));
       else if (b.name === 'refund_ask' || b.name === 'refund_decide' || b.name === 'refund_retry') r = await runRefund(ds, fields(p, { _action: b.name }));
-      else if (b.name === 'bank_lines_add') r = await runBankPaste(ds, typeof p.lines === 'string' ? p.lines : '');
+      else if (b.name === 'sign_doc_act') {
+        const a = await signDocs.act(ds, String(p.id ?? ''), p);
+        r = a.ok ? { ok: !a.lost?.length, message: a.lost?.length ? `The email did not go out to ${a.lost.join(', ')}. Check the address or call them.` : p.what === 'withdraw' ? 'Withdrawn.' : 'Sent.' } : { ok: false, message: a.message };
+      } else if (b.name === 'bank_lines_add') r = await runBankPaste(ds, typeof p.lines === 'string' ? p.lines : '');
       else if ((STAFF_EXTRA_WRITES as readonly string[]).includes(b.name)) {
         // the site's own calls: notify_save (src/server/actions/choices.ts), terms_accept (same), release_seen_mark (whats-new.ts)
         const q = b.name === 'terms_accept' ? { version: Number(p.version) } : b.name === 'release_seen_mark' ? { release: String(p.release ?? '') } : Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v === null ? '' : String(v).slice(0, 500)]));
