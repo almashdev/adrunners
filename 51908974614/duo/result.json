@@ -1,0 +1,636 @@
+{
+ "kind": "duo",
+ "pictures": [
+  {
+   "name": "folded-staff-home",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-bookings",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-booking",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-my-request",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-account",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-my-notifications",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-leads",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-todos",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-approvals",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-advertisers",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-runs",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-distributors",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-accounting",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-visitors",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-alerts",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-chat",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-unanswered",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-reviews",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-incidents",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-phone",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-agents",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-academy",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-guide",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-staff-settings",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-distributor-routes",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-distributor-statement",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-referral-partner",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-print-order",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-typing-request",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-typing-settings",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-typing-chat",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-before-no-signal",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-account-no-signal",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-signal-back",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-scrolled-staff-bookings",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "folded-scrolled-back-staff-bookings",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "opened-same-screen",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "closed-same-screen",
+   "size": "1398x2034",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-home",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-bookings",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-booking",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-my-request",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-account",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-my-notifications",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-leads",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-todos",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-approvals",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-advertisers",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-runs",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-distributors",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-accounting",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-visitors",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-alerts",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-chat",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-unanswered",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-reviews",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-incidents",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-phone",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-agents",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-academy",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-guide",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-staff-settings",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-distributor-routes",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-distributor-statement",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-referral-partner",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-print-order",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-typing-request",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-typing-settings",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-typing-chat",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-before-no-signal",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-account-no-signal",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-wide-signal-back",
+   "size": "2853x2007",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-home",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-bookings",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-booking",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-my-request",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-account",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-my-notifications",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-leads",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-todos",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-approvals",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-advertisers",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-runs",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-distributors",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-accounting",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-visitors",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-alerts",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-chat",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-unanswered",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-reviews",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-incidents",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-phone",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-agents",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-academy",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-guide",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-staff-settings",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-distributor-routes",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-distributor-statement",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-referral-partner",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-print-order",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-typing-request",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-typing-settings",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-typing-chat",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-before-no-signal",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-account-no-signal",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-signal-back",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "half-staff-home",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "half-staff-bookings",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "half-staff-booking",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "half-my-request",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-dark-staff-home",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-dark-staff-bookings",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-dark-staff-booking",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-tall-dark-my-request",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "folded-dark-staff-home",
+   "size": "2034x1398",
+   "alive": true
+  },
+  {
+   "name": "folded-dark-staff-bookings",
+   "size": "2034x1398",
+   "alive": true
+  },
+  {
+   "name": "folded-dark-staff-booking",
+   "size": "2034x1398",
+   "alive": true
+  },
+  {
+   "name": "folded-dark-my-request",
+   "size": "2034x1398",
+   "alive": true
+  },
+  {
+   "name": "folded-large-text-staff-home",
+   "size": "2034x1398",
+   "alive": true
+  },
+  {
+   "name": "folded-large-text-staff-bookings",
+   "size": "2034x1398",
+   "alive": true
+  },
+  {
+   "name": "folded-large-text-staff-booking",
+   "size": "2034x1398",
+   "alive": true
+  },
+  {
+   "name": "folded-large-text-my-request",
+   "size": "2034x1398",
+   "alive": true
+  },
+  {
+   "name": "open-large-text-staff-home",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-large-text-staff-bookings",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-large-text-staff-booking",
+   "size": "2007x2853",
+   "alive": true
+  },
+  {
+   "name": "open-large-text-my-request",
+   "size": "2007x2853",
+   "alive": true
+  }
+ ],
+ "faults": []
+}
