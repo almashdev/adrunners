@@ -8,3 +8,5 @@ Investor update: Each person on the team opens a list with only the work of thei
 - Every button on every staff page was pressed as each role. A button a role may not use is not shown to it.
 - The team hears of late email within the hour, also when it is tried again and again.
 - Change record: `docs/changes/0164-work-of-your-role.md`.
+- An agent never promises a bonus, a better price or money by a day, in any of these words.
+- A chat that ended leaves no To do behind. A visitor who left an address still gets an answer.
