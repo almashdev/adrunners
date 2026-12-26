@@ -9,6 +9,7 @@ import { DateTile, Questions } from '@/features/site/Parts'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
 import { coverLine, coverQuestion } from '@/lib/seo-cover'
+import { found } from '@/server/found'
 import { seoIndexable, seoPage, type SeoPage } from '@/server/seo-pages'
 
 // "Service in area" pages (family AR1). Generated on demand from one database read, never pre-built. Every sentence
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { service: s, place } = await params
   const p = await seoPage(s, place)
   if (!p || p.redirect) return { robots: { index: false, follow: true } }
-  return meta({ title: `${p.term.name} in ${nameOf(p)}`, description: description(p), path: path(p), noindex: !p.indexable, modified: p.area.updated_at })
+  return meta({ title: `${p.term.name} in ${nameOf(p)}`, description: description(p), path: path(p), noindex: !p.indexable && !(p.served && await found.has(path(p))), modified: p.area.updated_at })
 }
 
 export default async function ServiceInAreaPage({ params }: Props) {

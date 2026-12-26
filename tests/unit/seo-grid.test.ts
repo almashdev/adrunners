@@ -92,8 +92,8 @@ describe('SEO grid (REQ-071)', () => {
     expect(boardForPath('/campaign')).toBeNull();
     const b = boardForPath('/campaign/restaurants/door-hangers/print-only/in/canada-ontario-toronto')!;
     const ids = b.sections.map((x) => x.id);
-    expect(ids).toEqual(expect.arrayContaining(['daylight', 'nearby', 'industry', 'services', 'formats', 'papers', 'schedule', 'tracking']));
-    expect(ids).toContain('people'); // kit 0.14 ships the census data
+    expect(ids).toEqual(['dwellings', 'nearby', 'mailboxes', 'industry']); // what this page is about; the place's other facts stand once, on its own page (REQ-112)
+    expect(boardForPath('/in/canada-ontario-toronto')!.sections.map((x) => x.id)).toEqual(expect.arrayContaining(['people', 'age', 'income', 'daylight', 'holidays', 'services']));
     expect(b.sources.every((x) => x.name && x.url)).toBe(true);
     expect(JSON.stringify(b.sections.filter((x) => x.id !== 'income'))).not.toMatch(/\$\d/); // census income is data, not a price
     const noPlace = boardForPath('/advertise/flyers')!; expect(noPlace.sections.map((x) => x.id)).not.toContain('daylight');
@@ -103,9 +103,9 @@ describe('SEO grid (REQ-071)', () => {
     const site = { settings: { dist_base_cents_per_door: 8, bundle_discount_pct: 10, qty_min: 500, qty_max: 25000, qty_step: 500 }, areas: [], slot_types: [], industries: [],
       rates: [{ kind: 'print_base', key: '5.5x8.5', value: 0.11 }, { kind: 'color_mult', key: 'Full Colour', value: 1 }, { kind: 'sides_mult', key: 'Single Sided', value: 1 }, { kind: 'sides_mult', key: 'Double Sided', value: 1.55 }, { kind: 'paper_add', key: 'Standard', value: 0 }, { kind: 'paper_add', key: 'Premium (18pt)', value: 0.014 }, { kind: 'qty_break', key: '1000', value: 0.88 }, { kind: 'freq_mult', key: 'One-Time', value: 1 }, { kind: 'freq_mult', key: 'Monthly (4 drops)', value: 3.6 }] };
     const b = boardForPath('/campaign/restaurants/flyers/print-only/in/canada-ontario-toronto', site, new Date('2026-12-06T12:00:00Z'))!;
-    const ids = b.sections.map((x) => x.id); expect(ids).toEqual(expect.arrayContaining(['prices-print', 'prices-delivery', 'holidays']));
+    const ids = b.sections.map((x) => x.id); expect(ids).toEqual(expect.arrayContaining(['prices-print', 'prices-delivery']));
     const pr = b.sections.find((x) => x.id === 'prices-print')!; expect(pr.stats?.[0]?.value).toBe('$97'); expect(JSON.stringify(pr.table)).toMatch(/\$0\.11 per piece/);
-    const h = b.sections.find((x) => x.id === 'holidays')!; expect(h.timeline?.map((e) => `${e.title} ${e.when}`)).toEqual(expect.arrayContaining(['Christmas Day December 25', 'Good Friday March 26', 'Family Day February 15', 'Victoria Day May 24', 'Labour Day September 6', 'Thanksgiving October 11']));
+    const h = boardForPath('/schedule/flyers/monthly/in/canada-ontario-toronto', site, new Date('2026-12-06T12:00:00Z'))!.sections.find((x) => x.id === 'holidays')!; expect(h.timeline?.map((e) => `${e.title} ${e.when}`)).toEqual(expect.arrayContaining(['Christmas Day December 25', 'Good Friday March 26', 'Family Day February 15', 'Victoria Day May 24', 'Labour Day September 6', 'Thanksgiving October 11']));
     expect(boardForPath('/campaign/restaurants/flyers', null)!.sections.map((x) => x.id)).not.toContain('prices-print');
     expect(ids).not.toContain('cultural-calendar'); expect(ids).not.toContain('bylaws'); expect(ids).toContain('mailboxes');
   });

@@ -9,19 +9,20 @@ create temp table g as select app.gsc_sync_begin('[{"path":"/pricing"},{"path":"
 select test.ok('connected: the day''s sync is due, with the pages to inspect', (select (r ->> 'due')::boolean and jsonb_array_length(r -> 'pages') = 2 from g));
 select test.ok('a second try inside the hour is not due', not (app.gsc_sync_begin() ->> 'due')::boolean);
 select app.gsc_sync_finish('{"ok":true,"property":"sc-domain:adrunners.ca","window_start":"2026-10-14","window_end":"2026-11-10","totals":{"clicks":12,"impressions":480,"ctr":0.025,"position":14.2},
-  "pages":[{"path":"/pricing","clicks":9,"impressions":300,"ctr":0.03,"position":11},{"path":"not a path","clicks":1,"impressions":1}],
+  "pages":[{"path":"/pricing","clicks":9,"impressions":300,"ctr":0.03,"position":11},{"path":"not a path","clicks":1,"impressions":1},{"path":"/advertise/flyers/in/canada-ontario-barrie","clicks":0,"impressions":5,"position":20},{"path":"/advertise/flyers/in/canada-ontario-orillia","clicks":0,"impressions":4,"position":3}],
   "rows":[{"path":"/pricing","query":"door hanger prices","clicks":9,"impressions":300,"ctr":0.03,"position":11}],
   "candidates":[{"path":"/pricing","reason":"position","impressions":300,"position":11,"queries":[{"query":"Door Hanger <b>Prices</b>","impressions":300}]},{"path":"/x","reason":"made up"}],
   "inspected":[{"path":"/areas","state":"Crawled - currently not indexed","bucket":"crawled"},{"path":"/pricing","state":"Submitted and indexed","bucket":"indexed"}],
   "sitemap":{"path":"https://adrunners.ca/sitemap.xml","ok":true}}');
-select test.eq('page figures are stored, a bad path is dropped', (select count(*) from app.gsc_page_totals), 1::bigint);
+select test.eq('page figures are stored, a bad path is dropped', (select count(*) from app.gsc_page_totals), 3::bigint);
+select test.eq('pages people found are remembered: a click, or 5 showings at place 20 or better (0138)', app.seo_earned_paths(), array['/pricing', '/advertise/flyers/in/canada-ontario-barrie']);
 select test.eq('the totals are on the link', (select clicks || '/' || impressions from app.gsc_link), '12/480');
 select test.eq('one page is worth writing again, and its searches are cleaned', (select queries -> 0 ->> 'query' from app.gsc_rewrite_queue), 'door hanger  b prices  b');
 select test.ok('done for today: not due again', not (app.gsc_sync_begin() ->> 'due')::boolean);
 select app.gsc_sync_finish('{"ok":false,"error":"Google no longer accepts the connection","reconnect":true}');
 select test.eq('a refused connection is marked for reconnecting', (select status from app.gsc_link), 'error');
 create temp table s as select app.door('00000000-0000-0000-0000-0000000000a2', 'aal2', 'staff_read', 'seo') as r;
-select test.ok('every role reads the SEO page', (select r -> 'coverage' ->> 'crawled' = '1' and jsonb_array_length(r -> 'pages') = 1 and (r ->> 'indexable')::integer >= 0 and (r -> 'indexnow' ->> 'sent') is not null from s));
+select test.ok('every role reads the SEO page', (select r -> 'coverage' ->> 'crawled' = '1' and jsonb_array_length(r -> 'pages') = 3 and (r ->> 'indexable')::integer >= 0 and (r -> 'indexnow' ->> 'sent') is not null from s));
 select test.throws('only an Admin disconnects Google', $$select app.door('00000000-0000-0000-0000-0000000000b2', 'aal2', 'admin_do', 'gsc_disconnect')$$, 'administrators');
 select app.door('00000000-0000-0000-0000-0000000000b1', 'aal2', 'admin_do', 'gsc_disconnect');
 select test.eq('an Admin disconnects Google', (select status from app.gsc_link), 'not_connected');
