@@ -221,10 +221,10 @@ export function BackInSight({ children }: { children: ReactNode }) {
 
 /** Inside a card another card is a soft panel: no second border and shadow. */
 const Inside = createContext(false);
-export function Card({ children, onPress, label, tone, style }: { children: ReactNode; onPress?: () => void; label?: string; tone?: Kind; style?: StyleProp<ViewStyle> }) {
+export function Card({ children, onPress, opens, label, tone, style }: { children: ReactNode; onPress?: () => void; /** a card in a list that opens a page: a chevron says so, as on every other row */ opens?: boolean; label?: string; tone?: Kind; style?: StyleProp<ViewStyle> }) {
   const { c, dark } = useTheme();
   const inner = useContext(Inside);
-  const body = <Inside.Provider value><View style={[s.card, { backgroundColor: inner ? tint(c.text2, 0.07) : c.card, borderColor: tone && tone !== 'accent' ? tint(c[tone], 0.45) : inner ? 'transparent' : c.line }, inner ? { borderRadius: radius.inner + 2, paddingHorizontal: space.m + 2 } : dark ? null : lift, style]}>{children}</View></Inside.Provider>;
+  const body = <Inside.Provider value><View style={[s.card, { backgroundColor: inner ? tint(c.text2, 0.07) : c.card, borderColor: tone && tone !== 'accent' ? tint(c[tone], 0.45) : inner ? 'transparent' : c.line }, inner ? { borderRadius: radius.inner + 2, paddingHorizontal: space.m + 2 } : dark ? null : lift, style]}>{opens ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}><View style={{ flex: 1, minWidth: 0 }}>{children}</View><Icon name="chevron-right" size={18} color={c.text2} /></View> : children}</View></Inside.Provider>;
   return onPress ? <Pressy onPress={onPress} label={label} role="link">{body}</Pressy> : body;
 }
 const headFont = (f: string): TextStyle => ({ fontFamily: f, letterSpacing: -0.3 });

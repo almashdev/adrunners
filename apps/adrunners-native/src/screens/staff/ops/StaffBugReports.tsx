@@ -98,7 +98,7 @@ export function StaffBugReports({ path }: RouteProps) {
         if (!id) return (<>
           <NewReport severities={d.severities} done={reload} />
           <Rows rows={d.reports ?? []} empty="No bug reports yet." render={(r) => (
-            <Card onPress={() => go(`/staff/bug-reports?id=${r.id}`)}>
+            <Card opens onPress={() => go(`/staff/bug-reports?id=${r.id}`)}>
               <View style={{ gap: space.xs }}>
                 <H2>{r.number}</H2>
                 <Badge>{d.statuses[r.status] ?? r.status}</Badge>

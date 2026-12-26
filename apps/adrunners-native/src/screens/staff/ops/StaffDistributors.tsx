@@ -29,7 +29,7 @@ function Body({ d, reload, role }: { d: List; reload: () => void; role: string }
     <Columns gap={space.m}>
       <P quiet>{`${d.to_confirm} ${d.to_confirm === 1 ? 'drop' : 'drops'} to confirm. Confirmed, not paid: ${dollarsCents(d.owed_cents)}. Prepared for an Admin to send: ${dollarsCents(d.prepared_cents)}.`}</P>
       <Rows rows={d.rows} empty="No distributors yet. Add the first one here." render={(r) => (
-        <Card label={`Open ${r.name}`} onPress={() => go(`/staff/distributors/${r.id}`)}>
+        <Card opens label={`Open ${r.name}`} onPress={() => go(`/staff/distributors/${r.id}`)}>
           <View style={{ gap: space.s }}>
             <Line sub={`${r.first_choice ? 'First choice for routes. ' : ''}${PAYOUT_METHOD[r.payout_method] ?? r.payout_method}. ${dollarsCents(r.rate_per_1000_cents)} per 1,000 doors. To confirm ${r.to_confirm}.${r.owed_cents ? ` Owed ${dollarsCents(r.owed_cents)}.` : ''}${r.prepared ? ` Prepared ${dollarsCents(r.prepared.amount_cents)}.` : ''} Paid ${dollarsCents(r.paid_cents)}`}>{r.name}</Line>
             <View style={{ flexDirection: 'row' }}><StaffBadge status={r.status === 'active' ? 'approved' : r.status} /></View>
