@@ -89,7 +89,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
               <Table head={['Prepared', 'Amount', 'State', '']} label="Payouts">
                 {v.payouts.map((o) => (
                   <tr key={o.id} className="border-t border-border">
-                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.drops} drops, {o.doors.toLocaleString('en-CA')} doors{o.tips_cents ? `, tips ${dollarsCents(o.tips_cents)}` : ''}, {day(o.first_drop_on)} to {day(o.last_drop_on)}</span></td>
+                    <td className={td}>{when(o.created_at)}<span className="block text-xs text-mid">{o.drops} {o.drops === 1 ? 'drop' : 'drops'}, {o.doors.toLocaleString('en-CA')} doors{o.tips_cents ? `, tips ${dollarsCents(o.tips_cents)}` : ''}, {day(o.first_drop_on)} to {day(o.last_drop_on)}</span></td>
                     <td className={td}>{dollarsCents(o.amount_cents)}</td>
                     <td className={td}>{o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}{o.note ? <span className="block text-xs text-mid">{o.note}</span> : null}
                       {(() => { const a = bv?.airwallex[o.id]; return a ? <span className="block text-xs text-mid" data-testid="awx-state">{awxWord(a)}{a.error ? `. ${a.error}` : ''}</span> : null })()}</td>

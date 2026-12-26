@@ -44,10 +44,10 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
       </section>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 space-y-5">
-          <section aria-labelledby="po-lines"><h2 id="po-lines" className="mb-2 font-display text-lg font-bold text-black">What to print, {o.total.toLocaleString('en-CA')} pieces</h2>
+          <section aria-labelledby="po-lines"><h2 id="po-lines" className="mb-2 font-display text-lg font-bold text-black">What to print, {o.total.toLocaleString('en-CA')} {o.total === 1 ? 'piece' : 'pieces'}</h2>
             {o.lines.length === 0 ? <p className="rounded-xl border border-dashed border-border bg-white p-5 text-sm text-mid">No proof is approved yet. Finish the proofs on the <Link href={`/staff/runs/${o.run_id}`} className={link}>run</Link>: each one shows here when you send the order.</p> : (
               <Table head={['Advertiser', 'Size and paper', 'File', 'Quantity']} label="Print lines">
-                {o.lines.map((l) => (<tr key={l.id}><td className={td}><span>{l.label}, <Link href={`/staff/bookings/${l.booking_id}?tab=artwork`} className={link}>{l.number}</Link></span></td><td className={td}>{lineSpec(l) || 'Not set'}</td><td className={td}>{l.file_id ? <a href={`/api/artwork/${l.file_id}`} className={link}>Download</a> : <strong className="text-red-700">Missing</strong>}</td>
+                {o.lines.map((l) => (<tr key={l.id}><td className={td}><span>{l.label.includes(l.number) ? null : `${l.label}, `}<Link href={`/staff/bookings/${l.booking_id}?tab=artwork`} className={link}>{l.label.includes(l.number) ? l.label : l.number}</Link></span></td><td className={td}>{lineSpec(l) || 'Not set'}</td><td className={td}>{l.file_id ? <a href={`/api/artwork/${l.file_id}`} className={link}>Download</a> : <strong className="text-red-700">Missing</strong>}</td>
                   <td className={td}>{draft && canEdit ? <Act action="print_line_set" hidden={{ id: l.id }} label="Save" quiet className="flex items-center gap-2"><input name="quantity" type="number" min={1} max={999999} defaultValue={l.quantity} aria-label={`Quantity for ${l.label}`} className={`${sinput} w-28`} /></Act> : l.quantity.toLocaleString('en-CA')}</td></tr>))}
               </Table>)}
           </section>
@@ -66,7 +66,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
               {o.photo && <p className="mt-3 text-sm"><a href={`/api/staff/print-photo/${o.id}`} className={link}>Photo of the delivery</a></p>}</Panel>)}
         </div>
         <aside aria-label="Progress and cost" className="space-y-5 text-sm">
-          <Panel title="Cost">{o.cost_cents ? <p className="text-black">{dollarsCents(o.cost_cents)} before tax{o.agreed_at ? `, agreed ${when(o.agreed_at)}` : ', not agreed yet'}.</p> : <p className="text-mid">The printer sends a price.</p>}
+          <Panel title="Cost">{o.cost_cents ? <p className="text-black">{dollarsCents(o.cost_cents)} before tax{o.agreed_at ? `, agreed ${when(o.agreed_at)}`.replace(/\.$/, '') : ', not agreed yet'}.</p> : <p className="text-mid">The printer sends a price.</p>}
             {o.bill && <p className="mt-2 text-black">Bill {dollarsCents(o.bill.amount_cents + o.bill.tax_cents)} with HST: {o.bill.status === 'paid' ? `paid ${day(o.bill.paid_on)}` : `to pay by ${day(o.bill.due_on)}`}. {staff.role !== 'ops' && <Link href="/staff/bills" className={link}>Bills to pay</Link>}</p>}</Panel>
           <Panel title="Progress"><ol className="space-y-2">{orderSteps(o).map((s) => <li key={s.label} className={s.at ? 'text-black' : 'text-mid'}><span className="font-semibold">{s.label}</span>{s.at ? <span className="block text-xs text-mid">{when(s.at)}</span> : null}</li>)}</ol></Panel>
           <Panel title="Printer"><p className="text-black">{o.supplier}</p><p><a className={`${link} break-all`} href={`mailto:${o.supplier_email}`}>{o.supplier_email}</a></p>{o.supplier_phone && <p><a className={link} href={`tel:${o.supplier_phone}`}>{o.supplier_phone}</a></p>}

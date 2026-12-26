@@ -5,7 +5,8 @@ import type { Owed } from './api';
 import { Text, View } from 'react-native';
 import { Button, Field, Note, P, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
-import { acct, Says, Section, type Said } from './controls';
+import { acct, Says, Section, useLoad, type Said } from './controls';
+import { getToken } from '../../session';
 import { FilePicks } from '../../FilePicks';
 import { openFile } from './native';
 import { artworkProblem } from './util';
@@ -78,6 +79,21 @@ export function FileButton({ title, path, filename, signedIn = true }: { title: 
     <View>
       <Button kind="quiet" icon="download" title={title} busy={busy} onPress={async () => { setBusy(true); setErr(await openFile(path, filename, signedIn)); setBusy(false); }} />
       {err ? <Note kind="bad">{err}</Note> : null}
+    </View>
+  );
+}
+
+/** The proof beside the answer: its files when the person of this request is signed in, else the way to sign in and come back here. */
+export function ProofFiles({ number, token }: { number: string; token: string }) {
+  const a = useLoad(async () => ((await getToken()) ? acct.account() : { ok: false as const, error: '', code: 'auth' }), []);
+  const files = a.data?.bookings.find((b) => b.number === number)?.files ?? [];
+  return (
+    <View style={{ gap: space.s }}>
+      {files.map((f) => <FileButton key={f.id} title={f.label || 'Artwork file'} path={`/artwork/${f.id}/file`} filename={`${number}-${f.label || 'artwork'}`} />)}
+      {files.length || a.busy ? null : a.data ? <P>{`You are signed in as ${a.data.email}. The proof opens for the email of this request: sign out in your account, then sign in with that one.`}</P>
+        : a.error && !a.auth ? <><Note kind="bad">{a.error}</Note><Button kind="quiet" title="Try again" onPress={a.load} /></>
+        : <Button kind="quiet" icon="log-in" title="Sign in to open the proof" onPress={() => go(`/sign-in?next=${encodeURIComponent(`/my-request/${token}`)}`)} />}
+      <P quiet>Check every word, price and phone number: what you approve is what is printed.</P>
     </View>
   );
 }

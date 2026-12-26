@@ -39,6 +39,12 @@ export function samePlace(was: { y: number; content: number; view: number }, now
   return was.y >= was.content - was.view - 2 ? end : Math.min(end, Math.round((was.y / was.content) * now.content));
 }
 
+/** How far a page moves up so the field somebody types in stands clear of the keyboard. A box taller than what is left keeps its label and first
+ *  lines in sight. Everything is measured on the screen; `bottom` is where the free part of the page ends. */
+export function liftFor(field: { y: number; height: number }, view: { top: number; bottom: number }): number {
+  return Math.max(0, Math.round(Math.min(field.y + field.height + 12 - view.bottom, field.y - view.top - 36)));
+}
+
 /** The half of an iPhone Duo that is half open where a pop-up belongs, so it never lies across the fold. The fold is the middle of the longer
  *  side. Null when the phone is flat or closed, has no hinge, or the app has only a part of the screen. */
 export function foldHalf(half: boolean, win: { width: number; height: number }, screen: { width: number; height: number }): 'right' | 'bottom' | null {

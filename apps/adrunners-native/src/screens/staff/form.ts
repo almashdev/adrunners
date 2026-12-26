@@ -42,3 +42,8 @@ export function matches(row: unknown, q: string): boolean {
   if (!want) return true;
   return Object.values((row ?? {}) as Record<string, unknown>).some((v) => (typeof v === 'string' || typeof v === 'number') && fold(String(v)).includes(want));
 }
+/** What a form shows once it was saved. A box the form opens without a value of its own (a drop, a note, a tick to go ahead) is empty again, so it is
+ *  not recorded twice. A box in `initial` shows a saved value, empty or not: what was typed stays, or a second save would erase it. */
+export function afterSave(fields: FieldSpec[], initial: Record<string, string>, typed: Record<string, string>): Record<string, string> {
+  return { ...typed, ...Object.fromEntries(fields.filter((f) => f.kind !== 'select' && !(f.name in initial)).map((f) => [f.name, ''])) };
+}

@@ -4,17 +4,20 @@ import { Button, Field, H2, Note, success, SwitchRow } from '../../ui';
 import { Choice, DateField } from '../../pick';
 import { space } from '../../theme';
 import type { Value } from './api';
-import { formValues, whatIsMissing, type FieldSpec } from './form';
+import { afterSave, formValues, whatIsMissing, type FieldSpec } from './form';
+import { useSavedFields } from '@almash/kit/native-app/useSavedFields';
 import { staffApi } from './session';
 import { refusedSay, SaidNote, type Said } from './SaidNote';
 
-/** A staff form that sends one site write (the site's action name). It keeps what was typed, lists what is missing beside
+/** A staff form that sends one site write (the site's action name). It keeps what was typed until it is saved, lists what is missing beside
  *  the send button, and shows the database's refusal in its own words. */
 export function StaffForm({ title, fields, action, extra = {}, initial = {}, send = 'Save', onDone }: { title?: string; fields: FieldSpec[]; action: string; extra?: Record<string, Value>; initial?: Record<string, string>; send?: string; onDone?: (message: string) => void }) {
   const [v, setV] = useState<Record<string, string>>(initial);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<Said | null>(null);
   const [tried, setTried] = useState(false);
+  // only the boxes with a saved value follow it: words typed in the others stay
+  useSavedFields(initial, (next) => setV((o) => ({ ...o, ...next(o) })));
   const missing = whatIsMissing(fields, v);
   const set = (k: string, x: string) => setV((o) => ({ ...o, [k]: x }));
   async function go() {
@@ -23,7 +26,7 @@ export function StaffForm({ title, fields, action, extra = {}, initial = {}, sen
     setBusy(true);
     const r = await staffApi.act(action, { ...formValues(fields, v), ...extra });
     setBusy(false);
-    if (r.ok) { success(); setSaid({ ok: true, m: r.data.message }); onDone?.(r.data.message); } else setSaid(refusedSay(r));
+    if (r.ok) { success(); setTried(false); setV((o) => afterSave(fields, initial, o)); setSaid({ ok: true, m: r.data.message }); onDone?.(r.data.message); } else setSaid(refusedSay(r));
   }
   return (
     <View style={{ gap: space.m }}>

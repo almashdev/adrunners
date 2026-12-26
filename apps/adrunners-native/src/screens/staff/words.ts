@@ -3,7 +3,7 @@
 import { dayClockTo } from '@almash/kit/time';
 
 export const STATUS_WORD: Record<string, string> = { requested: 'Requested', quoted: 'Quoted', booked: 'Booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled',
-  skipped: 'Skipped', draft: 'Draft', sent: 'Waiting for the printer', accepted: 'Accepted', shipped: 'On its way', to_pay: 'To pay', active: 'Active', paused: 'Paused', ended: 'Ended', paid: 'Paid', void: 'Void', planned: 'Planned', printing: 'Printing', out: 'Out for delivery', done: 'Done', new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost', spam: 'Spam', missing: 'Missing', received: 'Received', approved: 'Approved', taken_down: 'Taken down' };
+  skipped: 'Skipped', draft: 'Draft', sent: 'Waiting for the printer', accepted: 'Accepted', shipped: 'On its way', to_pay: 'To pay', active: 'Active', paused: 'Paused', ended: 'Ended', paid: 'Paid', void: 'Void', planned: 'Planned', printing: 'Printing', out: 'Out for delivery', done: 'Done', new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost', spam: 'Spam', missing: 'No artwork yet', received: 'Received', approved: 'Approved', taken_down: 'Taken down' };
 /** The site's badge tones as the kit's badge kinds: amber is warn, grey is quiet (bad), green is ok, the rest accent. */
 const TONE: Record<string, 'warn' | 'quiet' | 'ok'> = { requested: 'warn', new: 'warn', missing: 'warn', to_pay: 'warn', skipped: 'quiet', void: 'quiet', draft: 'quiet', ended: 'quiet', active: 'ok', paid: 'ok', cancelled: 'quiet', lost: 'quiet', spam: 'quiet', delivered: 'ok', done: 'ok', won: 'ok', approved: 'ok' };
 export const statusWord = (s: string) => STATUS_WORD[s] ?? s;

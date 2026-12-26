@@ -30,7 +30,7 @@ export default async function PrintJobPage({ params }: { params: Promise<{ token
       <p className="text-sm text-mid">{C.acceptHelp}</p>
     </PrinterForm>)
   return (
-    <Page tag={C.tag} title={`${j.number} for ${j.printer}`} trail={[['Home', '/'], ['Print order']]} path="/print-job" lead={step === 'cancelled' ? printStatus(j) : `${j.total.toLocaleString('en-CA')} pieces for the ${j.area} run, due ${calendarDay(j.due_on)}.`}>
+    <Page tag={C.tag} title={`${j.number} for ${j.printer}`} trail={[['Home', '/'], ['Print order']]} path="/print-job" lead={step === 'cancelled' ? printStatus(j) : `${j.total.toLocaleString('en-CA')} ${j.total === 1 ? 'piece' : 'pieces'} for the ${j.area} run, due ${calendarDay(j.due_on)}.`}>
       {step !== 'cancelled' && (
         <div className="space-y-10">
           <section aria-labelledby="pj-next" className="rounded-2xl border border-border bg-cream p-5 sm:p-6" data-testid="printer-next">

@@ -1,8 +1,8 @@
-import { Children, createContext, Fragment, isValidElement, useContext, useLayoutEffect, useReducer, useRef, type ReactNode } from 'react';
-import { Dimensions, Platform, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useLayoutEffect, useReducer, useRef, type ReactNode } from 'react';
+import { Dimensions, Keyboard, Platform, TextInput, useWindowDimensions, View, type HostInstance, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 import { useHinge } from 'expo-hinge';
-import { foldHalf, listWidth, pageSize, PANES_AT, placeCards, samePlace, wholeOnes, type Cls } from './layout-logic';
+import { foldHalf, liftFor, listWidth, pageSize, PANES_AT, placeCards, samePlace, wholeOnes, type Cls } from './layout-logic';
 import { usePageMoved } from './page-top';
 import { space } from './theme';
 
@@ -92,8 +92,9 @@ export function Grid({ children, min = 150, gap = space.m }: { children: ReactNo
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>{flat(children).map((x, i) => <View key={i} style={{ flexGrow: 1, flexBasis: min, minWidth: 0 }}>{x}</View>)}</View>;
 }
 
-/** Keeps the place on a scrolled page when the phone folds or opens. Give the answer to a ScrollView or FlatList; `scrollTo` moves it without motion. */
-export function useKeepPlace(scrollTo: (y: number) => void) {
+/** Keeps the place on a scrolled page when the phone folds or opens, and the field somebody types in above the keyboard. Give the answer to a
+ *  ScrollView or FlatList; `scrollTo` moves it. */
+export function useKeepPlace(scrollTo: (y: number, animated: boolean) => void) {
   const { width } = useWide();
   const moved = usePageMoved();
   const s = useRef({ y: 0, content: 0, view: 0, width, until: 0, was: { y: 0, content: 0, view: 0 } }).current;
@@ -104,15 +105,36 @@ export function useKeepPlace(scrollTo: (y: number) => void) {
     const until = Date.now() + 900; // the page settles in a few steps: cards are measured, long lists draw more rows
     s.until = until;
     // once more when it is settled, unless a finger moved it: iOS can leave a list below its new end, and a long list then draws nothing
-    const t = setTimeout(() => { if (s.until !== until || s.was.y <= 1 || s.view <= 0) return; const y = samePlace(s.was, s); scrollTo(Math.max(0, y - 1)); scrollTo(y); }, 950);
+    const t = setTimeout(() => { if (s.until !== until || s.was.y <= 1 || s.view <= 0) return; const y = samePlace(s.was, s); scrollTo(Math.max(0, y - 1), false); scrollTo(y, false); }, 950);
     return () => clearTimeout(t);
   }, [s, width]); // eslint-disable-line react-hooks/exhaustive-deps
-  const settle = () => { if (Date.now() < s.until && s.was.y > 1 && s.view > 0) scrollTo(samePlace(s.was, s)); };
+  const page = useRef<HostInstance | null>(null);
+  const move = useRef(scrollTo);
+  useEffect(() => { move.current = scrollTo; });
+  // an iPhone moves the page itself, but on a wide iPhone Duo a long box stayed under the keyboard: look once it is up, and once more when the page stands still
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    let timers: Array<ReturnType<typeof setTimeout>> = [];
+    const look = (keyboard: number) => {
+      const field = TextInput.State.currentlyFocusedInput(), box = page.current;
+      if (!field || !box) return;
+      field.measureLayout(box, () => box.measureInWindow((_x, top, _w, height) => field.measureInWindow((_fx, y, _fw, tall) => {
+        const up = liftFor({ y, height: tall }, { top, bottom: Math.min(top + height, keyboard) });
+        if (up > 0) move.current(s.y + up, true);
+      })), () => {}); // a field of another page
+    };
+    const on = Keyboard.addListener('keyboardDidShow', (e) => {
+      timers.forEach(clearTimeout);
+      if (e.endCoordinates.height > 0) timers = [60, 500].map((ms) => setTimeout(() => look(e.endCoordinates.screenY), ms));
+    });
+    return () => { on.remove(); timers.forEach(clearTimeout); };
+  }, [s]);
+  const settle = () => { if (Date.now() < s.until && s.was.y > 1 && s.view > 0) scrollTo(samePlace(s.was, s), false); };
   return {
     scrollEventThrottle: 32,
     onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => { s.y = e.nativeEvent.contentOffset.y; moved?.(s.y); },
     onContentSizeChange: (_w: number, h: number) => { s.content = h; settle(); },
-    onLayout: (e: LayoutChangeEvent) => { s.view = e.nativeEvent.layout.height; settle(); },
+    onLayout: (e: LayoutChangeEvent) => { page.current = e.currentTarget as unknown as HostInstance; s.view = e.nativeEvent.layout.height; settle(); },
     onScrollBeginDrag: () => { s.until = 0; }
   };
 }

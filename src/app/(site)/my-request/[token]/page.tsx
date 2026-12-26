@@ -15,6 +15,7 @@ import { OWN_WORDS, RequestSteps } from '@/features/request/RequestSteps'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { setting, writeTo } from '@/lib/site-types'
+import { currentAccount } from '@/server/account'
 import { rpc } from '@/server/db'
 import { ResultsSection } from '@/features/results/ResultsSection'
 import { torontoDay } from '@/features/results/model'
@@ -44,6 +45,8 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   const [{ token }, q, site] = await Promise.all([params, searchParams, siteData()])
   const [r, agreement] = /^[0-9a-f]{64}$/.test(token) ? await Promise.all([rpc<Mine | null>('my_request', { p_token: token }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' })]) : [null, null]
   if (!r) notFound()
+  // the proof stands beside the answer for the person signed in; the link alone never opens a file
+  const me = r.proof_status === 'sent' ? await currentAccount() : null, files = me?.bookings.find((b) => b.token === token)?.files ?? []
   const results = await readResults({ token }).catch(() => null)
   const terms = toBlocks(agreement?.body ?? '').map((b, i) => b.t === 'title' ? null : b.t === 'h' ? <h3 key={i} className="pt-2 font-semibold">{b.text}</h3> : b.t === 'li' ? <p key={i} className="pl-3">{b.text}</p> : <p key={i}>{b.text}</p>)
   const saved = r.saved_card?.last4 ? `${cap(r.saved_card.brand)} ending ${r.saved_card.last4}` : null
@@ -105,7 +108,11 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
           {r.proof_status === 'sent' && (
             <section className={card} aria-labelledby="proof-h">
               <h2 id="proof-h" className="font-display text-xl font-bold text-black">Check your proof</h2>
-              <p className="mt-2 text-sm text-black">Download the proof file from <Link href="/account" className="font-semibold text-brand-dark underline underline-offset-2">your account</Link> (sign in with the email of this request). Check every word, price and phone number: what you approve is what is printed.</p>
+              {files.length > 0
+                ? <ul className="mt-3 space-y-1 text-sm">{files.map((f) => <li key={f.id}><a href={`/api/artwork/${f.id}`} className="font-semibold text-brand-dark underline underline-offset-2">{f.label || 'Artwork file'}</a></li>)}</ul>
+                : me ? <p className="mt-2 text-sm text-black">You are signed in as {me.email}. The proof opens for the email of this request: sign out in <Link href="/account" className="font-semibold text-brand-dark underline underline-offset-2">your account</Link>, then sign in with that one.</p>
+                : <p className="mt-2 text-sm text-black"><Link href={`/sign-in?next=${encodeURIComponent(`/my-request/${token}`)}`} className="font-semibold text-brand-dark underline underline-offset-2">Sign in to open the proof</Link> with the email of this request. You come straight back here.</p>}
+              <p className="mt-2 text-sm text-black">Check every word, price and phone number: what you approve is what is printed.</p>
               {r.proof_note && <p className="mt-2 whitespace-pre-wrap text-sm text-mid">{r.proof_note}</p>}
               <ProofAnswer token={token} />
             </section>

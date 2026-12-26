@@ -25,7 +25,7 @@ export default async function Distributors() {
   return (
     <>
       <Live topics={['runs', 'money']} />
-      <Title sub={`${d.to_confirm} drops to confirm. Confirmed, not paid: ${dollarsCents(d.owed_cents)}. Prepared for an Admin to send: ${dollarsCents(d.prepared_cents)}.`}>Distributors</Title>
+      <Title sub={`${d.to_confirm} ${d.to_confirm === 1 ? 'drop' : 'drops'} to confirm. Confirmed, not paid: ${dollarsCents(d.owed_cents)}. Prepared for an Admin to send: ${dollarsCents(d.prepared_cents)}.`}>Distributors</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="Distributors">
           {d.rows.length === 0 ? <Empty>No distributors yet. Add the first one here.</Empty> : (

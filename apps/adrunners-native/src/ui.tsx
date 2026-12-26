@@ -177,7 +177,7 @@ export function Screen({ children, scroll = true, pad = true, onRefresh, refresh
   const side = useSides();
   const [busy, setBusy] = useState(false);
   const box = useRef<ScrollViewInstance | null>(null);
-  const keep = useKeepPlace((y) => box.current?.scrollTo({ y, animated: false }));
+  const keep = useKeepPlace((y, animated) => box.current?.scrollTo({ y, animated }));
   const inner: ViewStyle = { width: '100%', maxWidth: narrow ? 560 : max, alignSelf: 'center', padding: pad ? space.l : 0, gap: space.l };
   const sides = { flex: 1, backgroundColor: c.bg, paddingLeft: side.left, paddingRight: side.right } as const;
   if (!scroll) return <View style={sides}><View style={[inner, { flex: 1, paddingBottom: 0 }]}>{children}</View></View>;
@@ -200,7 +200,7 @@ export function CardList<T>({ rows, keyOf, card, head, empty, onRefresh }: { row
   const side = useSides();
   const [pulling, setPulling] = useState(false);
   const list = useRef<FlatList<T[]>>(null);
-  const keep = useKeepPlace((y) => list.current?.scrollToOffset({ offset: y, animated: false }));
+  const keep = useKeepPlace((y, animated) => list.current?.scrollToOffset({ offset: y, animated }));
   return (
     <Screen scroll={false} pad={false}>
       <FlatList<T[]> ref={list} {...keep} disableVirtualization={rows.length <= 60} data={chunk(rows, n)} keyExtractor={(r) => keyOf(r[0]!)} contentContainerStyle={{ gap: space.m, padding: space.l, paddingBottom: space.xl + side.bottom }}
@@ -389,9 +389,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   useEffect(() => { if (!open) return; Keyboard.dismiss(); if (reduce) { v.setValue(1); return; } v.setValue(0); Animated.timing(v, { toValue: 1, duration: motion.t3, easing: ease, useNativeDriver: true }).start(); }, [open, reduce, v]);
   return (
     <Modal visible={open} transparent animationType={enter} onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait', 'landscape']}>
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: half === 'bottom' || !wide ? 'flex-end' : 'center', alignItems: half === 'right' ? 'flex-end' : 'center', paddingLeft: edge.left, paddingRight: edge.right, paddingBottom: wide ? edge.bottom : 0 }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: half === 'bottom' || !wide ? 'flex-end' : 'center', alignItems: half === 'right' ? 'flex-end' : 'center', paddingTop: edge.top, paddingLeft: edge.left, paddingRight: edge.right, paddingBottom: wide ? edge.bottom : 0 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.5)' }} onPress={onClose} />
-        <Animated.View accessibilityViewIsModal style={{ width: '100%', maxWidth: Math.min(520, part.width - (half ? space.l : 0)), maxHeight: part.height * (half ? 1 : 0.9), backgroundColor: c.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: wide ? 22 : 0, borderBottomRightRadius: wide ? 22 : 0, paddingBottom: wide ? 0 : edge.bottom, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>
+        <Animated.View accessibilityViewIsModal style={{ width: '100%', flexShrink: 1, maxWidth: Math.min(520, part.width - (half ? space.l : 0)), maxHeight: part.height * (half ? 1 : 0.9), backgroundColor: c.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: wide ? 22 : 0, borderBottomRightRadius: wide ? 22 : 0, paddingBottom: wide ? 0 : edge.bottom, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>
           {wide ? null : <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: space.s, backgroundColor: tint(c.text2, 0.35) }} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.l, paddingRight: space.xs, paddingTop: space.xs }}><View style={{ flex: 1 }}><H2>{title}</H2></View><IconButton icon="x" label="Close" color={c.text2} onPress={onClose} /></View>
           <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ padding: space.l, paddingTop: space.xs, gap: space.m }}>{children}</ScrollView>

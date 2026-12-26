@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createStaffApi, guardPath, movedTopics } from './api.ts';
 import { b64u, readReturn, startUrl, verifierFrom, verifierFresh, VERIFIER_TTL_MS } from '@almash/kit/native-app/signin';
-import { fieldProblem, formValues, matches, newestFirst, whatIsMissing } from './form.ts';
+import { afterSave, fieldProblem, formValues, matches, newestFirst, whatIsMissing } from './form.ts';
 import { day, dollars, isStepUp, SSO_DENIED, STATUS_WORD, statusTone } from './words.ts';
 
 const site = (p: string): string => readFileSync(new URL(`../../../../../${p}`, import.meta.url).pathname, 'utf8');
@@ -67,6 +67,11 @@ test('forms list what is missing and send what the site sends', () => {
   assert.equal(whatIsMissing(f, { title: 'x', amount: '$1,200.50', due: '2026-12-15' }), '');
   assert.deepEqual(formValues(f, { title: ' x ', amount: '$1,200.50' }), { title: 'x', amount: '1200.50' });
   assert.equal(fieldProblem({ name: 's', label: 'S', kind: 'select', options: [{ value: 'a', label: 'A' }] }, 'b'), 'select');
+});
+
+test('a saved form is ready for the next one, and a saved value is never blanked', () => {
+  const f = [{ name: 'doors', label: 'Doors' }, { name: 'rate', label: 'Rate' }, { name: 'source', label: 'Source' }, { name: 'who', label: 'Who', kind: 'select' as const }, { name: 'anyway', label: 'Anyway', kind: 'switch' as const }];
+  assert.deepEqual(afterSave(f, { rate: '70', source: '' }, { doors: '2500', rate: '80', source: 'Census', who: 'a', anyway: 'true' }), { doors: '', rate: '80', source: 'Census', who: 'a', anyway: '' });
 });
 
 test('lists are newest first and search ignores case and accents', () => {

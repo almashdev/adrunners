@@ -17,7 +17,7 @@ export function StaffReviews() {
 function Body({ admin }: { admin: boolean }) {
   const { c } = useTheme();
   const { data, err, busy, reload } = useRead<{ average: number | null; count: number; rows: Row[] }>('reviews', {}, ['reviews']);
-  const sub = data ? (data.count ? `${data.count} reviews, ${data.average} out of 5 on average.` : 'Reviews arrive after a slot is delivered.') : undefined;
+  const sub = data ? (data.count ? `${data.count} ${data.count === 1 ? 'review' : 'reviews'}, ${data.average} out of 5 on average.` : 'Reviews arrive after a slot is delivered.') : undefined;
   return (
     <Page title="Reviews" sub={sub} busy={busy} onRefresh={reload} err={err} loaded={!!data}>
       {data && data.rows.length === 0 ? <Empty title="No reviews yet." body="Delivered slots email the advertiser a link to rate it." /> : (data?.rows ?? []).map((r, i) => (

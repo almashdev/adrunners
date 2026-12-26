@@ -5,7 +5,7 @@ import { Button, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
-import { day, when } from '../words';
+import { dots, day, when } from '../words';
 import { FILES } from './api';
 import { ActButton, ActForm, Facts, FileButton, Line, NextStep, OpsPage, Panel, StaffBadge } from './parts';
 import { dollarsCents } from './util';
@@ -45,10 +45,10 @@ export function StaffPrintOrder({ path, params }: RouteProps) {
                 </>) : null}
               {canEdit && n.what === 'receive' ? <ActButton {...act} kind="primary" label="The prints are here" p={{ id: o.id, what: 'receive' }} confirm="The order closes." /> : null}
             </NextStep>
-            <Panel title={`What to print, ${o.total.toLocaleString('en-CA')} pieces`}>
+            <Panel title={`What to print, ${o.total.toLocaleString('en-CA')} ${o.total === 1 ? 'piece' : 'pieces'}`}>
               {o.lines.length === 0 ? <P quiet>No proof is approved yet. Each one shows here when you send the order.</P> : o.lines.map((l) => (
                 <View key={l.id} style={{ gap: space.xs, paddingVertical: space.s }}>
-                  <Line sub={l.spec || 'Size not set'}>{`${l.label}, ${l.number}: ${l.quantity.toLocaleString('en-CA')}`}</Line>
+                  <Line sub={l.spec || 'Size not set'}>{`${l.label.includes(l.number) ? l.label : `${l.label}, ${l.number}`}: ${l.quantity.toLocaleString('en-CA')}`}</Line>
                   {l.file_id ? <FileButton label="Open the file" path={FILES.artwork(l.file_id)} filename={`${l.number}-artwork`} /> : <P>The file is missing.</P>}
                   {draft && canEdit ? <ActForm title="Change the quantity" action="print_line_set" send="Save" extra={{ id: l.id }} initial={{ quantity: String(l.quantity) }} fields={[{ name: 'quantity', label: `Quantity for ${l.label}`, kind: 'number', required: true }]} onDone={reload} /> : null}
                 </View>))}
@@ -61,7 +61,7 @@ export function StaffPrintOrder({ path, params }: RouteProps) {
               {o.photo ? <FileButton label="Photo of the delivery" path={FILES.printPhoto(o.id)} filename={`${o.number}-delivery.jpg`} /> : null}
             </Panel>
             <Panel title="Cost">
-              <P quiet={!o.cost_cents}>{o.cost_cents ? `${dollarsCents(o.cost_cents)} before tax${o.agreed_at ? `, agreed ${when(o.agreed_at)}` : ', not agreed yet'}.` : 'The printer sends a price.'}</P>
+              <P quiet={!o.cost_cents}>{o.cost_cents ? dots(`${dollarsCents(o.cost_cents)} before tax${o.agreed_at ? `, agreed ${when(o.agreed_at)}` : ', not agreed yet'}.`) : 'The printer sends a price.'}</P>
               {o.bill ? <P>{`Bill ${dollarsCents(o.bill.amount_cents + o.bill.tax_cents)} with HST: ${o.bill.status === 'paid' ? `paid ${day(o.bill.paid_on)}` : `to pay by ${day(o.bill.due_on)}`}.`}</P> : null}
               {o.bill && me.role !== 'ops' ? <Button kind="quiet" title="Bills to pay" onPress={() => go('/staff/bills')} /> : null}
             </Panel>

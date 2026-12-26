@@ -165,6 +165,8 @@ select test.eq('a cancelled order owes nothing', pg_temp.d2('2010'), 0::bigint);
 select test.eq('the bill is void', (select status from app.supplier_bill where order_id = (select id from po)), 'void');
 select test.ok('a new order can be made for the run', (pg_temp.d('rp_ops', 'ops_do', 'print_order_new', jsonb_build_object('run_id', (select id from r4), 'supplier_id', (select id from su))) ->> 'ok')::boolean);
 
+select test.eq('and it starts with the address of the last order', (select deliver_to from app.print_order where run_id = (select id from r4) and status = 'draft'), '1 Depot Road');
+
 -- leads hottest first
 select app.capture('{"kind": "contact", "name": "Cool Lead", "email": "cool@example.test", "message": "Hello"}');
 update app.lead set created_at = now() - interval '20 days' where email = 'cool@example.test';

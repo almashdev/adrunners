@@ -65,7 +65,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
           const a = bv?.airwallex[o.id];
           return (
             <View key={o.id} style={{ gap: space.xs }}>
-              <Line sub={`${o.drops} drops, ${o.doors.toLocaleString('en-CA')} doors, ${day(o.first_drop_on)} to ${day(o.last_drop_on)}${o.note ? `. ${o.note}` : ''}${a ? `. ${awxWord(a)}${a.error ? `. ${a.error}` : ''}` : ''}`}>
+              <Line sub={`${o.drops} ${o.drops === 1 ? 'drop' : 'drops'}, ${o.doors.toLocaleString('en-CA')} doors, ${day(o.first_drop_on)} to ${day(o.last_drop_on)}${o.note ? `. ${o.note}` : ''}${a ? `. ${awxWord(a)}${a.error ? `. ${a.error}` : ''}` : ''}`}>
                 {`${when(o.created_at)}: ${dollarsCents(o.amount_cents)}. ${o.status === 'paid' ? `Paid ${day(o.paid_on)} by ${PAYOUT_METHOD[o.method ?? ''] ?? o.method}${o.reference ? `, ${o.reference}` : ''}` : o.status === 'prepared' ? 'Prepared: an Admin sends it' : 'Cancelled'}`}</Line>
               {o.status !== 'prepared' || !money ? null : !tried && !stopped ? <ActButton label="Cancel the payout" name="distributor_payout_cancel" p={{ id: o.id }} confirm="Cancel the prepared payout." onDone={reload} />
                 : !admin ? <P quiet>An Admin cancels it after a look in Airwallex.</P> : (

@@ -53,6 +53,7 @@ jobs:
         {"name":"referral-partner","path":"my-partner/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2"},
         {"name":"print-order","path":"print-job/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee5"},
         {"name":"typing-request","path":"request?sim=type"},
+        {"name":"typing-pick","path":"staff/accounting?sim=pick"},
         {"name":"typing-settings","path":"staff/settings?sim=type"},
         {"name":"typing-chat","path":"staff/chat?sim=chat"},
         {"name":"before-no-signal","path":"staff/todos?sim=off"},

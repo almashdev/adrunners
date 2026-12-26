@@ -169,7 +169,7 @@ function Work({ r, d, token, act, busy, waits, added, onDrop }: { r: MyRoute; d:
   const { c } = useTheme();
   const [panel, setPanel] = useState<'problem' | 'finish' | null>(null), [making, setMaking] = useState(false), [note, setNote] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
   const [kind, setKind] = useState('no_flyers'), [text, setText] = useState(''), [doors, setDoors] = useState(String(r.doors_done ?? '')), [rules, setRules] = useState(false);
-  const pics = waits.filter((w) => w.kind === 'photo'), left = waits.filter((w) => !w.error).length, have = r.photos.length;
+  const pics = waits.filter((w) => w.kind === 'photo'), left = waits.filter((w) => !w.error).length, have = r.photos.length, refused = pics.filter((w) => w.error), going = pics.length - refused.length;
   const need = photosNeeded(r.doors_planned, d), needNow = photosNeeded(Number(doors) || r.doors_planned, d);
   async function shot() {
     setMaking(true); setNote(null);
@@ -184,13 +184,14 @@ function Work({ r, d, token, act, busy, waits, added, onDrop }: { r: MyRoute; d:
   const tile = { width: 72, height: 72, borderRadius: radius.inner, backgroundColor: c.surface };
   return (
     <View style={{ gap: space.m }}>
-      <Text accessibilityLiveRegion="polite" style={{ color: c.text, fontSize: type.body, fontWeight: '700' }}>{`${have} ${have === 1 ? 'photo' : 'photos'}, ${need} needed${pics.length ? `. ${pics.length} waiting` : ''}`}</Text>
+      <Text accessibilityLiveRegion="polite" style={{ color: c.text, fontSize: type.body, fontWeight: '700' }}>{`${have} ${have === 1 ? 'photo' : 'photos'}, ${need} needed${going ? `. ${going} waiting` : ''}`}</Text>
       <Button title="Take a photo" busy={making} onPress={shot} />
       {note ? <Note kind={note.kind}>{note.text}</Note> : null}
+      {refused.length ? <Note kind="bad">{`${refused.length} ${refused.length === 1 ? 'photo was' : 'photos were'} not accepted. ${refused[0]!.error} Tap a red photo to remove it.`}</Note> : null}
       {have || pics.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           {pics.map((w) => w.error
-            ? <Pressy key={w.id} label={`${w.error} Tap to remove.`} onPress={() => onDrop(w.id)}><View style={[tile, { justifyContent: 'center', padding: space.xs }]}><Text numberOfLines={4} style={{ color: c.bad, fontSize: 11, fontWeight: '700' }}>{`${w.error} Tap to remove.`}</Text></View></Pressy>
+            ? <Pressy key={w.id} label={`${w.error} Tap to remove.`} onPress={() => onDrop(w.id)}><View style={[tile, { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bad }]}><Text style={{ color: c.bad, fontSize: type.small, fontWeight: '700' }}>Remove</Text></View></Pressy>
             : <Image key={w.id} source={{ uri: w.uri }} accessibilityLabel="Photo waiting to send" style={[tile, { opacity: 0.5 }]} />)}
           {r.photos.slice(-11).reverse().map((p) => (
             <Pressy key={p.id} label="Photo sent. Tap to remove it." disabled={!!busy} onPress={() => Alert.alert('Remove this photo?', undefined, [{ text: 'Keep it', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => { void act('photo_remove', () => ({ item: p.id })); } }])}>
@@ -212,6 +213,7 @@ function Work({ r, d, token, act, busy, waits, added, onDrop }: { r: MyRoute; d:
           <Check label={d.words.rules_done} value={rules} onChange={setRules} />
           <Field label="Anything we should know (optional)" value={text} onChangeText={setText} maxLength={500} />
           {left > 0 ? <Note kind="warn">{`${left} still waiting to send. You can finish when they are gone.`}</Note> : null}
+          {left === 0 && (!Number(doors) || !rules) ? <P quiet>{`Still needed: ${[!Number(doors) && 'the doors you delivered', !rules && 'the tick for the signs'].filter(Boolean).join(' and ')}.`}</P> : null}
           <Button title="Finish the route" busy={busy === 'finish'} disabled={!!busy || left > 0 || !Number(doors) || !rules} onPress={() => act('finish', () => ({ doors, rules, note: text.trim() }))} />
           <Button kind="quiet" title="Back" onPress={() => setPanel(null)} />
         </View>
