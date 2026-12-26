@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Flame } from 'lucide-react'
 import { Act } from '@/features/staff/Act'
-import { sbtn, sbtn2, sinput } from '@/features/staff/styles'
+import { sbtn, sbtn2, sinput, spick } from '@/features/staff/styles'
 import { heatWord } from '@/features/staff/desk-view'
 import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
@@ -25,7 +25,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   const staff = await requireStaff('/staff/leads')
   const mayMail = staff.role === 'admin' || staff.role === 'sales'
   const q = await searchParams, mayDash = staff.role !== 'ops', dash = mayDash && q.view === 'dashboard'
-  const views = mayDash && <nav aria-label="Views" className="mb-4 flex flex-wrap gap-2 text-sm font-semibold">{([['/staff/leads', 'List', !dash], ['/staff/leads?view=dashboard', 'Dashboard', dash]] as const).map(([href, label, on]) => <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`rounded-full border px-4 py-2 ${on ? 'border-black bg-black text-white' : 'border-border bg-white'}`}>{label}</Link>)}</nav>
+  const views = mayDash && <nav aria-label="Views" className="mb-4 flex flex-wrap gap-2">{([['/staff/leads', 'List', !dash], ['/staff/leads?view=dashboard', 'Dashboard', dash]] as const).map(([href, label, on]) => <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={spick(on)}>{label}</Link>)}</nav>
   if (dash) {
     const d = await door<LeadDashboardData>(staff, 'staff_read', 'lead_dashboard', { range: rangeOf(q.range) })
     return <><Live topics={['leads']} /><Title sub="Every way people reach us, and what became of them.">Leads</Title>{views}<LeadDashboard d={d} base="/staff/leads?view=dashboard" words={{ request: 'Slot requests', win: 'Paid runs' }} /></>

@@ -4,7 +4,7 @@ import { ListRows, ListTools } from '@almash/kit/list/tools'
 import { calendarDay, dayClock } from '@/lib/clock'
 
 /** (owner: "you can fit more than 2 buttons side by side on the top dash"): a phone shows three Today tiles a row. */
-export const TILE_GRID = 'grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-6'
+export const TILE_GRID = 'grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-6'
 
 export const STATUS_WORD: Record<string, string> = { taken_down: 'Taken down', requested: 'Requested', quoted: 'Quoted', booked: 'Booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled',
   skipped: 'Skipped', draft: 'Draft', sent: 'Waiting for the printer', accepted: 'Accepted', shipped: 'On its way', to_pay: 'To pay', active: 'Active', paused: 'Paused', ended: 'Ended', paid: 'Paid', void: 'Void', planned: 'Planned', printing: 'Printing', out: 'Out for delivery', done: 'Done', new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost', spam: 'Spam', missing: 'No artwork yet', received: 'Received', approved: 'Approved' }

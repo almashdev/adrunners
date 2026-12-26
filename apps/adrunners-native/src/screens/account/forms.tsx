@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
+import { getToken } from '../../session';
 import { BackInSight, Button, Field, H2, Note, P, success, TextLink, useTheme } from '../../ui';
 import { brandInk, space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
@@ -17,9 +18,25 @@ const MARKETING = 'Send me AdRunners tips and offers by email. You can unsubscri
 const longDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 export const runLabel = (r: { run_date: string; open_slots: number; capacity: number }) => `${longDay(r.run_date)} (${r.open_slots < 1 ? 'full' : `${r.open_slots} of ${r.capacity} slots open`})`;
 
+/** A signed-in advertiser never types what their account knows: the empty boxes are filled from it, a box with words is left alone. */
+function useMe(fill: (me: { name: string; business: string; email: string; phone: string }) => void) {
+  useEffect(() => {
+    let here = true;
+    void getToken().then(async (t) => {
+      const r = t ? await acct.account() : null;
+      if (here && r?.ok) fill({ name: r.data.name ?? '', business: r.data.business_name ?? '', email: r.data.email ?? '', phone: r.data.phone ?? '' });
+    });
+    return () => { here = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+const blanks = <T extends { name: string; business: string; email: string; phone: string }>(p: T, me: { name: string; business: string; email: string; phone: string }): T =>
+  ({ ...p, name: p.name || me.name, business: p.business || me.business, email: p.email || me.email, phone: p.phone || me.phone });
+
 /** Name, business, email and phone with the website's rules; returns what the form needs to send and show. */
 function useContactFields(withBusiness: boolean, form: string | null, about = '/') {
   const [f, setF] = useState({ name: '', business: '', email: '', phone: '' });
+  useMe((me) => setF((p) => blanks(p, me)));
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const keep = useUnsentForm(unsent, form ?? '', about, f), left = form ? keep.left : undefined;
   const missing = [!f.name.trim() && 'your name', withBusiness && !f.business.trim() && 'your business name', !EMAIL.test(f.email.trim()) && 'a valid email address'].filter((x): x is string => !!x);
@@ -185,6 +202,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
     promo: initial.promo.toUpperCase().slice(0, 24), referral: initial.ref.slice(0, 12), landing: was.landing ?? false, name: was.name ?? '', business: was.business ?? '', email: was.email ?? '', phone: was.phone ?? '', message: '' });
   const [consent, setConsent] = useState(false); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
   const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
+  useMe((me) => setF((p) => blanks(p, me)));
   const area = o.areas.find((a) => a.slug === f.area);
   const run = area?.runs.find((r) => r.id === f.run);
   const qty = Math.round(Number(f.quantity));

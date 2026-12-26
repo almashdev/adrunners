@@ -34,14 +34,16 @@ export async function waitlistTick(): Promise<{ offered: number }> {
   const due = await rpc<Offer[]>('waitlist_tick');
   if (!due.length) return { offered: 0 };
   const site = await siteData(), origin = setting(site, 'site_origin');
+  let failed = 0;
   for (const o of due) {
     const until = new Date(o.hold_until).toLocaleString('en-CA', { timeZone: 'America/Toronto', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     try {
       await queue('advertiser_waitlist_open', o.email, { name: o.name, area: o.area, run_date: longDate(o.run_date), industry: o.industry, expires: until, url: `${origin}/waitlist/${o.token}` }, site, `waitlist:${o.id}`);
       await rpc('waitlist_mailed', { p_id: o.id });
-    } catch (e) { console.error(`waitlist ${o.id} failed: ${e instanceof Error ? e.name : 'error'}`); }
+    } catch (e) { failed += 1; console.error(`waitlist ${o.id} failed: ${e instanceof Error ? e.name : 'error'}`); }
   }
   siteDataChanged();
+  if (failed) throw new Error(`${failed} of ${due.length} waitlist emails were not queued`);
   return { offered: due.length };
 }
 

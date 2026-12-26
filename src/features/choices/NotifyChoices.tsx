@@ -19,17 +19,17 @@ export function NotifyChoices({ view, as, token }: { view: NotifyView; as: 'toke
     <section className="min-w-0 rounded-2xl border border-border bg-white p-4 sm:p-6" data-testid={`notify-${view.audience}`}>
       <SelfForm run={saveChoices} label="Save my choices" fields={{ _as: as, ...(token ? { _token: token } : {}) }}>
         <div role="region" aria-label="Topics" tabIndex={0} className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm max-sm:block">
             <caption className="sr-only">What we send you, by topic and by channel</caption>
-            <thead><tr className="bg-cream text-left"><th scope="col" className="p-3">Topic</th>{channels.map((c) => <th key={c} scope="col" className="whitespace-nowrap p-3 text-center">{CH[c]}</th>)}</tr></thead>
-            <tbody>
+            <thead className="max-sm:sr-only"><tr className="bg-cream text-left"><th scope="col" className="p-3">Topic</th>{channels.map((c) => <th key={c} scope="col" className="whitespace-nowrap p-3 text-center">{CH[c]}</th>)}</tr></thead>
+            <tbody className="max-sm:block">
               {view.topics.map((t) => (
-                <tr key={t.topic} className="border-t border-border align-top">
-                  <th scope="row" className="p-3 text-left font-normal"><span className="block font-semibold text-black">{t.label}</span><span className="block text-mid">{t.hint}</span>{t.locked && <span className="mt-1 block text-xs text-mid">Always on: we must be able to reach you about this.</span>}</th>
+                <tr key={t.topic} className="border-t border-border align-top max-sm:flex max-sm:flex-wrap max-sm:gap-x-6 max-sm:py-3 max-sm:first:border-t-0">
+                  <th scope="row" className="p-3 text-left font-normal max-sm:basis-full max-sm:p-0"><span className="block font-semibold text-black">{t.label}</span><span className="block text-mid">{t.hint}</span>{t.locked && <span className="mt-1 block text-xs text-mid">Always on: we must be able to reach you about this.</span>}</th>
                   {channels.map((c) => (
-                    <td key={c} className="p-3 text-center">
+                    <td key={c} className={`p-3 text-center max-sm:p-0 ${t.channels.includes(c) ? '' : 'max-sm:hidden'}`}>
                       {t.channels.includes(c)
-                        ? <label className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"><span className="sr-only">{t.label} by {CH[c]!.toLowerCase()}</span><input type="checkbox" role="switch" name={`t_${t.topic}_${c}`} defaultChecked={t.locked || t.on[c] !== false} disabled={t.locked} className="switch" /></label>
+                        ? <label className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2"><span className="sr-only">{t.label} by {CH[c]!.toLowerCase()}</span><input type="checkbox" role="switch" name={`t_${t.topic}_${c}`} defaultChecked={t.locked || t.on[c] !== false} disabled={t.locked} className="switch" /><span aria-hidden="true" className="font-medium text-black sm:hidden">{CH[c]}</span></label>
                         : <span aria-hidden="true">&middot;</span>}
                     </td>))}
                 </tr>))}

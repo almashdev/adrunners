@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, spick } from '@/features/staff/styles'
 import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { Panel, Table, Title, day, td } from '@/features/staff/ui'
@@ -31,7 +31,7 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
       <Title sub={`Every payment, refund and payout posts by itself, in ${String(d?.currency ?? 'CAD')}.`}>Accounting</Title>
       <nav className="mb-4 flex flex-wrap gap-2" aria-label="Accounting views">
         {Object.entries(VIEWS).map(([k, label]) => <Link key={k} href={`/staff/accounting?${qs(k)}`} aria-current={k === view ? 'page' : undefined}
-          className={`inline-flex min-h-[40px] items-center rounded-lg px-3 text-sm font-semibold ${k === view ? 'bg-brand-dark text-white' : 'border border-border bg-white text-black'}`}>{label}</Link>)}
+          className={spick(k === view)}>{label}</Link>)}
       </nav>
       <form method="get" action="/staff/accounting" className="mb-4 flex flex-wrap items-end gap-3">
         <input type="hidden" name="view" value={view} />

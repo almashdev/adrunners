@@ -66,11 +66,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </li>)})}
         </ul>)}
       <div className="mt-4 lg:columns-2 lg:gap-8 [&>*]:break-inside-avoid [&>div]:max-w-none [&>h2]:!mt-0 [&>h2]:break-after-avoid [&>h2]:pt-8 [&>ul]:max-w-none">
-      {account.notices.length > 0 && (<>
-        <h2 className={`${h2} mt-12`}>Updates</h2>
+      <h2 id="updates" className={`${h2} mt-12 scroll-mt-24`}>Updates</h2>
+      {account.notices.length === 0 ? <p className={`${card} mt-4 max-w-2xl text-sm text-mid`}>No updates yet. Every email we send you is listed here.</p> : (
         <ul className={`${card} mt-4 max-w-2xl divide-y divide-border text-sm`} data-testid="account-updates">
           {account.notices.map((n, i) => <li key={i} className="flex justify-between gap-4 py-2"><span className="text-black">{(isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update'}{n.number ? `, ${n.number}` : ''}</span><span className="text-mid">{new Date(n.at).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' })}</span></li>)}
-        </ul></>)}
+        </ul>)}
       {account.rewards && (<>
         <h2 className={`${h2} mt-12`}>Repeat advertiser saving</h2>
         <div className={`${card} mt-4 max-w-2xl space-y-1 text-sm`} data-testid="account-rewards">{rewardLines(account.rewards).map((t, i) => <p key={t} className={i ? 'text-mid' : 'font-semibold text-black'}>{t}</p>)}</div></>)}
@@ -94,7 +94,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </div>
       <AccountMore />
       </div>
-      <h2 className={`${h2} mt-12`}>Your details</h2>
+      <h2 id="details" className={`${h2} mt-12 scroll-mt-24`}>Your details</h2>
       <div className={`${card} mt-4`}>
         <p className="mb-4 text-sm text-mid">Signed in as {account.email}.</p>
         <ProfileForm name={account.name ?? ''} business={account.business_name ?? ''} phone={account.phone ?? ''} />
