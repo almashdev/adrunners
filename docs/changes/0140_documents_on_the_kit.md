@@ -13,5 +13,5 @@ Needs kit 0.93.0 (`sign-docs`, `sql/sign-docs.sql.tmpl`). Tests: `db/tests/99_do
 - **Phone app:** the list, each signer with a reminder, withdraw and the signed PDF. Upload and places stay on the site.
 - **No own web address yet:** nothing is sent and no link is copied, as before.
 
-Rollback: the previous image does not know the new tables, so its page Documents to sign and its signer page fail until this image is back. Everything else runs.
+Rollback: the previous image does not know the new tables, so its page Documents to sign and its signer page fail until this image is back. Everything else runs: `app.sign_doc_job` stays for one release and answers nothing, because that image asks it for every signed copy.
 Migration 0141 brings the guide content.

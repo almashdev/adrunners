@@ -308,6 +308,7 @@ export const FUNCTIONS = {
   sign_copies_take: { p_limit: 'integer' },
   sign_copy_failed: { p_id: 'uuid', p_error: 'text' },
   sign_copy_filed: { p_id: 'uuid', p_key: 'text', p_sha256: 'text' },
+  sign_doc_job: { p_request: 'uuid' },
   sign_doc_untold: { p_signers: 'uuid[]' },
   sign_docs_chain_watch: {  },
   sign_files_due: {  },
@@ -658,6 +659,7 @@ export interface FnArgs {
   sign_copies_take: { p_limit?: number | null };
   sign_copy_failed: { p_id: string; p_error: string };
   sign_copy_filed: { p_id: string; p_key: string; p_sha256: string };
+  sign_doc_job: { p_request: string };
   sign_doc_untold: { p_signers: string[] };
   sign_docs_chain_watch: {  };
   sign_files_due: {  };
@@ -1006,6 +1008,7 @@ export interface FnReturns {
   sign_copies_take: Json;
   sign_copy_failed: null;
   sign_copy_filed: boolean;
+  sign_doc_job: Json;
   sign_doc_untold: null;
   sign_docs_chain_watch: number;
   sign_files_due: Json;

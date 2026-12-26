@@ -8,7 +8,6 @@ import type { FnName } from '@/lib/db/types';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
 import { emailSite, ownAddress } from '@/lib/site-types';
-import { longDate } from './capture';
 import { Refusal, rpc } from './db';
 import { crossSite } from './request';
 import { siteData } from './site';
@@ -18,7 +17,7 @@ import { door, type DoorStaff } from './staff';
 async function mail(m: SignMail & { url: string }): Promise<boolean> {
   if (!isEmailCode(m.code)) return false;
   try {
-    const e = buildEmail(m.code, { name: m.vars.name, number: m.vars.number, title: m.vars.title, due_on: m.vars.due_on && longDate(m.vars.due_on), reason: m.vars.note, url: m.url }, emailSite(await siteData()));
+    const e = buildEmail(m.code, { name: m.vars.name, number: m.vars.number, title: m.vars.title, due_on: m.vars.due_on, reason: m.vars.note, url: m.url }, emailSite(await siteData()));
     return await rpc<boolean>('sign_tell', { p_code: m.code, p_to: m.to, p_subject: e.subject, p_html: e.html, p_text: e.text, p_dedupe: m.dedupe });
   } catch (e) { console.error(`email ${m.code} was not queued: ${e instanceof Error ? e.name : 'error'}`); return false; }
 }

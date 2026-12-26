@@ -25,6 +25,9 @@ do $$ declare f regprocedure; begin
 end $$;
 
 -- ================================================================ AdRunners' side of the kit part
+-- the image before this one asks for every signed copy whether it is a document of 0111. It is not any more; with this answer the
+-- agreements go on when that image is put back. Take it away one release later.
+create function app.sign_doc_job(p_request uuid) returns jsonb language sql immutable security definer set search_path = app, pg_temp as $$ select null::jsonb $$;
 insert into app.setting (key, value, label, section, is_public) values ('sign_doc_daily_emails', '60', 'Emails a day one staff member may send to people who sign (an Admin has no limit)', 'general', false);
 -- a document an Admin made for somebody who is not on file is an Admin's own work
 insert into app.todo_rule (src, admin_only) values ('sign_doc', 'The document belongs to an Admin.');
@@ -37,8 +40,9 @@ create function app.sign_people(p_role text) returns table (kind text, id uuid, 
   union all select 'distributor', x.id, x.name, lower(x.email), x.phone, null, 'ops', x.created_at from app.distributor x where p_role in ('admin', 'ops') and x.status <> 'ended' and coalesce(btrim(x.email), '') <> ''
   union all select 'printer', s.id, coalesce(nullif(btrim(s.contact_name), ''), s.name), lower(s.email), s.phone, s.name, 'ops', s.created_at from app.supplier s where p_role in ('admin', 'ops') and s.status = 'active' and coalesce(btrim(s.email), '') <> '' $$;
 create function app.sign_doc_setting(p_key text) returns integer language sql stable security definer set search_path = app, pg_temp as $$ select app.setting_int(case p_key when 'link_days' then 'sign_doc_days' when 'daily_emails' then 'sign_doc_daily_emails' end) $$;
+-- every desk reads the activity list, so it says what happened and not who signed
 create function app.sign_doc_said(p_id uuid, p_number text, p_what text, p_staff uuid) returns void language sql security definer set search_path = app, pg_temp as $$
-  insert into app.activity (kind, summary, url, actor) values ('document', p_number || ': ' || p_what, '/staff/documents/' || p_id, p_staff::text);
+  insert into app.activity (kind, summary, url, actor) values ('document', p_number || ': ' || regexp_replace(p_what, '^(signed|opened) by .*$', '\1'), '/staff/documents/' || p_id, p_staff::text);
   select app.live_bump(array['sign_docs', 'activity']) $$;
 -- the subject is the reason, so a second reason about one document is a second To do and not lost
 create function app.sign_doc_todo(p_id uuid, p_title text, p_desk text) returns void language sql security definer set search_path = app, pg_temp as $$
@@ -766,6 +770,6 @@ do $$ declare f regprocedure; t text; begin
   end loop;
   foreach t in array array['sign_doc', 'sign_doc_signer', 'sign_doc_mail', 'sign_doc_notice', 'sign_doc_signature'] loop execute format('revoke all on app.%I from public, anon, authenticated, service_role', t); end loop;
 end $$;
-grant execute on function app.sign_page(text, boolean), app.sign_page_file(text), app.sign_sign(text, jsonb), app.sign_doc_untold(uuid[]), app.sign_copies_take(integer), app.sign_copy_filed(uuid, text, text), app.sign_copy_failed(uuid, text),
+grant execute on function app.sign_doc_job(uuid), app.sign_page(text, boolean), app.sign_page_file(text), app.sign_sign(text, jsonb), app.sign_doc_untold(uuid[]), app.sign_copies_take(integer), app.sign_copy_filed(uuid, text, text), app.sign_copy_failed(uuid, text),
   app.sign_notices_take(integer), app.sign_notices_sent(bigint[]), app.sign_docs_chain_watch(), app.sign_files_due(), app.sign_files_gone(uuid[]), app.sign_tell(text, text, text, text, text, text) to service_role;
 update app.schema_marker set version = 140, applied_at = now();

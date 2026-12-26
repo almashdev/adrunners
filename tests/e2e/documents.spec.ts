@@ -38,6 +38,7 @@ test('a PDF is sent, signed by two people and downloaded', async ({ page, browse
 
   // the first signer types, on their own phone or computer
   const phone = info.project.name.startsWith('phone'), ctx = await browser.newContext({ viewport: page.viewportSize()!, isMobile: phone, hasTouch: phone }), first = await ctx.newPage();
+  expect(sql(`select count(*) from app.notification_outbox where code = 'document_to_sign' and html ~ 'Sign by' and html ~ '[A-Z][a-z]+ [0-9]+, 20[0-9][0-9]' and html !~ 'Invalid' and to_address = '${one}'`)).toBe('1');
   const res = await first.goto(l1);
   expect(res?.headers()['x-robots-tag']).toContain('noindex'); expect(res?.headers()['referrer-policy']).toBe('same-origin');
   await expect(first.getByRole('heading', { level: 1 })).toHaveText(title);
