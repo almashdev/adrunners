@@ -1,24 +1,27 @@
 import Link from 'next/link'
 import { Flame } from 'lucide-react'
 import { Act } from '@/features/staff/Act'
-import { sbtn, sbtn2 } from '@/features/staff/styles'
+import { sbtn, sbtn2, sinput } from '@/features/staff/styles'
 import { heatWord } from '@/features/staff/desk-view'
 import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Records, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 import { CallButton } from '@/features/staff/CallButton'
-import { emailLead } from '@/server/actions/staff'
+import { callResult, emailLead } from '@/server/actions/staff'
 import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
 import '@almash/kit/ui/lead-email.css'
+import { CallResult } from '@almash/kit/leads/call'
+import { nextLine } from '@almash/kit/leads'
+import '@almash/kit/leads/leads.css'
 import { LeadDashboard } from '@almash/kit/lead-dashboard/view'
 import { rangeOf, type LeadDashboardData } from '@almash/kit/lead-dashboard'
 import '@almash/kit/lead-dashboard/lead-dashboard.css'
 
-interface Lead { source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number }
-const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page' }
+interface Lead { follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number }
+const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page', unfinished: 'Unfinished form' }
 
-export default async function Leads({ searchParams }: { searchParams: Promise<{ view?: string; range?: string }> }) {
+export default async function Leads({ searchParams }: { searchParams: Promise<{ view?: string; range?: string; call?: string }> }) {
   const staff = await requireStaff('/staff/leads')
   const mayMail = staff.role === 'admin' || staff.role === 'sales'
   const q = await searchParams, mayDash = staff.role !== 'ops', dash = mayDash && q.view === 'dashboard'
@@ -36,6 +39,8 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <p className="flex items-center gap-2">{l.heat > 0 && Heat({ score: l.heat })}<Badge status={l.status} /></p>
       </div>
       {l.why.length > 0 && <p className="mt-1 text-sm font-semibold text-black" data-testid="lead-why">{l.why.join(', ')}</p>}
+      {nextLine(l) && <p className="mt-1 text-sm font-semibold text-black">{nextLine(l)}</p>}
+      {l.kind === 'unfinished' && l.heat > 0 && <p className="mt-1 text-sm text-mid">They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</p>}
       {l.message && <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {l.booking_id && <Link className={sbtn} href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}
@@ -45,6 +50,11 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         {!l.owner && staff.role !== 'finance' && <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}
       </div>
       {l.email && mayMail && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} send={emailLead.bind(null, l.id)} /></div>}
+      {l.phone && ['new', 'contacted'].includes(l.status) && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">After the call: say how it went</summary><CallResult id={l.id} act={callResult} /></details>}
+      {l.areas && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Make an offer</summary>
+        <Act action="lead_request" hidden={{ id: l.id }} label="Start the request" className="space-y-2 text-sm"><label className="block font-semibold" htmlFor={`area-${l.id}`}>Area</label>
+          <select id={`area-${l.id}`} name="area" required defaultValue="" className={sinput}><option value="" disabled>Pick an area</option>{l.areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
+          <p className="text-mid">This makes a slot request from the lead. Open it to pick the run and send the quote. Nothing is sent to them yet.</p></Act></details>}
       <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Details and status</summary>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">{([['Email', l.email], ['Phone', l.phone], ['Owner', l.owner ?? 'Nobody yet'], ['Came from', l.source_label ?? l.path]] as Array<[string, string | null | undefined]>).filter((f) => f[1]).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold text-mid">{k}</dt><dd className="break-words text-black">{v}</dd></div>)}</dl>
         {l.message && l.message.length > 180 && <p className="mt-2 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
@@ -57,6 +67,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       <Live topics={['leads']} />
       <Title sub="Hottest first, with the reason. A lead without an owner is open to anyone in Sales.">Leads</Title>
       {views}
+      {q.call === 'no' && <p role="alert" className="mb-4 text-sm font-semibold text-red-700">The call result was not saved. The lead may have changed: look at its status, then try again.</p>}
       {rows.length > 0 && <ExportLink kind="leads" role={staff.role} />}
       {rows.length === 0 ? <Empty>No leads yet. See where people are under <Link href="/staff/visitors" className="font-semibold text-brand-dark underline underline-offset-2">Visitors</Link>.</Empty>
         : open.length === 0 ? <Empty>Every lead has an outcome. New ones land here on their own.</Empty> : <Records id="leads" className="space-y-3">{open.map(card)}</Records>}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { emitTrack } from '@almash/kit/track/emit'
+import { captureSent } from '@almash/kit/leads/capture'
 
 // What every public form shares: the bot check, the hidden trap field, the consent line, and one way to send.
 
@@ -66,7 +67,7 @@ export async function sendLead(body: Record<string, unknown>): Promise<SendResul
     const res = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, path: window.location.pathname }) })
     const data = (await res.json().catch(() => null)) as SendResult | null
     resetBotCheck()
-    if (res.ok && data?.ok) { emitTrack({ k: 'form_sent', d: { kind: String(body.kind) } }); return data }
+    if (res.ok && data?.ok) { captureSent(String(body.kind)); emitTrack({ k: 'form_sent', d: { kind: String(body.kind) } }); return data }
     return { ok: false, message: data?.message ?? 'We could not send that just now. Try again in a moment, or email us.' }
   } catch {
     resetBotCheck()

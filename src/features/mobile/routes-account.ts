@@ -29,6 +29,7 @@ export const ACCOUNT_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/request/estimate', auth: 'public', perMinute: 60, what: 'Price an estimate from the rate card' },
   { method: 'POST', path: '/request/draft', auth: 'public', perMinute: 10, what: 'Remember an unfinished slot request address' },
   { method: 'POST', path: '/forms/lead', auth: 'public', perMinute: 6, what: 'Send the contact, estimate, slot request or place form' },
+  { method: 'POST', path: '/forms/typed', auth: 'public', perMinute: 20, what: 'Keep the contact of a form that is not sent yet, or drop it' },
   // token pages (work signed out; the long link is the key)
   { method: 'GET', path: '/my-request/:token', auth: 'public', perMinute: 30, what: 'One slot request by its link' },
   { method: 'POST', path: '/my-request/:token/pay', auth: 'public', perMinute: 10, what: 'Sign the terms and start paying' },

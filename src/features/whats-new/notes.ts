@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-follow-up', date: '2026-12-26', summary: 'Turn a call or a message into an offer faster, and undo what an agent changed.',
+    items: [
+      'Sales: after a call, press what came of it. The lead moves on, and a To do opens when it is time to call again.',
+      'Sales: Make an offer on a lead starts its slot request. Pick the run and send the quote there.',
+      'Sales: a form a visitor started and did not send is now a lead, Unfinished form. Reach out once and offer to finish it with them.',
+      'Admins: Agents lists what each agent changed, with Undo.'
+    ] },
   { release: 'p2026-12-26-lists', date: '2026-12-26', summary: 'Find, filter and sort every list, and see what is late or not paid on Overview.',
     items: [
       'A list with 8 rows or more has a box to find a row. Tables also have filters and the order. The site remembers your order on every device.',
