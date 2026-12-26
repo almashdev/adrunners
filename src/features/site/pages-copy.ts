@@ -63,7 +63,7 @@ export const rewardLines = (r: Reward) => [
   r.bp ? `You save ${bpText(r.bp)} on every new quote. It comes off by itself.` : 'Your saving starts with your paid slots. It comes off new quotes by itself.',
   `${slots(r.runs)} in the last 12 months.${r.next_runs && r.next_bp ? ` ${r.next_runs - r.runs} more and you save ${bpText(r.next_bp)}.` : ''}`]
 export const rewardStaff = (r: Reward) => `Repeat advertiser: ${slots(r.runs)} in 12 months, so ${bpText(r.bp)} comes off this quote by itself. Type your full price.`
-export const codeKept = (code: string) => `Your repeat advertiser saving takes off as much as the code ${code} or more, so the code is not used here.`
+export const codeKept = (code: string, repeat = true) => `Your ${repeat ? 'repeat advertiser' : 'bundle'} saving takes off as much as the code ${code} or more, so the code is not used here.`
 export const bundleLate = (f: ReturnType<typeof bundleFacts>) => (f.lateOn && f.late.length
   ? `Runs close to their date need rushed printing and routes. ${f.late.map(([d, bp]) => `${d} days or less before the run: plus ${bpText(bp)}`).join('. ')}. Book a few weeks ahead and there is no extra.`
   : 'There is no extra for booking close to the run date right now. Booking ahead still gives you the best choice of dates.')
