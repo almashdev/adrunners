@@ -1,5 +1,15 @@
 [
   {
+    "id": "r61-price-check",
+    "title": "December 26, 2026: typed prices are checked",
+    "date": "2026-12-26",
+    "summary": "A typing slip in a price is stopped before the customer sees it.",
+    "points": [
+      "A price more than 30 percent lower than before needs an Admin. The percent is a setting.",
+      "Change record: docs/changes/2026-12-26-price-guard.md."
+    ]
+  },
+  {
     "id": "r60-suppliers",
     "title": "December 26, 2026: distributors start sooner, print costs side by side",
     "date": "2026-12-26",
