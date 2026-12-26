@@ -18,20 +18,23 @@ const longDate = (v: unknown): string | undefined => {
   const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T12:00:00Z` : v);
   return Number.isNaN(d.getTime()) ? undefined : d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : 'America/Toronto' });
 };
-const METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Another way' };
+const today = (): string => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+/** A day we ask them to do something by: never one that is already over. */
+const deadline = (v: unknown): string | undefined => (typeof v === 'string' && (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v < today() : Date.parse(v) <= Date.now()) ? undefined : longDate(v));
+const METHOD: Record<string, string> = { card: 'Card', etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Another way' };
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'yes' : 'no') : undefined);
 
 /** The words the templates read, from the facts the database gave. */
 export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: string): Record<string, string | undefined> {
   const v = n.vars;
   return {
-    name: str(v.name), number: str(v.number), area: str(v.area), slot_type: str(v.slot_type), run_date: longDate(v.run_date), artwork_due: longDate(v.artwork_due), own_prints: str(v.own_prints),
-    quote: money(v.quote_cents), tax: money(v.tax_cents), total: money(v.total_cents), expires: longDate(v.quote_expires_at), note: n.code === 'advertiser_quote_ready' ? str(v.quote_note) : n.code === 'advertiser_proof_ready' ? str(v.proof_note) : str(v.note),
+    name: str(v.name), number: str(v.number), area: str(v.area), slot_type: str(v.slot_type), run_date: longDate(v.run_date), artwork_due: deadline(v.artwork_due), own_prints: str(v.own_prints),
+    quote: money(v.quote_cents), tax: money(v.tax_cents), total: money(v.total_cents), expires: deadline(v.quote_expires_at), note: n.code === 'advertiser_quote_ready' ? str(v.quote_note) : n.code === 'advertiser_proof_ready' ? str(v.proof_note) : str(v.note),
     paid: n.audience === 'staff' || 'paid_cents' in v ? (money(v.paid_cents) ?? str(v.paid)) : str(v.paid), refund: money(v.refund_cents), card: str(v.card_last4),
     error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/review/${str(v.token)}` : str(v.review_url),
     proof_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/my-request/${str(v.token)}#delivery` : undefined,
     what: str(v.what), new_run_date: longDate(v.new_run_date), old_run_date: longDate(v.old_run_date), answer: str(v.answer), balance: money(v.balance_cents), method: METHOD[str(v.method) ?? ''] ?? str(v.method),
-    code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents),
+    code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents), old_total: money(v.old_total_cents), new_total: money(v.new_total_cents), due: deadline(v.due_on), extra: str(v.extra),
     slug: str(v.slug), enquirer: str(v.enquirer), enquirer_email: str(v.enquirer_email), enquirer_phone: str(v.enquirer_phone), scans: str(v.scans), visitors: str(v.visitors), enquiries: str(v.enquiries), calls: str(v.calls),
     days: str(v.days), per_scan: money(v.per_scan_cents), manage_url: `${origin}/my-request/${str(v.token) ?? ''}#results`,
     tip: str(v.tip), tip_url: v.can_tip === true && str(v.token) ? `${origin}/my-request/${str(v.token)}#tip` : undefined,

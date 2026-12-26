@@ -32,7 +32,7 @@ import { domainsTick, plansTick } from './staff-pages';
 
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
-  // before the outbox: a greeting held back yesterday is dropped before mail goes out (0136)
+  // before the outbox: a greeting held back yesterday is dropped before mail goes out (0138)
   { name: 'greetings', every: 1, run: () => sendGreetings() },
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'waitlist', every: 1, run: () => waitlistTick() },

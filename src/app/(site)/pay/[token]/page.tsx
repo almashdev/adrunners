@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Pay for Your AdRunners Slot', description: 'Pay for your AdRunners slot securely by card. Your card details go straight to our payment provider and your slot is booked at once.', path: '/pay', noindex: true })
 
 interface View { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number
-  /** a staff page plan (0088) */ plan?: boolean; title?: string; own_prints?: boolean; tip?: boolean; reference?: string; held?: boolean; paid_before_cents?: number; etransfer?: Told | null }
+  /** a staff page plan (0088) */ plan?: boolean; title?: string; own_prints?: boolean; tip?: boolean; reference?: string; held?: boolean; extra?: boolean; paid_up?: boolean; paid_before_cents?: number; etransfer?: Told | null }
 
 const CHECKING = <p role="status" className="text-sm text-black">Your payment is being checked. Please do not pay again. We email you when it is done.</p>
 
@@ -43,6 +43,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const rows: Array<[string, string | null]> = [['Request', v.number], ['Area', v.area], ['Run date', v.run_date ? runDate(v.run_date) : null], ['Slot', v.slot_type ?? null],
     ['Doors', v.quantity ? v.quantity.toLocaleString('en-CA') : null], ['Price', v.quote_cents ? dollarsCents(v.quote_cents) : null], ['HST', v.tax_cents ? dollarsCents(v.tax_cents) : null],
     ['Already paid', v.paid_before_cents ? `-${dollarsCents(v.paid_before_cents)}` : null], [v.tip ? 'Your tip' : v.paid_before_cents ? 'Left to pay' : 'Total', total]]
+  // paid in another tab: this link closed, and the slot owes nothing
+  const elsewhere = f.status !== 'paid' && f.status !== 'open' && !v.held && !!v.paid_up
   const off = !setup || setup.provider === 'off'
   const words = transferWords(v.etransfer)
   // cards off: say that the e-Transfer was sent, also after the link's two hours
@@ -53,19 +55,22 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     </div>)
   if (v.plan) return <PlanPay v={v} status={f.status} total={total} token={token} setup={setup} secret={now?.intent?.clientSecret ?? null} checking={!!now?.checking} />
   return (
-    <Page tag="Payment" title={v.tip ? (f.status === 'paid' ? 'Thank you' : 'Leave your tip') : f.status === 'paid' ? 'You are booked' : v.held ? 'We have your payment' : 'Pay for your slot'} trail={[['Home', '/'], ['Payment']]} path="/pay">
+    <Page tag="Payment" title={v.tip ? (f.status === 'paid' ? 'Thank you' : 'Leave your tip') : elsewhere ? 'This is paid already' : f.status === 'paid' ? (v.extra ? 'Thank you' : 'You are booked') : v.held ? 'We have your payment' : v.extra ? 'Pay what is left' : 'Pay for your slot'} trail={[['Home', '/'], ['Payment']]} path="/pay">
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <div className={card}>
-          <dl className="divide-y divide-border">{rows.filter((x): x is [string, string] => !!x[1]).map(([k, val]) => (<div key={k} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{k}</dt><dd className="text-right text-sm font-medium text-black">{val}</dd></div>))}</dl>
+          <dl className="divide-y divide-border">{(elsewhere ? rows.slice(0, 5) : rows).filter((x): x is [string, string] => !!x[1]).map(([k, val]) => (<div key={k} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{k}</dt><dd className="text-right text-sm font-medium text-black">{val}</dd></div>))}</dl>
         </div>
         {f.status === 'paid' ? (
           <div role="status" data-testid="paid" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-900">
-            <p className="font-semibold">{v.tip ? `Your tip of ${total} is paid.` : `Paid: ${total}. Slot ${v.number} is booked on the run.`}</p>
-            <p className="mt-2">{v.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : v.own_prints ? 'Your receipt is on its way by email. Next, send us your printed pieces.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</p>
+            <p className="font-semibold">{v.extra ? `Paid: ${total} for slot ${v.number}.${v.paid_up ? ' Nothing is left to pay.' : ''}` : v.tip ? `Your tip of ${total} is paid.` : `Paid: ${total}. Slot ${v.number} is booked on the run.`}</p>
+            <p className="mt-2">{v.extra ? 'Your receipt is on its way by email.' : v.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : v.own_prints ? 'Your receipt is on its way by email. Next, send us your printed pieces.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</p>
             <Link href={`/my-request/${v.token}`} className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open your request</Link>
           </div>
         ) : v.held ? (
-          <div role="status" data-testid="held" className={card}><p className="text-sm text-black">Your payment of {total} came in after this link closed, so the slot is not booked yet. Your money is safe. A person books your slot or sends the money back, and writes to you either way.</p>
+          <div role="status" data-testid="held" className={card}><p className="text-sm text-black">Your payment of {total} came in after this link closed, so {v.extra ? 'it is not counted yet' : 'the slot is not booked yet'}. Your money is safe. A person {v.extra ? 'counts it' : 'books your slot'} or sends the money back, and writes to you either way.</p>
+            <Link href={`/my-request/${v.token}`} className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open your request</Link></div>
+        ) : elsewhere ? (
+          <div role="status" data-testid="paid" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-900"><p className="font-semibold">Slot {v.number} is paid. Nothing more was charged on this page.</p>
             <Link href={`/my-request/${v.token}`} className="mt-4 inline-flex min-h-[48px] items-center rounded-xl bg-brand-dark px-6 font-semibold text-white hover:bg-brand-deep">Open your request</Link></div>
         ) : f.status !== 'open' ? (
           <div role="status" className={card}><p className="text-sm text-black">This payment link is no longer open. Start again from your request.</p>
@@ -78,7 +83,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
               {setup?.mode === 'fake' ? <TestCard link={token} total={total} />
                 : now?.checking ? CHECKING
                 : setup?.provider === 'airwallex' && now?.intent?.clientSecret ? <AirwallexCard checkoutToken={now.intent.clientSecret} link={token} total={total} />
-                : off ? <ETransferPay reference={v.reference ?? v.number} amountCents={v.total_cents} what={v.tip ? 'Send your tip' : 'Pay for your slot'} />
+                : off ? <ETransferPay reference={v.reference ?? v.number} amountCents={v.total_cents} what={v.tip ? 'Send your tip' : v.extra ? 'Pay what is left' : 'Pay for your slot'} />
                 : <p role="alert" className="text-sm font-semibold text-red-700">The card form could not be shown. Reload the page in a moment.</p>}
             </div>
             {tell}

@@ -366,7 +366,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-132 A greeting on every holiday, with a small discount and points (platform REQ-132)
 - Status: in progress
-- Proof: db/migrations/0136_holiday_greetings.sql; src/server/greetings.ts; src/app/staff/promos/page.tsx; src/emails/catalogue.ts (advertiser_holiday_greeting)
+- Proof: db/migrations/0138_holiday_greetings.sql; src/server/greetings.ts; src/app/staff/promos/page.tsx; src/emails/catalogue.ts (advertiser_holiday_greeting)
 - Test: db/tests/99_zz_greetings.sql; tests/unit/emails.test.ts
 - Asked: Dec 25 2026 (owner)
 - Owner: "Send an email blast on every holiday that says Merry Christmas or Happy New Year, stuff like that, and offers them a small discount, as well as points on their profile." Then: "Implement that across all businesses and for all holidays."

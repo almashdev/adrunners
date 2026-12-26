@@ -1,4 +1,4 @@
--- 0136 (almash REQ-132): a greeting on every holiday, with a small code. Kit 0.85.0. Change record: docs/changes/0136_holiday_greetings.md.
+-- 0138 (almash REQ-132): a greeting on every holiday, with a small code. Kit 0.85.0. Change record: docs/changes/0138_holiday_greetings.md.
 -- Test: db/tests/99_zz_greetings.sql.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
@@ -44,8 +44,8 @@ select pg_temp.patch_fn('app.promo_apply(text, jsonb)'::regprocedure, $o$  retur
   end if;
   return jsonb_build_object('ok', true, 'code', v_code);$n$);
 -- a request that comes back from "requested" with an old price is priced again, as its code may be on another slot by now
-select pg_temp.patch_fn('app.booking_move(jsonb)'::regprocedure, $o$  update app.slot_booking set status = p ->> 'to'$o$, $n$  perform app.quote_reprice(b.id) from app.slot_booking b join app.promo_code c on c.id = b.promo_id
-    where b.id = (p ->> 'id')::uuid and b.status = 'requested' and c.source = 'greeting';
+select pg_temp.patch_fn('app.booking_move(jsonb)'::regprocedure, $o$  update app.slot_booking set status = p ->> 'to'$o$, $n$  perform app.quote_reprice(gb.id) from app.slot_booking gb join app.promo_code gc on gc.id = gb.promo_id
+    where gb.id = (p ->> 'id')::uuid and gb.status = 'requested' and gc.source = 'greeting';
   update app.slot_booking set status = p ->> 'to'$n$);
 select pg_temp.patch_fn('app.slot_manual_payment(jsonb)'::regprocedure, $o$  select * into b from app.slot_booking where id = (p ->> 'id')::uuid for update;$o$, $n$  perform app.quote_reprice(b2.id) from app.slot_booking b2 join app.promo_code c on c.id = b2.promo_id
     where b2.id = (p ->> 'id')::uuid and b2.status = 'requested' and c.source = 'greeting';
@@ -392,4 +392,4 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
       perform app.live_bump(array['settings']); return jsonb_build_object('ok', true);$n$);
 
 -- Shipped off (app.greeting_settings.enabled is false): a STOP text to our line does not reach app.contact_consent yet. A later migration turns it on.
-update app.schema_marker set version = 136, applied_at = now();
+update app.schema_marker set version = 138, applied_at = now();

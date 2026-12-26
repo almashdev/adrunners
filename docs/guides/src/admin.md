@@ -21,7 +21,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 4. Payments: the HST rate, the days a quote can be paid, when the one reminder goes, the Finance refund limit and the version of the advertising terms. Change the terms version whenever the terms page changes.
 5. Artwork: the days before a run when artwork is due, and the smallest image size for print. Printing: the days before a run when the prints are due, and the usual delivery address on a print order.
 6. Pricing: the bundle saving (slots in a campaign and the saving on each), **Late booking** (on or off, and the extra by days to the run), the most a bundle and a code together can take off, for the bundle saving and a code together, and the most months on the request form. **Repeat advertiser saving**: on or off, and the steps (paid slots in the last 12 months and the saving on each new quote).
-7. Payments: the refund after the proof is approved (the distribution part), the days between balance reminders, and electronic signing of the advertising terms (keep it on).
+7. Payments: the refund after the proof is approved (the distribution part), the days between balance reminders (also the days to pay when a price goes up), and electronic signing of the advertising terms (keep it on).
 8. Games: the discount game on or off, the seconds before it shows, the exit-intent switch, the days a code lasts, the days before a person can play again, and the prizes with how often each is drawn.
 9. Email: staff digests on or off for the morning email and your end-of-day summary.
 10. Card payments switch on once the card processor's keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
@@ -163,7 +163,7 @@ Greetings start switched off. Keep them off until a STOP text to our line also r
 | A place page is not in search | It needs a delivery area and its population and coordinates with a source |
 | A staff member still sees AdRunners after leaving | Press **Switch off** under **Staff**; their session ends at once |
 | An estimate looks wrong | Check the **Rate card** and the audit log for a recent change |
-| A refund waits under **Approvals** | Approve it if you did not ask for it; the person who asked cannot |
+| A refund waits under **Approvals** | Approve it if you did not ask for it; the person who asked, or who changed the price, cannot |
 | An advertiser cannot delete their account | They have a paid run not delivered yet; deliver it or approve a cancellation |
 | Signed copies are not in Documents | File storage is not set on the server; the copies wait and are made once it is |
 | "Card payments are not switched on yet" on the pay page | The Airwallex keys are not on the server yet (owner steps) |

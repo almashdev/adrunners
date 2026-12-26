@@ -7,7 +7,7 @@ export const BOOKING_TABS: ReadonlyArray<{ id: BookingTab; label: string }> = [{
 
 export interface BookingFacts { id: string; status: string; created_at: string; run_id: string | null; run_date: string | null; run_status?: string | null; artwork_due?: string | null; artwork_status: string; area: string | null; industry_id: string | null
   quantity: number | null; estimate_cents: number | null; config: Record<string, unknown>; next: string[]; history: Array<{ at: string; to: string }>
-  money: { quote_cents: number | null; quote_expires_at: string | null; paid_cents: number; balance_cents: number; proof_status: string; changes: Array<{ status: string; what: string }> } }
+  money: { quote_cents: number | null; quote_expires_at: string | null; paid_cents: number; balance_cents: number; proof_status: string; changes: Array<{ status: string; what: string; kind?: string }> } }
 /** `tab` opens that part of the page, `to` moves the booking on, `url` goes to another page; none of them means wait. */
 export interface NextAction { title: string; detail: string; label?: string; tab?: BookingTab; to?: string; url?: string }
 
@@ -24,6 +24,7 @@ export function bookingNext(b: BookingFacts, now = new Date()): NextAction {
   const m = b.money
   const ask = m.changes.find((c) => c.status === 'waiting')
   if (b.status === 'cancelled') return { title: 'This request is cancelled', detail: 'Nothing is left to do.' }
+  if (ask?.kind === 'new_quote') return { title: 'Send a fresh quote', detail: 'They asked for one because the old quote can no longer be paid. Check the run date first.', label: 'Open the quote', tab: 'money' }
   if (ask) return { title: 'Answer the change they asked for', detail: ask.what, label: 'Open the change', tab: 'run' }
   if (b.status === 'requested') {
     if (!b.run_id) return { title: 'Pick the run', detail: 'A quote needs a run date and an industry.', label: 'Pick the run', tab: 'run' }

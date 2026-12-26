@@ -33,11 +33,11 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_plan_resumed` | staff | staff | A page plan that was set to stop goes on (0088) | yes |
 | `staff_plan_granted` | staff | staff | An Admin includes Pro for a sales person (0088) | yes |
 | `staff_plan_ended` | staff | staff | A page plan ends: the page stays on its free address (0088) | yes |
-| `advertiser_quote_ready` | advertiser | transactional | Staff send the price of a slot request (R2) | yes |
+| `advertiser_quote_ready` | advertiser | transactional | Staff send the price of a slot request (R2), or its next version when the price or the run changes | yes |
 | `advertiser_quote_reminder` | advertiser | transactional | A quote is close to its pay-by date and is not paid (daily job, once per quote) | yes |
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
-| `advertiser_booking_confirmed` | advertiser | transactional | An advertiser pays a quote (the pay page or the payment webhook) | yes |
-| `advertiser_payment_failed` | advertiser | transactional | A card payment for a quote does not go through (urgent: also a text) | yes |
+| `advertiser_booking_confirmed` | advertiser | transactional | An advertiser pays a quote (the pay page or the payment webhook), or a lower quote is covered by what they already paid | yes |
+| `advertiser_payment_failed` | advertiser | transactional | A card payment for a quote or a balance does not go through (urgent: also a text) | yes |
 | `advertiser_refund_issued` | advertiser | transactional | Money is given back on a payment: by card, by hand (0097) or on a tip (0098) | yes |
 | `advertiser_booking_cancelled_by_us` | advertiser | transactional | Staff cancel a slot request or a booked slot | yes |
 | `advertiser_proof_ready` | advertiser | transactional | Staff send the proof of the artwork for approval | yes |
@@ -53,8 +53,9 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_payment_review` | advertiser | transactional | A card payment comes in on a payment link that had closed (0097, `app.payreq_held`): the money is safe and Finance decides | yes |
 | `advertiser_etransfer_not_found` | advertiser | transactional | Finance looked for an e-Transfer the advertiser told us about and did not find it (0108, `app.etransfer_act`; urgent: also a text) | yes |
 | `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0098, `app.tip_sync`): a thank-you that is also the receipt | yes |
-| `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash) | yes |
-| `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text) | yes |
+| `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash), or a payment on a booked slot whose price changed | yes |
+| `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid, or a booked slot with a balance after a change, passes its pay-by date (daily job, once a week; urgent: also a text) | yes |
+| `advertiser_price_changed` | advertiser | transactional | Staff change the price of a booked slot: once for each change, with what is left to pay or what comes back (REQ-112) | yes |
 | `advertiser_terms_signed` | advertiser | transactional | The signed copy of the advertising terms is filed (after the advertiser signs and pays) | yes |
 | `advertiser_change_request_received` | advertiser | transactional | An advertiser asks to move a slot, add an extra run, cancel, or change something | yes |
 | `advertiser_change_request_approved` | advertiser | transactional | Staff approve a change (a new run date or another change) | yes |
@@ -66,7 +67,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_game_code_reminder` | advertiser | transactional | A code won in the game ends in 3 days and is not used (daily job, once, when the player asked for reminders) | yes |
 | `advertiser_promo_last_day` | advertiser | transactional | A code won in the game ends within a day and is not used (daily job, once) | yes |
 | `account_deleted` | account | transactional | An advertiser deletes their own account | yes |
-| `staff_quote_paid` | staff | staff | An advertiser pays a quote | yes |
+| `staff_quote_paid` | staff | staff | An advertiser pays a quote or what was left on a booked slot | yes |
 | `staff_payment_failed` | staff | staff | A card payment for a quote does not go through | yes |
 | `staff_approval_needed` | staff | staff | A refund above the Finance limit is asked for | yes |
 | `staff_proof_answered` | staff | staff | An advertiser approves a proof or asks for a change | yes |
@@ -77,7 +78,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_request_waiting` | staff | staff | A slot request has no reply after the set time (minute tick) | yes |
 | `staff_ledger_statement` | staff | staff | The 1st of the month, for Finance (the ledger sweep on the minute tick) | yes |
 | `advertiser_terms_updated` | account | transactional | An Admin publishes new terms for advertisers (one email each, with the pop-up in the account) | yes |
-| `advertiser_holiday_greeting` | advertiser | marketing | The day of a holiday, once each, to advertisers who agreed to tips and offers (0136, src/server/greetings.ts, tick job greetings) | yes |
+| `advertiser_holiday_greeting` | advertiser | marketing | The day of a holiday, once each, to advertisers who agreed to tips and offers (0138, src/server/greetings.ts, tick job greetings) | yes |
 | `advertiser_birthday_credit` | advertiser | transactional | An advertiser who gave their birthday has it today (daily job, once a year) | yes |
 | `advertiser_digest` | advertiser | transactional | An advertiser chose a daily or weekly digest: what was held, in one email (minute tick, from 8 AM, weekly on Monday) | yes |
 | `advertiser_data_check` | advertiser | transactional | Staff send a reminder naming what to fix on an advertiser account (once a day at most) | yes |

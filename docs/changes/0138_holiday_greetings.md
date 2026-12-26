@@ -1,4 +1,4 @@
-# 0136: a greeting on every holiday (almash REQ-132)
+# 0138: a greeting on every holiday (almash REQ-132)
 
 Needs kit 0.85.0 (`greetings`, `sql/holiday-greetings.sql.tmpl`). Test: `db/tests/99_zz_greetings.sql`, `tests/unit/emails.test.ts`.
 
@@ -11,4 +11,4 @@ Needs kit 0.85.0 (`greetings`, `sql/holiday-greetings.sql.tmpl`). Test: `db/test
 - **Page:** Promo codes, tab Holiday greetings. An Admin saves (audit log `greeting.save`), other roles read. The phone app does not show this tab yet.
 - **Off as shipped:** `app.greeting_settings.enabled` is false, because a STOP text to our line does not reach this database yet. A later migration turns it on. The switch is "Send a greeting on each holiday" under Change the gift.
 
-Migration 0137 brings the guide content. Rollback: switch it off first, then the previous image runs on this schema.
+Migration 0139 brings the guide content. Rollback: switch it off first, then the previous image runs on this schema.

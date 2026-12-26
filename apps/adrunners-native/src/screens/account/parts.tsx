@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { go } from '../../nav';
+import { longDate, money } from '../../api';
+import type { Owed } from './api';
 import { Text, View } from 'react-native';
 import { Button, Field, Note, P, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
-import { acct, Says, type Said } from './controls';
+import { acct, Says, Section, type Said } from './controls';
 import { FilePicks } from '../../FilePicks';
 import { openFile } from './native';
 import { artworkProblem } from './util';
@@ -25,6 +28,34 @@ export function ProofAnswer({ token, onDone }: { token: string; onDone?: () => v
       <Button kind="quiet" title="Ask for changes" onPress={() => send(false)} busy={busy === 'change'} disabled={busy !== null} />
       <Says said={said} />
     </View>
+  );
+}
+
+/** Still to pay (REQ-112): every open amount with its own Pay button, and the total when there are two or more. */
+export function StillToPay({ rows, onDone }: { rows: Owed[]; onDone: () => void }) {
+  const { c } = useTheme();
+  const [busy, setBusy] = useState<string | null>(null); const [said, setSaid] = useState<Said>(null);
+  if (!rows.length) return null;
+  async function pay(r: Owed) {
+    if (r.kind !== 'balance') return go(`/my-request/${r.token}`);   // the terms are signed there
+    setBusy(r.key); setSaid(null);
+    const x = await acct.payBalance(r.token);
+    setBusy(null);
+    if (!x.ok) return setSaid({ kind: 'bad', text: x.error });
+    if (x.data.link) return go(`/pay/${x.data.link}`);
+    setSaid({ kind: 'ok', text: x.data.message }); onDone();
+  }
+  return (
+    <Section title={rows.length > 1 ? `Still to pay: ${money(rows.reduce((n, r) => n + r.cents, 0))}` : 'Still to pay'}>
+      {rows.map((r) => (
+        <View key={r.key} style={{ gap: space.s }}>
+          <Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{r.title}: {money(r.cents)}</Text>
+          {r.note ? <P quiet>{r.note}</P> : null}
+          {r.dueOn ? (r.overdue ? <Text style={{ color: c.bad, fontSize: type.body, fontWeight: '600' }}>Overdue since {longDate(r.dueOn)}</Text> : <P>Due {longDate(r.dueOn)}</P>) : null}
+          {r.how ? <Note kind="warn">{r.how}</Note> : <Button title={`Pay ${money(r.cents)} for ${r.key}`} onPress={() => pay(r)} busy={busy === r.key} disabled={busy !== null} />}
+        </View>))}
+      <Says said={said} />
+    </Section>
   );
 }
 

@@ -50,7 +50,7 @@ export const payLinkOf = (v: string): string | null => (/^[A-Za-z0-9_-]{20,64}$/
 export const STATUS_WORDS: Record<string, string> = { requested: 'Received. We are on it.', quoted: 'Quote ready. Pay to book.', booked: 'Paid and booked on the run.', artwork_ok: 'Artwork approved.', printed: 'Printed.', delivered: 'Delivered.', cancelled: 'Cancelled.' };
 /** The same words for a customer who brings printed pieces: there is no artwork to approve and nothing for us to print. */
 const OWN_WORDS: Record<string, string> = { artwork_ok: 'Your pieces are here.', printed: 'Packed for the run.' };
-export const statusWords = (b: { status: string; own_prints: boolean }): string => (b.own_prints && OWN_WORDS[b.status]) || STATUS_WORDS[b.status] || b.status;
+export const statusWords = (b: { status: string; own_prints: boolean }, owes = false): string => (owes && b.status === 'booked' ? 'Booked on the run. A part is still to pay.' : '') || (b.own_prints && OWN_WORDS[b.status]) || STATUS_WORDS[b.status] || b.status;
 export const ARTWORK_WORDS: Record<string, string> = { missing: 'Not received yet', received: 'Received, being checked', approved: 'Approved' };
 export const PROOF_WORDS: Record<string, string> = { none: 'Not sent yet', sent: 'Ready for you to check', approved: 'Approved', changes: 'Changes asked, a new proof is coming' };
 export const CHANGE_WORDS: Record<string, string> = { waiting: 'With our team', approved: 'Done', declined: 'Not possible' };

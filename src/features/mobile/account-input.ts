@@ -69,7 +69,7 @@ export function readPayStart(b: unknown): Read<PayStart> {
   return { ok: true, v: { signer, consent: true, saved: o.saved === true, keepCard: o.keep_card === true } };
 }
 export const readPromo = (b: unknown): { code: string; remove: boolean } => { const o = obj(b); return { code: text(o.code, 30), remove: o.remove === true }; };
-export const CHANGE_KINDS = ['move_run', 'extra_run', 'cancel', 'other'] as const;
+export const CHANGE_KINDS = ['move_run', 'extra_run', 'cancel', 'other', 'new_quote'] as const;
 export function readChange(b: unknown): { kind: string; run_id: string | null; note: string } | null {
   const o = obj(b);
   if (!CHANGE_KINDS.includes(o.kind as never)) return null;

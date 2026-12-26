@@ -7,7 +7,7 @@ import { rpc } from './db';
 import { unsubscribeUrl } from './links';
 import { siteData } from './site';
 
-// The tick job of the holiday greetings (0136, kit greetings): who gets one, once, and with which code is the database's rule.
+// The tick job of the holiday greetings (0138, kit greetings): who gets one, once, and with which code is the database's rule.
 // Nothing opens without our own web address and mailing address, and greetings stop at half of the day's email limit.
 export async function sendGreetings(): Promise<{ queued: number; failed: number; hold?: true }> {
   const site = await siteData(), own = ownAddress(site), room = await rpc<number | null>('greeting_room');
