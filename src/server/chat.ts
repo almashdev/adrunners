@@ -77,7 +77,7 @@ export async function adrunnersChat(): Promise<BrandChat> {
         return { id: a.slug, name: a.name, meta: next ? `Next run ${longDate(next.run_date)}, ${next.open_slots} open` : 'No open run date yet', href: `/areas/${a.slug}` };
       });
       const left = cards.filter((c) => !passed.includes(c.id));
-      return cards.length ? { cards: left.length ? left : cards, reply: (shown) => `We deliver to ${shown.map((c) => c.name).join(', ')}. Tap View for the map and the run dates, or Ask about this and our team helps.` } : null;
+      return cards.length ? { cards: left.length ? left : cards, reply: 'We deliver to these areas. View shows the map and the run dates, or ask us about one.' } : null;
     },
     faqs: [
       { topic: 'pricing', test: /\b(price|prices|pricing|cost|how much|rates?|quote)\b/, reply: () => 'The calculator on our home page and the Pricing page, at /pricing, give the price for your area, slot and quantity. Send a slot request at /request and the team replies with a quote.' },
