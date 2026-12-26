@@ -75,8 +75,11 @@ function Inbox() {
           {thread.status === 'closed' ? <P quiet>This chat is closed.</P> : (
             <>
               <Field label={note ? 'Staff-only note' : 'Reply'} value={text} onChangeText={typing} multiline placeholder={note ? 'A note only staff see' : 'Reply to the visitor'} maxLength={2000} style={{ minHeight: 56 }} />
-              <SwitchRow label="Staff-only note" value={note} onChange={setNote} />
-              <Button icon={note ? undefined : 'send'} title={note ? 'Add note' : 'Send'} busy={busy} disabled={!text.trim()} onPress={send} />
+              {/* on one line: with the keyboard open the closed Duo has room for this and the last message, no more */}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.l }}>
+                <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 170 }}><SwitchRow label="Staff-only note" value={note} onChange={setNote} /></View>
+                <View style={{ flexGrow: 1 }}><Button icon={note ? undefined : 'send'} title={note ? 'Add note' : 'Send'} busy={busy} disabled={!text.trim()} onPress={send} /></View>
+              </View>
             </>)}
         </>) : undefined}>
         {two ? null : <Button kind="ghost" small icon="chevron-left" title="All chats" onPress={() => { setSel(null); setThread(null); }} />}
