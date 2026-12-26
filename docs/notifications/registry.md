@@ -102,7 +102,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `document_to_sign` | signer | transactional | Staff send a document to be signed (0111) | yes |
 | `document_reminder` | signer | transactional | Staff remind the signer of a document (once a day at most, 0111) | yes |
 | `document_signed` | signer | transactional | Everyone has signed and the signed PDF is ready: sent to each person who signed (0111) | yes |
-| `document_withdrawn` | signer | transactional | Staff withdraw a document that somebody had signed: sent to the people who signed (0140) | yes |
+| `document_withdrawn` | signer | transactional | Staff withdraw a document that somebody had signed: sent to the people who signed (0141) | yes |
 | `staff_document_signed` | staff | staff | Everyone has signed and the signed PDF is ready: sent to the staff member who made it (0111) | yes |
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |

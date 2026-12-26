@@ -1,4 +1,4 @@
-# 0140: Documents to sign on the kit part (almash REQ-112)
+# 0141: Documents to sign on the kit part (almash REQ-112)
 
 Needs kit 0.93.0 (`sign-docs`, `sql/sign-docs.sql.tmpl`). Tests: `db/tests/99_documents_to_sign.sql`, `tests/unit/documents.test.ts`,
 `tests/e2e/documents.spec.ts`. The rules, the PDFs and the evidence have their own tests in the kit.
@@ -14,4 +14,4 @@ Needs kit 0.93.0 (`sign-docs`, `sql/sign-docs.sql.tmpl`). Tests: `db/tests/99_do
 - **No own web address yet:** nothing is sent and no link is copied, as before.
 
 Rollback: the previous image does not know the new tables, so its page Documents to sign and its signer page fail until this image is back. Everything else runs: `app.sign_doc_job` stays for one release and answers nothing, because that image asks it for every signed copy.
-Migration 0141 brings the guide content.
+Migration 0142 brings the guide content.
