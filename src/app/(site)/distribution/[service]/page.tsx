@@ -15,15 +15,15 @@ const find = async (slug: string) => (await rpc<Term[]>('seo_terms_json')).find(
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await find((await params).service)
   if (!t) return { robots: { index: false, follow: true } }
-  const any = (await seoIndexable()).some((x) => x.path.startsWith(`/distribution/${t.slug}/`))
-  return meta({ title: `${t.name} in the GTA`, path: `/distribution/${t.slug}`, noindex: !any,
+  return meta({ title: `${t.name} in the GTA`, path: `/distribution/${t.slug}`,
     description: `${t.name} by AdRunners across the Greater Toronto Area. Pick your area to see the next run date, the slots open and the price per 1,000 doors.` })
 }
 
 export default async function ServiceHubPage({ params }: Props) {
   const t = await find((await params).service)
   if (!t) notFound()
-  const site = await siteData()
+  const [site, listed] = await Promise.all([siteData(), seoIndexable().catch(() => [])])
+  const base = `/distribution/${t.slug}/`, own = new Set(site.areas.map((a) => base + a.slug)), more = listed.filter((x) => x.path.startsWith(base) && !own.has(x.path))
   return (
     <Page tag="Distribution" title={`${t.name} in the GTA`} path={`/distribution/${t.slug}`} trail={[['Home', '/'], ['Distribution', '/distribution'], [t.name]]}
       lead={`Choose an area to see when your ${t.noun} can go out and how many slots are open.`}>
@@ -35,6 +35,14 @@ export default async function ServiceHubPage({ params }: Props) {
           </li>
         ))}
       </ul>
+      {more.length > 0 && (
+        <nav aria-label="More places" className="mt-12">
+          <h2 className="font-display text-lg font-bold text-black">More places</h2>
+          <ul className="mt-2 grid text-mid sm:grid-cols-2 lg:grid-cols-3 [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">
+            {more.map((x) => <li key={x.path}><Link className="underline underline-offset-2" href={x.path} prefetch={false}>{t.name} in {x.place}</Link></li>)}
+          </ul>
+        </nav>
+      )}
     </Page>
   )
 }

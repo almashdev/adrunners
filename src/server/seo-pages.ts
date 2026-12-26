@@ -9,7 +9,7 @@ export interface SeoPage {
   redirect?: string;
   term: { slug: string; name: string; noun: string; slot_type: string | null; synonyms: string[] };
   area: { slug: string; page_slug?: string; area_slug?: string | null; /** the delivery area is one part of the place (Etobicoke in Toronto), so the page never claims the whole city */ part?: boolean; name: string; intro: string | null; updated_at: string };
-  /** false for a municipality AdRunners does not deliver to yet: a page for people, never indexed, with no figures. */
+  /** false for a municipality AdRunners does not deliver to yet: a page with no figures that takes a request. */
   served: boolean;
   /** the municipality of the kit's place set this page is for; null for a delivery area that is not one */
   place: { slug: string; name: string; official_name: string; kind: string; region: string; has_facts: boolean; population: number | null; facts_source: string | null } | null;
@@ -22,6 +22,6 @@ export async function seoPage(service: string, place: string): Promise<SeoPage |
   if (!SLUG.test(service) || !SLUG.test(place)) return null;
   return rpc<SeoPage | null>('seo_page', { p_family: 'AR1', p_term: service, p_place: place });
 }
-/** The pages that pass the quality gate: the only ones a sitemap lists and an indexed page links to. Shared for five minutes. */
-export const seoIndexable = (): Promise<Array<{ path: string; lastmod: string }>> =>
-  sharedRead('seo_indexable', () => rpc<Array<{ path: string; lastmod: string }> | null>('seo_indexable_json').then((r) => r ?? []));
+/** Every service page of every place in scope, for the sitemap. Shared for five minutes. */
+export const seoIndexable = (): Promise<Array<{ path: string; lastmod: string; place: string }>> =>
+  sharedRead('seo_indexable', () => rpc<Array<{ path: string; lastmod: string; place: string }> | null>('seo_indexable_json').then((r) => r ?? []));

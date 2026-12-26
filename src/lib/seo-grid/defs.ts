@@ -6,7 +6,9 @@ import { placeIndex, type Place } from './places.ts';
 import { CAMPAIGN, SERVICE_PAGES } from './campaign.ts';
 
 const item = (slug: string, name: string, text: string, blurb: string, facts: Array<[string, string]>, tips: string[], aliases?: string[]): Item => ({ slug, name, text, blurb, facts, tips, aliases });
-const any = (slug: string, name: string): Item => item(slug, name, '', '', [], []);
+/** "Any" is said only where it is the last choice: before another one it adds nothing. */
+const any = (slug: string, name: string, text: string): Item => item(slug, name, text, '', [], []);
+const said = (s: Item[]): Item[] => s.map((it, i) => (it.slug.startsWith('any-') && i < s.length - 1 ? { ...it, text: '', name: '' } : it));
 
 export const PRODUCTS: Item[] = [
   item('flyers', 'Flyers', 'flyers', 'A flyer is a single printed sheet that tells households about a business, an offer or an event.', [['Format', 'One printed sheet'], ['Delivered by', 'Hand to the door or mail slot']], ['Put the offer and the phone number first.', 'Print both sides only if the back adds something.'], ['leaflets', 'handbills']),
@@ -14,21 +16,21 @@ export const PRODUCTS: Item[] = [
   item('bundles', 'Print and delivery bundles', 'print and delivery bundles', 'A bundle books the printing and the delivery together, and the bundle discount comes off the total.', [['Includes', 'Printing and delivery'], ['Booked', 'In one order']], ['Book both together to take the bundle discount.', 'Choose the delivery area before the quantity.'], ['print-and-delivery', 'printing-and-distribution'])
 ];
 export const SIZES: Item[] = [
-  any('any-size', 'Any size'),
+  any('any-size', 'Any size', 'any-size'),
   item('4x7', '4 x 7 in', '4 x 7 in', 'The 4 x 7 inch size is the smallest on the rate card, a slim card that fits a door handle or a mail slot.', [['Size', '4 by 7 inches']], ['Use a slim layout with one clear message.']),
   item('4x9', '4 x 9 in', '4 x 9 in', 'The 4 x 9 inch size is a tall card, a common choice for door hangers.', [['Size', '4 by 9 inches']], ['A tall card gives room for a headline, an offer and contact details.']),
   item('4x11', '4 x 11 in', '4 x 11 in', 'The 4 x 11 inch size is the tallest card on the rate card and gives the most room for a list or a coupon.', [['Size', '4 by 11 inches']], ['Use the length for a coupon or a short list.']),
   item('5-5x8-5', '5.5 x 8.5 in', '5.5 x 8.5 in', 'The 5.5 x 8.5 inch size is half a letter sheet, the usual flyer size.', [['Size', '5.5 by 8.5 inches']], ['The extra width suits a map or a menu.'])
 ];
 export const PAPERS: Item[] = [
-  any('any-paper', 'Any paper'),
+  any('any-paper', 'Any paper', 'on any paper'),
   item('standard-paper', 'Standard paper', 'on standard paper', 'Standard paper is the base stock on the rate card, with no paper surcharge.', [['Paper', 'Standard']], ['Standard stock suits a short run or a quick offer.']),
   item('heavy-stock-16pt', 'Heavy stock (16pt)', 'on heavy 16pt stock', 'Heavy stock is a 16 point card, about 0.016 inch thick, so it feels sturdier in the hand.', [['Paper', 'Heavy stock, 16pt']], ['A heavier card holds up better on a door in the weather.'], ['16pt', '16-point']),
   item('premium-18pt', 'Premium (18pt)', 'on premium 18pt stock', 'Premium stock is an 18 point card, about 0.018 inch thick, the thickest paper on the rate card.', [['Paper', 'Premium, 18pt']], ['Choose it when the card should feel like a keepsake.'], ['18pt', '18-point'])
 ];
 const band = (slug: string, from: number, to: string, tip: string): Item => item(slug, `${from.toLocaleString('en-CA')} pieces`, `${from.toLocaleString('en-CA')} pieces`, `A run of ${from.toLocaleString('en-CA')}${to}. Printing is priced per piece, and each quantity break lowers the per-piece print rate.`, [['Quantity', `${from.toLocaleString('en-CA')}${to}`]], [tip]);
 export const QUANTITIES: Item[] = [
-  any('any-quantity', 'Any quantity'),
+  any('any-quantity', 'Any quantity', 'any quantity'),
   band('500', 500, ' to 999 pieces', 'The estimate starts at 500 pieces.'),
   band('1000', 1000, ' to 2,499 pieces', 'Step up to the next break only if you can use the pieces.'),
   band('2500', 2500, ' to 4,999 pieces', 'A run this size covers several neighbourhoods.'),
@@ -38,7 +40,8 @@ export const QUANTITIES: Item[] = [
 ];
 const ADVERTISE: Family = {
   slug: 'advertise', name: 'Ad printing and delivery', dims: [{ id: 'product', label: 'Product', items: PRODUCTS }, { id: 'size', label: 'Size', items: SIZES }, { id: 'paper', label: 'Paper', items: PAPERS }, { id: 'quantity', label: 'Quantity', items: QUANTITIES }] as Dim[],
-  phrase: (s) => [s[1]?.text, s[0]!.text, s[2]?.text, s[3] ? `(${s[3].text})` : ''].filter(Boolean).join(' '), cta: { label: 'Get an estimate', href: '/request' }
+  phrase: (sel) => { const s = said(sel); return [s[1]?.text, s[0]!.text, s[2]?.text, s[3] ? `(${s[3].text})` : ''].filter(Boolean).join(' '); },
+  short: (sel) => { const s = said(sel), paper = s[2]?.name.replace(/^.*\((\d+pt)\)$/, '$1').replace('Standard paper', 'Standard'); return `${[s[1]?.name.replace(/ x /, 'x').replace(/ in$/, ''), s[0]!.slug === 'bundles' ? 'Bundles' : s[0]!.name].filter(Boolean).join(' ')}${[paper, s[3]?.name.replace(/ (?:pieces|quantity)$/, '')].filter(Boolean).map((x) => `, ${x}`).join('')}`; }, cta: { label: 'Get an estimate', href: '/request' }
 };
 export const FREQUENCIES: Item[] = [
   item('one-time', 'One-time drop', 'with a one-time drop', 'A one-time drop delivers your pieces once, on one run.', [['Drops', '1']], ['Good for an opening, a sale or an event with a date.'], ['one-off']),
@@ -47,7 +50,7 @@ export const FREQUENCIES: Item[] = [
 ];
 const SCHEDULE: Family = {
   slug: 'schedule', name: 'Delivery schedules', dims: [{ id: 'product', label: 'Product', items: PRODUCTS.slice(0, 2) }, { id: 'frequency', label: 'Schedule', items: FREQUENCIES }] as Dim[],
-  phrase: (s) => `${s[0]!.text}${s[1] ? ` ${s[1].text}` : ''}`, cta: { label: 'Get an estimate', href: '/request' }
+  phrase: (s) => `${s[0]!.text} ${s[1] ? s[1].text : 'on a delivery schedule'}`, short: (s) => `${s[0]!.name}, ${s[1] ? s[1].name.replace(/, .*$/, '') : 'Scheduled'}`, cta: { label: 'Get an estimate', href: '/request' }
 };
 export const USE_CASES: UseCase[] = [
   { slug: 'restaurants', name: 'Restaurants', audience: 'restaurants', blurb: 'Restaurants use door hangers and flyers to put a menu and an offer in front of the homes around them.', tips: ['Put the offer and the order number on the front.', 'Deliver near the dinner hour of the week you want to fill.'] },
@@ -57,7 +60,7 @@ export const USE_CASES: UseCase[] = [
   { slug: 'contractors', name: 'Contractors', audience: 'contractors', blurb: 'Contractors deliver near finished jobs, where neighbours already see the work.', tips: ['Show one clear job and the trade you do.', 'Add a licence or insurance line if you hold one.'] },
   { slug: 'clinics', name: 'Clinics', audience: 'clinics', blurb: 'Clinics let nearby households know about a new location, a service or an opening.', tips: ['State the services and the booking number.', 'Check your college rules on advertising before you print.'] },
   { slug: 'events', name: 'Events', audience: 'events', blurb: 'Event organisers invite the households near a venue to a date they can plan for.', tips: ['Print the date, the time and the place large.', 'Deliver two weeks ahead of the event.'] },
-  { slug: 'political', name: 'Political campaigns', audience: 'political campaigns', blurb: 'Campaigns reach the households of a riding or ward with a message about a candidate or a vote.', tips: ['Check the election rules for printed material before you print.', 'Name the street or the ward you are covering.'] }
+  { slug: 'political', name: 'Politics', audience: 'political campaigns', blurb: 'Campaigns reach the households of a riding or ward with a message about a candidate or a vote.', tips: ['Check the election rules for printed material before you print.', 'Name the street or the ward you are covering.'] }
 ];
 export const COMPARE: CompareGroup[] = [
   { slug: 'ad-channels', name: 'Ad channels', subject: 'ad channel', items: [
@@ -67,8 +70,8 @@ export const COMPARE: CompareGroup[] = [
     item('digital-ads', 'Digital ads', 'digital ads', 'Digital ads are shown on screens, in search or in apps, to an audience chosen online.', [['Reaches', 'People online'], ['Format', 'Screen'], ['Placed by', 'An ad platform']], [])
   ] },
   { slug: 'post-or-door', name: 'Post or door', subject: 'way to deliver', items: [
-    item('door-hanger-delivery', 'Door hanger delivery', 'door hanger delivery', 'With AdRunners, a printed card is hung on each door handle by hand, on a planned run in one area. Doors with a no flyers, no junk mail or no soliciting sign are skipped.', [['Placed by', 'A distributor, by hand'], ['Where it goes', 'On the door handle'], ['Area', 'One area on a planned run date'], ['Address list', 'Not needed'], ['A household that says no', 'A door with a no flyers or no junk mail sign is skipped']], []),
-    { ...item('neighbourhood-mail', 'Neighbourhood Mail', 'Canada Post Neighbourhood Mail', 'Neighbourhood Mail is the unaddressed direct mail service of Canada Post: letter carriers deliver the pieces to households in the area you select. AdRunners does not sell it and is not part of Canada Post.', [['Placed by', 'Canada Post letter carriers'], ['Where it goes', 'To households, with the mail'], ['Area', 'Picked on the Canada Post map, by neighbourhood, city, province or postal code'], ['Address list', 'Not needed'], ['A household that says no', 'A note on the mailbox stops unaddressed advertising mail']], []),
+    { ...item('door-hanger-delivery', 'Door hanger delivery', 'door hanger delivery', 'With AdRunners, a printed card is hung on each door handle by hand, on a planned run in one area. Doors with a no flyers, no junk mail or no soliciting sign are skipped.', [['Placed by', 'A distributor, by hand'], ['Where it goes', 'On the door handle'], ['Area', 'One area on a planned run date'], ['Address list', 'Not needed'], ['A household that says no', 'A door with a no flyers or no junk mail sign is skipped']], []), short: 'Door hangers' },
+    { ...item('neighbourhood-mail', 'Neighbourhood Mail', 'Canada Post Neighbourhood Mail', 'Neighbourhood Mail is the unaddressed direct mail service of Canada Post: letter carriers deliver the pieces to households in the area you select. AdRunners does not sell it and is not part of Canada Post.', [['Placed by', 'Canada Post letter carriers'], ['Where it goes', 'To households, with the mail'], ['Area', 'Picked on the Canada Post map, by neighbourhood, city, province or postal code'], ['Address list', 'Not needed'], ['A household that says no', 'A note on the mailbox stops unaddressed advertising mail']], []), short: 'Canada Post',
       sources: [{ href: 'https://www.canadapost-postescanada.ca/cpc/en/commercial/direct-mail/neighbourhood-mail.page', label: 'Canada Post: Neighbourhood Mail' }, { href: 'https://www.canadapost-postescanada.ca/cpc/en/personal/consumers-choice.page', label: 'Canada Post: how to stop advertising mail' }] }
   ] },
   { slug: 'delivery-methods', name: 'Delivery methods', subject: 'delivery method', items: [

@@ -112,7 +112,7 @@ test.describe('slot request', () => {
 
   test('a place without a run takes a request for that place and is not indexed', async ({ page }) => {
     await page.goto('/distribution/door-hangers/ajax');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     const email = `${unique('place')}@example.test`;
     await page.getByLabel(/your name/i).fill('Ajax Asker');

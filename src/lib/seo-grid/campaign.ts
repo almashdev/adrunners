@@ -73,6 +73,7 @@ const DOES: Record<string, string> = { 'print-only': 'printing', 'distribution-o
 export const SERVICE_PAGES: Family = {
   slug: 'services', name: 'Services', dims: [{ id: 'service', label: 'Service', items: SERVICES }, { id: 'format', label: 'Product', items: FORMATS }] as Dim[],
   phrase: (s) => `${s[1] ? s[1].name.toLowerCase().replace(/s$/, '') : 'door hanger and flyer'} ${DOES[s[0]!.slug]}`,
+  short: (s) => `${s[1] ? s[1].name.toLowerCase().replace(/s$/, '') : 'ad'} ${DOES[s[0]!.slug]}`,
   ctaOf: (s) => ({ 'print-only': { label: 'Price your printing', href: '/#calculator' }, 'distribution-only': { label: 'Ask for delivery', href: '/request?need=delivery' } })[s[0]!.slug],
   cta: { label: 'Get an estimate', href: '/request' }
 };
@@ -83,6 +84,7 @@ export const CAMPAIGN: Family = {
   // REQ-026 (owner Dec 6 08:14: "I think 1 billion pages is too little. Let's keep it at 5 billion pages"): scope is a page level again; layout is folded into
   // every campaign page as one long section (the layouts were 11B of thin pages, now their data is kept on the page).
   dims: [{ id: 'industry', label: 'Industry', items: INDUSTRIES.map(industry) }, { id: 'format', label: 'Format', items: FORMATS }, { id: 'service', label: 'Service', items: SERVICES }, { id: 'scope', label: 'Scope', items: SCOPES }] as Dim[],
+  short: (s) => `${s[0]!.text} ${s[1] ? s[1].text : 'ads'}${s[2] ? `, ${({ 'print-only': 'Print', 'distribution-only': 'Delivery', 'print-and-distribution': 'Both' } as Record<string, string>)[s[2].slug]}` : ''}${s[3] ? (s[3].slug === 'full-campaign' ? ', Full' : ', Part') : ''}`,
   phrase: (s) => `${s[0]!.text} ${s[1] ? s[1].text : 'campaigns'}${[s[2], s[3], s[4]].filter(Boolean).map((i) => `, ${i!.text}`).join('')}`,
   cta: { label: 'Get an estimate', href: '/request' }
 };

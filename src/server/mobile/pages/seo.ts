@@ -17,7 +17,7 @@ import { resolve, type GridPage } from '@/lib/seo-grid/engine';
 import { HUBS, hubGroups } from '@/lib/seo-grid/hubs';
 import { rpc } from '../../db';
 import { publishedNote, publishedNotes } from '../../notes';
-import { seoIndexable, seoPage, type SeoPage } from '../../seo-pages';
+import { seoPage, type SeoPage } from '../../seo-pages';
 import { siteData } from '../../site';
 import { registerPage, type PageBuilder } from './registry';
 import { areaMap, areasMap } from './area-geo';
@@ -111,9 +111,6 @@ registerPage('/distribution/:service/:place', async ({ params }) => {
       links(pg.nearby.map((x) => ({ label: `Door hanger and flyer campaigns in ${x.name}`, href: `/areas/${x.slug}` }))),
       cta('Open slots by area', undefined, [{ label: 'See open slots by area', href: '/areas' }])]);
   }
-  // An indexed page links only to pages that also pass the gate.
-  const gated = new Set(pg.indexable ? (await seoIndexable()).map((x) => x.path) : []);
-  const linkable = (href: string) => !pg.indexable || gated.has(href);
   const qs = questions(pg);
   const areaSlug = pg.area.area_slug ?? pg.area.slug;
   const lead = coverLine(pg) ?? pg.area.intro;
@@ -130,8 +127,8 @@ registerPage('/distribution/:service/:place', async ({ params }) => {
   blocks.push(cta(pg.run ? `Next run: ${runDate(pg.run.run_date)}` : 'Ask for the next date', `${fact(pg, 'price_per_1000')} per 1,000 doors delivered.`, [
     { label: `Request a slot in ${pg.area.name}`, href: `/request?area=${areaSlug}${pg.run ? `&run=${pg.run.id}` : ''}` }, { label: 'Open the price calculator', href: '/#calculator', kind: 'quiet' }]));
   blocks.push(links([{ label: `Door hanger and flyer campaigns in ${pg.area.name}`, href: `/areas/${areaSlug}` },
-    ...pg.siblings.filter((x) => linkable(`/distribution/${x.slug}/${slugOf(pg)}`)).map((x) => ({ label: `${x.name} in ${name}`, href: `/distribution/${x.slug}/${slugOf(pg)}` }))], `More in ${pg.area.name}`));
-  const near = pg.nearby.filter((x) => x.slug !== slugOf(pg) && linkable(`/distribution/${pg.term.slug}/${x.slug}`)).slice(0, 6);
+    ...pg.siblings.map((x) => ({ label: `${x.name} in ${name}`, href: `/distribution/${x.slug}/${slugOf(pg)}` }))], `More in ${pg.area.name}`));
+  const near = pg.nearby.filter((x) => x.slug !== slugOf(pg)).slice(0, 6);
   if (near.length) blocks.push(links(near.map((x) => ({ label: `${pg.term.name} in ${x.name}`, href: `/distribution/${pg.term.slug}/${x.slug}` })), `${pg.term.name} nearby`));
   return page(path, steps, blocks);
 });
