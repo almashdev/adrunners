@@ -36,3 +36,6 @@ export async function agentStep(keyHash: string, op: string, args: Record<string
   if (!mail) return out;
   return await sendMail(mail) ? { ...out, result: rest } : { ...out, result: { ...(rest as object), email_sent: false, warning: 'The email did not go out. Hand back and say so.' } };
 }
+
+/** The email of a fixed text ("we have your message") an agent's customer gets when a person has to answer. */
+export const heldMail = (m: { answer: Record<string, unknown> }): Promise<boolean> => sendMail(m.answer.mail);
