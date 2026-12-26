@@ -1,3 +1,4 @@
+import { markTogether } from '@almash/kit/email';
 import { CONTACT_US } from '../lib/site-types';
 import { renderEmail, type Block, type Rendered } from './theme';
 
@@ -717,8 +718,13 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_results_first: 'Your first results', advertiser_results_second: 'Your results after three weeks'
 };
 export const isEmailCode = (c: string): c is EmailCode => c in CATALOGUE;
+/** Emails that go on their own beside the kinds the kit already keeps apart (sign-in, money, papers, late, safety,
+ *  summaries, marketing): the job a printer works from. */
+export const GO_ALONE: readonly EmailCode[] = ['printer_job_sent'];
+/** Emails to one person that are due in the same minute go as one (kit email/combine). */
 export function buildEmail(code: EmailCode, vars: Vars, site: Site): Built {
   const e: Entry = CATALOGUE[code];
   const b = e.build(vars, site);
-  return { subject: b.subject, category: e.category, ...renderEmail({ preheader: b.preheader, heading: b.heading, blocks: b.blocks, site, why: e.why ?? WHY[e.to], staff: e.category === 'staff', unsubscribeUrl: e.category === 'marketing' ? site.unsubscribeUrl : undefined }) };
+  const r = renderEmail({ preheader: b.preheader, heading: b.heading, blocks: b.blocks, site, why: e.why ?? WHY[e.to], staff: e.category === 'staff', unsubscribeUrl: e.category === 'marketing' ? site.unsubscribeUrl : undefined });
+  return { subject: b.subject, category: e.category, text: r.text, html: markTogether(r.html, code, e.category, GO_ALONE) };
 }

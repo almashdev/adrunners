@@ -2,6 +2,8 @@
 // business's own brand). Table layout for mail clients, AdRunners blue, system fonts with the site's display font
 // first, light and dark. Every value placed in the HTML goes through esc(): nothing a visitor typed is ever markup.
 
+import { CONTENT_END, CONTENT_START } from '@almash/kit/email';
+
 export const BRAND = { name: 'AdRunners', blue: '#2B92D9', blueDark: '#1B7AB8', blueLight: '#E6F3FA', black: '#0d0d0d', cream: '#f5f3ee', mid: '#6b6660', border: '#e4e1da' } as const;
 const FONT = "'Plus Jakarta Sans', Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 // Mail apps that follow the phone's dark mode read these classes; the others show the light look. The button keeps its colour.
@@ -66,8 +68,8 @@ export function renderEmail(e: EmailInput): Rendered {
 <table class="card" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid ${BRAND.border}">
 <tr><td style="background:${BRAND.black};padding:20px 28px"><a href="${safeUrl(origin)}" style="font:800 22px/1 ${FONT};color:#ffffff;text-decoration:none;letter-spacing:-0.02em">Ad<span style="color:${BRAND.blue}">Runners</span></a></td></tr>
 <tr><td style="height:4px;background:${BRAND.blue};font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td style="padding:28px 28px 12px"><h1 class="t" style="margin:0 0 18px;font:800 ${e.staff ? '20px' : '24px'}/1.25 ${FONT};color:${BRAND.black};letter-spacing:-0.01em">${esc(e.heading)}</h1>
-${e.blocks.map(blockHtml).join('\n')}</td></tr>
+<tr><td style="padding:28px 28px 12px">${CONTENT_START}<h1 class="t" style="margin:0 0 18px;font:800 ${e.staff ? '20px' : '24px'}/1.25 ${FONT};color:${BRAND.black};letter-spacing:-0.01em">${esc(e.heading)}</h1>
+${e.blocks.map(blockHtml).join('\n')}${CONTENT_END}</td></tr>
 <tr><td class="foot" style="padding:18px 28px 24px;background:${BRAND.blueLight}">
 ${footer.map((f) => `<p class="m" style="margin:0 0 6px;font:400 12px/1.5 ${FONT};color:${BRAND.mid}">${esc(f)}</p>`).join('')}
 <p class="m" style="margin:0;font:400 12px/1.5 ${FONT};color:${BRAND.mid}">${link(origin, origin.replace(/^https?:\/\//, ''))}${e.unsubscribeUrl ? ` &middot; ${link(e.unsubscribeUrl, 'Unsubscribe')}` : ''}${prefs ? ` &middot; ${link(prefs, 'Email choices')}` : ''}</p>
