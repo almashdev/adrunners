@@ -2,9 +2,13 @@ name: app-shots-portals
 
 # The signed-in screens of app-shots.yml: advertiser, Admin, distributor, referral partner and printer, all made-up people
 # (scripts/saved-portals.mjs). A run of its own, because both make the same artifacts.
+# One artwork file goes up for real meanwhile: the log of each device says whether the whole file arrived.
 # Pictures: the app-shots branch, <run id>/<device>/. A Mac that GitHub drops after 15 minutes: run the failed jobs again.
 on:
   workflow_dispatch:
+    inputs:
+      runner: { description: 'Mac for iPhone and iPad: macos-26-intel is slower and often free when macos-26 is not', type: choice, options: [macos-26, macos-26-intel], default: macos-26 }
+      duo: { description: iPhone Duo too, type: boolean, default: true }
 
 permissions: { contents: write }
 concurrency: { group: 'app-shots-portals-${{ github.ref }}', cancel-in-progress: true }
@@ -16,7 +20,7 @@ jobs:
       app_dir: apps/adrunners-native
       scheme: adrunners
       saved_site: scripts/saved-portals.mjs
-      runner: macos-26
+      runner: ${{ inputs.runner }}
       devices: '["iphone","ipad"]'
       screens: &screens >-
         [{"name":"staff-home","path":"staff"},
@@ -48,6 +52,7 @@ jobs:
         {"name":"referral-partner","path":"my-partner/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2"},
         {"name":"print-order","path":"print-job/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee5"}]
   duo:
+    if: inputs.duo
     uses: almashdev/almash/.github/workflows/native-shots.yml@main
     with:
       app_dir: apps/adrunners-native

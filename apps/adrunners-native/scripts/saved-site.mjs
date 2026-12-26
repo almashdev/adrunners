@@ -15,12 +15,17 @@ const SAVED = file(`scripts/saved-${portals ? 'portals' : 'site'}.json`);
 const [what, base] = process.argv.slice(2);
 const save = (out) => writeFileSync(SAVED, `{\n${Object.keys(out).sort().map((k) => `${JSON.stringify(k)}: ${JSON.stringify(out[k])}`).join(',\n')}\n}\n`);
 const listen = (answer) => createServer(async (q, a) => {
-  let body = ''; for await (const c of q) body += c;
+  const parts = []; for await (const c of q) parts.push(c);
+  const bytes = Buffer.concat(parts), body = bytes.toString();
   const key = q.url.replace(/^\/api\/m\/v1/, '') + (q.method === 'GET' ? '' : ` ${body}`);
-  const r = await answer(key, q, body);
+  const r = await answer(key, q, body, bytes);
   if (!r) console.log(`not saved: ${q.method} ${key.slice(0, 200)}`);
   a.writeHead(r ? 200 : 404, { 'content-type': 'application/json' }).end(JSON.stringify(r ?? { ok: false, code: 'not_found', error: 'That page was not found.' }));
 }).listen(PORT);
+// one artwork file goes up for real while the signed-in pictures are taken (REQ-112): about 1 MB, sent by the app's own background
+// transfer. It is made from the app's icon on both sides, so the Mac can tell whether every byte came.
+const icon = readFileSync(file('assets/icon.png')), PIECE = icon.subarray(0, icon.length - (icon.length % 3)), TIMES = Math.ceil(1e6 / PIECE.length);
+const ARTWORK = 'Artwork from the Simulator.png';
 const change = (path, from, to) => {
   const s = readFileSync(file(path), 'utf8');
   if (!s.includes(from)) throw new Error(`${path} has changed: ${from} was not found`);
@@ -50,7 +55,28 @@ if (what === 'record' && /^http/.test(base ?? '') && portals) {
   change('index.ts', "siteUrl('/api/client-error')", `'http://localhost:${PORT}/api/client-error'`);
   // signed in as an advertiser and as an Admin from the start: nobody can type on that Mac, and the saved answers ask for no key
   if (portals) for (const f of ['src/session.ts', 'src/screens/staff/session.ts']) change(f, 'let cached: string | null | undefined;', "let cached: string | null | undefined = 'saved';");
+  if (portals) {
+    const s = readFileSync(file('index.ts'), 'utf8');
+    writeFileSync(file('index.ts'), `import * as SimFiles from 'expo-file-system/legacy';
+import { sendFiles as simSend } from './src/uploads';
+${s}
+setTimeout(() => void (async () => {
+  const uri = SimFiles.cacheDirectory + 'sim-artwork.png';
+  await SimFiles.writeAsStringAsync(uri, '${PIECE.toString('base64')}'.repeat(${TIMES}), { encoding: 'base64' });
+  await simSend([{ uri, name: '${ARTWORK}', type: 'image/png' }], { group: 'artwork:simulator', sender: 'artwork', args: { booking_id: 'simulator' }, mb: 25 });
+})(), 8000);
+`);
+  }
 } else if (what === 'serve') {
   const saved = JSON.parse(readFileSync(SAVED, 'utf8'));
-  listen((key) => saved[key]);
+  const whole = Buffer.concat(Array(TIMES).fill(PIECE));
+  let came = false;
+  listen((key, q, body, bytes) => {
+    if (!portals || q.method !== 'POST' || !key.startsWith('/artwork ')) return saved[key];
+    const wrong = !bytes.includes(whole) ? 'not every byte came' : !body.includes(ARTWORK) || !/name="?booking_id"?/.test(body) ? 'its name or its booking is missing' : !q.headers['idempotency-key'] || !q.headers.authorization ? 'its key or its sign-in is missing' : '';
+    if (wrong) console.log(`::error::artwork upload: ${wrong} (${bytes.length} bytes)`);
+    else if (!came) console.log(`::notice::artwork upload: the whole file arrived, ${whole.length} bytes`);
+    came ||= !wrong;
+    return wrong ? undefined : { ok: true, data: { id: 'simulator', problems: [] } };
+  });
 } else { console.error('record <base>, prepare or serve'); process.exit(2); }
