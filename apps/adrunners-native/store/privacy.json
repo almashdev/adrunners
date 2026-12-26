@@ -19,10 +19,19 @@
     "Contacts",
     "Health",
     "Browsing history",
-    "Search history",
-    "Audio"
+    "Search history"
   ],
   "collected": [
+    {
+      "type": "Audio data (voice)",
+      "group": "user content",
+      "why": "Only when the person presses Speak or Fill by voice: the clip becomes text and is deleted at once",
+      "linked_to_the_person": false,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
     {
       "type": "Name",
       "group": "contact info",

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, Field, H2, Note, P, Pair, success, SwitchRow } from '../../../ui';
+import { Button, Card, Field, H2, Said, P, Pair, success, SwitchRow } from '../../../ui';
 import { Choice } from '../../../pick';
 import { StaffGate } from '../StaffGate';
 import { staffApi } from '../session';
@@ -56,7 +56,7 @@ function Body() {
             <Field label="Until (like 07:00)" value={until} onChangeText={setUntil} keyboardType="numbers-and-punctuation" maxLength={5} />
             </Pair>
           </Card>
-          {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.m}</Note> : null}
+          {msg ? <Said ok={msg.ok}>{msg.m}</Said> : null}
           <Button title="Save my choices" busy={saving} onPress={save} />
         </>) : null}
     </Page>

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, AppState, Image, Text, View } from 'react-native';
+import { Alert, AppState, Image, Linking, Platform, Text, View } from 'react-native';
+import { directionsTo, mapsLink } from '@almash/kit/native-app/directions';
 import { glance } from '../../glance';
 import { go } from '../../nav';
-import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Pressy, Screen, success, useTheme } from '../../ui';
+import { Badge, Button, Card, Empty, Field, H1, H2, Note, Said, P, Pressy, Screen, success, useTheme } from '../../ui';
 import { radius, space, type } from '../../theme';
 import { Check, Chips } from '../account/controls';
 import { Ready } from '../../ready';
@@ -75,7 +76,7 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
       <View style={{ gap: space.s }}>
         <Button kind="quiet" title={d.words.statement} onPress={() => go(`/my-statement/${token}`)} />
         <Button kind="quiet" title="Turn on alerts for new routes" onPress={async () => setAlerts(await routeAlerts(token))} />
-        {alerts ? <Note kind={alerts.ok ? 'ok' : 'bad'}>{alerts.message}</Note> : null}
+        {alerts ? <Said ok={alerts.ok}>{alerts.message}</Said> : null}
       </View>) }
   ];
   return <PullPage rows={rows} loading={!d} err={err ? err.text : null} onRefresh={async () => { await reload(); await flush(); }} onTryAgain={reload} />;
@@ -106,6 +107,7 @@ function RouteCard({ r, d, token, open, onOpen, step, added, waits, onDrop }: { 
           {r.back_reason ? <Note kind="warn">{`Please fix: ${r.back_reason}`}</Note> : null}
           {r.instructions ? <P>{r.instructions}</P> : null}
           {r.streets ? <Fold title="Streets" start={!live}><P>{r.streets}</P></Fold> : null}
+          {r.status !== 'approved' && r.status !== 'finished' ? <Button kind="quiet" title="Directions" onPress={() => { const to = directionsTo(`${r.hood}, ${r.area}, Ontario`); Linking.openURL(mapsLink(to, Platform.OS) ?? to).catch(() => undefined); }} /> : null}
           {r.map ? <MapButton token={token} id={r.id} type={r.map} /> : null}
           {r.status === 'offered' || r.status === 'accepted' ? (
             <>

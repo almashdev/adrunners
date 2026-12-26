@@ -249,6 +249,8 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 2. The widget shows the next run and what waits for your role: late routes, new slot requests, approvals or To dos. For Admins and Operations a mark in the corner counts the late routes. Tap a line to open it. On an iPhone, hold the widget, tap Edit Widget and pick **Runs** or **Waiting for you** under Show.
 3. A distributor's widget shows their routes. While a route is open, a card with a clock stands on their Lock Screen and in the Dynamic Island until the route is finished.
 4. Hold the AdRunners icon to go straight to the pages of your role.
+5. In the app, press **Speak instead of typing** under a long box, or **Fill by voice** on a long form. Read the words before you save. Staff pages need a signal: they are never kept on the phone.
+6. A distributor's route has a **Directions** button. It opens the phone's own maps at the neighbourhood.
 
 > Good to know: A Lock Screen is public. The widget and the card show request numbers, counts and days, never a name, an address or an amount.
 

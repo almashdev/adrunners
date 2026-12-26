@@ -3,9 +3,11 @@ import { Clipboard, Linking, ScrollView, Text, View } from 'react-native';
 import type { Act, Block, Field as F, Tone } from '@almash/kit/native-app/view';
 import { isPicked, sizeText } from '@almash/kit/native-app/files-logic';
 import { pickFile } from '@almash/kit/native-app/files';
+import type { VoiceField } from '@almash/kit/dictation/spoken';
+import { FormVoice } from '@almash/kit/native-app/voice-slot';
 import { VisitorMap } from '@almash/kit/native-app/VisitorMap';
 import { drawMarketing } from '@almash/kit/native-app/Marketing';
-import { Badge, Button, Card, Chip, Empty, Eyebrow, Field, Fold, Grid, Group, H1, H2, H3, Icon, IconDot, KV, Note, P, Photo, Reveal, Row, Small, Stat, SwitchRow, useTheme, useWide, type Kind } from '../ui';
+import { Badge, Button, Card, Chip, Empty, Eyebrow, Field, Fold, Grid, Group, H1, H2, H3, Icon, IconDot, KV, Note, Said, P, Photo, Reveal, Row, Small, Stat, SwitchRow, useTheme, useWide, type Kind } from '../ui';
 import { Choice, DateField } from '../pick';
 import { Tiles } from '../layout';
 import { iconOf, pathIcon } from '../icon-names';
@@ -65,9 +67,10 @@ function Form({ b, run, busy }: { b: Extract<Block, { t: 'form' }>; run: Run; bu
   };
   return (
     <Card>
+      <FormVoice fields={b.fields as readonly VoiceField[]} values={v} onFill={(got) => setV((o) => ({ ...o, ...got }))} />
       {b.fields.map(one)}
       {tried && missing.length ? <Note kind="warn">{`Still needed: ${missing.join(', ')}.`}</Note> : null}
-      {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
+      {msg ? <Said ok={msg.ok}>{msg.text}</Said> : null}
       <Button title={b.submit.label} kind={b.submit.kind === 'danger' ? 'danger' : 'primary'} onPress={send} busy={busy} />
     </Card>
   );

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { FilePicks } from '../../../FilePicks';
 import { radius, space } from '../../../theme';
-import { Button, Note, P, Pressy, useTheme } from '../../../ui';
+import { Button, Note, Said, P, Pressy, useTheme } from '../../../ui';
 import { when } from '../words';
 import { FILES } from './api';
 import { headers, openStaffFile, staffSource, uploadFile } from './native';
@@ -25,7 +25,7 @@ export function RunPhotos({ runId, photos, reload }: { runId: string; photos: Ru
     <Panel title={`Delivery photos: ${photos.have}`}>
       {photos.missing > 0 ? <Note kind="warn">{`${photos.missing} delivery ${photos.missing === 1 ? 'photo is' : 'photos are'} missing. Ask the distributor for them.`}</Note> : <P quiet>A route brings its own photos. Add photos here for doors that have no route.</P>}
       {photos.max > photos.have ? <FilePicks group={`run-photo:${runId}`} sender="runPhoto" args={{ run_id: runId }} mb={15} most={photos.max - photos.have} check={photoProblem} done="Photos added." onDone={reload} /> : null}
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <Said ok={said.ok}>{said.m}</Said> : null}
       {photos.list.length ? <P quiet>The advertisers see only the photos you pick. Nothing is blurred: do not pick one where a house number, a face or a licence plate can be read.</P> : null}
       {photos.list.map((p) => (
         <View key={p.id} style={{ gap: space.xs }}>
