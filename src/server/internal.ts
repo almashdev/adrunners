@@ -1,5 +1,6 @@
 import 'server-only';
 import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, createInternalHandler, parseApprovalAction, parseDoorCall, healthPayload, MAX_NOTE_CHARS, MemoryIdempotency, once, REQUIRED_ACTIONS, type Route, type RouteContext } from '@almash/kit/internal';
+import { textStopsRoute } from '@almash/kit/comms';
 import { env, SLUG } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
 import { rpc, Refusal } from './db';
@@ -73,6 +74,8 @@ const routes: Record<string, Route> = {
     return { data: days };
   } },
   // The hub forwards each call and text of the shared line that belongs to a number this business knows.
+  // the whole list of numbers on STOP from the shared line: their marketing email stops too (0141, almash REQ-132)
+  'POST /comms/stops': textStopsRoute((numbers) => rpc('text_stops_set', { p_numbers: numbers })),
   'POST /comms/events': { async handle(ctx) {
     const b = ctx.body as { events?: unknown } | null;
     const events = Array.isArray(b?.events) ? b.events.slice(0, 50) : null;

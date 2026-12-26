@@ -1,5 +1,5 @@
--- 0140 (almash REQ-132): a text STOP to the shared line also stops marketing email of AdRunners. Kit 0.95.0.
--- Change record: docs/changes/0140_text_stop.md. Test: db/tests/99_zz_text_stop.sql.
+-- 0141 (almash REQ-132): a text STOP to the shared line also stops marketing email of AdRunners. Kit 0.95.0.
+-- Change record: docs/changes/0141_text_stop.md. Test: db/tests/99_zz_text_stop.sql.
 
 -- every number we hold for an address: advertisers, enquiries, the waitlist, chats, the game, consent and our partners
 create function app.text_stop_phones(p_email text) returns setof text
@@ -158,4 +158,4 @@ select pg_temp.patch_fn('app.notification_outbox_guard()'::regprocedure, $o$app.
   $n$app.email_may_send(new.to_address, case when new.code in ('advertiser_birthday_credit', 'advertiser_game_code_reminder', 'advertiser_promo_last_day', 'advertiser_continue_request')
     then 'marketing' else new.category end)$n$);
 
-update app.schema_marker set version = 140, applied_at = now();
+update app.schema_marker set version = 141, applied_at = now();
