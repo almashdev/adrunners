@@ -9,6 +9,14 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sales: a form a visitor started and did not send is now a lead, Unfinished form. Reach out once and offer to finish it with them.',
       'Admins: Agents lists what each agent changed, with Undo.'
     ] },
+  { release: 'p2026-12-26-lists', date: '2026-12-26', summary: 'Find, filter and sort every list, and see what is late or not paid on Overview.',
+    items: [
+      'A list with 8 rows or more has a box to find a row. Tables also have filters and the order. The site remembers your order on every device.',
+      'A long list opens with 50 rows. The line below them shows the rest.',
+      'Operations: Overview counts late runs, routes and print orders. Press a number to open them.',
+      'Finance: Overview counts slots that are not paid and overdue bills, with the amount.',
+      'Each page says less at the top. The details are in the Guide.'
+    ] },
   { release: 'p2026-12-26-app-voice', date: '2026-12-26', summary: 'Say it instead of typing it, and advertisers open their slots with no signal in the app.',
     items: [
       'In the app, press Speak instead of typing under a long box, or Fill by voice on a long form. Read the words before you save. This needs the next version from the store.',

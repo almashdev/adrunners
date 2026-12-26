@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { BestRow, StaffResults } from '@/features/results/model'
 import { Live } from '@/features/staff/Live'
-import { Badge, day, Empty, Panel, Table, td, Title } from '@/features/staff/ui'
+import { Badge, day, Empty, Panel, Records, Table, td, Title } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 /** One ranked list: a thin bar in the brand colour, the number beside it. */
@@ -20,7 +20,7 @@ export default async function StaffResultsPage() {
     <>
       <Live topics={['bookings']} />
       <Title sub="What each door hanger did, over the last 12 months.">Results</Title>
-      {r.checks.length > 0 && <div className="mb-5" data-testid="page-checks"><Panel title="Campaign pages to check"><ul className="divide-y divide-border">{r.checks.map((c) => <li key={c.id}><Link href={`/staff/bookings/${c.id}#results`} className="flex min-h-[44px] items-center justify-between gap-3 text-sm font-semibold text-brand-dark"><span className="underline underline-offset-2">{c.business}</span><span className="text-mid">{c.number}</span></Link></li>)}</ul></Panel></div>}
+      {r.checks.length > 0 && <div className="mb-5" data-testid="page-checks"><Panel title="Campaign pages to check"><Records id="page-checks" className="divide-y divide-border">{r.checks.map((c) => <li key={c.id}><Link href={`/staff/bookings/${c.id}#results`} className="flex min-h-[44px] items-center justify-between gap-3 text-sm font-semibold text-brand-dark"><span className="underline underline-offset-2">{c.business}</span><span className="text-mid">{c.number}</span></Link></li>)}</Records></Panel></div>}
       <div className="mb-5 grid gap-5 md:grid-cols-2"><Panel title="Best areas, scans per 1,000 doors"><Best rows={r.areas} min={r.min} /></Panel><Panel title="Best industries, scans per 1,000 doors"><Best rows={r.industries} min={r.min} /></Panel></div>
       {r.rows.length === 0 ? <Empty>No paid slots yet.</Empty> : (
         <Table label="Results per slot" head={['Slot', 'Business', 'Area', 'Run', 'Scans', 'Visitors', 'Enquiries', 'Calls', 'QR leads to']}>

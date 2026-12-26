@@ -5,7 +5,7 @@ import { sbtn, sbtn2, sinput } from '@/features/staff/styles'
 import { heatWord } from '@/features/staff/desk-view'
 import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
-import { Badge, Empty, STATUS_WORD, Title, when } from '@/features/staff/ui'
+import { Badge, Empty, Records, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 import { CallButton } from '@/features/staff/CallButton'
 import { callResult, emailLead } from '@/server/actions/staff'
@@ -36,7 +36,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
     <li key={l.id} id={`lead-${l.id}`} data-testid="lead-row" className="scroll-mt-20 rounded-xl border border-border bg-white p-4 target:border-brand-dark">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0"><p className="font-display text-lg font-bold text-black">{l.business_name ?? l.name ?? l.email ?? 'A visitor'}</p><p className="text-sm text-mid">{[l.business_name ? l.name : null, KIND[l.kind] ?? l.kind, when(l.created_at)].filter(Boolean).join(', ')}</p></div>
-        <p className="flex items-center gap-2">{l.heat > 0 && <Heat score={l.heat} />}<Badge status={l.status} /></p>
+        <p className="flex items-center gap-2">{l.heat > 0 && Heat({ score: l.heat })}<Badge status={l.status} /></p>
       </div>
       {l.why.length > 0 && <p className="mt-1 text-sm font-semibold text-black" data-testid="lead-why">{l.why.join(', ')}</p>}
       {nextLine(l) && <p className="mt-1 text-sm font-semibold text-black">{nextLine(l)}</p>}
@@ -69,9 +69,9 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       {views}
       {q.call === 'no' && <p role="alert" className="mb-4 text-sm font-semibold text-red-700">The call result was not saved. The lead may have changed: look at its status, then try again.</p>}
       {rows.length > 0 && <ExportLink kind="leads" role={staff.role} />}
-      {rows.length === 0 ? <Empty>No leads yet. Every form on the site lands here. See where people are under <Link href="/staff/visitors" className="font-semibold text-brand-dark underline underline-offset-2">Visitors</Link>.</Empty>
-        : open.length === 0 ? <Empty>Every lead has an outcome. New ones land here on their own.</Empty> : <ul className="space-y-3">{open.map(card)}</ul>}
-      {closed.length > 0 && <details className="mt-6"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-black">Closed or booked ({closed.length})</summary><ul className="mt-2 space-y-3">{closed.map(card)}</ul></details>}
+      {rows.length === 0 ? <Empty>No leads yet. See where people are under <Link href="/staff/visitors" className="font-semibold text-brand-dark underline underline-offset-2">Visitors</Link>.</Empty>
+        : open.length === 0 ? <Empty>Every lead has an outcome. New ones land here on their own.</Empty> : <Records id="leads" className="space-y-3">{open.map(card)}</Records>}
+      {closed.length > 0 && <details className="mt-6"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-black">Closed or booked ({closed.length})</summary><Records id="leads-closed" className="mt-2 space-y-3">{closed.map(card)}</Records></details>}
     </>
   )
 }

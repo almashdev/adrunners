@@ -16,7 +16,7 @@ export default async function Documents() {
   return (
     <>
       <Live topics={['sign_docs']} />
-      <Title sub="Send a PDF to one person to fill in and sign. Both sides get the signed copy with its certificate.">Documents to sign</Title>
+      <Title sub="Send a PDF to one person to fill in and sign. Both sides get the signed copy.">Documents to sign</Title>
       <div className="space-y-6">
         <Panel title="Send a new document"><UploadDoc find={FIND[staff.role]!} /></Panel>
         {rows.length === 0 ? <Empty>No documents yet. Upload a PDF above to send the first one.</Empty> : (

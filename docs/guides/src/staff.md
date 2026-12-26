@@ -11,9 +11,10 @@ sort: 1
 1. Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.
 2. You land on **Overview**. **Do this next** lists what needs a person, most urgent first, and each row opens the exact place. Below it are the coming runs with how full they are, and the last 30 days beside the 30 before.
 3. The menu has up to seven groups: **Today**, **Sales**, **Runs**, **Money**, **Growth**, **Records** and **Settings**. Press a group to see its pages. A number shows what waits. On a phone, press **Menu**. You see the pages your role may open.
-4. Press **Search** (or the / key) and type a booking number, a business, a person, an area or a page.
-5. **Download leads (CSV)**, **Download advertisers (CSV)** and **Download slot requests (CSV)** save the whole list as a file for a spreadsheet. Finance also gets **Download payments (CSV)** on Accounting and **Download fees (CSV)** on the evidence page. Each download is logged. You see the ones your role may use.
-6. Press **Sign out** (at the top on a computer, at the foot on a phone) when you finish on a shared computer.
+4. **Late or not paid** stands at the top of Overview when something is late. Operations see **Runs late**, **Routes late** and **Print orders late**. Finance see **Slots not paid** and **Bills overdue**, with the amount. Admins see all five. Press a number to open that list.
+5. Press **Search** (or the / key) and type a booking number, a business, a person, an area or a page.
+6. **Download leads (CSV)**, **Download advertisers (CSV)** and **Download slot requests (CSV)** save the whole list as a file for a spreadsheet. Finance also gets **Download payments (CSV)** on Accounting and **Download fees (CSV)** on the evidence page. Each download is logged. You see the ones your role may use.
+7. Press **Sign out** (at the top on a computer, at the foot on a phone) when you finish on a shared computer.
 
 | Role | Mostly works in |
 | --- | --- |
@@ -21,6 +22,14 @@ sort: 1
 | Operations | Runs, Routes, Print orders, Distributors, Slot requests |
 | Finance | Accounting, Bills to pay, Reconciliation, Approvals |
 | Admin | Everything, plus Settings |
+
+## Find, filter and sort a list {#lists}
+> blurb: Get to the right row.
+
+1. A list with 8 rows or more has a bar above it. Type a few words in **Find in this list**. A table also has filters, such as **Status**.
+2. In a table, choose the order in the last box. The site remembers your order for that list, on every device.
+3. **Show all** takes the words and the filters away. A long list opens with 50 rows, and the line below them shows the rest.
+4. The bar looks in the rows that are loaded. To look in everything, use **Search** at the top, or the search on **Advertisers**.
 
 ## Answer a slot request {#slot-requests}
 > blurb: From a request on the site to a booked slot.
@@ -315,7 +324,7 @@ An agent works in one staff role: Sales, Operations or Finance. It answers a liv
 ## Run the runs (Operations) {#runs}
 > blurb: One shared run per area per month.
 
-1. Open **Runs**. The **Calendar** shows six months by area; **List** shows cards. The bar is how full each run is. Filter by area, by open slots or by **Proofs to finish**.
+1. Open **Runs**. The **Calendar** shows six months by area; **List** shows cards. The bar is how full each run is. Filter by area, by open slots, by **Proofs to finish** or by **Late**: the day is over, a slot is booked and the run has not gone out.
 2. Open a run. The box at the top says the one next step. **Slots** lists each business with its artwork, and **Industries still open** says who can still be offered a slot.
 3. **Add a run** puts in a date. The site warns when the area already has a run that month.
 4. Under **Date and notes**, **Move the run** changes the date and **Skip the run** takes the date off the website. Businesses on a skipped run move to another run of the area, all of them or none. Each one gets an email with the new date.
