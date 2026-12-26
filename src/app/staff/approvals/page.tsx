@@ -18,7 +18,7 @@ export default async function Approvals() {
   return (
     <>
       <Live topics={['bookings']} />
-      <Title sub="What advertisers asked to change, and refunds that another Admin must approve.">Approvals</Title>
+      <Title sub="What advertisers asked to change, and refunds above the Finance limit, for another Admin.">Approvals</Title>
       <div className="space-y-5">
         <Panel title="Changes asked by advertisers">
           {changes.length === 0 ? <p className="text-sm text-mid">Nothing is waiting. New requests appear here on their own.</p> : (
