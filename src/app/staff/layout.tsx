@@ -14,6 +14,9 @@ import { door, requireStaff, ROLE_LABEL } from '@/server/staff'
 import { WhatsNew } from '@/features/whats-new/WhatsNew'
 import { TermsPopup, type TermsPending } from '@/features/choices/Popups'
 import { PageSeen } from '@almash/kit/alerts/seen'
+import { SortPrefs } from '@almash/kit/list/tools'
+import '@almash/kit/list/list.css'
+import { sortsOf } from '@/server/list-sorts'
 import { alertsSeen } from '@/server/actions/alerts-seen'
 import { Shell } from '@/features/staff/Shell'
 import { FileTray } from '@/features/uploads/Trays'
@@ -35,8 +38,8 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   // the academy gate (off unless an Admin turns it on): until their path is passed, only the academy and the guide open
   if (!gateAllows(path, LEARN) && (await learn.gate(staff.id).catch(() => null))?.blocked) redirect(LEARN.academy)
   // what waits behind each page; a failed read leaves the menu without numbers
-  const counts = await door<Record<string, number>>(staff, 'staff_read', 'nav_counts').catch(() => ({} as Record<string, number>))
-  const terms = await door<TermsPending | null>(staff, 'staff_read', 'terms_pending').catch(() => null)
+  const [counts, terms, sorts] = await Promise.all([door<Record<string, number>>(staff, 'staff_read', 'nav_counts').catch(() => ({} as Record<string, number>)),
+    door<TermsPending | null>(staff, 'staff_read', 'terms_pending').catch(() => null), sortsOf(staff.id)])
   const publicKey = webPushKeys()?.publicKey
   return (
     <Shell groups={groupsFor(staff.role, counts)} roleLabel={ROLE_LABEL[staff.role]} tools={<>
@@ -48,7 +51,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       <Suspense><PageSeen seen={alertsSeen} unread={counts['/staff/alerts'] ?? 0} /></Suspense>
       <TermsPopup terms={terms} />
       {publicKey && <AlertsStopped as="staff" publicKey={publicKey} />}
-      {children}
+      <SortPrefs saved={sorts}>{children}</SortPrefs>
       <FileTray as="staff" user={staff.id} />
       <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
       <CallerPopup canWrite={staff.role !== 'finance'} />

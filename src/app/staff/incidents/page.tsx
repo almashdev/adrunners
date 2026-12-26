@@ -22,7 +22,7 @@ export default async function Incidents() {
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="Newest first">
           {d.rows.length === 0 ? <Empty>No incidents recorded.</Empty> : (
-            <Table head={['When', 'What', 'Request', 'Said', 'State']} label="Incidents">
+            <Table head={['When', 'What', 'Request', 'Said', 'State']} label="Incidents" list={{ filters: ['What'] }}>
               {d.rows.map((i) => (
                 <tr key={i.id} data-testid="incident-row" className="border-t border-border">
                   <td className={td}>{when(i.created_at)}<span className="block text-xs text-mid">{i.reporter}</span></td>

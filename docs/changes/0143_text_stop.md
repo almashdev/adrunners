@@ -1,4 +1,4 @@
-# 0141: a text STOP also stops marketing email (almash REQ-132)
+# 0143: a text STOP also stops marketing email (almash REQ-132)
 
 SQL from kit 0.95.0 (`sql/text-stop.sql.tmpl`). Test: `db/tests/99_zz_text_stop.sql`.
 

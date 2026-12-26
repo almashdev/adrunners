@@ -1,5 +1,16 @@
 [
   {
+    "id": "r58-lists",
+    "title": "December 26, 2026: lists you can find things in",
+    "date": "2026-12-26",
+    "summary": "Staff find any row in seconds, and Overview says what is late and what is not paid.",
+    "points": [
+      "Lists: every staff list with 8 rows or more can be searched. Tables also have filters and an order, kept for each person.",
+      "Overview: late runs, routes and print orders for Operations, unpaid slots and overdue bills for Finance. Each number opens its list.",
+      "Calm pages: each page says less at the top. The details are in the Guide."
+    ]
+  },
+  {
     "id": "r58-greetings",
     "title": "December 25, 2026: a greeting on every holiday",
     "date": "2026-12-25",

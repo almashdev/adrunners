@@ -74,7 +74,7 @@ const routes: Record<string, Route> = {
     return { data: days };
   } },
   // The hub forwards each call and text of the shared line that belongs to a number this business knows.
-  // the whole list of numbers on STOP from the shared line: their marketing email stops too (0141, almash REQ-132)
+  // the whole list of numbers on STOP from the shared line: their marketing email stops too (0143, almash REQ-132)
   'POST /comms/stops': textStopsRoute((numbers) => rpc('text_stops_set', { p_numbers: numbers })),
   'POST /comms/events': { async handle(ctx) {
     const b = ctx.body as { events?: unknown } | null;

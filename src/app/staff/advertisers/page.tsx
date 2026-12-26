@@ -11,11 +11,11 @@ export default async function Advertisers({ searchParams }: { searchParams: Prom
   const rows = await door<Row[]>(staff, 'staff_read', 'advertisers', { q })
   return (
     <>
-      <Title sub="Open an advertiser to see their account the way they see it (read only), or merge a duplicate (Admin).">Advertisers</Title>
+      <Title sub="See an account the way they see it, or merge a duplicate (Admin).">Advertisers</Title>
       <form method="get" className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Business, name or email" aria-label="Search advertisers" className="min-h-[40px] w-full max-w-sm rounded-lg border border-mid/50 bg-white px-3 text-base" /><button className="inline-flex min-h-[40px] items-center rounded-lg bg-brand-dark px-4 text-sm font-semibold text-white">Search</button></form>
       {rows.length > 0 && <ExportLink kind="advertisers" role={staff.role} />}
       {rows.length === 0 ? <Empty>No advertisers match. <Link href="/staff/advertisers" className="font-semibold text-brand-dark underline underline-offset-2">Show all</Link>, or try a part of the name.</Empty> : (
-        <Table head={['Business', 'Contact', 'Slot requests', 'Account', 'Since']}>
+        <Table head={['Business', 'Contact', 'Slot requests', 'Account', 'Since']} label="Advertisers" list={{ find: false, filters: ['Account'] }}>
           {rows.map((a) => (
             <tr key={a.id} data-testid="advertiser-row">
               <td className={td}><Link className="font-semibold underline" href={`/staff/advertisers/${a.id}`}>{a.business_name ?? a.contact_name ?? a.email ?? 'Closed account'}</Link></td>

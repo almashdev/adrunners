@@ -61,6 +61,7 @@ describe('runs', () => {
     expect(openProofs(run({ booked: 3, ready: 1 }))).toBe(2);
     const all = [run(), run({ id: 'f', booked: 8, ready: 8 }), run({ id: 'p', area_id: 'b', booked: 2 })];
     expect(filterRuns(all, { show: 'full' }).map((r) => r.id)).toEqual(['f']);
+    expect(filterRuns([...all, run({ id: 'late', late: true })], { show: 'late' }).map((r) => r.id)).toEqual(['late']);
     expect(filterRuns(all, { show: 'proofs' }).map((r) => r.id)).toEqual(['p']);
     expect(filterRuns(all, { area: 'a', show: 'open' }).map((r) => r.id)).toEqual(['r']);
     expect(monthsFrom('2026-11', 3)).toEqual(['2026-11', '2026-12', '2027-01']);
@@ -123,7 +124,7 @@ describe('the desk', () => {
   });
   it('gives the app the same words and an address it can open', async () => {
     expect(appUrl('/staff/leads#lead-abc')).toBe('/staff/leads?id=abc');
-    const d = deskView({ more: 0, runs: [], numbers: [], next: [{ kind: 'request', title: 'Answer AR-1', detail: 'Oakville', url: '/staff/bookings/1', at: '2026-12-10T11:00:00Z', due: null, late: false, more: 2 }] }, Date.parse('2026-12-10T12:00:00Z'));
+    const d = deskView({ late: [], more: 0, runs: [], numbers: [], next: [{ kind: 'request', title: 'Answer AR-1', detail: 'Oakville', url: '/staff/bookings/1', at: '2026-12-10T11:00:00Z', due: null, late: false, more: 2 }] }, Date.parse('2026-12-10T12:00:00Z'));
     expect(d.next[0]).toMatchObject({ note: 'Waiting 1 hour. Oakville', more_label: '2 more like this in Slot requests', more_url: '/staff/bookings?status=requested' });
     const card = async () => rateCard(site);
     expect(await staffView('booking', booking(), card)).toMatchObject({ next_step: { tab: 'money' }, suggested: { basis: '2,500 doors in Oakville, delivery only' } });
