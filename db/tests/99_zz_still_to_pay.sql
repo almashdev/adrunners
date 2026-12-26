@@ -1,5 +1,7 @@
 -- What the advertiser still owes (0136, REQ-112): one list, a price that changes after booking, quiet changes, a fresh quote.
 select test.suite('99_zz_still_to_pay');
+-- the limit on what staff take off alone has its own test (price_guard)
+update app.setting set value = '100' where key = 'price_drop_max_pct';
 update app.manual_payment_limit set max_cents = 2000000 where role in ('finance', 'admin');
 select test.mk_staff('ow_adm', 'admin'), test.mk_staff('ow_ad2', 'admin'), test.mk_staff('ow_fin', 'finance'), test.mk_staff('ow_sal', 'sales');
 update app.setting set value = 'false' where key = 'terms_esign';
@@ -442,3 +444,4 @@ select test.ok('the To do asks for what the form takes', pg_temp.todo('s1', 'can
 select test.eq('a refund and a change request lock the slot first', (select count(*) from pg_proc p where p.pronamespace = 'app'::regnamespace and p.proname in ('refund_decide', 'change_ask_decide')
   and position('from app.slot_booking where id = (select booking_id' in p.prosrc) between 1 and position('select * into a from' in p.prosrc)), 2::bigint);
 update app.setting set value = 'true' where key = 'terms_esign';
+update app.setting set value = '30' where key = 'price_drop_max_pct';
