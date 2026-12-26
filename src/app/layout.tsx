@@ -3,8 +3,10 @@ import localFont from 'next/font/local'
 import { ORIGIN } from '@/lib/seo'
 import './globals.css'
 import '@almash/kit/ui/button-motion.css'
+import '@almash/kit/select/select.css'
 import '@almash/kit/ui/pill.css'
 import { ButtonMotion } from '@almash/kit/ui/button-motion'
+import { SelectSearch } from '@almash/kit/select'
 import { KeepPlace } from '@almash/kit/ui/keep-place'
 import { StaleGuard } from '@almash/kit/client-error/StaleGuard'
 import { DomGuard } from '@/lib/client-error/DomGuard'
@@ -27,7 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-CA">
       <head><DomGuard /></head>
-      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}><StaleGuard /><ButtonMotion />{children}<KeepPlace /></body>
+      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}><StaleGuard /><ButtonMotion /><SelectSearch />{children}<KeepPlace /></body>
     </html>
   )
 }

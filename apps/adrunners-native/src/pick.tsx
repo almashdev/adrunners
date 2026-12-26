@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { fit } from '@almash/kit/select/match';
 import { addMonth, iso, MONTHS, readDate, shortDate, today, weeks } from './dates';
 import { Button, Chip, Icon, IconButton, Pressy, Row, SearchField, Sheet, useTheme, type IconName } from './ui';
 import { font, radius, space, type } from './theme';
@@ -32,14 +33,13 @@ export function Choice<T extends string>({ options, value, onChange, label, disa
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{options.map((o) => <Chip key={o.id} role="radio" label={o.label} on={value === o.id} disabled={disabled || o.off} onPress={() => onChange(o.id)} />)}</View>
     </View>
   );
-  const n = q.trim().toLowerCase();
-  const list = options.filter((o) => !n || o.label.toLowerCase().includes(n));
+  const list = fit(options, q, (o) => o.label);
   const close = () => { setOpen(false); setQ(''); };
   return (
     <>
       <Face label={label} shown={options.find((o) => o.id === value)?.label ?? ''} placeholder="Choose" icon="chevron-down" disabled={disabled} onPress={() => setOpen(true)} />
       <Sheet open={open} onClose={close} title={label}>
-        {options.length > 10 ? <SearchField value={q} onChange={setQ} /> : null}
+        {options.length > 5 ? <SearchField value={q} onChange={setQ} /> : null}
         <View>{list.map((o, i) => <Row key={o.id} title={o.label} detail={o.off ? 'Not open' : o.detail} last={i === list.length - 1} badge={o.id === value ? <Icon name="check" size={20} color={c.ink} stroke={2.6} /> : undefined} onPress={o.off ? undefined : () => { onChange(o.id); close(); }} />)}</View>
         {list.length ? null : <Text style={{ color: c.text2, fontSize: type.body }}>Nothing matches.</Text>}
       </Sheet>
