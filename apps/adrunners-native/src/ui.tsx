@@ -1,8 +1,8 @@
 // The app's design system: every screen takes its parts from here and nowhere else (no one-off buttons or inputs). It keeps the names
 // of the kit's component set (@almash/kit/native-app/ui), drawn in AdRunners' look: the site's heading face, cream ground, white
 // cards with a hairline, logo blue, lucide icons. Theme, press timing and reduced motion are the kit's. How to use it: README.md.
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Animated, Easing, FlatList, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type HostInstance, type ScrollViewInstance, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import { ActivityIndicator, Animated, Easing, FlatList, Image, Keyboard, KeyboardAvoidingView, LayoutAnimation, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type HostInstance, type KeyboardEvent, type ScrollViewInstance, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@almash/kit/native-app/theme';
@@ -110,7 +110,7 @@ export function Field({ label, error, hint, style, secureTextEntry, multiline, s
 export function SearchField({ value, onChange, label = 'Search', onSubmit, autoFocus }: { value: string; onChange: (v: string) => void; label?: string; onSubmit?: () => void; autoFocus?: boolean }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: HIT, paddingLeft: space.m, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: HIT, paddingLeft: space.m, paddingRight: value ? 0 : space.m, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
       <Icon name="search" size={18} color={c.text2} />
       <TextInput value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={c.text2} accessibilityLabel={label} returnKeyType="search" onSubmitEditing={onSubmit} autoCapitalize="none" autoCorrect={false} autoFocus={autoFocus} maxLength={120} style={{ flex: 1, minWidth: 0, minHeight: HIT, fontSize: type.input, color: c.text, ...noOutline }} />
       {value ? <IconButton icon="x" label="Clear the search" color={c.text2} onPress={() => onChange('')} /> : null}
@@ -158,11 +158,24 @@ export function Chip({ label, on, onPress, disabled, role = 'button', icon }: { 
 }
 
 /** Lifts what is inside above the keyboard on Android (iOS scroll views do it themselves, but not what stands under them: `all`). Knows where it starts on the screen, so a header above it does not matter. */
-export function KeyboardSafe({ children, all = false }: { children: ReactNode; all?: boolean }) {
-  const box = useRef<HostInstance>(null);
-  const [top, setTop] = useState(0);
+export function KeyboardSafe({ children, all = false, under = 0 }: { children: ReactNode; all?: boolean; /** empty space at the foot that may go behind the keyboard: the home bar's */ under?: number }) {
+  const box = useRef<HostInstance>(null), keys = useRef<KeyboardEvent | null>(null);
+  const [up, setUp] = useState(0);
   const on = all || Platform.OS === 'android';
-  return <View ref={box} style={{ flex: 1 }} onLayout={() => box.current?.measureInWindow?.((_x, y) => { if (Number.isFinite(y)) setTop(Math.max(0, y)); })}><KeyboardAvoidingView enabled={on} behavior="padding" keyboardVerticalOffset={top} style={{ flex: 1 }}>{children}</KeyboardAvoidingView></View>;
+  // where the page ends is asked while the keyboard comes: on an iPad it is not yet known when the page is laid out
+  const fit = useCallback(() => {
+    const k = keys.current;
+    if (!k?.endCoordinates.height) { setUp(0); return; }
+    box.current?.measureInWindow((_x, y, _w, h) => { if (keys.current === k && Number.isFinite(y + h)) setUp(Math.max(0, Math.round(y + h - k.endCoordinates.screenY - under))); });
+  }, [under]);
+  useEffect(() => {
+    if (!on) return;
+    const came = (e: KeyboardEvent) => { keys.current = e; if (Platform.OS === 'ios' && e.duration) LayoutAnimation.configureNext({ duration: e.duration, update: { duration: e.duration, type: 'keyboard' } }); fit(); };
+    const left = () => { keys.current = null; setUp(0); };
+    const s = Platform.OS === 'ios' ? [Keyboard.addListener('keyboardWillShow', came), Keyboard.addListener('keyboardDidShow', came), Keyboard.addListener('keyboardWillHide', left)] : [Keyboard.addListener('keyboardDidShow', came), Keyboard.addListener('keyboardDidHide', left)];
+    return () => s.forEach((x) => x.remove());
+  }, [on, fit]);
+  return <View ref={box} style={{ flex: 1 }} onLayout={fit}><View style={{ flex: 1, paddingBottom: on ? up : 0 }}>{children}</View></View>;
 }
 /** The sides and foot a full screen keeps clear of the notch and the home bar. */
 export function useSides() {
@@ -183,7 +196,7 @@ export function Screen({ children, scroll = true, pad = true, onRefresh, refresh
   if (!scroll) return <View style={sides}><View style={[inner, { flex: 1, paddingBottom: 0 }]}>{children}</View></View>;
   const pull = onRefresh ? async () => { setBusy(true); try { await onRefresh(); } finally { setBusy(false); } } : undefined;
   return (
-    <KeyboardSafe all={!!foot}><View style={sides}>
+    <KeyboardSafe all={!!foot} under={foot ? side.bottom : 0}><View style={sides}>
       <ScrollView ref={(x) => { box.current = x; if (typeof scrollRef === 'function') scrollRef(x); else if (scrollRef) scrollRef.current = x; }} {...keep} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets={!foot}
         contentContainerStyle={{ paddingBottom: space.xl + (foot ? 0 : side.bottom) }} refreshControl={pull ? <RefreshControl refreshing={refreshing ?? busy} onRefresh={pull} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} /> : undefined}>
         <View style={inner}>{children}</View>

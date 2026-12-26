@@ -16,15 +16,22 @@ const [what, base] = process.argv.slice(2);
 // without these pages every later picture says "You are offline", so a fault here is a fault of the run and the pages stay up
 process.on('uncaughtException', (e) => { console.log(`::error::the saved pages: ${e.message}`); if (what !== 'serve') process.exit(1); });
 const save = (out) => writeFileSync(SAVED, `{\n${Object.keys(out).sort().map((k) => `${JSON.stringify(k)}: ${JSON.stringify(out[k])}`).join(',\n')}\n}\n`);
+const KIT = /#(kit-v[\d.]+)$/.exec(JSON.parse(readFileSync(file('package.json'), 'utf8')).dependencies['@almash/kit'])[1];
+const mapFile = async (name) => {
+  try { return readFileSync(file(`node_modules/@almash/kit/assets/live-map/${decodeURIComponent(name)}`)); } catch { /* not installed here */ }
+  const r = await fetch(`https://raw.githubusercontent.com/almashdev/almash/${KIT}/assets/live-map/${name}`).catch(() => null);
+  return r?.ok ? Buffer.from(await r.arrayBuffer()) : null;
+};
 const listen = (answer) => createServer(async (q, a) => {
   const parts = []; for await (const c of q) parts.push(c);
   const bytes = Buffer.concat(parts), body = bytes.toString();
   const key = q.url.replace(/^\/api\/m\/v1/, '') + (q.method === 'GET' ? '' : ` ${body}`);
-  // the live map's outlines and letters come from the site: here from the kit, as the site's build does
+  // the live map's outlines and letters come from the site: here from the kit. The Mac that takes the pictures has only this
+  // repository, so there they come from the kit's own repository, at the version this app names.
   const drawn = /^\/live-map\/([\w-]+(?:\/[\w%,.-]+)*\.(?:geojson|pbf))$/.exec(q.url.split('?')[0]);
   if (drawn) {
-    let found = null;   // read before the answer starts: the map asks for letters no file has
-    try { found = readFileSync(file(`node_modules/@almash/kit/assets/live-map/${decodeURIComponent(drawn[1])}`)); } catch { /* 404 */ }
+    const found = await mapFile(drawn[1]);
+    if (!found) console.log(`${/\.geojson$/.test(drawn[1]) ? '::error::' : ''}no map file: ${drawn[1]}`);
     a.writeHead(found ? 200 : 404).end(found ?? undefined);
     return;
   }
