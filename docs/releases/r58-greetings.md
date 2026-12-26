@@ -10,3 +10,4 @@ Investor update: Holiday greetings with a small discount code are built and wait
 - Remembrance Day and the National Day for Truth and Reconciliation have the words only.
 - An Admin changes the words, the gift and the days, or switches it off, on the Promo codes page.
 - Change record: `docs/changes/0138_holiday_greetings.md`.
+- Someone who texts STOP gets no marketing email either (0143).
