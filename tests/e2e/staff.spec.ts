@@ -8,6 +8,7 @@ const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/sta
 test.describe('staff portal', () => {
   for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {
     test(`every page as ${role}: renders, fits the screen, passes axe`, async ({ page }) => {
+      test.setTimeout(150_000);   // some 25 pages, each opened and read whole: more than one page's 45 seconds on a busy machine
       await staffSignIn(page, role);
       for (const path of [...PAGES, ...(role === 'admin' || role === 'sales' ? ['/staff/visitors'] : []), ...(role === 'admin' ? ['/staff/settings', '/staff/self-healing'] : [])]) {
         const res = await page.goto(path);
