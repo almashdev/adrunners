@@ -6,6 +6,7 @@ import { space, tint, type } from '../../../theme';
 import { StaffBadge } from '../StaffBadge';
 import { StaffGate } from '../StaffGate';
 import type { ChatRow, ChatThread } from './salesApi';
+import { replyReach, tasteLine } from '@almash/kit/src/chat/reply-path.ts';
 import { salesApi } from './salesSession';
 import { CHAT_FILTERS, CHAT_POLL_MS, CHAT_WORD, chatButtons } from './sales';
 import { Small } from './shared';
@@ -86,6 +87,7 @@ function Inbox() {
             <Small>{CHAT_WORD[thread.status] ?? thread.status}{thread.visitor_online ? ', on the site now' : ''}</Small>
             <P quiet>{[thread.email, thread.phone, thread.page].filter(Boolean).join(', ') || 'No contact yet'}</P>
             {thread.reason ? <P quiet>Handed over: {thread.reason}</P> : null}
+            {tasteLine(thread.tastes) ? <P>{tasteLine(thread.tastes)}</P> : null}
             <Pair>{chatButtons(thread.status).map(([a, label]) => <Button key={a} kind="quiet" title={label} busy={busy} onPress={() => act(a)} />)}</Pair>
             <View accessibilityRole="list" accessibilityLabel="Conversation" style={{ gap: space.s }}>
               {thread.messages.map((m) => {
@@ -98,6 +100,7 @@ function Inbox() {
               })}
               {thread.visitor_typing ? <Small>The visitor is typing...</Small> : null}
             </View>
+            {thread.status === 'closed' ? null : replyReach(thread).ok ? <Small>{replyReach(thread).text}</Small> : <Note kind="warn">{replyReach(thread).text}</Note>}
           </>)}
       </Screen>
   ) : <NothingOpen icon="message-circle" title="No chat open" body="Pick one from the list to read and answer it here." />;
