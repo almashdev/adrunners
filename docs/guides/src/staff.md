@@ -139,7 +139,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 1. Slots booked together share a campaign number. **Add to the campaign** on a booking adds another area or slot type as a new request in the same campaign.
 2. The quote you send is your price: type it in full. The site takes off the bundle saving, then the repeat advertiser saving or a promo code (the larger one), and adds the late-booking extra from the settings; the line shows on the quote.
-3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes.
+3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes. The tab **Holiday greetings** shows the next holidays and the gift that goes with each greeting. A code from a greeting works once for each advertiser and is never added to another saving.
 4. A discount game player becomes a lead with a To-do **Call ...**: call within the hour and help them send their first slot request.
 
 ## Accounting (Finance and Admin) {#accounting}
@@ -249,6 +249,8 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 2. The widget shows the next run and what waits for your role: late routes, new slot requests, approvals or To dos. For Admins and Operations a mark in the corner counts the late routes. Tap a line to open it. On an iPhone, hold the widget, tap Edit Widget and pick **Runs** or **Waiting for you** under Show.
 3. A distributor's widget shows their routes. While a route is open, a card with a clock stands on their Lock Screen and in the Dynamic Island until the route is finished.
 4. Hold the AdRunners icon to go straight to the pages of your role.
+5. In the app, press **Speak instead of typing** under a long box, or **Fill by voice** on a long form. Read the words before you save. Staff pages need a signal: they are never kept on the phone.
+6. A distributor's route has a **Directions** button. It opens the phone's own maps at the neighbourhood.
 
 > Good to know: A Lock Screen is public. The widget and the card show request numbers, counts and days, never a name, an address or an amount.
 

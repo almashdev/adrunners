@@ -1,4 +1,4 @@
--- 0138 Pages people found in search stay in search (almash REQ-112)
+-- 0141 Pages people found in search stay in search (almash REQ-112)
 -- Pages people found in search stay in search (REQ-112). Copy into the business's next migration after search_console
 -- (gsc.sql.tmpl). Replace app.gsc_page_totals with the table the daily Search Console read fills (app.gsc_page_totals).
 -- A business keeps weak pages out of search with a gate (seo/quality.ts). A page search already showed people is not kept
@@ -26,8 +26,6 @@ begin
     position = least(e.position, excluded.position), last_at = now();
   return null;
 end $$;
-drop trigger if exists seo_earned_keep on app.gsc_page_totals;
-create trigger seo_earned_keep after insert or update on app.gsc_page_totals for each statement execute function app._seo_earned_keep();
 -- the pages of the last read count from today
 insert into app.seo_earned (path, clicks, impressions, position)
 select t.path, t.clicks, t.impressions, t.position from app.gsc_page_totals t
@@ -69,4 +67,7 @@ revoke all on function app.seo_indexable() from public, anon, authenticated;
 create or replace function app.seo_indexable_json() returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
   select coalesce(jsonb_agg(jsonb_build_object('path', path, 'lastmod', lastmod, 'place', place)), '[]') from app.seo_indexable() $$;
 
-update app.schema_marker set version = 138, applied_at = now();
+-- last, because it locks the table until the end of the file
+drop trigger if exists seo_earned_keep on app.gsc_page_totals;
+create trigger seo_earned_keep after insert or update on app.gsc_page_totals for each statement execute function app._seo_earned_keep();
+update app.schema_marker set version = 141, applied_at = now();

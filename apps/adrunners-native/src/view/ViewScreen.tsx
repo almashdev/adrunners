@@ -5,7 +5,7 @@ import { query, type Answer, type createClient } from '@almash/kit/native-app/ap
 import { localAnchor, splitHash } from '@almash/kit/native-app/anchors';
 import { hasFile } from '@almash/kit/native-app/files-logic';
 import { saveAndShare } from '@almash/kit/native-app/files';
-import { Button, Failed, H1, KeyboardSafe, Note, Screen, SearchField, SightContext, Skeleton, useInFront, useKeepPlace, useSides, useTheme, useWide } from '../ui';
+import { Button, Failed, H1, KeyboardSafe, Note, Said, Screen, SearchField, SightContext, Skeleton, useInFront, useKeepPlace, useSides, useTheme, useWide } from '../ui';
 import { useBack } from '../Offline';
 import { space } from '../theme';
 import { PageRow, type CustomBlocks, type Run } from './Blocks';
@@ -81,7 +81,7 @@ export function ViewScreen({ path, views, go: goOut, custom }: { path: string; v
           ListHeaderComponent={doc.title || doc.search || doc.pull?.length || err || msg ? <>
             {doc.title ? <H1>{doc.title}</H1> : null}
             {err ? <Note kind="warn">{`${err} This is what loaded last.`}</Note> : null}
-            {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
+            {msg ? <Said ok={msg.ok}>{msg.text}</Said> : null}
             {doc.search ? <SearchField value={term} onChange={(v) => { setTerm(v); if (!v) find(''); }} onSubmit={() => find(term.trim())} /> : null}
             {doc.pull?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{doc.pull.map((a) => <Button key={a.id} small kind="quiet" title={a.label} onPress={() => (a.act ? run(a.act) : a.to ? go(a.to) : undefined)} />)}</View> : null}
           </> : undefined}

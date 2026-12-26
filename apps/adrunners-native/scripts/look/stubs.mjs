@@ -14,6 +14,7 @@ export const STUBS = {
 'expo-crypto': `export const randomUUID=()=>crypto.randomUUID(); export const getRandomBytes=n=>crypto.getRandomValues(new Uint8Array(n)); export const CryptoDigestAlgorithm={SHA256:'SHA-256'}, CryptoEncoding={BASE64:'base64'}; export const digestStringAsync=async(a,s)=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))));`,
 'expo-linking': `export const createURL=p=>location.origin+p; export const openURL=async u=>{ (window.__opened=window.__opened||[]).push(u); console.log('openURL',u); };`,
 '@react-native/assets-registry/registry': `export const getAssetByID=()=>null;`,
+'expo-audio': `export const RecordingPresets={HIGH_QUALITY:{}}; export const requestRecordingPermissionsAsync=async()=>({granted:true}); export const setAudioModeAsync=async()=>{}; const rec={uri:'blob:x',prepareToRecordAsync:async()=>{},record(){},stop:async()=>{}}; export const useAudioRecorder=()=>rec;`,
 'expo-location': `export const Accuracy={High:4,Balanced:3}; export const requestForegroundPermissionsAsync=async()=>({granted:true,status:'granted'}); const at=async()=>({coords:{latitude:43.5931,longitude:-79.6412,accuracy:9},timestamp:Date.now()}); export const getCurrentPositionAsync=at, getLastKnownPositionAsync=at;`,
 'expo-status-bar': `export const StatusBar=()=>null;`,
 'expo-web-browser': `export const openAuthSessionAsync=async()=>({type:'cancel'}); export const openBrowserAsync=async u=>{console.log('browser',u)};`,

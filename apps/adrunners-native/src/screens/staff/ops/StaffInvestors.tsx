@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Columns, Field, H3, Note, P, Pair } from '../../../ui';
+import { Button, Columns, Field, H3, Note, Said, P, Pair } from '../../../ui';
 import { Choice } from '../../../pick';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
@@ -9,7 +9,7 @@ import { Disclose, Line, OpsPage, Panel, StaffBadge } from './parts';
 import { docLine, longDate, fileSize, type InvestorAdmin, type LibraryItem } from './investors';
 
 type Say = { ok: boolean; m: string } | null;
-const Said = ({ s }: { s: Say }) => (s ? <Note kind={s.ok ? 'ok' : 'bad'}>{s.m}</Note> : null);
+const Told = ({ s }: { s: Say }) => (s ? <Said ok={s.ok}>{s.m}</Said> : null);
 
 /** A document form: a PDF from Files or a link, with the section and title for a new document. */
 function DocForm({ item, kinds, next, onDone }: { item?: LibraryItem; kinds: Array<{ key: string; label: string }>; next?: number; onDone: () => void }) {
@@ -39,7 +39,7 @@ function DocForm({ item, kinds, next, onDone }: { item?: LibraryItem; kinds: Arr
       <Field label="Or a link to the deck (https)" value={link} onChangeText={setLink} autoCapitalize="none" keyboardType="url" maxLength={500} placeholder="https://" />
       {item ? <Field label="What changed (optional)" value={note} onChangeText={setNote} maxLength={500} /> : null}
       {missing ? <Note kind="warn">{missing}</Note> : null}
-      <Said s={said} />
+      <Told s={said} />
       <Button title={item ? `Add version ${(next ?? item.version + 1)}` : 'Add the document'} busy={busy} disabled={!!missing} onPress={send} />
     </View>
   );
@@ -51,7 +51,7 @@ function Item({ i, kinds, onDone }: { i: LibraryItem; kinds: Array<{ key: string
     <View style={{ gap: space.s }}>
       <Line sub={docLine(i)}>{`${i.title}${i.archived ? ' (Hidden)' : ''}`}</Line>
       <Button kind="quiet" title={i.archived ? 'Show to investors' : 'Hide from investors'} onPress={async () => { const r = await opsApi.investorsAct({ what: 'archive', item: i.id, archived: i.archived ? 'false' : 'true' }); setSaid(r.ok ? { ok: true, m: r.data.message } : { ok: false, m: r.error }); if (r.ok) onDone(); }} />
-      <Said s={said} />
+      <Told s={said} />
       <Disclose title="Replace or see versions">
         <DocForm item={i} kinds={kinds} onDone={onDone} />
         {(i.history ?? []).map((h) => <Version key={h.id} h={h} />)}
@@ -75,7 +75,7 @@ function Person({ v, onDone }: { v: InvestorAdmin['investors'][number]; onDone: 
         {v.status === 'active' ? <Button kind="quiet" title="Send sign-in link" onPress={() => run({ what: 'send_link', id: v.id, name: v.name })} /> : null}
         <Button kind="quiet" title={v.status === 'active' ? 'Pause' : 'Let in again'} onPress={() => run({ what: 'save_investor', id: v.id, status: v.status === 'active' ? 'paused' : 'active' })} />
       </Pair>
-      <Said s={said} />
+      <Told s={said} />
     </View>
   );
 }
@@ -90,7 +90,7 @@ function AddInvestor({ onDone }: { onDone: () => void }) {
       <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" maxLength={254} autoComplete="off" />
       <Field label="Note (optional, staff only)" value={note} onChangeText={setNote} maxLength={500} />
       {missing ? <Note kind="warn">{missing}</Note> : null}
-      <Said s={said} />
+      <Told s={said} />
       <Button title="Add and send the portal link" busy={busy} disabled={!!missing} onPress={async () => { setBusy(true); const r = await opsApi.investorsAct({ what: 'save_investor', name: name.trim(), email: email.trim(), note: note.trim() }); setBusy(false); setSaid(r.ok ? { ok: true, m: r.data.message } : { ok: false, m: r.error }); if (r.ok) { setName(''); setEmail(''); setNote(''); onDone(); } }} />
     </View>
   );

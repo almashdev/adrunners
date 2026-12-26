@@ -1,5 +1,30 @@
 [
   {
+    "id": "r58-greetings",
+    "title": "December 25, 2026: a greeting on every holiday",
+    "date": "2026-12-25",
+    "summary": "Holiday greetings with a small discount code are built and wait switched off.",
+    "points": [
+      "Off at the start. It goes on once a STOP text reaches this list too.",
+      "25 holidays, to the end of 2036. One email a person and holiday, on the day only.",
+      "A code for 5 percent off, up to $50, for 14 days. It works once for each advertiser and is never added to another saving.",
+      "Remembrance Day and the National Day for Truth and Reconciliation have the words only.",
+      "An Admin changes the words, the gift and the days, or switches it off, on the Promo codes page.",
+      "Change record: docs/changes/0138_holiday_greetings.md."
+    ]
+  },
+  {
+    "id": "r58-app-voice",
+    "title": "December 26, 2026: the app with no signal, and by voice",
+    "date": "2026-12-26",
+    "summary": "The phone app opens an advertiser's slots with no signal, and long forms can be filled by voice.",
+    "points": [
+      "No signal: the site's pages and an advertiser's slots that were opened before open again, with the time they were loaded. Private links, files and staff pages are never kept on the phone.",
+      "Voice: \"Speak instead of typing\" under a long box and \"Fill by voice\" on a long form, for advertisers and staff. The clip goes through the site's server to Cloudflare's speech service, becomes...",
+      "Distributors: Directions on each route."
+    ]
+  },
+  {
     "id": "r57-faster",
     "title": "December 25, 2026: live map within seconds, quicker chat answers",
     "date": "2026-12-25",

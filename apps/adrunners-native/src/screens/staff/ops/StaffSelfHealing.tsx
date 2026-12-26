@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Columns, Field, Note, P, SwitchRow } from '../../../ui';
+import { Button, Columns, Field, Said, P, SwitchRow } from '../../../ui';
 import { when } from '../words';
 import { Choice } from '../../../pick';
 import { space } from '../../../theme';
@@ -9,7 +9,7 @@ import { opsApi } from './native';
 import { Line, OpsPage, Panel } from './parts';
 import { crawlerVerdict, healLines, healSections, type HealStatus, type HealIncident } from './heal';
 
-function Say({ r }: { r: { ok: boolean; m: string } | null }) { return r ? <Note kind={r.ok ? 'ok' : 'bad'}>{r.m}</Note> : null; }
+function Say({ r }: { r: { ok: boolean; m: string } | null }) { return r ? <Said ok={r.ok}>{r.m}</Said> : null; }
 
 function Needs({ i, status, onDone }: { i: HealIncident; status: HealStatus; onDone: () => void }) {
   const [note, setNote] = useState('');
