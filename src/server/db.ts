@@ -7,13 +7,17 @@ import { env } from '@/lib/env';
 // A refusal raised by a database rule arrives in plain words and is shown as it is; anything else is logged by code
 // and shown as a general message (no SQL text reaches a visitor).
 
-export class Refusal extends Error { constructor(message: string) { super(message); this.name = 'Refusal'; } }
+export class Refusal extends Error { readonly code?: string; constructor(message: string, code?: string) { super(message); this.name = 'Refusal'; this.code = code; } }
 export class DbFailure extends Error { readonly code?: string; constructor(message: string, code?: string) { super(message); this.name = 'DbFailure'; this.code = code; } }
 const REFUSAL_CODES = new Set(['P0001', '42501', '42883']);
+// raised by our own functions with these codes, the words are for the person too ("That email already belongs to an investor.")
+const OURS = new Set(['22023', '23505', 'P0002', '40001', '54000']);
 const GENERAL = 'Something went wrong on our side. Try again in a moment.';
 
-function fail(code: string | undefined, message: string, fn: string): never {
-  if (code && REFUSAL_CODES.has(code) && !/function .* does not exist/.test(message)) throw new Refusal(message);
+/** What the database said, as an error the site shows or hides. `routine` tells a raise in our functions from Postgres's own error. */
+export function fail({ code, message = '', routine }: { code?: string; message?: string; routine?: string }, fn: string): never {
+  if (code && REFUSAL_CODES.has(code) && !/function .* does not exist/.test(message)) throw new Refusal(message, code);
+  if (code && OURS.has(code) && routine === 'exec_stmt_raise') throw new Refusal(message, code);
   if (code === '23505') throw new Refusal('That is already taken. Refresh the page and try again.');
   if (code === '22P02' || code === '23503' || code === '23514') throw new Refusal('One of the values is not valid. Check the form and try again.');
   console.error(`db ${fn} failed: ${code ?? 'no code'}`);
@@ -49,7 +53,6 @@ async function call(fn: FnName, args: Record<string, unknown>, text: (list: stri
     const sql = await local();
     return await sql.unsafe(text(list), keys.map((k) => (json(k) && args[k] !== null ? JSON.stringify(args[k]) : args[k])));
   } catch (e) {
-    const err = e as { code?: string; message?: string };
-    return fail(err.code, err.message ?? '', fn);
+    return fail(e as { code?: string; message?: string; routine?: string }, fn);
   }
 }

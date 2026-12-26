@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Text, View, type ScrollViewInstance } from 'react-native';
+import { AppState, Keyboard, Text, View, type ScrollViewInstance } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { Badge, Button, Empty, Field, Group, H1, NothingOpen, Note, P, Pair, Panes, Picks, Row, Screen, Skeleton, success, SwitchRow, usePanes, useTheme } from '../../../ui';
 import { space, tint, type } from '../../../theme';
@@ -30,6 +30,8 @@ function Inbox() {
   const end = useRef<ScrollViewInstance>(null);
   const said = thread?.messages.length ?? 0;
   useEffect(() => { if (said) { const t = setTimeout(() => end.current?.scrollToEnd({ animated: true }), 120); return () => clearTimeout(t); } }, [said]);
+  // the keyboard takes half the page: the newest message stays in sight above the reply box
+  useEffect(() => { const s = Keyboard.addListener('keyboardDidShow', () => setTimeout(() => end.current?.scrollToEnd({ animated: true }), 60)); return () => s.remove(); }, []);
   const load = useCallback(async () => {
     const i = await salesApi.chat({ action: 'inbox', status: filter });
     if (i.ok && Array.isArray(i.data.chats)) { setRows(i.data.chats); setError(''); } else if (!i.ok) setError(i.error);
