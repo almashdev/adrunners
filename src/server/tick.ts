@@ -60,6 +60,9 @@ const jobs: Job[] = [
   { name: 'print_late', dailyAt: '08:05', run: () => rpc('job_print_late') },
   // late routes and runs alert Operations once; a distributor hears the day before (0086)
   { name: 'routes', dailyAt: '08:10', run: async () => sendMail((await rpc<{ mail: unknown }>('job_routes')).mail) },
+  // new distributors (0150): the reminders of their steps, and each route nobody has goes to the first choice
+  { name: 'distributor_steps', every: 60, run: async () => sendMail((await rpc<{ mail: unknown }>('distributor_steps_tick')).mail) },
+  { name: 'first_distributor', every: 5, run: async () => sendMail((await rpc<{ mail: unknown }>('first_distributor_run')).mail) },
   { name: 'route_places', dailyAt: '03:35', run: () => rpc('job_route_places_clear') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },

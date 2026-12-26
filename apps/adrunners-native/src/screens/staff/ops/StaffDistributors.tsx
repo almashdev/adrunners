@@ -9,7 +9,7 @@ import { day } from '../words';
 import { ActForm, Line, OpsPage, Panel, Rows, StaffBadge } from './parts';
 import { centsToDollars, dollarsCents, opts, PAYOUT_METHOD } from './util';
 
-interface Row { id: string; name: string; status: string; rate_per_1000_cents: number; payout_method: string; to_confirm: number; owed_cents: number; prepared: { id: string; amount_cents: number } | null; paid_cents: number }
+interface Row { id: string; name: string; status: string; rate_per_1000_cents: number; payout_method: string; to_confirm: number; owed_cents: number; prepared: { id: string; amount_cents: number } | null; paid_cents: number; first_choice?: boolean }
 interface List { to_confirm: number; owed_cents: number; prepared_cents: number; default_rate: number; runs: Array<{ id: string; run_date: string; area: string }>; rows: Row[] }
 
 /** /staff/distributors: the people who deliver, drops to confirm, what is owed. Record a drop and add a distributor here. */
@@ -31,7 +31,7 @@ function Body({ d, reload, role }: { d: List; reload: () => void; role: string }
       <Rows rows={d.rows} empty="No distributors yet. Add the first one here." render={(r) => (
         <Card label={`Open ${r.name}`} onPress={() => go(`/staff/distributors/${r.id}`)}>
           <View style={{ gap: space.s }}>
-            <Line sub={`${PAYOUT_METHOD[r.payout_method] ?? r.payout_method}. ${dollarsCents(r.rate_per_1000_cents)} per 1,000 doors. To confirm ${r.to_confirm}.${r.owed_cents ? ` Owed ${dollarsCents(r.owed_cents)}.` : ''}${r.prepared ? ` Prepared ${dollarsCents(r.prepared.amount_cents)}.` : ''} Paid ${dollarsCents(r.paid_cents)}`}>{r.name}</Line>
+            <Line sub={`${r.first_choice ? 'First choice for routes. ' : ''}${PAYOUT_METHOD[r.payout_method] ?? r.payout_method}. ${dollarsCents(r.rate_per_1000_cents)} per 1,000 doors. To confirm ${r.to_confirm}.${r.owed_cents ? ` Owed ${dollarsCents(r.owed_cents)}.` : ''}${r.prepared ? ` Prepared ${dollarsCents(r.prepared.amount_cents)}.` : ''} Paid ${dollarsCents(r.paid_cents)}`}>{r.name}</Line>
             <View style={{ flexDirection: 'row' }}><StaffBadge status={r.status === 'active' ? 'approved' : r.status} /></View>
           </View>
         </Card>)} />

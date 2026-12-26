@@ -5,7 +5,9 @@ import { AlertTriangle, Camera, Check, ChevronDown, CloudOff, FileText, Flag, Lo
 import { dayClock } from '@/lib/clock'
 import { GoodToGo } from '@almash/kit/ready'
 import '@almash/kit/ready/ready.css'
-import { dueWords, groups, MY_WORD, payLine, photosNeeded, PORTAL, PROBLEM, routeLine, routeReady, RULES, RULES_DONE, type MyRoute, type MyRoutes } from './model'
+import { StepsCard } from '@almash/kit/steps/StepsCard'
+import '@almash/kit/steps/steps.css'
+import { dueWords, groups, moneyTiles, MY_WORD, payLine, photosNeeded, PORTAL, PROBLEM, routeLine, routeReady, RULES, RULES_DONE, type MyRoute, type MyRoutes } from './model'
 import { drop, place, put, shrink, waiting, type Waiting } from './queue'
 
 // The distributor's page, made for one hand on a phone outside: one route open at a time, big buttons, photos that wait on
@@ -75,13 +77,18 @@ export function RoutePortal({ token, first }: { token: string; first: MyRoutes }
 
   const add = useCallback(async (w: Waiting) => { await put(w); setQueue(await waiting(ids.split(','))); void flush() }, [flush, ids])
   const waits = queue.filter((w) => !w.error).length
+  const tiles = moneyTiles(d.money)
   return (
     <div className="space-y-6">
+      {tiles.length > 0 && (
+        <dl className="grid grid-cols-3 gap-2" data-testid="my-money">{tiles.map((t) => (
+          <div key={t.label} className="flex flex-col justify-between rounded-2xl border border-border bg-white p-3"><dt className="text-sm text-mid">{t.label}</dt><dd className="font-display text-lg font-bold text-black">{t.value}</dd></div>))}</dl>)}
       {(waits > 0 || offline) && (
         <p role="status" data-testid="sync" className="sticky top-2 z-10 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950 shadow-sm">
           {offline ? <CloudOff aria-hidden="true" className="size-5 shrink-0" /> : <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin motion-reduce:animate-none" />}
           {waits > 0 ? `${waits} waiting to send. ${offline ? 'They go by themselves when you have signal.' : 'Keep this page open.'}` : 'No signal right now.'}
         </p>)}
+      {d.steps && <StepsCard t={d.steps} viewer="owner" brand="AdRunners" />}
       {d.routes.length === 0 && <p className="rounded-2xl border border-dashed border-border bg-white p-6 text-mid">{PORTAL.none}</p>}
       {groups(d).map((g) => (
         <section key={g.key} aria-labelledby={`g-${g.key}`}>

@@ -17,6 +17,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/staff/my-page', label: 'My page', group: 'sales', more: 'personal page plan pro domain', roles: ['sales'] },
   { href: '/staff/runs', label: 'Runs', group: 'runs', more: 'calendar dates' }, { href: '/staff/routes', label: 'Routes', group: 'runs', more: 'streets proof photos', roles: ['admin', 'ops'] }, { href: '/staff/print', label: 'Print orders', group: 'runs', more: 'printer', roles: ['admin', 'ops', 'finance'] },
   { href: '/staff/print/partners', label: 'Print partners', group: 'runs', more: 'printers suppliers', roles: ['admin', 'ops', 'finance'] },
+  { href: '/staff/supplier-prices', label: 'Supplier prices', group: 'runs', more: 'compare quotes print cost', roles: ['admin', 'ops', 'finance'] },
   { href: '/staff/distributors', label: 'Distributors', group: 'runs', more: 'drops drivers', roles: ['admin', 'ops', 'finance'] }, { href: '/staff/incidents', label: 'Incidents', group: 'runs' },
   { href: '/staff/accounting', label: 'Accounting', group: 'money', more: 'books ledger tax', money: true }, { href: '/staff/bills', label: 'Bills to pay', group: 'money', more: 'suppliers printer', money: true },
   { href: '/staff/tips', label: 'Tips', group: 'money', more: 'gratuity', money: true }, { href: '/staff/reconciliation', label: 'Reconciliation', group: 'money', more: 'bank', money: true }, { href: '/staff/evidence', label: 'Fee evidence', group: 'money', money: true }, { href: '/staff/disputes', label: 'Card disputes', group: 'money', more: 'chargeback', money: true },

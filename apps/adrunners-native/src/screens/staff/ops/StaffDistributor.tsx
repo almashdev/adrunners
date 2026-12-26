@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { actionWords, fillScript, progressWords, waitsOn, type Track } from '@almash/kit/steps';
 import { Columns, Note, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
@@ -8,12 +9,12 @@ import { ActButton, ActForm, Facts, Line, OpsPage, Panel, StaffBadge } from './p
 import { DataCheckCard } from './StaffDataChecks';
 import { AWX_RETRY, AWX_STOPPED, AWX_TRIED, awxWord, centsToDollars, DROP_WORD, dollarsCents, opts, PAYOUT_METHOD } from './util';
 
-interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; created_at: string }
+interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; first_choice?: boolean; created_at: string }
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
 interface TipShare { on: string; area: string | null; run_date: string | null; amount_cents: number; status: string }
-interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips?: TipShare[]; tips_owed_cents?: number; data_checks?: unknown }
+interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips?: TipShare[]; tips_owed_cents?: number; data_checks?: unknown; steps?: Track | null }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null; airwallex: Record<string, { status: string; approved: boolean; tried?: boolean; stopped?: boolean; ref?: string | null; error: string | null }> }
 
 /** /staff/distributors/[id]: drops from recorded to paid, payouts (prepared as a To do, an Admin sends), bank and the statement link. */
@@ -43,6 +44,12 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
         <Facts rows={[['Email', d.email], ['Phone', d.phone], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`], ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]} />
         {d.note ? <P>{d.note}</P> : null}
       </Panel>
+      {v.steps?.stage ? <Started t={v.steps} d={d} may={ops} reload={reload} /> : null}
+      {admin && (d.status === 'active' || d.first_choice) ? (
+        <Panel title="First choice">
+          <P quiet>{!d.first_choice ? 'Each route nobody has is then offered to them first, about 15 minutes after it is saved, the open ones of today too. You can still pick somebody else on a route.' : d.status === 'active' ? 'Each route nobody has is offered to them. A route you give to somebody else stays theirs.' : 'They are the first choice, but get no routes until they are active again.'}</P>
+          <ActButton label={d.first_choice ? 'No first choice' : 'Make them the first choice'} name="distributor_first" p={{ id: d.id, on: d.first_choice ? 'false' : 'true' }} onDone={reload} />
+        </Panel>) : null}
       <Panel title="Drops">
         {v.drops.length === 0 ? <P quiet>No drops yet. Record one on the Distributors page.</P> : v.drops.map((x) => (
           <View key={x.id} style={{ gap: space.xs, paddingVertical: space.xs }}>
@@ -115,5 +122,18 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
         </Panel>) : null}
       {!ops && !money ? <Note kind="warn">You can read this page. Ask Operations or an Admin to change it.</Note> : null}
     </Columns>
+  );
+}
+/** Where a new distributor stands: whose turn it is, what is missing, what to say, and the reminder. */
+function Started({ t, d, may, reload }: { t: Track; d: Distributor; may: boolean; reload: () => void }) {
+  const cur = t.stages.find((s) => s.state === 'current');
+  if (!cur) return null;
+  return (
+    <Panel title="Getting started">
+      <P>{`${waitsOn(t.actor, 'staff', 'AdRunners').replace('the owner', 'the distributor')}. ${actionWords(cur, 'staff')}`}</P>
+      <Facts rows={[['Progress', progressWords(t)], ['At this step', `${t.days_in_stage} day${t.days_in_stage === 1 ? '' : 's'}`], ['Still missing', cur.blockers.length ? cur.blockers.join(', ') : null]]} />
+      {t.actor === 'owner' ? <P quiet>{`When you call: ${fillScript(cur.call_script, { first_name: d.name.split(' ')[0]! })}`}</P> : null}
+      {t.actor === 'owner' && may ? <ActButton label="Remind them of this step" name="distributor_step_nudge" p={{ id: d.id }} onDone={reload} /> : null}
+    </Panel>
   );
 }

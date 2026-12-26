@@ -152,6 +152,8 @@ Greetings start switched off. Keep them off until a STOP text to our line also r
 5. Hand payment stays the fallback: when it is off, the account is not verified or Airwallex fails, use **Record it as sent** as before.
 6. Approving, sending or recording a payout, checking a bank account and changing where or how much a person is paid need your second sign-in step from the last 15 minutes. Press **Confirm with your second step**, then press the button again.
 
+**First choice for routes:** open an active distributor and press **Make them the first choice**. Each route nobody has is then offered to them first. Only one distributor is the first choice. **No first choice** turns it off.
+
 > Watch out: A distributor who changes their bank account needs a new check before Airwallex pays it.
 
 ## If something goes wrong {#trouble}

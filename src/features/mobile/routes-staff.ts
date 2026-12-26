@@ -22,7 +22,7 @@ export const STAFF_READS: Readonly<Record<string, DoorRead>> = Object.fromEntrie
   ...['routes', 'route'].map((n) => [n, 'ops_read'] as const),
   ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'booking', 'booking_results', 'bookings', 'calls', 'changes', 'data_checks', 'desk', 'dispute_kit', 'disputes',
     'distributor', 'distributor_bank', 'distributors', 'evidence', 'incidents', 'industries', 'jump', 'leads', 'logs', 'nav_counts', 'notify', 'orders', 'overview', 'places', 'print_order', 'print_orders', 'promos',
-    'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'results', 'run', 'runs', 'runs_plan', 'seo', 'sign_doc', 'sign_docs', 'social', 'supplier_bills', 'suppliers', 'terms_pending', 'thread', 'threads', 'tips', 'todos',
+    'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'results', 'run', 'runs', 'runs_plan', 'seo', 'sign_doc', 'sign_docs', 'social', 'sourcing', 'supplier_bills', 'suppliers', 'terms_pending', 'thread', 'threads', 'tips', 'todos',
     'unanswered', 'versions', 'visitors', 'waitlist', 'whoami'].map((n) => [n, 'staff_read'] as const)
 ]);
 

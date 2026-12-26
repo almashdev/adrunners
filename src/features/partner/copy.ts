@@ -1,4 +1,4 @@
-import { dollarsCents } from '@/lib/money'
+import { dollarsCents } from '../../lib/money.ts'
 
 // The words of the referral partner page (/my-partner/[token]) and the distributor statement (/my-statement/[token]).
 // One copy: the website pages and the native app's views (src/features/mobile/partner-views.ts) both import it.

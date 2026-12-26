@@ -3,7 +3,7 @@ import { axe, clearVisitorLimit, PNG, shape, sql, staffSignIn, test, unique } fr
 
 test.beforeEach(clearVisitorLimit);
 
-const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/agents', '/staff/runs', '/staff/runs?view=list', '/staff/print', '/staff/print/partners', '/staff/documents', '/staff/bills', '/staff/distributors', '/staff/disputes', '/staff/approvals', '/staff/notifications', '/staff/phone', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
+const PAGES = ['/staff', '/staff/chat', '/staff/bookings', '/staff/leads', '/staff/todos', '/staff/agents', '/staff/runs', '/staff/runs?view=list', '/staff/print', '/staff/print/partners', '/staff/supplier-prices', '/staff/documents', '/staff/bills', '/staff/distributors', '/staff/disputes', '/staff/approvals', '/staff/notifications', '/staff/phone', '/staff/alerts', '/staff/seo', '/staff/places', '/staff/logs', '/staff/guide'];
 
 test.describe('staff portal', () => {
   for (const role of ['admin', 'sales', 'operations', 'finance'] as const) {

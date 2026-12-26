@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, AppState, Image, Linking, Platform, Text, View } from 'react-native';
 import { directionsTo, mapsLink } from '@almash/kit/native-app/directions';
+import { nextCard, progressWords, STATE_WORDS, type Track } from '@almash/kit/steps';
 import { glance } from '../../glance';
 import { go } from '../../nav';
 import { Badge, Button, Card, Empty, Field, H1, H2, Note, Said, P, Pressy, Screen, success, useTheme } from '../../ui';
@@ -65,7 +66,9 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
   const open = openId === undefined ? live : openId;
   const rows: PageRow[] = !d ? [] : [
     { key: 'h', wide: true, node: <View style={{ gap: space.s }}><P quiet>{d.words.tag}</P><H1>{d.name}</H1></View> },
+    ...(d.tiles?.length ? [{ key: 'money', node: <Card>{d.tiles.map((t) => <View key={t.label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m }}><P quiet>{t.label}</P><P>{t.value}</P></View>)}</Card> }] : []),
     ...(waits || offline ? [{ key: 'sync', node: <Card><Note kind="warn">{waits ? `${waits} waiting to send. ${offline ? 'They go by themselves when you have signal.' : 'Keep the app open.'}` : 'No signal right now.'}</Note></Card> }] : []),
+    ...(d.steps?.stage ? [{ key: 'step', node: <StepCard t={d.steps} /> }] : []),
     ...(d.routes.length ? [] : [{ key: 'none', node: <Card><P quiet>{d.words.none}</P></Card> }]),
     ...d.groups.flatMap((g) => [
       { key: `g-${g.key}`, wide: true, node: <H2>{g.title}</H2> },
@@ -80,6 +83,23 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
       </View>) }
   ];
   return <PullPage rows={rows} loading={!d} err={err ? err.text : null} onRefresh={async () => { await reload(); await flush(); }} onTryAgain={reload} />;
+}
+
+/** The one thing to do now for a new distributor, as on the site (kit steps). */
+function StepCard({ t }: { t: Track }) {
+  const [all, setAll] = useState(false), n = nextCard(t);
+  if (!n) return null;
+  return (
+    <Card>
+      <P quiet>{`${n.yours ? 'Your turn' : 'With AdRunners'}. ${progressWords(t)}.`}</P>
+      <H2>{n.title}</H2>
+      {n.why ? <P>{n.why}</P> : null}
+      {n.left.map((x) => <P key={x}>{x}</P>)}
+      <P quiet>{`Time: ${n.time}.${n.bring ? ` Have ready: ${n.bring}.` : ''}${n.after ? ` After this: ${n.after}.` : ''}`}</P>
+      <Button kind="quiet" title={all ? 'Hide the steps' : 'All steps'} onPress={() => setAll(!all)} />
+      {all ? t.stages.filter((s) => s.state !== 'not_needed').map((s) => <P key={s.code} quiet={s.state !== 'current'}>{`${s.label}: ${STATE_WORDS[s.state]}`}</P>) : null}
+    </Card>
+  );
 }
 
 function RouteCard({ r, d, token, open, onOpen, step, added, waits, onDrop }: { r: MyRoute; d: RoutesPage; token: string; open: boolean; onOpen: () => void; step: (b: Step) => Promise<string | null>; added: () => Promise<void>; waits: Waiting[]; onDrop: (id: string) => Promise<void> }) {

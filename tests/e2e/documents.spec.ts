@@ -95,7 +95,9 @@ test('a PDF is sent, signed by two people and downloaded', async ({ page, browse
   await page.getByText('Withdraw it', { exact: true }).click();
   await page.getByRole('button', { name: 'Withdraw', exact: true }).click();
   await expect(page.getByTestId('doc-next')).not.toContainText('Waiting for signatures');
-  expect((await first.goto(gone))?.status()).toBe(404);
+  await first.goto(gone);
+  await expect(first.getByRole('heading', { name: 'This link does not work' })).toBeVisible();
+  await expect(first.getByText(title)).toHaveCount(0);
   await fine(first, 'a link that does not work');
   expect((await first.request.get(gone.replace('/sign/', '/api/sign/'))).status()).toBe(404);
   await ctx.close();

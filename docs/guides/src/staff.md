@@ -185,6 +185,8 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 6. When the route is finished it shows under **Waiting for review**. Look at the photos, the dots and the doors. Press **Confirm the route**, or **Send it back** with what is missing. The person who gave out the route, or changed its number of doors, cannot confirm it: someone else in Operations or an Admin does.
 7. **Show to advertisers** on a photo puts it on the delivery proof of every advertiser on that run. No photo is shown until you pick it.
 
+**First choice:** when an Admin has made a distributor the first choice, a route nobody has is offered to them about 15 minutes after it was saved. Pick somebody yourself and it stays that way. If the first choice gives a route back, it is not offered to them again for the same days.
+
 > Good to know: Finishing a route records the drop for the distributor's pay. Confirming the route confirms that drop: do not type it again under Distributors.
 
 > Watch out: Nothing in a photo is blurred. Do not show one where a house number, a face or a licence plate can be read.
@@ -201,6 +203,27 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 7. A new bank account gives the Admins a To-do. The Admin calls the distributor, reads back the institution, transit and last four digits, then presses **Verified with the distributor** under **Bank account**.
 
 > Watch out: A confirmed drop cannot be changed. Void it and record it again. A payout Airwallex is sending cannot be recorded by hand or cancelled.
+
+## A new distributor (Operations and Admin) {#new-distributor}
+> blurb: See whose turn it is until they accept their first route.
+
+1. Open **Distributors** and the new distributor. **Getting started** says whose turn it is, what is still missing, and what to say when you call.
+2. The steps: email and phone on file, a first route offered, and the route accepted. A distributor paid by bank transfer also needs the private link, a bank account, and a call from an Admin to check it.
+3. The distributor sees their own step at the top of their routes page, after their money: being checked, to be paid and paid.
+4. When a step waits for them they get an email after 1, 3 and 6 days. After the last one Operations gets a To-do to call. **Remind them of this step** sends one more, once a day at most.
+
+> Good to know: Getting started goes away once they accept a route or have a drop.
+
+## Supplier prices (Operations, Finance and Admin) {#supplier-prices}
+> blurb: Put the prices of suppliers for the same thing side by side.
+
+1. Open **Supplier prices**. On a run with no print order yet, **Print** has **Compare print prices for this run**: it opens the page with the run and the number of doors filled in.
+2. Or press **Compare prices for something new**, say what it is and how many you want, and press **Add it**.
+3. Press **Add a quote**. Add the supplier's PDF, or paste their email and press **Fill in the form from it**. Check every field: the page can read a message wrong. Your print partners are in the list already. Press **Save the quote**.
+4. Press **Confirm**, compare the price with the message, and press **The price is right**. Only confirmed prices in the same currency and with the same terms are compared, and the lowest is marked.
+5. **Set aside** hides a quote you will not use, with the reason. **Bought or dropped** closes the comparison. Nothing is deleted.
+
+> Good to know: This page orders nothing and pays nothing. In the phone app you can read it; add and confirm prices on the site.
 
 ## Reconciliation (Finance and Admin) {#reconciliation}
 > blurb: Match the bank lines to payments and payouts, and clear the exceptions.

@@ -8,7 +8,7 @@ import { Badge, day, Empty, Panel, Table, td, Title } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
 
-interface Row { id: string; name: string; status: string; rate_per_1000_cents: number; payout_method: string; to_confirm: number; owed_cents: number; prepared: { id: string; amount_cents: number } | null; paid_cents: number }
+interface Row { id: string; name: string; status: string; rate_per_1000_cents: number; payout_method: string; to_confirm: number; owed_cents: number; prepared: { id: string; amount_cents: number } | null; paid_cents: number; first_choice: boolean }
 interface Run { id: string; run_date: string; area: string }
 interface List { to_confirm: number; owed_cents: number; prepared_cents: number; default_rate: number; runs: Run[]; rows: Row[] }
 export const dynamic = 'force-dynamic'
@@ -32,7 +32,7 @@ export default async function Distributors() {
             <Table head={['Distributor', 'State', 'Rate', 'To confirm', 'Pay']} label="Distributors">
               {d.rows.map((r) => (
                 <tr key={r.id} data-testid="distributor-row" className="border-t border-border">
-                  <td className={td}><Link className="font-semibold underline" href={`/staff/distributors/${r.id}`}>{r.name}</Link><span className="block text-xs text-mid">{PAYOUT_METHOD[r.payout_method] ?? r.payout_method}</span></td>
+                  <td className={td}><Link className="font-semibold underline" href={`/staff/distributors/${r.id}`}>{r.name}</Link><span className="block text-xs text-mid">{PAYOUT_METHOD[r.payout_method] ?? r.payout_method}{r.first_choice ? '. First choice for routes' : ''}</span></td>
                   <td className={td}><Badge status={r.status} /></td>
                   <td className={td}>{dollarsCents(r.rate_per_1000_cents)} per 1,000 doors</td>
                   <td className={td}>{r.to_confirm}</td>

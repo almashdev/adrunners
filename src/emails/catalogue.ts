@@ -632,6 +632,12 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `One more thing on your route ${req(v, 'route')}`, preheader: 'Fix it on your page, then finish again.', heading: 'Your route needs one more thing',
       blocks: [{ p: `Hi ${first(v)}, we checked ${req(v, 'route')} in ${req(v, 'hood')}. Before we can confirm it:` }, { p: req(v, 'reason') }, { button: { label: 'Fix it now', url: req(v, 'url') } }, { note: 'The route goes on your pay statement once we confirm it.' }] })
   },
+  distributor_step: {
+    trigger: 'A step of a new distributor waits for them: after 1, 3 and 6 days, or when staff press Remind them of this step (0150)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', action: 'Accept or decline your first route', why: 'Accept it and the route is yours. If you cannot do it, decline it, so someone else can.', time: '1 minute', step: 'accept', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `Your next step: ${req(v, 'action')}`, preheader: `It takes about ${req(v, 'time')}.`, heading: req(v, 'action'),
+      blocks: [{ p: `Hi ${first(v)},` }, { p: req(v, 'why') }, { p: `It takes about ${req(v, 'time')}.` }, { button: { label: v.step === 'bank' ? 'See your steps' : 'Open your page', url: req(v, 'url') } }, { note: 'Something not clear? Reply to this email and a person helps you.' }] })
+  },
   distributor_data_check: {
     trigger: 'Staff send a distributor the details to fix on their record (data checks, once a day at most, 0072)', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', items: 'No phone number for this distributor.\nPaid by e-Transfer, but no e-Transfer email is saved.' },

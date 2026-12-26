@@ -74,6 +74,7 @@ function Body({ r, printers, reload, role, start }: { r: Run; printers: Printer[
             {printers.length === 0 ? <><P>Add your printer first.</P><Button title="Print partners" onPress={() => go('/staff/print/partners')} /></> : (
               <ActForm open title="Pick the printer" action="print_order_new" send="Make the order" extra={{ run_id: r.id }} initial={{ supplier_id: printers.length === 1 ? printers[0]!.id : '' }} fields={[{ name: 'supplier_id', label: 'Printer', kind: 'select', required: true, options: printers.map((s) => ({ value: s.id, label: s.name })) }]} onDone={reload} />)}
             <P quiet>The order lists each approved proof with its size and quantity. You check it before it goes to the printer.</P>
+            <Button kind="quiet" title="Compare print prices" onPress={() => go('/staff/supplier-prices')} />
           </Panel>
           {r.next.includes('printing') ? (
             <Panel title="Printed without an order">
