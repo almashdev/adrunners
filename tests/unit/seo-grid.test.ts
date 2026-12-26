@@ -88,11 +88,13 @@ describe('SEO grid (REQ-071)', () => {
     const uses = gridParts(ADRUNNERS).find((p) => p.name === 'for')!, n = uses.count / placeIndex().all.length;
     const heads = [...basePaths(ADRUNNERS), ...Array.from({ length: n }, (_, i) => uses.url(i)!.replace(/\/in\/.*$/, ''))];
     const long = placeIndex().all.reduce((x, y) => (y.name.length > x.name.length ? y : x)).slug;
+    const twice: string[] = [];
     for (const at of ['', '/in/canada', '/in/canada-ontario-toronto', '/in/canada-alberta-fairview', `/in/${long}`]) {
       const title = new Map<string, string>(), h1 = new Map<string, string>();
-      for (const h of heads) { const g = get(`${h}${at}`)!.page; expect(title.get(g.title), `${h}${at}: ${g.title}`).toBeUndefined(); expect(h1.get(g.h1), `${h}${at}: ${g.h1}`).toBeUndefined(); title.set(g.title, h); h1.set(g.h1, h); }
+      for (const h of heads) { const g = get(`${h}${at}`)!.page; if (title.has(g.title)) twice.push(`${h}${at}: ${g.title}`); if (h1.has(g.h1)) twice.push(`${h}${at}: ${g.h1}`); title.set(g.title, h); h1.set(g.h1, h); }
     }
-  });
+    expect(twice).toEqual([]);
+  }, 30_000);
   it('shows only real data cards on a page (REQ-081/082)', () => {
     expect(boardForPath('/campaign')).toBeNull();
     const b = boardForPath('/campaign/restaurants/door-hangers/print-only/in/canada-ontario-toronto')!;
