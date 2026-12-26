@@ -1,6 +1,6 @@
 # December 26, 2026: nobody waits without an answer
 
-Built 2026-12-26 (migrations 0155 and 0156, almash REQ-135).
+Built 2026-12-26 (migrations 0156 and 0157, almash REQ-135).
 
 Investor update: A visitor who waits in the live chat is asked where to reach them, and the team is alerted again until somebody answers.
 
@@ -12,4 +12,4 @@ Investor update: A visitor who waits in the live chat is asked where to reach th
 - An advertiser can be marked so that only a person writes to them. Reminders stop and Sales gets a To do instead.
 - The live map of visitors is in the phone app too, and an advertiser's account on a phone has the same places at its foot as the app.
 - Every page was measured from 320 to 767 pixels wide, for visitors and every staff role, and corrected where words or figures were cut.
-- Change record: `docs/changes/0155_nothing_waits_in_silence.md`.
+- Change record: `docs/changes/0156_nothing_waits_in_silence.md`.

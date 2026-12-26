@@ -1,4 +1,4 @@
--- 0155 Nobody waits in silence, and nothing goes out late (REQ-135).
+-- 0156 Nobody waits in silence, and nothing goes out late (REQ-135).
 -- 1. A visitor waiting in the chat: after 3 minutes with no person they are asked for an email address or a phone number, once; what
 --    they type is kept as their contact; Admin and Sales hear again after 1, 4 and 24 hours while nobody has answered, also when the
 --    chat closed itself for a follow-up. Before: one To do after 10 minutes and then nothing.
@@ -101,4 +101,4 @@ select pg_temp.patch_fn('app._agent_figure_error(uuid, text)', $$  select coales
     return 'An agent never promises a refund, a credit or that nothing will be charged. A person decides that: leave the sentence out, and hand back when it is what they ask.'; end if;
   select coalesce(array_agg(distinct f), '{}') into v_ok from app.agent_call c, unnest(c.figures) f$$);
 
-update app.schema_marker set version = 155, applied_at = now();
+update app.schema_marker set version = 156, applied_at = now();

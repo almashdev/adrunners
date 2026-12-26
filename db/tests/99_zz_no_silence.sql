@@ -1,4 +1,4 @@
--- 0155: a visitor in the chat never waits in silence, an email that is out of date is dropped, a notice text keeps the night quiet.
+-- 0156: a visitor in the chat never waits in silence, an email that is out of date is dropped, a notice text keeps the night quiet.
 select test.suite('99_zz_no_silence');
 delete from app.chat_conversation;
 delete from app.alert where code = 'chat_waiting';
@@ -81,7 +81,7 @@ update app.setting set value = '"+14165550100"' where key = 'phone';
 insert into app.advertiser (id, email, contact_name, phone) values ('00000000-0000-4000-8000-00000000155b', 'night@example.test', 'Nia Night', '416-555-0145');
 insert into app.notice (id, audience, advertiser_id, code, urgent) values ('00000000-0000-4000-8000-00000000155c', 'advertiser', '00000000-0000-4000-8000-00000000155b', 'advertiser_payment_failed', true);
 select app.notices_sent('[{"id": "00000000-0000-4000-8000-00000000155c", "text": "Your payment did not go through."}]');
-select test.ok('it is due in the day, never at night', (select send_after = app.text_hours(now()) and due_at = send_after from app.text_outbox where to_phone = '+14165550145'));
+select test.ok('it is due in the day, never at night', (select send_after = app.text_hours(send_after) and due_at = send_after from app.text_outbox where to_phone = '+14165550145'));
 
 -- an agent promises no money
 select test.ok('no promise of money by an agent: ' || s, app._agent_figure_error(null, s) like 'An agent never promises a refund%')

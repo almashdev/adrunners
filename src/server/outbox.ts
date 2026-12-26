@@ -13,7 +13,7 @@ import { siteData } from './site';
 interface Due { rows: OutboxRow[]; suppressed: string[]; unsubscribed: string[]; sent_today: Record<string, number>; from: string; daily_cap: number }
 
 export async function sendDue(now = Date.now()): Promise<{ sent: number; held: number; failed: number }> {
-  // an email that names a day, or holds a link that works for an hour, is dropped once it is out of date (0155)
+  // an email that names a day, or holds a link that works for an hour, is dropped once it is out of date (0156)
   await rpc('outbox_expire');
   // no web address of our own yet (0112): the links and the sender's address in every email would be a stranger's, so all of it waits
   if (!ownAddress(await siteData())) return { sent: 0, held: 0, failed: 0 };

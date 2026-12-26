@@ -12,6 +12,6 @@ test('sql errors in deploy and CI logs: the value part is hidden, the rest is ke
   expect(b).not.toContain('(5)'); expect(b).toContain('psql:db/migrations/0001_platform.sql:9: DETAIL:')
 })
 test('the Today tiles show three a row on a phone (CarmaCars b7ac4b3f)', () => {
-  expect(readFileSync('src/features/staff/ui.tsx', 'utf8')).toMatch(/TILE_GRID = 'grid grid-cols-3 /)
+  expect(readFileSync('src/features/staff/ui.tsx', 'utf8')).toMatch(/TILE_GRID = 'grid grid-cols-2 [^']*grid-cols-3 /)
   expect(readFileSync('src/app/staff/page.tsx', 'utf8')).toContain('className={TILE_GRID}')
 })
