@@ -229,6 +229,7 @@
       "expo-quick-actions",
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
+      "@maplibre/maplibre-react-native",
       [
         "expo-build-properties",
         {

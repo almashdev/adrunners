@@ -7,4 +7,6 @@ a quote, a proof, a document to sign.
 
 The rule stands where a message is queued (`notification_outbox_person`, `text_outbox_person`), so no sender can pass it.
 
+The captions of the content calendar now open with the words people search for (door hanger printing, flyer delivery, the area).
+
 Test: `db/tests/99_zz_only_a_person.sql`.

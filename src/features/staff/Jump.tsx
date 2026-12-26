@@ -51,7 +51,7 @@ export function Jump({ pages }: { pages: Array<{ href: string; label: string; gr
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (hits.length) setAt((pick + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length) }
           else if (e.key === 'Enter') { e.preventDefault(); go(hits[pick]) } else if (e.key === 'Escape') { setOpen(false); setQ('') }
         }}
-        className="min-h-[44px] w-full rounded-lg border border-white/25 bg-white/10 pl-9 pr-3 text-base text-white placeholder:text-white/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40" />
+        className="min-h-[44px] w-full rounded-lg border border-white/25 bg-white/10 pl-9 pr-3 text-base text-white max-[359px]:placeholder:text-transparent placeholder:text-white/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40" />
       {show && (
         <div className="fixed inset-x-2 top-[62px] z-50 overflow-hidden rounded-xl border border-border bg-white text-black shadow-xl lg:left-3 lg:right-auto lg:top-[132px] lg:w-[380px]">
           <ul id="staff-jump" role="listbox" aria-label="Results" className="max-h-[60dvh] overflow-y-auto">

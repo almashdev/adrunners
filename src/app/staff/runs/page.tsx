@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Act } from '@/features/staff/Act'
-import { sbtn2, sinput } from '@/features/staff/styles'
+import { sbtn2, sinput, spick } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { addMonths, FILL_WORD, fillOf, filterRuns, monthName, monthsFrom, openProofs, RUN_FILTERS, type Fill, type Plan, type PlanRun } from '@/features/staff/runs-view'
 import { day, Empty, FillBar, Title } from '@/features/staff/ui'
@@ -10,7 +10,6 @@ import { door, requireStaff } from '@/server/staff'
 
 const TONE: Record<Fill, string> = { empty: 'border-border bg-white', filling: 'border-brand bg-brand-light', full: 'border-emerald-700 bg-emerald-50', printing: 'border-amber-600 bg-amber-50', out: 'border-amber-600 bg-amber-50', done: 'border-border bg-neutral-100', skipped: 'border-dashed border-mid bg-white' }
 const lbl = 'mb-1 block text-xs font-semibold text-mid'
-const pill = (on: boolean) => `inline-flex min-h-[40px] items-center rounded-full border px-4 text-sm font-semibold ${on ? 'border-black bg-black text-white' : 'border-border bg-white text-black hover:border-mid'}`
 
 function RunCard({ r, area = false }: { r: PlanRun; area?: boolean }) {
   const f = fillOf(r), open = openProofs(r)
@@ -42,7 +41,7 @@ export default async function Runs({ searchParams }: { searchParams: Promise<{ v
       <Live topics={['runs', 'bookings']} />
       <Title sub="One shared run per area per month, one business per industry on each run.">Runs</Title>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <nav aria-label="Views" className="flex gap-2"><Link href={href({ view: undefined, ...(late ? { show: undefined } : {}) })} aria-current={!list ? 'page' : undefined} className={pill(!list)}>Calendar</Link><Link href={href({ view: 'list' })} aria-current={list ? 'page' : undefined} className={pill(list)}>List</Link></nav>
+        <nav aria-label="Views" className="flex gap-2"><Link href={href({ view: undefined, ...(late ? { show: undefined } : {}) })} aria-current={!list ? 'page' : undefined} className={spick(!list)}>Calendar</Link><Link href={href({ view: 'list' })} aria-current={list ? 'page' : undefined} className={spick(list)}>List</Link></nav>
         {!late && <nav aria-label="Months" className="flex items-center gap-1 sm:ml-auto"><Link href={href({ from: addMonths(plan.from, -6) })} aria-label="Six months back" className={`${sbtn2} w-11 px-0`}><ChevronLeft aria-hidden className="size-5" /></Link><span className="px-1 text-sm font-semibold text-black">{monthName(months[0]!).replace(/ \d{4}$/, '')} to {monthName(months[5]!)}</span><Link href={href({ from: addMonths(plan.from, 6) })} aria-label="Six months ahead" className={`${sbtn2} w-11 px-0`}><ChevronRight aria-hidden className="size-5" /></Link></nav>}
       </div>
       <form className="mb-4 grid grid-cols-2 items-end gap-3 sm:flex" action="/staff/runs">

@@ -32,8 +32,8 @@ export function Pick({ items, on, onPick, label }: { items: Array<{ id: string; 
     <View accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
       {items.map((t) => (
         <Pressy key={t.id} role="tab" label={`${t.label}${t.id === on ? ', open' : ''}${t.dot ? ', next step is here' : ''}`} onPress={() => onPick(t.id)}>
-          <View style={{ flexDirection: 'row', gap: space.xs, paddingHorizontal: space.m, minHeight: 44, alignItems: 'center', borderRadius: radius.inner, borderWidth: 1, borderColor: t.id === on ? c.ink : c.line, backgroundColor: t.id === on ? c.ink : c.card }}>
-            <Text style={{ color: t.id === on ? c.onInk : c.text, fontSize: type.body, fontWeight: '600' }}>{t.label}</Text>
+          <View style={{ flexDirection: 'row', gap: space.xs, paddingHorizontal: space.m, minHeight: 44, alignItems: 'center', borderRadius: radius.pill, borderWidth: 1.5, borderColor: t.id === on ? c.ink : c.line, backgroundColor: t.id === on ? c.surface : c.card }}>
+            <Text style={{ color: t.id === on ? c.ink : c.text, fontSize: type.body, fontWeight: '600' }}>{t.label}</Text>
             {t.dot ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent }} /> : null}
           </View>
         </Pressy>))}

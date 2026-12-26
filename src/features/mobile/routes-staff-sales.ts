@@ -7,6 +7,7 @@ export const STAFF_SALES_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/staff/chat', auth: 'staff', perMinute: 240, what: 'Live chat inbox: list, read, reply, take, hand back, note, close (the kit chat staff actions)' },
   { method: 'POST', path: '/staff/call', auth: 'staff', perMinute: 10, what: 'Place a call on the shared line from a lead or a request; answers the hub phone address' },
   { method: 'GET', path: '/staff/calls', auth: 'staff', perMinute: 60, what: 'Calls ringing now or just ended, with what is known about the number and the greeting' },
+  { method: 'GET', path: '/staff/live-map', auth: 'staff', perMinute: 60, what: 'The Live map of the Visitors page (Admin and Sales): ?now=1 for who is on the site at this moment, ?since= after something new' },
   { method: 'GET', path: '/staff/gate', auth: 'staff', perMinute: 30, what: 'Whether the academy gate holds this person to the academy and the guide' },
   { method: 'GET', path: '/staff/guide', auth: 'staff', perMinute: 30, what: 'The guides for this role' },
   { method: 'GET', path: '/staff/academy', auth: 'staff', perMinute: 60, what: 'The academy: paths and sections with this person\'s progress' },

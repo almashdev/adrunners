@@ -36,7 +36,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
           <Panel title="Slot requests">
             {a.bookings.length === 0 ? <P quiet>No slot requests.</P> : a.bookings.map((b) => (
               <Row key={b.id} title={[b.number, b.area, b.run_date ? day(b.run_date) : null].filter(Boolean).join(', ')} badge={<StaffBadge status={b.status} />} onPress={() => go(`/staff/bookings/${b.id}`)}
-                detail={`${b.slot_type}${b.quantity ? `, ${b.quantity}` : ''}. ${b.quote_cents ? `Price ${dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}. ` : ''}Paid ${dollarsCents(b.paid_cents)}. ${when(b.created_at)}`} />))}
+                detail={`${b.slot_type}${b.quantity ? `, ${b.quantity.toLocaleString('en-CA')} doors` : ''}. ${b.quote_cents ? `Price ${dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}. ` : ''}Paid ${dollarsCents(b.paid_cents)}. ${when(b.created_at)}`} />))}
           </Panel>
           <Panel title="Updates they received">
             {a.notices.length === 0 ? <P quiet>None.</P> : a.notices.map((n, i) => <Line key={i} sub={when(n.at)}>{`${NOTICE_TITLE[n.code] ?? 'Update'}${n.number ? `, ${n.number}` : ''}`}</Line>)}

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
+import { spick } from '@/features/staff/styles'
 import { Badge, day, dollars, Empty, STATUS_WORD, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
@@ -16,8 +17,8 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
       <Live topics={['bookings']} />
       <Title sub="Newest first. This list updates on its own.">Slot requests and bookings</Title>
       <nav aria-label="Filter by status" className="mb-4 flex flex-wrap gap-2 text-sm font-semibold">
-        <Link href="/staff/bookings" className={`rounded-lg border px-3 py-1.5 ${!status ? 'border-brand bg-brand-light' : 'border-border bg-white'}`}>All</Link>
-        {STATUSES.map((s) => <Link key={s} href={`/staff/bookings?status=${s}`} className={`rounded-lg border px-3 py-1.5 ${status === s ? 'border-brand bg-brand-light' : 'border-border bg-white'}`}>{STATUS_WORD[s]}</Link>)}
+        <Link href="/staff/bookings" className={spick(!status)}>All</Link>
+        {STATUSES.map((s) => <Link key={s} href={`/staff/bookings?status=${s}`} className={spick(status === s)}>{STATUS_WORD[s]}</Link>)}
       </nav>
       {rows.length > 0 && <ExportLink kind="bookings" role={staff.role} />}
       {rows.length === 0 ? <Empty>Nothing here yet. New slot requests appear at the top.</Empty> : (

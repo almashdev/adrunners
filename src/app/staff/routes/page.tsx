@@ -3,6 +3,7 @@ import { isShow, SHOW, shown, type Show, type StaffRoute } from '@/features/rout
 import { RouteFields, RouteState, dueStaff } from '@/features/routes/Staff'
 import { Act } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
+import { spick } from '@/features/staff/styles'
 import { day, Empty, Records, Title } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
@@ -25,7 +26,7 @@ export default async function Routes({ searchParams }: { searchParams: Promise<{
       <Title sub={one ? <>{one.area}, {day(one.run_date)}: {one.routes} {one.routes === 1 ? 'route' : 'routes'}, {one.doors.toLocaleString('en-CA')} doors planned. <Link href="/staff/routes" className="font-semibold text-brand-dark underline underline-offset-2">See every run</Link></> : 'Split a run into routes, offer each to a distributor, then check the photos.'}>Routes</Title>
       <nav aria-label="Which routes" className="mb-4 flex flex-wrap gap-2">
         {(Object.keys(SHOW) as Show[]).map((s) => { const n = d.routes.filter((r) => shown(r, s, d.today)).length, on = s === show && (!run || !!q.show); return (
-          <Link key={s} href={href(s)} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${on ? 'border-brand-dark bg-brand-dark text-white' : 'border-border bg-white text-black'}`}>{SHOW[s]}<span className={`rounded-full px-2 text-xs ${on ? 'bg-white text-brand-dark' : s === 'late' && n ? 'bg-red-100 text-red-900' : 'bg-cream text-black'}`}>{n}</span></Link>) })}
+          <Link key={s} href={href(s)} aria-current={on ? 'page' : undefined} className={spick(on)}>{SHOW[s]}<span className={`rounded-full px-2 text-xs ${on ? 'bg-white text-brand-deep' : s === 'late' && n ? 'bg-red-100 text-red-900' : 'bg-cream text-black'}`}>{n}</span></Link>) })}
       </nav>
       <details className="mb-6 rounded-xl border border-border bg-white p-4" open={!!run && list.length === 0}>
         <summary className="flex min-h-11 cursor-pointer items-center font-display text-lg font-bold text-black">Add a route</summary>

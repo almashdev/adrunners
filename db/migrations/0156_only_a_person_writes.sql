@@ -1,6 +1,7 @@
 -- 0156 "Only a person writes to them" (REQ-135): a mark on an advertiser. No reminder, digest, greeting, promotion or automatic text goes to
 -- them and no agent writes to them; a person on the team gets a To do instead of the reminder. What answers something they did themselves
 -- (a sign-in link, a receipt, a quote, a proof, a document to sign) still goes. Tests: db/tests/99_zz_only_a_person.sql.
+-- And the captions of the content calendar open with the words people search for.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -64,5 +65,13 @@ revoke all on function app.advertiser_person(uuid, boolean, uuid) from public, a
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)', $$when 'staff_do:lead_outcome' then$$, $$when 'staff_do:advertiser_person' then return app.advertiser_person((p ->> 'id')::uuid, coalesce((p ->> 'on')::boolean, false), p_staff);
     when 'staff_do:lead_outcome' then$$);
 select pg_temp.patch_fn('app.staff_advertiser(jsonb)', $$'created_at', a.created_at,$$, $$'person_only', a.person_only, 'created_at', a.created_at,$$);
+
+-- Captions open with the words people search for (REQ-135): the first line is what a search and a feed show.
+select pg_temp.patch_fn('app.social_compose(integer, text, date)', v.o, v.n) from (values
+  ('From artwork to doorstep: we print,', 'Door hanger printing and delivery in the GTA, from artwork to doorstep: we print,'),
+  ('A recent run in '' || v_a || ''. (Staff', 'Door hanger advertising in '' || v_a || '': a recent run. (Staff'),
+  ('Tip: a clear offer', 'Door hanger design tip: a clear offer'),
+  ('Behind the scenes: door hangers counted, bundled and ready for the run in '' || v_a || ''.', 'Flyer and door hanger delivery in '' || v_a || '', behind the scenes: counted, bundled and ready for the run.'),
+  ('Book two or more slots in one campaign and save.', 'Flyer and door hanger delivery for less: book two or more slots in one campaign and save.')) v(o, n);
 
 update app.schema_marker set version = 156, applied_at = now();

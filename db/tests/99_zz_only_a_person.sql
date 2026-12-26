@@ -18,3 +18,4 @@ select app.door('00000000-0000-4000-8000-00000000156a', 'aal2', 'staff_do', 'adv
 select app.email_queue('only@example.test', 'advertiser_quote_reminder', 'S', '<p>x</p>', 'x', 'transactional');
 select test.eq('switched off, reminders go again', (select count(*)::integer from app.notification_outbox where code = 'advertiser_quote_reminder' and status = 'queued'), 1);
 delete from app.notification_outbox;
+select test.eq('every caption opens with what people search for', (select count(*)::integer from generate_series(0, 5) i where app.social_compose(i, 'facebook', date '2027-01-01') ->> 'caption' !~ '^(Door hanger|Flyer)'), 0);

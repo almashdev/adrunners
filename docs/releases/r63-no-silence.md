@@ -10,4 +10,6 @@ Investor update: A visitor who waits in the live chat is asked where to reach th
 - A scheduled job that could not send tells the Admins at once, with the reason.
 - A signed-in advertiser no longer types their name, business, email and phone again, on the website and in the app.
 - An advertiser can be marked so that only a person writes to them. Reminders stop and Sales gets a To do instead.
+- The live map of visitors is in the phone app too, and an advertiser's account on a phone has the same places at its foot as the app.
+- Every page was measured from 320 to 767 pixels wide, for visitors and every staff role, and corrected where words or figures were cut.
 - Change record: `docs/changes/0155_nothing_waits_in_silence.md`.

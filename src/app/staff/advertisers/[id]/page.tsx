@@ -37,7 +37,7 @@ export default async function ViewAs({ params }: { params: Promise<{ id: string 
             <Table head={['Request', 'Status', 'Area and run', 'Slot', 'Price', 'Paid']}>
               {a.bookings.map((b) => (
                 <tr key={b.id}><td className={td}><Link className="font-semibold underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link><span className="block text-xs text-mid">{when(b.created_at)}</span></td><td className={td}><Badge status={b.status} /></td>
-                  <td className={td}>{b.area}<span className="block text-xs text-mid">{b.run_date ? day(b.run_date) : 'No run yet'}</span></td><td className={td}>{b.slot_type}{b.quantity ? `, ${b.quantity}` : ''}</td>
+                  <td className={td}>{b.area}<span className="block text-xs text-mid">{b.run_date ? day(b.run_date) : 'No run yet'}</span></td><td className={td}>{b.slot_type}{b.quantity ? `, ${b.quantity.toLocaleString('en-CA')} doors` : ''}</td>
                   <td className={td}>{b.quote_cents ? dollarsCents(b.quote_cents + (b.tax_cents ?? 0)) : ''}</td><td className={td}>{dollarsCents(b.paid_cents)}</td></tr>))}
             </Table>)}
         </Panel>
