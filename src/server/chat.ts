@@ -1,6 +1,6 @@
 import 'server-only';
 import { HOLD } from '@/features/chat/topics';
-import { knownAnswer, rulesAgent, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
+import { browseWords, knownAnswer, matching, rulesAgent, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
 import { cleanLead } from '@almash/kit/track';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
@@ -22,7 +22,8 @@ export const chatDb = {
   aiReply: (token: string, p: J) => rpc<J>('chat_ai_reply', { p_token: token, p }),
   handoff: (token: string, reason: string, message?: string) => rpc<J>('chat_handoff', { p_token: token, p_reason: reason, p_message: message }),
   contact: (token: string, p: J) => rpc<J>('chat_contact', { p_token: token, p }),
-  staffNote: (token: string, note: string) => rpc<J>('chat_staff_note', { p_token: token, p_note: note })
+  staffNote: (token: string, note: string) => rpc<J>('chat_staff_note', { p_token: token, p_note: note }),
+  taste: (token: string, p: J) => rpc<J>('chat_taste_set', { p_token: token, p })
 };
 export const staffDb: StaffDb = {
   inbox: (by, p) => rpc<J>('chat_inbox', { p_by: by, p }),
@@ -67,6 +68,19 @@ export async function adrunnersChat(): Promise<BrandChat> {
     // Instant reply (REQ-103): a problem or payment question reads a fixed answer at once, then a person replies.
     hold: HOLD,
     tools: { runs },
+    // the areas as cards, with the next open run (REQ-136). No price: the calculator gives it.
+    async items({ text, passed }) {
+      const words = browseWords(text);
+      if (!words || /\b(price|prices|pricing|costs?|how much|rates?|quote)\b/i.test(text)) return null;
+      const rest = words.filter((w) => !['area', 'neighbourhood', 'city', 'run', 'date', 'open', 'slot', 'deliver', 'flyer', 'door', 'hanger', 'next'].includes(w));
+      if (words.length && !rest.length && !/\b(areas?|neighbou?rhoods?|cit(y|ies)|runs?|dates?|slots?|deliver)\b/i.test(text)) return null;   // "do you have door hangers" asks for no area
+      const cards = (rest.length ? matching(site.areas, rest, (a) => a.name) : site.areas).map((a) => {
+        const next = a.runs.find((r) => r.open_slots > 0);
+        return { id: a.slug, name: a.name, meta: next ? `Next run ${longDate(next.run_date)}, ${next.open_slots} open` : 'No open run date yet', href: `/areas/${a.slug}` };
+      });
+      const left = cards.filter((c) => !passed.includes(c.id));
+      return cards.length ? { cards: left.length ? left : cards, reply: 'We deliver to these areas. View shows the map and the run dates, or ask us about one.' } : null;
+    },
     faqs: [
       { topic: 'pricing', test: /\b(price|prices|pricing|cost|how much|rates?|quote)\b/, reply: () => 'The calculator on our home page and the Pricing page, at /pricing, give the price for your area, slot and quantity. Send a slot request at /request and the team replies with a quote.' },
       { topic: 'areas', test: /\b(areas?|where do you deliver|neighbourhoods?|cities|city|postal)\b/, reply: () => `We deliver to ${areas.join(', ') || 'the areas listed on /areas'}. Each area page shows the next open run dates.` },
@@ -99,8 +113,9 @@ export async function visitorDeps(): Promise<VisitorDeps> {
   const brand = await adrunnersChat();
   return {
     db: chatDb,
+    choices: () => ['Which areas do you have?', 'How does it work?', 'What does it cost?'],
     greeting: () => 'Hi, this is the AdRunners assistant. Ask about areas, run dates or how it works, or ask for a person.',
-    answer: async (st, text) => rulesAgent(brand, { history: st.history, text, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone }),
+    answer: async (st, text) => rulesAgent(brand, { history: st.history, text, liked: st.liked, passed: st.passed, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone }),
     // the chat waits for a person: a question the FAQ knows is still answered at once (REQ-103)
     known: (st, text) => knownAnswer(brand, { history: st.history, text })
   };

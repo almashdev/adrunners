@@ -1,4 +1,4 @@
--- 0161 An agent always answers, and never promises money (REQ-050). The kit's sql/agents-always-answer.sql.tmpl, filled.
+-- 0163 An agent always answers, and never promises money (REQ-050). The kit's sql/agents-always-answer.sql.tmpl, filled.
 -- Here: app._agent_person_wrote reads this site's own messages; a lead without an email address gets a text, and a missed call gets none: the line sends its own.
 -- Test: db/tests/*agents_always*.sql.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
@@ -299,7 +299,7 @@ begin
   if s ~ ('\ymak(e|ing) (it |this |that )?up (to you|for)\y|\y' || k_time || '\y[^,]{0,40}\y' || k_not || '\s+(be |being )?count(?! towards? (the|your|our) (notice|minimum))|\y' || k_not || '\y[^,]{0,10}\ycount(ed|ing)?\y(?! towards? (the|your|our) (notice|minimum))[^,]{0,25}\y' || k_time || '\y|\yunused (days?|time)\y')
      or s ~ '\y(do not|don''?t|won''?t|will not|never|no|not|needn''?t)\s+((have|need) )?(to )?(worry|stress)(ing)? about\y[^,]{0,40}\y(days?|weeks?|fees?|charges?|balances?|bills?|payments?|paying|costs?|rent|money|price)\y|\yno worr(y|ies) about\y[^,]{0,40}\y(fees?|charges?|balances?|payments?|costs?)\y|\yforget (about )?(the|that|those|your)\y[^,]{0,20}\y(days?|fees?|charges?|balance|bill|payment)\y'
      or s ~ ('\y(we|i)(''ll|''ve| will| have| can| would)?\s+(just |gladly |happily |also )?(take care of|taken care of|cover|covered|absorb|absorbed|eat|comp|comped)\y[^,]{0,30}\y' || k_money || '\y|\ycomped\y|\y' || k_money || '\y[^,]{0,25}\y(taken care of|covered by us)\y')
-     or s ~ '\y(is|are|it''?s|that''?s) (all )?on me\y|\your (gift|treat)\y|\yon the house\y|\ygive you (\w+ )?(extra|more|additional) (days?|time|hours?|nights?)\y|\yfor the trouble\y|\ymeter (is )?off\y|\ypaid up (through|until|till)\y|\yadded\y[^,]{0,20}\y(days?|nights?)\y[^,]{0,10}\yfor you\y'
+     or s ~ '\y(is|are|it''?s|that''?s) (all )?on me\y|\your (gift|treat)\y|\yon the house\y|\y(give|giving|gave|offer|offering) you (\w+ ){0,2}(extra|more|additional|free) (weeks?|months?|days?|time|hours?|nights?)\y|\yfor the trouble\y|\ymeter (is )?off\y|\ypaid up (through|until|till)\y|\yadded\y[^,]{0,20}\y(days?|nights?)\y[^,]{0,10}\yfor you\y'
      or s ~ '\ythrow(ing)? in\y|\ykeep it\y[^,]{0,15}\y(an? extra|another|one more|a few more)\y|\y(we|i)(''ll| will) pay for (the|your|any|that|this)\y|\yc''est pour nous\y|\yc''est (un )?cadeau\y'
      or p_whole ~ '(don''?t|do not) worry about (it|that)\y' and p_whole ~ '\y(exten\w+|extra|fees?|charges?|balance|invoice|bill|days?|pay|cost)\y' then return 'free'; end if;
   -- nothing is charged. How a request, an offer or a card hold works is a fact
@@ -411,7 +411,6 @@ end $$;
 select pg_temp.patch_fn('app._agent_mail(uuid,text,uuid,text,text,text,text,text)'::regprocedure, $o$n.body like 'Emailed: %' and n.at > now() - interval '20 hours'$o$, $n$n.body like 'Emailed: %' and n.body <> 'Emailed: ' || app._agent_hold_text() and n.at > now() - interval '20 hours'$n$);
 select pg_temp.patch_fn('app._agent_mail(uuid,text,uuid,text,text,text,text,text)'::regprocedure, $o$n.body like 'Emailed: %' and n.at > now() - interval '30 days'$o$, $n$n.body like 'Emailed: %' and n.body <> 'Emailed: ' || app._agent_hold_text() and n.at > now() - interval '30 days'$n$);
 select pg_temp.patch_fn('app._agent_mail(uuid,text,uuid,text,text,text,text,text)'::regprocedure, $o$md5(v_body),$o$, $n$md5(v_body) || case when v_body = app._agent_hold_text() then ':' || floor(extract(epoch from now()))::bigint else '' end,$n$);
-select pg_temp.patch_fn('app._agent_own(uuid,text,jsonb)'::regprocedure, $o$floor(extract(epoch from now()) / 600)),$o$, $n$floor(extract(epoch from now()) / 600) || case when btrim(p ->> 'body') = app._agent_hold_text() then ':held' else '' end),$n$);
 -- nor does it make a lead look answered: the lead stays new, and its own To do stays open, until somebody really writes
 select pg_temp.patch_fn('app._agent_own(uuid,text,jsonb)'::regprocedure, $o$where id = l.id and status = 'new';$o$, $n$where id = l.id and status = 'new' and btrim(p ->> 'body') is distinct from app._agent_hold_text();$n$);
 select pg_temp.patch_fn('app._agent_own(uuid,text,jsonb)'::regprocedure, $o$where id = b.lead_id and status = 'new' and owner_id is null;$o$, $n$where id = b.lead_id and status = 'new' and owner_id is null and btrim(p ->> 'body') is distinct from app._agent_hold_text();$n$);
@@ -423,4 +422,4 @@ select pg_temp.patch_fn('app.phone_call_todos()'::regprocedure, $o$elsif new.dir
 -- a message that came in while the agent worked still counts when it ends
 select pg_temp.patch_fn('app._agent_inbox()'::regprocedure, $o$w.since < now() - interval '10 minutes'$o$, $n$w.since < now() - app._agent_settle('10 minutes')$n$);
 
-update app.schema_marker set version = 161, applied_at = now();
+update app.schema_marker set version = 163, applied_at = now();
