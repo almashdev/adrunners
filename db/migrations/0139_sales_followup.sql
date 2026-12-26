@@ -48,7 +48,7 @@ end $$;
 create function app.lead_todo(p_lead uuid, p_title text) returns void language plpgsql security definer set search_path = app, pg_temp as $$
 begin
   perform app.todo_close('lead_again', p_lead);
-  if not exists (select 1 from app.lead where id = p_lead) then delete from app.todo where kind = 'lead_again' and subject_id = p_lead; return; end if;
+  if not exists (select 1 from app.lead where id = p_lead) then delete from app.todo where kind = 'lead_again' and subject_id = p_lead; delete from app.note where subject_kind = 'lead' and subject_id = p_lead; return; end if;
   if p_title is not null then perform app.todo_open('lead_again', p_lead, p_title, 'sales', '/staff/leads?lead=' || p_lead); end if;
 end $$;
 -- did this person write to us since, in any way?
@@ -148,7 +148,6 @@ begin
   if length(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')) < 10 then p_phone := null; end if;   -- half a number would match everybody without one
   delete from app.lead_capture l where (lower(l.email) = lower(p_email) or (p_phone is not null and right(regexp_replace(coalesce(l.phone, ''), '\D', '', 'g'), 10) = right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10)));
   for v_lead in delete from app.lead l where l.source = 'unfinished_form' and (lower(l.email) = lower(p_email) or (p_phone is not null and right(regexp_replace(coalesce(l.phone, ''), '\D', '', 'g'), 10) = right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10))) returning l.id loop
-    delete from app.note where subject_kind = 'lead' and subject_id = v_lead;
     perform app.lead_todo(v_lead, null);
   end loop;
 end $$;
@@ -158,7 +157,7 @@ declare c app.lead_capture; r record; v uuid; n_new integer := 0; n_todo integer
 begin
   perform pg_advisory_xact_lock(hashtextextended('app.lead_follow', 0));
   -- 1. typed, left alone for ten minutes and not sent: a lead, unless the person wrote another way (a late save after "sent" counts)
-  for c in select * from app.lead_capture where sent_at is null and lead_id is null and typed_at < p_now - interval '10 minutes' order by typed_at limit 200 loop
+  for c in select * from app.lead_capture where sent_at is null and lead_id is null and typed_at < p_now - interval '10 minutes' order by typed_at limit 200 for update skip locked loop
     begin   -- one row the rules refuse never stops the others
       if app.lead_quiet(c.email, c.phone) or app.lead_sent_since(c.email, c.phone, c.created_at - interval '10 minutes') then update app.lead_capture set sent_at = p_now where id = c.id; continue; end if;
       v := app.lead_open(c);

@@ -113,6 +113,7 @@ begin
   perform app.lead_typed(jsonb_build_object('browser', b1, 'form', 'contact', 'email', 'second.person@halfway.example.test'));
   perform test.eq('two people at one browser are two rows', (select count(*) from app.lead_capture where browser = b1), 2::bigint);
   perform app.lead_forget(jsonb_build_object('browser', b1));
+  perform test.eq('and the notes on it', (select count(*) from app.note where subject_kind = 'lead' and subject_id = l), 0::bigint);
   perform test.eq('forgotten: every row and the lead this browser made', (select count(*) from app.lead_capture where browser = b1) + (select count(*) from app.lead where id = l), 0::bigint);
   -- somebody who told us to stop
   insert into app.email_suppression (address, reason) values ('no.more@halfway.example.test', 'unsubscribe');
