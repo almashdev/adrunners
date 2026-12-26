@@ -12,7 +12,7 @@
     "parity": "node scripts/merge-parity.mjs"
   },
   "dependencies": {
-    "@almash/kit": "github:almashdev/almash#kit-v0.82.0",
+    "@almash/kit": "github:almashdev/almash#kit-v0.85.0",
     "@expo/ui": "~58.1.2",
     "@react-native-firebase/app": "^27.1.1",
     "@react-native-firebase/messaging": "^27.1.1",

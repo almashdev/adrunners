@@ -1,4 +1,4 @@
--- 0138: each person's sort of each list, and late and unpaid work on Overview (almash REQ-112). The first part is @almash/kit sql/list-sorts.sql.tmpl as it is.
+-- 0140: each person's sort of each list, and late and unpaid work on Overview (almash REQ-112). The first part is @almash/kit sql/list-sorts.sql.tmpl as it is.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -63,4 +63,4 @@ select pg_temp.patch_fn('app.staff_desk(uuid,text)'::regprocedure, $o$  return j
       union all select 5, 'bills', count(*), sum(b.amount_cents + b.tax_cents)::bigint from app.supplier_bill b where v_fin and b.status = 'to_pay' and b.due_on < app.today()) q where n > 0),
     'next', v_next,$n$);
 
-update app.schema_marker set version = 138, applied_at = now();
+update app.schema_marker set version = 140, applied_at = now();

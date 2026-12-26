@@ -4,7 +4,7 @@ import { dollarsCents } from '@/lib/money'
 export interface DeskItem { kind: string; title: string; detail: string | null; url: string; at: string | null; due: string | null; late: boolean; more: number }
 export interface DeskRun { id: string; area: string; run_date: string; status: string; capacity: number; booked: number; this_week: boolean; unready: number }
 export interface DeskNumber { key: string; label: string; unit: 'cents' | 'count'; url: string; now: number; before: number }
-/** Late or unpaid work (0138): `n` is the length of the list in LATE. Only what is above zero is sent. */
+/** Late or unpaid work (0140): `n` is the length of the list in LATE. Only what is above zero is sent. */
 export interface DeskLate { key: string; n: number; cents: number | null }
 export const LATE: Record<string, [string, string]> = { runs: ['Runs late', '/staff/runs?show=late'], routes: ['Routes late', '/staff/routes?show=late'], print: ['Print orders late', '/staff/print?show=late'],
   owing: ['Slots not paid', '/staff/reconciliation#owing'], bills: ['Bills overdue', '/staff/bills?show=late'] }

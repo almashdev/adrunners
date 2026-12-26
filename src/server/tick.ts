@@ -23,6 +23,7 @@ import { torontoOffset } from '@/lib/toronto';
 import { sendLedgerNotices } from './ledger';
 import { sendNotifyDigests } from './choices';
 import { sendDraftReminders } from './request-draft';
+import { sendGreetings } from './greetings';
 import { runNotes } from './notes';
 import { waitlistTick } from './waitlist';
 import { domainsTick, plansTick } from './staff-pages';
@@ -32,6 +33,8 @@ import { domainsTick, plansTick } from './staff-pages';
 
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
+  // before the outbox: a greeting held back yesterday is dropped before mail goes out (0140)
+  { name: 'greetings', every: 1, run: () => sendGreetings() },
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'waitlist', every: 1, run: () => waitlistTick() },
   // staff pages (0088): plan renewals, ends and their emails; the DNS records of own domains

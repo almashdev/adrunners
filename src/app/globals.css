@@ -4,6 +4,7 @@
 @import '@almash/kit/src/chat/chat.css';
 @import '@almash/kit/src/ui/float.css';
 @import '@almash/kit/site-menu/site-menu.css';
+@import '@almash/kit/greetings/greetings.css';
 @import 'tw-animate-css';
 
 /* the file picker and the line of files on their way (kit uploads) */
@@ -374,6 +375,12 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
 
 /* The Live map (kit live-map) on the Visitors page, in the brand's black and blue. */
 .lm { --lm-accent: var(--black); --lm-line: var(--border-color); --lm-visitor: var(--brand-dark); }
+
+/* Holiday greetings (kit greetings) on the Promo codes page: the staff button and fields. */
+.hgr h2 { font-size: 1.125rem; font-weight: 700; color: var(--black); }
+.hgr .hgr__sum, .hgr small { color: var(--mid); }
+.hgr .btn { border-radius: 0.5rem; background: var(--brand-dark); color: var(--white); font-weight: 600; font-size: 0.875rem; }
+@media (hover: hover) { .hgr .btn:hover { background: var(--brand-deep); } }
 
 /* ─── Design kit additions (owner design rules, Nov 20) ───────────────────────────────────────────────────────────── */
 /* Mobile rules: no iOS zoom on focus, no grey tap flash, no double-tap zoom on buttons, sheets do not scroll the page behind. */
