@@ -1,10 +1,10 @@
--- What the advertiser still owes (0134, REQ-112): one list, a price that changes after booking, quiet changes, a fresh quote.
+-- What the advertiser still owes (0136, REQ-112): one list, a price that changes after booking, quiet changes, a fresh quote.
 select test.suite('99_zz_still_to_pay');
 update app.manual_payment_limit set max_cents = 2000000 where role in ('finance', 'admin');
 select test.mk_staff('ow_adm', 'admin'), test.mk_staff('ow_ad2', 'admin'), test.mk_staff('ow_fin', 'finance'), test.mk_staff('ow_sal', 'sales');
 update app.setting set value = 'false' where key = 'terms_esign';
-insert into app.run (area_id, run_date, capacity, status) select id, current_date + g, 20, 'planned' from app.area, unnest(array[85, 12, 115]) g where slug = 'oakville' on conflict do nothing;
-update app.run set status = 'planned', capacity = 20 where run_date in (current_date + 85, current_date + 12, current_date + 115) and area_id = (select id from app.area where slug = 'oakville');
+insert into app.run (area_id, run_date, capacity, status) select id, current_date + g, 60, 'planned' from app.area, unnest(array[85, 12, 115]) g where slug = 'oakville' on conflict do nothing;
+update app.run set status = 'planned', capacity = 60 where run_date in (current_date + 85, current_date + 12, current_date + 115) and area_id = (select id from app.area where slug = 'oakville');
 create function pg_temp.d(p_who text, p_name text, p jsonb, p_call text default 'staff_do') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
 create function pg_temp.mk(p_name text, p_days integer default 85) returns uuid language plpgsql as $$
 declare v_ad uuid; v uuid;
@@ -360,4 +360,83 @@ select pg_temp.mk('cf'), pg_temp.quote('cf', '400'), pg_temp.settle(pg_temp.pay(
 select test.eq('the form and the list show what is left to give back', (pg_temp.d('ow_sal', 'booking', jsonb_build_object('id', test.id('book:cf')), 'staff_read') #>> '{money,changes,0,refund_cents}') || ' ' || (select x ->> 'refund_cents' from jsonb_array_elements(app.staff_changes()) x where x ->> 'booking_id' = test.id('book:cf')::text), '33900 33900');
 select pg_temp.d('ow_sal', 'change_decide', jsonb_build_object('id', (select id from app.change_ask where booking_id = test.id('book:cf')), 'approve', 'true', 'refund', '452'));
 select test.ok('and a larger amount is cut to it', pg_temp.todo('cf', 'cancel_refund') like 'Refund $339.00 for%');
+
+-- ---------------------------------------------------------------- after the second review
+create function pg_temp.late(p_req jsonb, p_intent text) returns text language sql as $$
+  select app.payreq_settle((p_req ->> 'payreq_id')::uuid, jsonb_build_object('id', p_intent, 'status', 'succeeded', 'amount', (p_req ->> 'amount_cents')::bigint, 'amount_received', (p_req ->> 'amount_cents')::bigint, 'currency', 'cad')) ->> 'reason' $$;
+create function pg_temp.held(p_name text) returns bigint language sql as $$ select app.held_cents(number) from app.slot_booking where id = test.id('book:' || p_name) $$;
+create function pg_temp.back(p_name text, p_amount text, p_intent text) returns jsonb language sql as $$ select pg_temp.d('ow_fin', 'refund_ask', jsonb_build_object('id', test.id('book:' || p_name), 'payment_id', (select id from app.payment where intent_id = p_intent), 'amount', p_amount, 'reason', 'Money on a closed link')) $$;
+
+-- 12. $452 on a closed link of a quote that is now $565: whatever books the slot counts it once
+select pg_temp.mk('t1'), pg_temp.quote('t1', '400');
+create temp table t1 as select pg_temp.pay('t1', 'ow-t11') r;
+select pg_temp.quote('t1', '500');
+select test.eq('money on the closed link waits', pg_temp.late((select r from t1), 'int_t1') || ' ' || pg_temp.held('t1'), 'held 45200');
+select pg_temp.mv('t1', 'booked', '{"rest_owed":"true"}');
+select test.eq('booked with the tick: the slot uses it, the rest is owed, and its To do closes', pg_temp.owed('t1') || ' ' || pg_temp.held('t1') || ' ' || pg_temp.todo('t1', 'closed_link_paid'), 'balance 11300 0 none');
+select test.throws('it is not counted a second time', $$select pg_temp.d('ow_fin', 'held_payment_book', jsonb_build_object('id', test.id('book:t1')))$$, 'no payment waiting');
+select pg_temp.settle(pg_temp.rest('t1', 'ow-t12'), 'int_t12');
+select test.eq('the rest is paid once', pg_temp.owed('t1') || ' ' || (select settled_cents from app.slot_booking where id = test.id('book:t1')), 'nothing 56500');
+select pg_temp.mk('t2'), pg_temp.quote('t2', '400');
+create temp table t2 as select pg_temp.pay('t2', 'ow-t21') r;
+select pg_temp.quote('t2', '500'), pg_temp.late((select r from t2), 'int_t2');
+select pg_temp.settle(pg_temp.pay('t2', 'ow-t22'), 'int_t22');
+select test.eq('the rest paid on the page books the slot: nothing of it goes back', (select status from app.slot_booking where id = test.id('book:t2')) || ' ' || pg_temp.held('t2') || ' ' || pg_temp.todo('t2', 'closed_link_paid'), 'booked 0 none');
+select pg_temp.price('t2', '600');
+select test.eq('and a dearer price asks for the whole difference', pg_temp.owed('t2') || ' ' || pg_temp.held('t2'), 'balance 11300 0');
+-- a slot paid before this release, where the held money was not marked as used: the first price change does it
+update app.slot_booking set settled_cents = null, base_cents = 50000, quote_cents = 50000, tax_cents = 6500 where id = test.id('book:t2');
+update app.payment_request set used_cents = 0 where payment_id = (select id from app.payment where intent_id = 'int_t2');
+select pg_temp.price('t2', '600');
+select test.eq('the first price change of an older slot counts it too', pg_temp.owed('t2') || ' ' || pg_temp.held('t2'), 'balance 11300 0');
+select pg_temp.mk('t3'), pg_temp.quote('t3', '400'), pg_temp.d('ow_fin', 'payment_manual', jsonb_build_object('id', test.id('book:t3'), 'amount', '200', 'method', 'cash'));
+select pg_temp.back('t3', '150', null);
+select pg_temp.mv('t3', 'booked', '{"rest_owed":"true"}');
+select test.eq('money on its way back is not counted by the tick', pg_temp.owed('t3'), 'balance 40200');
+
+-- 13. held money and the refund of a lower price on the same payment
+select pg_temp.mk('p1'), pg_temp.quote('p1', '100'), pg_temp.settle(pg_temp.pay('p1', 'ow-p11'), 'int_p1'), pg_temp.price('p1', '500');
+create temp table p1 as select pg_temp.rest('p1', 'ow-p12') r;
+select pg_temp.price('p1', '300'), pg_temp.late((select r from p1), 'int_p12');
+select pg_temp.d('ow_fin', 'held_payment_book', jsonb_build_object('id', test.id('book:p1')));
+select test.eq('half of it is counted, half waits', pg_temp.held('p1') || ' ' || pg_temp.owed('p1'), '22600 nothing');
+select pg_temp.price('p1', '100'), pg_temp.approve('p1'), pg_temp.bank('re_p1', 'succeeded', 22600, 'int_p12');
+select test.ok('the refund of the lower price leaves the other half in front of Finance', pg_temp.held('p1') = 22600 and pg_temp.todo('p1', 'closed_link_paid') like '$226.00 came in on a closed card link%');
+create temp table p1b as select pg_temp.back('p1', '226', 'int_p12') r;
+select test.eq('asked back: decided', pg_temp.held('p1') || ' ' || pg_temp.todo('p1', 'closed_link_paid'), '0 none');
+select app.refund_result(jsonb_build_object('id', (select r ->> 'ask_id' from p1b), 'ok', false, 'error', 'no'));
+select test.ok('the bank refuses it: it waits again, with its To do', pg_temp.held('p1') = 22600 and pg_temp.todo('p1', 'closed_link_paid') like '$226.00 came in%');
+select pg_temp.back('p1', '226', 'int_p12'), pg_temp.bank('re_p1b', 'succeeded', 22600, 'int_p12');
+select test.eq('all back: $113 is what we keep', app.booking_held_cents((select number from app.slot_booking where id = test.id('book:p1'))) || ' ' || pg_temp.held('p1') || ' ' || pg_temp.todo('p1', 'closed_link_paid'), '11300 0 none');
+select pg_temp.mk('p2'), pg_temp.quote('p2', '100'), pg_temp.settle(pg_temp.pay('p2', 'ow-p21'), 'int_p2'), pg_temp.price('p2', '500');
+create temp table p2 as select pg_temp.rest('p2', 'ow-p22') r;
+select pg_temp.price('p2', '300'), pg_temp.late((select r from p2), 'int_p22');
+select pg_temp.d('ow_fin', 'held_payment_book', jsonb_build_object('id', test.id('book:p2'))), pg_temp.back('p2', '226', 'int_p22');
+select pg_temp.price('p2', '100');
+select test.eq('while held money is on its way back, a lower price still gives its whole refund', pg_temp.credits('p2'), 'waiting 22600');
+
+-- 14. the invoice of a slot booked by hand with a part on record
+select test.eq('it names no balance', (select (x ->> 'status') || ' ' || (x ->> 'paid_cents') || ' ' || coalesce(x ->> 'balance_cents', 'none') from app.receipt_for(null, pg_temp.tok('chq')) x), 'due 15000 none');
+select test.eq('with the tick it does', (select x ->> 'balance_cents' from app.receipt_for(null, pg_temp.tok('t3')) x), '40200');
+
+-- 15. a price refund that failed and went through after all
+select pg_temp.mk('l1'), pg_temp.quote('l1', '400'), pg_temp.settle(pg_temp.pay('l1', 'ow-l11'), 'int_l1'), pg_temp.price('l1', '300'), pg_temp.approve('l1');
+select pg_temp.bank('re_l1', 'failed', 11300, 'int_l1');
+select test.eq('refused: it waits again', pg_temp.credits('l1'), 'failed 11300,waiting 11300');
+select pg_temp.bank('re_l1', 'succeeded', 11300, 'int_l1');
+select test.eq('done after all: the second one is dropped', pg_temp.credits('l1') || ' ' || pg_temp.owed('l1'), 'done 11300 nothing');
+select pg_temp.mk('l2'), pg_temp.quote('l2', '400'), pg_temp.settle(pg_temp.pay('l2', 'ow-l21'), 'int_l2'), pg_temp.price('l2', '300'), pg_temp.approve('l2'), pg_temp.bank('re_l2', 'pending', 11300, 'int_l2');
+select app.change_ask_create(pg_temp.tok('l2'), '{"kind":"cancel"}');
+select pg_temp.d('ow_sal', 'change_decide', jsonb_build_object('id', (select id from app.change_ask where booking_id = test.id('book:l2')), 'approve', 'true')), pg_temp.bank('re_l2', 'failed', 11300, 'int_l2');
+select test.ok('on a cancelled slot the To do takes it in', pg_temp.todo('l2', 'cancel_refund') like 'Refund $452.00 for%');
+select pg_temp.bank('re_l2', 'succeeded', 11300, 'int_l2');
+select test.ok('and leaves it out again', pg_temp.todo('l2', 'cancel_refund') like 'Refund $339.00 for%');
+
+-- 16. staff cancel while a price refund is on its way
+select pg_temp.mk('s1'), pg_temp.quote('s1', '400'), pg_temp.settle(pg_temp.pay('s1', 'ow-s11'), 'int_s1'), pg_temp.price('s1', '300'), pg_temp.approve('s1'), pg_temp.mv('s1', 'cancelled');
+select test.ok('the To do asks for what the form takes', pg_temp.todo('s1', 'cancel_refund') like 'Refund $339.00: we cancelled%');
+
+-- 17. every decision takes the slot before its own row, as the price change does
+select test.eq('a refund and a change request lock the slot first', (select count(*) from pg_proc p where p.pronamespace = 'app'::regnamespace and p.proname in ('refund_decide', 'change_ask_decide')
+  and position('from app.slot_booking where id = (select booking_id' in p.prosrc) between 1 and position('select * into a from' in p.prosrc)), 2::bigint);
 update app.setting set value = 'true' where key = 'terms_esign';

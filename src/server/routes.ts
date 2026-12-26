@@ -99,12 +99,45 @@ async function serve(f: Stored | null, name: string, little: boolean): Promise<R
     'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'cache-control': 'private, max-age=3600', 'x-robots-tag': 'noindex' } });
 }
 const what = (w: string): 'map' | 'photo' => (w === 'map' ? 'map' : 'photo');
+const staffWhat = (w: string): 'map' | 'photo' | 'run' => (w === 'run' ? 'run' : what(w));
 export const myRouteFile = async (token: string, w: string, id: string, little = false): Promise<Response> =>
   serve(LINK_TOKEN.test(token) && ROUTE_ID.test(id) ? await rpc<Stored | null>('route_my_file', { p_token: token, p_what: what(w), p_id: id }) : null, `route-${what(w)}`, little);
 export const staffRouteFile = async (staff: DoorStaff, w: string, id: string, little = false): Promise<Response> =>
-  serve(ROUTE_ID.test(id) ? await door<Stored | null>(staff, 'ops_read', 'route_file', { what: what(w), id }).catch(() => null) : null, `route-${what(w)}`, little);
+  serve(ROUTE_ID.test(id) ? await door<Stored | null>(staff, 'ops_read', 'route_file', { what: staffWhat(w), id }).catch(() => null) : null, w === 'run' ? 'delivery-photo' : `route-${what(w)}`, little);
 export const deliveryPhoto = async (token: string, id: string, little = false): Promise<Response> =>
   serve(LINK_TOKEN.test(token) && ROUTE_ID.test(id) ? await rpc<Stored | null>('delivery_photo', { p_token: token, p_id: id }) : null, 'delivery-photo', little);
+
+export const RUN_PHOTO_MAX = 15 * 1024 * 1024;
+/** A delivery photo staff add to a run whose doors have no route (0134). Drawn again like a distributor's photo. */
+export async function addRunPhoto(staff: DoorStaff, runId: string, file: File): Promise<{ ok: true; id: string } | { ok: false; status: number; message: string }> {
+  if (!ROUTE_ID.test(runId)) return { ok: false, status: 400, message: 'That run was not found.' };
+  if (file.size === 0) return { ok: false, status: 400, message: 'The photo is empty. Take it again.' };
+  if (file.size > RUN_PHOTO_MAX) return { ok: false, status: 413, message: 'The photo is larger than 15 MB.' };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const check = checkUpload(bytes, { kind: RULES.artwork.kind, maxBytes: RUN_PHOTO_MAX });
+  if (!check.ok || check.ext === 'pdf') return { ok: false, status: 415, message: 'That is not a photo. Pick a picture.' };
+  const pic = await redraw(bytes);
+  if (!pic) return { ok: false, status: 415, message: 'The photo could not be read. Pick it again.' };
+  const store = await storage();
+  if (!store) return { ok: false, status: 503, message: RETRY };
+  const key = storageKey('run-photos', 'jpg');
+  const drop = () => Promise.all([store.delete(key), store.delete(small(key))].map((p) => p.catch(() => undefined)));
+  try {
+    await store.put(key, pic.big, 'image/jpeg'); await store.put(small(key), pic.tiny, 'image/jpeg');
+    const { id } = await door<{ id: string }>(staff, 'ops_do', 'run_photo_add', { run_id: runId, storage_key: key, bytes: pic.big.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+    return { ok: true, id };
+  } catch (e) { await drop(); return e instanceof Refusal ? { ok: false, status: 409, message: e.message } : { ok: false, status: 503, message: RETRY }; }
+}
+/** Takes a delivery photo off a run, and its file with it. */
+export async function dropRunPhoto(staff: DoorStaff, id: string): Promise<Out> {
+  if (!ROUTE_ID.test(id)) return { ok: false, status: 400, message: 'That photo was not found.' };
+  try {
+    const { removed } = await door<{ removed: string }>(staff, 'ops_do', 'run_photo_remove', { id });
+    const store = await storage();
+    if (store) await Promise.all([store.delete(removed), store.delete(small(removed))].map((p) => p.catch(() => undefined)));
+    return { ok: true };
+  } catch (e) { return e instanceof Refusal ? { ok: false, status: 409, message: e.message } : { ok: false, status: 503, message: RETRY }; }
+}
 
 /** A route's map from staff: a PNG, JPEG or PDF. A picture is drawn again; replaced bytes leave storage. */
 export async function saveRouteMap(staff: DoorStaff, id: string, file: File | null): Promise<Out> {

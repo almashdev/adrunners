@@ -9,4 +9,4 @@ Investor update: Advertisers see every open amount in one list and pay it in one
 - **Phone app:** a staff app from before this release cannot approve the refund of a lower price. Use the website or update the app.
 - **Quiet changes:** staff can save a change without an email and send it later.
 
-Guides: advertiser (See what is still to pay) and staff (Change the price of a booked slot). What's new: `p2026-12-25-still-to-pay`. Change records: `docs/changes/0134_still_to_pay.md`, `docs/changes/0135_learn_content.md`. App: no new native module, so the version stays and older app versions keep working.
+Guides: advertiser (See what is still to pay) and staff (Change the price of a booked slot). What's new: `p2026-12-25-still-to-pay`. Change records: `docs/changes/0136_still_to_pay.md`, `docs/changes/0137_learn_content.md`. App: no new native module, so the version stays and older app versions keep working.

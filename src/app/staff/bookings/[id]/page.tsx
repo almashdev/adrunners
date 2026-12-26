@@ -25,6 +25,7 @@ import '@almash/kit/ui/lead-email.css'
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; lead_id: string | null; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area_id?: string | null; area: string | null; run_status: string | null; artwork_due: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
+  no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on: string | null; untold: boolean; credit_cents: number; can_reprice: boolean
@@ -186,6 +187,11 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                   <ul className="mt-1 space-y-1">{b.money.campaign.slots.map((x) => <li key={x.id}>{x.id === b.id ? <span>{x.number} (this one)</span> : <Link href={`/staff/bookings/${x.id}`} className="text-brand-dark underline underline-offset-2">{x.number}</Link>}{x.area ? `, ${x.area}` : ''}{x.run_date ? `, ${day(x.run_date)}` : ''}, {STATUS_WORD[x.status] ?? x.status}</li>)}</ul></div>)}
             </Panel>)}
           <Panel title="Run and industry">
+            {b.no_room && (
+              <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3" data-testid="free-runs">
+                <p className="text-sm font-semibold text-amber-950">{b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} {b.free_runs.length ? 'The nearest free dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}</p>
+                {canWrite && b.free_runs.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{b.free_runs.map((f) => <Act key={f.id} action="booking_set" hidden={{ id: b.id, run_id: f.id }} label={`${day(f.run_date)}, ${f.open_slots} open`} quiet />)}</div>}
+              </div>)}
             <Act action="booking_set" hidden={{ id: b.id }} label="Save run and industry" className="space-y-3">
               <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="run_id">Run</label>
                 <select id="run_id" name="run_id" defaultValue={b.run_id ?? ''} className={sinput}><option value="">No run yet</option>{b.runs.map((r) => <option key={r.id} value={r.id}>{day(r.run_date)} ({r.open_slots} open)</option>)}{b.run_id && !b.runs.some((r) => r.id === b.run_id) && <option value={b.run_id}>{day(b.run_date)}</option>}</select></div>

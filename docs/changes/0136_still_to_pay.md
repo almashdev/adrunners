@@ -1,12 +1,15 @@
-# 0134: what the advertiser still owes (almash REQ-112)
+# 0136: what the advertiser still owes (almash REQ-112)
 
-Migration `db/migrations/0134_still_to_pay.sql`. Tests: `db/tests/99_zz_still_to_pay.sql`, `tests/unit/owed.test.ts`, `tests/e2e/owed.spec.ts`.
+Migration `db/migrations/0136_still_to_pay.sql`. Tests: `db/tests/99_zz_still_to_pay.sql`, `tests/unit/owed.test.ts`, `tests/e2e/owed.spec.ts`.
 
 - **One list.** `app.owed_rows` gives every open amount of one advertiser or one slot: an open quote, the rest of a quote paid in part, and the balance of a booked slot. It feeds the account, the request page and the phone app.
 - **A price that changes after booking.** Door action `booking_price` (Sales, Operations, Admin) sets a new slot price with a reason. The savings, the code and the late extra stay. `slot_booking.settled_cents` keeps the money that counts toward the slot from then on. Dearer: a balance, paid with `app.balance_begin` (a new pay link replaces the earlier one). Cheaper: one refund waits in `app.refund_ask` (`price_credit`) and follows later changes.
 - **Booked by staff with a part on record.** Nothing more is owed and nothing is emailed, because the rest may have come another way. Only the tick "The rest is still to be paid" (`rest_owed` on `booking_move`) makes it a balance.
 - **One cut, one refund.** The refund form refuses while the refund of a lower price waits on the slot. Approvals shows what was refunded on it before. A refund the bank refuses waits again; on a cancelled slot it joins the To do of the cancellation.
 - **Money on a closed link** of a booked slot: the list says the payment is being checked, a second payment is refused, nobody is chased, and Finance counts it toward the slot (`held_payment_book`) or sends it back.
+- **One rule for held money.** `app.held_over_cents` says what still waits for a person: what came in, less what the slot uses (`used_cents`), less what went back or is asked back. The refund of a lower price comes from the part the slot uses, so it does not make held money smaller. The first time the money of a slot is counted (paid, booked with the rest open, or a price change), the trigger `slot_booking_held_count` marks the held money in that count as used. The To do `closed_link_paid` opens, closes and shows its amount from the same rule, also when a refund fails. The migration marks it once for paid slots of before this release.
+- **The invoice** of a slot booked by staff with a part on record names no balance.
+- **A refund of a lower price that failed and went through later** takes back the second refund that was prepared.
 - **An e-Transfer reported before the price came down** can still be recorded. What is too much waits as a refund.
 - **A referral fee that was paid out** follows the price both ways: `referral_earning.kind` `top_up` waits for approval, a take-back comes off the next payout.
 - **Locks.** Every function that moves money of a slot locks the slot first.

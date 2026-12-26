@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { buildEmail, CATALOGUE } from '@/emails/catalogue';
 import { deliveryRole } from '@/features/routes/role';
-import { dueWords, groups, payCents, payLine, photosNeeded, readPlace, readStep, shown, type MyRoute, type StaffRoute } from '@/features/routes/model';
+import { dueWords, groups, payCents, payLine, photosNeeded, readPlace, readStep, routeReady, shown, type MyRoute, type StaffRoute } from '@/features/routes/model';
 import { scatter } from '@/features/routes/scatter';
 import { readPartnerToken, readPush } from '@/features/mobile/partner-input';
 import { routesView } from '@/features/mobile/partner-views';
@@ -37,6 +37,16 @@ describe('route rules', () => {
     expect(shown(r({ status: 'finished' }), 'review', page.today)).toBe(true);
     expect(shown(r({ late: true }), 'late', page.today)).toBe(true);
     expect(shown(r({ status: 'approved' }), 'open', page.today)).toBe(false);
+  });
+});
+
+describe('before a route starts', () => {
+  it('is Good to go on its day with the flyers here, and says what is missing otherwise', () => {
+    const open = (o: Partial<MyRoute>) => routeReady(route(o), page.today).filter((l) => !l.done).map((l) => l.key);
+    expect(open({ due_from: page.today, flyers: true })).toEqual([]);
+    expect(open({ due_from: '2026-12-25', flyers: false })).toEqual(['day', 'flyers']);
+    const v = routesView({ ...page, routes: [route({ status: 'accepted', due_from: page.today, flyers: false })] });
+    expect(v.lines[ID]!.ready!.map((l) => l.done)).toEqual([true, false]);
   });
 });
 

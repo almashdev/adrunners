@@ -1,4 +1,4 @@
-import { dueWords, groups, MY_WORD, payLine, PORTAL, PROBLEM, routeLine, RULES, RULES_DONE, type MyRoutes } from '../routes/model.ts';
+import { dueWords, groups, MY_WORD, payLine, PORTAL, PROBLEM, routeLine, routeReady, RULES, RULES_DONE, type MyRoutes } from '../routes/model.ts';
 import { fileSize, longDate, shownKinds, versionLine, type FeedItem, type InvestorMe, type Library } from '@almash/kit/investor';
 import { calendarDay } from '@/lib/clock';
 import { dollarsCents } from '@/lib/money';
@@ -74,5 +74,5 @@ export type DistributorView = ReturnType<typeof distributorView>;
 /** The distributor's routes for the native screen: the data the website's page reads, with the same words beside it. */
 export const routesView = (d: MyRoutes) => ({ ...d,
   groups: groups(d).map((g) => ({ key: g.key, title: g.title, ids: g.routes.map((r) => r.id) })),
-  lines: Object.fromEntries(d.routes.map((r) => [r.id, { sub: `${routeLine(r)} ${dueWords(r.due_from, r.due_to)}`, state: MY_WORD[r.status] ?? r.status, pay: payLine(r.doors_planned, d.rate_per_1000_cents) }])),
+  lines: Object.fromEntries(d.routes.map((r) => [r.id, { sub: `${routeLine(r)} ${dueWords(r.due_from, r.due_to)}`, state: MY_WORD[r.status] ?? r.status, pay: payLine(r.doors_planned, d.rate_per_1000_cents), ...(r.status === 'accepted' ? { ready: routeReady(r, d.today) } : {}) }])),
   words: { ...PORTAL, rules: RULES, rules_done: RULES_DONE, problems: PROBLEM } });

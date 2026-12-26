@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bookingNext, bookingSteps, suggestedPrice, type BookingFacts } from '@/features/staff/booking-next';
 import { age, compare, heatWord } from '@/features/staff/desk-view';
 import { orderNext, type PrintOrder } from '@/features/staff/print-view';
-import { addMonths, fillOf, filterRuns, monthName, monthsFrom, openProofs, runNext, type PlanRun, type RunFacts } from '@/features/staff/runs-view';
+import { addMonths, fillOf, filterRuns, monthName, monthsFrom, openProofs, readyFor, runNext, type PlanRun, type RunFacts } from '@/features/staff/runs-view';
 import { priceCents, printStep } from '@/features/print/copy';
 import { printView } from '@/features/mobile/partner-views';
 import { appUrl, deskView, staffView } from '@/features/mobile/staff-view';
@@ -74,6 +74,17 @@ describe('runs', () => {
     expect(runNext(facts({ open_slots: 5 }))).toMatchObject({ title: 'Order the prints', tab: 'print' });
     expect(runNext(facts({ status: 'skipped' })).to).toBe('planned');
     expect(runNext(facts({ status: 'printing' })).to).toBe('out');
+  });
+  it('a run goes out only when the list is done, and asks for missing delivery photos after', () => {
+    const facts = (o: Partial<RunFacts>): RunFacts => ({ id: 'r', status: 'printing', capacity: 8, open_slots: 2, unready: [], print: null, ...o });
+    const lines = [{ key: 'signed', label: 'Signed', done: true }, { key: 'prints', label: 'Prints', done: false, href: '/staff/print/x' }, { key: 'paid', label: 'Paid', done: false, optional: true }];
+    expect(runNext(facts({ ready: lines }))).toEqual({ title: 'Not ready to go out', detail: 'The list below says what is missing.' });
+    expect(runNext(facts({ ready: lines.filter((l) => l.key !== 'prints') })).to).toBe('out');
+    expect(readyFor(lines, 'sales').map((l) => l.who)).toEqual([undefined, 'Operations', undefined]);
+    expect(readyFor(lines, 'ops')).toEqual(lines);
+    expect(runNext(facts({ status: 'out', photos: { missing: 1 } }))).toMatchObject({ title: '1 delivery photo is missing', tab: 'routes' });
+    expect(runNext(facts({ status: 'done', photos: { missing: 3 } })).title).toBe('3 delivery photos are missing');
+    expect(runNext(facts({ status: 'done', photos: { missing: 0 } })).title).toBe('This run is done');
   });
 });
 

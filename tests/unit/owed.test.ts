@@ -3,6 +3,7 @@ import { buildEmail, CATALOGUE, URGENT_TEXT, type EmailCode } from '@/emails/cat
 import { owedList, quoteStop, type Owed } from '@/features/pay/owed-rows';
 import { bookingNext, type BookingFacts } from '@/features/staff/booking-next';
 import { noticeVars } from '@/server/notices';
+import { receiptPdf } from '@/server/pdf';
 
 // What the advertiser still owes (REQ-112): the words of the list, why a quote cannot be paid, and the emails of a changed price.
 const row: Owed = { key: 'AR-10001', token: 'a'.repeat(64), kind: 'balance', cents: 5650, due_on: '2027-01-05', overdue: false, area: 'Oakville', run_date: '2027-02-10', transfer: null, what: '2,000 more doors', checking: false };
@@ -78,5 +79,21 @@ describe('the emails of a price that changed', () => {
     expect(v).toMatchObject({ expires: undefined, artwork_due: undefined, due: undefined, run_date: 'December 26, 2026' });
     expect(noticeVars({ code: 'advertiser_price_changed', audience: 'advertiser', vars: { due_on: '2026-12-25' } }, 'https://adrunners.ca').due).toBe('December 25, 2026');
     for (const code of ['advertiser_quote_reminder', 'advertiser_artwork_reminder', 'advertiser_booking_confirmed'] as const) expect(mail(code, { expires: undefined, artwork_due: undefined }).text).not.toMatch(/ by (\.|to|so|the date)/);
+  });
+});
+
+describe('The invoice', () => {
+  const invoice = async (balance_cents: number | null) => {
+    const bytes = await receiptPdf({ business: { name: 'AdRunners', origin: 'https://example.test', support_email: 'help@example.test', hst_number: null }, number: 'AR-10001', issued: '2026-12-25T12:00:00Z', status: 'due', to: { business: null, name: 'Olive Owed', email: null },
+      area: 'Oakville', run_date: '2027-02-10', slot_type: 'Door hanger', quantity: 1000, base_cents: 40000, bundle_cents: 0, late_cents: 0, promo_cents: 0, reward_cents: 0, quote_cents: 40000, tax_cents: 5200, total_cents: 45200, paid_cents: 10000, balance_cents,
+      payments: [{ at: '2026-12-20T12:00:00Z', method: 'cheque', cents: 10000 }], refunded_cents: 0 });
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const page = await (await getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise).getPage(1);
+    return (await page.getTextContent()).items.map((i) => ('str' in i ? i.str : '')).join(' ');
+  };
+  it('names the balance when it is owed, and none when the rest may have come another way', async () => {
+    expect(await invoice(35200)).toMatch(/Balance due.*\$352\.00/);
+    const text = await invoice(null);
+    expect(text).toContain('$100.00'); expect(text).not.toContain('Balance');
   });
 });

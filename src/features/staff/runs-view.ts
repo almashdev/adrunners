@@ -1,3 +1,5 @@
+import { readyState, type ReadyLine } from '@almash/kit/ready/model'
+
 // The run calendar and the run page's next step. Pure: the site and the native app (server reads) use the same words.
 export interface RunPrint { id: string; number: string; status: string; due_on: string; ready_on: string | null; supplier: string; late: boolean }
 export interface PlanRun { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; booked: number; asked: number; ready: number; print: RunPrint | null }
@@ -24,13 +26,17 @@ export function filterRuns(runs: PlanRun[], f: { area?: string; show?: string })
     : f.show === 'proofs' ? openProofs(r) > 0 : f.show === 'print' ? !!r.print && ['sent', 'accepted', 'printed', 'shipped'].includes(r.print.status) : true))
 }
 
-export interface RunFacts { id: string; status: string; capacity: number; open_slots: number; unready: string[]; print: RunPrint | null }
+export interface RunFacts { id: string; status: string; capacity: number; open_slots: number; unready: string[]; print: RunPrint | null; ready?: ReadyLine[] | null; photos?: { missing: number } }
 export type RunTab = 'slots' | 'print' | 'routes' | 'plan' | 'history'
+/** What stands on the readiness card: a line whose page this role cannot open says who does it. */
+export const readyFor = (lines: ReadyLine[], role: string): ReadyLine[] => lines.map((l) => (role !== 'admin' && role !== 'ops' && (l.key === 'prints' || l.key === 'routes') ? { ...l, who: 'Operations' } : l))
+export const PHOTO_ASK = (n: number): string => `${n} delivery ${n === 1 ? 'photo is' : 'photos are'} missing`
 export interface RunNext { title: string; detail: string; label?: string; tab?: RunTab; to?: string; url?: string }
 /** The one next step of a run. */
 export function runNext(r: RunFacts): RunNext {
   const p = r.print, order = p ? `/staff/print/${p.id}` : undefined
   if (r.status === 'skipped') return { title: 'This run is skipped', detail: 'Nobody can book it. Put it back when you want it again.', label: 'Put it back', to: 'planned' }
+  if ((r.status === 'done' || r.status === 'out') && r.photos?.missing) return { title: PHOTO_ASK(r.photos.missing), detail: 'Ask the distributor for them, then add them here. The advertisers see the ones you pick.', label: 'Add the photos', tab: 'routes' }
   if (r.status === 'done') return { title: 'This run is done', detail: 'Nothing is left to do.' }
   if (r.status === 'out') return { title: 'Out for delivery', detail: 'Mark it as done when every door is counted.', label: 'Mark as done', to: 'done' }
   if (r.status === 'planned') {
@@ -40,6 +46,7 @@ export function runNext(r: RunFacts): RunNext {
   }
   if (p && p.status === 'accepted') return { title: 'Check the printer\'s answer', detail: `${p.supplier} answered ${p.number}.`, label: 'Open the order', url: order }
   if (p && p.status !== 'received') return { title: p.late ? 'The prints are late' : 'At the printer', detail: `${p.number} with ${p.supplier}.`, label: 'Open the order', url: order }
+  if (r.ready && !readyState(r.ready, 'this run').good) return { title: 'Not ready to go out', detail: 'The list below says what is missing.' }
   return { title: 'Send it out', detail: 'The prints are here. Mark it when the runners leave.', label: 'Out for delivery', to: 'out' }
 }
 

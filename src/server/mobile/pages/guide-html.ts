@@ -20,7 +20,7 @@ export function guideBlocks(html: string): Block[] {
     else if (m[8] !== undefined) out.push({ t: 'note', tone: m[7] ? 'warn' : 'ok', text: plain(m[8].replace(/<span class="gd-lbl">(.*?)<\/span>/, '$1: ')) });
     else if (m[9] !== undefined) {
       const head = all(m[9], /<th[^>]*>(.*?)<\/th>/gs).map(plain);
-      const rows = all(m[9].replace(/<thead>.*?<\/thead>/s, ''), /<tr>(.*?)<\/tr>/gs).map((r) => all(r, /<td>(.*?)<\/td>/gs).map(plain));
+      const rows = all(m[9].replace(/<thead>.*?<\/thead>/s, ''), /<tr>(.*?)<\/tr>/gs).map((r) => all(r, /<td[^>]*>(.*?)<\/td>/gs).map(plain));
       out.push({ t: 'table', head: head.length ? head : rows[0]?.map(() => '') ?? [], rows });
     } else if (m[10] !== undefined && /^(https:\/\/|\/(?!\/))/.test(m[10])) out.push({ t: 'image', src: m[10], alt: plain(m[11] ?? ''), ratio: 4 / 3 });
   }

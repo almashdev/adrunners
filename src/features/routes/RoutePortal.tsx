@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Camera, Check, ChevronDown, CloudOff, FileText, Flag, Loader2, MapPin, Play, Trash2 } from 'lucide-react'
 import { dayClock } from '@/lib/clock'
-import { dueWords, groups, MY_WORD, payLine, photosNeeded, PORTAL, PROBLEM, routeLine, RULES, RULES_DONE, type MyRoute, type MyRoutes } from './model'
+import { GoodToGo } from '@almash/kit/ready'
+import '@almash/kit/ready/ready.css'
+import { dueWords, groups, MY_WORD, payLine, photosNeeded, PORTAL, PROBLEM, routeLine, routeReady, RULES, RULES_DONE, type MyRoute, type MyRoutes } from './model'
 import { drop, place, put, shrink, waiting, type Waiting } from './queue'
 
 // The distributor's page, made for one hand on a phone outside: one route open at a time, big buttons, photos that wait on
@@ -122,9 +124,8 @@ function RouteCard({ r, d, token, open, onOpen, step, add, waits, onDrop }: Card
             <p className="text-sm text-mid">{payLine(r.doors_planned, d.rate_per_1000_cents)}</p>
             <Rules />
             {r.status === 'offered' && <button type="button" className={main} disabled={!!busy} title={busy ? 'One moment: this is still working.' : undefined} onClick={() => act('accept', () => ({}))}><Check aria-hidden="true" className="size-5" />{busy === 'accept' ? 'Saving' : 'Accept this route'}</button>}
-            {r.status === 'accepted' && (r.due_from <= d.today
-              ? <button type="button" className={main} disabled={!!busy} title={busy ? 'One moment: this is still working.' : undefined} onClick={() => act('start', place)}><Play aria-hidden="true" className="size-5" />{busy === 'start' ? 'Starting' : 'Start the route'}</button>
-              : <p className="text-sm font-semibold text-black">You can start on {dueWords(r.due_from, r.due_from)}.</p>)}
+            {r.status === 'accepted' && <GoodToGo lines={routeReady(r, d.today)} what="this route" heading="h3" />}
+            {r.status === 'accepted' && r.due_from <= d.today && <button type="button" className={main} disabled={!!busy} title={busy ? 'One moment: this is still working.' : undefined} onClick={() => act('start', place)}><Play aria-hidden="true" className="size-5" />{busy === 'start' ? 'Starting' : 'Start the route'}</button>}
             {r.status === 'accepted' && r.due_from <= d.today && <p className="text-sm text-mid">Your phone asks to use your location. Our office sees where each photo was taken. The advertiser only sees rounded dots, never your name.</p>}
             {panel === 'decline'
               ? <Ask label="Why not?" send={busy === 'decline' ? 'Saving' : 'Give the route back'} busy={!!busy} onCancel={() => setPanel(null)} onSend={(v) => act('decline', () => ({ reason: v }))} />

@@ -54,6 +54,12 @@ export function mapProblem(type: string, size: number | undefined): string | nul
   if (size !== undefined && size > MAP_MAX) return 'The file is larger than 15 MB.';
   return null;
 }
+/** A delivery photo: a picture, up to 15 MB. */
+export function photoProblem(type: string, size: number | undefined): string | null {
+  if (!type.startsWith('image/')) return 'That is not a photo. Pick a picture.';
+  if (size !== undefined && size > MAP_MAX) return 'The photo is larger than 15 MB.';
+  return null;
+}
 /** A file name safe to save on the phone. */
 export const safeName = (n: string): string => n.replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 80) || 'file';
 
