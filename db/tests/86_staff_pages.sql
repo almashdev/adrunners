@@ -7,8 +7,8 @@ create function pg_temp.me(w text, p jsonb default '{}', who text default 'a1') 
   select app.door(('00000000-0000-0000-0000-0000000086' || who)::uuid, 'aal2', case when w = 'my_page' then 'staff_read' else 'staff_do' end, w, p) $$;
 create function pg_temp.adm(w text, p jsonb default '{}') returns jsonb language sql as $$
   select app.door('00000000-0000-0000-0000-0000000086b1', 'aal2', case when w = 'staff_pages' then 'admin_read' else 'admin_do' end, w, p) $$;
-insert into app.run (area_id, run_date, capacity) select id, current_date + 51, 2 from app.area where slug = 'oakville' on conflict do nothing;
-create temp table rn as select r.id from app.run r join app.area a on a.id = r.area_id where a.slug = 'oakville' and r.run_date = current_date + 51;
+insert into app.run (area_id, run_date, capacity) select id, (now() at time zone 'America/Toronto')::date + 51, 2 from app.area where slug = 'oakville' on conflict do nothing;
+create temp table rn as select r.id from app.run r join app.area a on a.id = r.area_id where a.slug = 'oakville' and r.run_date = (now() at time zone 'America/Toronto')::date + 51;
 
 -- who has a page
 select test.throws('Operations has no page', $$select pg_temp.me('my_page', '{}', 'c1')$$, 'comes with the Sales role');

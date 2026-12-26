@@ -30,6 +30,7 @@ import { clientIp, readJson } from '../request';
 import { deliveryPhoto, deliveryProof, deliveryReport } from '../routes';
 import { siteData, siteDataFresh } from '../site';
 import type { MobileCtx, MobileModule } from './ctx';
+import { unsentFromApp } from '@/server/unsent';
 
 // REQ-094 native app, account area. Routes: src/features/mobile/routes-account.ts. Every write calls the same database
 // function the website's page calls (account_update, pay_begin, proof_answer ...), so no rule lives twice.
@@ -288,6 +289,8 @@ export const accountModule: MobileModule = async (ctx) => {
       const j = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; number?: string | null; token?: string | null } | null;
       return j?.ok ? ctx.ok({ number: j.number ?? null, token: j.token ?? null }) : ctx.fail(j?.message ?? 'We could not send that just now. Try again in a moment, or email us.', res.status === 429 ? 'rate' : 'refused', res.status || 503);
     }
+
+    case 'POST /forms/typed': { await unsentFromApp((await readJson(req, 2_000)) ?? {}); return ctx.ok({}); }
 
     // ---------- token pages ----------
     case 'GET /my-request/:token': {

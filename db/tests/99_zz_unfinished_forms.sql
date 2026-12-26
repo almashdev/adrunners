@@ -1,0 +1,91 @@
+-- A form left unfinished is a lead (REQ-112): a contact typed and not sent waits ten minutes, is one lead with one To do, is never written to by
+-- the site, goes into the real request when that comes, and goes when the visitor asks for the least.
+select test.suite('unfinished forms');
+select test.mk_staff('uf_adm', 'admin'); select test.mk_staff('uf_sal', 'sales');
+do $$
+declare
+  b1 constant uuid := gen_random_uuid(); b2 constant uuid := gen_random_uuid(); b3 constant uuid := gen_random_uuid(); b4 constant uuid := gen_random_uuid();
+  l uuid; r jsonb; n bigint;
+begin
+  perform test.eq('no way to reach them: nothing is kept', app.lead_typed(jsonb_build_object('browser', b1, 'form', 'contact', 'name', 'Una Half')) ->> 'ok', 'false');
+  perform app.lead_typed(jsonb_build_object('browser', b1, 'form', 'contact', 'name', 'Una Half', 'email', 'Una.Half@halfway.example.test', 'about', '/contact'));
+  perform app.lead_typed(jsonb_build_object('browser', b1, 'form', 'contact', 'name', 'Una Half', 'email', 'una.half@halfway.example.test', 'phone', '+14165550171'));
+  perform test.eq('one row for a browser and a form', (select count(*) from app.lead_capture where browser = b1), 1::bigint);
+  perform app.lead_follow();
+  perform test.eq('no lead while they may still be typing', (select count(*) from app.lead where email = 'una.half@halfway.example.test'), 0::bigint);
+  n := app._agent_outbound();
+  perform app.lead_follow(now() + interval '11 minutes');
+  select id into l from app.lead where email = 'una.half@halfway.example.test';
+  perform test.eq('after ten minutes it is a lead', (select source || ' ' || status from app.lead where id = l), 'unfinished_form new');
+  perform test.eq('the site writes nothing to them', app._agent_outbound(), n);
+  update app.lead set created_at = now() - interval '2 hours' where id = l;
+  perform test.ok('it is not late in the list of who waits for an answer', not exists (select 1 from jsonb_array_elements(app.unanswered_list() -> 'rows') x where coalesce(x ->> 'id', x ->> 'ref') = l::text));
+  perform test.eq('no agent answers it', (select count(*) from app.agent_role a cross join lateral app._agent_work(a.role) w where w.ref like '%' || l || '%'), 0::bigint);
+  perform app.lead_follow(now() + interval '45 minutes'); perform app.lead_follow(now() + interval '50 minutes');
+  perform test.eq('one To do for the team', (select count(*) from app.todo where kind = 'lead_again' and subject_id = l), 1::bigint);
+  update app.lead set status = 'contacted', last_contact_at = now() where id = l;
+  perform test.eq('contact closes it', (select count(*) from app.todo where kind = 'lead_again' and subject_id = l and done_at is null), 0::bigint);
+  -- the same browser types a different address: another person, and the first one's contact stays as it is
+  perform app.lead_typed(jsonb_build_object('browser', b1, 'form', 'contact', 'name', 'Someone Else', 'email', 'someone.else@halfway.example.test'));
+  perform test.eq('another person is another row', (select name || coalesce(phone, '') || coalesce(lead_id::text, '') from app.lead_capture where browser = b1 and sent_at is null), 'Someone Else');
+  perform test.eq('and the first lead keeps its contact', (select name from app.lead where id = l), 'Una Half');
+
+  -- the form comes in after all, days later
+  perform app.lead_typed(jsonb_build_object('browser', b2, 'form', 'contact', 'name', 'Late Sender', 'email', 'late.sender@halfway.example.test'));
+  perform app.lead_follow(now() + interval '11 minutes'); perform app.lead_follow(now() + interval '45 minutes');
+  select id into l from app.lead where email = 'late.sender@halfway.example.test';
+  update app.lead set created_at = now() - interval '3 days' where id = l;
+  perform app.capture('{"kind":"contact","name":"Late Sender","email":"late.sender@halfway.example.test","message":"Do you print flyers?"}');
+  perform app.lead_form_done(jsonb_build_object('browser', b2, 'form', 'contact'));
+  perform app.lead_follow(now() + interval '60 minutes');
+  perform test.eq('one open lead: the request itself', (select string_agg(source, ',') from app.lead where email = 'late.sender@halfway.example.test' and status = 'new'), (select source from app.lead where email = 'late.sender@halfway.example.test' and source <> 'unfinished_form' limit 1));
+  perform test.ok('and it is not marked as a repeat', not exists (select 1 from app.lead x where x.email = 'late.sender@halfway.example.test' and x.source <> 'unfinished_form' and to_jsonb(x) ->> 'duplicate_of' is not null));
+  perform test.eq('the To do is over', (select count(*) from app.todo where kind = 'lead_again' and subject_id = l and done_at is null), 0::bigint);
+
+  -- only what is needed: what was typed goes, with its lead and its To do
+  perform app.lead_typed(jsonb_build_object('browser', b3, 'form', 'contact', 'name', 'Gone Soon', 'email', 'gone.soon@halfway.example.test'));
+  perform app.lead_follow(now() + interval '11 minutes'); perform app.lead_follow(now() + interval '45 minutes');
+  select id into l from app.lead where email = 'gone.soon@halfway.example.test';
+  perform app.lead_forget(jsonb_build_object('browser', b3));
+  perform test.eq('forgotten: the row, the lead and the To do', (select count(*) from app.lead_capture where email = 'gone.soon@halfway.example.test') + (select count(*) from app.lead where id = l) + (select count(*) from app.todo where kind = 'lead_again' and subject_id = l), 0::bigint);
+  -- nothing is kept past 90 days
+  perform app.lead_typed(jsonb_build_object('browser', b4, 'form', 'contact', 'name', 'Old Row', 'email', 'old.row@halfway.example.test'));
+  perform app.lead_follow(now() + interval '11 minutes');
+  update app.lead_capture set typed_at = now() - interval '91 days' where email = 'old.row@halfway.example.test'; update app.lead set created_at = now() - interval '91 days' where email = 'old.row@halfway.example.test';
+  perform app.lead_follow();
+  perform test.eq('nothing unsent is kept past its days', (select count(*) from app.lead_capture where email = 'old.row@halfway.example.test') + (select count(*) from app.lead where email = 'old.row@halfway.example.test'), 0::bigint);
+  -- the switch
+  update app.setting set value = '0' where key = 'unfinished_forms_on';
+  perform test.eq('switched off, nothing is kept', app.lead_typed(jsonb_build_object('browser', b4, 'form', 'contact', 'email', 'off@halfway.example.test')) ->> 'ok', 'false');
+  update app.setting set value = '1' where key = 'unfinished_forms_on';
+end $$;
+select test.eq('no text thanks them for a message they did not send', (select count(*) from app.text_outbox where to_phone = '+14165550171'), 0::bigint);
+
+-- the result of a call, in one tap
+create function pg_temp.tap(p_who text, p jsonb) returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', 'staff_do', 'lead_outcome', p || jsonb_build_object('how', 'call')) $$;
+insert into app.lead (name, email, phone, kind) values ('Cal Tapper', 'cal.tapper@halfway.example.test', '+14165550172', 'contact');
+create temp table cal as select id from app.lead where email = 'cal.tapper@halfway.example.test';
+select pg_temp.tap('uf_sal', jsonb_build_object('id', id, 'result', 'no_answer', 'again', '240', 'lost_why', '', 'note', 'Rang out')) from cal;
+select test.eq('no answer: contacted, with a day to call again', (select status || ' ' || (last_contact_at is not null) || ' ' || (follow_up_at between now() + interval '239 minutes' and now() + interval '241 minutes') || ' ' || (owner_id = test.id('staff:uf_sal')) from app.lead join cal using (id)), 'contacted true true true');
+select app.lead_follow(now() + interval '5 hours');
+select test.eq('then a To do opens', (select count(*) from app.todo t, cal where t.done_at is null and t.kind = 'lead_again' and subject_id = cal.id), 1::bigint);
+select pg_temp.tap('uf_sal', jsonb_build_object('id', id, 'result', 'reached', 'again', '', 'lost_why', '', 'note', '')) from cal;
+select test.eq('the next call closes it', (select count(*) from app.todo t, cal where t.done_at is null and t.kind = 'lead_again' and subject_id = cal.id), 0::bigint);
+select pg_temp.tap('uf_sal', jsonb_build_object('id', id, 'result', 'lost', 'again', '', 'lost_why', 'no_need', 'note', '')) from cal;
+select test.eq('not interested closes the lead', (select status || ' ' || (follow_up_at is null) from app.lead join cal using (id)), 'lost true');
+select test.throws('and a tap never opens it again', format($$select pg_temp.tap('uf_sal', '{"id":"%s","result":"reached"}')$$, id), '%closed%') from cal;
+select test.throws('only an answer we know', format($$select pg_temp.tap('uf_adm', '{"id":"%s","result":"x"}')$$, (select id from app.lead where email = 'late.sender@halfway.example.test' and status = 'new')), '%came of the call%');
+
+-- an offer straight from a lead that never sent the request form
+create function pg_temp.ask(p_who text, p jsonb) returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', 'staff_do', 'lead_request', p) $$;
+insert into app.lead (name, email, kind, message) values ('Offer Asker', 'offer.asker@halfway.example.test', 'contact', 'Do you do Etobicoke?');
+create temp table ask as select id, (select slug from app.area where active order by sort, name limit 1) as area from app.lead where email = 'offer.asker@halfway.example.test';
+select test.ok('the list offers the areas for it', (select jsonb_array_length(x -> 'areas') > 0 from jsonb_array_elements(app.staff_leads()) x, ask where x ->> 'id' = ask.id::text));
+select test.throws('an area is needed', format($$select pg_temp.ask('uf_sal', '{"id":"%s","area":"nowhere"}')$$, id), '%Pick an area%') from ask;
+select pg_temp.ask('uf_sal', jsonb_build_object('id', id, 'area', area)) from ask;
+select test.eq('one slot request, with what they wrote and who has it', (select count(*) || ' ' || min(b.status) || ' ' || min(b.message) || ' ' || bool_and(b.assignee_staff_id = test.id('staff:uf_sal')) from app.slot_booking b, ask where b.lead_id = ask.id), '1 requested Do you do Etobicoke? true');
+select test.eq('its lead is answered and has an advertiser', (select l.status || ' ' || (l.advertiser_id is not null) from app.lead l, ask where l.id = ask.id), 'contacted true');
+select test.eq('one To do: send the quote', (select count(*) from app.todo t join app.slot_booking b on b.id = t.subject_id, ask where b.lead_id = ask.id and t.kind = 'slot_request_reply' and t.done_at is null), 1::bigint);
+select test.eq('nothing is sent to them', (select count(*) from app.notification_outbox where to_address = 'offer.asker@halfway.example.test'), 0::bigint);
+select test.throws('never a second one', format($$select pg_temp.ask('uf_sal', '{"id":"%s","area":"%s"}')$$, id, area), '%request already%') from ask;
+select test.throws('and only for an open lead', format($$select pg_temp.ask('uf_adm', '{"id":"%s","area":"%s"}')$$, (select id from cal), area), '%closed%') from ask;

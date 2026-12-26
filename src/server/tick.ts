@@ -72,6 +72,7 @@ const jobs: Job[] = [
   { name: 'visitor_purge', dailyAt: '03:30', run: () => rpc('job_visitor_purge') },
   { name: 'mobile_purge', dailyAt: '03:40', run: () => rpc('mobile_purge') },
   { name: 'leads_waiting', every: 5, run: () => rpc('leads_waiting') },
+  { name: 'lead_follow', every: 5, run: () => rpc('lead_follow') },   // forms left unfinished (0144)
   { name: 'requests_waiting', dailyAt: '09:00', weekdays: [1, 2, 3, 4, 5], run: async (now) => {
     const w = await rpc<{ count: number; oldest_hours: number; to: string | null }>('requests_waiting', { p_hours: 3 });
     if (!w.count || !w.to) return;

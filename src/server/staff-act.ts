@@ -34,6 +34,8 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   waitlist_remove: { call: 'staff_do', fields: ['id'] },
   lead_status: { call: 'staff_do', fields: ['id', 'to'] },
   lead_take: { call: 'staff_do', fields: ['id'] },
+  lead_outcome: { call: 'staff_do', fields: ['id', 'result', 'again', 'lost_why', 'note'] },
+  lead_request: { call: 'staff_do', fields: ['id', 'area'] },
   todo_close: { call: 'staff_do', fields: ['id'] },
   data_check_answer: { call: 'staff_do', fields: ['key', 'subject_id', 'answer', 'reason'] },
   todo_add: { call: 'staff_do', fields: ['title', 'due'] },

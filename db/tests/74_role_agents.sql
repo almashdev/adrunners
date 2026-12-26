@@ -6,7 +6,7 @@ select test.mk_staff('ag_adm', 'admin'), test.mk_staff('ag_sal', 'sales'), test.
 create function pg_temp.i(p text) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-00000000' || p)::uuid $$;
 
 -- the records the samples in docs/agents/agents.json name, each one waiting for an answer or a check
-insert into app.run (id, area_id, run_date, capacity) select pg_temp.i('a005'), a.id, (select min(d)::date from generate_series(current_date + 75, current_date + 400, '1 day') d where not exists (select 1 from app.run r where r.area_id = a.id and r.run_date = d::date)), 12
+insert into app.run (id, area_id, run_date, capacity) select pg_temp.i('a005'), a.id, (select min(d)::date from generate_series((now() at time zone 'America/Toronto')::date + 75, (now() at time zone 'America/Toronto')::date + 400, '1 day') d where not exists (select 1 from app.run r where r.area_id = a.id and r.run_date = d::date)), 12
   from app.area a where a.slug = 'oakville';
 insert into app.advertiser (id, email, phone, business_name, contact_name) values
   (pg_temp.i('a008'), 'jo@sampleplumbing.example', '+14165550181', 'Sample Plumbing', 'Jo Sample'),
@@ -29,7 +29,7 @@ insert into app.phone_message (id, thread_id, direction, at, body) values ('ag-m
 insert into app.phone_call (id, thread_id, direction, started_at, missed) values ('ag-c1', pg_temp.i('b004'), 'in', now() - interval '16 minutes', true);
 insert into app.distributor (id, name, rate_per_1000_cents) values (pg_temp.i('a006'), 'Sample Distributor', 6000);
 insert into app.distributor_drop (distributor_id, run_id, drop_on, doors, rate_per_1000_cents, proof, status, recorded_by, confirmed_by, confirmed_at)
-  values (pg_temp.i('a006'), pg_temp.i('a005'), current_date - 9, 1000, 6000, 'Photos on file', 'confirmed', test.id('staff:ag_sal'), test.id('staff:ag_adm'), now() - interval '8 days');
+  values (pg_temp.i('a006'), pg_temp.i('a005'), (now() at time zone 'America/Toronto')::date - 9, 1000, 6000, 'Photos on file', 'confirmed', test.id('staff:ag_sal'), test.id('staff:ag_adm'), now() - interval '8 days');
 insert into app.referral_partner (id, kind, business_name, code, status) values (pg_temp.i('a007'), 'print_shop', 'Sample Print Shop', 'AGSAMPLE', 'active');
 insert into app.slot_booking (id, number, public_token, advertiser_id, slot_type_id, status, quantity, quote_cents, tax_cents, paid_at, referral_partner_id) values (pg_temp.i('b011'), 'AR-AG003', repeat('6', 64), pg_temp.i('b008'), 'flyer', 'delivered', 2500, 10000, 1300, now(), pg_temp.i('a007'));
 insert into app.payment (reference, kind, status, amount_cents, captured_cents, method, recorded_by) values ('AR-AG003', 'manual', 'succeeded', 11300, 11300, 'etransfer', test.id('staff:ag_fin'));
@@ -398,7 +398,7 @@ select pg_temp.call('sales', id, 'lead', jsonb_build_object('id', x)) from d_id,
 select test.eq('also after it was read', (select pg_temp.msg('sales', id, 'lead_status', jsonb_build_object('id', pg_temp.i('b002'), 'to', 'spam')) from d_id), 'This person has a quote or a slot with us. A person decides.');
 select test.eq('an advert is', (select pg_temp.does('sales', id, 'lead_status', jsonb_build_object('id', pg_temp.i('c004'), 'to', 'spam')) from d_id), 'done');
 select test.ok('and nothing more goes to it', (select pg_temp.msg('sales', id, 'lead_status', jsonb_build_object('id', pg_temp.i('c004'), 'to', 'lost')) from d_id) like 'This lead is spam%');
-insert into app.run (id, area_id, run_date, capacity) select pg_temp.i('f005'), a.id, current_date + 20, 12 from app.area a where a.slug = 'burlington' on conflict do nothing;
+insert into app.run (id, area_id, run_date, capacity) select pg_temp.i('f005'), a.id, (now() at time zone 'America/Toronto')::date + 20, 12 from app.area a where a.slug = 'burlington' on conflict do nothing;
 insert into app.slot_booking (id, number, public_token, advertiser_id, area_id, run_id, slot_type_id, status, artwork_status, proof_status, quantity, quote_cents, tax_cents, paid_at, terms_accepted_at)
   select pg_temp.i(x.i), x.n, md5('ag-' || x.t) || md5('ag-' || x.t), pg_temp.i('b008'), r.area_id, r.id, 'flyer', x.s, 'approved', 'approved', 1000, 30000, 3900, now(), now() from app.run r, (values ('f001', 'AR-AG0F1', 'a', 'artwork_ok'), ('f002', 'AR-AG0F2', 'b', 'booked')) x(i, n, t, s) where r.id = pg_temp.i('f005');
 create function pg_temp.ops_item() returns text language sql as $$ select pg_temp.item('ops', 'staff', null, 'The run is ready', null, test.id('staff:ag_adm')) $$;
@@ -417,13 +417,13 @@ select test.eq('a slot is printed once its run is', (select pg_temp.does('ops', 
 select test.ok('not from the daily check', (select pg_temp.msg('ops', daily, 'slot_step', jsonb_build_object('id', pg_temp.i('f001'), 'to', 'delivered')) from e_id) like 'A slot moves only when a colleague%');
 select test.ok('and not delivered before the run is out', (select pg_temp.msg('ops', id, 'slot_step', jsonb_build_object('id', pg_temp.i('f001'), 'to', 'delivered')) from e_id) like 'The run of this slot is not out%');
 create function pg_temp.drop_args(p_doors integer, p_on date) returns jsonb language sql as $$ select jsonb_build_object('distributor_id', pg_temp.i('a006'), 'run_id', pg_temp.i('f005'), 'drop_on', p_on, 'doors', p_doors, 'proof', 'Photos in the run folder') $$;
-select test.ok('no drop on a run that is not out', (select pg_temp.msg('ops', id, 'drop_record', pg_temp.drop_args(800, current_date)) from e_id) like 'This run is not out%');
+select test.ok('no drop on a run that is not out', (select pg_temp.msg('ops', id, 'drop_record', pg_temp.drop_args(800, (now() at time zone 'America/Toronto')::date)) from e_id) like 'This run is not out%');
 update app.run set run_date = (now() at time zone 'America/Toronto')::date where id = pg_temp.i('f005');
 select test.eq('out on its day', pg_temp.moved('out'), 'done');
 select test.eq('and a run never goes back', pg_temp.moved('printing') like 'preview: A run cannot go%', true);
 select test.eq('its slot is delivered', (select pg_temp.does('ops', id, 'slot_step', jsonb_build_object('id', pg_temp.i('f001'), 'to', 'delivered')) from e_id), 'done');
 select test.ok('no more doors than were ordered', (select pg_temp.msg('ops', id, 'drop_record', pg_temp.drop_args(5000, (now() at time zone 'America/Toronto')::date)) from e_id) like 'That is more doors%');
-select test.ok('no day that does not fit the run', (select pg_temp.msg('ops', id, 'drop_record', pg_temp.drop_args(800, current_date - 30)) from e_id) like 'That day does not fit%');
+select test.ok('no day that does not fit the run', (select pg_temp.msg('ops', id, 'drop_record', pg_temp.drop_args(800, (now() at time zone 'America/Toronto')::date - 30)) from e_id) like 'That day does not fit%');
 select test.eq('a drop that fits is recorded', (select pg_temp.does('ops', id, 'drop_record', pg_temp.drop_args(800, (now() at time zone 'America/Toronto')::date)) from e_id), 'done');
 select test.eq('in the name of the colleague who gave the count, so somebody else confirms it', (select recorded_by from app.distributor_drop where run_id = pg_temp.i('f005')), test.id('staff:ag_adm'));
 select test.ok('a second one cannot pass the order either', (select pg_temp.msg('ops', id, 'drop_record', pg_temp.drop_args(300, (now() at time zone 'America/Toronto')::date - 1)) from e_id) like 'That is more doors%');
@@ -513,6 +513,21 @@ select test.eq('no email waits for an agent', (select count(*) from app.notifica
 
 -- the later files start from a site with no waiting work of this one
 update app.agent_role set enabled = false;
+-- ---- REQ-112: every change made above that has an undo is put back, or says why not
+create temp table undone (tool text, said text);
+do $$
+declare d jsonb; v text; v_adm uuid := (select id from app.staff where role = 'admin' and active and not id in (select staff_id from app.agent_role) limit 1);
+begin
+  for d in select x from jsonb_array_elements(app._agent_did(5000)) x loop
+    begin perform app.agent_desk_do(v_adm, 'undo', jsonb_build_object('id', d ->> 'id')); v := 'undone';
+    exception when sqlstate 'P0001' then v := sqlerrm; end;
+    insert into undone values (d ->> 'tool', case when v <> 'undone' and rtrim(v, '.') is distinct from d ->> 'why' then 'not as listed: ' || v else v end);
+  end loop;
+end $$;
+select test.eq('the list says before the press what an undo does', (select string_agg(tool || ' ' || said, ', ') from undone where said like 'not as listed%'), null);
+select test.ok('and changes of the agents are put back', (select count(*) from undone where said = 'undone') > 0);
+\copy undone to '/tmp/db/undo-adrunners-74.txt'
+
 delete from app.agent_item;
 delete from app.payment_dispute where dispute_id = 'dp_sample';
 delete from app.bank_line where id = pg_temp.i('a00b');

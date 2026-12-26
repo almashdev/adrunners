@@ -11,9 +11,11 @@ import { STATUS_WORD, when } from '../words';
 import { LEAD_KIND, queryOf } from './sales';
 import { salesApi } from './salesSession';
 import { ActButton, useRead } from './shared';
+import { ActForm } from '../ops/parts';
 import { useState } from 'react';
+import { CALL_TAPS, nextLine } from '@almash/kit/leads';
 
-interface Lead { source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat?: number; why?: string[]; heat_word?: string }
+interface Lead { follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat?: number; why?: string[]; heat_word?: string }
 
 /** Leads: one list for every form on the site, hottest first with the reason. Open one to take it, move it on, merge a repeat, call, text or email. */
 export function StaffLeads({ path }: RouteProps) {
@@ -47,12 +49,14 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
     <StaffDetail title={l.name ?? 'Lead'} sub={l.business_name ?? undefined} status={l.status} onChanged={reload}
       sections={[
         { title: 'Reach them', rows: [['Email', l.email], ['Phone', l.phone]] },
-        { title: 'The lead', rows: [['From', LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
+        { title: 'The lead', rows: [['From', LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Next', nextLine(l)], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
       ]}
       actions={[
         ...(l.owner ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),
+        ...(l.phone && ['new', 'contacted'].includes(l.status) && role !== 'finance' && role !== 'ops' ? CALL_TAPS.map((t) => ({ label: `Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
         ...l.next.map((to) => ({ label: STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
       ]}>
+      {l.kind === 'unfinished' && l.next.length ? <P>They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</P> : null}
       {l.repeat_of ? (
         <View style={{ gap: space.s }}>
           <Text style={{ color: c.warn, fontSize: type.body, fontWeight: '600' }}>Repeat of {l.repeat_of_name ?? 'an open lead'}</Text>
@@ -63,6 +67,9 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
       {l.phone && l.owner_id ? <Button kind="quiet" icon="phone" title="Call" onPress={call} /> : null}
       {l.phone && line && role !== 'finance' ? <Button kind="quiet" icon="message-circle" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
       </Pair>
+      {l.areas && (role === 'sales' || role === 'admin') ? (
+        <ActForm title="Make an offer" action="lead_request" extra={{ id: l.id }} send="Start the request" onDone={reload}
+          fields={[{ name: 'area', label: 'Area', kind: 'select', required: true, hint: 'This makes a slot request from the lead. Open it to pick the run and send the quote. Nothing is sent to them yet.', options: l.areas.map((a) => ({ value: a.slug, label: a.name })) }]} />) : null}
       {l.booking_id ? <Button kind="quiet" title="Open the request" onPress={() => go(`/staff/bookings/${l.booking_id}`)} /> : null}
       {said ? <Note kind="bad">{said}</Note> : null}
     </StaffDetail>

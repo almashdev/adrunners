@@ -2,7 +2,7 @@
 // body. Tested in sales.test.ts (node:test), which also fails when a copy drifts from the site.
 import type { StaffMe } from '../api.ts';
 
-export const LEAD_KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page' };
+export const LEAD_KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page', unfinished: 'Unfinished form' };
 export const INCIDENT_KIND: Record<string, string> = { missed_doors: 'Missed doors', complaint: 'Complaint', damaged: 'Damaged', safety: 'Safety', other: 'Other' };
 export const REVIEW_WORD: Record<string, string> = { published: 'Published', private: 'Private (3 stars or less)', hidden: 'Hidden' };
 export const UNANSWERED_WHAT: Record<string, string> = { lead: 'Lead', text: 'Text', missed_call: 'Missed call', chat: 'Live chat' };

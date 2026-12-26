@@ -99,7 +99,8 @@ Staff emails to an Admin come in one daily email at 07:00, except the kinds set 
 1. Each card shows whether the agent is on, what waits for it now, and what it did in the last 7 days. Press **Switch on** or **Switch off**: it takes effect at once.
 2. **Extra instructions** adds a rule for one agent, for example a week with no new runs. Write no passwords or bank details there.
 3. **What the agents did** lists every piece of work with its steps. **Needs a person** means it stopped and opened a To do. **Run again** starts it once more.
-4. The Admin agent only prepares: it checks once a day what waits for you and says what our records show. You press the button.
+4. **What the agents changed** lists each change with a link to the record and what it was before. **Undo** puts it back once. Without a button the line says why: a message is already sent, a note stays, or somebody changed the record since.
+5. The Admin agent only prepares: it checks once a day what waits for you and says what our records show. You press the button.
 
 An agent sees each change before it makes it, and it has no tool for refunds, payouts, payments, prices, settings or access. When it adds up a payout, that opens a To do for you as before.
 

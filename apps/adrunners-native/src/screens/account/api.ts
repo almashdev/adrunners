@@ -63,6 +63,7 @@ export function accountApi(c: Client) {
     estimate: (config: EstimateConfig) => c.post<Estimate>('/request/estimate', { config }),
     draft: (b: { email: string; name?: string; area?: string; run_id?: string; promo?: string }) => c.post<Record<string, never>>('/request/draft', { ...b, website: '' }),
     lead: (b: Record<string, unknown>) => c.post<LeadAnswer>('/forms/lead', { ...b, website: '' }),
+    leadTyped: (b: Record<string, unknown>) => c.post<Record<string, never>>('/forms/typed', b),
     myRequest: (token: string) => c.get<MyRequest>(`/my-request/${t(token)}`),
     delivery: (token: string) => c.get<Delivery | null>(`/my-request/${t(token)}/delivery`),
     startPay: (token: string, b: { signer: string; consent: boolean; saved: boolean; keep_card: boolean }) => c.post<{ message: string; link: string | null }>(`/my-request/${t(token)}/pay`, b),
