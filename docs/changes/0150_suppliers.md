@@ -8,6 +8,7 @@ From the reference platform (REQ-1340, REQ-1360, REQ-1374) through kit 0.98.0 (`
 - **First choice** (`app.distributor.first_choice`, one at most, set by an Admin): a route nobody has is offered to them 15 minutes after its last change. `app.route_ask` keeps who was asked for which days, so nobody is asked twice for the same days. A route given by hand stays. Nobody is the first choice until an Admin picks one.
 - **Money first**: the page of routes opens with being checked, to be paid and paid, the same amounts as the statement.
 - The phone app has the same: the money, the step, Getting started, the first choice, and the prices to read.
+- A signing link that is wrong, cut off or withdrawn says so and how to get a new one (it was a plain page not found).
 - Jobs: `distributor_steps` every hour, `first_distributor` every 5 minutes.
 
 Rollback: put the previous image back. It does not use the new tables. Migration 0151 brings the guide content.
