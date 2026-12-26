@@ -7,6 +7,7 @@ import { fileSize } from '@/lib/file-size'
 import { ProfileForm } from '@/features/account/AuthForms'
 import { ProofAnswer } from '@/features/pay/QuoteActions'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
+import { StillToPay } from '@/features/pay/StillToPay'
 import { dollarsCents } from '@/lib/money'
 import { runDate } from '@/features/request/OpenRuns'
 import { btn, card, h2, Page } from '@/features/site/Page'
@@ -31,6 +32,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const maxMb = Math.min(Number(site.settings.artwork_max_mb) || 25, 25)
   return (
     <Page tag="Your account" title={account.name ? `Hello, ${account.name.split(' ')[0]}` : 'Your account'} trail={[['Home', '/'], ['Your account']]} path="/account">
+      <StillToPay owed={account.owed} site={site} />
       <AccountTop />
       <p className="mb-4"><AdvertiserGuide /></p>
       {q.saved === 'password' && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">Your new password is saved.</p>}
@@ -39,17 +41,19 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <div className={`${card} mt-4 max-w-xl`}><p className="text-sm text-mid">No slot requests yet. Requests sent with {account.email} appear here.</p><Link href="/request" className={`${btn} mt-4`}>Send a slot request</Link></div>
       ) : (
         <ul className="mt-4 grid items-start gap-5 lg:grid-cols-2" data-testid="account-bookings">
-          {account.bookings.map((b) => (
+          {account.bookings.map((b) => {
+            const owes = account.owed.find((o) => o.key === b.number)?.kind === 'balance'
+            return (
             <li key={b.id} className={card}>
-              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-display text-lg font-bold text-black">Request {b.number}</h3><p className="text-sm font-semibold text-brand-dark">{(b.own_prints && OWN_WORDS[b.status]) || (WORDS[b.status] ?? b.status)}</p></div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-display text-lg font-bold text-black">Request {b.number}</h3><p className="text-sm font-semibold text-brand-dark">{(b.own_prints && OWN_WORDS[b.status]) || (owes && b.status === 'booked' ? 'Booked on the run. A part is still to pay.' : WORDS[b.status] ?? b.status)}</p></div>
               <div className="mt-4 [&>div]:mb-4"><RequestSteps status={b.status} proof={b.proof_status} own={b.own_prints} /></div>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 <div><dt className="font-semibold text-mid">Area</dt><dd className="text-black">{b.area ?? 'To be confirmed'}</dd></div>
                 <div><dt className="font-semibold text-mid">Run date</dt><dd className="text-black">{b.run_date ? runDate(b.run_date) : 'To be confirmed'}</dd></div>
                 <div><dt className="font-semibold text-mid">Slot</dt><dd className="text-black">{b.slot_type}</dd></div>
                 <div><dt className="font-semibold text-mid">{b.own_prints ? 'Pieces' : 'Artwork'}</dt><dd className="text-black">{b.own_prints ? 'You bring them, printed' : ART[b.artwork_status] ?? b.artwork_status}</dd></div>
-                {b.quote_cents ? <div><dt className="font-semibold text-mid">{b.paid_at ? 'Paid' : 'Quote, with HST'}</dt><dd className="text-black">{dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}</dd></div> : null}
-                {!b.paid_at && b.quote_cents && b.balance_cents < b.quote_cents + (b.tax_cents ?? 0) ? <div><dt className="font-semibold text-mid">Left to pay</dt><dd className="text-black">{dollarsCents(b.balance_cents)}</dd></div> : null}
+                {b.quote_cents ? <div><dt className="font-semibold text-mid">{owes ? 'Total, with HST' : b.paid_at ? 'Paid' : 'Quote, with HST'}</dt><dd className="text-black">{dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}</dd></div> : null}
+                {(owes || !b.paid_at) && b.quote_cents && b.balance_cents > 0 && b.balance_cents < b.quote_cents + (b.tax_cents ?? 0) ? <div><dt className="font-semibold text-mid">Left to pay</dt><dd className="text-black">{dollarsCents(b.balance_cents)}</dd></div> : null}
                 {b.campaign ? <div><dt className="font-semibold text-mid">Campaign</dt><dd className="text-black">{b.campaign}</dd></div> : null}
               </dl>
               {b.status === 'quoted' && !b.paid_at && <p className="mt-3 text-sm"><Link href={`/my-request/${b.token}`} className="font-semibold text-brand-dark underline underline-offset-2">Pay and book {b.number}</Link></p>}
@@ -59,7 +63,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               {!b.own_prints && !['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' && <div className="mt-4"><ArtworkUpload bookingId={b.id} maxMb={maxMb} /></div>}
               <AccountResults token={b.token} status={b.status} />
               <p className="mt-3 flex flex-wrap gap-x-4 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2" data-guide="advertiser-request-open">Open request {b.number}</Link>{['printed', 'delivered'].includes(b.status) ? <Link href={`/my-request/${b.token}#delivery`} className="text-brand-dark underline underline-offset-2">Delivery proof</Link> : null}{b.quote_cents ? <a href={`/api/receipt?n=${b.number}`} className="text-brand-dark underline underline-offset-2">{b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'}</a> : null}</p>
-            </li>))}
+            </li>)})}
         </ul>)}
       <div className="mt-4 lg:columns-2 lg:gap-8 [&>*]:break-inside-avoid [&>div]:max-w-none [&>h2]:!mt-0 [&>h2]:break-after-avoid [&>h2]:pt-8 [&>ul]:max-w-none">
       {account.notices.length > 0 && (<>

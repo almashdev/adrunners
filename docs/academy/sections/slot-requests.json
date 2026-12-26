@@ -34,6 +34,25 @@
       ]
     },
     {
+      "title": "A price that changes",
+      "scenes": [
+        {
+          "caption": "Not paid yet: press Send a new quote. The old pay link closes and the email shows both prices."
+        },
+        {
+          "caption": "Booked already: use Change the price on Quote and payment, and write what changed.",
+          "points": [
+            "Higher: the advertiser pays only the difference",
+            "Lower: one refund waits for an Admin who did not change the price",
+            "The slot stays booked"
+          ]
+        },
+        {
+          "caption": "Untick Tell the customer by email for a quiet change. Price history keeps it, and Email it now sends it later."
+        }
+      ]
+    },
+    {
       "title": "Savings for repeat advertisers",
       "scenes": [
         {
@@ -226,6 +245,16 @@
       ],
       "answer": 1,
       "explain": "The site picks the larger one by itself."
+    },
+    {
+      "prompt": "A booked advertiser wants 2,000 more doors. What do you do?",
+      "options": [
+        "Change the price and write what changed",
+        "Cancel the slot and start again",
+        "Send a second quote for the whole price"
+      ],
+      "answer": 0,
+      "explain": "They get one email and pay only the difference."
     }
   ]
 }

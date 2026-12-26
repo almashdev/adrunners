@@ -11,26 +11,26 @@ import type { RouteProps } from '../registry';
 import { Details } from '../Details';
 import { Choices, type ChoiceSource } from '../Choices';
 import { acct, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
-import { ArtworkUpload, FileButton, ProofAnswer } from './parts';
+import { ArtworkUpload, FileButton, ProofAnswer, StillToPay } from './parts';
 import { ARTWORK_WORDS, fileSize, queryOf, statusWords } from './util';
 import type { AccountBooking } from './api';
 
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
 
-function BookingCard({ b, maxMb, reload }: { b: AccountBooking; maxMb: number; reload: () => void }) {
+function BookingCard({ b, owes, maxMb, reload }: { b: AccountBooking; owes: boolean; maxMb: number; reload: () => void }) {
   const { c } = useTheme();
   const total = b.quote_cents ? b.quote_cents + (b.tax_cents ?? 0) : 0;
   return (
     <Section>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.s }}>
         <Text style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>Request {b.number}</Text>
-        <Badge kind={b.status === 'delivered' ? 'ok' : b.status === 'cancelled' ? 'quiet' : b.status === 'quoted' ? 'warn' : 'accent'}>{statusWords(b)}</Badge>
+        <Badge kind={b.status === 'delivered' ? 'ok' : b.status === 'cancelled' ? 'quiet' : b.status === 'quoted' ? 'warn' : 'accent'}>{statusWords(b, owes)}</Badge>
       </View>
       <View>
       <KV k="Area" v={b.area ?? 'To be confirmed'} /><KV k="Run date" v={b.run_date ? longDate(b.run_date) : 'To be confirmed'} /><KV k="Slot" v={b.slot_type} />
       <KV k={b.own_prints ? 'Pieces' : 'Artwork'} v={b.own_prints ? 'You bring them, printed' : ARTWORK_WORDS[b.artwork_status] ?? b.artwork_status} />
-      {b.quote_cents ? <KV k={b.paid_at ? 'Paid' : 'Quote, with HST'} v={money(total)} /> : null}
-      {!b.paid_at && b.quote_cents && b.balance_cents < total ? <KV k="Left to pay" v={money(b.balance_cents)} /> : null}
+      {b.quote_cents ? <KV k={owes ? 'Total, with HST' : b.paid_at ? 'Paid' : 'Quote, with HST'} v={money(total)} /> : null}
+      {(owes || !b.paid_at) && b.quote_cents && b.balance_cents > 0 && b.balance_cents < total ? <KV k="Left to pay" v={money(b.balance_cents)} /> : null}
       <KV k="Campaign" v={b.campaign} />
       </View>
       {b.status === 'quoted' && !b.paid_at ? <Button title={`Pay and book ${b.number}`} onPress={() => go(`/my-request/${b.token}`)} /> : null}
@@ -117,10 +117,11 @@ export function AccountScreen({ path }: RouteProps) {
       {!d ? (a.error ? <Failed text={a.error} onRetry={a.load} /> : <Loading />) : (<>
         <H1>{d.name ? `Hello, ${d.name.split(' ')[0]}` : 'Your account'}</H1>
         {q.saved === 'password' ? <Note kind="ok">Your new password is saved.</Note> : null}
+        <StillToPay rows={d.owed ?? []} onDone={a.load} />
         <H2>Your slot requests</H2>
         {d.bookings.length === 0 ? (
           <Section><P quiet>No slot requests yet. Requests sent with {d.email} appear here.</P><Button title="Send a slot request" onPress={() => go('/request')} /></Section>
-        ) : <Columns>{d.bookings.map((b) => <BookingCard key={b.id} b={b} maxMb={d.max_mb} reload={a.load} />)}</Columns>}
+        ) : <Columns>{d.bookings.map((b) => <BookingCard key={b.id} b={b} owes={!!d.owed?.some((o) => o.key === b.number && o.kind === 'balance')} maxMb={d.max_mb} reload={a.load} />)}</Columns>}
         <Columns>
         {d.notices.length ? <Section title="Updates">{d.notices.map((n, i) => <KV key={i} k={`${n.title}${n.number ? `, ${n.number}` : ''}`} v={dayOf(n.at)} />)}</Section> : null}
         {d.reward_lines?.length ? <Section title="Repeat advertiser saving">{d.reward_lines.map((t, i) => (i ? <P key={t} quiet>{t}</P> : <P key={t}>{t}</P>))}</Section> : null}

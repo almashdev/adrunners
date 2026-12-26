@@ -159,11 +159,11 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, your ${req(v, 'plan')} plan has ended. Your page stays up on its free address.` }, { button: { label: 'See the plans', url: req(v, 'url') } }] })
   },
   advertiser_quote_ready: {
-    trigger: 'Staff send the price of a slot request (R2)', to: 'advertiser', category: 'transactional',
+    trigger: 'Staff send the price of a slot request (R2), or its next version when the price or the run changes', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', slot_type: 'Door hanger', quote: '$400.00', tax: '$52.00', total: '$452.00', expires: 'November 29, 2026', note: 'Includes printing of 2,500 door hangers.', url: 'https://adrunners.ca/my-request/sample' },
-    build: (v) => ({ subject: `Your quote for ${req(v, 'number')} is ready`, preheader: `${req(v, 'total')} for your slot on the ${req(v, 'area')} run. Pay online to book it.`, heading: `${first(v)}, your quote is ready`,
-      blocks: [{ p: 'Here is the price for your slot. Pay it online and your slot is booked on the run right away.' },
-        rows([['Request', v.number], ['Area', v.area], ['Run date', v.run_date], ['Slot', v.slot_type], ['Price', v.quote], ['HST', v.tax], ['Total', v.total], ['Pay by', v.expires]]),
+    build: (v) => ({ subject: v.old_total ? `Your quote for ${req(v, 'number')} changed to ${req(v, 'total')}` : `Your quote for ${req(v, 'number')} is ready`, preheader: `${req(v, 'total')} for your slot on the ${req(v, 'area')} run. Pay online to book it.`, heading: v.old_total ? `${first(v)}, your quote changed` : `${first(v)}, your quote is ready`,
+      blocks: [{ p: v.old_total ? `This is the new price for your slot. It takes the place of the quote of ${v.old_total}. Pay it online and your slot is booked on the run right away.` : 'Here is the price for your slot. Pay it online and your slot is booked on the run right away.' },
+        rows([['Request', v.number], ['Area', v.area], ['Run date', v.run_date], ['Slot', v.slot_type], ['Price', v.quote], ['HST', v.tax], ['Total', v.total], ['Before', v.old_total], ['Pay by', v.expires]]),
         ...(v.note ? [{ p: req(v, 'note') }] : []),
         { button: { label: 'See the quote and pay', url: req(v, 'url') } },
         { note: 'A run takes one business per industry. Your slot is held for you once it is paid.' }]
@@ -172,31 +172,31 @@ export const CATALOGUE = {
   advertiser_quote_reminder: {
     trigger: 'A quote is close to its pay-by date and is not paid (daily job, once per quote)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', total: '$452.00', expires: 'November 29, 2026', url: 'https://adrunners.ca/my-request/sample' },
-    build: (v) => ({ subject: `Your quote ${req(v, 'number')} is open until ${req(v, 'expires')}`, preheader: 'Pay online to keep your place on the run.', heading: 'Your quote is still open',
-      blocks: [{ p: `Your slot on the ${req(v, 'area')} run of ${req(v, 'run_date')} is not booked yet. Pay ${req(v, 'total')} by ${req(v, 'expires')} to book it.` },
+    build: (v) => ({ subject: `Your quote ${req(v, 'number')} is ${v.expires ? `open until ${v.expires}` : 'still open'}`, preheader: 'Pay online to keep your place on the run.', heading: 'Your quote is still open',
+      blocks: [{ p: `Your slot on the ${req(v, 'area')} run of ${req(v, 'run_date')} is not booked yet. Pay ${req(v, 'total')}${v.expires ? ` by ${v.expires}` : ''} to book it.` },
         { button: { label: 'Pay and book my slot', url: req(v, 'url') } }, { note: 'Want a change first? Reply to this email and we update the quote.' }] })
   },
   advertiser_quote_expired: {
     trigger: 'A quote passes its pay-by date unpaid (daily job)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', url: 'https://adrunners.ca/my-request/sample' },
-    build: (v) => ({ subject: `Your quote ${req(v, 'number')} has expired`, preheader: 'Reply and we send a fresh quote for the next open run.', heading: 'Your quote has expired',
+    build: (v) => ({ subject: `Your quote ${req(v, 'number')} has expired`, preheader: 'Ask for a fresh one in one tap.', heading: 'Your quote has expired',
       blocks: [{ p: `The quote for request ${req(v, 'number')} passed its pay-by date, so the slot was not booked. Your request stays open with us.` },
-        { p: 'Reply to this email, or write to us, and we send a fresh quote for the next run with an open slot.' }, { button: { label: 'Open your request', url: req(v, 'url') } }] })
+        { p: 'Open your request and press Ask for a fresh quote. We send one for a run with an open slot. You can also reply to this email.' }, { button: { label: 'Ask for a fresh quote', url: req(v, 'url') } }] })
   },
   advertiser_booking_confirmed: {
-    trigger: 'An advertiser pays a quote (the pay page or the payment webhook)', to: 'advertiser', category: 'transactional',
+    trigger: 'An advertiser pays a quote (the pay page or the payment webhook), or a lower quote is covered by what they already paid', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', slot_type: 'Door hanger', paid: '$452.00', artwork_due: 'December 5, 2026', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: `Paid and booked: ${req(v, 'number')}`, preheader: `Your receipt for ${req(v, 'paid')}. Your slot is on the ${req(v, 'area')} run.`, heading: 'You are booked on the run',
       blocks: [{ p: `Thank you, ${first(v)}. Your payment went through and your slot is booked. This email is your receipt.` },
         rows([['Request', v.number], ['Area', v.area], ['Run date', v.run_date], ['Slot', v.slot_type], ['Paid', v.paid], [v.own_prints === 'yes' ? 'Pieces due' : 'Artwork due', v.artwork_due]]),
-        { p: v.own_prints === 'yes' ? 'Next: send us your printed pieces by the date above. Reply to this email and we tell you where to bring them.' : 'Next: upload your print-ready artwork. We send you a proof to approve before anything is printed.' },
+        { p: v.own_prints === 'yes' ? `Next: send us your printed pieces${v.artwork_due ? ' by the date above' : ' as soon as you can'}. Reply to this email and we tell you where to bring them.` : 'Next: upload your print-ready artwork. We send you a proof to approve before anything is printed.' },
         { button: { label: v.own_prints === 'yes' ? 'Open your request' : 'Upload artwork', url: req(v, 'url') } }] })
   },
   advertiser_payment_failed: {
-    trigger: 'A card payment for a quote does not go through (urgent: also a text)', to: 'advertiser', category: 'transactional',
+    trigger: 'A card payment for a quote or a balance does not go through (urgent: also a text)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', total: '$452.00', error: 'Your card was declined.', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: `Your payment for ${req(v, 'number')} did not go through`, preheader: 'Nothing was charged. Try again with the same or another card.', heading: 'Your payment did not go through',
-      blocks: [{ p: `The card payment of ${req(v, 'total')} for request ${req(v, 'number')} did not go through, so nothing was charged and the slot is not booked yet.` },
+      blocks: [{ p: `The card payment of ${v.balance ?? req(v, 'total')} for request ${req(v, 'number')} did not go through, so nothing was charged${v.extra === 'yes' ? '. Your slot stays booked.' : ' and the slot is not booked yet.'}` },
         ...(v.error ? [rows([['What the bank said', v.error]])] : []),
         { button: { label: 'Try the payment again', url: req(v, 'url') } }, { note: 'If the card keeps being declined, reply to this email and we find another way to pay.' }] })
   },
@@ -226,8 +226,8 @@ export const CATALOGUE = {
   advertiser_artwork_reminder: {
     trigger: 'A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', artwork_due: 'December 5, 2026', url: 'https://adrunners.ca/my-request/sample' },
-    build: (v) => ({ subject: `Artwork due ${req(v, 'artwork_due')} for ${req(v, 'number')}`, preheader: 'Upload your file so your slot goes out on the run.', heading: 'We need your artwork',
-      blocks: [{ p: `Your slot on the ${req(v, 'area')} run of ${req(v, 'run_date')} is booked, and we do not have your artwork yet. Upload it by ${req(v, 'artwork_due')} so we can send you a proof in time.` },
+    build: (v) => ({ subject: v.artwork_due ? `Artwork due ${v.artwork_due} for ${req(v, 'number')}` : `We still need your artwork for ${req(v, 'number')}`, preheader: 'Upload your file so your slot goes out on the run.', heading: 'We need your artwork',
+      blocks: [{ p: `Your slot on the ${req(v, 'area')} run of ${req(v, 'run_date')} is booked, and we do not have your artwork yet. Upload it ${v.artwork_due ? `by ${v.artwork_due}` : 'today'} so we can send you a proof in time.` },
         { button: { label: 'Upload artwork', url: req(v, 'url') } }, { note: 'Need design help? Reply to this email and tell us about your offer.' }] })
   },
   advertiser_run_started: {
@@ -250,8 +250,8 @@ export const CATALOGUE = {
     trigger: 'A card payment comes in on a payment link that had closed (0097): the money is safe and Finance decides', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$452.00', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: `We have your payment for ${req(v, 'number')}`, preheader: `${req(v, 'paid')} came in after the payment link closed. A person is on it.`, heading: 'We have your payment, and we are checking it',
-      blocks: [{ p: `Your ${req(v, 'paid')} for request ${req(v, 'number')} came in after the payment link had closed, so the slot is not booked yet.` },
-        { p: 'Your money is safe. A person on our team books your slot with it or sends it back, and writes to you either way. Please do not pay again.' },
+      blocks: [{ p: `Your ${req(v, 'paid')} for request ${req(v, 'number')} came in after the payment link had closed, so ${v.extra === 'yes' ? 'it is not counted yet' : 'the slot is not booked yet'}.` },
+        { p: 'Your money is safe. A person on our team uses it for your slot or sends it back, and writes to you either way. Please do not pay again.' },
         { button: { label: 'Open your request', url: req(v, 'url') } }] })
   },
   advertiser_etransfer_not_found: {
@@ -313,20 +313,29 @@ export const CATALOGUE = {
         { button: { label: 'Take this place', url: req(v, 'url') } }, { note: 'After that time it goes to the next business in line. If you do not need it any more, the same page lets you give it back.' }] })
   },
   advertiser_payment_received: {
-    trigger: 'Finance records part of a payment made another way (e-Transfer, cheque, cash)', to: 'advertiser', category: 'transactional',
+    trigger: 'Finance records part of a payment made another way (e-Transfer, cheque, cash), or a payment on a booked slot whose price changed', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$200.00', balance: '$252.00', method: 'e-Transfer', expires: 'November 29, 2026', url: 'https://adrunners.ca/my-request/sample' },
-    build: (v) => ({ subject: `We received ${req(v, 'paid')} for ${req(v, 'number')}`, preheader: `${req(v, 'balance')} is left to pay to book your slot.`, heading: 'Thank you, your payment is in',
+    build: (v) => ({ subject: `We received ${req(v, 'paid')} for ${req(v, 'number')}`, preheader: !v.balance ? 'Nothing is left to pay.' : `${v.balance} is left to pay${v.extra === 'yes' ? '.' : ' to book your slot.'}`, heading: 'Thank you, your payment is in',
       blocks: [{ p: `We recorded your payment for request ${req(v, 'number')}. This email is your receipt for it.` },
-        rows([['Received', v.paid], ['How', v.method], ['Left to pay', v.balance], ['Pay by', v.expires]]),
-        { p: 'Your slot is booked as soon as the rest is paid. Pay it online by card, or send it the same way as before.' },
-        { button: { label: 'Pay the rest', url: req(v, 'url') } }] })
+        rows([['Received', v.paid], ['How', v.method], ['Left to pay', v.balance ?? 'Nothing'], ['Pay by', v.extra === 'yes' || !v.balance ? undefined : v.expires]]),
+        { p: !v.balance ? 'Your slot is paid. There is nothing more to do.' : v.extra === 'yes' ? 'Pay the rest online by card, or send it the same way as before.' : 'Your slot is booked as soon as the rest is paid. Pay it online by card, or send it the same way as before.' },
+        { button: { label: v.balance ? 'Pay the rest' : 'Open your request', url: req(v, 'url') } }] })
   },
   advertiser_balance_overdue: {
-    trigger: 'A quote with part paid passes its pay-by date with a balance (daily job, once a week; urgent: also a text)', to: 'advertiser', category: 'transactional',
+    trigger: 'A quote with part paid, or a booked slot with a balance after a change, passes its pay-by date (daily job, once a week; urgent: also a text)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', paid: '$200.00', balance: '$252.00', area: 'Oakville', run_date: 'December 15, 2026', url: 'https://adrunners.ca/my-request/sample' },
-    build: (v) => ({ subject: `${req(v, 'balance')} is still owed on ${req(v, 'number')}`, preheader: 'Pay the rest to keep your slot on the run.', heading: 'Your slot needs the rest of its payment',
-      blocks: [{ p: `Thank you for the ${req(v, 'paid')} already paid. The rest, ${req(v, 'balance')}, is past its pay-by date. Pay it now to keep your place on the ${req(v, 'area')} run of ${req(v, 'run_date')}.` },
+    build: (v) => ({ subject: `${req(v, 'balance')} is still owed on ${req(v, 'number')}`, preheader: v.extra === 'yes' ? 'Pay it online in a minute.' : 'Pay the rest to keep your slot on the run.', heading: 'Your slot needs the rest of its payment',
+      blocks: [{ p: `Thank you for the ${req(v, 'paid')} already paid. The rest, ${req(v, 'balance')}, is past its pay-by date. ${v.extra === 'yes' ? 'Your slot is booked. Please pay what is left.' : `Pay it now to keep your place on the ${req(v, 'area')} run of ${req(v, 'run_date')}.`}` },
         { button: { label: 'Pay the rest now', url: req(v, 'url') } }, { note: 'Already sent it another way? Reply with the date and we match it to your request.' }] })
+  },
+  advertiser_price_changed: {
+    trigger: 'Staff change the price of a booked slot: once for each change, with what is left to pay or what comes back (REQ-112)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', what: '2,000 more doors', old_total: '$452.00', total: '$508.50', balance: '$56.50', due: 'January 1, 2027', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `Your price for ${req(v, 'number')} changed${v.balance ? `: ${v.balance} left to pay` : v.credit ? `: ${v.credit} comes back to you` : ''}`, preheader: `${req(v, 'what')}. The new total is ${req(v, 'total')}.`, heading: 'Your price changed',
+      blocks: [{ p: `Hi ${first(v)}, we changed the price of your slot ${req(v, 'number')}. Your slot stays booked.` },
+        rows([['What changed', v.what], ['Before', v.old_total], ['New total, with HST', v.total], ['Left to pay', v.balance], ['Pay by', v.balance ? v.due : undefined], ['Comes back to you', v.credit]]),
+        { p: v.balance ? 'Pay what is left online by card, or by e-Transfer with your slot number as the message.' : v.credit ? 'A person checks the refund first. We email you when it is sent, the way you paid.' : 'There is nothing to pay.' },
+        { button: { label: v.balance ? `Pay ${v.balance}` : 'Open your request', url: req(v, 'url') } }, { note: 'Something not right? Reply to this email before you pay.' }] })
   },
   advertiser_terms_signed: {
     trigger: 'The signed copy of the advertising terms is filed (after the advertiser signs and pays)', to: 'advertiser', category: 'transactional',
@@ -347,7 +356,7 @@ export const CATALOGUE = {
     trigger: 'Staff approve a change (a new run date or another change)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', what: 'Move to another run date', new_run_date: 'January 15, 2027', answer: 'Your artwork due date moves with it.', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: `Done: your change to ${req(v, 'number')}`, preheader: v.new_run_date ? `Your slot is now on the ${req(v, 'new_run_date')} run.` : 'We made the change you asked for.', heading: 'Your change is confirmed',
-      blocks: [rows([['Slot', v.number], ['Change', v.what], ['New run date', v.new_run_date]]), ...(v.answer ? [{ p: req(v, 'answer') }] : []),
+      blocks: [rows([['Slot', v.number], ['Change', v.what], ['New run date', v.new_run_date], ['New total, with HST', v.new_total]]), ...(v.answer ? [{ p: req(v, 'answer') }] : []),
         { button: { label: 'See your request', url: req(v, 'url') } }] })
   },
   advertiser_change_run_moved: {
@@ -417,7 +426,7 @@ export const CATALOGUE = {
         { note: `Did not ask for this? Write to ${s.supportEmail || CONTACT_US} right away.` }] })
   },
   staff_quote_paid: {
-    trigger: 'An advertiser pays a quote', to: 'staff', category: 'staff',
+    trigger: 'An advertiser pays a quote or what was left on a booked slot', to: 'staff', category: 'staff',
     sample: { number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', paid: '$452.00', url: 'https://adrunners.ca/staff/bookings/sample' },
     build: (v) => ({ subject: `Paid: ${req(v, 'number')} (${req(v, 'paid')})`, preheader: 'The slot is booked. Watch for the artwork.', heading: `Slot ${req(v, 'number')} is paid`,
       blocks: [rows([['Area', v.area], ['Run date', v.run_date], ['Paid', v.paid]]), { button: { label: 'Open the booking', url: req(v, 'url') } }] })
@@ -667,9 +676,9 @@ export type EmailCode = keyof typeof CATALOGUE;
  *  shared line serves several businesses, and the link says where it leads. */
 export const URGENT_TEXT: Partial<Record<EmailCode, (v: Vars) => string>> = {
   advertiser_payment_failed: (v) => `Hi ${first(v)}, your card payment for request ${req(v, 'number')} did not go through, so nothing was charged. Try again here: ${req(v, 'url')}`,
-  advertiser_balance_overdue: (v) => `Hi ${first(v)}, ${req(v, 'balance')} is still owed on your slot ${req(v, 'number')}. Pay the rest to keep your place on the run: ${req(v, 'url')}`,
+  advertiser_balance_overdue: (v) => `Hi ${first(v)}, ${req(v, 'balance')} is still owed on your slot ${req(v, 'number')}. ${v.extra === 'yes' ? 'Please pay it here' : 'Pay the rest to keep your place on the run'}: ${req(v, 'url')}`,
   advertiser_etransfer_not_found: (v) => `Hi ${first(v)}, we looked for your e-Transfer of ${req(v, 'paid')} for request ${req(v, 'number')} and did not find it. Check it with your bank, then tell us again: ${req(v, 'url')}`,
-  advertiser_artwork_reminder: (v) => `Hi ${first(v)}, your slot ${req(v, 'number')} on the ${req(v, 'run_date')} run still needs its artwork. Please upload it by ${req(v, 'artwork_due')}: ${req(v, 'url')}`
+  advertiser_artwork_reminder: (v) => `Hi ${first(v)}, your slot ${req(v, 'number')} on the ${req(v, 'run_date')} run still needs its artwork. Please upload it ${v.artwork_due ? `by ${v.artwork_due}` : 'today'}: ${req(v, 'url')}`
 };
 /** The words a notice shows in the advertiser's own pages (in-app). */
 export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
@@ -677,7 +686,7 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
-  advertiser_payment_received: 'Payment received', advertiser_payment_review: 'Payment being checked', advertiser_etransfer_not_found: 'e-Transfer not found', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
+  advertiser_payment_received: 'Payment received', advertiser_price_changed: 'Your price changed', advertiser_payment_review: 'Payment being checked', advertiser_etransfer_not_found: 'e-Transfer not found', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
   advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible', advertiser_change_run_moved: 'New run date',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
   advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit',
