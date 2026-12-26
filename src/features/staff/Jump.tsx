@@ -19,6 +19,8 @@ export function Jump({ pages }: { pages: Array<{ href: string; label: string; gr
   const words = q.trim().toLowerCase()
   const local: Hit[] = words.length < 2 ? [] : pages.filter((p) => `${p.label} ${NAV.find((n) => n.href === p.href)?.more ?? ''}`.toLowerCase().includes(words)).slice(0, 4).map((p) => ({ kind: 'page', title: p.label, detail: p.group, url: p.href }))
   const hits = [...local, ...(found?.q === words ? found.hits : [])]
+  // words typed while the page was still loading (a slow phone) search too
+  useEffect(() => { if (box.current?.value) setQ(box.current.value) }, [])
   useEffect(() => {
     if (words.length < 2) return
     const stop = new AbortController()

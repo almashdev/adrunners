@@ -6,7 +6,7 @@ insert into app.advertiser (id, email, contact_name, business_name, phone) value
 insert into app.distributor (id, name, email, phone, rate_per_1000_cents) values ('00000000-0000-4000-8000-00000000159d', 'Dov Door', 'dov.gone@example.test', '416-555-0161', 3000);
 select app.email_suppress('Gone@example.test', 'bounce'), app.email_suppress('dov.gone@example.test', 'complaint'), app.email_suppress('fine@example.test', 'unsubscribe');
 select test.eq('a bounce is a To do for the right team, an unsubscribe is not', (select string_agg(role || ': ' || title, '; ' order by role) from app.todo where kind = 'email_dead' and done_at is null and subject_id::text like '00000000-0000-4000-8000-00000000159%'),
-  'operations: Call or text Dov Door: email to them does not arrive; sales: Call or text Gone Bakery: email to them does not arrive');
+  'ops: Call or text Dov Door: email to them does not arrive; sales: Call or text Gone Bakery: email to them does not arrive');
 select app.email_queue('gone@example.test', 'advertiser_quote_ready', 'Your quote is ready', '<p>x</p>', 'x', 'transactional');
 select test.eq('one To do while it is open', (select count(*)::integer from app.todo where kind = 'email_dead' and subject_id = '00000000-0000-4000-8000-00000000159b'), 1);
 update app.todo set done_at = now() where kind = 'email_dead' and subject_id = '00000000-0000-4000-8000-00000000159b';

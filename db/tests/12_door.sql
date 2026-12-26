@@ -10,7 +10,7 @@ select test.throws('an unknown person has no access', $$select pg_temp.d('ff', '
 select test.throws('an unknown name is refused', $$select pg_temp.d('a1', 'staff_read', 'drop_everything')$$, 'not available');
 select test.throws('Sales cannot read settings', $$select pg_temp.d('a1', 'admin_read', 'settings')$$, 'administrators');
 select test.throws('Sales cannot move a run', $$select pg_temp.d('a1', 'ops_do', 'run_move', '{}')$$, 'operations staff');
-select test.throws('Finance reads only', $$select pg_temp.d('a2', 'staff_do', 'todo_add', '{"title":"x"}')$$, 'Finance staff can read');
+select test.throws('Finance reads only', $$select pg_temp.d('a2', 'staff_do', 'lead_status', '{"id":"x"}')$$, 'Finance staff can read');
 select test.ok('Finance can read bookings', jsonb_typeof(pg_temp.d('a2', 'staff_read', 'bookings')) = 'array');
 select test.ok('Admin reads settings', pg_temp.d('b1', 'admin_read', 'settings') ? 'settings');
 select pg_temp.d('b1', 'admin_do', 'setting_set', '{"key":"run_capacity","value":10}');

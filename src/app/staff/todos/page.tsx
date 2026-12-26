@@ -7,6 +7,7 @@ import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'
 
 interface Todo { id: string; title: string; kind: string; role: string | null; due: string | null; priority: number; url: string | null; created_at: string; done_at: string | null; auto: boolean }
 
+// The list holds only what this person can do (app.todo_seen). An e-Transfer is answered on Reconciliation, and its To do closes by itself.
 export default async function Todos() {
   const staff = await requireStaff('/staff/todos')
   const rows = await door<Todo[]>(staff, 'staff_read', 'todos')
@@ -23,7 +24,7 @@ export default async function Todos() {
                 <li key={t.id} data-testid="todo-row" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-4">
                   <div><p className="font-semibold text-black">{t.url ? <Link className="underline underline-offset-2" href={t.url}>{t.title}</Link> : t.title}</p>
                     <p className="text-xs text-mid">{[t.role ? ROLE_LABEL[t.role as Role] ?? t.role : null, t.due ? `due ${day(t.due)}` : null, t.auto ? 'automatic' : 'added by staff', when(t.created_at)].filter(Boolean).join(', ')}</p></div>
-                  {(!t.role || t.role === staff.role || staff.role === 'admin') && <Act action="todo_close" hidden={{ id: t.id }} label="Done" quiet />}
+                  {t.kind !== 'etransfer_check' && <Act action="todo_close" hidden={{ id: t.id }} label="Done" quiet />}
                 </li>
               ))}
             </Records>)}

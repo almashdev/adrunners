@@ -90,11 +90,11 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]} />
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
-      <Panel title="Change the status">
+      {finance ? null : <Panel title="Change the status">
         {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => to === 'booked' && !m.paid_at && m.paid_cents > 0 && m.balance_cents > 0 ? (
           <ActForm key={to} title={MOVE_LABEL[to] ?? to} action="booking_move" extra={{ id: b.id, to }} initial={{ rest_owed: 'false' }} fields={[{ name: 'rest_owed', label: `The rest, ${money(m.balance_cents)}, is still to be paid. Leave this off when it came another way.`, kind: 'switch' }]} onDone={reload} />
         ) : <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
-      </Panel>
+      </Panel>}
       {role === 'admin' && b.sellers ? (
         <Panel title="Salesperson">
           <ActForm title="Save the salesperson" action="booking_set" extra={{ id: b.id }} initial={{ assignee_staff_id: b.assignee_staff_id ?? '' }}
@@ -199,14 +199,14 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
             <Note kind="warn">{`${b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} ${b.free_runs.length ? 'The nearest free dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}`}</Note>
             {finance ? null : b.free_runs.map((f) => <ActButton key={f.id} label={`${day(f.run_date)}, ${f.open_slots} open`} name="booking_set" p={{ id: b.id, run_id: f.id }} onDone={reload} />)}
           </>) : null}
-        <ActForm title="Save run and industry" action="booking_set" extra={{ id: b.id }} initial={{ run_id: b.run_id ?? '', industry_id: b.industry_id ?? '', estimate_cents: b.estimate_cents === null ? '' : centsToDollars(b.estimate_cents), tell: 'true' }}
+        {finance ? <P>{[b.run_date ? day(b.run_date) : 'No run yet', b.industry].filter(Boolean).join(', ')}</P> : <ActForm title="Save run and industry" action="booking_set" extra={{ id: b.id }} initial={{ run_id: b.run_id ?? '', industry_id: b.industry_id ?? '', estimate_cents: b.estimate_cents === null ? '' : centsToDollars(b.estimate_cents), tell: 'true' }}
           fields={[{ name: 'run_id', label: 'Run', kind: 'select', options: [...b.runs.map((r) => ({ value: r.id, label: `${day(r.run_date)} (${r.open_slots} open)` })), ...(b.run_id && !b.runs.some((r) => r.id === b.run_id) ? [{ value: b.run_id, label: day(b.run_date) }] : [])] },
-            { name: 'industry_id', label: 'Industry', kind: 'select', options: industries.map((i) => ({ value: i.id, label: i.name })) }, { name: 'estimate_cents', label: 'Price, dollars', kind: 'money' }, ...(b.status === 'quoted' && m.quote_cents ? [TELL] : [])]} onDone={reload} />
+            { name: 'industry_id', label: 'Industry', kind: 'select', options: industries.map((i) => ({ value: i.id, label: i.name })) }, { name: 'estimate_cents', label: 'Price, dollars', kind: 'money' }, ...(b.status === 'quoted' && m.quote_cents ? [TELL] : [])]} onDone={reload} />}
       </Panel>
       </> : null}
       {tab === 'artwork' ? (
       <Panel title="Artwork">
-        {b.artwork_status === 'approved' ? <P quiet>Artwork is approved.</P> : (
+        {b.artwork_status === 'approved' ? <P quiet>Artwork is approved.</P> : finance ? <P quiet>{b.artwork_status === 'missing' ? 'We wait for the artwork.' : 'The artwork is here.'}</P> : (
           <ActForm title={b.artwork_status === 'missing' ? 'Mark artwork as received' : 'Mark artwork as missing'} action="booking_set" extra={{ id: b.id, artwork_status: b.artwork_status === 'missing' ? 'received' : 'missing' }}
             initial={{ artwork_note: b.artwork_note ?? '' }} fields={[{ name: 'artwork_note', label: 'Where the file is', max: 500, hint: 'For example: emailed on Nov 13' }]} onDone={reload} />)}
         {files.map((f) => <View key={f.id}><FileButton label={f.label || 'Artwork file'} path={FILES.artwork(f.id)} filename={f.label || `artwork-${f.id.slice(0, 8)}`} /><P quiet>{[fileSize(f.bytes), f.by, when(f.created_at)].filter(Boolean).join(', ')}</P></View>)}
