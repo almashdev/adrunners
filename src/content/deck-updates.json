@@ -5,7 +5,7 @@
     "date": "2026-12-26",
     "summary": "A typing slip in a price is stopped before the customer sees it.",
     "points": [
-      "A price more than 30 percent lower than before needs an Admin. The percent is a setting.",
+      "A person confirms each large cut in a price before it goes out.",
       "Change record: docs/changes/2026-12-26-price-guard.md."
     ]
   },
