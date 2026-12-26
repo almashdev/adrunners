@@ -3,7 +3,7 @@
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import Link from 'next/link'
 import { useActionState, useEffect, useState, type ReactNode } from 'react'
-import { resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
+import { resetBotCheck, SentNotice, Trap, Turnstile } from '@/features/site/forms'
 import { btn } from '@/features/site/Parts'
 import { emailLink, newPassword, resetPassword, saveProfile, signIn, signUp, type FormState } from '@/server/actions/account'
 
@@ -76,7 +76,7 @@ export function SignInForm({ next, password, link }: { next: string; password: b
 
 export function SignUpForm() {
   const [state, run, pending] = useActionState(signUp, start)
-  if (state.ok && state.message) return <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">{state.message}</p>
+  if (state.ok && state.message) return <SentNotice className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">{state.message}</SentNotice>
   return (
     <form action={run} className="relative space-y-4" data-testid="sign-up-form">
       <div><label htmlFor="su-name" className={label}>Your name</label><input id="su-name" name="name" autoComplete="name" required maxLength={120} defaultValue={state.fields?.name ?? ''} className={field} /></div>

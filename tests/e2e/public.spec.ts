@@ -36,6 +36,16 @@ test.describe('public pages', () => {
     await page.goto('/contact');
     await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
   });
+
+  test('a contact form that was sent says so where the visitor is looking', async ({ page }) => {
+    await page.goto('/contact');
+    await page.waitForLoadState('networkidle');
+    for (const [id, v] of [['name', 'Connie Contact'], ['businessName', 'Connie Cafe'], ['email', `${unique('contact')}@example.test`]]) await page.locator(`#ct-${id}`).fill(v!);
+    await page.locator('#ct-service').selectOption({ index: 1 });
+    await page.locator('#contact button[type="submit"]').click();
+    await expect(page.getByRole('heading', { name: 'Message Received' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('link', { name: 'See the open runs' })).toBeInViewport({ ratio: 1 });
+  });
 });
 
 test.describe('slot request', () => {

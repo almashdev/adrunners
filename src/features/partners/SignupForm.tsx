@@ -2,7 +2,7 @@
 
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
-import { sendLead, Trap, Turnstile } from '@/features/site/forms'
+import { sendLead, SentNotice, Trap, Turnstile } from '@/features/site/forms'
 import { PARTNER_KINDS } from './model'
 
 // The referral program's sign-up (0055): a pending partner for an Admin to approve. What is missing is listed beside
@@ -33,10 +33,10 @@ export function PartnerSignupForm() {
   }
 
   if (sent) return (
-    <div className="rounded-2xl border border-border bg-cream p-6" role="status" data-testid="partner-signup-sent">
+    <SentNotice className="rounded-2xl border border-border bg-cream p-6" data-testid="partner-signup-sent">
       <p className="font-display text-xl font-bold text-black">Thank you. We have your details.</p>
       <p className="mt-2 text-mid">A person on our team checks every sign-up and writes to you by email. Once we approve your business, you get your link, your code, a flyer with a QR code and a private page for your referrals.</p>
-    </div>
+    </SentNotice>
   )
   return (
     <form onSubmit={submit} noValidate className="relative grid gap-5 md:grid-cols-2" data-testid="partner-signup-form">

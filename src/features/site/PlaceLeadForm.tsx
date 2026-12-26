@@ -4,7 +4,7 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
 import { useKept } from '@almash/kit/forms/keep'
 import { CaptureForm } from '@almash/kit/leads/capture'
-import { Consent, sendLead, Trap, Turnstile } from './forms'
+import { Consent, sendLead, SentNotice, Trap, Turnstile } from './forms'
 import { btn } from './Parts'
 
 const field = 'min-h-[48px] w-full rounded-xl border border-border bg-white px-4 text-base text-black focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15'
@@ -24,7 +24,7 @@ export function PlaceLeadForm({ place, service }: { place: string; service: stri
     if (r.ok) forget()
     setState({ busy: false, ok: r.ok, message: r.ok ? `Thanks. We will write to you when a run opens in ${place}.` : r.message })
   }
-  if (state.ok) return <p role="status" className="mt-3 text-sm font-medium text-emerald-800">{state.message}</p>
+  if (state.ok) return <SentNotice className="mt-3 text-sm font-medium text-emerald-800">{state.message}</SentNotice>
   return (
     <form onSubmit={send} noValidate className="relative mt-3 space-y-3">
       <CaptureForm form="place_lead" />

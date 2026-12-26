@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useKept } from '@almash/kit/forms/keep'
 import { CaptureForm } from '@almash/kit/leads/capture'
 import { phoneDigits, setting } from '@/lib/site-types'
-import { Consent, sendLead, Trap, Turnstile } from './forms'
+import { Consent, sendLead, SentNotice, Trap, Turnstile } from './forms'
 import { useSite } from './SiteContext'
 import { CONTACT_COPY as C } from './home-copy'
 import { Icon, IconTile } from './icons'
@@ -88,12 +88,12 @@ export function ContactForm({ extended = false }: ContactFormProps) {
         </div>
 
         {isSuccess ? (
-          <div role="status" className="flex h-fit flex-col items-center rounded-3xl border border-black/10 bg-white p-8 text-center sm:p-12">
+          <SentNotice className="flex h-fit flex-col items-center rounded-3xl border border-black/10 bg-white p-8 text-center sm:p-12">
             <span className="success-pop flex h-16 w-16 items-center justify-center rounded-full bg-emerald-700 text-white"><Icon name="check" className="h-8 w-8" /></span>
             <h3 className="mt-5 font-display text-2xl font-extrabold text-black">Message Received</h3>
             <p className="mt-2 text-mid">We&apos;ll be in touch within 1 business day.</p>
             <Link href="/areas" className={`${btn} mt-6`}>See the open runs<Arrow /></Link>
-          </div>
+          </SentNotice>
         ) : (
           <form onSubmit={handleSubmit} className="relative h-fit space-y-4 rounded-3xl border border-black/10 bg-white p-5 shadow-[0_30px_60px_-45px_rgb(0_0_0/0.5)] sm:p-8">
             <CaptureForm form="contact" />
