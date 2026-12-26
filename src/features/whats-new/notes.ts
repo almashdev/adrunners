@@ -2,6 +2,11 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-price-check', date: '2026-12-26', summary: 'A slot price far below the estimate is checked before it goes out.',
+    items: [
+      'Sales and Operations: a price more than 30 percent below the estimate, or below the price of the slot, needs an Admin.',
+      'Admins: change the percent in Settings, under Pricing.'
+    ] },
   { release: 'p2026-12-26-in-words', date: '2026-12-26', summary: 'When a save is refused, the page says what to correct and keeps your words.',
     items: [
       'A form that is refused keeps what you typed. The reason stands beside it, such as an email that already belongs to somebody.',

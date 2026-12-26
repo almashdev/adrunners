@@ -39,7 +39,7 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 1. Open the request. The line at the top shows how far it is, and the box below it says the one next step. The rest is under five tabs: **Overview**, **Quote and payment**, **Artwork and proof**, **Run** and **History**.
 2. Reply to the advertiser the same hour. Add a note with what was said and press **Add note**.
 3. Open **Run**. Under **Run and industry**, set the run and the industry, then press **Save run and industry**. A quote needs a run that can still take the slot.
-4. Open **Quote and payment**. The price is filled in from the request, with today's rate card price beside it. Check it, add a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings.
+4. Open **Quote and payment**. The price is filled in from the request, with today's rate card price beside it. Check it, add a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings. A price more than 30 percent below the estimate needs an Admin.
 5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price before they pay, press **Send a new quote**: the old pay link closes, and the email shows the price before and the new one.
 6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived. When only a part is on record, a box asks about the rest. Leave it empty when the rest came another way: the advertiser is asked for nothing. Tick it when the rest is still to be paid: it shows in their account, and they can pay it online.
 
@@ -63,7 +63,7 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 > blurb: More doors, an add-on or a mistake.
 
 1. Open the booking and its **Quote and payment** tab. Under **Change the price**, type the new slot price before HST and what changed. The advertiser reads the reason.
-2. Press **Save the new price**. The savings, the code and the late booking extra stay as they were agreed.
+2. Press **Save the new price**. The savings, the code and the late booking extra stay as they were agreed. A price more than 30 percent lower needs an Admin.
 3. A higher price: the advertiser gets one email with what is left and a pay button, and the amount shows in their account under **Still to pay**. The slot stays booked.
 4. A lower price: one refund waits under **Approvals**. It follows every later change. An Admin who did not change the price approves it.
 5. Untick **Tell the customer by email** for a quiet change. **Price history** then says **Not emailed**, and **Email it now** sends it later. A quiet balance is not chased.

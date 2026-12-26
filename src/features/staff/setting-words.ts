@@ -20,6 +20,7 @@ const LABEL: Record<string, string> = {
   tip_percents_bp: 'Tip choices, of the slot price before HST',
   tip_sales_share_bp: 'Share of a tip for the salesperson (the distributors get the rest)',
   bundle_tiers: 'Bundle saving by the number of slots in one campaign',
+  price_drop_max_pct: 'Largest price cut staff give alone, in percent. More than this below the estimate or the price of a slot needs an Admin',
   discount_cap_bp: 'Most a quote can be lowered by the bundle saving and a promo code together',
   late_booking_tiers: 'Late booking: extra by the number of days left before the run',
   reward_tiers: 'Repeat advertiser saving by paid slots in the last 12 months (30% at most)',

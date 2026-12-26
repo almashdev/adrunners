@@ -1,5 +1,14 @@
 [
   {
+    "id": "r61-price-check",
+    "title": "December 26, 2026: typed amounts are checked",
+    "date": "2026-12-26",
+    "summary": "A typing slip in a price is stopped before the customer sees it.",
+    "points": [
+      "A person confirms each large discount before it goes out."
+    ]
+  },
+  {
     "id": "r60-suppliers",
     "title": "December 26, 2026: distributors start sooner, print costs side by side",
     "date": "2026-12-26",
