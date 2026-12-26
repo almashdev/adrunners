@@ -9,11 +9,12 @@ import { DateTile, Questions } from '@/features/site/Parts'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
 import { coverLine, coverQuestion } from '@/lib/seo-cover'
-import { seoIndexable, seoPage, type SeoPage } from '@/server/seo-pages'
+import { found } from '@/server/found'
+import { seoPage, type SeoPage } from '@/server/seo-pages'
 
 // "Service in area" pages (family AR1). Generated on demand from one database read, never pre-built. Every sentence
-// with a number comes from that read; a fact that is missing drops its sentence. A page below the quality gate is
-// served to people with noindex and no canonical, and is in no sitemap.
+// with a number comes from that read; a fact that is missing drops its sentence. Every page is offered to search and is
+// in the sitemap (almash REQ-134); a place without a run says so.
 type Props = { params: Promise<{ service: string; place: string }> }
 const slugOf = (p: SeoPage) => p.area.page_slug ?? p.area.slug
 const nameOf = (p: SeoPage) => p.place?.name ?? p.area.name
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { service: s, place } = await params
   const p = await seoPage(s, place)
   if (!p || p.redirect) return { robots: { index: false, follow: true } }
-  return meta({ title: `${p.term.name} in ${nameOf(p)}`, description: description(p), path: path(p), noindex: !p.indexable, modified: p.area.updated_at })
+  return meta({ title: `${p.term.name} in ${nameOf(p)}`, description: description(p), path: path(p), noindex: !p.indexable && !(await found.has(path(p))), modified: p.area.updated_at })
 }
 
 export default async function ServiceInAreaPage({ params }: Props) {
@@ -50,9 +51,6 @@ export default async function ServiceInAreaPage({ params }: Props) {
   if (!p) notFound()
   if (p.redirect) permanentRedirect(p.redirect)
   const qs = questions(p)
-  // An indexed page links only to pages that also pass the gate.
-  const gated = new Set(p.indexable ? (await seoIndexable()).map((x) => x.path) : [])
-  const linkable = (href: string) => !p.indexable || gated.has(href)
   if (!p.served) return <Unserved p={p} />
   return (
     <Page tag={nameOf(p)} title={`${p.term.name} in ${nameOf(p)}`} path={path(p)}
@@ -87,17 +85,17 @@ export default async function ServiceInAreaPage({ params }: Props) {
         <div><h2 className="font-display text-lg font-bold text-black">More in {p.area.name}</h2>
           <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">
             <li><Link className="underline underline-offset-2" href={`/areas/${p.area.area_slug ?? p.area.slug}`}>Door hanger and flyer campaigns in {p.area.name}</Link></li>
-            {p.siblings.filter((x) => linkable(`/distribution/${x.slug}/${slugOf(p)}`)).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${x.slug}/${slugOf(p)}`}>{x.name} in {nameOf(p)}</Link></li>)}
+            {p.siblings.map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${x.slug}/${slugOf(p)}`}>{x.name} in {nameOf(p)}</Link></li>)}
           </ul></div>
         <div><h2 className="font-display text-lg font-bold text-black">{p.term.name} nearby</h2>
-          <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">{p.nearby.filter((x) => x.slug !== slugOf(p) && linkable(`/distribution/${p.term.slug}/${x.slug}`)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
+          <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">{p.nearby.filter((x) => x.slug !== slugOf(p)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
       </nav>
     </Page>
   )
 }
 
 // A municipality in scope that AdRunners does not deliver to yet. The page says so, shows no figure (there is none to
-// show), takes a request for the place, and points to the areas that have runs. It is never indexed.
+// show), takes a request for the place, and points to the areas that have runs.
 function Unserved({ p }: { p: SeoPage }) {
   const name = nameOf(p)
   return (

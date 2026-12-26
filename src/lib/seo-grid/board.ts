@@ -102,15 +102,23 @@ function mailboxBlock(place: Place | null): { sections: VizSection[]; sources: S
     chart: { caption: 'Estimated delivery mix', bars: [{ label: 'At the door or slot', value: g, text: `${g}%` }, { label: 'Lobby or mail area', value: l, text: `${l}%` }], max: 100 } }], sources: [r.source] };
 }
 
+/** The cards each kind of page is about (almash REQ-112). Every card on every page made two pages read 9 words in 10 the same. */
+const CARDS: Record<string, readonly string[]> = {
+  campaign: ['industry', 'prices-print', 'prices-delivery'], advertise: ['papers', 'formats', 'prices-print'], schedule: ['schedule', 'prices-delivery', 'holidays'],
+  services: ['services', 'prices-print', 'prices-delivery'], compare: ['formats', 'papers'], for: ['tracking', 'schedule'], in: ['services', 'holidays', 'cultural-calendar', 'bylaws', 'mailboxes']
+};
+/** What a page in a place says of the place: the homes a drop reaches. Everything else we hold about it stands once, on /in/<place>. */
+const IN_PLACE = ['dwellings', 'nearby', 'mailboxes', 'bylaws'];
 /** The cards for a page address (/campaign/..., /advertise/..., /in/...). A hub (one segment) has none. */
 export function boardForPath(pagePath: string, site: SiteData | null = null, now: Date = new Date()): { sections: VizSection[]; sources: Source[] } | null {
   const segs = pagePath.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean); if (segs.length < 2) return null;
-  const inAt = segs.lastIndexOf('in'); const place = inAt >= 1 && inAt === segs.length - 2 ? placeBySlug(segs[inAt + 1]!) : null;
+  const inAt = segs.lastIndexOf('in'); const place = inAt >= 0 && inAt === segs.length - 2 ? placeBySlug(segs[inAt + 1]!) : null;
   const industry = segs[0] === 'campaign' ? CAMPAIGN.dims[0]!.items.find((i) => i.slug === segs[1]) ?? null : null;
-  const shared = place ? placeBoard(makeCtx(ref(place), placeIndex().nearby(place, 8).map((n) => ref(n.place)), DATA_DIR), SHARED) : { sections: [], sources: [] };
+  const shared = place ? placeBoard(makeCtx(ref(place), placeIndex().nearby(place, 8).map((n) => ref(n.place)), DATA_DIR), segs[0] === 'in' ? SHARED : IN_PLACE.filter((x) => (SHARED as readonly string[]).includes(x))) : { sections: [], sources: [] };
   const own = segs[0] === 'compare' && segs[1] === 'areas' ? [] : ownBlocks(industry);
   const extra = segs[0] === 'compare' && segs[1] === 'areas' ? [] : [priceBlocks(site), holidayBlocks(place, now, place?.admin1 === '08'), culturalBlock(now), bylawBlock(place), mailboxBlock(place)];
-  const sections = [...shared.sections, ...extra.flatMap((x) => x.sections), ...own];
-  const sources = [...new Map([...shared.sources, ...extra.flatMap((x) => x.sources)].map((x) => [x.name, x])).values()];
+  const hub = segs[0] === 'in', keep = new Set([...(CARDS[segs[0]!] ?? []), ...(hub ? SHARED : IN_PLACE)]);
+  const sections = [...shared.sections, ...extra.flatMap((x) => x.sections), ...own].filter((x) => keep.has(x.id));
+  const sources = [...new Map([...shared.sources, ...extra.filter((x) => x.sections.some((y) => keep.has(y.id))).flatMap((x) => x.sources)].map((x) => [x.name, x])).values()];
   return sections.length ? { sections, sources } : null;
 }

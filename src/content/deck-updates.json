@@ -52,6 +52,18 @@
     ]
   },
   {
+    "id": "r58-every-page",
+    "title": "December 26, 2026: every page is offered to Google",
+    "date": "2026-12-26",
+    "summary": "All 20 million pages of the site are offered to Google, in 404 sitemap files.",
+    "points": [
+      "Every page of the search grid and every service page says index and stands in one sitemap file, the strongest first. A page says so when we have no run there yet.",
+      "The page of a place shows the facts we hold about the place.",
+      "No two pages of one place share a title.",
+      "Change record: docs/changes/0149_seo_earned.md."
+    ]
+  },
+  {
     "id": "r58-app-voice",
     "title": "December 26, 2026: the app with no signal, and by voice",
     "date": "2026-12-26",

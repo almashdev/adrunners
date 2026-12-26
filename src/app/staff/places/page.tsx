@@ -29,7 +29,7 @@ export default async function PlacesPage() {
       <p className="mb-2 text-sm"><Link href="/staff/seo" className="text-brand-dark underline underline-offset-2">SEO</Link></p>
       <Title sub={`${d.counts.all} Ontario municipalities. ${d.counts.in_scope} in the ${d.scope === 'full' ? 'Full' : 'Core (Toronto area)'} scope, ${d.counts.served} with an area, ${d.counts.with_facts} with figures.`}>Places</Title>
       <Panel>
-        <p className="mb-4 text-sm text-mid">A place with a delivery area shows its runs and prices. Search engines list a page only when its population and coordinates name their source and it passes the quality gate in Settings.</p>
+        <p className="mb-4 text-sm text-mid">A place with a delivery area shows its runs and prices. A page without one asks visitors if they want a run there. Both are listed in search.</p>
         <Table head={['Place', 'Region', 'Area', 'Figures']} label="Places" list={{ filters: ['Region', 'Area'] }}>
           {d.places.map((p) => (
             <tr key={p.slug}>

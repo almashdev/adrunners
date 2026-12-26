@@ -6,7 +6,8 @@
 // careers from the hub feed, a slot request end to end (form, email queued and sent by the tick, staff sees it
 // inside 2 seconds), a full run refused in plain words, the cross-site guard, staff pages as every role, the
 // internal API contract (kit conformance), and suspension ending access.
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { startStack } from './stack.ts';
 import { whitePng } from '../tests/fixtures/png.ts';
 import { report, runConformance } from '@almash/kit/src/internal/conformance.ts';
@@ -77,33 +78,36 @@ try {
   const robots = await (await get('/robots.txt')).text();
   ok('robots closes the portals and the API', ['/staff', '/sso', '/api', '/internal'].every((p) => robots.includes(`Disallow: ${p}`)) && robots.includes('Sitemap:'));
   ok('the app link files answer 404 until the Apple and Android keys are set', (await get('/.well-known/apple-app-site-association')).status === 404 && (await get('/.well-known/assetlinks.json')).status === 404);
-  const audit = await runAudit({ base: BASE, extraPaths: ['/pricing', '/faq'], noindexPaths: ['/distribution/door-hangers/oakville'], siteTypes: ['Organization', 'WebSite'], mustDisallow: ['/staff', '/api', '/internal'] });
+  const audit = await runAudit({ base: BASE, extraPaths: ['/pricing', '/faq'], noindexPaths: [], siteTypes: ['Organization', 'WebSite'], mustDisallow: ['/staff', '/api', '/internal'] });
   const auditProblems = audit.problems.filter((p) => !/https/.test(p.message));
   ok('the kit SEO audit passes over the sitemap', auditProblems.length === 0, auditProblems.slice(0, 6).map((p) => `${p.where}: ${p.message}`).join(' | '));
   ok('the sitemap lists the fixed pages, areas and the blog post', audit.sitemapUrls >= 17, String(audit.sitemapUrls));
   const sm = await (await get('/sitemap.xml')).text();
-  ok('no programmatic page is in the sitemap before it passes the gate', !sm.includes('/distribution/'));
+  ok('every service page is in the sitemap, with a run or without one (almash REQ-134)', sm.includes('/distribution/door-hangers/oakville<') && sm.includes('/distribution/door-hangers/ajax<') && sm.includes('/distribution<'));
   ok('llms.txt is served and names the areas', /Mississauga/.test(await (await get('/llms.txt')).text()));
   const seoRes = await get('/distribution/door-hangers/oakville'); const seoHtml = await seoRes.text();
-  ok('a programmatic page below the gate is 200 for people, noindex, no canonical', seoRes.status === 200 && /<meta name="robots" content="noindex, follow"/.test(seoHtml) && !/rel="canonical"/.test(seoHtml));
+  ok('a service page is offered to search with its own canonical, whatever figures it has', seoRes.status === 200 && !/noindex/.test(seoHtml) && seoHtml.includes(`rel="canonical" href="${BASE}/distribution/door-hangers/oakville"`));
   ok('it shows only facts from the database', seoHtml.includes('Delivery price per 1,000 doors') && !/Households/.test(seoHtml));
   const syn = await get('/distribution/flyer-delivery/oakville');
   ok('a synonym redirects permanently to its term', [301, 308].includes(syn.status) && (syn.headers.get('location') ?? '').endsWith('/distribution/flyer-distribution/oakville'), `${syn.status} ${syn.headers.get('location')}`);
-  sql(`update app.area set households = 71000, dwellings_houses = 52000, data_source = 'smoke test figures' where slug = 'oakville'; insert into app.area_fsa select id, f from app.area, unnest(array['L6H','L6J','L6K']) f where slug = 'oakville'; update app.setting set value = '6' where key = 'seo_min_facts'; update app.place set population = 1, lat = 43.45, lng = -79.68, facts_source = 'smoke test fixture, not a real figure' where slug = 'oakville';`);
+  sql(`update app.area set households = 71000, dwellings_houses = 52000, data_source = 'smoke test figures' where slug = 'oakville'; insert into app.area_fsa select id, f from app.area, unnest(array['L6H','L6J','L6K']) f where slug = 'oakville'; update app.place set population = 1, lat = 43.45, lng = -79.68, facts_source = 'smoke test fixture, not a real figure' where slug = 'oakville';`);
   const gated = await (await get('/distribution/door-hangers/oakville')).text();
-  ok('with real data the page passes the gate: indexable with a canonical', !/noindex/.test(gated) && gated.includes(`rel="canonical" href="${BASE}/distribution/door-hangers/oakville"`));
+  ok('with figures loaded the page shows them', /Households/.test(gated));
   // ---- the SEO grid (REQ-024): built on demand from the tables and the world place files in the standalone build
   const gridBase = await get('/advertise/door-hangers/4x9/heavy-stock-16pt/1000'); const gridBaseHtml = await gridBase.text();
   ok('grid: a base page is 200, indexable, with its canonical', gridBase.status === 200 && !/noindex/.test(gridBaseHtml) && gridBaseHtml.includes(`rel="canonical" href="${BASE}/advertise/door-hangers/4x9/heavy-stock-16pt/1000"`));
   const gridTo = await get('/advertise/flyers/in/canada-ontario-toronto'); const gridToHtml = await gridTo.text();
   ok('grid: a base page in Toronto is indexable and names the Greater Toronto Area', gridTo.status === 200 && !/noindex/.test(gridToHtml) && gridToHtml.includes('Greater Toronto Area'));
   const gridFar = await get('/advertise/flyers/for/restaurants/in/canada-ontario-ottawa'); const gridFarHtml = await gridFar.text();
-  ok('grid: a use case in a place not yet served is 200, noindex, coming soon', gridFar.status === 200 && /noindex, follow/.test(gridFarHtml) && gridFarHtml.includes('coming soon'));
+  ok('grid: a use case in a place not yet served is 200, offered to search, coming soon', gridFar.status === 200 && !/noindex/.test(gridFarHtml) && gridFarHtml.includes('coming soon'));
   ok('grid: an unknown combination is 404', (await get('/advertise/flyers/nope')).status === 404 && (await get('/advertise/flyers/in/nowhere-land')).status === 404);
+  const alias = await get('/advertise/leaflets/in/canada-ontario-toronto'); ok('grid: a synonym moves to the plain address', alias.status === 308 && (alias.headers.get('location') ?? '').endsWith('/advertise/flyers/in/canada-ontario-toronto'), `${alias.status} ${alias.headers.get('location')}`);
   const gridIdx = await (await get('/sitemap-grid.xml')).text();
-  ok('grid: the sitemap index lists its hubs and 50,000-address files', gridIdx.includes('/sitemaps/hubs.xml') && gridIdx.includes('/sitemaps/core-1.xml') && gridIdx.includes('/sitemaps/core-30.xml'));
+  ok('grid: the sitemap index lists every kind of page in 50,000-address files', ['base', 'places', 'core', 'deep', 'for', 'areas'].every((k) => gridIdx.includes(`/sitemaps/${k}-1.xml`)) && gridIdx.includes('/sitemaps/for-300.xml'));
   const gridFile = await (await get('/sitemaps/core-1.xml')).text();
   ok('grid: a sitemap file holds 50,000 addresses', (gridFile.match(/<loc>/g) ?? []).length === 50_000);
+  const drawn = await promisify(execFile)('node', ['node_modules/@almash/kit/bin/sitemap-check.mjs', BASE, '--per-kind=4']).then(() => '', (e: { stdout?: string; stderr?: string }) => `${e.stdout ?? ''}${e.stderr ?? ''}` || 'did not run');
+  ok('random pages of every sitemap file answer 200, say index and name themselves (almash REQ-134)', drawn === '', drawn.trim().split('\n').slice(0, 8).join(' | '));
   ok('grid: a file past the end is 404 and robots lists the grid sitemap', (await get('/sitemaps/core-99999.xml')).status === 404 && (await (await get('/robots.txt')).text()).includes('sitemap-grid.xml'));
 
   // ---- forms: guards
@@ -222,10 +226,8 @@ try {
 
   // places (kit 0.1.3)
   const ajax = await get('/distribution/door-hangers/ajax'); const ajaxHtml = await ajax.text();
-  ok('a GTA place without a run has a page for people: noindex, no canonical, no figure', ajax.status === 200 && /content="noindex, follow"/.test(ajaxHtml) && !/rel="canonical"/.test(ajaxHtml) && /do not have a run in Ajax yet/.test(ajaxHtml) && !/per 1,000 doors|Households/.test(ajaxHtml));
+  ok('a GTA place without a run has its page, offered to search, with no figure', ajax.status === 200 && !/noindex/.test(ajaxHtml) && /rel="canonical"/.test(ajaxHtml) && /do not have a run in Ajax yet/.test(ajaxHtml) && !/per 1,000 doors|Households/.test(ajaxHtml));
   ok('a place outside the Core scope is 404', (await get('/distribution/door-hangers/ottawa')).status === 404);
-  ok('a place page with a run, the gate passed and sourced facts is in the sitemap; the others are not', /\/distribution\/door-hangers\/oakville</.test(await (await get('/sitemap.xml', { 'cache-control': 'no-cache' })).text()) || sql(`select count(*) from app.seo_indexable() where path = '/distribution/door-hangers/oakville'`) === '1');
-  ok('no unserved place is listed for search engines', sql(`select count(*) from app.seo_indexable() where path like '%/ajax'`) === '0');
   const placeLead = await lead({ kind: 'place_lead', name: 'Ajax Asker', email: 'ajax@example.test', service: 'Door Hangers', message: 'Asked for a run in Ajax (Door Hangers).' });
   ok('a request for a place without a run is a lead for Sales', placeLead.status === 200 && sql(`select kind from app.lead where email = 'ajax@example.test'`) === 'place_lead');
 

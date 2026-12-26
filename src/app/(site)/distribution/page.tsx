@@ -2,12 +2,11 @@ import Link from 'next/link'
 import { cardWhite, Page } from '@/features/site/Page'
 import { meta } from '@/lib/page-meta'
 import { rpc } from '@/server/db'
-import { seoIndexable } from '@/server/seo-pages'
 import { siteData } from '@/server/site'
 
 const PATH = '/distribution'
 export async function generateMetadata() {
-  return meta({ title: 'Flyer and Door Hanger Distribution', path: PATH, noindex: (await seoIndexable()).length === 0,
+  return meta({ title: 'Flyer and Door Hanger Distribution', path: PATH,
     description: 'Door hanger distribution, flyer distribution and print and deliver campaigns from AdRunners. Choose a service, then your area in the GTA.' })
 }
 

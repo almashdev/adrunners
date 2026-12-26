@@ -5,11 +5,11 @@
 import path from 'node:path';
 import { loadWorldPlaces, type WorldPlace } from '@almash/kit/world-places';
 
-export type Place = WorldPlace & { regionName: string; countryName: string; parent: string | null };
+export type Place = WorldPlace & { regionName: string; countryName: string; parent: string | null;
+  /** set when another place of the province has the same name: the nearest larger place, so each page says which one it is about */
+  near?: string };
 export interface PlaceIndex {
   all: Place[]; bySlug: Map<string, Place>;
-  /** the indexed core: Canada, its provinces and territories, and every Canadian city and neighbourhood with a position and a population */
-  core: Place[]; coreSet: Set<string>;
   nearby(p: Place, n?: number): Array<{ place: Place; km: number }>;
   children(p: Place, n?: number): Place[];
   /** the nearest neighbourhoods that have no page of their own (no census data): their names and distances still go on the page (REQ-026, folded in) */
@@ -47,11 +47,10 @@ export function placeIndex(): PlaceIndex {
     if (p.parent) (byParent.get(p.parent) ?? byParent.set(p.parent, []).get(p.parent)!).push(p);
   }
   const extra = new Map<string, WorldPlace[]>(); for (const q of unserved) { const k = cell(q.lat!, q.lng!); (extra.get(k) ?? extra.set(k, []).get(k)!).push(q); }
-  const core = all.filter((p) => p.country === 'CA' && (p.feature === 'country' || p.feature === 'region' || set.hasFacts(p.slug))).sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
   const rad = Math.PI / 180;
   const km = (a: { lat: number | null; lng: number | null }, b: { lat: number | null; lng: number | null }) => { const h = Math.sin(((b.lat! - a.lat!) * rad) / 2) ** 2 + Math.cos(a.lat! * rad) * Math.cos(b.lat! * rad) * Math.sin(((b.lng! - a.lng!) * rad) / 2) ** 2; return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(h))); };
-  return (cache = {
-    all, bySlug, core, coreSet: new Set(core.map((p) => p.slug)),
+  const index: PlaceIndex = {
+    all, bySlug,
     nearby(p, n = 8) {
       if (p.lat === null || p.lng === null) return [];
       const [cy, cx] = [Math.floor(p.lat * 2), Math.floor(p.lng * 2)]; const found: Array<{ place: Place; km: number }> = [];
@@ -65,8 +64,17 @@ export function placeIndex(): PlaceIndex {
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const q of extra.get(`${cy + dy},${cx + dx}`) ?? []) found.push({ name: q.name, km: km(p, q) });
       return found.sort((a, b) => a.km - b.km || (a.name < b.name ? -1 : 1)).slice(0, n);
     }
-  });
+  };
+  // Alberta has two places called Fairview: each is told apart by the larger place it is near.
+  const named = new Map<string, Place[]>();
+  for (const p of all) if (p.lat !== null && p.lng !== null) { const k = `${p.regionName}|${p.name}`; (named.get(k) ?? named.set(k, []).get(k)!).push(p); }
+  const said = new Set<string>(); // one name tells one place apart
+  for (const same of named.values()) if (same.length > 1) for (const p of same) {
+    const by = (min: number) => all.filter((q) => q.lat !== null && q.feature === 'city' && q.name !== p.name && (q.population ?? 0) > min && !said.has(q.name)).sort((x, y) => km(p, x) - km(p, y))[0];
+    const big = by(Math.max(p.population ?? 0, 5000)); p.near = (big && km(p, big) <= 80 ? big : by(0))?.name; if (p.near) said.add(p.near);
+  }
+  return (cache = index);
 }
 export const placeBySlug = (s: string): Place | null => placeIndex().bySlug.get(s) ?? null;
 /** The label of a place in running text: "Toronto, Ontario", "Ontario, Canada", "Canada". */
-export const placeLabel = (p: Place): string => (p.feature === 'country' ? p.name : p.feature === 'region' ? `${p.name}, ${p.countryName}` : `${p.name}, ${p.regionName || p.countryName}`);
+export const placeLabel = (p: Place): string => (p.feature === 'country' ? p.name : p.feature === 'region' ? `${p.name}, ${p.countryName}` : `${p.name}${p.near ? ` near ${p.near}` : ''}, ${p.regionName || p.countryName}`);
