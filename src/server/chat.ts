@@ -70,8 +70,9 @@ export async function adrunnersChat(): Promise<BrandChat> {
     // the areas as cards, with the next open run (REQ-136). No price: the calculator gives it.
     async items({ text, passed }) {
       const words = browseWords(text);
-      if (!words) return null;
+      if (!words || /\b(price|prices|pricing|costs?|how much|rates?|quote)\b/i.test(text)) return null;
       const rest = words.filter((w) => !['area', 'neighbourhood', 'city', 'run', 'date', 'open', 'slot', 'deliver', 'flyer', 'door', 'hanger', 'next'].includes(w));
+      if (words.length && !rest.length && !/\b(areas?|neighbou?rhoods?|cit(y|ies)|runs?|dates?|slots?|deliver)\b/i.test(text)) return null;   // "do you have door hangers" asks for no area
       const cards = (rest.length ? matching(site.areas, rest, (a) => a.name) : site.areas).map((a) => {
         const next = a.runs.find((r) => r.open_slots > 0);
         return { id: a.slug, name: a.name, meta: next ? `Next run ${longDate(next.run_date)}, ${next.open_slots} open` : 'No open run date yet', href: `/areas/${a.slug}` };

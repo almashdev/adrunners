@@ -63,4 +63,18 @@ select pg_temp.patch_fn('app.chat_thread(uuid, jsonb)'::regprocedure,
 revoke all on app.chat_taste from service_role;
 revoke all on function app.chat_tastes_json(uuid) from service_role;
 
+-- One email leaves once: the minute job and a form in the same second both read the waiting emails and could send one twice.
+-- A run now takes its rows. A row it could not send comes back after five minutes.
+alter function app.outbox_due(integer) volatile;
+select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $old$
+  select jsonb_build_object(
+    'rows'$old$,
+  $new$
+  with due_now as (select id from app.notification_outbox where status = 'queued' and send_after <= now() order by send_after limit least(greatest(p_limit, 1), 200) for update skip locked),
+       taken as (update app.notification_outbox o set send_after = now() + interval '5 minutes' from due_now d where o.id = d.id returning o.id)
+  select jsonb_build_object(
+    'rows'$new$);
+select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $old$where o.status = 'queued' and o.send_after <= now() order by o.send_after limit least(greatest(p_limit, 1), 200)) q)$old$,
+  $new$where o.id in (select id from taken) order by o.send_after) q)$new$);
+
 update app.schema_marker set version = 158, applied_at = now();
