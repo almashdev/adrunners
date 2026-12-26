@@ -157,7 +157,7 @@ export function Chip({ label, on, onPress, disabled, role = 'button', icon }: { 
   );
 }
 
-/** Lifts what is inside above the keyboard on Android (iOS scroll views do it themselves). Knows where it starts on the screen, so a header above it does not matter. */
+/** Lifts what is inside above the keyboard on Android (iOS scroll views do it themselves, but not what stands under them: `all`). Knows where it starts on the screen, so a header above it does not matter. */
 export function KeyboardSafe({ children, all = false }: { children: ReactNode; all?: boolean }) {
   const box = useRef<HostInstance>(null);
   const [top, setTop] = useState(0);
@@ -183,8 +183,8 @@ export function Screen({ children, scroll = true, pad = true, onRefresh, refresh
   if (!scroll) return <View style={sides}><View style={[inner, { flex: 1, paddingBottom: 0 }]}>{children}</View></View>;
   const pull = onRefresh ? async () => { setBusy(true); try { await onRefresh(); } finally { setBusy(false); } } : undefined;
   return (
-    <KeyboardSafe><View style={sides}>
-      <ScrollView ref={(x) => { box.current = x; if (typeof scrollRef === 'function') scrollRef(x); else if (scrollRef) scrollRef.current = x; }} {...keep} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets
+    <KeyboardSafe all={!!foot}><View style={sides}>
+      <ScrollView ref={(x) => { box.current = x; if (typeof scrollRef === 'function') scrollRef(x); else if (scrollRef) scrollRef.current = x; }} {...keep} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets={!foot}
         contentContainerStyle={{ paddingBottom: space.xl + (foot ? 0 : side.bottom) }} refreshControl={pull ? <RefreshControl refreshing={refreshing ?? busy} onRefresh={pull} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} /> : undefined}>
         <View style={inner}>{children}</View>
       </ScrollView>
