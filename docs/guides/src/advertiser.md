@@ -130,6 +130,8 @@ sort: 10
 2. The widget shows your next drop and what needs you: a quote, a proof or missing artwork. A small mark in the corner counts what needs you. Tap the widget to open your account. On an iPhone, hold the widget, tap Edit Widget and pick **Your drops** or **Waiting for you** under Show.
 3. While your run is being delivered, a card with a clock stands on the Lock Screen and in the Dynamic Island. It ends by itself.
 4. Hold the AdRunners icon to go straight to a new request, your slots or the designer.
+5. No signal? In the app, the pages and slots you opened before still open, with the time they were loaded. Paying and your private links wait for a signal.
+6. Press **Speak instead of typing** under a long box, or **Fill by voice** on a long form. Read the words before you send.
 
 > Good to know: A Lock Screen is public. The widget and the card show request numbers, counts and days, never a name, an address or an amount.
 

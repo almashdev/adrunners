@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Badge, Button, Field, Note, P } from '../../../ui';
+import { Badge, Button, Field, Said, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { when } from '../words';
@@ -13,7 +13,7 @@ function useAct(onDone: () => void) {
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; m: string } | null>(null);
   const run = async (b: AgentAsk) => { setBusy(true); setSaid(null); const r = await opsApi.agentsAct(b); setBusy(false); setSaid(r.ok ? { ok: true, m: r.data.message } : { ok: false, m: r.error }); if (r.ok) onDone(); return r.ok; };
-  return { busy, run, say: said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null };
+  return { busy, run, say: said ? <Said ok={said.ok}>{said.m}</Said> : null };
 }
 
 function Ask({ on, reload }: { on: AgentRole[]; reload: () => void }) {

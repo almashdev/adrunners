@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { go } from '../nav';
+import { go, keyOf } from '../nav';
 import { longDate, type Update } from '../api';
 import { api } from '../session';
 import { useBack } from '../Offline';
@@ -14,7 +14,7 @@ export function Updates() {
   const load = useCallback(async () => {
     const [r, b] = await Promise.all([api.updates(), api.bookings()]);
     if (r.ok) { setRows(r.data.rows); setErr(null); } else setErr(r.error);
-    if (b.ok) setKeys(Object.fromEntries(b.data.rows.map((x) => [x.number, x.url.split('/').pop() ?? ''])));
+    if (b.ok) setKeys(Object.fromEntries(b.data.rows.map((x) => [x.number, keyOf(x.url)])));
   }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   useBack(load);

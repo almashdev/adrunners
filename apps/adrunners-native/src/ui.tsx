@@ -11,6 +11,8 @@ import { Columns, Grid, useFoldHalf, useKeepPlace, useWide, useWindowEdges, whol
 import { chunk } from './view/rows';
 import { brandInk, font, HIT, lift, motion, radius, space, tint, type } from './theme';
 
+import { Done } from '@almash/kit/native-app/Done';
+import { voice } from '@almash/kit/native-app/voice-slot';
 export { useTheme, ThemeProvider } from '@almash/kit/native-app/theme';
 import { usePageTitle } from './page-top';
 export { Icon, type IconName } from './icons';
@@ -84,7 +86,8 @@ export function IconButton({ icon, label, onPress, color, badge }: { icon: IconN
 }
 
 /** A labelled input. A password gets a show and hide button; `error` is drawn under it and read out. */
-export function Field({ label, error, hint, style, secureTextEntry, multiline, ...p }: TextInputProps & { label: string; error?: string; hint?: string }) {
+export function Field({ label, error, hint, style, secureTextEntry, multiline, speak = true, ...p }: TextInputProps & { label: string; /** "Speak instead of typing" under a long box; off for a list of lines */ speak?: boolean; error?: string; hint?: string }) {
+  const Speak = voice.parts?.Speak;
   const { c } = useTheme();
   const [on, setOn] = useState(false);
   const [show, setShow] = useState(false);
@@ -97,6 +100,7 @@ export function Field({ label, error, hint, style, secureTextEntry, multiline, .
           style={[s.input, multiline ? { minHeight: 104, textAlignVertical: 'top' } : null, { color: c.text }, style]} />
         {secureTextEntry ? <IconButton icon={show ? 'eye-off' : 'eye'} label={show ? 'Hide the password' : 'Show the password'} color={c.text2} onPress={() => setShow(!show)} /> : null}
       </View>
+      {Speak && multiline && speak && p.value !== undefined && p.onChangeText && p.editable !== false ? <Speak value={p.value} onText={p.onChangeText} max={p.maxLength} /> : null}
       {hint && !error ? <Text style={{ color: c.text2, fontSize: type.small, lineHeight: 18 }}>{hint}</Text> : null}
       {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.bad, fontSize: type.small, lineHeight: 18 }}>{error}</Text> : null}
     </View>
@@ -247,6 +251,8 @@ export function Note({ kind, children }: { kind: Kind; children: ReactNode }) {
     </View>
   );
 }
+/** What came of a save: the tick when it is done, or why not. */
+export function Said({ ok, children }: { ok: boolean; children: string }) { return ok ? <Done tap={false}>{children}</Done> : <Note kind="bad">{children}</Note>; }
 export function Badge({ children, kind = 'accent' }: { children: ReactNode; kind?: Kind | 'quiet' }) {
   const { c } = useTheme();
   const fg = kind === 'accent' ? c.ink2 : kind === 'quiet' ? c.text2 : c[kind];
