@@ -2,7 +2,8 @@ name: app-shots-portals
 
 # The signed-in screens of app-shots.yml: advertiser, Admin, distributor, referral partner and printer, all made-up people
 # (scripts/saved-portals.mjs). A run of its own, because both make the same artifacts.
-# One artwork file goes up for real meanwhile: the log of each device says whether the whole file arrived.
+# scripts/sim-check.ts also types in the lowest field, loses the signal and sends one artwork file: the log says whether it arrived whole.
+# Look at every picture: "This page did not open" and "No connection" are failures, and so is an error line in the log.
 # Pictures: the app-shots branch, <run id>/<device>/. A Mac that GitHub drops after 15 minutes: run the failed jobs again.
 on:
   workflow_dispatch:
@@ -50,7 +51,13 @@ jobs:
         {"name":"distributor-routes","path":"my-routes/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"},
         {"name":"distributor-statement","path":"my-statement/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"},
         {"name":"referral-partner","path":"my-partner/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2"},
-        {"name":"print-order","path":"print-job/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee5"}]
+        {"name":"print-order","path":"print-job/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee5"},
+        {"name":"typing-request","path":"request?sim=type"},
+        {"name":"typing-settings","path":"staff/settings?sim=type"},
+        {"name":"typing-chat","path":"staff/chat?sim=chat"},
+        {"name":"before-no-signal","path":"staff/todos?sim=off"},
+        {"name":"account-no-signal","path":"account"},
+        {"name":"signal-back","path":"staff/bookings?sim=on"}]
   duo:
     if: inputs.duo
     uses: almashdev/almash/.github/workflows/native-shots.yml@main

@@ -19,13 +19,14 @@ const listen = (answer) => createServer(async (q, a) => {
   const bytes = Buffer.concat(parts), body = bytes.toString();
   const key = q.url.replace(/^\/api\/m\/v1/, '') + (q.method === 'GET' ? '' : ` ${body}`);
   const r = await answer(key, q, body, bytes);
+  if (r === 'gone') { q.socket.destroy(); return; }
   if (!r) console.log(`not saved: ${q.method} ${key.slice(0, 200)}`);
   a.writeHead(r ? 200 : 404, { 'content-type': 'application/json' }).end(JSON.stringify(r ?? { ok: false, code: 'not_found', error: 'That page was not found.' }));
 }).listen(PORT);
 // one artwork file goes up for real while the signed-in pictures are taken (REQ-112): about 1 MB, sent by the app's own background
 // transfer. It is made from the app's icon on both sides, so the Mac can tell whether every byte came.
 const icon = readFileSync(file('assets/icon.png')), PIECE = icon.subarray(0, icon.length - (icon.length % 3)), TIMES = Math.ceil(1e6 / PIECE.length);
-const ARTWORK = 'Artwork from the Simulator.png';
+const ARTWORK = 'Artwork from the Simulator.png', CHAT = 'ab0e6810-eff7-4050-afba-e0813ce9e235';
 const change = (path, from, to) => {
   const s = readFileSync(file(path), 'utf8');
   if (!s.includes(from)) throw new Error(`${path} has changed: ${from} was not found`);
@@ -56,22 +57,20 @@ if (what === 'record' && /^http/.test(base ?? '') && portals) {
   // signed in as an advertiser and as an Admin from the start: nobody can type on that Mac, and the saved answers ask for no key
   if (portals) for (const f of ['src/session.ts', 'src/screens/staff/session.ts']) change(f, 'let cached: string | null | undefined;', "let cached: string | null | undefined = 'saved';");
   if (portals) {
-    const s = readFileSync(file('index.ts'), 'utf8');
-    writeFileSync(file('index.ts'), `import * as SimFiles from 'expo-file-system/legacy';
-import { sendFiles as simSend } from './src/uploads';
-${s}
-setTimeout(() => void (async () => {
-  const uri = SimFiles.cacheDirectory + 'sim-artwork.png';
-  await SimFiles.writeAsStringAsync(uri, '${PIECE.toString('base64')}'.repeat(${TIMES}), { encoding: 'base64' });
-  await simSend([{ uri, name: '${ARTWORK}', type: 'image/png' }], { group: 'artwork:simulator', sender: 'artwork', args: { booking_id: 'simulator' }, mb: 25 });
-})(), 8000);
-`);
+    // scripts/sim-check.ts does what no hand can do there: it types, opens a chat, loses the signal and sends a file
+    change('src/ui.tsx', '<TextInput placeholderTextColor={tint(c.text2, 0.75)}', '<TextInput ref={(x) => { if (!x) return; const all = (globalThis.simInputs ??= new Set()); all.add(x); return () => { all.delete(x); }; }} placeholderTextColor={tint(c.text2, 0.75)}');
+    change('src/screens/staff/sales/StaffChat.tsx', 'const [sel, setSel] = useState<string | null>(null)', 'const [sel, setSel] = useState<string | null>(globalThis.simChat ?? null)');
+    change('index.ts', "import App from './App';", "import App from './App';\nimport { startSimCheck } from './scripts/sim-check';");
+    change('index.ts', 'registerRootComponent(App);', `startSimCheck(${JSON.stringify({ server: `http://localhost:${PORT}`, chat: CHAT, piece: PIECE.toString('base64'), times: TIMES, name: ARTWORK })});\nregisterRootComponent(App);`);
   }
 } else if (what === 'serve') {
   const saved = JSON.parse(readFileSync(SAVED, 'utf8'));
   const whole = Buffer.concat(Array(TIMES).fill(PIECE));
-  let came = false;
+  let came = false, off = false;
   listen((key, q, body, bytes) => {
+    if (key.startsWith('/sim/')) { off = key === '/sim/off'; if (key === '/sim/no-field') console.log('::error::no field to type in'); return { ok: true }; }
+    if (off) return 'gone';
+    if (key.startsWith('/api/client-error')) { console.log(`::error::the app reported an error: ${body.slice(0, 600)}`); return { ok: true }; }
     if (!portals || q.method !== 'POST' || !key.startsWith('/artwork ')) return saved[key];
     const wrong = !bytes.includes(whole) ? 'not every byte came' : !body.includes(ARTWORK) || !/name="?booking_id"?/.test(body) ? 'its name or its booking is missing' : !q.headers['idempotency-key'] || !q.headers.authorization ? 'its key or its sign-in is missing' : '';
     if (wrong) console.log(`::error::artwork upload: ${wrong} (${bytes.length} bytes)`);
