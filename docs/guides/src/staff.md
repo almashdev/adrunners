@@ -269,8 +269,12 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 1. Open **Leads**: the contact form, estimates, slot requests and search pages, hottest first. Each lead is **Hot**, **Warm** or **Cool** and says why: what they asked for, how fresh it is and how soon the run goes.
 2. A lead without an owner is open to anyone in Sales: press **Take it**.
 3. Reach them by email, **Call** or **Text**, then move the lead to Contacted, Won, Lost or Spam.
-4. Press **Open the request** to go to its slot request.
-5. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
+4. After a call, press what came of it, under **After the call: say how it went**: talked, no answer, left a message, call later or not interested. Write the note first if you have one. The lead moves on by itself, and a To do opens when it is time to call again.
+5. Press **Open the request** to go to its slot request.
+6. No request yet? Open **Make an offer** on the lead, pick the area and press **Start the request**. Then open the request, pick the run and send the quote. Nothing goes to them before that.
+7. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
+
+> Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 
 ## Your own page (Sales) {#my-page}
 > blurb: A page on the web with your name, what you sell and a form that comes to you.

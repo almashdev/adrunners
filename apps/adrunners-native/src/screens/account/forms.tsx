@@ -8,6 +8,8 @@ import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { campaignConfig, dollars, EMAIL, requestMissing, type Need } from './util';
 import { Availability } from '../results/Availability';
 import { isFull, isTaken, type RequestStart } from '../results/model';
+import { useUnsentForm } from '@almash/kit/leads/app';
+import { unsent } from './unsent';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 type Props = { props?: Record<string, string | number | boolean | null> };
@@ -16,26 +18,27 @@ const longDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString
 export const runLabel = (r: { run_date: string; open_slots: number; capacity: number }) => `${longDay(r.run_date)} (${r.open_slots < 1 ? 'full' : `${r.open_slots} of ${r.capacity} slots open`})`;
 
 /** Name, business, email and phone with the website's rules; returns what the form needs to send and show. */
-function useContactFields(withBusiness: boolean) {
+function useContactFields(withBusiness: boolean, form: string | null, about = '/') {
   const [f, setF] = useState({ name: '', business: '', email: '', phone: '' });
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
+  const keep = useUnsentForm(unsent, form ?? '', about, f), left = form ? keep.left : undefined;
   const missing = [!f.name.trim() && 'your name', withBusiness && !f.business.trim() && 'your business name', !EMAIL.test(f.email.trim()) && 'a valid email address'].filter((x): x is string => !!x);
   const fields = (
     <>
-      <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
+      <Field label="Your name" value={f.name} onChangeText={set('name')} onBlur={left} autoComplete="name" textContentType="name" maxLength={120} />
       <Field label={withBusiness ? 'Business name' : 'Business name (optional)'} value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
-      <Field label="Email address" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
+      <Field label="Email address" value={f.email} onChangeText={set('email')} onBlur={left} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
       {isAppleRelay(f.email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
-      <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
+      <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} onBlur={left} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
     </>);
-  return { f, fields, missing };
+  return { f, fields, missing, sent: keep.sent };
 }
 
 const SERVICES = ['Door Hanger Printing + Distribution', 'Printing Only', 'Distribution Only', 'Campaign Landing Page', 'Not Sure - Need Advice'];
 
 /** The contact form of the home page and /contact. Same fields, same words as the website. */
 export function ContactForm(_: Props) {
-  const { fields, f, missing } = useContactFields(true);
+  const { fields, f, missing, sent } = useContactFields(true, 'contact', '/contact');
   const [service, setService] = useState(''); const [message, setMessage] = useState(''); const [consent, setConsent] = useState(false);
   const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
   const all = [...missing, ...(service ? [] : ['the service you need'])];
@@ -45,7 +48,7 @@ export function ContactForm(_: Props) {
     setBusy(true); setSaid(null);
     const r = await acct.lead({ kind: 'contact', name: f.name, business_name: f.business, email: f.email, phone: f.phone, service, message, consent_marketing: consent });
     setBusy(false);
-    if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
+    if (r.ok) { sent(); success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
   }
   if (done) return <BackInSight><Section title="Message Received"><P quiet>We'll be in touch within 1 business day.</P></Section></BackInSight>;
   return (
@@ -64,7 +67,7 @@ export function ContactForm(_: Props) {
 
 /** The estimate form: sent with the calculator's choices (or none). */
 export function EstimateForm({ config, summary, onDone }: { config: EstimateConfig; summary?: Estimate | null; onDone?: () => void }) {
-  const { fields, f, missing } = useContactFields(true);
+  const { fields, f, missing, sent } = useContactFields(true, 'estimate', '/');
   const [consent, setConsent] = useState(false); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
   async function send() {
     setTried(true);
@@ -72,7 +75,7 @@ export function EstimateForm({ config, summary, onDone }: { config: EstimateConf
     setBusy(true); setSaid(null);
     const r = await acct.lead({ kind: 'estimate', name: f.name, business_name: f.business, email: f.email, phone: f.phone, config, consent_marketing: consent });
     setBusy(false);
-    if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
+    if (r.ok) { sent(); success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
   }
   if (done) return <BackInSight><Section title="Inquiry Sent!"><P quiet>We've received your estimate and will be in touch within 1 business day with confirmed pricing and availability for your area.</P>{onDone ? <Button kind="quiet" title="Close" onPress={onDone} /> : null}</Section></BackInSight>;
   return (
@@ -146,7 +149,7 @@ function Calculator({ o }: { o: RequestOptions }) {
 /** The short form on a place page without a run: a lead tagged with the place and the service asked for. */
 export function AreaLeadForm({ props }: Props) {
   const place = String(props?.place ?? ''), service = String(props?.service ?? '');
-  const { f, fields, missing } = useContactFields(false);
+  const { f, fields, missing, sent } = useContactFields(false, 'place_lead', '/app');
   const [consent, setConsent] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
   const need = [...missing.filter((m) => m !== 'your business name')];
   async function send() {
@@ -154,7 +157,7 @@ export function AreaLeadForm({ props }: Props) {
     setBusy(true); setSaid(null);
     const r = await acct.lead({ kind: 'place_lead', name: f.name, email: f.email, business_name: f.business, service, message: `Asked for a run in ${place} (${service}).`, consent_marketing: consent });
     setBusy(false);
-    if (r.ok) { success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
+    if (r.ok) { sent(); success(); setDone(true); } else setSaid({ kind: 'bad', text: r.error });
   }
   if (done) return <BackInSight><Note kind="ok">Thanks. We will write to you when a run opens in {place}.</Note></BackInSight>;
   return (
@@ -194,8 +197,10 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
     const t = setTimeout(() => { acct.estimate(campaignConfig(o.card, area.name, qty, f.need)).then((r) => { if (r.ok) setPrice(r.data); }); }, 350);
     return () => clearTimeout(t);
   }, [area, qty, o.card, f.need]);
+  const keep = useUnsentForm(unsent, 'slot_request', '/request', f);
   const saved = useRef('');
   function saveDraft() {
+    keep.left();
     const email = f.email.trim();
     if (!EMAIL.test(email) || saved.current === email) return;
     saved.current = email;
@@ -211,7 +216,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
       message: [f.need === 'delivery' ? 'Delivery only: brings printed pieces.' : f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer in the app.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
       service: o.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent });
     setBusy(false);
-    if (r.ok && r.data.token) { success(); go(`/my-request/${r.data.token}?sent=1`); } else setSaid({ kind: 'bad', text: r.ok ? 'We could not send that just now. Try again in a moment.' : r.error });
+    if (r.ok && r.data.token) { keep.sent(); success(); go(`/my-request/${r.data.token}?sent=1`); } else setSaid({ kind: 'bad', text: r.ok ? 'We could not send that just now. Try again in a moment.' : r.error });
   }
   const months = [1, 2, 3, 6, 12].filter((n) => n <= o.months_max);
   return (
@@ -240,14 +245,14 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
         </>) : <Button kind="quiet" title="More than one month, or a code" onPress={() => setExtras(true)} />}
       </Step>
       <Step n={3} title="Who do we reply to" lead="A person reads this and answers. Nothing is charged now.">
-        <Field label="Your name" value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" maxLength={120} />
+        <Field label="Your name" value={f.name} onChangeText={set('name')} onBlur={keep.left} autoComplete="name" textContentType="name" maxLength={120} />
         <Field label="Business name" value={f.business} onChangeText={set('business')} autoComplete="organization" maxLength={160} />
         <View>
           <Field label="Email" value={f.email} onChangeText={set('email')} onBlur={saveDraft} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} maxLength={254} />
           {isAppleRelay(f.email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
           <P quiet>If you do not finish, we send one reminder email with a link back.</P>
         </View>
-        <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
+        <Field label="Phone (optional)" value={f.phone} onChangeText={set('phone')} onBlur={keep.left} keyboardType="phone-pad" autoComplete="tel" maxLength={32} />
         <Field label="Anything we should know (optional)" value={f.message} onChangeText={set('message')} multiline numberOfLines={3} maxLength={1500} style={{ minHeight: 88, textAlignVertical: 'top' }} />
         <Check label={MARKETING} value={consent} onChange={setConsent} />
       </Step>
@@ -285,7 +290,7 @@ function Step({ n, title, lead, children }: { n: number; title: string; lead: st
 const PARTNER_KINDS = [['print_shop', 'Print shop'], ['agency', 'Marketing agency'], ['association', 'Business association or BIA'], ['business', 'Local business'], ['other', 'Other']] as const;
 /** The referral program's sign-up of /partners: a pending partner for an Admin to approve. Same fields, same words as the website. */
 export function PartnerSignupForm(_: Props) {
-  const { f, fields, missing } = useContactFields(true);
+  const { f, fields, missing } = useContactFields(true, null);   // an application, not a customer
   const [kind, setKind] = useState<string>(''); const [city, setCity] = useState(''); const [message, setMessage] = useState('');
   const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null); const [done, setDone] = useState(false);
   const all = [...(kind ? [] : ['what kind of business']), ...missing];

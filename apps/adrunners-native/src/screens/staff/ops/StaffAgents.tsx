@@ -4,7 +4,7 @@ import { Badge, Button, Field, Said, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { when } from '../words';
-import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentAsk, type AgentItem, type AgentOverview, type AgentRole } from './agents';
+import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentAsk, type AgentChange, type AgentItem, type AgentOverview, type AgentRole } from './agents';
 import { opsApi } from './native';
 import { Line, OpsPage, Panel } from './parts';
 
@@ -63,6 +63,19 @@ function Item({ i, label, admin, reload }: { i: AgentItem; label: string; admin:
   );
 }
 
+function Change({ c, reload }: { c: AgentChange; reload: () => void }) {
+  const { busy, run, say } = useAct(reload);
+  return (
+    <View style={{ gap: space.xs }}>
+      <Line sub={c.meta}>{c.label ? `${c.what}: ${c.label}` : c.what}</Line>
+      {c.lines.map((x) => <P key={x}>{x}</P>)}
+      {c.end ? <P quiet>{c.end}</P> : null}
+      {c.undo ? <Button kind="quiet" title="Undo" busy={busy} onPress={() => run({ action: 'undo', id: c.id })} /> : null}
+      {say}
+    </View>
+  );
+}
+
 /** /staff/agents: one agent for each staff role. Staff ask their own agent; an Admin sees all their work and switches them (REQ-050). */
 export function StaffAgents({ path }: RouteProps) {
   return (
@@ -76,6 +89,7 @@ export function StaffAgents({ path }: RouteProps) {
             <Panel title={d.admin ? 'What the agents did' : 'Your requests, and what your agent gave to a person'}>
               {d.items.length ? d.items.map((i) => <Item key={i.id} i={i} label={d.roles.find((r) => r.role === i.role)?.label ?? i.role} admin={d.admin} reload={reload} />) : <P quiet>Nothing yet.</P>}
             </Panel>
+            {d.admin && d.changes ? <Panel title="What the agents changed">{d.changes.length ? d.changes.map((c) => <Change key={c.id} c={c} reload={reload} />) : <P quiet>No changes yet.</P>}</Panel> : null}
           </View>);
       }}
     </OpsPage>

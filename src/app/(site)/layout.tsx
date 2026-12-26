@@ -7,6 +7,7 @@ import { GamePopup } from '@/features/games/GamePopup'
 import { SiteJsonLd } from '@/features/site/JsonLd'
 import { Reveals } from '@/features/site/Motion'
 import { SiteProvider } from '@/features/site/SiteContext'
+import { UnsentForms } from '@/features/site/UnsentForms'
 import { siteData } from '@/server/site'
 
 // The public site reads its data (areas, runs, rate card, public settings) from the database on each request, through
@@ -18,6 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <SiteProvider site={site}>
       <SiteJsonLd site={site} />
+      <UnsentForms />
       {children}
       <Reveals />
       <ActionBar />

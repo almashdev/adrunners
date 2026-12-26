@@ -10,7 +10,7 @@ export const agentHeaders = { [SCHEMA_HEADER]: SCHEMA_MARKER };
 
 export const agentsOverview = (staffId: string) => rpc<AgentOverview>('agent_overview', { p_staff: staffId });
 
-const DONE: Record<string, string> = { ask: 'Asked. The answer appears on this page.', cancel: 'Cancelled.', retry: 'It runs again.', note: 'Saved.' };
+const DONE: Record<string, string> = { ask: 'Asked. The answer appears on this page.', cancel: 'Cancelled.', retry: 'It runs again.', undo: 'Put back.', note: 'Saved.' };
 /** One action of the Agents page, as the signed-in person. The database checks the role; a refusal comes back in its own words. */
 export async function agentsAct(who: { id: string; aal: string }, d: { action: string; p: Record<string, unknown> } | null): Promise<{ ok: boolean; message: string }> {
   if (!d) return { ok: false, message: 'That could not be read.' };

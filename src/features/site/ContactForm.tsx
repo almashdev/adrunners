@@ -4,6 +4,7 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import Link from 'next/link'
 import { useState } from 'react'
 import { useKept } from '@almash/kit/forms/keep'
+import { CaptureForm } from '@almash/kit/leads/capture'
 import { phoneDigits, setting } from '@/lib/site-types'
 import { Consent, sendLead, Trap, Turnstile } from './forms'
 import { useSite } from './SiteContext'
@@ -65,7 +66,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
 
   const set = (k: keyof typeof formState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setFormState((p) => ({ ...p, [k]: e.target.value }))
   const text = (k: 'name' | 'businessName' | 'email' | 'phone', label: string, more: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <div className="min-w-0"><label htmlFor={`ct-${k}`} className="mb-1.5 block text-sm font-semibold text-black">{label}{more.required ? '' : ' (optional)'}</label><input id={`ct-${k}`} value={formState[k]} onChange={set(k)} aria-label={label} className={inputClass} {...more} />{k === 'email' && <AppleRelayNote inputId="ct-email" className="mt-1 text-xs text-mid" />}</div>
+    <div className="min-w-0"><label htmlFor={`ct-${k}`} className="mb-1.5 block text-sm font-semibold text-black">{label}{more.required ? '' : ' (optional)'}</label><input id={`ct-${k}`} name={k} value={formState[k]} onChange={set(k)} aria-label={label} className={inputClass} {...more} />{k === 'email' && <AppleRelayNote inputId="ct-email" className="mt-1 text-xs text-mid" />}</div>
   )
 
   return (
@@ -95,6 +96,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="relative h-fit space-y-4 rounded-3xl border border-black/10 bg-white p-5 shadow-[0_30px_60px_-45px_rgb(0_0_0/0.5)] sm:p-8">
+            <CaptureForm form="contact" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{text('name', 'Name', { required: true, autoComplete: 'name' })}{text('businessName', 'Business Name', { required: true, autoComplete: 'organization' })}</div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{text('email', 'Email', { required: true, type: 'email', autoComplete: 'email' })}{text('phone', 'Phone', { type: 'tel', autoComplete: 'tel' })}</div>
             <div><label htmlFor="ct-service" className="mb-1.5 block text-sm font-semibold text-black">Service Needed</label>

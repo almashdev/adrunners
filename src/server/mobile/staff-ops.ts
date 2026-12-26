@@ -1,7 +1,7 @@
 import 'server-only';
 import { addressKey } from '@almash/kit/security';
 import { adminArchive, adminRead, adminSaveDocument, adminSaveInvestor, adminSendLink, adminVersionGet } from '@almash/kit/investor';
-import { deskAction } from '@almash/kit/agents';
+import { changeRows, deskAction } from '@almash/kit/agents';
 import { ledgerPdf } from '@almash/kit/ledger/pdf';
 import type { HealStatus } from '@almash/kit/heal';
 import type { LensOverview } from '@/features/mobile/lens-overview';
@@ -183,7 +183,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       try { await rpc('admin_email_rule_set', { p_by: s.id, p: { template, mode } }); return ctx.ok({ message: 'Saved.' }); } catch (e) { return ctx.fail(said(e, 'Not saved. Try again.'), 'refused', 422); }
     }
     case 'GET /staff/ops/agents': {
-      try { return ctx.ok(await agentsOverview(s.id)); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
+      try { const d = await agentsOverview(s.id); return ctx.ok({ ...d, changes: d.admin ? changeRows(d) : [] }); } catch (e) { return ctx.fail(said(e, 'That did not load. Try again in a moment.'), 'refused', 422); }
     }
     case 'POST /staff/ops/agents-act': {
       const r = await agentsAct({ id: s.id, aal: ds.session.aal }, deskAction(agentForm(await readJson(ctx.req))));
