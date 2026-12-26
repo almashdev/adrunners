@@ -676,7 +676,7 @@ export const CATALOGUE = {
         { note: 'The link works for 60 days. Save the PDF with your papers.' }] })
   },
   document_withdrawn: {
-    trigger: 'Staff withdraw a document that somebody had signed: sent to the people who signed (0143)', to: 'signer', category: 'transactional', sample: { ...DOC_SAMPLE, reason: 'The dates changed. A new one follows.' },
+    trigger: 'Staff withdraw a document that somebody had signed: sent to the people who signed (0147)', to: 'signer', category: 'transactional', sample: { ...DOC_SAMPLE, reason: 'The dates changed. A new one follows.' },
     build: (v) => ({ subject: `Withdrawn: ${req(v, 'number')}, ${short(v.title)}`, preheader: 'You signed it, but it does not go ahead.', heading: 'This document does not go ahead',
       blocks: [{ p: `Hi ${first(v)}, you signed this document, and we have withdrawn it before everyone signed. It does not bind you or us.` }, rows([['Document', v.title], ['Number', v.number], ['Why', v.reason]]), { note: 'You do not have to do anything. Questions? Reply to this email.' }] })
   },
