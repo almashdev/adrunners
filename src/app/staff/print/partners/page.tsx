@@ -1,7 +1,7 @@
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { NotForRole } from '@/features/staff/NotForRole'
-import { Empty, Panel, Title } from '@/features/staff/ui'
+import { Empty, Panel, Records, Title } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Supplier { id: string; name: string; contact_name: string | null; email: string; phone: string | null; price_notes: string | null; charges_hst: boolean; terms_days: number; status: string; open_orders: number; orders: number; late: number }
@@ -31,7 +31,7 @@ export default async function PrintPartners() {
     <>
       <Title sub="The shops that print our runs. Each order goes to them by email with a private link.">Print partners</Title>
       {rows.length === 0 && <div className="mb-5"><Empty>No printer yet. {canEdit ? 'Add your first one below, then make a print order from a run.' : 'Operations adds the first one.'}</Empty></div>}
-      <ul className="space-y-3">
+      <Records id="print-partners" className="space-y-3">
         {rows.map((s) => (
           <li key={s.id} className="rounded-xl border border-border bg-white p-4" data-testid="supplier">
             <p className="font-display text-lg font-bold text-black">{s.name}{s.status === 'ended' && <span className="ml-2 text-sm font-semibold text-mid">Not used any more</span>}</p>
@@ -40,7 +40,7 @@ export default async function PrintPartners() {
             {s.price_notes && <p className="mt-2 whitespace-pre-wrap text-sm text-mid">{s.price_notes}</p>}
             {canEdit && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2 text-sm font-semibold text-brand-dark">Change</summary><Act action="supplier_save" hidden={{ id: s.id }} label="Save" className="space-y-3 pt-2"><Fields s={s} /></Act></details>}
           </li>))}
-      </ul>
+      </Records>
       {canEdit && <div className="mt-5"><Panel title="Add a printer"><Act action="supplier_save" label="Add the printer" className="space-y-3"><Fields /></Act></Panel></div>}
     </>
   )

@@ -28,7 +28,7 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
   return (
     <>
       <Live topics={['settings']} />
-      <Title sub={`AdRunners keeps its own books. Every payment, refund, payout and chargeback is posted as a balanced entry within a minute, once. Amounts are in ${String(d?.currency ?? 'CAD')}.`}>Accounting</Title>
+      <Title sub={`Every payment, refund and payout posts by itself, in ${String(d?.currency ?? 'CAD')}.`}>Accounting</Title>
       <nav className="mb-4 flex flex-wrap gap-2" aria-label="Accounting views">
         {Object.entries(VIEWS).map(([k, label]) => <Link key={k} href={`/staff/accounting?${qs(k)}`} aria-current={k === view ? 'page' : undefined}
           className={`inline-flex min-h-[40px] items-center rounded-lg px-3 text-sm font-semibold ${k === view ? 'bg-brand-dark text-white' : 'border border-border bg-white text-black'}`}>{label}</Link>)}
@@ -49,14 +49,14 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
       <div className="space-y-5">
         {d ? ledgerTables(d).map((x) => (
           <Panel key={x.title} title={x.title}>
-            <Table label={x.title} head={x.head}>
+            <Table label={x.title} head={x.head} list={{ tools: false }}>
               {x.rows.length === 0 ? <tr><td className={td} colSpan={x.head.length}>Nothing in this period.</td></tr>
                 : x.rows.map((r, i) => <tr key={i} className="border-t border-border">{r.map((c, j) => <td key={j} className={td}>{c}</td>)}</tr>)}
             </Table>
           </Panel>)) : null}
         {d && view === 'journal' ? <>
           <Panel title="Write a manual entry">
-            <p className="mb-3 text-sm text-mid">For what the platform does not post itself: bank fees, printer bills (5100), distributor pay (5110), HST paid on bills (1300), a remittance to the CRA, an opening balance. Debits must equal credits. Entries are never changed; reverse one instead.</p>
+            <p className="mb-3 text-sm text-mid">For bank fees, printer bills (5100), distributor pay (5110), HST paid on bills (1300), a CRA remittance or an opening balance. Debits must equal credits. A posted entry is reversed, never changed.</p>
             <Act action="ledger_entry" label="Post the entry" className="space-y-3">
               <div className="grid gap-2 sm:grid-cols-3">
                 <div><label className={lbl} htmlFor="e_on">Date</label><input id="e_on" type="date" name="posted_on" className={sinput} /></div>
@@ -81,7 +81,7 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
             <Act action="ledger_period" label="Close the month" className="flex flex-wrap items-end gap-3">
               <div><label className={lbl} htmlFor="c_m">Month (any day in it)</label><input id="c_m" type="date" name="month" required className={sinput} /></div>
             </Act>
-            <Table label="Closed months" head={['Month', 'Closed', 'By']}>
+            <Table label="Closed months" head={['Month', 'Closed', 'By']} list={{ tools: false }}>
               {periods.length === 0 ? <tr><td className={td} colSpan={3}>No month is closed yet.</td></tr>
                 : periods.map((p) => <tr key={p.month} className="border-t border-border"><td className={td}>{String(p.month).slice(0, 7)}</td><td className={td}>{day(p.closed_at)}</td><td className={td}>{p.by ?? ''}</td></tr>)}
             </Table>

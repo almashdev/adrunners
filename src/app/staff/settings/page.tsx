@@ -10,7 +10,7 @@ import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { AreaMapUpload } from '@/features/staff/AreaMapUpload'
 import { DomainCheck } from '@/features/staff/DomainCheck'
-import { Panel, Table, td, Title, when } from '@/features/staff/ui'
+import { Panel, Records, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff, ROLE_LABEL, type Role } from '@/server/staff'
 
 interface Settings { settings: Array<{ key: string; value: string | number | boolean | object; label: string; section: string }>
@@ -81,13 +81,13 @@ export default async function SettingsPage() {
         </Panel>
         <Panel title="Staff">
           <p className="mb-3 text-sm text-mid">People and roles are managed in the Almash hub. Switching access off here ends that person's AdRunners session at once.</p>
-          <Table head={['Name', 'Role', 'Last sign-in', 'Access']}>
+          <Table head={['Name', 'Role', 'Last sign-in', 'Access']} label="Staff" list={{ filters: ['Role'] }}>
             {s.staff.map((p) => (<tr key={p.id}><td className={td}>{p.name}</td><td className={td}>{ROLE_LABEL[p.role as Role] ?? p.role}</td><td className={td}>{when(p.last_sign_in_at)}</td>
               <td className={td}>{p.id === staff.id ? 'You' : <Act action="staff_active" hidden={{ id: p.id, active: String(!p.active) }} label={p.active ? 'Switch off' : 'Switch on'} quiet />}</td></tr>))}
           </Table>
         </Panel>
         <Panel title="Audit log (last 100)">
-          <ul className="space-y-1 text-sm text-mid">{s.audit.map((l, i) => <li key={i}>{when(l.at)}: {auditWho(l.by)}, {auditWords(l.action, l.subject)}</li>)}</ul>
+          <Records id="audit" className="space-y-1 text-sm text-mid">{s.audit.map((l, i) => <li key={i}>{when(l.at)}: {auditWho(l.by)}, {auditWords(l.action, l.subject)}</li>)}</Records>
         </Panel>
       </div>
     </>

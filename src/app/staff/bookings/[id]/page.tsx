@@ -86,7 +86,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                   {price && <p className="mt-1 text-xs text-mid" data-testid="rate-card-price">Rate card today: {dollarsCents(price.cents)} for {price.basis}.{b.estimate_cents && b.estimate_cents !== price.cents ? ` The price on the request is ${dollarsCents(b.estimate_cents)}.` : ''}</p>}</div>
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_note">Note for the advertiser</label>
                   <textarea id="quote_note" name="note" rows={2} maxLength={1000} defaultValue={b.money.quote_note ?? ''} className={`${sinput} py-2`} /></div>
-                <p className="text-xs text-mid">The bundle saving, the repeat advertiser saving or a promo code (the larger one) and the late-booking extra are worked out from the settings, then HST at {b.money.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.</p>
+                <p className="text-xs text-mid">The bundle saving, the larger of the repeat and promo savings, the late-booking extra and HST at {b.money.tax_rate_bp / 100} percent are worked out for you. The advertiser gets a link to sign, pay and book.</p>
                 {b.status === 'quoted' && <TellBox id="quote_tell" />}
               </Act>
             </Panel>)}

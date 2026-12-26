@@ -22,7 +22,7 @@ export default async function Unanswered() {
       <Title sub={`A text or call is late after ${d.late_after_minutes} minutes. Chats and missed calls come first.`}>Unanswered</Title>
       <Panel title={`${rows.length} waiting${late ? `, ${late} late` : ''}`}>
         {rows.length === 0 ? <Empty>Everyone has an answer. Next, call the hottest <Link href="/staff/leads" className="font-semibold text-brand-dark underline underline-offset-2">lead</Link>.</Empty> : (
-          <Table head={['Who', 'What', 'Said', 'Waiting', '']} label="Unanswered">
+          <Table head={['Who', 'What', 'Said', 'Waiting', '']} label="Unanswered" list={{ filters: ['What'] }}>
             {rows.map((r) => (
               <tr key={`${r.kind}-${r.id}`} data-testid="unanswered-row" className="border-t border-border">
                 <td className={td}>{r.name}</td><td className={td}>{WHAT[r.kind]}</td><td className={td}>{r.preview ?? ''}</td>

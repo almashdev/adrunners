@@ -21,7 +21,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
       </nav>
       {rows.length > 0 && <ExportLink kind="bookings" role={staff.role} />}
       {rows.length === 0 ? <Empty>Nothing here yet. New slot requests appear at the top.</Empty> : (
-        <Table head={['Request', 'Business', 'Area and run', 'Slot', 'Estimate', 'Artwork', 'Status', 'Sent']}>
+        <Table head={['Request', 'Business', 'Area and run', 'Slot', 'Estimate', 'Artwork', 'Status', 'Sent']} label="Slot requests" list={{ filters: ['Artwork'], cap: 200 }}>
           {rows.map((r) => (
             <tr key={r.id} data-testid="booking-row">
               <td className={td}><Link href={`/staff/bookings/${r.id}`} className="font-semibold text-brand-dark underline underline-offset-2" data-guide="booking-open">{r.number}</Link></td>

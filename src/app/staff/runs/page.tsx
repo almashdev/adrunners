@@ -27,8 +27,9 @@ export default async function Runs({ searchParams }: { searchParams: Promise<{ v
   const staff = await requireStaff('/staff/runs')
   const q = await searchParams
   const from = /^20\d{2}-(0[1-9]|1[0-2])$/.test(q.from ?? '') ? q.from! : undefined
-  const plan = await door<Plan>(staff, 'staff_read', 'runs_plan', from ? { from } : {})
-  const list = q.view === 'list', canRun = staff.role === 'admin' || staff.role === 'ops'
+  // late runs are read over every month, so they stand in a list, not in the calendar of six months
+  const late = q.show === 'late', plan = await door<Plan>(staff, 'staff_read', 'runs_plan', late ? { show: 'late' } : from ? { from } : {})
+  const list = late || q.view === 'list', canRun = staff.role === 'admin' || staff.role === 'ops'
   const area = plan.areas.some((a) => a.id === q.area) ? q.area : undefined, show = RUN_FILTERS.some(([k]) => k && k === q.show) ? q.show : undefined
   const runs = filterRuns(plan.runs, { area, show }), months = monthsFrom(plan.from), areas = plan.areas.filter((a) => (area ? a.id === area : true) && (!area && !show ? true : runs.some((r) => r.area_id === a.id)))
   const href = (o: { view?: string; from?: string; area?: string; show?: string }) => {
@@ -41,8 +42,8 @@ export default async function Runs({ searchParams }: { searchParams: Promise<{ v
       <Live topics={['runs', 'bookings']} />
       <Title sub="One shared run per area per month, one business per industry on each run.">Runs</Title>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <nav aria-label="Views" className="flex gap-2"><Link href={href({ view: undefined })} aria-current={!list ? 'page' : undefined} className={pill(!list)}>Calendar</Link><Link href={href({ view: 'list' })} aria-current={list ? 'page' : undefined} className={pill(list)}>List</Link></nav>
-        <nav aria-label="Months" className="flex items-center gap-1 sm:ml-auto"><Link href={href({ from: addMonths(plan.from, -6) })} aria-label="Six months back" className={`${sbtn2} w-11 px-0`}><ChevronLeft aria-hidden className="size-5" /></Link><span className="px-1 text-sm font-semibold text-black">{monthName(months[0]!).replace(/ \d{4}$/, '')} to {monthName(months[5]!)}</span><Link href={href({ from: addMonths(plan.from, 6) })} aria-label="Six months ahead" className={`${sbtn2} w-11 px-0`}><ChevronRight aria-hidden className="size-5" /></Link></nav>
+        <nav aria-label="Views" className="flex gap-2"><Link href={href({ view: undefined, ...(late ? { show: undefined } : {}) })} aria-current={!list ? 'page' : undefined} className={pill(!list)}>Calendar</Link><Link href={href({ view: 'list' })} aria-current={list ? 'page' : undefined} className={pill(list)}>List</Link></nav>
+        {!late && <nav aria-label="Months" className="flex items-center gap-1 sm:ml-auto"><Link href={href({ from: addMonths(plan.from, -6) })} aria-label="Six months back" className={`${sbtn2} w-11 px-0`}><ChevronLeft aria-hidden className="size-5" /></Link><span className="px-1 text-sm font-semibold text-black">{monthName(months[0]!).replace(/ \d{4}$/, '')} to {monthName(months[5]!)}</span><Link href={href({ from: addMonths(plan.from, 6) })} aria-label="Six months ahead" className={`${sbtn2} w-11 px-0`}><ChevronRight aria-hidden className="size-5" /></Link></nav>}
       </div>
       <form className="mb-4 grid grid-cols-2 items-end gap-3 sm:flex" action="/staff/runs">
         {list && <input type="hidden" name="view" value="list" />}{from && <input type="hidden" name="from" value={from} />}

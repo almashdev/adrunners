@@ -3,7 +3,7 @@ import { readIssues, type DataIssue } from '@almash/kit/data-checks'
 import { Live } from '@/features/staff/Live'
 import { RemindForm } from '@/features/choices/StaffForms'
 import { AnswerForms } from '@/features/staff/DataChecks'
-import { Empty, Panel, Title, when } from '@/features/staff/ui'
+import { Empty, Panel, Records, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Row { id: string; name: string; email: string | null; issues: unknown; reminded_at: string | null }
@@ -26,19 +26,18 @@ export default async function DataChecks() {
   const staff = await requireStaff('/staff/data-checks')
   const { advertisers, distributors = [] } = await door<{ advertisers: Row[]; distributors?: Row[] }>(staff, 'staff_read', 'data_checks')
   const people = (rows: Row[], href: ((id: string) => string) | null, subject: 'advertiser' | 'distributor') => blockingFirst(rows).map((a) => (
-    <Panel key={a.id} title={a.name}>
+    <li key={a.id}>{Panel({ title: a.name, children: <>
       <ul className="mb-3 space-y-3">{readIssues(a.issues).map((i) => <Issue key={i.key} issue={i} subjectId={a.id} />)}</ul>
       <div className="flex flex-wrap items-center gap-4">{href && <Link href={href(a.id)} className="text-sm font-semibold text-brand-dark underline underline-offset-2">Open the record</Link>}
-        {a.email && <RemindForm id={a.id} subject={subject} />}{a.reminded_at && <span className="text-sm text-mid">Last reminder {when(a.reminded_at)}</span>}</div>
-    </Panel>))
+        {a.email && <RemindForm id={a.id} subject={subject} />}{a.reminded_at && <span className="text-sm text-mid">Last reminder {when(a.reminded_at)}</span>}</div></> })}</li>))
   return (
     <>
       <Live topics={['bookings']} />
-      <Title sub="Advertisers see these as a pop-up in their account and fix them there. Distributors fix theirs by replying to the reminder. Blocking ones are shown first.">Details to fix</Title>
+      <Title sub="Advertisers fix these in their account, distributors by a reply. Blocking ones first.">Details to fix</Title>
       <h2 className="mb-2 mt-4 text-lg font-bold text-black">Advertisers ({advertisers.length})</h2>
-      {advertisers.length === 0 ? <Empty>Every advertiser has the details we need.</Empty> : <div className="space-y-3" data-testid="data-checks-list">{people(advertisers, (id) => `/staff/advertisers/${id}`, 'advertiser')}</div>}
+      {advertisers.length === 0 ? <Empty>Every advertiser has the details we need.</Empty> : <Records id="advertisers-to-fix" className="space-y-3" testId="data-checks-list">{people(advertisers, (id) => `/staff/advertisers/${id}`, 'advertiser')}</Records>}
       <h2 className="mb-2 mt-6 text-lg font-bold text-black">Distributors ({distributors.length})</h2>
-      {distributors.length === 0 ? <Empty>Every distributor can be reached and paid.</Empty> : <div className="space-y-3" data-testid="data-checks-distributors">{people(distributors, staff.role === 'sales' ? null : (id) => `/staff/distributors/${id}`, 'distributor')}</div>}
+      {distributors.length === 0 ? <Empty>Every distributor can be reached and paid.</Empty> : <Records id="distributors-to-fix" className="space-y-3" testId="data-checks-distributors">{people(distributors, staff.role === 'sales' ? null : (id) => `/staff/distributors/${id}`, 'distributor')}</Records>}
     </>
   )
 }
