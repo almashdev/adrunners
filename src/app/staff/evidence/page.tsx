@@ -23,11 +23,11 @@ export default async function Evidence() {
   return (
     <>
       <Live topics={['todos']} />
-      <Title sub="Each fee needs proof the advertiser agreed to it. The signed terms, the quote or request, the payment and the artwork are added by themselves. A fee with no proof waits here.">Fee evidence</Title>
+      <Title sub="Proof that the advertiser agreed to each fee. Most of it is added by itself.">Fee evidence</Title>
       <p className="mb-4 text-sm"><Link href="/staff/disputes" className="font-semibold text-brand-dark underline underline-offset-2">Card disputes and the dispute kit</Link></p>
       {rows.length > 0 && <ExportLink kind="fees" role={staff.role} />}
-      {rows.length === 0 ? <Empty>No fees yet. Late-booking fees and the part kept on a cancellation appear here, from the <Link href="/staff/bookings" className="font-semibold text-brand-dark underline underline-offset-2">slot requests</Link>.</Empty> : (
-        <Table head={['Booking', 'Fee', 'Evidence', 'State', 'Add or decide']}>
+      {rows.length === 0 ? <Empty>No fees yet. Late and cancellation fees come from the <Link href="/staff/bookings" className="font-semibold text-brand-dark underline underline-offset-2">slot requests</Link>.</Empty> : (
+        <Table head={['Booking', 'Fee', 'Evidence', 'State', 'Add or decide']} label="Fee evidence">
           {rows.map((f) => (
             <tr key={f.id} data-testid="fee-row">
               <td className={td}><Link className="font-semibold underline" href={`/staff/bookings/${f.booking_id}`}>{f.number}</Link><span className="block text-xs text-mid">{f.business}</span><span className="block text-xs text-mid">{when(f.created_at)}</span></td>

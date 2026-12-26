@@ -27,7 +27,7 @@ export default async function Visitors() {
       <h2 className="mb-1 mt-8 font-display text-xl font-extrabold text-black">The last 24 hours</h2>
       <p className="mb-3 text-sm text-mid">What each visitor did. No cookies and no addresses: a visitor is a code that changes every day.</p>
       {rows.length === 0 ? <Empty>No visits in the last 24 hours.</Empty> : (
-        <Table head={['Visitor', 'Last seen', 'Pages', 'Last page', 'Signals', 'Came from']}>
+        <Table head={['Visitor', 'Last seen', 'Pages', 'Last page', 'Signals', 'Came from']} label="Visitors" list={{ filters: ['Came from'], cap: 100 }}>
           {rows.map((v) => (
             <tr key={v.visitor}><td className={td}>{v.visitor}</td><td className={td}>{when(v.last_at)}</td><td className={td}>{v.pages}</td><td className={td}>{v.last_path}</td>
               <td className={td}>{v.kinds.filter((k) => HOT.has(k)).map((k) => k.replace('_', ' ')).join(', ')}</td><td className={td}>{v.referrer ? v.referrer.replace(/^https?:\/\//, '').split('/')[0] : 'Direct'}</td></tr>

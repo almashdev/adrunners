@@ -5,6 +5,7 @@ import { type Job, type TickResult } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
 import { adminDigest, type DigestLine } from '@almash/kit/email';
 import { buildEmail } from '@/emails/catalogue';
+import { SLUG } from '@/lib/env';
 import { rpc, rpcRows } from './db';
 import { sendMail } from './mail';
 import { sendAirwallexPayouts } from '@/integrations/payments';
@@ -32,7 +33,7 @@ import { domainsTick, plansTick } from './staff-pages';
 
 const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
-  // before the outbox: a greeting held back yesterday is dropped before mail goes out (0138)
+  // before the outbox: a greeting held back yesterday is dropped before mail goes out (0140)
   { name: 'greetings', every: 1, run: () => sendGreetings() },
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'waitlist', every: 1, run: () => waitlistTick() },
@@ -162,7 +163,7 @@ export async function runTick(now = new Date()): Promise<TickResult[]> {
   const results = await tickWithHeal(jobs, {
     report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error })) }),
     heal: () => rpc('job_heal')
-  }, now, torontoOffset(now));
+  }, now, torontoOffset(now), SLUG);
   for (const r of results) if (!r.ok) console.error(`tick job ${r.name} failed: ${r.error ?? 'error'}`);
   return results;
 }

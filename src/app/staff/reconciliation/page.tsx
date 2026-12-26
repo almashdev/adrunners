@@ -4,7 +4,7 @@ import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PasteLines } from '@/features/recon/Paste'
-import { day, Empty, Panel, Table, td, Title } from '@/features/staff/ui'
+import { day, Empty, Panel, Records, Table, td, Title } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
 
@@ -40,7 +40,7 @@ export default async function Reconciliation() {
           {v.etransfers.length > 0 && (
             <Panel title="e-Transfers to check">
               <p className={sub}>The advertiser says they sent these. Look for the money at the bank first: nothing counts as paid until you confirm it.</p>
-              <ul className="divide-y divide-border">
+              <Records id="etransfers" className="divide-y divide-border">
                 {v.etransfers.map((e) => (
                   <li key={e.id} data-testid="etransfer-row" className="space-y-2 py-3 text-sm text-black">
                     <p><Link className="font-semibold underline" href={`/staff/bookings/${e.booking_id}`}>{e.number}</Link>: {dollarsCents(e.amount_cents)} sent, {dollarsCents(e.owed_cents)} {e.cancelled ? 'on the quote. This request is cancelled' : 'owed'}. Told us on {day(e.at)}{e.bank_reference ? `, bank reference ${e.bank_reference}` : ''}.</p>
@@ -51,10 +51,10 @@ export default async function Reconciliation() {
                     <details><summary className="cursor-pointer py-3.5 text-xs font-semibold text-mid">Something else</summary>
                       <Act action="etransfer_act" hidden={{ id: e.id, what: 'other' }} label="Close without a payment" quiet className="mt-1 space-y-1"><label className={sub} htmlFor={`eo-${e.id}`}>Why it is closed (the advertiser is not told)</label><input id={`eo-${e.id}`} name="note" maxLength={500} required className={sinput} /></Act></details>
                   </li>))}
-              </ul>
+              </Records>
             </Panel>)}
           <Panel title="Bank lines">
-            {v.lines.length === 0 ? <Empty>Paste the bank&apos;s lines to start. Each line is matched to a payment, a refund or a payout.</Empty> : (
+            {v.lines.length === 0 ? <Empty>Paste the bank&apos;s lines to start.</Empty> : (
               <Table head={['Date', 'Amount', 'Line', 'Match']} label="Bank lines">
                 {v.lines.map((l) => (
                   <tr key={l.id} data-testid="bank-line" className="border-t border-border align-top">
@@ -82,7 +82,7 @@ export default async function Reconciliation() {
                   </tr>))}
               </Table>)}
           </Panel>
-          <Panel title="Slots still owing">
+          <div id="owing" className="scroll-mt-20"><Panel title="Slots still owing">
             {v.owing.length === 0 ? <Empty>Every booked slot is paid.</Empty> : (
               <>
                 <p className={`mb-2 ${sub}`}>{v.owing.length} slots owe {dollarsCents(sum(v.owing))} in all.</p>
@@ -90,9 +90,9 @@ export default async function Reconciliation() {
                   {v.owing.map((b) => <tr key={b.id} className="border-t border-border"><td className={td}><Link className="underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link></td><td className={td}>{b.run_date ? day(b.run_date) : 'Not set'}</td><td className={td}>{dollarsCents(b.total_cents)}</td><td className={td}>{dollarsCents(b.paid_cents)}</td><td className={td}>{dollarsCents(b.owed_cents)}</td></tr>)}
                 </Table>
               </>)}
-          </Panel>
+          </Panel></div>
           <Panel title="Exceptions">
-            <ul className="space-y-3 text-sm text-black">
+            <Records id="exceptions" className="space-y-3 text-sm text-black">
               {v.overpaid.map((b) => <li key={`o-${b.id}`}><Link className="underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link> was paid {dollarsCents(b.extra_cents)} more than its total. Prepare a refund or note why.</li>)}
               {v.cancelled_kept.map((b) => <li key={`c-${b.id}`}><Link className="underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link> is cancelled and {dollarsCents(b.kept_cents)} was kept. Check that the cancellation terms allow it.</li>)}
               {v.unclaimed.map((p) => <li key={`u-${p.id}`}>A {p.kind === 'manual' ? 'payment taken by hand' : 'card payment'} of {dollarsCents(p.cents)} on {day(p.on)} names {p.reference}, which is not a slot request.</li>)}
@@ -102,7 +102,7 @@ export default async function Reconciliation() {
               {v.ledger_failed > 0 && <li>{v.ledger_failed} books entries failed. See <Link className="underline" href="/staff/todos">To do</Link>.</li>}
               {v.ledger_on && gap !== 0 && <li>Confirmed distributor drops come to {dollarsCents(v.distributors_owed.drops_cents)} but the books owe distributors {dollarsCents(v.distributors_owed.books_cents)}. The books catch up within a few minutes; if it stays, check the ledger.</li>}
               {!v.overpaid.length && !v.cancelled_kept.length && !v.unclaimed.length && !v.not_on_bank.length && !v.unlinked && !(v.ledger_on && v.not_posted) && !v.ledger_failed && !(v.ledger_on && gap !== 0) && <li className="text-mid">No exceptions. Money and records agree.</li>}
-            </ul>
+            </Records>
           </Panel>
         </div>
         <div className="space-y-5">
