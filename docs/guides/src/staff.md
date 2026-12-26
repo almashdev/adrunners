@@ -34,9 +34,11 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price, press **Send a new quote**: the old pay link closes.
 6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived.
 
+> Good to know: A slot that is not signed or not paid 14 days before its run opens a To-do for Sales. The alert comes back once a day until it is done, or until you close the To-do.
+
 > Tip: A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready.
 
-> Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. Pick another run date.
+> Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. When the run is full or the industry is taken, **Run and industry** shows the nearest free dates: press one to move the request there. The refusal names them too.
 
 | Status | Meaning |
 | --- | --- |
@@ -300,10 +302,12 @@ An agent works in one staff role: Sales, Operations or Finance. It answers a liv
 2. Open a run. The box at the top says the one next step. **Slots** lists each business with its artwork, and **Industries still open** says who can still be offered a slot.
 3. **Add a run** puts in a date. The site warns when the area already has a run that month.
 4. Under **Date and notes**, **Move the run** changes the date and **Skip the run** takes the date off the website. Businesses on a skipped run move to another run of the area, all of them or none. Each one gets an email with the new date.
-5. When the prints are here, press **Out for delivery**, then **Mark as done** when every door is counted.
-6. To change how many advertiser slots a run has, change the number under **Date and notes** and press **Save**.
+5. **Good to go** or **Not yet** on the run says what is missing: a proof, the prints, a route nobody accepted. A slot staff booked that is not signed or not paid is shown and does not stop the run. Each line has a button that opens it.
+6. When it says **Good to go**, press **Out for delivery**, then **Mark as done** when every door is counted. If something is missing and the runners must leave, open **Send it out anyway** and tick the box.
+7. Under **Routes and photos**, add the delivery photos of doors that have no route. Pick as many as you like at once, then **Show to advertisers** on the good ones.
+8. To change how many advertiser slots a run has, change the number under **Date and notes** and press **Save**.
 
-> Good to know: A run that is close and has bookings opens the To-do "Run due". One business per industry goes on each run.
+> Good to know: A run that is close and has bookings opens the To-do "Run due". Two days before, a run that is not ready opens a To-do and calls Operations every four hours in the day. A run whose photos are missing is asked for each morning. One business per industry goes on each run.
 
 ## Print a run (Operations) {#print}
 > blurb: From approved proofs to boxes at the depot.

@@ -88,6 +88,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   route_save: { call: 'ops_do', fields: ['id', 'run_id', 'name', 'hood', 'instructions', 'streets', 'doors_planned', 'due_from', 'due_to', 'distributor_id'] },
   route_cancel: { call: 'ops_do', fields: ['id'] },
   route_review: { call: 'ops_do', fields: ['id', 'what', 'reason'] },
+  run_photo_share: { call: 'ops_do', fields: ['id', 'on'] },
   route_photo_share: { call: 'ops_do', fields: ['id', 'on'] },
   distributor_payout_prepare: { call: 'staff_do', fields: ['id', 'note'] },
   distributor_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },

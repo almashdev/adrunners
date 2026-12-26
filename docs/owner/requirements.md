@@ -370,5 +370,5 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Test: db/tests/99_zz_greetings.sql; tests/unit/emails.test.ts
 - Asked: Dec 25 2026 (owner)
 - Owner: "Send an email blast on every holiday that says Merry Christmas or Happy New Year, stuff like that, and offers them a small discount, as well as points on their profile." Then: "Implement that across all businesses and for all holidays."
-- Rule: on the day of each holiday every advertiser who agreed to marketing email gets one greeting in our own look, with one small capped code. Once a person and holiday, never late. Days of remembrance have the words only. No points here: there is no points ledger. Nothing goes out without our own web address and mailing address.
-- Done when: merged, deployed, and Promo codes, Holiday greetings shows how many people the first one reached.
+- Rule: on the day of each holiday every advertiser who agreed to marketing email gets one greeting in our own look, with one small capped code. Once a person and holiday, never late. Days of remembrance have the words only. No points here: there is no points ledger. Nothing goes out without our own web address and mailing address. Shipped switched off, until a STOP text to our line reaches this database.
+- Done when: merged, deployed, switched on, and Promo codes, Holiday greetings shows how many people the first one reached.

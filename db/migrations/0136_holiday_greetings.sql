@@ -1,4 +1,4 @@
--- 0136 (almash REQ-132): a greeting on every holiday, with a small code. Kit 0.83.0. Change record: docs/changes/0136_holiday_greetings.md.
+-- 0136 (almash REQ-132): a greeting on every holiday, with a small code. Kit 0.85.0. Change record: docs/changes/0136_holiday_greetings.md.
 -- Test: db/tests/99_zz_greetings.sql.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
@@ -18,25 +18,40 @@ alter table app.promo_code add constraint promo_code_source_check check (source 
 
 -- A greeting's code is never added to another saving: it takes the place of the bundle and repeat savings together when it takes off
 -- more, and stays unused when it does not. Other codes work as before.
+-- Once a person: a paid slot uses the code up (as every code). Until then it is held by the one unpaid slot whose price it lowers, quoted or
+-- booked by the desk. A request without an open quote (new, or its quote ran out) holds nothing.
+create function app.greeting_code_held(p_promo uuid, p_booking uuid) returns boolean
+language sql stable security definer set search_path = app, pg_temp as $$
+  select exists (select 1 from app.slot_booking b join app.slot_booking o on o.advertiser_id = b.advertiser_id and o.id <> b.id
+    where b.id = p_booking and o.promo_id = p_promo and o.promo_cents > 0 and o.paid_at is null and o.status not in ('requested', 'cancelled'))
+$$;
+revoke all on function app.greeting_code_held(uuid, uuid) from public, anon, authenticated, service_role;
 select pg_temp.patch_fn('app.quote_reprice(uuid)'::regprocedure, $o$  if b.promo_id is not null then
     select * into c from app.promo_code where id = b.promo_id;$o$, $n$  select * into c from app.promo_code where id = b.promo_id;
   if c.id is not null and c.source <> 'greeting' then$n$);
 select pg_temp.patch_fn('app.quote_reprice(uuid)'::regprocedure, $o$then v_promo := 0; else v_reward := 0; end if;$o$, $n$then v_promo := 0; else v_reward := 0; end if;
   if c.source = 'greeting' then
     v_promo := least(round(b.base_cents * c.percent_bp / 10000.0)::integer, c.max_off_cents, v_cap);
+    if app.greeting_code_held(c.id, b.id) then v_promo := 0; end if;
     if v_promo > v_bundle + v_reward then v_bundle := 0; v_reward := 0; else v_promo := 0; end if;
   end if;$n$);
 -- a code that another saving beat is not used up, does not stop paying, and is refused when it is typed on the quote
-select pg_temp.patch_fn('app.promo_redeem()'::regprocedure, $o$not (new.reward_cents > 0 and new.promo_cents = 0)$o$, $n$not (new.reward_cents + new.bundle_cents > 0 and new.promo_cents = 0)$n$);
+select pg_temp.patch_fn('app.promo_redeem()'::regprocedure, $o$not (new.reward_cents > 0 and new.promo_cents = 0)$o$, $n$new.promo_cents > 0$n$);
 select pg_temp.patch_fn('app.pay_begin(jsonb)'::regprocedure, $o$not (b.reward_cents > 0 and b.promo_cents = 0)$o$, $n$not (b.reward_cents + b.bundle_cents > 0 and b.promo_cents = 0)$n$);
 select pg_temp.patch_fn('app.booking_money_public(uuid)'::regprocedure, $o$not (b.reward_cents > 0 and b.promo_cents = 0)$o$, $n$not (b.reward_cents + b.bundle_cents > 0 and b.promo_cents = 0)$n$);
 select pg_temp.patch_fn('app.promo_apply(text, jsonb)'::regprocedure, $o$  return jsonb_build_object('ok', true, 'code', v_code);$o$, $n$  if exists (select 1 from app.slot_booking where id = b.id and bundle_cents > 0 and promo_cents = 0) then
     raise exception 'Your bundle saving already takes off as much or more, so it stays. Keep the code for another slot.' using errcode = 'P0001';
   end if;
   return jsonb_build_object('ok', true, 'code', v_code);$n$);
--- once a person: a paid slot uses the code up (as every code); until then it sits on one open request at a time, so two cannot be paid with it
-select pg_temp.patch_fn('app.promo_problem(uuid, uuid)'::regprocedure, $o$  if c.first_run_only and exists$o$, $n$  if c.source = 'greeting' and exists (select 1 from app.slot_booking o where o.promo_id = c.id and o.advertiser_id = b.advertiser_id and o.id <> b.id and o.paid_at is null and o.status in ('requested', 'quoted')) then
-    return 'That code works once and is on another request of yours. Take it off there to use it here.';
+-- a request that comes back from "requested" with an old price is priced again, as its code may be on another slot by now
+select pg_temp.patch_fn('app.booking_move(jsonb)'::regprocedure, $o$  update app.slot_booking set status = p ->> 'to'$o$, $n$  perform app.quote_reprice(b.id) from app.slot_booking b join app.promo_code c on c.id = b.promo_id
+    where b.id = (p ->> 'id')::uuid and b.status = 'requested' and c.source = 'greeting';
+  update app.slot_booking set status = p ->> 'to'$n$);
+select pg_temp.patch_fn('app.slot_manual_payment(jsonb)'::regprocedure, $o$  select * into b from app.slot_booking where id = (p ->> 'id')::uuid for update;$o$, $n$  perform app.quote_reprice(b2.id) from app.slot_booking b2 join app.promo_code c on c.id = b2.promo_id
+    where b2.id = (p ->> 'id')::uuid and b2.status = 'requested' and c.source = 'greeting';
+  select * into b from app.slot_booking where id = (p ->> 'id')::uuid for update;$n$);
+select pg_temp.patch_fn('app.promo_problem(uuid, uuid)'::regprocedure, $o$  if c.first_run_only and exists$o$, $n$  if c.source = 'greeting' and app.greeting_code_held(c.id, b.id) then
+    return 'That code works once and is on another slot of yours.';
   end if;
   if c.first_run_only and exists$n$);
 select pg_temp.patch_fn('app.staff_promos()'::regprocedure, $o$'amount_cents', c.amount_cents,$o$, $n$'amount_cents', c.amount_cents, 'max_off_cents', c.max_off_cents,$n$);
@@ -74,7 +89,7 @@ create function app.greeting_points(p_email text, p_points integer, p_key text, 
 language sql stable security definer set search_path = app, pg_temp as $$ select 0 $$;
 
 -- ------------------------------------------------------------------ @almash/kit sql/holiday-greetings.sql.tmpl
--- A greeting on every holiday, with a small code and points (kit 0.83.0, REQ-132). After platform.sql.tmpl and
+-- A greeting on every holiday, with a small code and points (kit 0.85.0, REQ-132). After platform.sql.tmpl and
 -- telephony.sql.tmpl (app.notification_outbox, app.contact_consent, app.email_suppression). No placeholders. Nothing is sent until the business turns
 -- it on (app.greeting_settings.enabled) and its minute tick calls runGreetings (@almash/kit/greetings).
 --   * 25 holidays with their words, their days to the end of 2036. Ramadan and Eid follow the calculated calendar; an Admin can
@@ -376,5 +391,5 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
       insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'greeting.save', coalesce(p ->> 'code', 'gift'), p - 'code');
       perform app.live_bump(array['settings']); return jsonb_build_object('ok', true);$n$);
 
-update app.greeting_settings set enabled = true where id;
+-- Shipped off (app.greeting_settings.enabled is false): a STOP text to our line does not reach app.contact_consent yet. A later migration turns it on.
 update app.schema_marker set version = 136, applied_at = now();

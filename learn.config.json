@@ -22,6 +22,7 @@
     "node_modules/@almash/kit/src/agents",
     "node_modules/@almash/kit/src/heal",
     "node_modules/@almash/kit/src/greetings",
+    "node_modules/@almash/kit/src/ready",
     "node_modules/@almash/kit/src/ui"
   ],
   "ignoreLabels": [],

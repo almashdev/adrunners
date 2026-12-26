@@ -17,6 +17,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 2. The **Rate card** holds the print price per piece and the multipliers for colour, sides, paper, quantity breaks and frequency.
 3. Runs: the advertiser slots per run, the day of the month a run goes out and how many months are planned ahead.
    Routes: one photo for so many doors, the fewest and the most photos a route takes, the largest photo, the photos one link may send in an hour, and the days a private link in a route email works.
+   The start of a run: how many days before it an unsigned slot and a run that is not ready open a To-do, how many days after it missing delivery photos are asked for, the first run date they are asked for, and the most photos on one run.
 4. Payments: the HST rate, the days a quote can be paid, when the one reminder goes, the Finance refund limit and the version of the advertising terms. Change the terms version whenever the terms page changes.
 5. Artwork: the days before a run when artwork is due, and the smallest image size for print. Printing: the days before a run when the prints are due, and the usual delivery address on a print order.
 6. Pricing: the bundle saving (slots in a campaign and the saving on each), **Late booking** (on or off, and the extra by days to the run), the most a bundle and a code together can take off, for the bundle saving and a code together, and the most months on the request form. **Repeat advertiser saving**: on or off, and the steps (paid slots in the last 12 months and the saving on each new quote).
@@ -123,10 +124,10 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 ## Holiday greetings {#greetings}
 > blurb: One email on each holiday, with a small code.
 
-On the day of a holiday, each advertiser who agreed to tips and offers gets one greeting by email, between 10 in the morning and 6 in the evening. It has a small code. On Remembrance Day and the National Day for Truth and Reconciliation it has the words only.
+Greetings start switched off. Keep them off until a STOP text to our line also reaches this list. Once they are on: on the day of a holiday, each advertiser who agreed to tips and offers gets one greeting by email, between 10 in the morning and 6 in the evening. It has a small code. On Remembrance Day and the National Day for Truth and Reconciliation it has the words only.
 
 1. Open **Promo codes**, then the tab **Holiday greetings**. The next holiday is at the top, with how many people the last one reached.
-2. **Change the gift** sets the percent off, the most it takes off and the days the code works. Untick **Send a greeting on each holiday** and press **Save** to stop all of them.
+2. **Change the gift** sets the percent off, the most it takes off and the days the code works. Tick or untick **Send a greeting on each holiday** and press **Save** to start or stop all of them.
 3. **Edit** beside a holiday changes its words, turns that one off, or moves its day by up to 7 days (Eid can move with the moon).
 
 - The code works once for each advertiser. It is never added to the bundle or repeat advertiser saving: the larger one counts.

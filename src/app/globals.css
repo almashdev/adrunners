@@ -383,6 +383,8 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
 /* Mobile rules: no iOS zoom on focus, no grey tap flash, no double-tap zoom on buttons, sheets do not scroll the page behind. */
 input, select, textarea { font-size: 16px; }
 a, button, [role='button'], summary, label { -webkit-tap-highlight-color: transparent; }
+/* The buttons in Good to go (kit ready): this brand's quiet button */
+.gtg__act { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: .5rem; padding-inline: 1rem; background: var(--card); color: var(--foreground); font-size: .875rem; font-weight: 600; }
 button, [role='button'], a.btn, .btn { touch-action: manipulation; }
 dialog, [role='dialog'], .sheet, .popover { overscroll-behavior: contain; }
 

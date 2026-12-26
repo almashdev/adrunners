@@ -80,7 +80,7 @@ sort: 10
 > blurb: Ask from your request page; we answer within a business day.
 
 1. Open your request and go to **Change, extra run or cancel**.
-2. Pick **Move to another run date** or **Add an extra run** and choose an open date in your area, or write what you need under **Something else**.
+2. Pick **Move to another run date** or **Add an extra run** and choose an open date in your area (only dates with room for your industry are listed), or write what you need under **Something else**.
 3. We answer by email and on the same page. An extra run comes with its own quote to pay.
 4. To cancel, pick **Cancel this slot**. The page shows what comes back by our terms: everything before you approve your proof, the distribution part after it, nothing once the run is out. A request not paid yet is cancelled at once.
 5. You get an email when a refund is sent. Banks take 5 to 10 business days to show it. A payment you made by e-Transfer or cheque comes back by hand.

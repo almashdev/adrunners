@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { readyState, type ReadyLine } from '@almash/kit/ready/model';
 import { View } from 'react-native';
 import { go } from '../../../nav';
 import { Button, P } from '../../../ui';
@@ -7,16 +8,18 @@ import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day, statusWord, when } from '../words';
 import { ActButton, ActForm, Facts, Fill, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
+import { Ready } from '../../../ready';
+import { RunPhotos, type RunPhotoSet } from './RunPhotos';
 import { RunRoutesSlot } from './RunRoutesSlot';
 import { pathQuery, PROOF_SHORT } from './util';
 
-interface Run { id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; artwork_due: string; unready: string[]; next: string[]
+interface Run { id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; artwork_due: string; unready: string[]; next: string[]; ready: ReadyLine[] | null; photos: RunPhotoSet
   print: { id: string; number: string; status: string; due_on: string; ready_on: string | null; supplier: string; late: boolean } | null
   bookings: Array<{ id: string; number: string; status: string; business_name: string | null; industry: string | null; quantity: number | null; artwork_status: string; proof_status: string; own_prints: boolean; ready: boolean }>
   open_industries: Array<{ id: string; name: string }>; other_runs: Array<{ id: string; run_date: string; open_slots: number }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>
   next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string } }
 interface Printer { id: string; name: string; status: string }
-const TABS = [['slots', 'Slots'], ['print', 'Print'], ['routes', 'Routes'], ['plan', 'Date and notes'], ['history', 'History']] as const;
+const TABS = [['slots', 'Slots'], ['print', 'Print'], ['routes', 'Routes and photos'], ['plan', 'Date and notes'], ['history', 'History']] as const;
 
 /** /staff/runs/[id]: one run with its slots, its print order, its date and its history. */
 export function StaffRun({ path, params }: RouteProps) {
@@ -48,6 +51,8 @@ function Body({ r, printers, reload, role, start }: { r: Run; printers: Printer[
         {n.to ? (canRun ? <ActButton label={n.label ?? 'Next'} name="run_move" kind="primary" p={{ id: r.id, to: n.to }} confirm={n.detail} onDone={reload} /> : null)
           : n.url ? (role === 'sales' ? null : <Button title={n.label ?? 'Open'} onPress={() => go(n.url!)} />) : n.tab && n.tab !== tab ? <Button title={n.label ?? 'Open'} onPress={() => setTab(n.tab!)} /> : null}
       </NextStep>
+      {r.ready && booked > 0 ? <Ready lines={canRun ? r.ready : r.ready.map((l) => (l.key === 'prints' || l.key === 'routes' ? { ...l, who: 'Operations' } : l))} what="this run" open={(href) => (href.startsWith(`/staff/runs/${r.id}?tab=`) ? () => setTab(href.split('tab=')[1]!) : () => go(href))} /> : null}
+      {canRun && r.status === 'printing' && r.ready && !readyState(r.ready, 'this run').good ? <ActButton label="Send it out anyway" name="run_move" p={{ id: r.id, to: 'out', anyway: true }} confirm="Only when you know what is missing and the runners leave now. Every advertiser on this run gets an email." onDone={reload} /> : null}
       <Pick label="Parts of this run" on={tab} onPick={setTab} items={TABS.map(([id, label]) => ({ id, label, dot: n.tab === id }))} />
       {tab === 'slots' ? (
         <>
@@ -76,7 +81,7 @@ function Body({ r, printers, reload, role, start }: { r: Run; printers: Printer[
               <ActButton label={r.unready.length ? 'Send to print without them' : 'Send to print'} name="run_move" p={{ id: r.id, to: 'printing', ...(r.unready.length ? { anyway: true } : {}) }} confirm={r.unready.length ? `These have no approved proof: ${r.unready.join(', ')}. They will not be printed.` : 'The run moves to printing.'} onDone={reload} />
             </Panel>) : null}
         </>)) : null}
-      {tab === 'routes' ? <RunRoutesSlot runId={r.id} role={role} /> : null}
+      {tab === 'routes' ? <><RunRoutesSlot runId={r.id} role={role} />{canRun && r.photos.open ? <RunPhotos runId={r.id} photos={r.photos} reload={reload} /> : null}</> : null}
       {tab === 'plan' ? (!canRun ? <Panel title="Notes"><P>{r.notes || 'No notes.'}</P></Panel> : (
         <>
           <Panel title="Slots and notes"><ActForm title="Change slots and notes" action="run_set" send="Save" extra={{ id: r.id }} initial={{ capacity: String(r.capacity), notes: r.notes ?? '' }} fields={[{ name: 'capacity', label: 'Slots', kind: 'number', required: true }, { name: 'notes', label: 'Notes', kind: 'textarea', max: 1000 }]} onDone={reload} /></Panel>

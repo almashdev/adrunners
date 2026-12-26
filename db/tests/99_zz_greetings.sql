@@ -1,6 +1,9 @@
 -- Holiday greetings (REQ-132): nothing without our addresses, half of the day's email limit, who is greeted, and the code: capped, once a
 -- person, never added to another saving, not used up by a slot that did not need it. The kit tests its own part.
 select test.suite('99_zz_greetings');
+select test.ok('greetings are shipped switched off', (select not enabled from app.greeting_settings));
+select test.eq('and off means nothing opens', app.greeting_open('2027-10-11 15:00+00'), 'off');
+update app.greeting_settings set enabled = true where id;
 update app.setting set value = '"https://ads.example.test"' where key = 'site_origin';
 update app.setting set value = '""' where key = 'mail_address';
 delete from app.notification_outbox;
@@ -59,10 +62,39 @@ select test.ok('a code that exists is not made again', not app.greeting_code('GR
 insert into g values ('a', pg_temp.slot('good', 40000)), ('b', pg_temp.slot('good', 200000));
 select pg_temp.apply((select id from g where key = 'b'), 'GREET99');
 select test.eq('5 percent of $2,000 stops at $50', pg_temp.money((select id from g where key = 'b')), '5000 0 0 195000');
-select test.throws('it sits on one open request at a time', format($$select pg_temp.apply('%s', 'GREET99')$$, (select id from g where key = 'a')), 'works once');
+select test.throws('while an open quote has it, another request is refused', format($$select pg_temp.apply('%s', 'GREET99')$$, (select id from g where key = 'a')), 'works once');
+-- typed on both requests before either had a quote: the second quote has no discount, and the first can still be paid
 update app.slot_booking set promo_id = (select id from app.promo_code where code = 'GREET99') where id = (select id from g where key = 'a');
-select test.ok('two open requests that both carry it can neither be paid with it', app.promo_problem((select promo_id from app.slot_booking where id = (select id from g where key = 'b')), (select id from g where key = 'b')) is not null);
+select app.quote_reprice((select id from g where key = 'a'));
+select test.eq('the second quote takes nothing off', pg_temp.money((select id from g where key = 'a')), '0 0 0 40000');
+select test.ok('and says why', app.booking_money_public((select id from g where key = 'a')) ->> 'promo_problem' like '%works once%');
+select test.ok('the first is not stopped by it', app.booking_money_public((select id from g where key = 'b')) ->> 'promo_problem' is null);
 update app.slot_booking set promo_id = null where id = (select id from g where key = 'a');
+-- "Book the slot" before the money came in keeps the code
+select app.greeting_code('GREET98', 'Test greeting', 500, 5000, now() - interval '1 minute', now() + interval '14 days');
+insert into g values ('d', pg_temp.slot('good', 40000));
+select pg_temp.apply((select id from g where key = 'd'), 'GREET98');
+select app.booking_move(jsonb_build_object('id', (select id from g where key = 'd'), 'to', 'booked'));
+select test.eq('booked by the desk, not paid, with the discount', (select status || ' ' || promo_cents || ' ' || (paid_at is null) from app.slot_booking where id = (select id from g where key = 'd')), 'booked 2000 true');
+select test.throws('a slot booked and not paid yet still holds the code', format($$select pg_temp.apply('%s', 'GREET98')$$, (select id from g where key = 'a')), 'works once');
+-- a quote that ran out lets the code go; when it comes back, the code is not on two slots
+update app.slot_booking set quote_expires_at = now() - interval '1 minute' where id = (select id from g where key = 'b');
+select app.job_booking_followups();
+select test.eq('the quote ran out', (select status || ' ' || promo_cents from app.slot_booking where id = (select id from g where key = 'b')), 'requested 5000');
+select pg_temp.apply((select id from g where key = 'a'), 'GREET99');
+select test.eq('then the code works on another request', pg_temp.money((select id from g where key = 'a')), '2000 0 0 38000');
+select app.booking_move(jsonb_build_object('id', (select id from g where key = 'b'), 'to', 'quoted'));
+select test.eq('and the old quote comes back at its full price', pg_temp.money((select id from g where key = 'b')), '0 0 0 200000');
+update app.slot_booking set paid_at = now() where id = (select id from g where key = 'b');
+select test.eq('a slot paid without the discount does not use the code up', (select count(*)::integer from app.promo_redemption r join app.promo_code c on c.id = r.promo_id where c.code = 'GREET99'), 0);
+update app.slot_booking set paid_at = null, status = 'requested' where id = (select id from g where key = 'b');
+-- the same for money recorded by hand on a request whose quote ran out
+update app.slot_booking set promo_cents = 5000, quote_cents = 195000 where id = (select id from g where key = 'b');
+select test.throws('money recorded by hand is held to the full price', format($$select app.slot_manual_payment('{"id": "%s", "amount": "9999999", "method": "cash"}')$$, (select id from g where key = 'b')), '2260.00');
+update app.slot_booking set status = 'cancelled' where id = (select id from g where key = 'a');
+update app.slot_booking set status = 'quoted', quote_expires_at = now() + interval '7 days' where id = (select id from g where key = 'b');
+select app.quote_reprice((select id from g where key = 'b'));
+select test.eq('a cancelled slot lets the code go', pg_temp.money((select id from g where key = 'b')), '5000 0 0 195000');
 -- against the repeat saving and the bundle saving: the larger one alone
 update app.slot_booking set reward_bp = 200 where id = (select id from g where key = 'b');
 select app.quote_reprice((select id from g where key = 'b'));
@@ -83,7 +115,8 @@ select test.throws('typed on such a quote it is refused in words', format($$sele
 update app.setting set value = (select value from was) where key = 'bundle_tiers';
 select app.quote_reprice((select id from g where key = 'b'));
 update app.slot_booking set paid_at = now() where id = (select id from g where key = 'b');
-select test.throws('once a person: refused after it was paid with', format($$select pg_temp.apply('%s', 'GREET99')$$, (select id from g where key = 'a')), 'already used');
+insert into g values ('c', pg_temp.slot('good', 40000));
+select test.throws('once a person: refused after it was paid with', format($$select pg_temp.apply('%s', 'GREET99')$$, (select id from g where key = 'c')), 'already used');
 
 -- ---- the desk
 select test.ok('Sales reads the holidays', app.door('00000000-0000-0000-0000-0000000099e2', 'aal2', 'staff_read', 'greetings') -> 'rows' is not null);

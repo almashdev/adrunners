@@ -292,6 +292,7 @@ export const FUNCTIONS = {
   route_my_file: { p_token: 'text', p_what: 'text', p_id: 'uuid' },
   route_photo_add: { p_token: 'text', p: 'jsonb' },
   route_photo_ask: { p_token: 'text', p_route: 'uuid', p_id: 'uuid' },
+  run_start_watch: { p_now: 'timestamp with time zone' },
   scan_go: { p_code: 'text', p_count: 'boolean', p_device: 'text', p_visitor: 'text' },
   seo_indexable_json: {  },
   seo_page: { p_family: 'text', p_term: 'text', p_place: 'text' },
@@ -634,6 +635,7 @@ export interface FnArgs {
   route_my_file: { p_token: string; p_what: string; p_id: string };
   route_photo_add: { p_token: string; p: Json };
   route_photo_ask: { p_token: string; p_route: string; p_id: string };
+  run_start_watch: { p_now?: string | null };
   scan_go: { p_code: string; p_count: boolean; p_device: string; p_visitor: string };
   seo_indexable_json: {  };
   seo_page: { p_family: string; p_term: string; p_place: string };
@@ -974,6 +976,7 @@ export interface FnReturns {
   route_my_file: Json;
   route_photo_add: Json;
   route_photo_ask: string;
+  run_start_watch: Json;
   scan_go: Json;
   seo_indexable_json: Json;
   seo_page: Json;
@@ -1202,6 +1205,7 @@ export interface Tables {
   route_photo: { id: string; created_at: string; route_id: string; taken_at: string; lat: number | null; lng: number | null; accuracy_m: number | null; storage_key: string; bytes: number; sha256: string; shared: boolean; shared_by: string | null };
   route_problem: { id: string; at: string; route_id: string; kind: string; note: string | null; lat: number | null; lng: number | null };
   run: { id: string; area_id: string; run_date: string; status: string; capacity: number; notes: string | null; created_at: string; plan_date: string | null };
+  run_photo: { id: string; created_at: string; run_id: string; storage_key: string; bytes: number; sha256: string; shared: boolean; shared_by: string | null; added_by: string | null };
   scan_link: { booking_id: string; code: string; target: string; url: string | null; updated_at: string };
   schema_marker: { id: boolean; version: number; applied_at: string };
   seo_term: { slug: string; family: string; name: string; noun: string; slot_type_id: string | null; synonyms: string[]; active: boolean; sort: number };
@@ -1236,4 +1240,5 @@ export interface Tables {
   visit_live: { id: number; session: string; visitor: string; first_seen: string; last_seen: string; ended_at: string | null; path: string; source: string | null; device: string | null; country: string | null; region: string | null; city: string | null; lat: number | null; lng: number | null; pages: number };
   visitor_signal: { id: number; at: string; visitor: string; kind: string; path: string; referrer: string | null; utm: Json; detail: Json; brand_id: string | null };
   waitlist: { id: string; place: number; run_id: string; industry_id: string; business_name: string | null; contact_name: string; email: string; phone: string | null; status: string; token_sha256: string | null; offered_at: string | null; mailed_at: string | null; hold_until: string | null; booking_id: string | null; created_at: string };
+  watch_open: { kind: string; key: string; todo_id: string | null; opened_at: string; alerted_at: string | null; alerts: number; alert_ids: string[] };
 }
