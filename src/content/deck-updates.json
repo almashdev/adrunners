@@ -10,7 +10,18 @@
       "A document that somebody signed is withdrawn only with a reason, and the people who signed get an email. A document that everyone signed stays.",
       "The outbox forgets the private link once the email is on its way.",
       "Every document from before moved over: number, places, links, signature, signing time and signed PDF.",
-      "Change record: docs/changes/0141_documents_on_the_kit.md."
+      "Change record: docs/changes/0143_documents_on_the_kit.md."
+    ]
+  },
+  {
+    "id": "r58-lists",
+    "title": "December 26, 2026: lists you can find things in",
+    "date": "2026-12-26",
+    "summary": "Staff find any row in seconds, and Overview says what is late and what is not paid.",
+    "points": [
+      "Lists: every staff list with 8 rows or more can be searched. Tables also have filters and an order, kept for each person.",
+      "Overview: late runs, routes and print orders for Operations, unpaid slots and overdue bills for Finance. Each number opens its list.",
+      "Calm pages: each page says less at the top. The details are in the Guide."
     ]
   },
   {

@@ -370,6 +370,9 @@ dialog, [role="dialog"], [data-testid="caller-popup"] { max-width: calc(100vw - 
    pale brand tint (a background), so those screens get the text shade instead: links read at 4.5:1 on cream and white. */
 .lr, .gd, .lens { --accent: var(--brand-dark); --accent-fg: #ffffff; }
 
+/* Find, filter and sort above a staff list (kit list) */
+.lt { --lt-bg: #ffffff; --lt-line: color-mix(in srgb, var(--mid) 60%, transparent); --lt-round: 0.5rem; }
+
 /* The Live map (kit live-map) on the Visitors page, in the brand's black and blue. */
 .lm { --lm-accent: var(--black); --lm-line: var(--border-color); --lm-visitor: var(--brand-dark); }
 

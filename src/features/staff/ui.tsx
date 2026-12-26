@@ -1,4 +1,6 @@
 import { Children, cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { listData, type ListOptions } from '@almash/kit/list'
+import { ListRows, ListTools } from '@almash/kit/list/tools'
 import { calendarDay, dayClock } from '@/lib/clock'
 
 /** (owner: "you can fit more than 2 buttons side by side on the top dash"): a phone shows three Today tiles a row. */
@@ -39,7 +41,12 @@ function labelled(rows: ReactNode, head: string[]): ReactNode {
   })
 }
 // A computer shows a table; it scrolls sideways when it must, so it takes keyboard focus (and a name) for people who
-// scroll with arrow keys. A phone shows each row as a card with the column names in front.
-export function Table({ head, children, label }: { head: string[]; children: ReactNode; label?: string }) {
-  return (<div role="region" aria-label={label ?? `Table: ${head.join(', ')}`} tabIndex={0} className="stk overflow-x-auto rounded-xl border border-border bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"><table className="w-full sm:min-w-[640px]"><thead className="border-b border-border bg-cream"><tr>{head.map((h, i) => <th key={h || i} scope="col" className={th}>{h}</th>)}</tr></thead><tbody className="divide-y divide-border">{labelled(children, head)}</tbody></table></div>)
+// scroll with arrow keys. A phone shows each row as a card with the column names in front. From 8 rows on a person can find,
+// filter and sort them (kit list); `list` says what the columns do not.
+export function Table({ head, children, label, list }: { head: string[]; children: ReactNode; label?: string; list?: ListOptions }) {
+  return (<ListTools data={listData(labelled(children, head), head, { id: label, say: (s) => STATUS_WORD[s], ...list })}><div role="region" aria-label={label ?? `Table: ${head.join(', ')}`} tabIndex={0} className="stk overflow-x-auto rounded-xl border border-border bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"><table className="w-full sm:min-w-[640px]"><thead className="border-b border-border bg-cream"><tr>{head.map((h, i) => <th key={h || i} scope="col" className={th}>{h}</th>)}</tr></thead><tbody className="divide-y divide-border"><ListRows /></tbody></table></div></ListTools>)
+}
+/** The same tools over records drawn as cards or lines: each child is a plain element (<li>), so its words can be found. */
+export function Records({ id, children, className, testId }: { id: string; children: ReactNode; className?: string; testId?: string }) {
+  return <ListTools data={listData(children, [], { id, say: (s) => STATUS_WORD[s] })}><ul className={className} data-testid={testId}><ListRows /></ul></ListTools>
 }

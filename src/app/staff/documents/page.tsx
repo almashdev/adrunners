@@ -17,7 +17,7 @@ export default async function Documents({ searchParams }: { searchParams: Promis
   return (
     <>
       <Live topics={['sign_docs']} />
-      <Title sub="Send a PDF to one or more people to fill in and sign. Everyone gets the signed copy with its certificate.">Documents to sign</Title>
+      <Title sub="Send a PDF to one or more people to sign. Everyone gets the signed copy.">Documents to sign</Title>
       <div className="space-y-6">
         <Panel title="Send a new document"><SignDocUpload words={words} /></Panel>
         <form action="/staff/documents" className="flex flex-wrap items-end gap-2"><label className="min-w-0 flex-1 text-xs font-semibold text-mid" htmlFor="doc-q">Find a document<input id="doc-q" name="q" defaultValue={q} placeholder="Title, number, name or email" className={sinput} /></label><button className={`${sbtn} min-h-[44px]`}>Find</button></form>

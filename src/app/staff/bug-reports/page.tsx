@@ -64,9 +64,9 @@ export default async function BugReports({ searchParams }: { searchParams: Promi
   return (
     <>
       <Title sub={isAdmin ? 'Everything staff sent with Report a bug, newest first.' : 'The bugs you reported, newest first, and where each one stands.'}>Bug reports</Title>
-      {r.reports.length ? <Table head={['Report', 'How bad', 'What happened', 'Status', 'Sent']}>
-        {r.reports.map((b) => <tr key={b.id}><td className={td}><Link href={`/staff/bug-reports?id=${b.id}`} className="font-medium underline">{b.number}</Link></td><td className={td}>{BUG_SEVERITY_LABEL[b.severity]}</td><td className={`${td} break-words`}>{b.happened}</td><td className={td}><Status s={b.status} /></td><td className={`${td} whitespace-nowrap`}>{when(b.created_at)}</td></tr>)}
-      </Table> : <Empty>No bug reports yet. Something looks wrong? Press Report a bug on that page: it takes a picture for you.</Empty>}
+      {r.reports.length ? <Table head={['Report', 'How bad', 'What happened', 'Status', 'Sent']} label="Bug reports">
+        {r.reports.map((b) => <tr key={b.id}><td className={td}><Link href={`/staff/bug-reports?id=${b.id}`} className="font-medium underline">{b.number}</Link></td><td className={td}>{BUG_SEVERITY_LABEL[b.severity]}</td><td className={`${td} break-words`}>{b.happened}</td><td className={td}>{Status({ s: b.status })}</td><td className={`${td} whitespace-nowrap`}>{when(b.created_at)}</td></tr>)}
+      </Table> : <Empty>No bug reports yet. Press Report a bug on a page that looks wrong.</Empty>}
     </>
   )
 }

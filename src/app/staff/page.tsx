@@ -1,14 +1,15 @@
 import Link from 'next/link'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronRight, CircleAlert } from 'lucide-react'
-import { age, compare, KIND_PAGE, numberText, type Desk } from '@/features/staff/desk-view'
+import { age, compare, KIND_PAGE, LATE, numberText, type Desk } from '@/features/staff/desk-view'
 import { Live } from '@/features/staff/Live'
 import { Badge, day, Empty, FillBar, TILE_GRID, Title } from '@/features/staff/ui'
+import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
 
 const h2 = 'mb-3 font-display text-lg font-bold text-black'
 const link = 'font-semibold text-brand-dark underline underline-offset-2'
 
-// The desk of each role (0096): what to do next, the coming runs, then the numbers of the last 30 days.
+// The desk of each role (0096): what is late, what to do next, the coming runs, then the numbers of the last 30 days.
 export default async function StaffHome() {
   const staff = await requireStaff('/staff')
   // its own fallback: a read that fails (the database busy) leaves the page up and says so (the reference platform's Release 46)
@@ -20,6 +21,10 @@ export default async function StaffHome() {
       <Title sub="What needs a person, most urgent first.">Overview</Title>
       {!d ? <p role="status" className="rounded-xl bg-brand-light px-4 py-3 text-sm text-black">Your list did not load this time. The page tries again in a moment.</p> : (
         <div className="space-y-8">
+          {d.late.length > 0 && <section aria-labelledby="desk-late"><h2 id="desk-late" className={h2}>Late or not paid</h2>
+            <ul className={TILE_GRID} data-testid="desk-late">
+              {d.late.map((x) => <li key={x.key}><Link href={LATE[x.key]![1]} className="block h-full rounded-xl border border-border bg-white p-2.5 hover:border-mid sm:p-4"><span className="block text-xs text-mid sm:text-sm">{LATE[x.key]![0]}</span><span className="block font-display text-base font-extrabold text-red-700 sm:text-2xl">{x.n}</span>{x.cents !== null && <span className="mt-1 block text-xs text-mid">{dollarsCents(x.cents)}</span>}</Link></li>)}
+            </ul></section>}
           <section aria-labelledby="desk-next"><h2 id="desk-next" className={h2}>Do this next</h2>
             {d.next.length === 0 ? <Empty>Nothing is waiting for you. Good time to look at the <Link href="/staff/runs" className={link}>runs</Link> with open slots.</Empty> : (
               <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-white" data-testid="desk-next">

@@ -4,7 +4,7 @@ import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import type { Person } from '@/features/staff/Phone'
-import { Badge, Empty, Panel, Title, when } from '@/features/staff/ui'
+import { Badge, Empty, Panel, Records, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Thread { id: string; phone: string; last_at: string; unread: number; opted_out: boolean; name: string | null; business_name: string | null; last: { body: string; direction: string } | null; missed: boolean }
@@ -30,7 +30,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Panel title="Threads">
           {threads.length === 0 ? <p className="text-sm text-mid">No calls or texts yet.</p> : (
-            <ul className="divide-y divide-border" data-testid="threads">
+            <Records id="threads" className="divide-y divide-border" testId="threads">
               {threads.map((t) => (
                 <li key={t.id}>
                   <Link href={`/staff/phone?thread=${t.id}`} aria-current={t.id === openId ? 'true' : undefined} className={`block rounded-lg px-2 py-2.5 ${t.id === openId ? 'bg-brand-light' : 'hover:bg-cream'}`}>
@@ -39,7 +39,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
                     <span className="block text-xs text-mid">{when(t.last_at)}</span>
                   </Link>
                 </li>))}
-            </ul>)}
+            </Records>)}
         </Panel>
         <div className="space-y-5">
           {!detail && !to && <Empty>Pick a thread, or use a Text button on a slot request or a lead to start one.</Empty>}
