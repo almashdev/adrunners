@@ -24,6 +24,8 @@ export async function axe(page: Page, name: string) {
     // quiet twice in a row: the cookie bar and the chat button come in after the page is ready and fade in too
     for (let quiet = 0; quiet < 2;) { const now = running(); await Promise.all(now.map((a) => a.finished.catch(() => null))); quiet = now.length ? 0 : quiet + 1; await new Promise((r) => setTimeout(r, 150)); }
   });
+  // the title of a page arrives a moment after its first part when the machine is busy
+  await expect(page).toHaveTitle(/\S/);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target.join(' ')})`), `axe on ${name}`).toEqual([]);
 }
