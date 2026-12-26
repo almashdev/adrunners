@@ -3,7 +3,6 @@ import { runPdfJobs, signedCopyHandler, type EsignDb } from '@almash/kit/esign';
 import { storage } from '@/integrations/storage';
 import type { FnName } from '@/lib/db/types';
 import { rpc } from './db';
-import { signedDocHandler } from './sign-doc';
 
 // The document store (kit esign): signed copies of the advertising terms with their certificate, made by the PDF job
 // after the advertiser signs, kept in the server's own storage and served only after a permission check.
@@ -14,7 +13,7 @@ const db: EsignDb = { rpc: <T>(fn: string, args?: Record<string, unknown>) => rp
 export async function runDocumentJobs(origin: string): Promise<{ done: number; failed: number }> {
   const store = await storage();
   if (!store) return { done: 0, failed: 0 };
-  const r = await runPdfJobs(db, { signed_copy: signedDocHandler(signedCopyHandler(db, store, { verifyUrl: `${origin}/terms#advertising` })) });
+  const r = await runPdfJobs(db, { signed_copy: signedCopyHandler(db, store, { verifyUrl: `${origin}/terms#advertising` }) });
   return { done: r.done, failed: r.failed };
 }
 
