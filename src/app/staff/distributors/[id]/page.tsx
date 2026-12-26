@@ -55,6 +55,11 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
       <StaffDataChecks issues={v.data_checks} who={d.name} subject="distributor" subjectId={d.id} canRemind={!!(d.email || d.payout_email)} />
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
+          {v.steps?.stage && (
+            <Panel title="Getting started">
+              <StepsCard t={v.steps} viewer="staff" brand="AdRunners" supplier="the distributor" script={{ first_name: d.name.split(' ')[0]! }}
+                actions={ops && v.steps.actor === 'owner' && <Act action="distributor_step_nudge" hidden={{ id: d.id }} label="Remind them of this step" quiet />} />
+            </Panel>)}
           <Panel title="Details">
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{facts.filter((f): f is [string, string] => !!f[1]).map(([k, val]) => <div key={k}><dt className={lbl}>{k}</dt><dd className="text-sm text-black break-words">{val}</dd></div>)}</dl>
             {d.note && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{d.note}</p>}
@@ -98,11 +103,6 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
           </Panel>
         </div>
         <div className="space-y-5">
-          {v.steps?.stage && (
-            <Panel title="Getting started">
-              <StepsCard t={v.steps} viewer="staff" brand="AdRunners" supplier="the distributor" script={{ first_name: d.name.split(' ')[0]! }}
-                actions={ops && v.steps.actor === 'owner' && <Act action="distributor_step_nudge" hidden={{ id: d.id }} label="Remind them of this step" quiet />} />
-            </Panel>)}
           {admin && (d.status === 'active' || d.first_choice) && (
             <Panel title="First choice">
               <p className="mb-2 text-sm text-mid">{!d.first_choice ? 'Each route nobody has is then offered to them first, about 15 minutes after it is saved, the open ones of today too. You can still pick somebody else on a route.'
