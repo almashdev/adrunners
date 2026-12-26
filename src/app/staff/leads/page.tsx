@@ -58,7 +58,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Details and status</summary>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">{([['Email', l.email], ['Phone', l.phone], ['Owner', l.owner ?? 'Nobody yet'], ['Came from', l.source_label ?? l.path]] as Array<[string, string | null | undefined]>).filter((f) => f[1]).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold text-mid">{k}</dt><dd className="break-words text-black">{v}</dd></div>)}</dl>
         {l.message && l.message.length > 180 && <p className="mt-2 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
-        {l.repeat_of && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-900">Repeat of {l.repeat_of_name ?? 'an open lead'}<Act action="lead_merge" hidden={{ id: l.id }} label="Merge" quiet /></div>}
+        {l.repeat_of && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-900">Repeat of {l.repeat_of_name ?? 'an open lead'}{staff.role !== 'finance' && <Act action="lead_merge" hidden={{ id: l.id }} label="Merge" quiet />}</div>}
         {l.next.length > 0 && staff.role !== 'finance' && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-mid">Mark as</span>{l.next.map((to) => <Act key={to} action="lead_status" hidden={{ id: l.id, to }} label={STATUS_WORD[to] ?? to} quiet />)}</div>}
       </details>
     </li>)

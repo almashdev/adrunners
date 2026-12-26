@@ -1,5 +1,17 @@
 [
   {
+    "id": "r65-your-work",
+    "title": "December 26, 2026: everybody sees the work they can do",
+    "date": "2026-12-26",
+    "summary": "Each person on the team opens a list with only the work of their role, so nothing waits on the wrong desk.",
+    "points": [
+      "To do and the numbers in the menu follow the role. They agree on every page, on the website and in the app.",
+      "Every button on every staff page was pressed as each role. A button a role may not use is not shown to it.",
+      "The team hears of late email within the hour, also when it is tried again and again.",
+      "Change record: docs/changes/0164-work-of-your-role.md."
+    ]
+  },
+  {
     "id": "r64-dead-address",
     "title": "December 26, 2026: an email that cannot arrive is a call",
     "date": "2026-12-26",
@@ -44,7 +56,8 @@
       "A form in the app is empty again after it is saved, so the same drop or note is not recorded twice.",
       "A new print order starts with the delivery address of the last one.",
       "The phone app keeps the field somebody types in above the keyboard, also on an iPhone Duo.",
-      "Change records: docs/changes/2026-12-26-app-jobs-by-hand.md, docs/changes/app-field-above-keyboard.md."
+      "Change records: docs/changes/2026-12-26-app-jobs-by-hand.md, docs/changes/app-field-above-keyboard.md.",
+      "When an agent cannot finish an answer, the advertiser hears at once that a person will reply, and that person gets a To do. No agent gives money, days or a credit in any words (0161)."
     ]
   },
   {

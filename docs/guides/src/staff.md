@@ -10,11 +10,12 @@ sort: 1
 
 1. Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.
 2. You land on **Overview**. **Do this next** lists what needs a person, most urgent first, and each row opens the exact place. Below it are the coming runs with how full they are, and the last 30 days beside the 30 before.
-3. The menu has up to seven groups: **Today**, **Sales**, **Runs**, **Money**, **Growth**, **Records** and **Settings**. Press a group to see its pages. A number shows what waits. On a phone, press **Menu**. You see the pages your role may open.
+3. The menu has up to seven groups: **Today**, **Sales**, **Runs**, **Money**, **Growth**, **Records** and **Settings**. Press a group to see its pages. A number shows what waits. On a phone, press **Menu**. You see the pages your role may open, and a number counts only what your role can do.
 4. **Late or not paid** stands at the top of Overview when something is late. Operations see **Runs late**, **Routes late** and **Print orders late**. Finance see **Slots not paid** and **Bills overdue**, with the amount. Admins see all five. Press a number to open that list.
 5. Press **Search** (or the / key) and type a booking number, a business, a person, an area or a page.
 6. **Download leads (CSV)**, **Download advertisers (CSV)** and **Download slot requests (CSV)** save the whole list as a file for a spreadsheet. Finance also gets **Download payments (CSV)** on Accounting and **Download fees (CSV)** on the evidence page. Each download is logged. You see the ones your role may use.
-7. Press **Sign out** (at the top on a computer, at the foot on a phone) when you finish on a shared computer.
+7. **To do** lists the work of your role, what is given to you and what anybody can do. Admins see every one. Press **Done** when it is finished. An e-Transfer is answered on **Reconciliation**, and its To do closes by itself. Add one of your own under **Add a To-do**: everybody sees it.
+8. Press **Sign out** (at the top on a computer, at the foot on a phone) when you finish on a shared computer.
 
 | Role | Mostly works in |
 | --- | --- |

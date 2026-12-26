@@ -66,11 +66,11 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <Act action="booking_note" guide="booking-note-add" hidden={{ id: b.id }} label="Add note" className="space-y-2"><label className="sr-only" htmlFor="note">Note</label><textarea id="note" name="note" data-guide="booking-note" rows={2} maxLength={2000} className={`${sinput} py-2`} placeholder="What was said, what is next" /></Act>
             <ul className="mt-4 divide-y divide-border">{b.notes.map((n, i) => <li key={i} className="py-2 text-sm"><p className="whitespace-pre-wrap text-black">{n.body}</p><p className="text-xs text-mid">{n.by ?? 'Staff'}, {when(n.at)}</p></li>)}</ul>
           </Panel>
-          <Panel title="Change the status">
+          {canWrite && <Panel title="Change the status">
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
               <div className="flex flex-wrap gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet>
                 {to === 'booked' && !b.money.paid_at && b.money.paid_cents > 0 && b.money.balance_cents > 0 && <RestOwed left={dollarsCents(b.money.balance_cents)} />}</Act>)}</div>)}
-          </Panel>
+          </Panel>}
           {staff.role === 'admin' && <Salesperson id={b.id} now={b.assignee_staff_id} sellers={b.sellers} />}
           {b.via_page && <Panel title="Came through a staff page"><p className="text-sm text-black" data-testid="via-page">/p/{b.via_page}{b.salesperson ? `. Salesperson: ${b.salesperson}.` : ''}</p></Panel>}
     </>,
@@ -143,7 +143,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
     </>,
     artwork: <>
           <Panel title="Artwork">
-            {b.artwork_status === 'approved' ? <p className="text-sm text-mid">Artwork is approved.</p> : (
+            {b.artwork_status === 'approved' ? <p className="text-sm text-mid">Artwork is approved.</p> : !canWrite ? <p className="text-sm text-mid">{b.artwork_status === 'missing' ? 'We wait for the artwork.' : 'The artwork is here.'}</p> : (
               <Act action="booking_set" hidden={{ id: b.id, artwork_status: b.artwork_status === 'missing' ? 'received' : 'missing' }} label={b.artwork_status === 'missing' ? 'Mark artwork as received' : 'Mark artwork as missing'} className="space-y-2">
                 <label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="artwork_note">Where the file is</label>
                 <input id="artwork_note" name="artwork_note" defaultValue={b.artwork_note ?? ''} maxLength={500} className={sinput} placeholder="For example: emailed on Nov 13" />
@@ -192,7 +192,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <p className="text-sm font-semibold text-amber-950">{b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} {b.free_runs.length ? 'The nearest free dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}</p>
                 {canWrite && b.free_runs.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{b.free_runs.map((f) => <Act key={f.id} action="booking_set" hidden={{ id: b.id, run_id: f.id }} label={`${day(f.run_date)}, ${f.open_slots} open`} quiet />)}</div>}
               </div>)}
-            <Act action="booking_set" hidden={{ id: b.id }} label="Save run and industry" className="space-y-3">
+            {canWrite ? <Act action="booking_set" hidden={{ id: b.id }} label="Save run and industry" className="space-y-3">
               <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="run_id">Run</label>
                 <select id="run_id" name="run_id" defaultValue={b.run_id ?? ''} className={sinput}><option value="">No run yet</option>{b.runs.map((r) => <option key={r.id} value={r.id}>{day(r.run_date)} ({r.open_slots} open)</option>)}{b.run_id && !b.runs.some((r) => r.id === b.run_id) && <option value={b.run_id}>{day(b.run_date)}</option>}</select></div>
               <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="industry_id">Industry</label>
@@ -200,7 +200,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="estimate_cents">Price, dollars</label>
                 <input id="estimate_cents" name="estimate_cents" inputMode="decimal" defaultValue={b.estimate_cents === null ? '' : String(b.estimate_cents / 100)} className={sinput} /></div>
               {b.status === 'quoted' && b.money.quote_cents ? <><p className="text-xs text-mid">Another run is a new version of the quote: the late booking extra and the pay-by date follow the run date.</p><TellBox id="run_tell" /></> : null}
-            </Act>
+            </Act> : <p className="text-sm text-black">{b.run_date ? day(b.run_date) : 'No run yet'}{b.industry ? `, ${b.industry}` : ''}</p>}
           </Panel>
           {staff.role !== 'finance' && b.status !== 'cancelled' && (
             <Panel title="Add to the campaign">
@@ -226,7 +226,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <Live topics={['bookings', 'runs']} />
       <p className="mb-2 text-sm"><Link href="/staff/bookings" className="text-brand-dark underline underline-offset-2">All slot requests</Link></p>
       <div className="mb-4"><h1 className="font-display text-2xl font-extrabold tracking-tight text-black">Slot request {b.number}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} />{b.config.tab === 'Distribution' ? <span>Brings printed pieces</span> : <><span>Artwork</span><Badge status={b.artwork_status} /></>}</p></div>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} />{b.config.tab === 'Distribution' ? <span>Brings printed pieces</span> : <>{b.artwork_status !== 'missing' && <span>Artwork</span>}<Badge status={b.artwork_status} /></>}</p></div>
       <Timeline steps={bookingSteps(b)} cancelled={b.status === 'cancelled'} />
       <section aria-labelledby="next-step" data-testid="next-action" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-brand-dark bg-white p-4">
         <div className="min-w-0"><h2 id="next-step" className="font-display text-lg font-bold text-black">{next.title}</h2><p className="text-sm text-mid">{next.detail}</p></div>
