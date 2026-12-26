@@ -259,7 +259,8 @@
             "./assets/fonts/PlusJakartaSans-ExtraBold.ttf"
           ]
         }
-      ]
+      ],
+      "@almash/kit/native-app/bar-plugin"
     ],
     "extra": {
       "apiBase": "https://adrunners.ca/api/m/v1",
