@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Columns, Field, H3, Note, P, Picks, success, SwitchRow } from '../../../ui';
+import { Button, Columns, Field, H3, Note, Said, P, Picks, success, SwitchRow } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -40,7 +40,7 @@ function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: ()
           {hint ? <P quiet>{hint}</P> : null}
           {v === shown ? null : <Button small title="Save" busy={busy} onPress={() => save(v)} />}
         </>)}
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <Said ok={said.ok}>{said.m}</Said> : null}
     </View>
   );
 }
@@ -53,7 +53,7 @@ function RateRow({ r }: { r: Settings['rates'][number] }) {
     <View style={{ gap: space.xs }}>
       <Field label={`${RATE_KIND[r.kind] ?? r.kind}: ${r.key}`} value={v} onChangeText={setV} keyboardType="decimal-pad" />
       {v === was ? null : <Button small title="Save" busy={busy} onPress={async () => { setBusy(true); const a = await staffApi.act('rate_set', { kind: r.kind, key: r.key, value: v.trim() }); setBusy(false); setSaid(a.ok ? { ok: true, m: a.data.message } : { ok: false, m: a.error }); if (a.ok) setWas(v); }} />}
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <Said ok={said.ok}>{said.m}</Said> : null}
     </View>
   );
 }

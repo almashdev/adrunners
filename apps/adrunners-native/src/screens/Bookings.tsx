@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { longDate, money, type Booking, type Me } from '../api';
 import { api } from '../session';
 import { useBack } from '../Offline';
-import { go } from '../nav';
+import { go, keyOf } from '../nav';
 import { Badge, Button, Card, CardList, Empty, Failed, H1, H3, Icon, Note, P, Screen, Skeleton, useTheme, type Kind } from '../ui';
 import { space } from '../theme';
 
@@ -46,7 +46,7 @@ export function Bookings({ open }: { open: (token: string) => void }) {
     <CardList rows={rows} keyOf={(r) => r.number} head={head} onRefresh={load}
       empty={<Empty icon="calendar-days" title="No slots yet" body="Ask for a slot and it shows here with its quote, proof and run date." action="Request a slot" onAction={() => go('/request')} />}
       card={(item) => { const next = nextStep(item); return (
-        <Card label={`${item.slot_type}${item.area ? `, ${item.area}` : ''}, ${word(item)}${next ? `. ${next}` : ''}`} onPress={() => open(item.url.split('/').pop() ?? '')}>
+        <Card label={`${item.slot_type}${item.area ? `, ${item.area}` : ''}, ${word(item)}${next ? `. ${next}` : ''}`} onPress={() => open(keyOf(item.url))}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.m }}><Badge kind={TONE[item.status] ?? 'accent'}>{word(item)}</Badge><Icon name="chevron-right" size={18} color={c.text2} /></View>
           <H3>{item.slot_type}{item.area ? `, ${item.area}` : ''}</H3>
           <P quiet>{item.number}{item.run_date ? `, run ${longDate(item.run_date)}` : ''}</P>
