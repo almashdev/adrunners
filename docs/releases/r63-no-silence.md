@@ -1,0 +1,12 @@
+# December 26, 2026: nobody waits without an answer
+
+Built 2026-12-26 (migration 0155, almash REQ-135).
+
+Investor update: A visitor who waits in the live chat is asked where to reach them, and the team is alerted again until somebody answers.
+
+- After 3 minutes with no person, the chat asks for an email address or a phone number and keeps what the visitor types.
+- Sales and Admins are alerted again after 1 hour, 4 hours and a day while a chat has no answer.
+- An email that names a day is not sent after that day. Automatic texts keep the night quiet.
+- A scheduled job that could not send tells the Admins at once, with the reason.
+- A signed-in advertiser no longer types their name, business, email and phone again, on the website and in the app.
+- Change record: `docs/changes/0155_nothing_waits_in_silence.md`.

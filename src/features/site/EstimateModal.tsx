@@ -3,6 +3,7 @@
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useEffect, useState } from 'react'
 import { useKept } from '@almash/kit/forms/keep'
+import { useSite } from '@/features/site/SiteContext'
 import { CaptureForm } from '@almash/kit/leads/capture'
 import { X } from 'lucide-react'
 import { Icon } from './icons'
@@ -31,11 +32,12 @@ interface EstimateModalProps {
 }
 
 export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
+  const { me } = useSite()
   const [formState, setFormState, forget] = useKept('estimate', {
-    name: '',
-    businessName: '',
-    email: '',
-    phone: '',
+    name: me.name,
+    businessName: me.business,
+    email: me.email,
+    phone: me.phone,
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -72,7 +74,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
   const handleClose = () => {
     if (isSuccess) {
       setIsSuccess(false)
-      setFormState({ name: '', businessName: '', email: '', phone: '' })
+      setFormState({ name: me.name, businessName: me.business, email: me.email, phone: me.phone })
     }
     onClose()
   }

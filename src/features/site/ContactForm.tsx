@@ -28,11 +28,12 @@ export const inputClass =
   'min-h-[48px] w-full rounded-xl border border-black/20 bg-white px-4 py-3 text-base text-black transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 hover:border-black/40'
 
 export function ContactForm({ extended = false }: ContactFormProps) {
+  const { site, me } = useSite()
   const [formState, setFormState, forget] = useKept('contact', {
-    name: '',
-    businessName: '',
-    email: '',
-    phone: '',
+    name: me.name,
+    businessName: me.business,
+    email: me.email,
+    phone: me.phone,
     service: '',
     message: '',
   })
@@ -42,7 +43,6 @@ export function ContactForm({ extended = false }: ContactFormProps) {
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
   const [token, setToken] = useState('')
-  const { site } = useSite()
   const phone = setting(site, 'phone'), digits = phoneDigits(site), email = setting(site, 'support_email')
   const contactDetails = [
     ...(digits ? [{ icon: 'call', label: 'Phone', value: phone, href: `tel:${digits}` }] : []),

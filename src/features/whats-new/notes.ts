@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-no-silence', date: '2026-12-26', summary: 'A visitor who waits in the chat is never forgotten.',
+    items: [
+      'Sales: a chat nobody answered alerts you again after 1 hour, 4 hours and a day. The chat asks the visitor for an email address or a phone number after 3 minutes.',
+      'Operations: a distributor never gets a route reminder after its day. Automatic texts go out from 8 in the morning to 9 in the evening.',
+      'Admins: an email that is refused is an alert at once, with the reason.',
+      'An advertiser who is signed in finds their name, business, email and phone filled in on every request form.'
+    ] },
   { release: 'p2026-12-26-by-hand', date: '2026-12-26', summary: 'Less to type and no double entries in the app and on print orders.',
     items: [
       'Operations: a new print order starts with the delivery address of the last one. An address in Settings comes first.',
