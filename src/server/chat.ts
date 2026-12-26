@@ -1,14 +1,15 @@
 import 'server-only';
 import { HOLD } from '@/features/chat/topics';
-import { browseWords, knownAnswer, matching, rulesAgent, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
+import { browseWords, codeThenAi, matching, siteAnswer, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
 import { cleanLead } from '@almash/kit/track';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
 import { longDate, queue } from './capture';
 import { rpc } from './db';
 import { siteData } from './site';
+import { siteAi } from '@/server/site-ai';
 
-// Live chat on the site (kit chat, migration 0052). The assistant runs in plain code (kit rulesAgent, REQ-086), no model. It answers
+// Live chat on the site (kit chat, migration 0052). The assistant runs in plain code (kit rulesAgent, REQ-086), then on the website's AI (REQ-142). It answers
 // from the facts below and the open runs the site shows, never states a price (the calculator and the pricing page do),
 // and hands over to a person for anything else. A chat that leaves contact details becomes a lead, the same way the
 // contact form does.
@@ -108,15 +109,15 @@ export async function adrunnersChat(): Promise<BrandChat> {
   };
 }
 
-/** The visitor route's dependencies: the assistant answers from the facts in plain code (no model). */
+/** The visitor route's dependencies: the assistant answers from the facts in plain code, then through the website's AI. */
 export async function visitorDeps(): Promise<VisitorDeps> {
   const brand = await adrunnersChat();
   return {
     db: chatDb,
     choices: () => ['Which areas do you have?', 'How does it work?', 'What does it cost?'],
     greeting: () => 'Hi, this is the AdRunners assistant. Ask about areas, run dates or how it works, or ask for a person.',
-    answer: async (st, text) => rulesAgent(brand, { history: st.history, text, liked: st.liked, passed: st.passed, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone }),
+    answer: async (st, text) => codeThenAi(brand, siteAi(), { history: st.history, text, liked: st.liked, passed: st.passed, page: st.page, item: st.item, name: st.name, email: st.email, phone: st.phone }),
     // the chat waits for a person: a question the FAQ knows is still answered at once (REQ-103)
-    known: (st, text) => knownAnswer(brand, { history: st.history, text })
+    known: (st, text) => siteAnswer(brand, siteAi(), { text, history: st.history, waits: true })
   };
 }
