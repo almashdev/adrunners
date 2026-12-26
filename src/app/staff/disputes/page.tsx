@@ -15,8 +15,8 @@ export default async function Disputes() {
   return (
     <>
       <Live topics={['todos']} />
-      <Title sub="Each dispute that needs an answer gets a To-do 7, 3 and 1 day before it is due. Print the kit and send it to the card provider.">Card disputes</Title>
-      {rows.length === 0 ? <Empty>No card disputes. They appear here the moment the provider tells us. Keep the proof ready under <Link href="/staff/evidence" className="font-semibold text-brand-dark underline underline-offset-2">Fee evidence</Link>.</Empty> : (
+      <Title sub="A To-do comes 7, 3 and 1 day before an answer is due. Send the kit to the provider.">Card disputes</Title>
+      {rows.length === 0 ? <Empty>No card disputes. Keep the proof ready under <Link href="/staff/evidence" className="font-semibold text-brand-dark underline underline-offset-2">Fee evidence</Link>.</Empty> : (
         <Table head={['Slot request', 'Amount', 'Reason', 'Status', 'Answer due', 'Kit']}>
           {rows.map((d) => (
             <tr key={d.id} data-testid="dispute-row">

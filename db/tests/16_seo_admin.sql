@@ -15,7 +15,7 @@ select app.gsc_sync_finish('{"ok":true,"property":"sc-domain:adrunners.ca","wind
   "inspected":[{"path":"/areas","state":"Crawled - currently not indexed","bucket":"crawled"},{"path":"/pricing","state":"Submitted and indexed","bucket":"indexed"}],
   "sitemap":{"path":"https://adrunners.ca/sitemap.xml","ok":true}}');
 select test.eq('page figures are stored, a bad path is dropped', (select count(*) from app.gsc_page_totals), 3::bigint);
-select test.eq('pages people found are remembered: a click, or 5 showings at place 20 or better (0141)', app.seo_earned_paths(), array['/pricing', '/advertise/flyers/in/canada-ontario-barrie']);
+select test.eq('pages people found are remembered: a click, or 5 showings at place 20 or better (0143)', app.seo_earned_paths(), array['/pricing', '/advertise/flyers/in/canada-ontario-barrie']);
 select test.eq('the totals are on the link', (select clicks || '/' || impressions from app.gsc_link), '12/480');
 select test.eq('one page is worth writing again, and its searches are cleaned', (select queries -> 0 ->> 'query' from app.gsc_rewrite_queue), 'door hanger  b prices  b');
 select test.ok('done for today: not due again', not (app.gsc_sync_begin() ->> 'due')::boolean);

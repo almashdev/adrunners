@@ -2,7 +2,7 @@ import { readyState, type ReadyLine } from '@almash/kit/ready/model'
 
 // The run calendar and the run page's next step. Pure: the site and the native app (server reads) use the same words.
 export interface RunPrint { id: string; number: string; status: string; due_on: string; ready_on: string | null; supplier: string; late: boolean }
-export interface PlanRun { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; booked: number; asked: number; ready: number; print: RunPrint | null }
+export interface PlanRun { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; booked: number; asked: number; ready: number; print: RunPrint | null; late?: boolean }
 export interface Plan { from: string; areas: Array<{ id: string; name: string; active: boolean }>; runs: PlanRun[] }
 
 export type Fill = 'empty' | 'filling' | 'full' | 'printing' | 'out' | 'done' | 'skipped'
@@ -19,11 +19,11 @@ export function addMonths(ym: string, n: number): string {
 }
 export const monthsFrom = (ym: string, n = 6): string[] => Array.from({ length: n }, (_, i) => addMonths(ym, i))
 
-export const RUN_FILTERS = [['', 'All runs'], ['open', 'With open slots'], ['full', 'Full'], ['proofs', 'Proofs to finish'], ['print', 'At the printer']] as const
+export const RUN_FILTERS = [['', 'All runs'], ['open', 'With open slots'], ['full', 'Full'], ['proofs', 'Proofs to finish'], ['print', 'At the printer'], ['late', 'Late']] as const
 export type RunFilter = (typeof RUN_FILTERS)[number][0]
 export function filterRuns(runs: PlanRun[], f: { area?: string; show?: string }): PlanRun[] {
   return runs.filter((r) => (!f.area || r.area_id === f.area) && (f.show === 'open' ? r.status === 'planned' && r.booked < r.capacity : f.show === 'full' ? r.status === 'planned' && r.booked >= r.capacity
-    : f.show === 'proofs' ? openProofs(r) > 0 : f.show === 'print' ? !!r.print && ['sent', 'accepted', 'printed', 'shipped'].includes(r.print.status) : true))
+    : f.show === 'late' ? !!r.late : f.show === 'proofs' ? openProofs(r) > 0 : f.show === 'print' ? !!r.print && ['sent', 'accepted', 'printed', 'shipped'].includes(r.print.status) : true))
 }
 
 export interface RunFacts { id: string; status: string; capacity: number; open_slots: number; unready: string[]; print: RunPrint | null; ready?: ReadyLine[] | null; photos?: { missing: number } }

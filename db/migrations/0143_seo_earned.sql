@@ -1,4 +1,4 @@
--- 0141 Pages people found in search stay in search (almash REQ-112)
+-- 0143 Pages people found in search stay in search (almash REQ-112)
 -- Pages people found in search stay in search (REQ-112). Copy into the business's next migration after search_console
 -- (gsc.sql.tmpl). Replace app.gsc_page_totals with the table the daily Search Console read fills (app.gsc_page_totals).
 -- A business keeps weak pages out of search with a gate (seo/quality.ts). A page search already showed people is not kept
@@ -70,4 +70,4 @@ create or replace function app.seo_indexable_json() returns jsonb language sql s
 -- last, because it locks the table until the end of the file
 drop trigger if exists seo_earned_keep on app.gsc_page_totals;
 create trigger seo_earned_keep after insert or update on app.gsc_page_totals for each statement execute function app._seo_earned_keep();
-update app.schema_marker set version = 141, applied_at = now();
+update app.schema_marker set version = 143, applied_at = now();
