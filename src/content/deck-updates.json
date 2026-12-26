@@ -1,5 +1,16 @@
 [
   {
+    "id": "r64-dead-address",
+    "title": "December 26, 2026: an email that cannot arrive is a call",
+    "date": "2026-12-26",
+    "summary": "When email to a customer does not arrive, the team is told at once and calls them.",
+    "points": [
+      "Sales gets a To do for an advertiser, and Operations for a distributor, with the name of the email that did not go.",
+      "Details to fix lists the address until there is a new one.",
+      "Change record: docs/changes/0159_dead_address.md."
+    ]
+  },
+  {
     "id": "r63-no-silence",
     "title": "December 26, 2026: nobody waits without an answer",
     "date": "2026-12-26",

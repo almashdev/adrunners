@@ -7,6 +7,11 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'A visitor who asks what we have gets cards with View, Ask about this, I like it and Not for me.',
       'Open the chat: Likes and Not for them stand beside it. Offer what they liked.'
     ] },
+  { release: 'p2026-12-26-dead-address', date: '2026-12-26', summary: 'You are told when an email cannot arrive.',
+    items: [
+      'Sales: when email to an advertiser does not arrive, a To do says so and names the email. Call or text them and ask for another address.',
+      'Operations: the same for a distributor. Details to fix lists both.'
+    ] },
   { release: 'p2026-12-26-no-silence', date: '2026-12-26', summary: 'A visitor who waits in the chat is never forgotten.',
     items: [
       'Sales: a chat nobody answered alerts you again after 1 hour, 4 hours and a day. The chat asks the visitor for an email address or a phone number after 3 minutes.',

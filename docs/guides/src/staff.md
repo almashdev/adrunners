@@ -260,7 +260,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 ## Details to fix, advertisers and merging {#advertisers}
 > blurb: Find an advertiser, see their account, fix a duplicate.
 
-1. **Details to fix** lists advertisers with a missing name or phone, a postal code outside the areas we serve, or a name that does not match what they signed. Press **Email a reminder** (once a day at most).
+1. **Details to fix** lists advertisers with a missing name or phone, a postal code outside the areas we serve, a name that does not match what they signed, or an email address that email does not reach. For that last one, call or text them: Sales has a To do, and Operations has one for a distributor. Press **Email a reminder** (once a day at most).
 2. Open **Advertisers** and search by business, name or email. Opening one shows their account the way they see it. It is read only and every view is logged.
 3. An Admin who finds the same business twice opens the one to keep, pastes the id of the other under **Merge a duplicate** and presses **Merge it into this one**. Slot requests, payments and documents move over and the other record is closed.
 4. Press **Only a person writes to them** for an advertiser who wants no automatic messages. Reminders, digests and automatic texts stop, and no agent writes to them. Sales gets a To do in place of a reminder. Receipts, quotes and proofs still go.

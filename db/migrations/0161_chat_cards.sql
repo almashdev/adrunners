@@ -80,7 +80,7 @@ select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $old$where o.st
   $new$where o.id in (select id from taken) order by o.send_after) q)$new$);
 
 -- An agent's second answer within ten minutes reaches a visitor who left too: the key belongs to the answer, not to the clock alone.
-select pg_temp.patch_fn('app._agent_own(uuid, text, jsonb)'::regprocedure, $old$format('chat_reply:%s:%s', c.id, floor(extract(epoch from now()) / 600))$old$,
-  $new$format('chat_reply:%s:%s:%s', c.id, floor(extract(epoch from now()) / 600), md5(p ->> 'body'))$new$);
+select pg_temp.patch_fn('app._agent_own(uuid, text, jsonb)'::regprocedure, $old$floor(extract(epoch from now()) / 600)$old$,
+  $new$floor(extract(epoch from now()) / 600) || ':' || md5(p ->> 'body')$new$);
 
 update app.schema_marker set version = 161, applied_at = now();
