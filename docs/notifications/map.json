@@ -67,6 +67,7 @@
   "staff_request_waiting": {"roles": ["staff"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only: it has no alert rule"},
   "staff_ledger_statement": {"roles": ["staff"], "channels": ["email"], "surfaces": [], "opens": null, "why": "a summary or a receipt: email only"},
   "advertiser_terms_updated": {"roles": ["account"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "advertiser_holiday_greeting": {"roles": ["advertiser"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "advertiser_birthday_credit": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_digest": {"roles": ["advertiser"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "advertiser_data_check": {"roles": ["advertiser"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},

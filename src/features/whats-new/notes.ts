@@ -9,6 +9,12 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sales: a form a visitor started and did not send is now a lead, Unfinished form. Reach out once and offer to finish it with them.',
       'Admins: Agents lists what each agent changed, with Undo.'
     ] },
+  { release: 'p2026-12-25-greetings', date: '2026-12-25', summary: 'Holiday greetings with a small code are ready, and switched off for now.',
+    items: [
+      'Once an Admin switches them on: on each holiday, advertisers who agreed to tips and offers get one email with a small code. Days of remembrance have the words only.',
+      'Promo codes, Holiday greetings shows the next days and the gift. Admins change the words, the gift and the days.',
+      'A code from a greeting works once for each advertiser. It is never added to the bundle or repeat advertiser saving: the larger one counts.'
+    ] },
   { release: 'p2026-12-25-still-to-pay', date: '2026-12-25', summary: 'Change the price of a booked slot, and advertisers see all they still owe in one list.',
     items: [
       'On a booked slot, Quote and payment has Change the price. A higher price asks for the difference. A lower price prepares one refund for an Admin.',

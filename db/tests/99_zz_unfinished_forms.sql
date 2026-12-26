@@ -122,6 +122,13 @@ begin
   -- a flood from one address
   for n in 1..12 loop perform app.lead_typed(jsonb_build_object('browser', gen_random_uuid(), 'form', 'contact', 'email', 'flood' || n || '@halfway.example.test', 'visitor', 'uf-flood')); end loop;
   perform test.eq('ten new rows a day from one address', (select count(*) from app.lead_capture where visitor = 'uf-flood'), 10::bigint);
+  perform app.lead_forget(jsonb_build_object('browser', (select browser from app.lead_capture where visitor = 'uf-flood' limit 1)));
+  perform app.lead_typed(jsonb_build_object('browser', gen_random_uuid(), 'form', 'contact', 'email', 'after.forget@halfway.example.test', 'visitor', 'uf-flood'));
+  perform test.eq('and forgetting is no way around it', (select count(*) from app.lead_capture where email = 'after.forget@halfway.example.test'), 0::bigint);
+  -- a form that was sent stays when the visitor chooses the least afterwards
+  perform app.lead_typed(jsonb_build_object('browser', b3, 'form', 'contact', 'email', 'sent.it@halfway.example.test')); perform app.lead_follow(now() + interval '11 minutes');
+  update app.lead_capture set sent_at = now() where browser = b3; perform app.lead_forget(jsonb_build_object('browser', b3));
+  perform test.eq('a sent form is not forgotten', (select count(*) from app.lead where email = 'sent.it@halfway.example.test'), 1::bigint);
   -- an erased person
   perform app.lead_typed(jsonb_build_object('browser', b3, 'form', 'contact', 'email', 'erase.me@halfway.example.test', 'name', 'Era Seme')); perform app.lead_follow(now() + interval '11 minutes'); perform app.lead_todo((select id from app.lead where email = 'erase.me@halfway.example.test'), 'Help them finish the form: Era Seme');
   insert into app.advertiser (contact_name, email, auth_user_id) values ('Era Seme', 'erase.me@halfway.example.test', '00000000-0000-4000-8000-00000000aa99'); perform app.account_delete('00000000-0000-4000-8000-00000000aa99', '{"confirm":"DELETE"}');
