@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check as Tick, CircleAlert, CircleCheck, Downloa
 import Link from 'next/link'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { shrink } from '@/features/results/client'
+import { SentNotice } from '@/features/site/forms'
 import { HEAD_FACES, layout, LIMITS, printChecks, SIZES, SLOTS, STYLES, toSvg, type Check, type Design, type Faces, type PictureId, type Pictures } from './engine'
 import { readDesign, startDesign, TEMPLATES } from './model'
 
@@ -78,8 +79,8 @@ export function Designer({ requests, counted }: { requests: OpenRequest[]; count
   const set = <K extends keyof Design>(k: K, v: Design[K]) => { setSaid(null); setD((x) => (x ? { ...x, [k]: v } : x)) }
 
   if (done) return (
-    <div className="mx-auto max-w-xl py-10 text-center" role="status" data-testid="design-attached"><CircleCheck aria-hidden="true" className="mx-auto size-14 text-emerald-700" /><h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-black">Your design is in</h1>
-      <p className="mt-3 text-lg text-mid">{done.text}</p><div className="mt-6 flex flex-wrap justify-center gap-3"><Link href={`/my-request/${done.token}`} className={main}>Open my request</Link><button type="button" className={quiet} onClick={() => { setDone(null); attached.current = false }}>Keep editing</button></div></div>)
+    <SentNotice className="mx-auto max-w-xl py-10 text-center" data-testid="design-attached"><CircleCheck aria-hidden="true" className="mx-auto size-14 text-emerald-700" /><h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-black">Your design is in</h1>
+      <p className="mt-3 text-lg text-mid">{done.text}</p><div className="mt-6 flex flex-wrap justify-center gap-3"><Link href={`/my-request/${done.token}`} className={main}>Open my request</Link><button type="button" className={quiet} onClick={() => { setDone(null); attached.current = false }}>Keep editing</button></div></SentNotice>)
 
   if (!d) return (
     <div>

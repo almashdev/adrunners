@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
 import { emitTrack } from '@almash/kit/track/emit'
 import { captureSent } from '@almash/kit/leads/capture'
 
@@ -58,6 +58,20 @@ export function Consent({ checked, onChange, id }: { checked: boolean; onChange:
       <span>Send me AdRunners tips and offers by email. You can unsubscribe with one click. See our <a href="/privacy" className="underline">privacy policy</a>.</span>
     </label>
   )
+}
+
+/** What stands in the place of a form that was sent. The form was tall and this is short, so on a phone the page would be left at its foot:
+ *  this comes into view, and a screen reader goes on from here. */
+export function SentNotice({ className = '', ...p }: HTMLAttributes<HTMLDivElement> & { 'data-testid'?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.focus({ preventScroll: true })
+    const at = el.getBoundingClientRect()
+    if (at.top < 80 || at.bottom > window.innerHeight - 80) el.scrollIntoView({ block: 'center' })
+  }, [])
+  return <div ref={ref} role="status" tabIndex={-1} className={`outline-none ${className}`} {...p} />
 }
 
 export interface SendResult { ok: boolean; message?: string; number?: string | null; token?: string | null }
