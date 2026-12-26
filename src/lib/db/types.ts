@@ -5,13 +5,6 @@ export const DB_SCHEMA = '0170';
 
 /** Every function the web server may call (schema app, open to service_role), with each argument and its database type. */
 export const FUNCTIONS = {
-  _agent_money_error: { p_item: 'uuid', p_body: 'text' },
-  _agent_owes: { v: 'jsonb', p_what: 'text' },
-  _agent_reopen: { p_item: 'app.agent_item' },
-  _agent_site_call: { p_item: 'app.agent_item' },
-  _agent_theirs: { v: 'jsonb' },
-  _agent_wrote_again: { p_item: 'app.agent_item', p_target: 'text' },
-  _refund_once: {  },
   account_data: { p_auth: 'uuid' },
   account_delete: { p_auth: 'uuid', p: 'jsonb' },
   account_extras: { p_auth: 'uuid', p: 'jsonb' },
@@ -381,13 +374,6 @@ export const FUNCTIONS = {
 export type FnName = keyof typeof FUNCTIONS;
 
 export interface FnArgs {
-  _agent_money_error: { p_item: string; p_body: string };
-  _agent_owes: { v: Json; p_what: string };
-  _agent_reopen: { p_item: unknown };
-  _agent_site_call: { p_item: unknown };
-  _agent_theirs: { v: Json };
-  _agent_wrote_again: { p_item: unknown; p_target?: string | null };
-  _refund_once: {  };
   account_data: { p_auth: string };
   account_delete: { p_auth: string; p: Json };
   account_extras: { p_auth: string; p: Json };
@@ -755,13 +741,6 @@ export interface FnArgs {
   web_push: { p_kind: string; p_ref: string; p: Json };
 }
 export interface FnReturns {
-  _agent_money_error: string;
-  _agent_owes: unknown;
-  _agent_reopen: boolean;
-  _agent_site_call: Json;
-  _agent_theirs: string;
-  _agent_wrote_again: string;
-  _refund_once: unknown;
   account_data: Json;
   account_delete: Json;
   account_extras: Json;

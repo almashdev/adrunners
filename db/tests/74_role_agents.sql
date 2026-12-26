@@ -74,8 +74,8 @@ update app.lead set email = 'lee@example.com' where id = pg_temp.i('a002');
 select test.eq('a test contact never reaches an agent', pg_temp.waits('lead:' || pg_temp.i('a002')), null);
 update app.lead set email = 'lee@samplegym.example', created_at = now() - interval '5 minutes' where id = pg_temp.i('a002');
 select test.eq('a wait of 5 minutes is left to people', pg_temp.waits('lead:' || pg_temp.i('a002')), null);
-update app.lead set created_at = now() - interval '15 days' where id = pg_temp.i('a002');
-select test.eq('a wait of 15 days is too old', pg_temp.waits('lead:' || pg_temp.i('a002')), null);
+update app.lead set created_at = now() - interval '61 days' where id = pg_temp.i('a002');
+select test.eq('a wait of 61 days is too old', pg_temp.waits('lead:' || pg_temp.i('a002')), null);
 update app.lead set created_at = now() - interval '40 minutes' where id = pg_temp.i('a002');
 
 -- ---------------------------------------------------------------- one piece of work a role, as the runner does it
