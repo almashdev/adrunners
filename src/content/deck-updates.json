@@ -25,6 +25,17 @@
     ]
   },
   {
+    "id": "r58-app-voice",
+    "title": "December 26, 2026: the app with no signal, and by voice",
+    "date": "2026-12-26",
+    "summary": "The phone app opens an advertiser's slots with no signal, and long forms can be filled by voice.",
+    "points": [
+      "No signal: the site's pages and an advertiser's slots that were opened before open again, with the time they were loaded. Private links, files and staff pages are never kept on the phone.",
+      "Voice: \"Speak instead of typing\" under a long box and \"Fill by voice\" on a long form, for advertisers and staff. The clip goes through the site's server to Cloudflare's speech service, becomes...",
+      "Distributors: Directions on each route."
+    ]
+  },
+  {
     "id": "r57-faster",
     "title": "December 25, 2026: live map within seconds, quicker chat answers",
     "date": "2026-12-25",

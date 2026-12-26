@@ -2,7 +2,9 @@ import * as SecureStore from 'expo-secure-store';
 import * as LocalAuthentication from 'expo-local-authentication';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { startSaved } from '@almash/kit/native-app/saved-files';
 import { createApi } from './api';
+import { KEEP, STRIP } from './kept';
 import { BRAND } from './brand';
 import { steadyFetch } from './net';
 import { gate, watchAnswers } from './gate';
@@ -14,14 +16,16 @@ const LOCK = 'adrunners.biometric';
 const opts: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 let cached: string | null | undefined;
 export async function getToken(): Promise<string | null> { if (cached === undefined) cached = await SecureStore.getItemAsync(KEY, opts); return cached; }
-export async function setToken(t: string | null): Promise<void> { cached = t; if (t) await SecureStore.setItemAsync(KEY, t, opts); else await SecureStore.deleteItemAsync(KEY, opts); }
+export async function setToken(t: string | null): Promise<void> { const was = await getToken(); if (was && was !== t) await saved.forget(was); cached = t; if (t) await SecureStore.setItemAsync(KEY, t, opts); else await SecureStore.deleteItemAsync(KEY, opts); }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
 export const BUILD = extra.build ?? 1;
 export const API_BASE = extra.apiBase ?? `${BRAND.site}/api/m/v1`;
+/** What was opened before opens with no signal, for the person who opened it (src/kept.ts). */
+const saved = startSaved({ base: API_BASE, keep: KEEP, strip: STRIP, version: Constants.expoConfig?.version ?? '0' });
 /** The transport under every client in the app: a time limit, a second try for reads, and an eye on the answers. An 'auth' answer to a
  *  call that carried `held()` ends that session (`ended`); 'update_app' closes the app until it is updated. */
-export const transport = (held: () => Promise<string | null>, ended: () => Promise<void> | void) => watchAnswers(steadyFetch(fetch as never), { held, ended, old: () => gate.set(true) });
+export const transport = (held: () => Promise<string | null>, ended: () => Promise<void> | void) => watchAnswers(saved.wrap(steadyFetch(fetch as never)), { held, ended, old: () => gate.set(true) });
 let endedHere: () => void = () => {};
 /** The shell hears when the advertiser's session ended by itself (90 days over, or signed out elsewhere). */
 export const onSessionEnded = (f: () => void) => { endedHere = f; };

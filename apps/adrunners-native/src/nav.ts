@@ -1,5 +1,5 @@
 import { createNavigationContainerRef, StackActions } from '@react-navigation/native';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import { nextMove, outside } from './routing';
 
 export const navigationRef = createNavigationContainerRef<{ Portal: undefined; Route: { path: string } }>();
@@ -10,6 +10,8 @@ export const takePaths = (f: (href: string) => boolean) => { pane = f; return ()
 export function go(href: string): void {
   const o = outside(href);
   if (o) { Linking.openURL(o).catch(() => {}); return; }
+  // a page kept for no signal holds no private link (src/kept.ts)
+  if (/\/null(?=[/?#]|$)/.test(href)) { Alert.alert('This page needs a signal', 'It opens as soon as the phone reaches us again.'); return; }
   if (pane?.(href)) return;
   if (!navigationRef.isReady()) return;
   // `navigate` alone would put the new page in place of the one in front, and Back would skip that one
@@ -19,6 +21,8 @@ export function go(href: string): void {
   else if (how === 'back') navigationRef.goBack();
   else navigationRef.navigate('Route', { path: href });
 }
+/** The key at the end of a request's link; 'null' on a page kept for no signal, which `go` says in words. */
+export const keyOf = (url: string | null): string => url?.split('/').pop() ?? 'null';
 export const goBack = () => { if (navigationRef.isReady() && navigationRef.canGoBack()) navigationRef.goBack(); };
 
 /** A step is done (signed in, password saved): its page gives way to `path`, or to that page when it is the one just under it. */

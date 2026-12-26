@@ -6,4 +6,4 @@ Investor update: Staff find any row in seconds, and Overview says what is late a
 - **Overview:** late runs, routes and print orders for Operations, unpaid slots and overdue bills for Finance. Each number opens its list.
 - **Calm pages:** each page says less at the top. The details are in the Guide.
 
-Guides: staff (Find, filter and sort a list, Getting started, Run the runs). What's new: `p2026-12-26-lists`. Change record: `docs/changes/0140_list_sorts_late_work.md`. App: no new native module; older app versions keep working.
+Guides: staff (Find, filter and sort a list, Getting started, Run the runs). What's new: `p2026-12-26-lists`. Change record: `docs/changes/0141_list_sorts_late_work.md`. App: no new native module; older app versions keep working.

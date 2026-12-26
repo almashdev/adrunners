@@ -10,6 +10,12 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Finance: Overview counts slots that are not paid and overdue bills, with the amount.',
       'Each page says less at the top. The details are in the Guide.'
     ] },
+  { release: 'p2026-12-26-app-voice', date: '2026-12-26', summary: 'Say it instead of typing it, and advertisers open their slots with no signal in the app.',
+    items: [
+      'In the app, press Speak instead of typing under a long box, or Fill by voice on a long form. Read the words before you save. This needs the next version from the store.',
+      'Sales: an advertiser opens their slots again with no signal. A line says when they were loaded. Paying and private links wait for a signal.',
+      'Operations: a distributor has Directions on each route. It opens the maps of their phone.'
+    ] },
   { release: 'p2026-12-25-greetings', date: '2026-12-25', summary: 'Holiday greetings with a small code are ready, and switched off for now.',
     items: [
       'Once an Admin switches them on: on each holiday, advertisers who agreed to tips and offers get one email with a small code. Days of remembrance have the words only.',
