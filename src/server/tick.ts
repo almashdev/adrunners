@@ -14,7 +14,7 @@ import { sendDue } from './outbox';
 import { sendNotices } from './notices';
 import { sendDigests } from './digests';
 import { runDocumentJobs } from './documents';
-import { clearSignFiles } from './sign-doc';
+import { signDocs } from './sign-docs';
 import { siteData, siteDataChanged } from './site';
 import { sitemapUrls } from './sitemap';
 import { ownAddress, emailSite, setting } from '@/lib/site-types';
@@ -66,7 +66,9 @@ const jobs: Job[] = [
   { name: 'rewards', dailyAt: '08:10', run: () => rpc('rewards_job') },
   { name: 'disputes', dailyAt: '08:15', run: () => rpc('disputes_tick') },
   { name: 'social_plan', dailyAt: '10:00', run: () => rpc('social_job') },
-  { name: 'sign_doc_files', every: 60, run: () => clearSignFiles() },
+  { name: 'sign_copies', every: 1, run: () => signDocs.copies() },
+  { name: 'sign_files', every: 60, run: () => signDocs.clearFiles() },
+  { name: 'sign_check', dailyAt: '03:45', run: () => signDocs.check() },
   { name: 'documents', every: 1, run: async () => runDocumentJobs(setting(await siteData(), 'site_origin')) },
   { name: 'digest_morning', dailyAt: '07:40', run: (now) => sendDigests('morning', now) },
   { name: 'digest_eod', dailyAt: '17:40', weekdays: [1, 2, 3, 4, 5], run: (now) => sendDigests('eod', now) },

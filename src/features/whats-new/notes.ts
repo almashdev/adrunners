@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-sign-docs', date: '2026-12-26', summary: 'Documents to sign: up to 10 people sign one PDF.',
+    items: [
+      'Sales, Operations and Admins: add another signer before you send. Each person has an own link, own places and an own reminder.',
+      'Make a new one from it starts a new document from an earlier one, with the same places. The first one stays valid for its own period.',
+      'When you withdraw a document that somebody signed, write why. That person gets an email.',
+      'All your documents and links from before still work. Each signed PDF is where it was.'
+    ] },
   { release: 'p2026-12-25-greetings', date: '2026-12-25', summary: 'Holiday greetings with a small code are ready, and switched off for now.',
     items: [
       'Once an Admin switches them on: on each holiday, advertisers who agreed to tips and offers get one email with a small code. Days of remembrance have the words only.',

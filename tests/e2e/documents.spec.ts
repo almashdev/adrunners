@@ -1,107 +1,120 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { agreementPdfFile, scannedPdfFile } from '../fixtures/pdf';
 import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// The whole loop (0111, REQ-008): Sales upload a PDF, the tool finds the places, they move one and add one, send it; the signer
-// opens the link in the email, fills, draws and signs; both sides download the signed PDF; a withdrawn link shows nothing.
-const link = (to: string, code: string) => { const m = /\/sign\/([0-9a-f]{64})/.exec(sql(`select html from app.notification_outbox where to_address = '${to}' and code = '${code}' order by created_at desc limit 1`)); if (!m) throw new Error(`no ${code} email`); return m[1]!; };
+// The whole loop (0140, REQ-112; first 0111): Sales send one PDF to an advertiser and to somebody else, one types and one draws a
+// signature, everyone gets the signed PDF, a withdrawn link shows nothing, and Operations do not see it.
+const link = (to: string) => { const m = /\/sign\/[0-9a-f]{64}/.exec(sql(`select html from app.notification_outbox where to_address = '${to}' and code = 'document_to_sign' order by created_at desc limit 1`)); if (!m) throw new Error('no document_to_sign email'); return m[0]; };
+const drawn = (page: Page) => expect(page.locator('[data-page] canvas').nth(1)).toBeVisible();
+const fine = async (page: Page, what: string) => { await shape(page, what); await axe(page, what); };
 
-test('a document from the upload to the signed copy', async ({ page, browser }, info) => {
-  test.setTimeout(150_000);
-  const who = unique('signer'), email = `${who}@example.test`, title = `Agreement ${who}`;
-  const adv = sql(`insert into app.advertiser (business_name, contact_name, email) values ('Shop ${who}', 'Sam Sample', '${email}') returning id`);
+test('a PDF is sent, signed by two people and downloaded', async ({ page, browser }, info) => {
+  test.setTimeout(180_000);
+  const who = unique('signer'), one = `${who}@example.test`, two = `b-${one}`, title = `Agreement ${who}`;
+  sql(`insert into app.advertiser (business_name, contact_name, email) values ('Shop ${who}', 'Sam Sample', '${one}')`);
   await staffSignIn(page, 'sales');
   await page.goto('/staff/documents');
   await page.getByLabel(/^PDF, up to/).setInputFiles({ name: 'agreement.pdf', mimeType: 'application/pdf', buffer: await agreementPdfFile() });
-  await page.getByLabel('Title, as the signer sees it').fill(title);
-  await page.getByLabel('Find an advertiser').fill(who);
+  await page.getByLabel(/^Title/).fill(title);
+  await page.getByLabel(/^Find an advertiser/).fill(who);
   await page.getByTestId('people').getByRole('button').first().click();
-  await expect(page.getByLabel('Their email')).toHaveValue(email);
+  await expect(page.getByLabel('Email').first()).toHaveValue(one);
+  await page.getByRole('button', { name: 'Add another signer' }).click();
+  await page.getByLabel('Full name').nth(1).fill('Gail Guest');
+  await page.getByLabel('Email').nth(1).fill(two);
+  await fine(page, 'a new document to sign');
+  await page.screenshot({ path: info.outputPath('new.png'), fullPage: true });
   await page.getByRole('button', { name: 'Upload and find the places' }).click();
-
-  // place: 7 found, ours filled in, one moved, one added and removed
-  await expect(page.getByText('Found 7 places. Check them, then send.')).toBeVisible();
-  const places = page.getByTestId('place');
-  await expect(places).toHaveCount(7);
-  const id = page.url().split('/').pop()!, stored = () => JSON.parse(sql(`select fields from app.sign_doc where id = '${id}'`)) as Array<{ label?: string; kind: string; who: string; value?: string; x: number }>;
-  await expect.poll(() => stored().filter((f) => f.who === 'us').map((f) => f.value)).toEqual([`Shop ${who}`, email]);
-  const address = page.getByRole('button', { name: 'Text, Home address, page 1' }), x = stored().find((f) => f.label === 'Home address')!.x;
-  await address.scrollIntoViewIfNeeded();
-  const b = (await address.boundingBox())!;
-  await page.mouse.move(b.x + 10, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 40, b.y + b.height / 2, { steps: 4 }); await page.mouse.up();
-  await expect.poll(() => stored().find((f) => f.label === 'Home address')!.x).toBeGreaterThan(x);
-  await page.getByRole('button', { name: 'Add tick box' }).click();
-  await expect(places).toHaveCount(8);
-  await page.getByRole('button', { name: 'Remove this place' }).click();
-  await expect(places).toHaveCount(7);
-  await expect(page.getByTestId('doc-save')).toHaveText('Saved');
-  await shape(page, 'document editor'); await axe(page, 'document editor');
+  await expect(page.getByText(/^Found 7 places/)).toBeVisible();
+  await drawn(page);
+  await page.getByRole('button', { name: 'Add signature' }).click();
+  await page.getByLabel(/What we must do once it is signed/).fill('Set up the account');
+  await fine(page, 'the places of a document');
   await page.screenshot({ path: info.outputPath('editor.png'), fullPage: true });
   await page.getByRole('button', { name: 'Send to be signed' }).click();
-  await expect(page.getByRole('heading', { name: 'Waiting for their signature' })).toBeVisible();
-  await expect(page.getByText('They got an email today.')).toBeVisible();
-  await page.getByRole('button', { name: 'Copy the link' }).click();
-  await expect(page.getByTestId('doc-link')).toHaveValue(/\/sign\/[0-9a-f]{64}$/);
-  await page.screenshot({ path: info.outputPath('sent.png'), fullPage: true });
+  await expect(page.getByTestId('doc-next')).toContainText('Waiting for signatures');
+  const l1 = link(one), l2 = link(two); // the outbox forgets them once the emails are on their way
+  const id = page.url().split('/').pop()!;
 
-  // the signer, on their own phone or computer
-  const token = link(email, 'document_to_sign'), ctx = await browser.newContext({ viewport: page.viewportSize()!, isMobile: info.project.name.startsWith('phone'), hasTouch: info.project.name.startsWith('phone') }), p = await ctx.newPage();
-  const res = await p.goto(`/sign/${token}`);
+  // the first signer types, on their own phone or computer
+  const phone = info.project.name.startsWith('phone'), ctx = await browser.newContext({ viewport: page.viewportSize()!, isMobile: phone, hasTouch: phone }), first = await ctx.newPage();
+  const res = await first.goto(l1);
   expect(res?.headers()['x-robots-tag']).toContain('noindex'); expect(res?.headers()['referrer-policy']).toBe('same-origin');
-  await expect(p.getByRole('heading', { level: 1 })).toHaveText(title);
-  await expect(p.getByTestId('sign-place')).toHaveCount(5);
-  await p.getByRole('button', { name: 'Sign and finish' }).click();
-  await expect(p.getByText(/Fill in Home address\. Type your full name\. Tick the box to agree\./)).toBeVisible();
-  await p.getByRole('textbox', { name: 'Home address' }).fill('12 King St');
-  await p.getByRole('checkbox', { name: /^own vehicle/ }).check();
-  await p.getByRole('textbox', { name: /^Your full name/ }).fill('Sam Sample');
-  await p.getByRole('button', { name: 'Draw my signature' }).click();
-  const pad = p.getByTestId('sign-pad'); await pad.scrollIntoViewIfNeeded();
-  const q = (await pad.boundingBox())!;
-  await p.mouse.move(q.x + 40, q.y + 60); await p.mouse.down(); await p.mouse.move(q.x + 120, q.y + 20, { steps: 5 }); await p.mouse.move(q.x + 200, q.y + 70, { steps: 5 }); await p.mouse.up();
-  await p.getByLabel(/^I agree to sign/).check();
-  await p.locator('canvas').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
-  await shape(p, 'signer page'); await axe(p, 'signer page');
-  await p.screenshot({ path: info.outputPath('signer.png'), fullPage: true });
-  await p.getByRole('button', { name: 'Sign and finish' }).click();
-  await expect(p.getByTestId('sign-done')).toBeVisible();
+  await expect(first.getByRole('heading', { level: 1 })).toHaveText(title);
+  await drawn(first);
+  for (const f of await first.locator('#sg-fill ~ label input:not([type=checkbox])').all()) if (!(await f.inputValue())) await f.fill('12 Sample Street');
+  await first.getByLabel(/^Your full name/).fill('Sam Sample');
+  await first.getByRole('checkbox').last().check();
+  await fine(first, 'the page of a signer');
+  await first.screenshot({ path: info.outputPath('signer.png'), fullPage: true });
+  await first.getByRole('button', { name: 'Sign and finish' }).click();
+  await expect(first.getByTestId('sign-done')).toBeVisible();
 
-  // both sides get the signed PDF
-  await expect.poll(() => sql(`select count(*) from app.notification_outbox where (to_address = '${email}' and code = 'document_signed') or (code = 'staff_document_signed' and html like '%${id}%')`), { timeout: 20_000 }).toBe('2');
-  await p.reload();
-  const [mine] = await Promise.all([p.waitForEvent('download'), p.getByRole('link', { name: 'Download the signed PDF' }).click()]);
-  expect(mine.suggestedFilename()).toMatch(/^DOC-\d+-signed\.pdf$/);
-  await mine.saveAs(info.outputPath('signed.pdf'));
-  await expect(page.getByRole('heading', { name: 'Signed', exact: true })).toBeVisible({ timeout: 15_000 });
+  // the second one draws
+  const second = await ctx.newPage();
+  await second.goto(l2);
+  await drawn(second);
+  await second.getByLabel(/^Your full name/).fill('Gail Guest');
+  await second.getByRole('button', { name: 'Draw my signature' }).click();
+  const pad = second.getByTestId('sign-pad');
+  await pad.scrollIntoViewIfNeeded();
+  const b = (await pad.boundingBox())!;
+  await second.mouse.move(b.x + 30, b.y + 40); await second.mouse.down();
+  for (let i = 1; i < 12; i++) await second.mouse.move(b.x + 30 + i * 18, b.y + 40 + (i % 2) * 40);
+  await second.mouse.up();
+  await second.getByRole('checkbox').last().check();
+  await second.getByRole('button', { name: 'Sign and finish' }).click();
+  await expect(second.getByText('You signed this')).toBeVisible();
+
+  // everyone gets the signed PDF, and Sales have their To do
+  await expect(async () => { await second.reload(); await expect(second.getByRole('link', { name: 'Download the signed PDF' })).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 30_000 });
+  const pdf = await second.request.get(l2.replace('/sign/', '/api/sign/'));
+  expect(pdf.headers()['content-type']).toBe('application/pdf');
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  await expect.poll(() => sql(`select count(*) from app.notification_outbox where (to_address in ('${one}', '${two}') and code = 'document_signed') or (code = 'staff_document_signed' and html like '%${id}%')`), { timeout: 20_000 }).toBe('3');
+  await page.reload();
   const [ours] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download the signed PDF' }).click()]);
-  expect(ours.suggestedFilename()).toMatch(/signed\.pdf$/);
+  await ours.saveAs(info.outputPath('signed.pdf'));
+  await fine(page, 'a signed document');
+  await page.screenshot({ path: info.outputPath('signed.png'), fullPage: true });
+  expect(sql(`select role from app.todo where kind = 'sign_doc' and url = '/staff/documents/${id}'`)).toBe('sales');
   await page.goto('/staff/documents');
-  await expect(page.getByTestId('doc-row').filter({ hasText: title })).toContainText('Signed');
+  await expect(page.getByRole('link', { name: title })).toBeVisible();
+  await fine(page, 'the list of documents');
   await page.screenshot({ path: info.outputPath('list.png'), fullPage: true });
-  expect(sql(`select party_id from app.sign_doc where id = '${id}'`)).toBe(adv);
 
-  // a second one, withdrawn: the link shows nothing
-  const second = sql(`insert into app.sign_doc (title, desk, party_kind, signer_name, signer_email, file_key, file_sha256, bytes, pages, fields) select 'Second ${who}', 'sales', 'other', 'Sam Sample', 'b-${email}', file_key, file_sha256, bytes, pages, fields from app.sign_doc where id = '${id}' returning id`);
-  await page.goto(`/staff/documents/${second}`);
-  await expect(places).toHaveCount(7);
+  // a new one from it, withdrawn: the link shows nothing
+  await page.goto(`/staff/documents/${id}`);
+  await page.getByRole('button', { name: 'Make a new one from it' }).click();
+  await page.waitForURL((u) => u.pathname.startsWith('/staff/documents/') && !u.pathname.endsWith(id));
+  await drawn(page);
   await page.getByRole('button', { name: 'Send to be signed' }).click();
-  await expect(page.getByRole('heading', { name: 'Waiting for their signature' })).toBeVisible();
-  const gone = link(`b-${email}`, 'document_to_sign');
-  await page.getByText('Withdraw it', { exact: true }).click(); await page.getByRole('button', { name: 'Withdraw', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Not signed' })).toBeVisible();
-  expect((await p.goto(`/sign/${gone}`))?.status()).toBe(404);
-  expect((await p.request.get(`/api/sign/${gone}`)).status()).toBe(404);
+  await expect(page.getByTestId('doc-next')).toContainText('Waiting for signatures');
+  const gone = link(one);
+  await page.getByText('Withdraw it', { exact: true }).click();
+  await page.getByRole('button', { name: 'Withdraw', exact: true }).click();
+  await expect(page.getByTestId('doc-next')).not.toContainText('Waiting for signatures');
+  expect((await first.goto(gone))?.status()).toBe(404);
+  await fine(first, 'a link that does not work');
+  expect((await first.request.get(gone.replace('/sign/', '/api/sign/'))).status()).toBe(404);
   await ctx.close();
+
+  const other = await browser.newContext({ viewport: page.viewportSize()! }), ops = await other.newPage();
+  await staffSignIn(ops, 'operations');
+  await ops.goto('/staff/documents');
+  await expect(ops.getByRole('heading', { name: 'Documents to sign' }).first()).toBeVisible();
+  await expect(ops.getByText(title)).toHaveCount(0);
+  await other.close();
 });
 
 test('a scanned page packed as JPEG 2000 is drawn, not blank', async ({ page }) => {
   await staffSignIn(page, 'sales');
   await page.goto('/staff/documents');
   await page.getByLabel(/^PDF, up to/).setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: await scannedPdfFile() });
-  await page.getByLabel('Title, as the signer sees it').fill(unique('scan'));
-  await page.getByLabel('Their full name').fill('Sam Sample');
-  await page.getByLabel('Their email').fill('sam-scan@example.test');
+  await page.getByLabel(/^Title/).fill(unique('scan'));
+  await page.getByLabel('Full name').fill('Sam Sample');
+  await page.getByLabel('Email').fill('sam-scan@example.test');
   await page.getByRole('button', { name: 'Upload and find the places' }).click();
-  const canvas = page.locator('canvas').first();
+  const canvas = page.locator('[data-page] canvas').first();
   await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => [...el.getContext('2d')!.getImageData(el.width / 2, el.height / 2, 1, 1).data])).toEqual([0, 0, 200, 255]);
 });

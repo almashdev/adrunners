@@ -670,13 +670,18 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, this document still needs your signature:` }, rows([['Document', v.title], ['Number', v.number], ['Sign by', v.due_on]]), { button: { label: 'Read and sign', url: req(v, 'url') } }, { note: 'This link is private to you. Not the right person? Reply to this email.' }] })
   },
   document_signed: {
-    trigger: 'The signed copy of a document is ready: sent to the person who signed (0111)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
+    trigger: 'Everyone has signed and the signed PDF is ready: sent to each person who signed (0111)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
     build: (v) => ({ subject: `Signed: ${req(v, 'number')}, ${short(v.title)}`, preheader: 'Your signed copy is ready to download.', heading: 'Signed, thank you',
-      blocks: [{ p: `Hi ${first(v)}, your signed copy is ready. Its last page is the certificate: who signed, when and how.` }, rows([['Document', v.title], ['Number', v.number]]), { button: { label: 'Download the signed PDF', url: req(v, 'url') } },
+      blocks: [{ p: `Hi ${first(v)}, your signed copy is ready. Everyone has signed. The certificate at its end says who signed, when and how.` }, rows([['Document', v.title], ['Number', v.number]]), { button: { label: 'Download the signed PDF', url: req(v, 'url') } },
         { note: 'The link works for 60 days. Save the PDF with your papers.' }] })
   },
+  document_withdrawn: {
+    trigger: 'Staff withdraw a document that somebody had signed: sent to the people who signed (0140)', to: 'signer', category: 'transactional', sample: { ...DOC_SAMPLE, reason: 'The dates changed. A new one follows.' },
+    build: (v) => ({ subject: `Withdrawn: ${req(v, 'number')}, ${short(v.title)}`, preheader: 'You signed it, but it does not go ahead.', heading: 'This document does not go ahead',
+      blocks: [{ p: `Hi ${first(v)}, you signed this document, and we have withdrawn it before everyone signed. It does not bind you or us.` }, rows([['Document', v.title], ['Number', v.number], ['Why', v.reason]]), { note: 'You do not have to do anything. Questions? Reply to this email.' }] })
+  },
   staff_document_signed: {
-    trigger: 'The signed copy of a document is ready: sent to the staff member who made it (0111)', to: 'staff', category: 'staff', sample: { ...DOC_SAMPLE, url: 'https://adrunners.ca/staff/documents/sample' },
+    trigger: 'Everyone has signed and the signed PDF is ready: sent to the staff member who made it (0111)', to: 'staff', category: 'staff', sample: { ...DOC_SAMPLE, url: 'https://adrunners.ca/staff/documents/sample' },
     build: (v) => ({ subject: `Signed: ${req(v, 'number')}, ${short(v.title)}`, preheader: 'The signed PDF is on its page.', heading: 'A document is signed',
       blocks: [{ p: `Hi ${first(v)}, ${req(v, 'title')} (${req(v, 'number')}) is signed. The PDF and its certificate are on its page.` }, { button: { label: 'Open the document', url: req(v, 'url') } }] })
   }
