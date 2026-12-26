@@ -7,6 +7,12 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sales and Operations: a price more than 30 percent below the estimate, or below the price of the slot, needs an Admin.',
       'Admins: change the percent in Settings, under Pricing.'
     ] },
+  { release: 'p2026-12-26-in-words', date: '2026-12-26', summary: 'When a save is refused, the page says what to correct and keeps your words.',
+    items: [
+      'A form that is refused keeps what you typed. The reason stands beside it, such as an email that already belongs to somebody.',
+      'On a phone, the Speak and Chat buttons no longer cover the field or the Save button.',
+      'In the app, Live chat shows the newest message above the keyboard. This needs the next version from the store.'
+    ] },
   { release: 'p2026-12-26-suppliers', date: '2026-12-26', summary: 'New distributors start step by step, and supplier prices stand side by side.',
     items: [
       'A new distributor sees the one thing to do now, why and how long it takes. They get a reminder email after 1, 3 and 6 days. After the last one, Operations gets a To do to call.',

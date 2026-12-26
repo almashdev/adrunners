@@ -38,7 +38,7 @@ function Body({ d, run, start, reload }: { d: Data; run: string; start: string; 
           fields={[{ name: 'run_id', label: 'Run', kind: 'select', required: true, options: open.map((r) => ({ value: r.id, label: `${r.area}, ${day(r.run_date)}` })) }, ...ROUTE_FIELDS, { name: 'distributor_id', label: 'Offer it to (optional)', kind: 'select', options: personOptions(d.distributors) }]} />
       ) : <P quiet>No open run in the coming 60 days.</P>}
       <Rows rows={list} empty="No routes here." render={(r) => (
-        <Card onPress={() => go(`/staff/routes/${r.id}`)}>
+        <Card opens onPress={() => go(`/staff/routes/${r.id}`)}>
           <View style={{ gap: space.xs }}>
             <H2>{r.name}</H2><RouteBadges r={r} />
             <P quiet>{`${r.hood}, ${r.area}. ${(r.doors_done ?? r.doors_planned).toLocaleString('en-CA')} doors${r.doors_done ? '' : ' planned'}. ${dueLine(r)}`}</P>

@@ -6,7 +6,7 @@ import { storage } from '@/integrations/storage';
 import type { FnName } from '@/lib/db/types';
 import { SITE_DOMAIN } from '@/lib/domain';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
-import { DbFailure, Refusal, rpc } from './db';
+import { Refusal, rpc } from './db';
 import { readForm } from './request';
 
 /** A bug report, or one of its pictures ahead of it, from the website or the phone app (kit bug-report, REQ-112). Pictures are private,
@@ -26,10 +26,8 @@ export async function saveBugReport(req: Request, staffId: string): Promise<Resp
       try { return { ok: true, number: (await rpc<{ number: string }>('bug_report_create', { p_by: who.id, p: report })).number }; }
       catch (e) {
         const s = await storage(); await Promise.all(stored.map((p) => s?.delete(p).catch(() => undefined)));
-        if (e instanceof Refusal) return { ok: false, message: e.message };
         // an answer, not a fault: a report that waits must not be sent again and again
-        if (e instanceof DbFailure && e.code === '54000') return { ok: false, message: 'That is 20 bug reports today: an Admin will look at them first.' };
-        if (e instanceof DbFailure && e.code === '22023') return { ok: false, message: 'The report could not be read. Write it again in at least 30 characters.' };
+        if (e instanceof Refusal) return { ok: false, message: e.message };
         throw e;
       }
     },

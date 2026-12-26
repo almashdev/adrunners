@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Button, Card, Empty, Field, H1, Note, P, Screen, success, useTheme } from '../../ui';
+import { DateField } from '../../pick';
 import { space, type } from '../../theme';
 import { pickArtwork } from '../account/native';
 import type { RouteProps } from '../registry';
@@ -25,7 +26,7 @@ function Answer({ token, d, reload }: { token: string; d: PrintPage; reload: () 
     if (e) setBad(e); else { success(); setMore(false); reload(); }
   }
   async function pick(from: 'camera' | 'library') { setBad(null); try { const p = await pickArtwork(from); if (p) setPhoto(p); } catch (e) { setBad(e instanceof Error ? e.message : 'The photo could not be read.'); } }
-  const date = <Field label="Ready on (year-month-day)" value={f.ready_on} onChangeText={set('ready_on')} placeholder="2027-01-10" maxLength={10} keyboardType="numbers-and-punctuation" />;
+  const date = <DateField label="Ready on" value={f.ready_on} onChange={set('ready_on')} clear={false} />;
   const price = (
     <View style={{ gap: space.m }}>
       <Field label="Your price before tax, dollars" value={f.cost} onChangeText={set('cost')} keyboardType="decimal-pad" placeholder="850.00" />

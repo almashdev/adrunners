@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../../nav';
+import { Icon } from '../../../icons';
 import { Button, Empty, H2, Pressy, useTheme } from '../../../ui';
 import { radius, space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
@@ -51,11 +52,11 @@ function RunRow({ r }: { r: PlanRun }) {
   const edge = r.fill === 'full' ? c.ok : r.fill === 'filling' ? c.accent : r.fill === 'printing' || r.fill === 'out' ? c.warn : c.line;
   return (
     <Pressy role="link" label={`${r.area}, ${day(r.run_date)}, ${r.fill_word}, ${r.booked} of ${r.capacity} booked${words ? `, ${words}` : ''}`} onPress={() => go(`/staff/runs/${r.id}`)}>
-      <View style={{ borderWidth: 1, borderColor: edge, borderStyle: r.fill === 'skipped' ? 'dashed' : 'solid', backgroundColor: c.card, borderRadius: radius.outer, padding: space.m, gap: space.s }}>
+      <View style={{ borderWidth: 1, borderColor: edge, borderStyle: r.fill === 'skipped' ? 'dashed' : 'solid', backgroundColor: c.card, borderRadius: radius.outer, padding: space.m, flexDirection: 'row', alignItems: 'center', gap: space.s }}><View style={{ flex: 1, minWidth: 0, gap: space.s }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.s }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: '700', flexShrink: 1 }}>{r.area}, {day(r.run_date)}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{r.fill_word}</Text></View>
         {r.fill === 'skipped' ? null : <Fill booked={r.booked} capacity={r.capacity} />}
         {words ? <Text style={{ color: c.text, fontSize: type.small, fontWeight: '600' }}>{words}</Text> : null}
-      </View>
+      </View><Icon name="chevron-right" size={18} color={c.text2} /></View>
     </Pressy>
   );
 }
