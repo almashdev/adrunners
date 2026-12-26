@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Field, Note, P } from '../../../ui';
+import { Button, Field, Said, P } from '../../../ui';
 import { FilePicks } from '../../../FilePicks';
 import { uploads } from '../../../uploads';
 import { uploadFile } from './native';
@@ -24,7 +24,7 @@ export function AreaMap({ areaId, name, hasMap, label, onDone }: { areaId: strin
       <Field label="Caption" value={caption} onChangeText={setCaption} maxLength={120} placeholder={`Streets our ${name} runs cover`} />
       <FilePicks group={group} sender="areaMap" args={{ area_id: areaId, label: caption }} mb={15} most={1} check={mapProblem} camera={false} done="Map saved. It shows on the area page now." onDone={() => { setSaid(null); onDone(); }} />
       {hasMap ? <Button kind="quiet" title="Take off" busy={busy} onPress={remove} /> : null}
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <Said ok={said.ok}>{said.m}</Said> : null}
     </Panel>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P, Pressy, success, useTheme } from '../../../ui';
+import { Button, Note, Said, P, Pressy, success, useTheme } from '../../../ui';
 import { radius, space } from '../../../theme';
 import { Dots } from '../../Dots';
 import type { RouteProps } from '../../registry';
@@ -113,7 +113,7 @@ function RouteMap({ id, type, reload }: { id: string; type: string | null; reloa
       {type ? <FileButton label="Open the map" path={FILES.routeMap(id)} filename={`route-map.${type === 'application/pdf' ? 'pdf' : type === 'image/png' ? 'png' : 'jpg'}`} /> : null}
       <Button kind="quiet" title={type ? 'Replace the map' : 'Add a map (PNG, JPEG or PDF)'} busy={busy} onPress={up} />
       {type ? <Button kind="quiet" title="Take the map off" busy={busy} onPress={async () => { setBusy(true); done(await uploadFile('/staff/ops/route-map', { id, remove: '1' }, null, 'Map taken off.')); setBusy(false); }} /> : null}
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.message}</Note> : null}
+      {said ? <Said ok={said.ok}>{said.message}</Said> : null}
     </View>
   );
 }
