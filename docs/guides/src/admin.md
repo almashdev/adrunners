@@ -121,6 +121,19 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 3. Payment limits: Finance can record up to $5,000 per payment made another way and an Admin up to $20,000. Owners have no limit.
 4. The setting "Days a link to sign a document works" in Settings (14 when you start, 90 at most) sets how long the link in a **Documents to sign** email opens. You see every document there, for all desks. The steps are in the staff guide.
 
+## Holiday greetings {#greetings}
+> blurb: One email on each holiday, with a small code.
+
+Greetings start switched off. Keep them off until a STOP text to our line also reaches this list. Once they are on: on the day of a holiday, each advertiser who agreed to tips and offers gets one greeting by email, between 10 in the morning and 6 in the evening. It has a small code. On Remembrance Day and the National Day for Truth and Reconciliation it has the words only.
+
+1. Open **Promo codes**, then the tab **Holiday greetings**. The next holiday is at the top, with how many people the last one reached.
+2. **Change the gift** sets the percent off, the most it takes off and the days the code works. Tick or untick **Send a greeting on each holiday** and press **Save** to start or stop all of them.
+3. **Edit** beside a holiday changes its words, turns that one off, or moves its day by up to 7 days (Eid can move with the moon).
+
+- The code works once for each advertiser. It is never added to the bundle or repeat advertiser saving: the larger one counts.
+- Nobody gets one who unsubscribed, turned off **Offers and rewards**, owes us, disputes a payment or has an open incident.
+- Nothing goes out until our own web address and mailing address are set. Greetings use at most half of the day's email limit in Settings, so a larger list needs a higher limit.
+
 ## Publish updated terms {#terms}
 > blurb: One click for every advertiser or every staff member, logged.
 

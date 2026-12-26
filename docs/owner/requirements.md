@@ -363,3 +363,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: every Almash build can use the one mailing address he named (the address itself is not written here: this repository is public)
 - Rule: the address is a setting, never in the repository. It stands at the foot of every email to people outside the team. It turns no email on.
 - Done when: merged, deployed, and the setting is stored on the server.
+
+### REQ-132 A greeting on every holiday, with a small discount and points (platform REQ-132)
+- Status: in progress
+- Proof: db/migrations/0138_holiday_greetings.sql; src/server/greetings.ts; src/app/staff/promos/page.tsx; src/emails/catalogue.ts (advertiser_holiday_greeting)
+- Test: db/tests/99_zz_greetings.sql; tests/unit/emails.test.ts
+- Asked: Dec 25 2026 (owner)
+- Owner: "Send an email blast on every holiday that says Merry Christmas or Happy New Year, stuff like that, and offers them a small discount, as well as points on their profile." Then: "Implement that across all businesses and for all holidays."
+- Rule: on the day of each holiday every advertiser who agreed to marketing email gets one greeting in our own look, with one small capped code. Once a person and holiday, never late. Days of remembrance have the words only. No points here: there is no points ledger. Nothing goes out without our own web address and mailing address. Shipped switched off, until a STOP text to our line reaches this database.
+- Done when: merged, deployed, switched on, and Promo codes, Holiday greetings shows how many people the first one reached.
