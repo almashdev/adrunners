@@ -1,4 +1,4 @@
-# An agent always answers, and never promises money (0163, REQ-050, 2026-12-26)
+# An agent always answers, and never promises money (0161, REQ-050, 2026-12-26)
 
 An agent could end a conversation without an answer, or hand it to a person while the advertiser heard nothing. A refund, a credit or free days in other words ("we take care of the fee") were not stopped.
 
@@ -14,3 +14,5 @@ Now:
 Shared part: `@almash/kit` 0.104.0, `sql/agents-always-answer`. No guide page changes: the Agents page explains itself. The agents of this site stay off until an Admin switches them on.
 
 Test: `db/tests/99_zzzzz_agents_always.sql`.
+
+An agent that tells somebody a person will reply hands the work to that person, with a To do, whatever it calls the result (kit 0.104.4).
