@@ -6,11 +6,11 @@ import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day, when } from '../words';
 import { FILES } from './api';
-import { ActForm, Facts, FileButton, Line, OpsPage, Panel, StaffBadge } from './parts';
+import { ActButton, ActForm, Facts, FileButton, Line, OpsPage, Panel, StaffBadge } from './parts';
 import { DataCheckCard } from './StaffDataChecks';
 import { advertiserName, dollarsCents, NOTICE_TITLE } from './util';
 
-interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; created_at: string;
+interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; person_only?: boolean; created_at: string;
   bookings: Array<{ id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number | null; tax_cents: number | null; paid_cents: number }>;
   notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string }>; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null;
   checks: Array<{ code: string; level: string; title: string }>; data_checks?: unknown; terms: Array<{ version: number; at: string }> }
@@ -22,11 +22,17 @@ export function StaffAdvertiser({ params }: RouteProps) {
     <OpsPage path={`/staff/advertisers/${id}`} title="Advertiser" load={() => staffApi.read<Adv>('advertiser', { id })}>
       {(a, reload, me) => (
         <Columns gap={space.m}>
-          <Note kind="warn">You are viewing this account as the advertiser sees it. Nothing here can be changed, and this view is logged.</Note>
+          <Note kind="warn">You are viewing this account as the advertiser sees it. Their own page cannot be changed from here, and this view is logged.</Note>
           <Panel title={advertiserName({ business_name: a.business_name, contact_name: a.name, email: a.email })}>
             <Facts rows={[['Name', a.name], ['Email', a.email], ['Phone', a.phone], ['Postal code', a.postal_code], ['Account', a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'], ['Since', when(a.created_at)]]} />
           </Panel>
           <DataCheckCard issues={a.data_checks} subject="advertiser" id={a.id} canRemind={!!a.email && !a.blocked} reload={reload} />
+          {me.role !== 'finance' && !a.blocked ? (
+            <Panel title="Who writes to them">
+              <P>{a.person_only ? 'Only a person writes to them.' : 'Reminders go out by themselves.'}</P>
+              <P quiet>People marked so get no reminder, digest, greeting or automatic text, and no agent writes to them. Sales gets a To do instead. Receipts, quotes, proofs and sign-in links still go.</P>
+              <ActButton label={a.person_only ? 'Send reminders again' : 'Only a person writes to them'} name="advertiser_person" p={{ id: a.id, on: a.person_only ? 'false' : 'true' }} onDone={reload} />
+            </Panel>) : null}
           <Panel title="Slot requests">
             {a.bookings.length === 0 ? <P quiet>No slot requests.</P> : a.bookings.map((b) => (
               <Row key={b.id} title={[b.number, b.area, b.run_date ? day(b.run_date) : null].filter(Boolean).join(', ')} badge={<StaffBadge status={b.status} />} onPress={() => go(`/staff/bookings/${b.id}`)}

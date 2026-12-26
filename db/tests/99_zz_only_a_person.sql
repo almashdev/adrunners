@@ -1,0 +1,20 @@
+-- 0156: nothing automatic reaches an advertiser marked "only a person writes to them".
+select test.suite('99_zz_only_a_person');
+delete from app.notification_outbox;
+insert into app.staff (id, email, name, role, owner, active) values ('00000000-0000-4000-8000-00000000156a', 'person.sam@example.test', 'Sam Person', 'sales', false, true), ('00000000-0000-4000-8000-00000000156b', 'person.fin@example.test', 'Fin Person', 'finance', false, true);
+insert into app.advertiser (id, email, contact_name, business_name, phone) values ('00000000-0000-4000-8000-00000000156c', 'only@example.test', 'Oona Only', 'Only Bakery', '416-555-0156');
+select test.throws('Finance does not set it', $$select app.door('00000000-0000-4000-8000-00000000156b', 'aal2', 'staff_do', 'advertiser_person', '{"id": "00000000-0000-4000-8000-00000000156c", "on": true}')$$, null);
+select app.door('00000000-0000-4000-8000-00000000156a', 'aal2', 'staff_do', 'advertiser_person', '{"id": "00000000-0000-4000-8000-00000000156c", "on": true}');
+select test.ok('Sales sets it and the page says so', (app.door('00000000-0000-4000-8000-00000000156a', 'aal2', 'staff_read', 'advertiser', '{"id": "00000000-0000-4000-8000-00000000156c"}') ->> 'person_only')::boolean);
+select app.email_queue('Only@example.test', c, 'Your quote ends soon', '<p>x</p>', 'x', 'transactional') from unnest(array['advertiser_quote_reminder', 'advertiser_run_done', 'account_sign_in_link', 'advertiser_payment_received', 'advertiser_quote_ready']) c;
+select app.email_queue('only@example.test', 'advertiser_holiday_greeting', 'Hello', '<p>x</p>', 'x', 'marketing', 'https://u.example.test');
+select test.eq('only answers to what they did go out', (select string_agg(code, ',' order by code) from app.notification_outbox where status = 'queued'), 'account_sign_in_link,advertiser_payment_received,advertiser_quote_ready');
+select test.eq('a person gets the reminder as a To do, once', (select string_agg(role || ': ' || title, '; ') from app.todo where kind = 'write_yourself' and done_at is null), 'sales: Write to Only Bakery yourself: Your quote ends soon');
+insert into app.text_outbox (thread_id, to_phone, body, kind) values (app.phone_thread_for('+14165550156'), '+14165550156', 'x', 'transactional');
+insert into app.text_outbox (thread_id, to_phone, body, kind, sent_by) values (app.phone_thread_for('+14165550156'), '+14165550156', 'y', 'reply', '00000000-0000-4000-8000-00000000156a');
+select test.eq('an automatic text is dropped, a colleague''s goes', (select string_agg(body || ' ' || status, ',' order by body) from app.text_outbox where to_phone = '+14165550156'), 'x dropped,y queued');
+select test.throws('an agent does not write to them', $$select app._agent_email_ok('only@example.test')$$, 'Only a person writes');
+select app.door('00000000-0000-4000-8000-00000000156a', 'aal2', 'staff_do', 'advertiser_person', '{"id": "00000000-0000-4000-8000-00000000156c", "on": false}');
+select app.email_queue('only@example.test', 'advertiser_quote_reminder', 'S', '<p>x</p>', 'x', 'transactional');
+select test.eq('switched off, reminders go again', (select count(*)::integer from app.notification_outbox where code = 'advertiser_quote_reminder' and status = 'queued'), 1);
+delete from app.notification_outbox;

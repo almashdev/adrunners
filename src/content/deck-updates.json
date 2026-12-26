@@ -10,7 +10,7 @@
       "An email that names a day is not sent after that day. Automatic texts keep the night quiet.",
       "A scheduled job that could not send tells the Admins at once, with the reason.",
       "A signed-in advertiser no longer types their name, business, email and phone again, on the website and in the app.",
-      "Change record: docs/changes/0155_nothing_waits_in_silence.md."
+      "An advertiser can be marked so that only a person writes to them. Reminders stop and Sales gets a To do instead."
     ]
   },
   {
