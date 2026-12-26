@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useActionState, useEffect, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { answerProof, applyPromo, askChange, startPayment, type PayState } from '@/server/actions/pay'
+import { answerProof, applyPromo, askChange, payBalance, startPayment, type PayState } from '@/server/actions/pay'
 
 const start: PayState = { ok: true, message: '' }
 const button = 'inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-dark px-6 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-60'
@@ -38,6 +38,26 @@ export function PayQuote({ token, total, termsVersion, terms, savedCard }: { tok
       </div>
       <Said s={s} />
     </form>
+  )
+}
+
+/** The Pay button of one open amount on a booked slot: the server works the amount out again, then opens the pay page. */
+export function PayBalance({ token, label, name }: { token: string; label: string; name: string }) {
+  const [s, run, pending] = useActionState(payBalance, start)
+  const router = useRouter()
+  useEffect(() => { if (s.ok && s.go) router.push(s.go) }, [s, router])
+  return (
+    <form action={run} className="w-full sm:w-auto"><input type="hidden" name="token" value={token} />
+      <button type="submit" disabled={pending} aria-label={name} className={`${button} w-full sm:w-auto`}>{pending ? 'Opening the payment' : label}</button><Said s={s} /></form>
+  )
+}
+
+/** One tap for a new price when the old quote can no longer be paid. */
+export function AskFreshQuote({ token }: { token: string }) {
+  const [s, run, pending] = useActionState(askChange, start)
+  return (
+    <form action={run} className="mt-3" data-testid="fresh-quote"><input type="hidden" name="token" value={token} /><input type="hidden" name="kind" value="new_quote" />
+      <button type="submit" disabled={pending} className={button}>{pending ? 'Sending' : 'Ask for a fresh quote'}</button><Said s={s} /></form>
   )
 }
 

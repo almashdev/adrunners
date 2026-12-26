@@ -7,7 +7,7 @@ import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
 import { DeliveryProof } from './DeliveryProof';
-import { FileButton, ProofAnswer } from './parts';
+import { FileButton, ProofAnswer, StillToPay } from './parts';
 import { RequestForm } from './forms';
 import { ResultsSection } from '../results/ResultsSection';
 import { untilWords } from '../results/WaitlistScreen';
@@ -103,6 +103,13 @@ function ChangeForm({ token, runs, paid, refund, onDone }: { token: string; runs
   );
 }
 
+/** One tap for a new price when the old quote can no longer be paid. */
+function AskFreshQuote({ token, onDone }: { token: string; onDone: () => void }) {
+  const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  async function ask() { setBusy(true); const r = await acct.change(token, { kind: 'new_quote', run_id: null, note: '' }); setBusy(false); setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error }); if (r.ok) { success(); onDone(); } }
+  return <View style={{ gap: space.s }}><Says said={said} /><Button title="Ask for a fresh quote" onPress={ask} busy={busy} /></View>;
+}
+
 /** Leave a tip on a delivered run: one of the choices or a typed amount, then the pay screen. */
 function TipForm({ token, tip }: { token: string; tip: TipOffer }) {
   const opts = tip.options.map((o) => ({ id: `${o.percent_bp}:${o.cents}`, label: `${o.percent_bp / 100}% ${money(o.cents)}` }));
@@ -134,18 +141,21 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
   const open = !['cancelled', 'delivered'].includes(r.status);
   const waiting = r.changes.some((x) => x.status === 'waiting');
   const quoteOpen = r.quote_open;
+  const balance = r.owed?.find((o) => o.kind === 'balance');
+  const asked = !r.paid_at && ['requested', 'quoted'].includes(r.status);   // booked by hand: the rest may have come another way
   const total = money(r.balance_cents);
-  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', statusWords(r)], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
+  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', statusWords(r, !!balance)], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
     ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? money(r.estimate_cents) : null], r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', ARTWORK_WORDS[r.artwork_status] ?? r.artwork_status],
     [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? longDate(r.artwork_due) : null], ['Proof', (r.own_prints || r.artwork_status === 'missing') && r.proof_status === 'none' ? null : PROOF_WORDS[r.proof_status] ?? r.proof_status]];
   return (
     <Page reload={m.load} busy={m.busy}>
       <H1>{sent ? 'Your request is in' : `Request ${r.number}`}</H1>
       {sent ? <Note kind="ok">Thanks. {r.reply_promise} We also sent this page to your email.</Note> : null}
+      {balance ? <StillToPay rows={[balance]} onDone={m.load} /> : null}
       <Columns>
       <Section><View>{rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}</View></Section>
       {r.quote_cents ? (
-        <Section title={r.paid_at ? 'Your receipt' : 'Your quote'}>
+        <Section title={balance ? 'Your price' : r.paid_at ? 'Your receipt' : 'Your quote'}>
           <View>
           {r.base_cents && r.base_cents !== r.quote_cents ? <KV k="Slot price" v={money(r.base_cents)} /> : null}
           {r.bundle_cents > 0 ? <KV k="Bundle saving" v={`-${money(r.bundle_cents)}`} /> : null}
@@ -153,18 +163,20 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {r.reward_cents > 0 ? <KV k="Repeat advertiser saving" v={`-${money(r.reward_cents)}`} /> : null}
           {r.promo_cents > 0 ? <KV k={`Code ${r.promo_code}`} v={`-${money(r.promo_cents)}`} /> : null}
           <KV k="Price" v={money(r.quote_cents)} /><KV k="HST" v={money(r.tax_cents ?? 0)} /><KV k="Total" v={money(r.total_cents ?? 0)} strong />
-          {r.paid_at ? <KV k="Paid" v={dayOf(r.paid_at)} /> : r.quote_expires_at ? <KV k="Pay by" v={dayOf(r.quote_expires_at)} /> : null}
-          {!r.paid_at && r.paid_cents > 0 ? <><KV k="Paid so far" v={money(r.paid_cents)} /><KV k="Left to pay" v={money(r.balance_cents)} strong /></> : null}
+          {r.paid_at ? <KV k="Paid" v={dayOf(r.paid_at)} /> : r.quote_expires_at && r.status === 'quoted' ? <KV k="Pay by" v={dayOf(r.quote_expires_at)} /> : null}
+          {(balance || asked) && r.paid_cents > 0 ? <><KV k="Paid so far" v={money(r.paid_cents)} /><KV k="Left to pay" v={money(r.balance_cents)} strong /></> : null}
           {r.refunded_cents > 0 ? <KV k="Refunded" v={money(r.refunded_cents)} /> : null}
+          {r.credit_cents ? <KV k="Coming back to you" v={money(r.credit_cents)} /> : null}
           </View>
+          {r.credit_cents ? <P quiet>Your price came down after you paid. A person checks the refund, then it goes back the way you paid.</P> : null}
+          {r.price_changes?.map((x) => <P key={x.at} quiet>{`${dayOf(x.at)}: ${x.reason ?? ''}. The total went from ${money(x.from_cents)} to ${money(x.to_cents)}.`}</P>)}
           {r.quote_note && !r.paid_at ? <P>{r.quote_note}</P> : null}
           {r.promo_problem ? <Note kind="bad">Your code {r.promo_code}: {r.promo_problem} Take it off to pay the new total.</Note> : null}
           {quoteOpen && r.promo_code && r.reward_cents > 0 && r.promo_cents === 0 ? <P quiet>{`Your repeat advertiser saving takes off as much as the code ${r.promo_code} or more, so the code is not used here.`}</P> : null}
-          {quoteOpen ? <PromoForm token={token} code={r.promo_code} onDone={m.load} /> : null}
+          {quoteOpen && !r.stop ? <PromoForm token={token} code={r.promo_code} onDone={m.load} /> : null}
           {r.terms_signed && r.paid_at ? <P quiet>You signed the advertising terms. The signed copy is under Documents in your account.</P> : null}
           {r.told ? <Note kind={r.told.waiting ? 'ok' : 'warn'}>{r.told.message}</Note> : null}
-          {!r.paid_at && r.paid_cents > 0 && r.balance_cents === 0 ? <Note kind="ok">We have your payment. A person on our team confirms your slot and writes to you.</Note> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} />
-            : ['requested', 'quoted'].includes(r.status) && !r.paid_at ? <P quiet>This quote passed its pay-by date. Reply to the quote email and we send a fresh one.</P> : null}
+          {asked && r.paid_cents > 0 && r.balance_cents === 0 ? <Note kind="ok">We have your payment. A person on our team confirms your slot and writes to you.</Note> : r.stop ? <><Note kind="warn">{r.stop.text}</Note>{r.stop.ask ? <AskFreshQuote token={token} onDone={m.load} /> : null}</> : quoteOpen || (r.status === 'quoted' && !r.paid_at && r.balance_cents > 0 && r.paid_cents > 0) ? <PayQuote token={token} total={total} r={r} onPaid={m.load} /> : null}
           <FileButton title={r.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'} path={`/my-request/${token}/receipt`} filename={`${r.number}.pdf`} signedIn={false} />
         </Section>) : null}
       {r.tip ? <TipForm token={token} tip={r.tip} /> : null}
@@ -252,20 +264,20 @@ export function PayScreen({ params }: RouteProps) {
     ['Price', d.quote_cents ? money(d.quote_cents) : null], ['HST', d.tax_cents ? money(d.tax_cents) : null], ['Already paid', d.paid_before_cents ? `-${money(d.paid_before_cents)}` : null], [d.tip ? 'Your tip' : d.paid_before_cents ? 'Left to pay' : 'Total', total]];
   return (
     <Page reload={v.load} busy={v.busy}>
-      <H1>{d.tip ? (d.mode === 'paid' ? 'Thank you' : 'Leave your tip') : d.mode === 'paid' ? 'You are booked' : d.mode === 'held' ? 'We have your payment' : 'Pay for your slot'}</H1>
+      <H1>{d.tip ? (d.mode === 'paid' ? 'Thank you' : 'Leave your tip') : d.mode === 'paid' ? (d.extra ? 'Thank you' : 'You are booked') : d.mode === 'held' ? 'We have your payment' : d.extra ? 'Pay what is left' : 'Pay for your slot'}</H1>
       <Columns>
       <Section><View>{rows.map(([k, x]) => <KV key={k} k={k} v={x} strong={x === total} />)}</View></Section>
       {d.mode === 'paid' ? (
-        <Section><Note kind="ok">{d.tip ? `Your tip of ${total} is paid.` : `Paid: ${total}. Slot ${d.number} is booked on the run.`}</Note><P>{d.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : d.own_prints ? 'Your receipt is on its way by email. Next, send us your printed pieces.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
+        <Section><Note kind="ok">{d.extra ? `Slot ${d.number} is paid.${d.paid_up ? ' Nothing is left to pay.' : ''}` : d.tip ? `Your tip of ${total} is paid.` : `Paid: ${total}. Slot ${d.number} is booked on the run.`}</Note><P>{d.extra ? 'Your receipt is on its way by email.' : d.tip ? 'It goes to the people who worked on your run. Your receipt is on its way by email.' : d.own_prints ? 'Your receipt is on its way by email. Next, send us your printed pieces.' : 'Your receipt is on its way by email. Next, upload your artwork and approve the proof.'}</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
       ) : d.mode === 'held' ? (
-        <Section><P>Your payment of {total} came in after this link closed, so the slot is not booked yet. Your money is safe. A person books your slot or sends the money back, and writes to you either way.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
+        <Section><P>Your payment of {total} came in after this link closed, so {d.extra ? 'it is not counted yet' : 'the slot is not booked yet'}. Your money is safe. A person {d.extra ? 'counts it' : 'books your slot'} or sends the money back, and writes to you either way.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} /></Section>
       ) : d.mode === 'closed' ? (
         <Section><P>This payment link is no longer open. Start again from your request.</P><Button title="Open your request" onPress={() => go(`/my-request/${d.token}`)} />{tell}</Section>
       ) : (
         <Section title={d.mode === 'etransfer' ? 'Interac e-Transfer' : 'Card'}>
           {d.mode === 'card' ? <><P quiet>Your card details open in our payment provider's secure form when you press the button.</P><Says said={said} /><Button title={`Pay ${total}`} onPress={pay} busy={busy} /></>
             : d.mode === 'etransfer' && d.etransfer ? (<>
-              <Note kind="warn">Card payments are paused for a short while. {d.tip ? 'Send your tip' : 'Pay for your slot'} by Interac e-Transfer instead.</Note>
+              <Note kind="warn">Card payments are paused for a short while. {d.tip ? 'Send your tip' : d.extra ? 'Pay what is left' : 'Pay for your slot'} by Interac e-Transfer instead.</Note>
               {d.etransfer.steps ? d.etransfer.steps.map((s, i) => <P key={s}>{`${i + 1}. ${s}`}</P>) : <P>Write to {d.etransfer.email} with {d.etransfer.reference} and we will send you a way to pay. Nothing has been charged.</P>}
               {tell}
             </>) : <Note kind="bad">The card form could not be shown. Pull down to reload in a moment.</Note>}

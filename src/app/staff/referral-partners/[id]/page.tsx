@@ -14,7 +14,7 @@ import { door, requireStaff } from '@/server/staff'
 interface Partner { id: string; kind: keyof typeof PARTNER_KINDS; status: string; business_name: string; contact_name: string | null; email: string | null; phone: string | null; city: string | null
   payout_method: string; payout_email: string | null; rate_kind: 'flat' | 'percent'; flat_cents: number; rate_bp: number; code: string; source: string; signup_note: string | null; staff_note: string | null
   link: string | null; rate_text: string; has_link: boolean; created_at: string; decided_at: string | null; decided_by_name: string | null }
-interface Earning { id: string; kind: 'earning' | 'clawback'; status: string; base_cents: number; amount_cents: number; reason: string | null; earned_at: string | null; payout_id: string | null; taken_back: boolean
+interface Earning { id: string; kind: 'earning' | 'clawback' | 'top_up'; status: string; base_cents: number; amount_cents: number; reason: string | null; earned_at: string | null; payout_id: string | null; taken_back: boolean
   created_at: string; booking_id: string; number: string; booking_status: string; advertiser: string | null }
 interface Payout { id: string; status: string; amount_cents: number; method: string | null; reference: string | null; paid_on: string | null; created_at: string; note: string | null; fees: number }
 interface View { partner: Partner; earnings: Earning[]; slots_no_fee: Array<{ booking_id: string; number: string; status: string; created_at: string }>; payouts: Payout[] }
@@ -55,7 +55,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
                 {v.earnings.map((e) => (
                   <tr key={e.id} data-testid="fee-row" className="border-t border-border">
                     <td className={td}><Link className="underline" href={`/staff/bookings/${e.booking_id}`}>{e.number}</Link><span className="block text-xs text-mid">{e.advertiser}</span></td>
-                    <td className={td}>{dollarsCents(e.amount_cents)}<span className="block text-xs text-mid">{e.kind === 'clawback' ? 'Taken back' : `on ${dollarsCents(e.base_cents)}`}</span></td>
+                    <td className={td}>{dollarsCents(e.amount_cents)}<span className="block text-xs text-mid">{e.kind === 'clawback' ? 'Taken back' : e.kind === 'top_up' ? 'Added' : `on ${dollarsCents(e.base_cents)}`}</span></td>
                     <td className={td}>{FEE[e.status] ?? e.status}{e.payout_id && e.status === 'approved' ? ' (in the prepared payout)' : ''}{e.taken_back ? ' (taken back)' : ''}{e.reason ? <span className="block text-xs text-mid">{e.reason}</span> : null}</td>
                     <td className={td}>
                       {money && e.status === 'pending_approval' && <Act action="referral_earning_act" hidden={{ id: e.id, what: 'approve' }} label="Approve" quiet />}

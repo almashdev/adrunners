@@ -7,9 +7,7 @@ create function pg_temp.me(w text, p jsonb default '{}', who text default 'a1') 
   select app.door(('00000000-0000-0000-0000-0000000086' || who)::uuid, 'aal2', case when w = 'my_page' then 'staff_read' else 'staff_do' end, w, p) $$;
 create function pg_temp.adm(w text, p jsonb default '{}') returns jsonb language sql as $$
   select app.door('00000000-0000-0000-0000-0000000086b1', 'aal2', case when w = 'staff_pages' then 'admin_read' else 'admin_do' end, w, p) $$;
--- never on the 15th: the planner has its own run of the area on that day
-insert into app.run (area_id, run_date, capacity) select id, current_date + 51 + (extract(day from current_date + 51) = 15)::integer, 2 from app.area where slug = 'oakville' on conflict do nothing;
-create temp table rn as select r.id from app.run r join app.area a on a.id = r.area_id where a.slug = 'oakville' and r.run_date = current_date + 51 + (extract(day from current_date + 51) = 15)::integer;
+create temp table rn as with i as (insert into app.run (area_id, run_date, capacity) select a.id, (select min(d)::date from generate_series(current_date + 51, current_date + 90, '1 day') d where not exists (select 1 from app.run r where r.area_id = a.id and r.run_date = d::date)), 2 from app.area a where a.slug = 'oakville' returning id) select id from i;
 
 -- who has a page
 select test.throws('Operations has no page', $$select pg_temp.me('my_page', '{}', 'c1')$$, 'comes with the Sales role');

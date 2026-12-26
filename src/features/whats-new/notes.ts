@@ -10,6 +10,14 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Finance: Overview counts slots that are not paid and overdue bills, with the amount.',
       'Each page says less at the top. The details are in the Guide.'
     ] },
+  { release: 'p2026-12-25-still-to-pay', date: '2026-12-25', summary: 'Change the price of a booked slot, and advertisers see all they still owe in one list.',
+    items: [
+      'On a booked slot, Quote and payment has Change the price. A higher price asks for the difference. A lower price prepares one refund for an Admin.',
+      'The Admin who changed a price does not approve its refund: another Admin does. In the phone app, update it first.',
+      'Book the slot asks about the rest when only a part is on record. Leave the box empty when it came another way.',
+      'Tell the customer by email can be switched off for one change. Price history shows it as not emailed, and Email it now sends it later.',
+      'Advertisers have Still to pay at the top of their account, and one tap to ask for a fresh quote when the old one ended. Send a new quote to answer it.'
+    ] },
   { release: 'p2026-12-25-run-start', date: '2026-12-25', summary: 'See whether a run is Good to go, and hear about it before the day when it is not.',
     items: [
       'Operations: a run says Good to go or Not yet, with a button for each thing that is missing. It does not go out until the list is done, or you tick Send it out anyway.',

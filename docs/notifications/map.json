@@ -44,6 +44,7 @@
   "advertiser_tip_received": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_payment_received": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_balance_overdue": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
+  "advertiser_price_changed": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_terms_signed": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_change_request_received": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_change_request_approved": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
