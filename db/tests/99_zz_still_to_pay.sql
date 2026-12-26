@@ -391,8 +391,10 @@ select pg_temp.price('t2', '600');
 select test.eq('the first price change of an older slot counts it too', pg_temp.owed('t2') || ' ' || pg_temp.held('t2'), 'balance 11300 0');
 select pg_temp.mk('t3'), pg_temp.quote('t3', '400'), pg_temp.d('ow_fin', 'payment_manual', jsonb_build_object('id', test.id('book:t3'), 'amount', '200', 'method', 'cash'));
 select pg_temp.back('t3', '150', null);
+select test.throws('a refund that is not finished comes before the tick', $$select pg_temp.mv('t3', 'booked', '{"rest_owed":"true"}')$$, 'not finished');
+select app.refund_result(jsonb_build_object('id', (select id from app.refund_ask where booking_id = test.id('book:t3')), 'ok', false, 'error', 'no'));
 select pg_temp.mv('t3', 'booked', '{"rest_owed":"true"}');
-select test.eq('money on its way back is not counted by the tick', pg_temp.owed('t3'), 'balance 40200');
+select test.eq('it did not go: only the rest is still to be paid', pg_temp.owed('t3'), 'balance 25200');
 
 -- 13. held money and the refund of a lower price on the same payment
 select pg_temp.mk('p1'), pg_temp.quote('p1', '100'), pg_temp.settle(pg_temp.pay('p1', 'ow-p11'), 'int_p1'), pg_temp.price('p1', '500');
@@ -417,7 +419,7 @@ select test.eq('while held money is on its way back, a lower price still gives i
 
 -- 14. the invoice of a slot booked by hand with a part on record
 select test.eq('it names no balance', (select (x ->> 'status') || ' ' || (x ->> 'paid_cents') || ' ' || coalesce(x ->> 'balance_cents', 'none') from app.receipt_for(null, pg_temp.tok('chq')) x), 'due 15000 none');
-select test.eq('with the tick it does', (select x ->> 'balance_cents' from app.receipt_for(null, pg_temp.tok('t3')) x), '40200');
+select test.eq('with the tick it does', (select x ->> 'balance_cents' from app.receipt_for(null, pg_temp.tok('t3')) x), '25200');
 
 -- 15. a price refund that failed and went through after all
 select pg_temp.mk('l1'), pg_temp.quote('l1', '400'), pg_temp.settle(pg_temp.pay('l1', 'ow-l11'), 'int_l1'), pg_temp.price('l1', '300'), pg_temp.approve('l1');

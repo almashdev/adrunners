@@ -395,13 +395,16 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
 
 -- ---------------------------------------------------------------- paying a balance
 -- Booked by staff with a part paid on record: the rest came another way, unless they tick that it is still to be paid.
--- What was given back, or is asked back, is not counted.
+-- What was given back is not counted. A refund that is not finished yet comes first: its answer decides what is still to be paid.
 select pg_temp.patch_fn('app.booking_move(jsonb)'::regprocedure, $o$declare v_number text;
 begin$o$, $n$declare b app.slot_booking; v_number text; v_in bigint;
 begin
   select * into b from app.slot_booking where id = (p ->> 'id')::uuid for update;
   if p ->> 'to' = 'booked' and p ->> 'rest_owed' = 'true' and b.status in ('requested', 'quoted') and b.paid_at is null and b.quote_cents is not null then
-    v_in := greatest(0, app.booking_net_cents(b.id) - coalesce((select sum(amount_cents) from app.refund_ask where booking_id = b.id and status in ('waiting', 'approved')), 0));
+    if exists (select 1 from app.refund_ask where booking_id = b.id and status in ('waiting', 'approved')) then
+      raise exception 'A refund on this slot is not finished. Finish or decline it first, then book the slot with the rest still to be paid.' using errcode = 'P0001';
+    end if;
+    v_in := app.booking_net_cents(b.id);
     if v_in >= b.quote_cents + coalesce(b.tax_cents, 0) then v_in := null; end if;
   end if;$n$);
 select pg_temp.patch_fn('app.booking_move(jsonb)'::regprocedure, $o$set status = p ->> 'to' where$o$, $n$set status = p ->> 'to', settled_cents = coalesce(settled_cents, v_in),
