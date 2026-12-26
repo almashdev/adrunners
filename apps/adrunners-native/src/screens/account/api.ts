@@ -13,7 +13,9 @@ export interface AccountFile { id: string; label: string | null; content_type: s
 export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null;
   estimate_cents: number | null; artwork_status: string; own_prints: boolean; token: string; files: AccountFile[]; quote_cents: number | null; tax_cents: number | null; total_cents: number | null;
   quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number }
-export interface AccountView { id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[];
+/** One open amount (REQ-112), in the server's words. `how` stands in place of the Pay button. */
+export interface Owed { key: string; token: string; kind: 'quote' | 'rest' | 'balance'; title: string; note?: string; cents: number; dueOn: string | null; overdue: boolean; how: string | null }
+export interface AccountView { owed?: Owed[]; id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[];
   notices: Array<{ code: string; at: string; number: string | null; title: string }>; saved_card: { brand: string | null; last4: string | null } | null;
   documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>; reward_lines?: string[]; max_mb: number; support_email: string }
 
@@ -28,7 +30,7 @@ export interface Estimate { printPrice: number; distPrice: number; bundleDiscoun
 export interface TipOffer { title: string; body: string; options: Array<{ percent_bp: number; cents: number }> }
 /** An e-Transfer they told us about: the words to show, and whether we are still looking for it. */
 export interface Told { waiting: boolean; message: string }
-export interface MyRequest { told: Told | null; tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
+export interface MyRequest { owed?: Owed[]; stop?: { text: string; ask: boolean } | null; credit_cents?: number; price_changes?: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>; told: Told | null; tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
   artwork_status: string; own_prints: boolean; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
@@ -37,7 +39,7 @@ export interface MyRequest { told: Told | null; tip?: TipOffer | null; id: strin
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
 export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
-export interface PayView { plan?: boolean; own_prints?: boolean; title?: string; tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
+export interface PayView { extra?: boolean; paid_up?: boolean; plan?: boolean; own_prints?: boolean; title?: string; tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
   mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null; tell: boolean; told: Told | null }
 export interface ReviewView { number: string; area: string | null; run_date: string | null; delivered: boolean; rating: number | null; body: string | null; public_url: string | null }
 export interface NotifyView { profile: { cadence: 'instant' | 'daily' | 'weekly'; quiet_on: boolean; quiet_from: number; quiet_until: number };
@@ -67,6 +69,7 @@ export function accountApi(c: Client) {
     myRequest: (token: string) => c.get<MyRequest>(`/my-request/${t(token)}`),
     delivery: (token: string) => c.get<Delivery | null>(`/my-request/${t(token)}/delivery`),
     startPay: (token: string, b: { signer: string; consent: boolean; saved: boolean; keep_card: boolean }) => c.post<{ message: string; link: string | null }>(`/my-request/${t(token)}/pay`, b),
+    payBalance: (token: string) => c.post<Msg & { link: string | null }>(`/my-request/${t(token)}/balance`, {}),
     startTip: (token: string, b: { pick?: string; amount?: string }) => c.post<{ link: string }>(`/my-request/${t(token)}/tip`, b),
     promo: (token: string, code: string, remove: boolean) => c.post<Msg>(`/my-request/${t(token)}/promo`, { code, remove }),
     change: (token: string, b: { kind: string; run_id: string | null; note: string }) => c.post<Msg>(`/my-request/${t(token)}/change`, b),

@@ -15,10 +15,11 @@ import { opsApi } from './native';
 import { ActButton, ActForm, Facts, FileButton, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
 import { centsToDollars, dollarsCents, fileSize, FEE_WORD, METHODS, MOVE_LABEL, opts, pathQuery, PAY_WORD, PROOF_WORD } from './util';
 
-interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null
+interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on?: string | null; untold?: boolean; credit_cents?: number; can_reprice?: boolean
+  price_changes?: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
   proof_status: string; proof_note: string | null; refund_limit_cents: number; tax_rate_bp: number
   payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
-  held: Array<{ payment_id: string; cents: number; at: string; booked?: boolean }>; refunds: Array<{ id: string; by_hand: boolean; at_bank?: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null }>
+  held: Array<{ payment_id: string; cents: number; at: string; booked?: boolean; balance?: boolean }>; refunds: Array<{ id: string; by_hand: boolean; at_bank?: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null }>
   tips: { can: boolean; rows: Array<{ id: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number } | null; shares: Array<{ name: string; cents: number }> }> }
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null
@@ -30,6 +31,7 @@ interface Booking { referral: { id: string; business_name: string; code: string;
   assignee_staff_id?: string | null; salesperson?: string | null; via_page?: string | null; sellers?: Array<{ id: string; name: string }> }
 interface Files { id: string; label: string | null; bytes: number; created_at: string; by: string }
 
+const TELL: FieldSpec = { name: 'tell', label: 'Tell the customer by email', kind: 'switch', hint: 'Off: no email goes out about this change. You can send it later.' };
 const REFUND_WORD: Record<string, string> = { waiting: 'waits for an Admin', approved: 'approved, not sent yet', declined: 'declined', done: 'sent', failed: 'the provider refused it' };
 const money = (v: number | null | undefined) => dollarsCents(v);
 
@@ -89,7 +91,9 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
       <Panel title="Change the status">
-        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
+        {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => to === 'booked' && !m.paid_at && m.paid_cents > 0 && m.balance_cents > 0 ? (
+          <ActForm key={to} title={MOVE_LABEL[to] ?? to} action="booking_move" extra={{ id: b.id, to }} initial={{ rest_owed: 'false' }} fields={[{ name: 'rest_owed', label: `The rest, ${money(m.balance_cents)}, is still to be paid. Leave this off when it came another way.`, kind: 'switch' }]} onDone={reload} />
+        ) : <ActButton key={to} name="booking_move" p={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} confirm={to === 'cancelled' ? 'Cancel this slot booking.' : undefined} onDone={reload} />)}
       </Panel>
       {role === 'admin' && b.sellers ? (
         <Panel title="Salesperson">
@@ -111,17 +115,30 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
         </Panel>) : null}
       {['requested', 'quoted'].includes(b.status) && !finance ? (
         <Panel title="Quote">
-          {m.quote_cents ? <P quiet>{`Sent ${when(m.quote_sent_at)}: ${money(m.quote_cents)} plus HST ${money(m.tax_cents)}${m.quote_expires_at ? `, pay by ${day(m.quote_expires_at.slice(0, 10))}` : ''}.${m.base_cents && m.base_cents !== m.quote_cents ? ` Your price ${money(m.base_cents)}${m.bundle_cents ? `, bundle saving ${money(m.bundle_cents)}` : ''}${m.late_cents ? `, late booking ${money(m.late_cents)}` : ''}${m.reward_cents ? `, repeat advertiser saving ${money(m.reward_cents)}` : ''}${m.promo_cents ? `, code ${m.promo_code} ${money(m.promo_cents)}` : ''}.` : ''}`}</P> : null}
+          {m.quote_cents ? <P quiet>{`Sent ${when(m.quote_sent_at)}: ${money(m.quote_cents)} plus HST ${money(m.tax_cents)}${m.quote_expires_at ? `, pay by ${day(new Date(m.quote_expires_at).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }))}` : ''}.${m.base_cents && m.base_cents !== m.quote_cents ? ` Your price ${money(m.base_cents)}${m.bundle_cents ? `, bundle saving ${money(m.bundle_cents)}` : ''}${m.late_cents ? `, late booking ${money(m.late_cents)}` : ''}${m.reward_cents ? `, repeat advertiser saving ${money(m.reward_cents)}` : ''}${m.promo_cents ? `, code ${m.promo_code} ${money(m.promo_cents)}` : ''}.` : ''}`}</P> : null}
           {m.rewards?.bp ? <P quiet>{`Repeat advertiser: ${m.rewards.runs} paid slots in 12 months, so ${m.rewards.bp / 100} percent comes off this quote by itself. Type your full price.`}</P> : null}
           {b.suggested ? <P quiet>{`Rate card today: ${dollarsCents(b.suggested.cents)} for ${b.suggested.basis}.${b.estimate_cents !== null && b.estimate_cents !== b.suggested.cents ? ` The price on the request is ${dollarsCents(b.estimate_cents)}.` : ''}`}</P> : null}
-          <ActForm open title={m.quote_cents ? 'Send a new quote' : 'Send the quote'} action="booking_quote" extra={{ id: b.id }} initial={{ amount: m.quote_cents ? centsToDollars(m.base_cents ?? m.quote_cents) : centsToDollars(b.estimate_cents ?? b.suggested?.cents), note: m.quote_note ?? '' }}
-            fields={[{ name: 'amount', label: 'Price before HST, dollars', kind: 'money', required: true }, { name: 'note', label: 'Note for the advertiser', kind: 'textarea', max: 1000 }]} onDone={reload} />
+          <ActForm open title={m.quote_cents ? 'Send a new quote' : 'Send the quote'} action="booking_quote" extra={{ id: b.id }} initial={{ amount: m.quote_cents ? centsToDollars(m.base_cents ?? m.quote_cents) : centsToDollars(b.estimate_cents ?? b.suggested?.cents), note: m.quote_note ?? '', tell: 'true' }}
+            fields={[{ name: 'amount', label: 'Price before HST, dollars', kind: 'money', required: true }, { name: 'note', label: 'Note for the advertiser', kind: 'textarea', max: 1000 }, ...(b.status === 'quoted' ? [TELL] : [])]} onDone={reload} />
           <P quiet>{`The bundle saving, the repeat advertiser saving or a promo code (the larger one) and the late-booking extra are worked out from the settings, then HST at ${m.tax_rate_bp / 100} percent is added. The advertiser gets an email with a link to sign the terms, pay and book.`}</P>
         </Panel>) : null}
+      {m.can_reprice && !finance ? (
+        <Panel title="Change the price">
+          <P quiet>For more doors, an add-on or a mistake. A higher price asks the advertiser for the difference. A lower price prepares one refund, and an Admin who did not change the price approves it.</P>
+          <ActForm title="Save the new price" action="booking_price" extra={{ id: b.id }} initial={{ amount: centsToDollars(m.base_cents ?? m.quote_cents ?? 0), tell: 'true' }}
+            fields={[{ name: 'amount', label: 'Slot price before HST, dollars', kind: 'money', required: true }, { name: 'reason', label: 'What changed (the advertiser reads this)', required: true, max: 500 }, TELL]} onDone={reload} />
+        </Panel>) : null}
+      {(m.price_changes?.length ?? 0) > 1 || m.untold ? (
+        <Panel title="Price history">
+          {m.price_changes?.map((x, i) => <Line key={i} sub={`${when(x.at)}${x.by ? `, by ${x.by}` : ''}. ${x.told ? 'Emailed' : 'Not emailed'}`}>{`${x.from_cents ? `${money(x.from_cents)} to ` : ''}${money(x.to_cents)} with HST${x.reason ? `: ${x.reason}` : ''}`}</Line>)}
+          {m.untold && !finance ? <ActButton label="Email it now" name="booking_tell" p={{ id: b.id }} confirm="The advertiser gets one email with the price as it is now." onDone={reload} /> : null}
+        </Panel>) : null}
       <Panel title="Payment">
-        {m.held.map((h) => <Note key={h.payment_id} kind="warn">{`${money(h.cents)} came in ${when(h.at)} on a payment link that was already closed. ${h.booked ? `The slot is booked with other money, so this goes back. ${money$ ? 'Refund it below.' : 'Finance sends it back.'}` : `The slot is not booked. ${money$ ? 'Book the slot with it when it is paid in full, or refund it below.' : 'Finance books the slot with it or sends it back.'}`}`}</Note>)}
-        {m.held.some((h) => !h.booked) && money$ ? <ActButton label="Book the slot with this money" name="held_payment_book" p={{ id: b.id }} confirm="The slot is booked and the advertiser gets the receipt." onDone={reload} /> : null}
-        <P quiet={!m.paid_at}>{m.paid_at ? dots(`Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.`) : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, left to pay ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
+        {m.held.map((h) => <Note key={h.payment_id} kind="warn">{`${money(h.cents)} came in ${when(h.at)} on a payment link that was already closed. ${h.booked ? `The slot is booked with other money, so this goes back. ${money$ ? 'Refund it below.' : 'Finance sends it back.'}` : h.balance ? `A part of the slot is still to pay. ${money$ ? 'Count it toward what is left to pay, or refund it below.' : 'Finance counts it toward the slot or sends it back.'}` : `The slot is not booked. ${money$ ? 'Book the slot with it when it is paid in full, or refund it below.' : 'Finance books the slot with it or sends it back.'}`}`}</Note>)}
+        {m.held.some((h) => !h.booked) && money$ ? <ActButton label={m.held.some((h) => h.balance && !h.booked) ? 'Count it toward the slot' : 'Book the slot with this money'} name="held_payment_book" p={{ id: b.id }} confirm={m.held.some((h) => h.balance && !h.booked) ? 'It pays what is left on the slot and the advertiser gets the receipt.' : 'The slot is booked and the advertiser gets the receipt.'} onDone={reload} /> : null}
+        <P quiet={!m.paid_at}>{m.paid_at ? dots(`Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.`) : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, ${m.balance_due_on || ['requested', 'quoted'].includes(b.status) ? 'left to pay' : 'not on record'} ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
+        {m.paid_at && m.balance_cents > 0 ? <P>{`Left to pay after a change: ${money(m.balance_cents)}${m.balance_due_on ? `, by ${day(m.balance_due_on)}` : ''}.`}</P> : null}
+        {m.credit_cents ? <P>{`${money(m.credit_cents)} goes back to the advertiser when an Admin approves it under Approvals.`}</P> : null}
         {m.reward_cents ? <P quiet>{`Repeat advertiser saving ${money(m.reward_cents)}, taken off before HST.`}</P> : null}
         {m.terms_document_id ? <FileButton label="Signed advertising terms (PDF)" path={FILES.document(m.terms_document_id)} filename="advertising-terms.pdf" /> : null}
         {m.payments.map((y) => <Line key={y.id} sub={`${when(y.created_at)}${y.error ? `: ${y.error}` : ''}`}>{`${money(y.amount_cents)}, ${PAY_WORD[y.status] ?? y.status}${y.card ? `, ${y.card}` : ''}${y.refunded_cents ? `, refunded ${money(y.refunded_cents)}` : ''}`}</Line>)}
@@ -159,9 +176,9 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
               <Line sub={`${when(c.created_at)}${c.refund_cents !== null ? `, refund by tier ${money(c.refund_cents)}` : ''}${c.status !== 'waiting' ? `, ${c.status}${c.answer ? `: ${c.answer}` : ''}` : ''}${c.new_number ? `, became ${c.new_number}` : ''}`}>{`${c.what}${c.run_date ? `, ${day(c.run_date)}` : ''}${c.note ? `. ${c.note}` : ''}`}</Line>
               {c.status === 'waiting' && !finance ? (
                 <>
-                  <ActForm title={c.kind === 'cancel' ? 'Approve the cancellation' : c.kind === 'extra_run' ? 'Approve and send the quote' : 'Approve'} action="change_decide" extra={{ id: c.id, approve: 'true' }}
+                  {c.kind === 'new_quote' ? <P quiet>Send the new quote under Quote and payment. It answers this by itself.</P> : <ActForm title={c.kind === 'cancel' ? 'Approve the cancellation' : c.kind === 'extra_run' ? 'Approve and send the quote' : 'Approve'} action="change_decide" extra={{ id: c.id, approve: 'true' }}
                     initial={{ amount: m.base_cents ? centsToDollars(m.base_cents) : '', refund: centsToDollars(c.refund_cents ?? 0) }}
-                    fields={[...(c.kind === 'extra_run' ? [{ name: 'amount', label: 'Price of the extra run before HST, dollars', kind: 'money' as const }] : []), ...(c.kind === 'cancel' ? [{ name: 'refund', label: 'Refund, dollars', kind: 'money' as const }] : []), { name: 'answer', label: 'Note for the advertiser (optional)', max: 1000 }]} onDone={reload} />
+                    fields={[...(c.kind === 'extra_run' ? [{ name: 'amount', label: 'Price of the extra run before HST, dollars', kind: 'money' as const }] : []), ...(c.kind === 'cancel' ? [{ name: 'refund', label: 'Refund, dollars', kind: 'money' as const }] : []), { name: 'answer', label: 'Note for the advertiser (optional)', max: 1000 }]} onDone={reload} />}
                   <ActForm title="Decline" action="change_decide" extra={{ id: c.id, approve: 'false' }} fields={[{ name: 'answer', label: 'Reason for the advertiser', required: true, max: 1000 }]} onDone={reload} />
                 </>) : null}
             </View>))}
@@ -182,9 +199,9 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
             <Note kind="warn">{`${b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} ${b.free_runs.length ? 'The nearest free dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}`}</Note>
             {finance ? null : b.free_runs.map((f) => <ActButton key={f.id} label={`${day(f.run_date)}, ${f.open_slots} open`} name="booking_set" p={{ id: b.id, run_id: f.id }} onDone={reload} />)}
           </>) : null}
-        <ActForm title="Save run and industry" action="booking_set" extra={{ id: b.id }} initial={{ run_id: b.run_id ?? '', industry_id: b.industry_id ?? '', estimate_cents: b.estimate_cents === null ? '' : centsToDollars(b.estimate_cents) }}
+        <ActForm title="Save run and industry" action="booking_set" extra={{ id: b.id }} initial={{ run_id: b.run_id ?? '', industry_id: b.industry_id ?? '', estimate_cents: b.estimate_cents === null ? '' : centsToDollars(b.estimate_cents), tell: 'true' }}
           fields={[{ name: 'run_id', label: 'Run', kind: 'select', options: [...b.runs.map((r) => ({ value: r.id, label: `${day(r.run_date)} (${r.open_slots} open)` })), ...(b.run_id && !b.runs.some((r) => r.id === b.run_id) ? [{ value: b.run_id, label: day(b.run_date) }] : [])] },
-            { name: 'industry_id', label: 'Industry', kind: 'select', options: industries.map((i) => ({ value: i.id, label: i.name })) }, { name: 'estimate_cents', label: 'Price, dollars', kind: 'money' }]} onDone={reload} />
+            { name: 'industry_id', label: 'Industry', kind: 'select', options: industries.map((i) => ({ value: i.id, label: i.name })) }, { name: 'estimate_cents', label: 'Price, dollars', kind: 'money' }, ...(b.status === 'quoted' && m.quote_cents ? [TELL] : [])]} onDone={reload} />
       </Panel>
       </> : null}
       {tab === 'artwork' ? (

@@ -9,7 +9,7 @@ import { env } from '@/lib/env';
 import { cardRefused, payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
 import { PAY_TOKEN, readTip, readTransfer } from '@/features/mobile/account-input';
-import { beginPayment, beginTip, settleLink, tellTransfer, type Who } from '../pay-core';
+import { beginBalance, beginPayment, beginTip, settleLink, tellTransfer, type Who } from '../pay-core';
 
 // Signing the advertising terms and paying a quote, adding a promo code, asking for a change and answering a proof,
 // all from the advertiser's request page (the long request link is the key, as in
@@ -42,7 +42,17 @@ export async function startPayment(_p: PayState, f: FormData): Promise<PayState>
   const saved = f.get('saved') === '1';
   const r = await beginPayment({ token, signer, saved, keepCard: f.get('keep_card') === 'on' }, await who());
   if (r.ok && !r.link) revalidatePath(`/my-request/${token}`);
+  if (r.paid) return { ok: true, message: '', go: `/my-request/${token}?paid=1` };
   return r.link ? { ok: true, message: '', go: `/pay/${r.link}` } : { ok: r.ok, message: r.message };
+}
+
+/** Pay what is left on a booked slot. Paid in another tab meanwhile: the request page, which shows it as paid. */
+export async function payBalance(_p: PayState, f: FormData): Promise<PayState> {
+  const token = String(f.get('token') ?? '');
+  if (!TOKEN.test(token)) return { ok: false, message: 'That request was not found.' };
+  if (await busy('pay', 20)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
+  const r = await beginBalance(token);
+  return r.ok ? { ok: true, message: '', go: r.link ? `/pay/${r.link}` : `/my-request/${token}?paid=1` } : { ok: false, message: r.message };
 }
 
 /** Leave a tip on a delivered run: a pay link for the amount picked, then the pay page. */

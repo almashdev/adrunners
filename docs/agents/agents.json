@@ -378,7 +378,7 @@
       "id": "00000000-0000-4000-8000-00000000a002",
       "to": "spam"
      },
-     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads", "cols": ["status"]}
+     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads", "cols": ["status", "last_contact_at", "follow_up_at"]}
     },
     {
      "tool": "incident_resolve",
@@ -1817,7 +1817,7 @@
       "id": "00000000-0000-4000-8000-00000000a002",
       "to": "spam"
      },
-     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads", "cols": ["status"]}
+     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads", "cols": ["status", "last_contact_at", "follow_up_at"]}
     },
     {
      "tool": "run_choose",
