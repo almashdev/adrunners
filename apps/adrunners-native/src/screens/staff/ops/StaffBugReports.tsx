@@ -8,7 +8,7 @@ import { FileLine } from '../../../FilePicks';
 import { BUILD } from '../../../session';
 import { uploads, useSaved } from '../../../uploads';
 import { go } from '../../../nav';
-import { Badge, Button, Card, Columns, Field, H2, Note, P, Picks, success } from '../../../ui';
+import { Badge, Button, Card, Columns, Field, H2, Said, P, Picks, success } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { when } from '../words';
@@ -38,7 +38,7 @@ function Triage({ r, statuses, done }: { r: Report; statuses: Record<string, str
       <Field label="Notes" value={note} onChangeText={setNote} multiline maxLength={8000} />
       <Field label="Fixed in" value={fixed} onChangeText={setFixed} maxLength={40} />
       <Button title="Save" busy={busy} onPress={save} />
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <Said ok={said.ok}>{said.m}</Said> : null}
     </Panel>
   );
 }
@@ -83,7 +83,7 @@ function NewReport({ severities, done }: { severities: Record<string, string>; d
       {pics.length ? <P quiet>{uploads.line(group)}</P> : null}
       {pics.map((j, i) => <FileLine key={j.id} job={j} n={i + 1} />)}
       <Button title="Send the report" busy={busy} disabled={short} onPress={send} />
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <Said ok={said.ok}>{said.m}</Said> : null}
     </Panel>
   );
 }

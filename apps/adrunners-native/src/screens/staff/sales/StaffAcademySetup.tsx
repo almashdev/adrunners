@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
-import { Button, Card, Field, H2, Note, P, Row, success, useTheme } from '../../../ui';
+import { Button, Card, Field, H2, Said, P, Row, success, useTheme } from '../../../ui';
 import { space, type } from '../../../theme';
 import type { AcademyAdminData, AdminSection } from '@almash/kit/learn';
 import { StaffGate } from '../StaffGate';
@@ -44,7 +44,7 @@ function useSave(onSaved: () => void) {
     setBusy(false);
     if (r.ok) { success(); setSaid({ ok: true, m: 'Saved.' }); onSaved(); } else setSaid({ ok: false, m: r.error });
   }
-  return { save, busy, said, note: said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null };
+  return { save, busy, said, note: said ? <Said ok={said.ok}>{said.m}</Said> : null };
 }
 
 function Settings({ d, onSaved }: { d: AcademyAdminData; onSaved: () => void }) {
@@ -94,7 +94,7 @@ function LessonEditor({ l, onSaved }: { l: AdminSection['lessons'][number]; onSa
     <View style={{ gap: space.s }}>
       <H2>{`Lesson ${l.sort + 1}: ${l.title}`}</H2>
       <Field label="Title" value={title} onChangeText={setTitle} maxLength={100} />
-      <Field label={'Scenes (one per block; first line the caption, "- " lines are points, "Say:" is read aloud)'} value={scenes} onChangeText={setScenes} multiline numberOfLines={8} />
+      <Field label={'Scenes (one per block; first line the caption, "- " lines are points, "Say:" is read aloud)'} value={scenes} onChangeText={setScenes} multiline speak={false} numberOfLines={8} />
       {s.note}
       <Button kind="quiet" title="Save lesson" busy={s.busy} onPress={() => s.save({ op: 'lesson', id: l.id, title, scenes })} />
     </View>
@@ -111,7 +111,7 @@ function QuestionEditor({ q, slug, onSaved }: { q?: AdminSection['questions'][nu
     <View style={{ gap: space.s }}>
       <H2>{q ? `Question ${q.sort + 1}: ${q.prompt}` : 'Add a question'}</H2>
       <Field label="Question" value={prompt} onChangeText={setPrompt} maxLength={400} />
-      <Field label="Options (one per line, 2 to 6)" value={options} onChangeText={setOptions} multiline numberOfLines={4} />
+      <Field label="Options (one per line, 2 to 6)" value={options} onChangeText={setOptions} multiline speak={false} numberOfLines={4} />
       <Field label="Right option (its number in the list)" value={answer} onChangeText={setAnswer} keyboardType="numeric" maxLength={1} />
       <Field label="Why (shown after a try)" value={explain} onChangeText={setExplain} maxLength={600} />
       {s.note}

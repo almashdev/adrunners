@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Columns, H2, H3, Note, P } from '../../../ui';
+import { Button, Columns, H2, H3, Said, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -20,7 +20,7 @@ function Remind({ id, subject }: { id: string; subject: 'advertiser' | 'distribu
   return (
     <View style={{ gap: space.xs }}>
       <Button kind="quiet" title="Email a reminder" busy={busy} onPress={async () => { setBusy(true); const r = await opsApi.dataCheckRemind(id, subject); setBusy(false); setSaid(r.ok ? { ok: true, m: r.data.message } : { ok: false, m: r.error }); }} />
-      {said ? <Note kind={said.ok ? 'ok' : 'bad'}>{said.m}</Note> : null}
+      {said ? <Said ok={said.ok}>{said.m}</Said> : null}
     </View>
   );
 }

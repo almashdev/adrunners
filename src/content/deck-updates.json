@@ -10,7 +10,7 @@
       "A document that somebody signed is withdrawn only with a reason, and the people who signed get an email. A document that everyone signed stays.",
       "The outbox forgets the private link once the email is on its way.",
       "Every document from before moved over: number, places, links, signature, signing time and signed PDF.",
-      "Change record: docs/changes/0140_documents_on_the_kit.md."
+      "Change record: docs/changes/0141_documents_on_the_kit.md."
     ]
   },
   {
@@ -25,6 +25,17 @@
       "Remembrance Day and the National Day for Truth and Reconciliation have the words only.",
       "An Admin changes the words, the gift and the days, or switches it off, on the Promo codes page.",
       "Change record: docs/changes/0138_holiday_greetings.md."
+    ]
+  },
+  {
+    "id": "r58-app-voice",
+    "title": "December 26, 2026: the app with no signal, and by voice",
+    "date": "2026-12-26",
+    "summary": "The phone app opens an advertiser's slots with no signal, and long forms can be filled by voice.",
+    "points": [
+      "No signal: the site's pages and an advertiser's slots that were opened before open again, with the time they were loaded. Private links, files and staff pages are never kept on the phone.",
+      "Voice: \"Speak instead of typing\" under a long box and \"Fill by voice\" on a long form, for advertisers and staff. The clip goes through the site's server to Cloudflare's speech service, becomes...",
+      "Distributors: Directions on each route."
     ]
   },
   {
