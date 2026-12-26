@@ -4,6 +4,8 @@ select test.suite('99_zz_greetings');
 select test.ok('greetings are shipped switched off', (select not enabled from app.greeting_settings));
 select test.eq('and off means nothing opens', app.greeting_open('2027-10-11 15:00+00'), 'off');
 update app.greeting_settings set enabled = true where id;
+-- greetings wait for the STOP list of the shared line (0143)
+select app.text_stops_set('[]');
 update app.setting set value = '"https://ads.example.test"' where key = 'site_origin';
 update app.setting set value = '""' where key = 'mail_address';
 delete from app.notification_outbox;
