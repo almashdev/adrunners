@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
 // Suppliers (0150, REQ-112): a new distributor is told the one thing to do now, the first choice gets a route nobody has, and two print
@@ -15,6 +15,9 @@ test('a new distributor sees their step and their money, and the first choice ge
   await staffSignIn(page, 'admin');
   await page.goto(`/staff/distributors/${id}`);
   const card = page.getByTestId('steps-card');
+  // the next step stands above the rest: on a phone nobody scrolls past empty boxes to find it
+  const top = async (l: Locator) => (await l.boundingBox())!.y;
+  expect(await top(card)).toBeLessThan(await top(page.getByRole('heading', { name: 'Details', exact: true })));
   await expect(card).toContainText('Waiting on Operations'); await expect(card).toContainText('Phone number'.toLowerCase());
   await page.getByLabel('Phone', { exact: true }).fill('+1 555 0142');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
