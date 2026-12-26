@@ -59,7 +59,7 @@ export function distributorView(d: DistributorData, bank: BankData | null) {
 export function printView(j: PrintJob) {
   const C = PRINT_COPY, step = printStep(j), price = printPrice(j);
   return { kind: 'printer' as const, tag: C.tag, title: `${j.number} for ${j.printer}`, step, cancelled: step === 'cancelled',
-    lead: step === 'cancelled' ? printStatus(j) : `${j.total.toLocaleString('en-CA')} pieces for the ${j.area} run, due ${calendarDay(j.due_on)}.`,
+    lead: step === 'cancelled' ? printStatus(j) : `${j.total.toLocaleString('en-CA')} ${j.total === 1 ? 'piece' : 'pieces'} for the ${j.area} run, due ${calendarDay(j.due_on)}.`,
     nextHeading: step === 'accept' ? C.accept : 'What is next', status: step === 'accept' ? null : printStatus(j), acceptHelp: C.acceptHelp, late: C.late,
     price: price ? `${price}${j.ready_on ? `, ready ${calendarDay(j.ready_on)}` : ''}${j.tracking ? `, tracking ${j.tracking}` : ''}` : null,
     initial: { cost: j.cost_cents ? (j.cost_cents / 100).toFixed(2) : '', ready_on: j.ready_on ?? j.due_on, note: j.printer_note ?? '' },

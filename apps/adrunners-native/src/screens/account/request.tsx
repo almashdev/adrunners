@@ -7,7 +7,7 @@ import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
 import { DeliveryProof } from './DeliveryProof';
-import { FileButton, ProofAnswer, StillToPay } from './parts';
+import { FileButton, ProofAnswer, ProofFiles, StillToPay } from './parts';
 import { RequestForm } from './forms';
 import { ResultsSection } from '../results/ResultsSection';
 import { untilWords } from '../results/WaitlistScreen';
@@ -182,8 +182,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
       {r.tip ? <TipForm token={token} tip={r.tip} /> : null}
       {r.proof_status === 'sent' ? (
         <Section title="Check your proof">
-          <P>Download the proof file from your account (sign in with the email of this request). Check every word, price and phone number: what you approve is what is printed.</P>
-          <Button kind="quiet" title="Open my account" onPress={() => go('/account')} />
+          <ProofFiles number={r.number} token={token} />
           {r.proof_note ? <P quiet>{r.proof_note}</P> : null}
           <ProofAnswer token={token} onDone={m.load} />
         </Section>) : null}

@@ -59,6 +59,9 @@ if (what === 'record' && /^http/.test(base ?? '') && portals) {
   if (portals) {
     // scripts/sim-check.ts does what no hand can do there: it types, opens a chat, loses the signal and sends a file
     change('src/ui.tsx', '<TextInput placeholderTextColor={tint(c.text2, 0.75)}', '<TextInput ref={(x) => { if (!x) return; const all = (globalThis.simInputs ??= new Set()); all.add(x); return () => { all.delete(x); }; }} placeholderTextColor={tint(c.text2, 0.75)}');
+    change('src/ui.tsx', '<TextInput value={value} onChangeText={onChange} placeholder={label}', '<TextInput ref={(x) => { globalThis.simSearch = x; }} value={value} onChangeText={onChange} placeholder={label}');
+    change('src/pick.tsx', "const [open, setOpen] = useState(false);\n  const [q, setQ]", "const [open, setOpen] = useState(() => { const o = !!globalThis.simPick && few === 1; if (o) { globalThis.simPick = false; globalThis.simClose = () => setOpen(false); } return o; });\n  const [q, setQ]");
+    change('src/pick.tsx', '{options.length > 10 ?', '{options.length > 10 || (few === 1 && globalThis.simClose) ?');
     change('src/screens/staff/sales/StaffChat.tsx', 'const [sel, setSel] = useState<string | null>(null)', 'const [sel, setSel] = useState<string | null>(globalThis.simChat ?? null)');
     change('index.ts', "import App from './App';", "import App from './App';\nimport { startSimCheck } from './scripts/sim-check';");
     change('index.ts', 'registerRootComponent(App);', `startSimCheck(${JSON.stringify({ server: `http://localhost:${PORT}`, chat: CHAT, piece: PIECE.toString('base64'), times: TIMES, name: ARTWORK })});\nregisterRootComponent(App);`);
@@ -68,7 +71,7 @@ if (what === 'record' && /^http/.test(base ?? '') && portals) {
   const whole = Buffer.concat(Array(TIMES).fill(PIECE));
   let came = false, off = false;
   listen((key, q, body, bytes) => {
-    if (key.startsWith('/sim/')) { off = key === '/sim/off'; if (key === '/sim/no-field') console.log('::error::no field to type in'); return { ok: true }; }
+    if (key.startsWith('/sim/')) { off = key === '/sim/off'; if (key === '/sim/no-field') console.log('::error::no field to type in'); if (key === '/sim/covered') console.log('::error::the keyboard covers the field somebody types in'); return { ok: true }; }
     if (off) return 'gone';
     if (key.startsWith('/api/client-error')) { console.log(`::error::the app reported an error: ${body.slice(0, 600)}`); return { ok: true }; }
     if (!portals || q.method !== 'POST' || !key.startsWith('/artwork ')) return saved[key];

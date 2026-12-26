@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-by-hand', date: '2026-12-26', summary: 'Less to type and no double entries in the app and on print orders.',
+    items: [
+      'Operations: a new print order starts with the delivery address of the last one. An address in Settings comes first.',
+      'In the app, a form is empty again after it is saved, so a drop or a note is not recorded twice.',
+      'Sales: a request without artwork says No artwork yet.',
+      'Advertisers open their proof beside the Approve button. They sign in first, with the email of the request.'
+    ] },
   { release: 'p2026-12-26-price-check', date: '2026-12-26', summary: 'A slot price far below the estimate is checked before it goes out.',
     items: [
       'Sales and Operations: a price more than 30 percent below the estimate, or below the price of the slot, needs an Admin.',

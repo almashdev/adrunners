@@ -50,6 +50,19 @@ async function signAndPay(page: Page, token: string, cents: number) {
 }
 const booking = (id: string) => sql(`select status || ':' || app.booking_paid_cents(number) from app.slot_booking where id = '${id}'`);
 
+/** An advertiser signs in with a link by email, from where the page stands or from /sign-in. */
+async function signIn(p: Page, email: string, back = /\/account$/) {
+  sql(`delete from app.rate_limit_hits`);
+  if (!p.url().includes('/sign-in')) await p.goto('/sign-in');
+  await p.getByRole('button', { name: 'Email me a link' }).click();
+  await p.getByLabel('Email address').fill(email);
+  await p.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await expect(p.getByRole('status').filter({ hasText: /on its way/i })).toBeVisible();
+  await p.goto(emailLink(email, 'account_sign_in_link'));
+  await p.getByRole('button', { name: 'Continue' }).click();
+  await expect(p).toHaveURL(back);
+}
+
 test('part payment, balance by card, a proof sent back once, delivery, a review, then a tip shared in two', async ({ page }) => {
   const b = await newRequest(page, 'tip');
   await quote(page, b.id, '333.33');
@@ -82,6 +95,15 @@ test('part payment, balance by card, a proof sent back once, delivery, a review,
   await page.getByRole('button', { name: 'Send a new proof' }).click();
   await expect(page.getByRole('tabpanel').getByText('Sent, waiting for the advertiser')).toBeVisible();
   await page.goto(`/my-request/${b.token}`);
+  // the link alone opens no file; signed in, the proof stands beside the answer
+  await expect(page.getByRole('link', { name: 'épreuve' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Sign in to open the proof' }).click();
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
+  await signIn(page, b.email, new RegExp(`/my-request/${b.token}`));
+  const file = page.locator('a[href^="/api/artwork/"]').first();
+  await expect(file).toBeVisible();
+  expect((await page.request.get((await file.getAttribute('href'))!)).status()).toBe(200);
+  await snap(page, 'proof-signed-in');
   await page.getByRole('button', { name: 'Approve the proof' }).click();
   await expect.poll(() => sql(`select status from app.slot_booking where id = '${b.id}'`)).toBe('artwork_ok');
 
@@ -209,19 +231,8 @@ test('an expired quote takes no payment and says so; a new quote opens it again'
 
 test('sign out everywhere ends the other browser too', async ({ page, browser }) => {
   const b = await newRequest(page, 'out');
-  const signIn = async (p: Page) => {
-    sql(`delete from app.rate_limit_hits`);
-    await p.goto('/sign-in');
-    await p.getByRole('button', { name: 'Email me a link' }).click();
-    await p.getByLabel('Email address').fill(b.email);
-    await p.getByRole('button', { name: 'Email me a sign-in link' }).click();
-    await expect(p.getByRole('status').filter({ hasText: /on its way/i })).toBeVisible();
-    await p.goto(emailLink(b.email, 'account_sign_in_link'));
-    await p.getByRole('button', { name: 'Continue' }).click();
-    await expect(p).toHaveURL(/\/account$/);
-  };
   const other = await (await browser.newContext({ baseURL: process.env.E2E_BASE_URL })).newPage();
-  await signIn(page); await signIn(other);
+  await signIn(page, b.email); await signIn(other, b.email);
   await snap(page, 'account'); await shape(page, '/account'); await axe(page, '/account');
   await page.getByRole('button', { name: 'Sign out everywhere' }).click();
   await expect(page).toHaveURL(/\/sign-in/);

@@ -34,8 +34,8 @@ function BookingCard({ b, owes, maxMb, reload }: { b: AccountBooking; owes: bool
       <KV k="Campaign" v={b.campaign} />
       </View>
       {b.status === 'quoted' && !b.paid_at ? <Button title={`Pay and book ${b.number}`} onPress={() => go(`/my-request/${b.token}`)} /> : null}
-      {b.proof_status === 'sent' ? <View style={{ gap: space.s }}><P>Your proof is ready. Download it below, check it, then answer.</P><ProofAnswer token={b.token} onDone={reload} /></View> : null}
       {b.files.map((f) => <FileButton key={f.id} title={`${f.label || 'Artwork file'} (${fileSize(f.bytes)})`} path={`/artwork/${f.id}/file`} filename={`${b.number}-${f.label || 'artwork'}`} />)}
+      {b.proof_status === 'sent' ? <View style={{ gap: space.s }}><P>Your proof is ready. Open it above, check it, then answer.</P><ProofAnswer token={b.token} onDone={reload} /></View> : null}
       {!b.own_prints && !['printed', 'delivered', 'cancelled'].includes(b.status) && b.artwork_status !== 'approved' ? <ArtworkUpload bookingId={b.id} maxMb={maxMb} onDone={reload} /> : null}
       <Button kind="quiet" title={`Open request ${b.number}`} onPress={() => go(`/my-request/${b.token}`)} />
       {b.quote_cents ? <FileButton title={b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'} path={`/receipt/${b.number}/file`} filename={`${b.number}.pdf`} /> : null}

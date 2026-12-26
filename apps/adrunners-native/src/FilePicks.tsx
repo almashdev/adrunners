@@ -43,7 +43,7 @@ export function FileLine({ job: j, n }: { job: Job; n: number }) {
   const { c } = useTheme();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s, borderTopWidth: 1, borderColor: c.line, paddingTop: space.s }}>
-      <Text style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160, color: j.state === 'refused' ? c.bad : c.text, fontSize: type.body }}>{`${j.name || uploads.words.photo(n)}: ${j.state === 'refused' ? j.error ?? uploads.words.refused : j.state === 'sending' ? `${uploads.words.sending}${j.progress ? ` ${j.progress}%` : ''}` : j.state === 'done' ? uploads.words.done : j.error ? uploads.words.retrying : uploads.words.waiting}`}</Text>
+      <Text style={{ flexGrow: 1, flexShrink: 1, flexBasis: j.state === 'refused' ? '100%' : 160, color: j.state === 'refused' ? c.bad : c.text, fontSize: type.body }}>{`${j.name || uploads.words.photo(n)}: ${j.state === 'refused' ? j.error ?? uploads.words.refused : j.state === 'sending' ? `${uploads.words.sending}${j.progress ? ` ${j.progress}%` : ''}` : j.state === 'done' ? uploads.words.done : j.error ? uploads.words.retrying : uploads.words.waiting}`}</Text>
       {j.state === 'refused' ? <Button kind="quiet" small title={uploads.words.retry} onPress={() => uploads.retry(j.id)} /> : null}
       <Button kind="quiet" small title={uploads.words.remove} onPress={() => uploads.remove(j.id)} />
     </View>

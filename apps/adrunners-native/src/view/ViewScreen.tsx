@@ -35,7 +35,7 @@ export function ViewScreen({ path, views, go: goOut, custom }: { path: string; v
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const qs = useRef(new URLSearchParams(q));
   const list = useRef<FlatList<RowItem>>(null);
-  const keep = useKeepPlace((y) => list.current?.scrollToOffset({ offset: y, animated: false }));
+  const keep = useKeepPlace((y, animated) => list.current?.scrollToOffset({ offset: y, animated }));
   const rows = useMemo(() => rowsOf(doc?.blocks), [doc]);
   const scrollTo = useCallback((hash: string) => { const i = rowIndex(rows, hash); if (i >= 0) list.current?.scrollToIndex({ index: i, animated: true, viewOffset: space.s }); }, [rows]);
   const go = useCallback((to: string) => { const a = localAnchor(to, p); if (a) scrollTo(a); else goOut(to); }, [p, scrollTo, goOut]);

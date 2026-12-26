@@ -18,7 +18,7 @@ export default async function Reviews() {
   return (
     <>
       <Live topics={['reviews']} />
-      <Title sub={d.count ? `${d.count} reviews, ${d.average} out of 5 on average.` : 'Reviews arrive after a slot is delivered.'}>Reviews</Title>
+      <Title sub={d.count ? `${d.count} ${d.count === 1 ? 'review' : 'reviews'}, ${d.average} out of 5 on average.` : 'Reviews arrive after a slot is delivered.'}>Reviews</Title>
       <Panel title="Newest first">
         {d.rows.length === 0 ? <Empty>No reviews yet. A delivered slot asks for one. See the <Link href="/staff/runs" className="font-semibold text-brand-dark underline underline-offset-2">runs</Link>.</Empty> : (
           <Table head={['When', 'Request', 'Who', 'Stars', 'Said', 'State', '']} label="Reviews">

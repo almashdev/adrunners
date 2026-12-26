@@ -31,7 +31,7 @@ function Body({ d, run, start, reload }: { d: Data; run: string; start: string; 
   const first = one && one.run_date >= d.today ? one.run_date : d.today;
   return (
     <View style={{ gap: space.m }}>
-      {one ? <><P>{`${one.area}, ${day(one.run_date)}: ${one.routes} routes, ${one.doors.toLocaleString('en-CA')} doors planned.`}</P><Button kind="quiet" title="See every run" onPress={() => go('/staff/routes')} /></> : null}
+      {one ? <><P>{`${one.area}, ${day(one.run_date)}: ${one.routes} ${one.routes === 1 ? 'route' : 'routes'}, ${one.doors.toLocaleString('en-CA')} doors planned.`}</P><Button kind="quiet" title="See every run" onPress={() => go('/staff/routes')} /></> : null}
       <Chips label="Which routes" value={show ?? (run ? '' : 'open')} onChange={setShow} options={(Object.keys(SHOW) as Show[]).map((s) => ({ id: s, label: `${SHOW[s]} (${d.routes.filter((r) => shown(r, s, d.today)).length})` }))} />
       {open.length ? (
         <ActForm title="Add a route" send="Add the route" action="route_save" onDone={reload} initial={{ run_id: run, due_from: first, due_to: first, distributor_id: '' }}
