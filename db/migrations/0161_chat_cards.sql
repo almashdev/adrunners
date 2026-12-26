@@ -1,4 +1,4 @@
--- 0158 The live chat answers with items as cards, and keeps what a visitor liked or turned down (REQ-136; kit sql/chat-cards.sql.tmpl).
+-- 0161 The live chat answers with items as cards, and keeps what a visitor liked or turned down (REQ-136; kit sql/chat-cards.sql.tmpl).
 -- Only an item this chat was shown can be kept, under the name that was shown.
 
 create or replace function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
@@ -57,7 +57,7 @@ select pg_temp.patch_fn('app.chat_visitor_message(text, text)'::regprocedure,
   $new$    'tastes', app.chat_tastes_json(c.id), 'name', c.name, 'email', c.email,$new$);
 select pg_temp.patch_fn('app.chat_thread(uuid, jsonb)'::regprocedure,
   $old$'item', c.item, 'lead_ref', c.lead_ref,$old$,
-  $new$'item', c.item, 'tastes', (select coalesce(jsonb_agg(jsonb_build_object('name', t.name, 'liked', t.liked) order by t.at desc), '[]'::jsonb) from app.chat_taste t where t.conversation_id = c.id), 'lead_ref', c.lead_ref,$new$);
+  $new$'item', c.item, 'email_stopped', exists (select 1 from app.email_suppression s where s.address = lower(c.email) and s.reason in ('bounce', 'complaint')), 'tastes', (select coalesce(jsonb_agg(jsonb_build_object('name', t.name, 'liked', t.liked) order by t.at desc), '[]'::jsonb) from app.chat_taste t where t.conversation_id = c.id), 'lead_ref', c.lead_ref,$new$);
 
 -- Here the server role reads tables only through functions, and holds only the calls it makes itself.
 revoke all on app.chat_taste from service_role;
@@ -77,4 +77,4 @@ select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $old$
 select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $old$where o.status = 'queued' and o.send_after <= now() order by o.send_after limit least(greatest(p_limit, 1), 200)) q)$old$,
   $new$where o.id in (select id from taken) order by o.send_after) q)$new$);
 
-update app.schema_marker set version = 158, applied_at = now();
+update app.schema_marker set version = 161, applied_at = now();

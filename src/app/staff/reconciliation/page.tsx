@@ -34,7 +34,7 @@ export default async function Reconciliation() {
   return (
     <>
       <Live topics={['money']} />
-      <Title sub={`${v.open_lines} bank lines to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}>Reconciliation</Title>
+      <Title sub={`${v.open_lines} bank ${v.open_lines === 1 ? 'line' : 'lines'} to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}>Reconciliation</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           {v.etransfers.length > 0 && (

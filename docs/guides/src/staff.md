@@ -263,7 +263,8 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 1. **Details to fix** lists advertisers with a missing name or phone, a postal code outside the areas we serve, or a name that does not match what they signed. Press **Email a reminder** (once a day at most).
 2. Open **Advertisers** and search by business, name or email. Opening one shows their account the way they see it. It is read only and every view is logged.
 3. An Admin who finds the same business twice opens the one to keep, pastes the id of the other under **Merge a duplicate** and presses **Merge it into this one**. Slot requests, payments and documents move over and the other record is closed.
-4. A lead marked "Repeat of" someone already open has a **Merge** button that moves its details onto the first lead.
+4. Press **Only a person writes to them** for an advertiser who wants no automatic messages. Reminders, digests and automatic texts stop, and no agent writes to them. Sales gets a To do in place of a reminder. Receipts, quotes and proofs still go.
+5. A lead marked "Repeat of" someone already open has a **Merge** button that moves its details onto the first lead.
 
 ## Your email choices {#choices}
 > blurb: Choose which of your emails you get, and how often.
@@ -395,7 +396,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 
 1. **Visitors** (Sales and Admin) opens with a map of the site. A dot is a visitor, a ring is a lead and a dot in a ring is a slot request. Press one, or its line in the list, to see the place, the page and a button to the record. A place is the area a connection reports, to about 1 km, never an address. **World** shows people outside Ontario, and **Full screen** suits a TV.
 2. Under the map is what each visitor did in the last 24 hours, and **Lens**: clicks, heat maps and replays of people who chose **OK** in the cookie notice.
-3. **Alerts** shows new requests and leads for you, under **Unread** and **All**. Opening an alert, or the page it points at, marks it read, on the website and in the app. A live chat that a colleague opened no longer counts for you, until the visitor writes again. Press **Mark all as read** to clear the rest.
+3. **Alerts** shows new requests and leads for you, under **Unread** and **All**. Opening an alert, or the page it points at, marks it read, on the website and in the app. A live chat that a colleague opened no longer counts for you, until the visitor writes again. While nobody has answered a visitor who asked for a person, the alert comes again after 1 hour, 4 hours and a day, also when the visitor has left. After 3 minutes the chat asks the visitor for an email address or a phone number, and your answer reaches them there. Press **Mark all as read** to clear the rest.
 4. See something wrong? Press **Report a bug** (at the top on a computer, at the foot on a phone), say what happened, choose how bad it is and send it. You can add up to 6 pictures at once and carry on while they send. In the app, open **More** and press **Report a problem**.
 
 ## If something goes wrong {#trouble}

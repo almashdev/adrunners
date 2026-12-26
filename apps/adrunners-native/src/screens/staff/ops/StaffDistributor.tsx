@@ -53,7 +53,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
       <Panel title="Drops">
         {v.drops.length === 0 ? <P quiet>No drops yet. Record one on the Distributors page.</P> : v.drops.map((x) => (
           <View key={x.id} style={{ gap: space.xs, paddingVertical: space.xs }}>
-            <Line sub={`${x.area ? `Run ${x.run_date}, ${x.area}. ` : ''}${x.proof}. At ${dollarsCents(x.rate_per_1000_cents)} per 1,000. ${x.recorded_by_name ? `Recorded by ${x.recorded_by_name}` : ''}${x.confirmed_by_name ? `, confirmed by ${x.confirmed_by_name}` : ''}${x.void_reason ? `. ${x.void_reason}` : ''}`}>
+            <Line sub={`${x.area ? `Run ${x.run_date ? day(x.run_date) : 'not set'}, ${x.area}. ` : ''}${x.proof}. At ${dollarsCents(x.rate_per_1000_cents)} per 1,000. ${x.recorded_by_name ? `Recorded by ${x.recorded_by_name}` : ''}${x.confirmed_by_name ? `, confirmed by ${x.confirmed_by_name}` : ''}${x.void_reason ? `. ${x.void_reason}` : ''}`}>
               {`${day(x.drop_on)}: ${x.doors.toLocaleString('en-CA')} doors, ${dollarsCents(x.amount_cents)}. ${DROP_WORD[x.status] ?? x.status}${x.payout_id && x.status === 'confirmed' ? ' (in the prepared payout)' : ''}`}</Line>
             {ops && x.status === 'recorded' && (admin || x.recorded_by !== myId) ? <ActButton label="Confirm" name="distributor_drop_act" p={{ id: x.id, what: 'confirm' }} onDone={reload} /> : null}
             {ops && ['recorded', 'confirmed'].includes(x.status) ? <ActForm title="Void" action="distributor_drop_act" extra={{ id: x.id, what: 'void' }} send="Void the drop" fields={[{ name: 'reason', label: 'Why it is void', required: true, max: 500 }]} onDone={reload} /> : null}

@@ -23,10 +23,10 @@ const input = 'min-h-[48px] w-full min-w-0 rounded-xl border border-black/20 bg-
 const label = 'mb-1.5 block text-sm font-semibold text-black'
 
 export function RequestForm({ initialArea, initialRun, initialPromo = '', initialReferral = '', initialIndustry = '', initialQty = 0, initialSlot = '', initialNeed = 'both', initial = {}, hold = null }: { initialArea: string; initialRun: string; initialPromo?: string; initialReferral?: string; initialIndustry?: string; initialQty?: number; initialSlot?: string; initialNeed?: Need; initial?: Partial<Record<'slot' | 'industry' | 'quantity' | 'name' | 'business' | 'email' | 'phone' | 'need', string>> & { landing?: boolean }; hold?: (Hold & { token: string }) | null }) {
-  const { site, card } = useSite()
+  const { site, card, me } = useSite()
   const router = useRouter()
   const [f, setF, forget] = useKept('slot-request', { area: site.areas.some((a) => a.slug === initialArea) ? initialArea : '', run: initialRun, slot: (site.slot_types.find((t) => t.id === initialSlot) ?? site.slot_types[0])?.id ?? '', industry: site.industries.some((i) => i.id === initialIndustry) ? initialIndustry : '',
-    quantity: String(initialQty >= card.qty_min && initialQty <= card.qty_max ? initialQty : 2500), need: initialNeed as string, artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, name: '', business: '', email: '', phone: '', message: '', ...initial, ...(initialNeed === 'delivery' ? { need: 'delivery' } : {}) })
+    quantity: String(initialQty >= card.qty_min && initialQty <= card.qty_max ? initialQty : 2500), need: initialNeed as string, artwork: 'ready', months: '1', promo: initialPromo.toUpperCase().slice(0, 24), referral: initialReferral.slice(0, 12), landing: false, ...me, message: '', ...initial, ...(initialNeed === 'delivery' ? { need: 'delivery' } : {}) })
   const [trap, setTrap] = useState('')
   const [consent, setConsent] = useState(false)
   const [token, setToken] = useState('')

@@ -438,6 +438,10 @@ html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-mo
 .lr-row button { white-space: nowrap; flex-shrink: 0; }
 .akch-tabs button { padding-inline: 0.7rem; }
 
+/* A chosen view or filter of a kit screen looks as on the other staff pages (spick, src/features/staff/styles.ts). */
+.akch-tabs button[role=tab], .sd-tabs button { flex: 0 1 auto; min-height: 44px; padding-inline: 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--black); font-size: 0.875rem; font-weight: 600; }
+.akch-tabs button[role=tab][aria-selected=true], .sd-tabs button[aria-pressed=true] { border-color: var(--brand-dark); background: var(--brand-light); color: var(--brand-deep); }
+
 /* The kit What's new pop-up: its button uses --accent with white text; the bright brand blue fails contrast, so use the deep one. */
 .aknew{--accent:var(--brand-deep);--on-brand:#fff}
 
@@ -570,14 +574,19 @@ html:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-g
 /* the cookie bar sits in the middle of what the side areas leave free */
 .ckbar { left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2) !important; width: min(34rem, calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important; }
 html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
-.abar { display: none; }
+.abar, .acbar { display: none; }
 @media (max-width: 767px) {
   .abar { position: fixed; inset: auto 0 0; z-index: 53; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem max(1rem, env(safe-area-inset-right, 0px)) max(0.6rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left, 0px)); background: var(--black); box-shadow: 0 -12px 30px -18px rgb(0 0 0 / 0.7); transform: translateY(110%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base); }
+  /* the places of an account, as the tabs of the app */
+  .acbar { position: fixed; inset: auto 0 0; z-index: 53; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: var(--white); border-top: 1px solid var(--border); }
+  .acbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 3.75rem; font-size: 0.75rem; font-weight: 600; color: var(--mid); }
+  .acbar a[aria-current] { color: var(--brand-dark); }
+  body:has(.acbar) { --akup-bottom: 3.75rem; }
   .abar[data-on] { transform: none; visibility: visible; }
-  body:has(.abar[data-on]) :is([data-ak-float], [data-ak-card], .ckbar, .ckbar-chip) { margin-bottom: 4.25rem; }
+  body:has(:is(.abar[data-on], .acbar)) :is([data-ak-float], [data-ak-card], .ckbar, .ckbar-chip) { margin-bottom: 4.25rem; }
   /* the notice is centred: the launchers in the corners step above it */
   body:has(.ckbar) [data-ak-float] { margin-bottom: 6.5rem; }
-  body:has(.ckbar):has(.abar[data-on]) [data-ak-float] { margin-bottom: 10.75rem; }
+  body:has(.ckbar):has(:is(.abar[data-on], .acbar)) [data-ak-float] { margin-bottom: 10.75rem; }
   /* the cookie bar on a phone: one short line and two buttons, so the page's own button stays in view */
   .ckbar { padding: 0.35rem 0.5rem 0.35rem 0.85rem !important; flex-wrap: nowrap !important; }
   body:has(.ckbar) [data-ak-card] { bottom: 6.75rem !important; }

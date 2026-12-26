@@ -18,6 +18,9 @@ const listen = (answer) => createServer(async (q, a) => {
   const parts = []; for await (const c of q) parts.push(c);
   const bytes = Buffer.concat(parts), body = bytes.toString();
   const key = q.url.replace(/^\/api\/m\/v1/, '') + (q.method === 'GET' ? '' : ` ${body}`);
+  // the live map's outlines and letters come from the site: here from the kit, as the site's build does
+  const drawn = /^\/live-map\/([\w-]+(?:\/[\w%,.-]+)*\.(?:geojson|pbf))$/.exec(q.url.split('?')[0]);
+  if (drawn) { try { a.writeHead(200).end(readFileSync(file(`node_modules/@almash/kit/assets/live-map/${decodeURIComponent(drawn[1])}`))); } catch { a.writeHead(404).end(); } return; }
   const r = await answer(key, q, body, bytes);
   if (r === 'gone') { q.socket.destroy(); return; }
   if (!r) console.log(`not saved: ${q.method} ${key.slice(0, 200)}`);

@@ -69,7 +69,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
               <Table head={['Date', 'Doors', 'Amount', 'State', '']} label="Drops">
                 {v.drops.map((x) => (
                   <tr key={x.id} data-testid="drop-row" className="border-t border-border">
-                    <td className={td}>{day(x.drop_on)}{x.area ? <span className="block text-xs text-mid">Run {x.run_date}, {x.area}</span> : null}</td>
+                    <td className={td}>{day(x.drop_on)}{x.area ? <span className="block text-xs text-mid">{x.run_date ? `Run ${day(x.run_date)}, ` : ''}{x.area}</span> : null}</td>
                     <td className={td}>{x.doors.toLocaleString('en-CA')}<span className="block text-xs text-mid">{x.proof}</span></td>
                     <td className={td}>{dollarsCents(x.amount_cents)}<span className="block text-xs text-mid">at {dollarsCents(x.rate_per_1000_cents)} per 1,000</span></td>
                     <td className={td}>{DROP[x.status] ?? x.status}{x.payout_id && x.status === 'confirmed' ? ' (in the prepared payout)' : ''}

@@ -64,18 +64,25 @@ export async function sendNotices(): Promise<{ sent: number; texts: number }> {
   const origin = setting(site, 'site_origin');
   const brand = emailSite(site);
   const done: Array<{ id: string; text: string | null }> = [];
+  let failed = 0;
   for (const n of due) {
-    if (!isEmailCode(n.code)) { done.push({ id: n.id, text: null }); continue; }
-    const base = noticeVars(n, origin);
-    const vars = { ...base, url: noticeUrl(n.code, base, origin) ?? base.url };
-    if (n.to) {
-      const prefs = n.audience === 'advertiser' ? await rpc<string | null>('notify_token', { p_audience: 'advertiser', p_email: n.to }) : null;
-      const mail = buildEmail(n.code, vars, prefs ? { ...brand, prefsUrl: `${origin}/notifications/${prefs}` } : brand);
-      await rpc('email_queue', { p_to: n.to, p_code: n.code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `notice:${n.id}` });
-    }
-    const text = n.urgent && n.phone ? URGENT_TEXT[n.code]?.(vars) ?? null : null;
-    done.push({ id: n.id, text });
+    try { done.push({ id: n.id, text: await tell(n, origin, brand) }); }
+    catch (e) { failed += 1; console.error(`notice ${n.id} (${n.code}) failed: ${e instanceof Error ? e.name : 'error'}`); }   // the others still go
   }
-  await rpc('notices_sent', { p: done });
+  if (done.length) await rpc('notices_sent', { p: done });
+  if (failed) throw new Error(`${failed} of ${due.length} notices were not queued`);
   return { sent: done.length, texts: done.filter((d) => d.text).length };
+}
+
+/** Queues the email of one notice and gives back the words of its text, or null when it has none. */
+async function tell(n: Due, origin: string, brand: ReturnType<typeof emailSite>): Promise<string | null> {
+  if (!isEmailCode(n.code)) return null;
+  const base = noticeVars(n, origin);
+  const vars = { ...base, url: noticeUrl(n.code, base, origin) ?? base.url };
+  if (n.to) {
+    const prefs = n.audience === 'advertiser' ? await rpc<string | null>('notify_token', { p_audience: 'advertiser', p_email: n.to }) : null;
+    const mail = buildEmail(n.code, vars, prefs ? { ...brand, prefsUrl: `${origin}/notifications/${prefs}` } : brand);
+    await rpc('email_queue', { p_to: n.to, p_code: n.code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `notice:${n.id}` });
+  }
+  return n.urgent && n.phone ? URGENT_TEXT[n.code]?.(vars) ?? null : null;
 }

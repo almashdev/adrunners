@@ -13,6 +13,8 @@ import { siteData } from './site';
 interface Due { rows: OutboxRow[]; suppressed: string[]; unsubscribed: string[]; sent_today: Record<string, number>; from: string; daily_cap: number }
 
 export async function sendDue(now = Date.now()): Promise<{ sent: number; held: number; failed: number }> {
+  // an email that names a day, or holds a link that works for an hour, is dropped once it is out of date (0156)
+  await rpc('outbox_expire');
   // no web address of our own yet (0112): the links and the sender's address in every email would be a stranger's, so all of it waits
   if (!ownAddress(await siteData())) return { sent: 0, held: 0, failed: 0 };
   const due = await rpc<Due>('outbox_due', { p_limit: 50 });
@@ -30,5 +32,17 @@ export async function sendDue(now = Date.now()): Promise<{ sent: number; held: n
     id: o.id, status: o.status, ...(o.status === 'sent' ? { provider: o.provider, message_id: o.messageId } : {}),
     ...(o.status === 'retry' ? { error: o.error, retry_at: o.retryAt } : {}), ...(o.status === 'failed' ? { error: o.error } : {})
   })) });
+  const why = outboxTrouble(outcomes, used, due.daily_cap);
+  if (why) throw new Error(why);
   return { sent: outcomes.filter((o) => o.status === 'sent').length, held: outcomes.filter((o) => o.status === 'held').length, failed: outcomes.filter((o) => o.status === 'failed' || o.status === 'retry').length };
+}
+
+/** Why this minute's mail did not go out, or null. The job fails with it, so the Admins hear of the first refusal and not of a full
+ *  outbox an hour later. One refused email on a day that others went out is that address, not the sender. */
+export function outboxTrouble(outcomes: readonly Outcome[], sentToday: number, cap: number): string | null {
+  if (outcomes.some((o) => o.status === 'sent')) return null;
+  const waits = outcomes.filter((o) => o.status === 'held' && o.reason === 'no_provider').length;
+  if (waits) return sentToday >= cap ? `The daily limit of ${cap} emails is reached: ${waits} wait until tomorrow` : `No email sender is connected: ${waits} emails wait`;
+  const refused = outcomes.flatMap((o) => (o.status === 'retry' || o.status === 'failed' ? [o.error] : []));
+  return refused.length > 1 || (refused.length === 1 && sentToday === 0) ? `No email went out: ${refused[0]}` : null;
 }

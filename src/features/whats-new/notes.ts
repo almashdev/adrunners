@@ -7,6 +7,16 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'A visitor who asks what we have gets cards with View, Ask about this, I like it and Not for me.',
       'Open the chat: Likes and Not for them stand beside it. Offer what they liked.'
     ] },
+  { release: 'p2026-12-26-no-silence', date: '2026-12-26', summary: 'A visitor who waits in the chat is never forgotten.',
+    items: [
+      'Sales: a chat nobody answered alerts you again after 1 hour, 4 hours and a day. The chat asks the visitor for an email address or a phone number after 3 minutes.',
+      'Operations: a distributor never gets a route reminder after its day. Automatic texts go out from 8 in the morning to 9 in the evening.',
+      'Admins: an email that is refused is an alert at once, with the reason.',
+      'Sales and Operations: an advertiser page has Only a person writes to them. Reminders, digests and agents stop, and Sales gets a To do instead.',
+      'Sales and Admins: the live map of visitors is in the app too.',
+      'A chosen view or filter looks the same on every staff page, and a small phone shows every figure whole.',
+      'An advertiser who is signed in finds their name, business, email and phone filled in on every request form.'
+    ] },
   { release: 'p2026-12-26-find-choice', date: '2026-12-26', summary: 'Type to find a choice in every long drop-down list.',
     items: [
       'Open a list with more than a few choices and type part of the name. It works on the website and in the app, on a phone and on a computer.'
