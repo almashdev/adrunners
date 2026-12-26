@@ -13,6 +13,8 @@ const file = (n) => new URL(`../${n}`, import.meta.url);
 const PORT = 4602, BRAND = file('brand.json'), portals = process.env.SAVED === 'portals';
 const SAVED = file(`scripts/saved-${portals ? 'portals' : 'site'}.json`);
 const [what, base] = process.argv.slice(2);
+// without these pages every later picture says "You are offline", so a fault here is a fault of the run and the pages stay up
+process.on('uncaughtException', (e) => { console.log(`::error::the saved pages: ${e.message}`); if (what !== 'serve') process.exit(1); });
 const save = (out) => writeFileSync(SAVED, `{\n${Object.keys(out).sort().map((k) => `${JSON.stringify(k)}: ${JSON.stringify(out[k])}`).join(',\n')}\n}\n`);
 const listen = (answer) => createServer(async (q, a) => {
   const parts = []; for await (const c of q) parts.push(c);
@@ -20,7 +22,12 @@ const listen = (answer) => createServer(async (q, a) => {
   const key = q.url.replace(/^\/api\/m\/v1/, '') + (q.method === 'GET' ? '' : ` ${body}`);
   // the live map's outlines and letters come from the site: here from the kit, as the site's build does
   const drawn = /^\/live-map\/([\w-]+(?:\/[\w%,.-]+)*\.(?:geojson|pbf))$/.exec(q.url.split('?')[0]);
-  if (drawn) { try { a.writeHead(200).end(readFileSync(file(`node_modules/@almash/kit/assets/live-map/${decodeURIComponent(drawn[1])}`))); } catch { a.writeHead(404).end(); } return; }
+  if (drawn) {
+    let found = null;   // read before the answer starts: the map asks for letters no file has
+    try { found = readFileSync(file(`node_modules/@almash/kit/assets/live-map/${decodeURIComponent(drawn[1])}`)); } catch { /* 404 */ }
+    a.writeHead(found ? 200 : 404).end(found ?? undefined);
+    return;
+  }
   const r = await answer(key, q, body, bytes);
   if (r === 'gone') { q.socket.destroy(); return; }
   if (!r) console.log(`not saved: ${q.method} ${key.slice(0, 200)}`);
