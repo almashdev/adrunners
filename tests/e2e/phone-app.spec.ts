@@ -67,6 +67,25 @@ test('a picture goes ahead of its report from the app, and only into the report 
   expect((await page.request.post(url, { headers: headers(), multipart: { group, shot: { name: 'a.png', mimeType: 'image/png', buffer: PNG } } })).ok()).toBe(false); // no token
 });
 
+// The Simulator pictures prove that the phone sends every byte (scripts/saved-site.mjs, "the whole file arrived"); this is the other half.
+test('an artwork file from the app is on the server once, whole, also when the phone sends it twice', async ({ page }, info) => {
+  const token = await appToken(page), key = crypto.randomUUID(), email = `artwork-app-${info.project.name}@example.test`;
+  const made = await post(page.request, '/forms/lead', { kind: 'slot_request', name: 'Art Sender', email, area: 'oakville', industry: 'other' });
+  const id = sql(`select b.id from app.slot_booking b join app.advertiser a on a.id = b.advertiser_id where a.email = '${email}'`);
+  expect(id, JSON.stringify(made)).toMatch(/^[0-9a-f-]{36}$/);
+  const count = () => sql(`select count(*) from app.artwork_file where booking_id = '${id}'`);
+  const send = async (auth = token) => (await page.request.post(`${API}/staff/ops/artwork`, { headers: { ...headers(auth), 'idempotency-key': key }, multipart: { booking_id: id, label: 'Front.png', file: { name: 'Front.png', mimeType: 'image/png', buffer: PNG } } })).json();
+  expect(count()).toBe('0');
+  const first = await send();
+  expect(first.ok, JSON.stringify(first)).toBe(true);
+  expect(count()).toBe('1');
+  expect((await send()).data).toEqual(first.data);
+  expect(count()).toBe('1');
+  expect((await send('nobody')).ok).toBe(false);
+  const back = await page.request.get(`${API}/staff/ops/artwork/${first.data.id}/file`, { headers: headers(token) });
+  expect((await back.body()).equals(PNG)).toBe(true);
+});
+
 test('a list setting is edited on the site and keeps its form', async ({ page }) => {
   await staffSignIn(page, 'admin');
   await page.goto('/staff/settings');
