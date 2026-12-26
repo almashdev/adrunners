@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { agreementPdfFile, scannedPdfFile } from '../fixtures/pdf';
 import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// The whole loop (0141, REQ-112; first 0111): Sales send one PDF to an advertiser and to somebody else, one types and one draws a
+// The whole loop (0143, REQ-112; first 0111): Sales send one PDF to an advertiser and to somebody else, one types and one draws a
 // signature, everyone gets the signed PDF, a withdrawn link shows nothing, and Operations do not see it.
 const link = (to: string) => { const m = /\/sign\/[0-9a-f]{64}/.exec(sql(`select html from app.notification_outbox where to_address = '${to}' and code = 'document_to_sign' order by created_at desc limit 1`)); if (!m) throw new Error('no document_to_sign email'); return m[0]; };
 const drawn = (page: Page) => expect(page.locator('[data-page] canvas').nth(1)).toBeVisible();

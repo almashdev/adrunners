@@ -1,9 +1,9 @@
--- 0141 Documents to sign, on the kit's part (REQ-112; reference platform REQ-1339). The tool of 0111 stays where staff know it
+-- 0143 Documents to sign, on the kit's part (REQ-112; reference platform REQ-1339). The tool of 0111 stays where staff know it
 -- (/staff/documents) and now sends one PDF to up to ten people, starts a new document from an earlier one, and tells those who
 -- signed when it is withdrawn. The tables, the rules and the evidence come from the kit (sign-docs), as in the other builds.
 -- Every document of 0111 moves over with its number, its places, its links, its signature and its signed copy. What a person
 -- signed then stays signed, with the time they signed: the first record (app.signature, app.document) is not touched.
--- docs/changes/0141_documents_on_the_kit.md. Test: db/tests/99_documents_to_sign.sql.
+-- docs/changes/0143_documents_on_the_kit.md. Test: db/tests/99_documents_to_sign.sql.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -772,4 +772,4 @@ do $$ declare f regprocedure; t text; begin
 end $$;
 grant execute on function app.sign_doc_job(uuid), app.sign_page(text, boolean), app.sign_page_file(text), app.sign_sign(text, jsonb), app.sign_doc_untold(uuid[]), app.sign_copies_take(integer), app.sign_copy_filed(uuid, text, text), app.sign_copy_failed(uuid, text),
   app.sign_notices_take(integer), app.sign_notices_sent(bigint[]), app.sign_docs_chain_watch(), app.sign_files_due(), app.sign_files_gone(uuid[]), app.sign_tell(text, text, text, text, text, text) to service_role;
-update app.schema_marker set version = 141, applied_at = now();
+update app.schema_marker set version = 143, applied_at = now();
