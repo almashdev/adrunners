@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildEmail, CATALOGUE, type EmailCode } from '@/emails/catalogue';
+import { buildEmail, CATALOGUE, GO_ALONE, type EmailCode } from '@/emails/catalogue';
 import { BRAND, esc, renderEmail, safeUrl } from '@/emails/theme';
 import { emailSite, writeTo } from '@/lib/site-types';
 import { investorUpdates } from '@/content/investor-updates';
 import { greetingWords } from '@almash/kit/greetings/model';
 import { investorFeed } from '@almash/kit/investor';
+import { joinDue } from '@almash/kit/email';
 import { privateName } from '@almash/kit/seo';
 
 const site = { origin: 'https://adrunners.ca', supportEmail: 'sales@adrunners.ca' };
@@ -106,5 +107,15 @@ describe('the investor portal', () => {
     expect(feed.every((f) => f.date && !/\d{4}:/.test(f.title))).toBe(true);
     expect(feed.at(-1)).toMatchObject({ id: 'r49-complete', date: '2026-12-25', title: 'The complete AdRunners, website and app' });
     expect(investorUpdates.some((u) => /^r([1-9]|[1-3]\d|4[0-8])b?-/.test(u.id))).toBe(false);
+  });
+});
+
+describe('emails that are due together arrive as one (REQ-136)', () => {
+  const due = (code: EmailCode) => ({ to: 'sam@example.test', attempts: 0, ...buildEmail(code, CATALOGUE[code].sample, site) });
+  it('one header, one footer and both parts; sign-in, receipts and a printer job go alone', () => {
+    const sent = joinDue((['advertiser_request_received', 'advertiser_quote_ready', 'account_sign_in_link', 'advertiser_payment_received', ...GO_ALONE] as EmailCode[]).map(due));
+    expect(sent.map((x) => x.of.length)).toEqual([2, 1, 1, ...GO_ALONE.map(() => 1)]);
+    expect(sent[0]!.row.html.split('Ad<span')).toHaveLength(2);
+    expect(sent[0]!.row.html.split('</h1>')).toHaveLength(3);
   });
 });
