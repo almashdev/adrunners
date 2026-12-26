@@ -263,15 +263,17 @@ insert into app.step_def (flow, code, label, sort, actor, owner_action, staff_ac
 create function app.distributor_worked(p_id uuid) returns boolean language sql stable security definer set search_path = pg_catalog, pg_temp as $$
   select exists (select 1 from app.route r where r.distributor_id = p_id and r.status in ('accepted', 'started', 'finished', 'sent_back', 'approved'))
       or exists (select 1 from app.distributor_drop x where x.distributor_id = p_id and x.status <> 'void') $$;
+-- one who is paid by bank transfer and never had a confirmed account stays: a route accepted first does not end the bank steps
 create function app.step_subjects(p_flow text) returns setof uuid language sql stable security definer set search_path = pg_catalog, pg_temp as $$
-  select id from app.distributor where p_flow = 'distributor' and status = 'active' and not app.distributor_worked(id) $$;
+  select d.id from app.distributor d where p_flow = 'distributor' and d.status = 'active' and (not app.distributor_worked(d.id)
+    or (d.payout_method = 'bank' and not exists (select 1 from app.payout_bank b where b.party_id = d.id and b.verified_at is not null))) $$;
 create function app.step_facts(p_flow text, p_subject uuid) returns jsonb language sql stable security definer set search_path = pg_catalog, pg_temp as $$
   select jsonb_build_object('owner_id', d.id, 'name', d.name, 'owner_name', d.name, 'codes', jsonb_build_object(
     'contact', jsonb_build_object('done', x.mail and x.phone, 'items', jsonb_build_array(jsonb_build_object('label', 'Your email', 'done', x.mail), jsonb_build_object('label', 'Your phone number', 'done', x.phone))),
     'link', jsonb_build_object('needed', x.bank, 'done', d.link_hash is not null),
     'bank', jsonb_build_object('needed', x.bank, 'done', b.id is not null),
     'bank_check', jsonb_build_object('needed', x.bank, 'done', b.verified_at is not null),
-    'offer', jsonb_build_object('done', exists (select 1 from app.route r where r.distributor_id = d.id and r.status <> 'cancelled')),
+    'offer', jsonb_build_object('done', app.distributor_worked(d.id) or exists (select 1 from app.route r where r.distributor_id = d.id and r.status = 'offered' and r.due_to >= app.today())),
     'accept', jsonb_build_object('done', app.distributor_worked(d.id))))
   from app.distributor d left join app.payout_bank b on b.party_id = d.id and b.is_current
     cross join lateral (select coalesce(d.email, d.payout_email) is not null as mail, d.phone is not null as phone, d.payout_method = 'bank' as bank) x
@@ -286,7 +288,7 @@ select pg_temp.patch_fn('app.distributor_routes(text)'::regprocedure, $o$jsonb_b
   $n$jsonb_build_object('money', (select jsonb_build_object('waiting_cents', m -> 'waiting_cents', 'owed_cents', m -> 'owed_cents', 'paid_cents', m -> 'paid_cents') from app.distributor_portal(p_token) m), 'steps', app.distributor_steps(d.id), 'name', d.name, 'today', app.today(),$n$);
 
 create function app.distributor_step_mail(p jsonb, p_key text) returns jsonb language sql security definer set search_path = pg_catalog, pg_temp as $$
-  select app.distributor_mail(d, 'distributor_step', jsonb_build_object('path', '/my-routes/' || app.distributor_key_new(d.id), 'action', p ->> 'action', 'why', p ->> 'why', 'time', s.expected), 'dstep:' || d.id || ':' || s.code || ':' || p_key)
+  select app.distributor_mail(d, 'distributor_step', jsonb_build_object('path', '/my-routes/' || app.distributor_key_new(d.id), 'action', p ->> 'action', 'why', p ->> 'why', 'time', s.expected, 'step', s.code), 'dstep:' || d.id || ':' || s.code || ':' || p_key)
     from app.distributor d, app.step_def s where d.id = (p ->> 'subject')::uuid and s.flow = 'distributor' and s.code = p ->> 'stage' $$;
 -- once an hour: the steps kept current, the reminders, and the To dos that open and close with them
 create function app.distributor_steps_tick(p_now timestamptz default now()) returns jsonb language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
@@ -300,8 +302,8 @@ begin
   for n in select * from jsonb_array_elements(app.step_reminders('distributor', '{1,3,6}', p_now)) loop
     v_mail := v_mail || app.distributor_step_mail(n, 'r' || (n ->> 'n') || ':' || to_char(p_now, 'YYYYMMDD'));
     if (n ->> 'last')::boolean then
-      perform app.todo_open('distributor_step', (n ->> 'subject')::uuid, 'Call ' || (n ->> 'name') || ': ' || lower(left(d.label, 1)) || substr(d.label, 2), 'ops', '/staff/distributors/' || (n ->> 'subject')) from app.step_def d where d.flow = 'distributor' and d.code = n ->> 'stage';
-      update app.todo t set detail = 'Three emails did not help. ' || d.staff_action || '.' from app.step_def d where t.kind = 'distributor_step' and t.subject_id = (n ->> 'subject')::uuid and t.done_at is null and t.detail is null and d.flow = 'distributor' and d.code = n ->> 'stage';
+      perform app.todo_open('distributor_step', (n ->> 'subject')::uuid, 'Call ' || (n ->> 'name') || ', still open: ' || lower(left(d.label, 1)) || substr(d.label, 2), 'ops', '/staff/distributors/' || (n ->> 'subject')) from app.step_def d where d.flow = 'distributor' and d.code = n ->> 'stage';
+      update app.todo t set detail = 'The reminder emails did not help. ' || d.staff_action || '.' from app.step_def d where t.kind = 'distributor_step' and t.subject_id = (n ->> 'subject')::uuid and t.done_at is null and t.detail is null and d.flow = 'distributor' and d.code = n ->> 'stage';
     end if;
   end loop;
   for r in select t.kind, t.subject_id from app.todo t where t.done_at is null and t.kind in ('distributor_link', 'distributor_step') and not exists (select 1 from app.step_pipeline p where p.flow = 'distributor' and p.subject_id = t.subject_id

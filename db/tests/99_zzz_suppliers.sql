@@ -37,7 +37,7 @@ select test.throws('no second reminder by hand on the same day', format('select 
 select test.throws('Sales sends none', format('select pg_temp.d(''sal'', ''ops_do'', ''distributor_step_nudge'', %L)', jsonb_build_object('id', :'n')), 'operations staff');
 select test.eq('a second after 3 days, no To do yet', jsonb_array_length(pg_temp.tick(:'n', 3)) || coalesce(pg_temp.todos(:'n'), ''), '1');
 select test.eq('the last after 6 days', jsonb_array_length(pg_temp.tick(:'n', 6)) || ' ' || jsonb_array_length(pg_temp.tick(:'n', 12)), '1 0');
-select test.eq('then Operations call', pg_temp.todos(:'n'), 'ops: Call Newly Nine: first route accepted');
+select test.eq('then Operations call', pg_temp.todos(:'n'), 'ops: Call Newly Nine, still open: first route accepted');
 select app.route_do(substr(m #>> '{0,vars,path}', 12), jsonb_build_object('what', 'accept', 'id', :'r1')) is not null from m1;
 select app.distributor_steps_tick() is not null;
 select test.eq('accepted: no steps and no call left', coalesce(app.distributor_steps(:'n')::text, 'none') || coalesce(pg_temp.todos(:'n'), ' none'), 'none none');
@@ -60,6 +60,19 @@ select test.eq('confirmed: the first route is next', pg_temp.at(:'b'), 'offer op
 select pg_temp.d('ops', 'ops_do', 'distributor_save', jsonb_build_object('id', :'b', 'status', 'paused')) is not null;
 select test.eq('a paused distributor has no steps', app.distributor_steps(:'b'), null);
 select pg_temp.d('ops', 'ops_do', 'distributor_save', jsonb_build_object('id', :'b', 'status', 'active')) is not null;
+
+-- ---------------------------------------------------------------- a route accepted before the bank account
+select pg_temp.dist('{"name": "Early Nine", "email": "early@example.test", "phone": "+1 555 010 0151", "payout_method": "bank"}') as e \gset
+select pg_temp.route('Early route', jsonb_build_object('distributor_id', :'e')) as re \gset
+select app.route_do(app.distributor_key_new(:'e'), jsonb_build_object('what', 'accept', 'id', :'re')) is not null;
+select app.distributor_steps_tick() is not null;
+select test.eq('a route accepted first does not end the bank steps', concat_ws('|', pg_temp.at(:'e'), pg_temp.todos(:'e')), 'link admin 3/6|admin: Email Early Nine their private link');
+select pg_temp.dist('{"name": "Later Nine", "email": "later@example.test", "phone": "+1 555 010 0151"}') as l \gset
+select pg_temp.route('Old offer', jsonb_build_object('distributor_id', :'l')) as rl \gset
+select test.eq('an offer waits for them', pg_temp.at(:'l'), 'accept owner 2/3');
+update app.route set due_from = app.today() - 9, due_to = app.today() - 8 where id = :'rl';
+select test.eq('an offer whose days are over does not', pg_temp.at(:'l'), 'offer ops 1/3');
+update app.route set status = 'cancelled' where id in (:'re', :'rl');
 
 -- ---------------------------------------------------------------- the first choice
 create function pg_temp.who(p uuid) returns text language sql as $$ select r.status || ' ' || coalesce(d.name, 'nobody') from app.route r left join app.distributor d on d.id = r.distributor_id where r.id = p $$;
