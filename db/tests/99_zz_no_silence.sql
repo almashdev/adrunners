@@ -54,6 +54,19 @@ select app.chat_handoff(:'tok3', 'asked for a person');
 select app.chat_waits();
 select test.ok('a number that is no phone is not kept, nor the contact of another chat', (select email is null and phone is null from app.chat_conversation where token = :'tok3'));
 
+-- a fact given meanwhile is no answer; a press on "Talk to a person" with nothing typed after it waits too
+select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000155e4", "page": "/", "greeting": "Hi"}') ->> 'token' as tok4 \gset
+select app.chat_visitor_message(:'tok4', 'where do you deliver?');
+select app.chat_ai_reply(:'tok4', '{"body": "We deliver in Oakville."}');
+select app.chat_handoff(:'tok4', 'asked for a person');
+update app.chat_conversation set human_requested_at = now() - interval '5 minutes', visitor_seen_at = now() where token = :'tok4';
+select app.chat_waits();
+select test.eq('a press on Talk to a person is a wait', pg_temp.asks(), 1);
+insert into app.chat_message (conversation_id, sender, body, meta) select id, 'ai', 'The price is on /pricing.', '{"waiting": true}' from app.chat_conversation where token = :'tok4';
+select test.ok('and a fact given meanwhile does not end it', app.chat_wait_since((select id from app.chat_conversation where token = :'tok4')) is not null);
+insert into app.chat_message (conversation_id, sender, staff_id, body) select id, 'staff', '00000000-0000-4000-8000-00000000155a', 'Hi, Sam here.' from app.chat_conversation where token = :'tok4';
+select test.ok('a person who answers ends it', app.chat_wait_since((select id from app.chat_conversation where token = :'tok4')) is null);
+
 -- mail that is out of date
 delete from app.notification_outbox;
 select app.email_queue('late@example.test', c, 'S', '<p>x</p>', 'x', 'transactional') from unnest(array['distributor_route_tomorrow', 'account_sign_in_link', 'advertiser_quote_ready', 'staff_digest_morning']) c;
@@ -73,4 +86,5 @@ select test.ok('it is due in the day, never at night', (select send_after = app.
 -- an agent promises no money
 select test.ok('no promise of money by an agent: ' || s, app._agent_figure_error(null, s) like 'An agent never promises a refund%')
   from unnest(array['We will refund you today.', 'We''ll credit your account.', 'A refund will be issued.', 'You will not be charged for this.', 'I can fully refund that.']) s;
-select test.ok('and other words pass: ' || s, app._agent_figure_error(null, s) is null) from unnest(array['A person on the team looks at your refund question.', 'Your card is charged when you accept the quote.']) s;
+select test.ok('and other words pass: ' || s, app._agent_figure_error(null, s) is null) from unnest(array['A person on the team looks at your refund question.', 'Your card is charged when you accept the quote.',
+    'You won''t be charged until you accept the quote.', 'You will never be billed without accepting a quote.', 'We will not refund printing once it has started.']) s;

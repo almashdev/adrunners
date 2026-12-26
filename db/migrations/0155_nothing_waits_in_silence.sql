@@ -16,11 +16,22 @@ end $$;
 alter table app.chat_conversation add column wait_from timestamptz, add column wait_alerts smallint not null default 0;
 comment on column app.chat_conversation.wait_alerts is 'How many of the later alerts (1, 4 and 24 hours) went out for the wait that began at wait_from.';
 
+-- Since when a visitor waits for a person: their first message after the last real answer. "A person is coming" and a fact the chat
+-- gives meanwhile are no answer, and somebody who pressed "Talk to a person" and typed nothing waits from that press.
+create function app.chat_wait_since(p_id uuid) returns timestamptz language sql stable security definer set search_path to 'app', 'pg_temp' as $$
+  with told as (select coalesce(max(x.id), 0) as id, max(x.at) filter (where x.sender = 'staff') as staff_at from app.chat_message x
+                 where x.conversation_id = p_id and not coalesce((x.meta ->> 'staff_only')::boolean, false)
+                   and (x.sender = 'staff' or (x.sender = 'ai' and not coalesce((x.meta ->> 'handoff')::boolean, false) and not coalesce((x.meta ->> 'waiting')::boolean, false))))
+  select coalesce((select min(m.at) from app.chat_message m, told where m.conversation_id = p_id and m.sender = 'visitor' and m.id > told.id),
+    (select c.human_requested_at from app.chat_conversation c, told where c.id = p_id and c.human_requested_at > coalesce(told.staff_at, '-infinity')
+        and (c.status = 'waiting' or (c.status = 'closed' and c.closed_reason = 'follow_up')))) $$;
+revoke all on function app.chat_wait_since(uuid) from public, anon, authenticated, service_role;
+
 create function app.chat_waits(p_now timestamptz default now()) returns integer language plpgsql security definer set search_path to 'app', 'pg_temp' as $$
 declare c record; v_last text; v_said text; v_email text; v_phone text; v_due integer; n integer := 0;
 begin
   for c in select x.id, x.number, x.status, x.email, x.phone, x.visitor_seen_at, x.wait_from, x.wait_alerts, w.since
-             from app.chat_conversation x cross join lateral (select app._agent_chat_since(x.id) as since) w
+             from app.chat_conversation x cross join lateral (select app.chat_wait_since(x.id) as since) w
             where w.since is not null and x.last_visitor_at > p_now - interval '3 days'
               and (x.status in ('waiting', 'human') or (x.status = 'closed' and x.closed_reason = 'follow_up')) for update of x skip locked loop
     v_email := null; v_phone := null;
@@ -69,7 +80,7 @@ insert into app.email_life (code, hours) values
   ('account_sign_in_link', 1), ('account_password_reset', 1), ('account_confirm_email', 1),
   ('distributor_route_tomorrow', 16), ('advertiser_promo_last_day', 14), ('staff_digest_morning', 10), ('staff_digest_eod_admin', 14), ('admin_digest', 24), ('staff_request_waiting', 10),
   ('advertiser_holiday_greeting', 24), ('advertiser_birthday_credit', 48), ('advertiser_game_code_reminder', 24), ('advertiser_quote_reminder', 48), ('advertiser_artwork_reminder', 48),
-  ('advertiser_waitlist_open', 12), ('advertiser_run_started', 48), ('advertiser_continue_request', 72), ('distributor_step', 72), ('document_reminder', 72);
+  ('advertiser_waitlist_open', 24), ('advertiser_run_started', 48), ('advertiser_continue_request', 72), ('distributor_step', 72), ('document_reminder', 72);
 
 create function app.outbox_expire(p_now timestamptz default now()) returns integer language plpgsql security definer set search_path to 'app', 'pg_temp' as $$
 declare n integer;
@@ -86,7 +97,7 @@ select pg_temp.patch_fn('app.notices_sent(jsonb)', $$insert into app.text_outbox
   $$insert into app.text_outbox (thread_id, to_phone, body, kind, send_after, due_at) values (v_thread, v_phone, left(r ->> 'text', 600), 'transactional', app.text_hours(now()), app.text_hours(now()));$$);
 
 select pg_temp.patch_fn('app._agent_figure_error(uuid, text)', $$  select coalesce(array_agg(distinct f), '{}') into v_ok from app.agent_call c, unnest(c.figures) f$$,
-  $$  if t ~ '\m(we|i)(''ll| will| can| shall|''re going to| are going to)( \w+){0,2} (refund|credit|reimburse|compensate)\M' or t ~ '\m(refund|credit) (will be|is) (issued|sent|on its way|given|added)\M' or t ~ '\myou (will not|won''t|will never) be (charged|billed)\M' then
+  $$  if t ~ '\m(we|i)(''ll| will| can| shall|''re going to| are going to)( (?!not\M|never\M)\w+){0,2} (refund|credit|reimburse|compensate)\M' or t ~ '\m(refund|credit) (will be|is) (issued|sent|on its way|given|added)\M' or t ~ '\myou (will not|won''t|will never) be (charged|billed)\M(?!( \w+){0,2} (until|before|unless|without)\M)' then
     return 'An agent never promises a refund, a credit or that nothing will be charged. A person decides that: leave the sentence out, and hand back when it is what they ask.'; end if;
   select coalesce(array_agg(distinct f), '{}') into v_ok from app.agent_call c, unnest(c.figures) f$$);
 

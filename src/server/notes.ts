@@ -50,7 +50,10 @@ export async function runNotes(): Promise<{ seeded: number; writing: boolean }> 
   if (!topics.length) return { seeded, writing: false };
   running = true;
   void blogTick({ cfg: { ...NOTES, topics }, store: notesStore, seeds: {}, ask: aiAsk(process.env, { spend: aiSpend }) }).then(({ write: w }) => {
-    if (w.done === 'failed') { rested.set(w.topicId, now); tries = [...tries.filter((t) => t > now - DAY), now]; if (w.message) trouble = w.message; }
+    if (w.done === 'failed') tries = [...tries.filter((t) => t > now - DAY), now];
+    // the words did not pass: the topic rests. A model that is busy, or paused for the month, says nothing about the topic and is no fault
+    if (w.done === 'failed' && !w.message) rested.set(w.topicId, now);
+    if (w.done === 'failed' && /refused|No AI is set up/.test(w.message ?? '')) trouble = w.message!;
     if (w.done === 'error') trouble = w.message;
   }).finally(() => { running = false; });
   return { seeded, writing: true };

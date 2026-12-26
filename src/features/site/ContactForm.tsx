@@ -78,9 +78,9 @@ export function ContactForm({ extended = false }: ContactFormProps) {
             <h3 className="font-display font-bold text-black">{C.expectTitle}</h3>
             <ul className="mt-3 space-y-2.5">{C.expect.map((item) => <li key={item} className="flex gap-3 text-[0.9375rem] text-black/80"><Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" />{item}</li>)}</ul>
           </div>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
             {contactDetails.map((d) => {
-              const inner = <><IconTile name={d.icon} /><span className="min-w-0"><span className="block text-xs font-semibold uppercase tracking-wide text-mid">{d.label}</span><span className="block break-words font-semibold text-black">{d.value}</span></span></>
+              const inner = <><IconTile name={d.icon} /><span className="min-w-0"><span className="block text-xs font-semibold uppercase tracking-wide text-mid">{d.label}</span><span className="block font-semibold text-black [overflow-wrap:anywhere]">{d.value}</span></span></>
               const cls = 'flex items-center gap-4 rounded-2xl border border-black/10 bg-white p-3.5'
               return <li key={d.label}>{d.href ? <a href={d.href} className={`${cls} transition-colors hover:border-brand-dark`}>{inner}</a> : <div className={cls}>{inner}</div>}</li>
             })}
