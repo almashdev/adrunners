@@ -6,4 +6,4 @@ Investor update: The phone app opens an advertiser's slots with no signal, and l
 - **Voice:** "Speak instead of typing" under a long box and "Fill by voice" on a long form, for advertisers and staff. The clip goes through the site's server to Cloudflare's speech service, becomes words, and we do not keep it.
 - **Distributors:** Directions on each route.
 
-Guides: advertiser and staff (AdRunners on your Home and Lock Screen). What's new: `p2026-12-26-app-voice`. Change record: `docs/changes/0136_learn_content.md`. App: new native module (microphone), so a new store build is needed; older versions keep working.
+Guides: advertiser and staff (AdRunners on your Home and Lock Screen). What's new: `p2026-12-26-app-voice`. Change record: `docs/changes/0138_learn_content.md`. App: new native module (microphone), so a new store build is needed; older versions keep working.

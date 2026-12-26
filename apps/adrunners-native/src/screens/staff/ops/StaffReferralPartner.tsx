@@ -13,7 +13,7 @@ import { centsToDollars, dollarsCents, FEE_STATE, opts, PARTNER_KINDS, partnerSt
 interface Partner { id: string; kind: string; status: string; business_name: string; contact_name: string | null; email: string | null; phone: string | null; city: string | null
   payout_method: string; payout_email: string | null; rate_kind: 'flat' | 'percent'; flat_cents: number; rate_bp: number; code: string; source: string; signup_note: string | null; staff_note: string | null
   rate_text: string; link: string | null; has_link: boolean; created_at: string; decided_at: string | null; decided_by_name: string | null }
-interface Earning { id: string; kind: 'earning' | 'clawback'; status: string; base_cents: number; amount_cents: number; reason: string | null; payout_id: string | null; taken_back: boolean; booking_id: string; number: string; advertiser: string | null }
+interface Earning { id: string; kind: 'earning' | 'clawback' | 'top_up'; status: string; base_cents: number; amount_cents: number; reason: string | null; payout_id: string | null; taken_back: boolean; booking_id: string; number: string; advertiser: string | null }
 interface Payout { id: string; status: string; amount_cents: number; method: string | null; reference: string | null; paid_on: string | null; created_at: string; note: string | null; fees: number }
 interface View0 { partner: Partner; earnings: Earning[]; slots_no_fee: Array<{ booking_id: string; number: string }>; payouts: Payout[] }
 
@@ -38,7 +38,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
             <Panel title="Fees">
               {v.earnings.length === 0 ? <P quiet>No fees yet. A fee starts when a slot request with this partner's code arrives.</P> : v.earnings.map((e) => (
                 <View key={e.id} style={{ gap: space.xs }}>
-                  <Line sub={`${e.advertiser ?? ''} ${e.kind === 'clawback' ? 'Taken back' : `on ${dollarsCents(e.base_cents)}`}. ${FEE_STATE[e.status] ?? e.status}${e.payout_id && e.status === 'approved' ? ' (in the prepared payout)' : ''}${e.taken_back ? ' (taken back)' : ''}${e.reason ? `. ${e.reason}` : ''}`}>{`${e.number}: ${dollarsCents(e.amount_cents)}`}</Line>
+                  <Line sub={`${e.advertiser ?? ''} ${e.kind === 'clawback' ? 'Taken back' : e.kind === 'top_up' ? 'Added' : `on ${dollarsCents(e.base_cents)}`}. ${FEE_STATE[e.status] ?? e.status}${e.payout_id && e.status === 'approved' ? ' (in the prepared payout)' : ''}${e.taken_back ? ' (taken back)' : ''}${e.reason ? `. ${e.reason}` : ''}`}>{`${e.number}: ${dollarsCents(e.amount_cents)}`}</Line>
                   <Button kind="quiet" title="Open the slot booking" onPress={() => go(`/staff/bookings/${e.booking_id}`)} />
                   {money && e.status === 'pending_approval' ? <ActButton label="Approve" name="referral_earning_act" p={{ id: e.id, what: 'approve' }} onDone={reload} /> : null}
                   {admin && e.kind === 'earning' && ['accruing', 'pending_approval', 'approved', 'paid'].includes(e.status) && !e.taken_back ? <ActForm title="Not due" action="referral_earning_act" extra={{ id: e.id, what: 'reverse' }} send="Mark not due" fields={[{ name: 'reason', label: 'Why it is not due', max: 300 }]} onDone={reload} /> : null}

@@ -72,7 +72,7 @@ async function write(title: string, sub: string, sections: Section[], foot: stri
 interface Receipt {
   business: { name: string; origin: string; support_email: string; hst_number: string | null }; number: string; issued: string; status: 'paid' | 'due';
   to: { business: string | null; name: string | null; email: string | null }; area: string | null; run_date: string | null; slot_type: string | null; quantity: number | null;
-  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; quote_cents: number; tax_cents: number; total_cents: number; paid_cents: number; balance_cents: number;
+  base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; quote_cents: number; tax_cents: number; total_cents: number; paid_cents: number; balance_cents: number | null;
   payments: Array<{ at: string; method: string; cents: number }>; refunded_cents: number;
 }
 const METHOD: Record<string, string> = { card: 'Card', etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Other' };
@@ -88,7 +88,8 @@ export function receiptPdf(r: Receipt): Promise<Uint8Array> {
   price.push(['Subtotal', money(r.quote_cents)], ['HST', money(r.tax_cents)], ['Total', money(r.total_cents)]);
   const paid: Row[] = r.payments.map((p) => [`${when(p.at)}, ${METHOD[p.method] ?? p.method}`, money(p.cents)]);
   if (r.refunded_cents) paid.push(['Refunded', money(r.refunded_cents)]);
-  paid.push([r.status === 'paid' ? 'Balance' : 'Balance due', money(r.balance_cents)]);
+  // no balance: staff booked it with a part on record, and the rest may have come another way
+  if (r.balance_cents !== null) paid.push([r.status === 'paid' ? 'Balance' : 'Balance due', money(r.balance_cents)]);
   return write(r.status === 'paid' ? `Receipt ${r.number}` : `Invoice ${r.number}`, `${r.business.name}, ${r.business.origin.replace(/^https?:\/\//, '')}${r.business.hst_number ? `, HST ${r.business.hst_number}` : ''}`, [
     { title: 'Billed to', rows: [['Business', r.to.business ?? ''], ['Contact', r.to.name ?? ''], ['Email', r.to.email ?? ''], ['Issued', when(r.issued)]] },
     { title: 'Your slot', rows: lines }, { title: 'Price', rows: price }, { title: r.status === 'paid' ? 'Paid' : 'Payments', rows: paid }
