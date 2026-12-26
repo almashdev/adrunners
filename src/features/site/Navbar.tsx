@@ -54,7 +54,7 @@ export function Navbar() {
                 width={180}
                 height={44}
                 priority
-                className="h-9 w-auto min-w-0 max-w-full object-contain object-left transition-opacity duration-200 group-hover:opacity-85"
+                className="h-8 w-auto min-w-0 min-[360px]:h-9 max-w-full object-contain object-left transition-opacity duration-200 group-hover:opacity-85"
               />
             </Link>
 

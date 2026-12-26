@@ -33,7 +33,7 @@ export function StaffReconciliation({ path }: RouteProps) {
         const none = !v.overpaid.length && !v.cancelled_kept.length && !v.unclaimed.length && !v.not_on_bank.length && !v.unlinked && !(v.ledger_on && v.not_posted) && !v.ledger_failed && !(v.ledger_on && gap !== 0);
         return (
           <Columns gap={space.m}>
-            <P quiet>{`${v.open_lines} bank lines to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}</P>
+            <P quiet>{`${v.open_lines} bank ${v.open_lines === 1 ? 'line' : 'lines'} to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}</P>
             {v.etransfers.length > 0 ? (
               <Panel title="e-Transfers to check">
                 <P quiet>The advertiser says they sent these. Look for the money at the bank first: nothing counts as paid until you confirm it.</P>

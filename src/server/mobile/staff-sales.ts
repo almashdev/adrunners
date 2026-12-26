@@ -6,6 +6,7 @@ import { learn } from '@/features/learn/server';
 import { readCallBody, readChatBody, readFormBody, readQuizBody } from '@/features/mobile/routes-staff-sales';
 import { staffDb } from '../chat';
 import { readJson } from '../request';
+import { liveMapForApp } from '../live-map';
 import { door } from '../staff';
 import { lineCall } from '../staff-call';
 import type { MobileModule } from './ctx';
@@ -41,6 +42,10 @@ export const staffSalesModule: MobileModule = async (ctx) => {
         const d = await door<{ me: string | null; line: string; calls: Array<{ person: { name: string | null } }> }>(doorStaff(s), 'staff_read', 'calls');
         return ctx.ok({ ...d, poll_ms: CALLER_POLL_MS, calls: d.calls.map((c) => ({ ...c, say: greeting(d.me ?? 'the team', c.person.name?.split(' ')[0] ?? null) })) });
       } catch { return ctx.fail('The calls did not load. Try again in a moment.', 'refused', 500); }
+    }
+    case 'GET /staff/live-map': {
+      const r = await liveMapForApp(ctx.req, { id: s.id, aal: `aal${s.aal}`, role: s.role }), b = await r.json() as { error?: string };
+      return r.ok ? ctx.ok(b) : ctx.fail(b.error ?? 'The map could not be read.', 'refused', r.status);
     }
     case 'GET /staff/gate': return ctx.ok(await learn.gate(s.id).catch(() => ({ gate: false, blocked: false })));
     case 'GET /staff/guide':

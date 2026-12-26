@@ -1,4 +1,4 @@
--- 0156 An agent always answers, and never promises money (REQ-050). The kit's sql/agents-always-answer.sql.tmpl, filled.
+-- 0163 An agent always answers, and never promises money (REQ-050). The kit's sql/agents-always-answer.sql.tmpl, filled.
 -- Here: app._agent_person_wrote reads this site's own messages; a lead without an email address gets a text, and a missed call gets none: the line sends its own.
 -- Test: db/tests/*agents_always*.sql.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
@@ -393,4 +393,4 @@ select pg_temp.patch_fn('app.phone_call_todos()'::regprocedure, $o$elsif new.dir
 -- a message that came in while the agent worked still counts when it ends
 select pg_temp.patch_fn('app._agent_inbox()'::regprocedure, $o$w.since < now() - interval '10 minutes'$o$, $n$w.since < now() - app._agent_settle('10 minutes')$n$);
 
-update app.schema_marker set version = 156, applied_at = now();
+update app.schema_marker set version = 163, applied_at = now();

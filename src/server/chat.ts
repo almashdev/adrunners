@@ -52,6 +52,7 @@ export async function adrunnersChat(): Promise<BrandChat> {
   const phone = setting(site, 'phone');
   return {
     brand: 'AdRunners',
+    emailOnly: !phone,   // no phone line yet: a number is no use to us, so only an email is asked for
     about: 'the assistant in the live chat of AdRunners, which sells door hanger and flyer ad slots to local businesses and prints and delivers them by area.',
     facts: () => [
       `Areas we deliver to: ${areas.join(', ') || 'listed on the Areas page (/areas)'}.`,

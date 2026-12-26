@@ -7,7 +7,7 @@ import { adminDigest, type DigestLine } from '@almash/kit/email';
 import { buildEmail } from '@/emails/catalogue';
 import { SLUG } from '@/lib/env';
 import { rpc, rpcRows } from './db';
-import { sendMail } from './mail';
+import { mailFrom, sendMail } from './mail';
 import { sendAirwallexPayouts } from '@/integrations/payments';
 import { hubComms } from '@/integrations/hub-comms';
 import { gscSync, indexNow } from '@/integrations/search';
@@ -51,6 +51,7 @@ const jobs: Job[] = [
   { name: 'notes', every: 60, run: () => runNotes() },
   { name: 'indexnow', every: 60, run: () => sendIndexNow() },
   { name: 'indexnow_grid', dailyAt: '04:10', run: () => sendIndexNowGrid() },
+  { name: 'chat_waits', every: 1, run: () => rpc('chat_waits') },   // a visitor in the chat with no answer (0156)
   { name: 'chat_auto_close', every: 5, run: () => rpc('job_chat_auto_close') },
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts(sendMail) },
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
@@ -59,10 +60,10 @@ const jobs: Job[] = [
   { name: 'run_start_watch', every: 5, run: () => rpc('run_start_watch') },
   { name: 'print_late', dailyAt: '08:05', run: () => rpc('job_print_late') },
   // late routes and runs alert Operations once; a distributor hears the day before (0086)
-  { name: 'routes', dailyAt: '08:10', run: async () => sendMail((await rpc<{ mail: unknown }>('job_routes')).mail) },
+  { name: 'routes', dailyAt: '08:10', run: async () => mailFrom((await rpc<{ mail: unknown }>('job_routes')).mail) },
   // new distributors (0150): the reminders of their steps, and each route nobody has goes to the first choice
-  { name: 'distributor_steps', every: 60, run: async () => sendMail((await rpc<{ mail: unknown }>('distributor_steps_tick')).mail) },
-  { name: 'first_distributor', every: 5, run: async () => sendMail((await rpc<{ mail: unknown }>('first_distributor_run')).mail) },
+  { name: 'distributor_steps', every: 60, run: async () => mailFrom((await rpc<{ mail: unknown }>('distributor_steps_tick')).mail) },
+  { name: 'first_distributor', every: 5, run: async () => mailFrom((await rpc<{ mail: unknown }>('first_distributor_run')).mail) },
   { name: 'route_places', dailyAt: '03:35', run: () => rpc('job_route_places_clear') },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },
@@ -102,6 +103,7 @@ export async function sendAdminDigests(): Promise<number> {
   if (!due.length) return 0;
   const site = await siteData();
   const origin = setting(site, 'site_origin');
+  let failed = 0;
   for (const d of due) {
     const m = adminDigest(d.lines, `${origin}/staff`);
     try {
@@ -109,8 +111,9 @@ export async function sendAdminDigests(): Promise<number> {
         emailSite(site));
       await rpc('email_queue', { p_to: d.email, p_code: 'admin_digest', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `admin_digest:${d.staff_id}:${Math.max(...m.ids)}` });
       await rpc('admin_digest_sent', { p_staff: d.staff_id, p_ids: m.ids });
-    } catch (e) { console.error(`admin digest ${d.staff_id} failed: ${e instanceof Error ? e.name : 'error'}`); }
+    } catch (e) { failed += 1; console.error(`admin digest ${d.staff_id} failed: ${e instanceof Error ? e.name : 'error'}`); }
   }
+  if (failed) throw new Error(`${failed} of ${due.length} daily emails to the Admins were not queued`);
   return due.length;
 }
 

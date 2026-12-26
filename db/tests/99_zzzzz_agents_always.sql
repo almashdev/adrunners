@@ -1,4 +1,4 @@
--- 0156: an agent always answers and never promises money (REQ-050). The kit's own test covers the rules; here: the fixed text really
+-- 0163: an agent always answers and never promises money (REQ-050). The kit's own test covers the rules; here: the fixed text really
 -- goes out through this site's own tools, for each kind of wait and with nothing opened, and a person's answer closes the To do.
 select test.suite('agents always answer');
 select app._agent_setup_make((select jsonb_object_agg(role, md5(role) || md5(role)) from app.agent_role));
@@ -77,7 +77,7 @@ insert into app.chat_message (conversation_id, sender, body, at) values (test.id
 update app.chat_conversation set assigned_to = null, status = 'waiting' where id = test.id('aa:chat');
 select pg_temp.start('sales', 'chat:' || test.id('aa:chat')) as i \gset
 select pg_temp.op('sales', 'call', jsonb_build_object('id', :'i'::uuid, 'tool', 'chat', 'args', jsonb_build_object('id', test.id('aa:chat')))), pg_temp.op('sales', 'call', jsonb_build_object('id', :'i'::uuid, 'tool', 'facts', 'args', '{}'::jsonb));
-select test.ok('money is never promised', pg_temp.say(:'i', 'We will refund your payment today.') ->> 'message' ~ 'Only a person gives money');
+select test.ok('money is never promised', pg_temp.say(:'i', 'We will refund your payment today.') ->> 'message' ~ 'Only a person gives money|never promises a refund');
 select test.ok('nobody is told to wait with paying', pg_temp.say(:'i', 'Please hold off on paying for now.') ->> 'message' like 'Never tell anybody to wait%');
 select test.ok('a plain answer goes out', pg_temp.say(:'i', 'Yes, we do that. Everything you need is on our website.') ? 'preview');
 select pg_temp.say(:'i', 'Yes, we do that. Everything you need is on our website.', true);

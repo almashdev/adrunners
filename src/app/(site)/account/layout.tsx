@@ -1,3 +1,4 @@
+import { AccountBar } from '@/features/account/AccountBar'
 import { headers } from 'next/headers'
 import { FileTray } from '@/features/uploads/Trays'
 import { requireAccount } from '@/server/account'
@@ -6,5 +7,5 @@ import { requireAccount } from '@/server/account'
 // real redirect (307) to the sign-in page instead of a page that redirects itself after it started (a 200).
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const account = await requireAccount((await headers()).get('x-path') ?? '/account')
-  return <>{children}<FileTray as="account" user={account.id} /></>
+  return <>{children}<AccountBar /><FileTray as="account" user={account.id} /></>
 }

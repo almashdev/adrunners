@@ -6,11 +6,13 @@ import { useKept } from '@almash/kit/forms/keep'
 import { CaptureForm } from '@almash/kit/leads/capture'
 import { Consent, sendLead, SentNotice, Trap, Turnstile } from './forms'
 import { btn } from './Parts'
+import { useSite } from './SiteContext'
 
 const field = 'min-h-[48px] w-full rounded-xl border border-border bg-white px-4 text-base text-black focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15'
 /** The short form on a place page without a run: a lead tagged with the place and the service asked for. */
 export function PlaceLeadForm({ place, service }: { place: string; service: string }) {
-  const [f, setF, forget] = useKept('place-lead', { name: '', email: '', business: '' })
+  const { me } = useSite()
+  const [f, setF, forget] = useKept('place-lead', { name: me.name, email: me.email, business: me.business })
   const [consent, setConsent] = useState(false)
   const [trap, setTrap] = useState('')
   const [token, setToken] = useState('')

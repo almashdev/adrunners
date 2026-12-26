@@ -40,3 +40,8 @@ export async function sendMail(list: unknown): Promise<boolean> {
     return false;
   }
 }
+
+/** The same for a scheduled job: nobody is there to read a false, so the job fails and the Admins hear of it. */
+export async function mailFrom(list: unknown): Promise<void> {
+  if (!(await sendMail(list))) throw new Error('The emails of this job were not queued');
+}

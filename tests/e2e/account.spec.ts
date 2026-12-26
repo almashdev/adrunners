@@ -39,6 +39,14 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await shape(page, '/account');
   await axe(page, '/account');
 
+  // signed in: the forms know who they are (REQ-135)
+  await page.goto('/request');
+  await expect(page.locator('#rq-name')).toHaveValue('Avery Account');
+  await expect(page.locator('#rq-email')).toHaveValue(email);
+  await page.goto('/contact');
+  await expect(page.locator('#ct-email')).toHaveValue(email);
+  await page.goto('/account');
+
   // the wrong kinds of file are refused before and after they reach the server
   const upload = page.getByTestId('artwork-input').first(), picker = page.getByTestId('artwork').first();
   await upload.setInputFiles({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>') });

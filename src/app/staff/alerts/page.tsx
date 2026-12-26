@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Act } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
+import { spick } from '@/features/staff/styles'
 import { Title } from '@/features/staff/ui'
 import { OpenedSeen } from '@almash/kit/alerts/seen'
 import { alertsSeen } from '@/server/actions/alerts-seen'
@@ -14,7 +15,7 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<{
   const [rows, q] = await Promise.all([door<FeedAlert[]>(staff, 'staff_read', 'alerts'), searchParams])
   const all = q.f === 'all', shown = all ? rows : rows.filter((a) => !a.read_at)
   const tab = (on: boolean, href: string, label: string) => (
-    <Link prefetch={false} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-[44px] items-center rounded-full border px-5 text-sm font-semibold ${on ? 'border-black bg-black text-white' : 'border-border bg-white text-black'}`}>{label}</Link>)
+    <Link prefetch={false} href={href} aria-current={on ? 'page' : undefined} className={spick(on)}>{label}</Link>)
   return (
     <>
       <Live topics={['alerts']} />

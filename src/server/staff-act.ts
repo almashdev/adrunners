@@ -86,6 +86,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   referral_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
   referral_payout_cancel: { call: 'staff_do', fields: ['id', 'note'] },
   distributor_save: { call: 'ops_do', fields: ['id', 'name', 'email', 'phone', 'status', 'rate', 'payout_method', 'payout_email', 'note'] },
+  advertiser_person: { call: 'staff_do', fields: ['id', 'on'] },
   distributor_first: { call: 'admin_do', fields: ['id', 'on'] },
   distributor_step_nudge: { call: 'ops_do', fields: ['id'] },
   distributor_link: { call: 'admin_do', fields: ['id'] },
