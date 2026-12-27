@@ -6,6 +6,12 @@ export const STAFF_NOTES: ReleaseNote[] = [
     items: [
       'Sales: a lead who called and left no email address has a field for it now, on the website and in the app. Ask for it, type it and press Save email address. The slot request and its quote use it too.'
     ] },
+  { release: 'p2026-12-27-greetings-on', date: '2026-12-27', summary: 'Holiday greetings are on, with a small code.',
+    items: [
+      'Advertisers who agreed to tips and offers get one greeting on the day of each holiday. The code works once for each advertiser.',
+      'Admins: stop or change them under Promo codes, Holiday greetings.',
+      'Nothing goes out while our mailing address in Settings is empty.'
+    ] },
   { release: 'p2026-12-26-your-work', date: '2026-12-26', summary: 'Your To do list and the numbers in the menu show only what your role can do.',
     items: [
       'To do holds the work of your role, what is given to you and what anybody can do. Admins still see everything.',

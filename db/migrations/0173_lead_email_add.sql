@@ -1,4 +1,4 @@
--- 0171 Staff add the email address of a lead who left none (REQ-136). Somebody who called leaves a phone number only: a quote goes by
+-- 0173 Staff add the email address of a lead who left none (REQ-136). Somebody who called leaves a phone number only: a quote goes by
 -- email, and no page had a place to type the address they said. A missing address is added once; one that is there never changes.
 -- The kit's sql/lead-email-add.sql.tmpl.
 -- Test: db/tests/52_kit_050.sql, in its first part.
@@ -62,4 +62,4 @@ revoke all on function app.lead_email_add(uuid, jsonb), app.lead_email_added(uui
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$when 'staff_do:lead_email' then$o$, $n$when 'staff_do:lead_email_add' then return app.lead_email_add(p_staff, p);
     when 'staff_do:lead_email' then$n$);
 
-update app.schema_marker set version = 171, applied_at = now();
+update app.schema_marker set version = 173, applied_at = now();
