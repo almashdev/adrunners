@@ -1,7 +1,8 @@
 -- Holiday greetings (REQ-132): nothing without our addresses, half of the day's email limit, who is greeted, and the code: capped, once a
 -- person, never added to another saving, not used up by a slot that did not need it. The kit tests its own part.
 select test.suite('99_zz_greetings');
-select test.ok('greetings are shipped switched off', (select not enabled from app.greeting_settings));
+select test.ok('greetings are on (0171)', (select enabled from app.greeting_settings));
+update app.greeting_settings set enabled = false where id;
 select test.eq('and off means nothing opens', app.greeting_open('2027-10-11 15:00+00'), 'off');
 update app.greeting_settings set enabled = true where id;
 -- greetings wait for the STOP list of the shared line (0143)
