@@ -68,6 +68,9 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
       {l.phone && l.owner_id ? <Button kind="quiet" icon="phone" title="Call" onPress={call} /> : null}
       {l.phone && line && !finance ? <Button kind="quiet" icon="message-circle" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
       </Pair>
+      {!l.email && ['new', 'contacted'].includes(l.status) && (role === 'sales' || role === 'admin') ? (
+        <ActForm title="Their email address" action="lead_email_add" extra={{ id: l.id }} send="Save email address" onDone={reload}
+          fields={[{ name: 'email', label: 'Their email address', kind: 'email', required: true, hint: 'They called and left none? Ask for it. The quote goes there.' }]} />) : null}
       {l.areas && (role === 'sales' || role === 'admin') ? (
         <ActForm title="Make an offer" action="lead_request" extra={{ id: l.id }} send="Start the request" onDone={reload}
           fields={[{ name: 'area', label: 'Area', kind: 'select', required: true, hint: 'This makes a slot request from the lead. Open it to pick the run and send the quote. Nothing is sent to them yet.', options: l.areas.map((a) => ({ value: a.slug, label: a.name })) }]} />) : null}

@@ -8,7 +8,7 @@ import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Records, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 import { CallButton } from '@/features/staff/CallButton'
-import { callResult, emailLead } from '@/server/actions/staff'
+import { callResult, addLeadAddress, emailLead } from '@/server/actions/staff'
 import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
 import '@almash/kit/ui/lead-email.css'
 import { CallResult } from '@almash/kit/leads/call'
@@ -49,7 +49,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         {l.email && !mayMail && <a className={sbtn2} href={`mailto:${l.email}`}>Email</a>}
         {!l.owner && staff.role !== 'finance' && <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}
       </div>
-      {l.email && mayMail && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} send={emailLead.bind(null, l.id)} /></div>}
+      {mayMail && (l.email || ['new', 'contacted'].includes(l.status)) && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} add={addLeadAddress.bind(null, l.id)} send={emailLead.bind(null, l.id)} /></div>}
       {l.phone && ['new', 'contacted'].includes(l.status) && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">After the call: say how it went</summary><CallResult id={l.id} act={callResult} /></details>}
       {l.areas && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Make an offer</summary>
         <Act action="lead_request" hidden={{ id: l.id }} label="Start the request" className="space-y-2 text-sm"><label className="block font-semibold" htmlFor={`area-${l.id}`}>Area</label>

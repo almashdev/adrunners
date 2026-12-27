@@ -11,3 +11,4 @@ Investor update: Each person on the team opens a list with only the work of thei
 - An agent never promises a bonus, a better price or money by a day, in any of these words.
 - A chat that ended leaves no To do behind. A visitor who left an address still gets an answer.
 - Every reply goes code, the website's AI, an agent, then a person. Someone who writes again after our answer is seen.
+- A caller who left no email address can be sent a quote now: staff add the address on the lead, on the website and in the app. Change record: `docs/changes/0173-lead-email-add.md`.
