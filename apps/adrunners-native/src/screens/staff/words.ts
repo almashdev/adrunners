@@ -14,6 +14,8 @@ export const when = (iso: string | null | undefined) => (iso ? dayClockTo(iso) :
 /** One full stop where a time that ends in "p.m." meets the end of its sentence. */
 export const dots = (s: string) => s.replace(/\.\.(?!\.)/g, '.');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** (905) 555-0142 for a North American number; any other stays as it is written. */
+export const phoneShown = (phone: string | null | undefined): string | null => phone?.trim().replace(/^(?:\+?1)?[\s.-]*\(?(\d{3})\)?[\s.-]*(\d{3})[\s.-]*(\d{4})$/, '($1) $2-$3') ?? null;
 /** A calendar date ("2026-11-15") as "Nov 15, 2026". A time is read as its day in Toronto: 9 p.m. is still that day. */
 export function day(iso: string | null | undefined): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((iso?.length ?? 0) > 10 ? isoDay(iso!) : iso ?? '');

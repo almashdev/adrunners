@@ -2,7 +2,7 @@
 import { Check, Clock, MapPin, MessageSquare, Phone, Ticket } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { onColour, readable } from '@/features/design/colour'
-import { mapsHref, telHref, type PublicPage } from '@/features/results/model'
+import { mapsHref, phoneShown, telHref, type PublicPage } from '@/features/results/model'
 
 // One campaign on one page: who, the offer, how to reach them. The same component draws the public page (/c/<slug>), the
 // live preview in the editor and the staff check, so what is checked is what people see.
@@ -43,7 +43,7 @@ export function LandingView({ page: p, pictures, form, preview = false }: { page
         {(p.hours || p.address || p.phone) && <dl className="mt-9 grid gap-5 border-t border-black/10 pt-7 text-base sm:grid-cols-2">
           {p.hours && <div className="relative pl-8"><dt className="text-sm font-semibold text-black/65"><Clock aria-hidden="true" className="absolute left-0 top-0.5 size-5" style={{ color: text }} />Opening hours</dt><dd className="whitespace-pre-line">{p.hours}</dd></div>}
           {p.address && <div className="relative pl-8"><dt className="text-sm font-semibold text-black/65"><MapPin aria-hidden="true" className="absolute left-0 top-0.5 size-5" style={{ color: text }} />Find us</dt><dd>{p.address}</dd></div>}
-          {p.phone && <div className="relative pl-8"><dt className="text-sm font-semibold text-black/65"><Phone aria-hidden="true" className="absolute left-0 top-0.5 size-5" style={{ color: text }} />Phone</dt><dd>{p.phone}</dd></div>}
+          {p.phone && <div className="relative pl-8"><dt className="text-sm font-semibold text-black/65"><Phone aria-hidden="true" className="absolute left-0 top-0.5 size-5" style={{ color: text }} />Phone</dt><dd>{phoneShown(p.phone)}</dd></div>}
         </dl>}
         {form && <section id="write" className="mt-10 scroll-mt-6 rounded-3xl bg-cream p-6 sm:p-8" aria-labelledby="write-h"><h2 id="write-h" className="font-display text-2xl font-extrabold tracking-tight">Send a message</h2><p className="mt-1 text-base text-black/70">It goes straight to {p.business}.</p>{form}</section>}
         {preview && <div className="mt-10 rounded-3xl bg-cream p-6"><p className="font-display text-xl font-extrabold">Send a message</p><p className="mt-1 text-sm text-black/70">People fill in their name, a way to reach them and a message. It is emailed to you.</p></div>}

@@ -136,7 +136,7 @@ registerPage('/distribution/:service/:place', async ({ params }) => {
 // ---- areas ------------------------------------------------------------------------------------------------------------------
 export function runCards(area: Pick<SiteArea, 'slug' | 'name' | 'runs'>): Block[] {
   if (!area.runs.length) return [p(`No run dates are set for ${area.name} yet.`), links([{ label: 'Ask us for the next date', href: `/request?area=${area.slug}` }])];
-  return cards(area.runs.map((r): CardItem => ({ title: runDate(r.run_date), badge: r.open_slots > 0 ? `Request a slot on ${runDate(r.run_date)}` : undefined,
+  return cards(area.runs.map((r): CardItem => ({ title: runDate(r.run_date),
     body: r.open_slots > 0 ? `${r.open_slots} of ${r.capacity} slots open` : 'This run is full. Pick another date.', ...(r.open_slots > 0 ? { href: `/request?area=${area.slug}&run=${r.id}` } : {}) })));
 }
 

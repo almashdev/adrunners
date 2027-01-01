@@ -5,7 +5,7 @@ import { Button, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
-import { day, when } from '../words';
+import { day, phoneShown, when } from '../words';
 import { FILES } from './api';
 import { ActButton, ActForm, Facts, FileButton, Line, OpsPage, Panel, StaffBadge } from './parts';
 import { centsToDollars, dollarsCents, FEE_STATE, opts, PARTNER_KINDS, partnerStatus, PAYOUT_METHOD } from './util';
@@ -30,7 +30,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
           <Columns gap={space.m}>
             <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(p.status)} /></View>
             <Panel title={p.business_name}>
-              <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', p.phone], ['City', p.city], ['Code', p.code], ['Link', p.link ? p.link.replace(/^https?:\/\//, '') : ADDRESS_SOON], ['Rate', p.rate_text],
+              <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', phoneShown(p.phone)], ['City', p.city], ['Code', p.code], ['Link', p.link ? p.link.replace(/^https?:\/\//, '') : ADDRESS_SOON], ['Rate', p.rate_text],
                 ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`], ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]} />
               {p.signup_note ? <P>{p.signup_note}</P> : null}
               {p.status === 'active' && p.link ? <FileButton label="Download the flyer with the QR code (PDF)" path={FILES.flyer(p.id)} filename={`adrunners-flyer-${p.code.toLowerCase()}.pdf`} /> : null}

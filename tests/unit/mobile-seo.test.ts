@@ -90,7 +90,7 @@ describe('the seo page builders', () => {
     expect(crumbs(one)[0]).toMatchObject({ t: 'hero', title: 'Door hangers in Mississauga' });
     expect(one.blocks).toContainEqual({ t: 'image', src: 'https://x.test/area-map/mississauga?v=2', alt: 'Mississauga coverage map: Streets we cover', ratio: 4 / 3 });
     const runs = one.blocks.filter((b) => b.t === 'card').slice(0, 2) as Array<{ to?: string; blocks: Array<{ t: string; text?: string }> }>;
-    expect(runs[0]).toMatchObject({ to: '/request?area=mississauga&run=r1', blocks: [{ t: 'badges' }, { t: 'h3', text: 'December 20, 2026' }, { t: 'quiet', text: '3 of 8 slots open' }] });
+    expect(runs[0]).toMatchObject({ to: '/request?area=mississauga&run=r1', blocks: [{ t: 'h3', text: 'December 20, 2026' }, { t: 'quiet', text: '3 of 8 slots open' }] });
     expect(runs[1]!.blocks.at(-1)).toMatchObject({ text: 'This run is full. Pick another date.' }); expect(runs[1]!.to).toBeUndefined();
     unknown(await buildPage('/areas/nowhere', 'https://x.test'));
   });
