@@ -372,3 +372,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "Send an email blast on every holiday that says Merry Christmas or Happy New Year, stuff like that, and offers them a small discount, as well as points on their profile." Then: "Implement that across all businesses and for all holidays."
 - Rule: on the day of each holiday every advertiser who agreed to marketing email gets one greeting in our own look, with one small capped code. Once a person and holiday, never late. Days of remembrance have the words only. No points here: there is no points ledger. Nothing goes out without our own web address and mailing address. Shipped switched off, until a STOP text to our line reaches this database. A text STOP also stops every marketing email here (0143).
 - Done when: merged, deployed, switched on, and Promo codes, Holiday greetings shows how many people the first one reached.
+
+### REQ-148 Book by kind: pick "Door hanger", we pick the run (platform REQ-148)
+- Status: built, not live yet
+- Proof: src/features/request/pick.ts (the kinds and the pick); src/app/(site)/request/page.tsx; src/app/(site)/pricing/page.tsx; src/features/request/RequestForm.tsx; apps/adrunners-native/src/screens/account/forms.tsx
+- Test: tests/unit/request-pick.test.ts; tests/e2e/public.spec.ts
+- Asked: Dec 31 2026 (owner)
+- Owner: "we need a feature [...] to have a book or purchase by category. [...] We'll pick it for you."
+- Rule: an advertiser picks a kind (each slot type, or delivery only) and the request form opens with the open run that costs least, the soonest date first. The price on the kind is the price in the form. When their industry is taken on that run, we pick the next open run for them. The request says that the next date at the same price is fine, so Sales can move it. It stays a free request: it books nothing. With no open run anywhere, every kind says so and cannot be pressed.
+- Done when: merged, deployed, and on the live site and in the app a kind opens the form with a run picked and the same price.

@@ -23,7 +23,7 @@ export interface RunOpt { id: string; run_date: string; capacity: number; open_s
 export interface RateCard { print_base: Record<string, number>; color_mult: Record<string, number>; sides_mult: Record<string, number>; paper_add: Record<string, number>;
   freq_mult: Record<string, number>; area_mult: Record<string, number>; qty_min: number; qty_max: number; qty_step: number; dist_base: number; bundle_discount: number }
 export interface RequestOptions { areas: Array<{ slug: string; name: string; runs: RunOpt[]; near?: string[] }>; slot_types: Array<{ id: string; name: string }>; industries: Array<{ id: string; name: string }>;
-  card: RateCard; waitlist?: boolean; bundle_tiers: Array<[number, number]>; months_max: number; reply_promise: string; estimate_note: string; support_email: string; phone: string }
+  card: RateCard; kinds?: Array<{ code: string; label: string; detail: string; open: boolean }>; waitlist?: boolean; bundle_tiers: Array<[number, number]>; months_max: number; reply_promise: string; estimate_note: string; support_email: string; phone: string }
 export interface EstimateConfig { tab: 'Printing' | 'Distribution' | 'Bundle Both'; size?: string; color?: string; sides?: string; paper?: string; printQuantity?: number; areas?: string[]; distQuantity?: number; frequency?: string }
 export interface Estimate { printPrice: number; distPrice: number; bundleDiscount: number; total: number; nudge?: { text: string; button: string; addQty: number } | null }
 

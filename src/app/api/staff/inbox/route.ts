@@ -5,7 +5,7 @@ import { investorDeps } from '@/server/investor'
 import { crossSite, json, readJson } from '@/server/request'
 import { currentStaff, door } from '@/server/staff'
 
-// The inbox of the staff portal (0178; kit inbox): the signed-in staff member only; the database decides what they see and may do.
+// The inbox of the staff portal (0179; kit inbox): the signed-in staff member only; the database decides what they see and may do.
 export const dynamic = 'force-dynamic'
 const H = { 'cache-control': 'private, no-store' }
 export async function POST(req: Request) {

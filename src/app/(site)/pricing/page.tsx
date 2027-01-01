@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { Page } from '@/features/site/Page'
 import { Arrow, btn, btnGhost, cardWhite, DataTable, h2 } from '@/features/site/Parts'
 import { SizesToScale } from '@/features/site/Sizes'
+import { KindTiles } from '@almash/kit/by-category/KindTiles'
+import { KINDS_LEAD, KINDS_TITLE, KINDS_WORDS, requestKinds } from '@/features/request/pick'
 import { requestHref } from '@/features/request/quick'
 import { centsText as cents, PRICING as P, pctText as pct } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
@@ -30,6 +32,7 @@ export default async function PricingPage() {
     <Page tag={P.tag} title={P.title} trail={[['Home', '/'], ['Pricing']]} path={PATH}
       lead={`Printing is priced per piece, distribution per door. Book both together and the bundle discount takes ${Math.round(c.bundle_discount * 100)}% off.`}
       actions={<><Link href="/request" className={btn}>{P.ctaSecond}<Arrow /></Link><Link href="/#calculator" className={btnGhost}>{P.cta}</Link></>}>
+      <div className="mb-10"><KindTiles kinds={requestKinds(site)} title={KINDS_TITLE} lead={KINDS_LEAD} words={KINDS_WORDS} /></div>
       <section className="rounded-3xl bg-black p-5 text-white sm:p-8 lg:p-10" aria-labelledby="pr-sample">
         <h2 id="pr-sample" className="font-display text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">{P.bundlesTitle}</h2>
         <p className="mt-2 max-w-3xl text-white/70">{size} full colour, double sided, printed and delivered once in {site.areas[0]?.name}, bundle discount included.</p>

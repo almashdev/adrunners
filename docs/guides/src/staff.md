@@ -30,8 +30,8 @@ sort: 1
 1. Open **Inbox** under Today. It holds the website chat, emails to our desk, texts, calls and contact forms, one row for each person. **Waiting** shows who waits for an answer, longest first. **Mine** is what you took, **To link** is who may be an advertiser we know, and **All** is everything, newest first. Pitches and machine emails lie under **Set aside**.
 2. Open a conversation and read it from the top. Their slot requests stand beside the name: press one to open it.
 3. Write your answer and press **Send**. It goes out the way they wrote. To answer another way, press **Chat**, **Text** or **Email** above the box. Their reply comes back to the same conversation.
-4. Press **Take it** so that others know it is yours. Press **No answer needed** when there is nothing to say: they stop waiting until they write again.
-5. Someone wrote from an address we have not proven? The row says "May be" and a name. Check it, then press **Yes, link** or **Not them**. Or open **Link to a customer** and search. Linking sends nothing. To undo it, open **Linked conversations** and press **Not theirs**.
+4. Press **Take it** so that others know it is yours. Press **No answer needed** when there is nothing to say: they stop waiting until they write again. A quote counts as an answer too.
+5. Someone wrote from an address we have not proven, or only typed the number of an advertiser? The row says "May be" and a name. Check it, then press **Yes, link** or **Not them**. Or open **Link to a customer** and search. Linking sends nothing. To undo it, open **Linked conversations** and press **Not theirs**.
 6. To write first, open the advertiser or their slot request and press their email address.
 7. **History** on the page of an advertiser shows messages, work, updates and visits to the site, newest first. Press one kind to see only that.
 
@@ -63,6 +63,8 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 4. Open **Quote and payment**. The price is filled in from the request, with today's rate card price beside it. Check it, add a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings. A price more than 30 percent below the estimate needs an Admin.
 5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price before they pay, press **Send a new quote**: the old pay link closes, and the email shows the price before and the new one.
 6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived. When only a part is on record, a box asks about the rest. Leave it empty when the rest came another way: the advertiser is asked for nothing. Tick it when the rest is still to be paid: it shows in their account, and they can pay it online.
+
+> Good to know: **We picked the run** in the message means the advertiser chose a kind, not a run. When that run fills first, move them to the next date at the same price under **Run**.
 
 > Good to know: A slot that is not signed or not paid 14 days before its run opens a To-do for Sales. The alert comes back once a day until it is done, or until you close the To-do.
 

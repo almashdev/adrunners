@@ -2,13 +2,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
 import { getToken } from '../../session';
-import { BackInSight, Button, Field, H2, Note, P, success, TextLink, useTheme } from '../../ui';
+import { BackInSight, Button, Field, H2, Note, P, Row, success, TextLink, useTheme } from '../../ui';
 import { brandInk, space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { campaignConfig, dollars, EMAIL, requestMissing, type Need } from './util';
 import { Availability } from '../results/Availability';
-import { isFull, isTaken, type RequestStart } from '../results/model';
+import { isFull, isTaken, PICKED_MESSAGE, pickedNote, pickRun, type RequestStart } from '../results/model';
 import { useUnsentForm } from '@almash/kit/leads/app';
 import { unsent } from './unsent';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
@@ -192,10 +192,10 @@ export function RequestForm({ props, start = null }: Props & { start?: RequestSt
   const opts = useLoad(() => acct.requestOptions(), []);
   const o = opts.data;
   if (!o) return opts.error ? <Note kind="bad">{opts.error}</Note> : <Loading />;
-  return <RequestFormBody o={o} start={start} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? ''), industry: String(props?.industry ?? ''), qty: Number(props?.qty) || 0, slot: String(props?.slot ?? ''), need: props?.need === 'delivery' ? 'delivery' : 'both' }} />;
+  return <RequestFormBody o={o} start={start} initial={{ area: String(props?.area ?? ''), run: String(props?.run ?? ''), promo: String(props?.promo ?? ''), ref: String(props?.ref ?? ''), industry: String(props?.industry ?? ''), qty: Number(props?.qty) || 0, slot: String(props?.slot ?? ''), need: props?.need === 'delivery' ? 'delivery' : 'both', pick: String(props?.pick ?? '') }} />;
 }
 
-export function RequestFormBody({ o, initial, start = null }: { o: RequestOptions; start?: RequestStart | null; initial: { area: string; run: string; promo: string; ref: string; industry?: string; qty?: number; slot?: string; need?: Need } }) {
+export function RequestFormBody({ o, initial, start = null }: { o: RequestOptions; start?: RequestStart | null; initial: { area: string; run: string; promo: string; ref: string; industry?: string; qty?: number; slot?: string; need?: Need; pick?: string } }) {
   const hold = start?.hold, was = start?.initial ?? {};
   const [f, setF] = useState({ area: o.areas.some((a) => a.slug === initial.area) ? initial.area : '', run: initial.run, slot: (o.slot_types.find((t) => t.id === (was.slot || initial.slot)) ?? o.slot_types[0])?.id ?? '',
     industry: o.industries.find((i) => i.id === (was.industry || initial.industry))?.id ?? '', quantity: was.quantity ?? String(initial.qty && initial.qty >= o.card.qty_min && initial.qty <= o.card.qty_max ? initial.qty : 2500), need: (was.need === 'delivery' || initial.need === 'delivery' ? 'delivery' : 'both') as Need, artwork: 'ready', months: '1',
@@ -206,6 +206,18 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
   const area = o.areas.find((a) => a.slug === f.area);
   const run = area?.runs.find((r) => r.id === f.run);
   const qty = Math.round(Number(f.quantity));
+  // REQ-148: a kind was pressed (here, or in the link that opened this form) and we pick the run
+  const [kind, setKind] = useState(''); const [hand, setHand] = useState(false); // hand: they chose a run themselves since, so it is never moved
+  function pick(code: string) {
+    const best = pickRun(o.areas, o.card.area_mult, f.industry), slot = code === 'delivery' ? o.slot_types[0]?.id : o.slot_types.find((t) => t.id === code)?.id;
+    if (!best || !slot) return;
+    setKind(code); setHand(false); setF((p) => ({ ...p, area: best.area.slug, run: best.run.id, slot, need: code === 'delivery' ? 'delivery' : 'both', quantity: String(o.card.qty_min) }));
+  }
+  useEffect(() => { if (initial.pick && !hold) pick(initial.pick); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial.pick]);
+  const ours = !!kind && !hand && !!run;
+  const setIndustry = (industry: string) => setF((p) => { const next = ours ? pickRun(o.areas, o.card.area_mult, industry) : null; return { ...p, industry, ...(next ? { area: next.area.slug, run: next.run.id } : {}) }; });
+  const kinds = kind || hold || initial.area || initial.run ? [] : o.kinds ?? [];
   const taken = !!run && isTaken(run, f.industry, hold);
   const missing = requestMissing({ area: f.area, hasRuns: !!area && area.runs.length > 0, run: f.run, runFull: !!run && isFull(run, hold), industry: f.industry, taken, qty, qtyMin: o.card.qty_min, qtyMax: o.card.qty_max, name: f.name, business: f.business, email: f.email });
   const saving = o.bundle_tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100;
@@ -231,7 +243,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
     const r = await acct.lead({ kind: 'slot_request', hold: hold?.token, area: f.area, run_id: f.run || undefined, slot_type: f.slot, industry: f.industry, quantity: qty,
       config: campaignConfig(o.card, area?.name ?? '', qty, f.need),
       landing_page: f.landing, months: f.months, promo: f.promo.trim() || undefined, referral: f.referral.trim().toUpperCase() || undefined, name: f.name, business_name: f.business, email: f.email, phone: f.phone,
-      message: [f.need === 'delivery' ? 'Delivery only: brings printed pieces.' : f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer in the app.' : 'Artwork: needs help with design.', f.message].filter(Boolean).join(' '),
+      message: [f.need === 'delivery' ? 'Delivery only: brings printed pieces.' : f.artwork === 'ready' ? 'Artwork: print-ready file on hand.' : f.artwork === 'self' ? 'Artwork: making it with the designer in the app.' : 'Artwork: needs help with design.', ours && !taken && PICKED_MESSAGE, f.message].filter(Boolean).join(' '),
       service: o.slot_types.find((t) => t.id === f.slot)?.name, consent_marketing: consent });
     setBusy(false);
     if (r.ok && r.data.token) { keep.sent(); success(); go(`/my-request/${r.data.token}?sent=1`); } else setSaid({ kind: 'bad', text: r.ok ? 'We could not send that just now. Try again in a moment.' : r.error });
@@ -239,12 +251,14 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
   const months = [1, 2, 3, 6, 12].filter((n) => n <= o.months_max);
   return (
     <View style={{ gap: space.l }}>
+      {kinds.length ? <Section title="Pick a kind, we pick the run">{kinds.map((k, i) => <Row key={k.code} title={k.label} detail={k.detail} last={i === kinds.length - 1} {...(k.open ? { onPress: () => pick(k.code) } : {})} />)}</Section> : null}
       <Step n={1} title="Your run" lead="Where, when and how many doors.">
-        <Chips label="Area" value={f.area} onChange={(v) => setF((p) => ({ ...p, area: v, run: '' }))} options={o.areas.map((a) => ({ id: a.slug, label: a.name }))} />
-        <Chips label="Your industry" value={f.industry} onChange={set('industry')} options={o.industries.map((i) => ({ id: i.id, label: `${i.name}${run && isTaken(run, i.id, hold) ? ' (taken on this run)' : ''}` }))} />
-        {area ? <Chips label="Run date" value={f.run} onChange={set('run')} options={area.runs.map((r) => ({ id: r.id, label: hold?.run_id === r.id ? `${runLabel(r).replace(/ \(.*/, '')} (held for you)` : runLabel(r) }))} /> : <P quiet>Choose an area to see the run dates.</P>}
+        {ours && area && run && !taken && !isFull(run, hold) ? <Note kind="ok">{pickedNote(area.name, longDay(run.run_date))}</Note> : null}
+        <Chips label="Area" value={f.area} onChange={(v) => { setHand(true); setF((p) => ({ ...p, area: v, run: '' })); }} options={o.areas.map((a) => ({ id: a.slug, label: a.name }))} />
+        <Chips label="Your industry" value={f.industry} onChange={setIndustry} options={o.industries.map((i) => ({ id: i.id, label: `${i.name}${run && isTaken(run, i.id, hold) ? ' (taken on this run)' : ''}` }))} />
+        {area ? <Chips label="Run date" value={f.run} onChange={(v) => { setHand(true); set('run')(v); }} options={area.runs.map((r) => ({ id: r.id, label: hold?.run_id === r.id ? `${runLabel(r).replace(/ \(.*/, '')} (held for you)` : runLabel(r) }))} /> : <P quiet>Choose an area to see the run dates.</P>}
         {area && area.runs.length === 0 ? <P quiet>No dates yet, we will suggest one.</P> : null}
-        <Availability o={o} area={area} run={run} industry={f.industry} who={f} hold={hold} onPick={(a, r) => setF((p) => ({ ...p, area: a, run: r }))} />
+        <Availability o={o} area={area} run={run} industry={f.industry} who={f} hold={hold} onPick={(a, r) => { setHand(true); setF((p) => ({ ...p, area: a, run: r })); }} />
         <Field label="How many doors" value={f.quantity} onChangeText={(v) => set('quantity')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
       </Step>
       <Step n={2} title="Your piece" lead={f.need === 'delivery' ? 'Send us the printed pieces before the run date.' : 'No artwork yet is fine. You approve a proof before we print.'}>

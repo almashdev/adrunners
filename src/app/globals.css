@@ -5,6 +5,7 @@
 @import '@almash/kit/src/ui/float.css';
 @import '@almash/kit/site-menu/site-menu.css';
 @import '@almash/kit/greetings/greetings.css';
+@import '@almash/kit/by-category/by-category.css';
 @import 'tw-animate-css';
 
 /* the file picker and the line of files on their way (kit uploads) */
@@ -624,3 +625,9 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
 td a[href^='/staff/bookings/'] { white-space: nowrap; }
 /* Words for a screen reader inside a sideways row stay in that row, so they never widen the page. */
 .overflow-x-auto:not(.absolute, .fixed, .sticky) { position: relative; }
+
+/* Pick a kind, we pick the run (kit by-category) */
+.knd { --knd-text: var(--black); --knd-muted: var(--mid); --knd-accent: var(--brand-dark); --knd-line: var(--border-color); }
+.knd h2 { font-family: var(--font-display); font-size: 1.5rem; line-height: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+.knd-lead { color: var(--mid); }
+@media (min-width: 640px) { .knd ul { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); } }

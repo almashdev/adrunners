@@ -79,6 +79,15 @@ export function otherOptions<A extends Area>(areas: A[], area: A, run: Run, indu
   return [...(here ? [{ area, run: here, here: true }] : []), ...near];
 }
 
+/** The open run that costs least, the soonest date first (the website's src/features/request/pick.ts). */
+export function pickRun<A extends Area>(areas: A[], rate: Record<string, number>, industry = ''): { area: A; run: A['runs'][number] } | null {
+  const open = areas.flatMap((area) => area.runs.filter((r) => !isFull(r) && !isTaken(r, industry)).map((run) => ({ area, run, rate: rate[area.name] ?? 1 })));
+  const best = open.sort((a, b) => a.rate - b.rate || a.run.run_date.localeCompare(b.run.run_date) || a.area.name.localeCompare(b.area.name))[0];
+  return best ? { area: best.area, run: best.run } : null;
+}
+export const pickedNote = (area: string, date: string): string => `We picked ${area}, ${date}: the lowest price with a place still open. If it fills first, we offer you the next date at the same price. Change anything you like.`;
+export const PICKED_MESSAGE = 'We picked the run: the next date at the same price is fine.';
+
 /** Black or white, whichever reads better on a colour (WCAG contrast). */
 export function onColour(hex: string): string {
   const lum = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0);

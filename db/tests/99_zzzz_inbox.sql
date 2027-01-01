@@ -1,4 +1,4 @@
--- 0178 One inbox (REQ-150): one conversation a person over chat, email, texts and forms; a typed address opens nobody's account; each role
+-- 0179 One inbox (REQ-150): one conversation a person over chat, email, texts and forms; a typed address opens nobody's account; each role
 -- sees and answers what it may; the answer comes back to the same conversation.
 select test.suite('99 inbox');
 select test.mk_staff('ib_adm', 'admin'), test.mk_staff('ib_sal', 'sales'), test.mk_staff('ib_sal2', 'sales'), test.mk_staff('ib_ops', 'ops'), test.mk_staff('ib_fin', 'finance');
@@ -18,10 +18,12 @@ insert into app.advertiser (id, email, contact_name, business_name, phone, auth_
 set session_replication_role = replica;
 update app.advertiser set auth_user_id = gen_random_uuid() where id = test.id('ib:acct');
 set session_replication_role = default;
+select app.account_update((select auth_user_id from app.advertiser where id = test.id('ib:acct')), '{"name": "Olive Owner", "business_name": "Ibis Roofing", "phone": "+14165550141"}');
 
 -- ---- forms: an account is never opened by a typed address; a record that is only a form is its own
 insert into app.lead (id, name, email, message, source, advertiser_id, owner_id, created_at) values
   (test.id('ib:l1'), 'Somebody', 'owner.ib@example.test', 'Ibis form one', 'website', test.id('ib:acct'), null, now() - interval '3 hours'), (test.id('ib:l2'), 'Pat Plain', 'plain.ib@example.test', 'Ibis form two', 'website', test.id('ib:plain'), test.id('staff:ib_sal'), now() - interval '2 hours');
+update app.advertiser a set created_at = l.created_at from app.lead l where l.id = test.id('ib:l2') and a.id = l.advertiser_id;   -- this form made the advertiser
 select test.eq('typed the address of an account: suggested', pg_temp.find('adm', 'ibis form one'), 'Somebody|waits|Ibis Roofing');
 select test.eq('a contact without an account is the form', pg_temp.find('adm', 'ibis form two'), 'Plain Ibis|waits');
 select test.eq('the lead of a colleague stays with the colleague', pg_temp.find('sal2', 'ibis form two') || '/' || pg_temp.find('sal', 'ibis form two'), '/Plain Ibis|waits');
@@ -33,6 +35,7 @@ select test.eq('an email to a lead from Leads is in the conversation once, and n
 -- ---- an email to the desk, unproven
 select test.eq('kept', pg_temp.mail('<ib-1@x>', 'owner.ib@example.test', 'Ibis mail one'), 'filed');
 select test.eq('a suggestion for everybody who may see it, not the account', pg_temp.find('ops', 'ibis mail one') || '/' || pg_temp.find('fin', 'ibis mail one'), 'owner.ib@example.test|waits|Ibis Roofing/');
+select app.inbox_wait_fill();
 select test.ok('the menu counts who waits', (pg_temp.d('adm', 'staff_read', 'nav_counts') ->> '/staff/inbox')::int >= 2);
 update app.reply_event set received_at = now() - interval '2 hours' where channel = 'email';
 select app.reply_watch();
@@ -69,6 +72,53 @@ select app.phone_event(jsonb_build_object('type', 'message', 'id', 'ib-t1', 'pho
 select test.eq('the number of one advertiser is theirs', pg_temp.find('ops', 'ibis by text'), 'Ibis Roofing|waits');
 update app.setting set value = '""' where key = 'phone';
 select test.eq('a text goes by the text path, which says what it needs', pg_temp.say('ops', 'staff_do', 'inbox', jsonb_build_object('do', 'reply', 'c', pg_temp.a('acct'), 'channel', 'text', 'id', (select 'text:' || id from app.phone_thread where phone = '+14165550141'), 'body', 'Hello')), 'The shared phone line is not set up yet, so texts cannot be sent.');
+
+-- ---- what a visitor types opens nobody's account and changes no number of one; who was answered does not wait
+create function pg_temp.text(p_id text, p_phone text, p_body text, p_dir text default 'in') returns jsonb language sql as $$ select app.phone_event(jsonb_build_object('type', 'message', 'id', p_id, 'phone', p_phone, 'direction', p_dir, 'at', clock_timestamp(), 'body', p_body)) $$;
+create temp table cap as select app.capture(jsonb_build_object('kind', 'slot_request', 'name', 'Sly Visitor', 'email', 'owner.ib@example.test', 'phone', '+14165550142', 'area', 'oakville', 'message', 'Ibis slot by a stranger')) as r;
+select test.eq('a slot request with a typed address is suggested too', pg_temp.find('adm', 'ibis slot by a stranger'), 'Sly Visitor|waits|Ibis Roofing');
+select test.eq('and leaves the number the customer set', (select phone from app.advertiser where id = test.id('ib:acct')), '+14165550141');
+update app.slot_booking set quote_sent_at = now() where id = (select (r ->> 'booking_id')::uuid from cap);
+select test.eq('a quote is an answer', pg_temp.find('adm', 'ibis slot by a stranger'), 'Sly Visitor|Ibis Roofing');
+select app.capture('{"kind": "contact", "name": "Tess Typed", "email": "typed.ib@example.test", "phone": "+14165550143", "message": "Ibis typed"}'), pg_temp.text('ib-t2', '+14165550143', 'Ibis from a typed number');
+select test.eq('a typed number only suggests', pg_temp.find('adm', 'ibis from a typed number'), '+14165550143|waits|Tess Typed');
+insert into app.text_outbox (thread_id, to_phone, body, sent_by) select id, phone, 'Ibis reply', test.id('staff:ib_ops') from app.phone_thread where phone = '+14165550143';
+select test.eq('answered from the moment the text is queued', pg_temp.find('adm', 'ibis from a typed number'), '+14165550143|Tess Typed');
+select pg_temp.text('ib-t3', '+14165550144', 'Ibis and the phone app'), pg_temp.text('ib-t4', '+14165550144', 'Ibis from our phone app', 'out');
+select test.eq('and by somebody who typed in the phone app', pg_temp.find('adm', 'ibis from our phone app'), '+14165550144');
+select pg_temp.text('ib-t5', '+14165550184', 'STOP');
+select test.eq('STOP waits for nobody', pg_temp.find('adm', '4165550184'), '+14165550184');
+select pg_temp.text('ib-t6', '+14165550146', 'Ibis waits'), pg_temp.text('ib-t7', '+14165550146', 'Ibis, a text by itself', 'out');
+insert into app.text_outbox (thread_id, to_phone, body, status, provider_id) select id, phone, 'Ibis, a text by itself', 'sent', 'ib-t7' from app.phone_thread where phone = '+14165550146';
+select test.eq('a text the site sent by itself is no answer', pg_temp.find('adm', 'ibis, a text by itself'), '+14165550146|waits');
+
+-- ---- the number in the menu is that of the list for every role, and only the menu asks for it
+select app.inbox_wait_fill();
+select test.eq('the same number as the list', (select string_agg(coalesce(pg_temp.d(w, 'staff_read', 'nav_counts') ->> '/staff/inbox', '0'), ' ' order by w) from unnest(array['adm', 'sal', 'sal2', 'ops', 'fin']) w), (select string_agg(pg_temp.d(w, 'staff_read', 'inbox') #>> '{counts,waiting}', ' ' order by w) from unnest(array['adm', 'sal', 'sal2', 'ops', 'fin']) w));
+select test.ok('the glance does not work it out', (select prosrc not like '%inbox%' from pg_proc where oid = 'app.staff_nav_counts(uuid, text)'::regprocedure));
+
+-- ---- the first day, and a lead whose words are not for everybody
+insert into app.lead (id, name, email, message, source, owner_id, created_at) values (test.id('ib:old'), 'Old Ibis', 'old.ib@example.test', 'Ibis long ago', 'website', test.id('staff:ib_sal'), now() - interval '30 days');
+select app.inbox_start();
+select test.eq('what is older than a week does not wait on the first day', pg_temp.find('adm', 'ibis long ago'), 'Old Ibis');
+select pg_temp.send('sal', test.id('ib:old')::text, 'Ibis, still looking?');
+update app.notification_outbox set message_id = '0100019a-ibis-000001' where id = (select outbox_id from app.lead_email_sent where lead_id = test.id('ib:old')::text);
+select pg_temp.mail('<ib-4@x>', 'old.ib@example.test', 'Ibis secret of this lead', '{"in_reply_to": "<0100019a-ibis-000001@us-east-2.amazonses.com>"}');
+update app.reply_event set received_at = now() - interval '2 hours' where channel = 'email' and replied_at is null;
+select app.reply_watch();
+select test.eq('the To do of a lead says no words of it, and a colleague does not find it', (select string_agg(detail, ' ') from app.todo where url like '%lead:' || test.id('ib:old') and done_at is null and source like 'reply_unanswered:%') || pg_temp.find('sal2', 'ibis secret'), 'About a lead. Open it to read it.');
+
+-- ---- an account that is deleted takes along what was linked from another address and the emails to its leads
+insert into app.advertiser (id, email, contact_name) values (test.id('ib:gone'), 'gone.ib@example.test', 'Gus Gone');
+set session_replication_role = replica;
+update app.advertiser set auth_user_id = test.id('ib:gone') where id = test.id('ib:gone');
+set session_replication_role = default;
+insert into app.lead (id, name, email, message, source, advertiser_id) values (test.id('ib:l9'), 'Gus Gone', 'gone.ib@example.test', 'Ibis nine', 'website', test.id('ib:gone'));
+select pg_temp.send('adm', test.id('ib:l9')::text, 'Ibis mail to nine.'), pg_temp.mail('<ib-9@x>', 'gone2.ib@example.test', 'Ibis from my other address');
+select pg_temp.d('adm', 'staff_do', 'inbox', jsonb_build_object('do', 'link', 'c', 'mailx:' || md5('gone2.ib@example.test'), 'to', pg_temp.a('gone')));
+select app.account_delete(test.id('ib:gone'), '{"confirm": "DELETE"}');
+select test.eq('no words are left', (select count(*) from app.inbound_mail where from_address like 'gone%.ib@example.test') + (select count(*) from app.lead_email_sent where lead_id = test.id('ib:l9')::text) + (select count(*) from app.note where subject_id = test.id('ib:l9') and body like 'Emailed: %'), 0::bigint);
+select test.eq('and its leads wait for nobody', (select count(*) from app._inbox_all() where conv = 'lead:' || test.id('ib:l9')), 0::bigint);
 
 -- ---- agents keep to their tools; a merge takes everything along; a closed account leaves no email
 select test.throws('an agent does not read it', format($$select app.inbox_read(%L, '{}')$$, (select s.id from app.staff s join app.agent_role r on r.staff_id = s.id limit 1)), 'The inbox is for people.') where exists (select 1 from app.agent_role where staff_id is not null);

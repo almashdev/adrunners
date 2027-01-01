@@ -49,6 +49,23 @@ test.describe('public pages', () => {
 });
 
 test.describe('slot request', () => {
+  test('pick a kind: the form opens with a run picked, at the price on the kind (REQ-148)', async ({ page }) => {
+    await page.goto('/request');
+    const tile = page.getByTestId('kinds').getByRole('link', { name: /Delivery only/ }), price = (await tile.innerText()).match(/\$[\d,]+/)![0];
+    await tile.click();
+    await expect(page.getByTestId('picked')).toContainText('We picked');
+    await expect(page.getByTestId('request-summary')).toContainText(price);
+    await expect(page.locator('#rq-run')).not.toHaveValue('');
+    await axe(page, '/request picked');
+    await page.locator('#rq-name').fill('Test Person');
+    await page.locator('#rq-area').selectOption('oakville');   // their own choice: no longer our pick
+    await expect(page.getByTestId('picked')).toBeHidden();
+    await page.goto('/request');
+    await page.getByTestId('kinds').getByRole('link', { name: /Door hanger/ }).click();
+    await expect(page.getByTestId('picked')).toBeVisible();
+    await expect(page.locator('#rq-name')).toHaveValue('Test Person');
+    await expect(page.locator('#rq-area')).not.toHaveValue('oakville');
+  });
   test('pick an area, see open slots, send a request, staff see it within 2 seconds', async ({ page, browser }) => {
     const email = `${unique('req')}@example.test`;
     await page.goto('/areas');
