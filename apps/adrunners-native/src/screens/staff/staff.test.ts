@@ -88,6 +88,8 @@ test('staff words and formats match the site', () => {
   const words = site('src/features/staff/sso-words.ts');
   for (const [k, v] of Object.entries(SSO_DENIED)) assert.ok(words.includes(`${k}: '${v}'`), `SSO_DENIED ${k} drifted from the site`);
   assert.equal(day('2026-11-15'), 'Nov 15, 2026');
+  assert.equal(day('2026-12-27T02:00:00+00:00'), 'Dec 26, 2026'); // 9 p.m. in Toronto
+  assert.equal(day(null), ''); assert.equal(day('not a date'), '');
   assert.equal(dollars(123400), '$1,234');
   assert.equal(statusTone('requested'), 'warn');
   assert.equal(statusTone('delivered'), 'ok');
