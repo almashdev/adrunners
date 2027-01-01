@@ -51,7 +51,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
           {me.role === 'admin' && !a.blocked ? (
             <Panel title="Merge a duplicate (Admin)">
               <P quiet>Paste the id of this business's other record. Its slot requests, payments and documents move here, and the other record is closed.</P>
-              <ActForm title="Merge it into this one" action="advertiser_merge" extra={{ into: a.id }} fields={[{ name: 'from', label: 'Id of the duplicate', required: true, max: 36 }]} onDone={reload} />
+              <ActForm title="Merge it into this one" action="advertiser_merge" extra={{ into: a.id }} fields={[{ name: 'from', label: 'Id of the duplicate', required: true, max: 36 }, { name: 'confirm', label: 'They are the same person', kind: 'switch' }]} onDone={reload} />
             </Panel>) : null}
         </Columns>)}
     </OpsPage>

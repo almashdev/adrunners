@@ -48,6 +48,10 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   // so does the live chat: the desk reads a name, whatever the browser sends (0186)
   const chat = await page.evaluate(async (vid) => (await (await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'open', vid, page: '/contact', name: 'Somebody Else' }) })).json()) as { token?: string }, crypto.randomUUID());
   expect(sql(`select name || ' ' || email from app.chat_conversation where token = '${chat.token}'`)).toBe(`Avery Account ${email}`);
+  // the next person on this device holds the same key and reads nothing (0186)
+  await page.evaluate((t) => localStorage.setItem('adr_chat', t), chat.token!);
+  const anon = await request.post('/api/chat', { data: { action: 'poll', token: chat.token, after: 0 }, headers: { origin: process.env.E2E_BASE_URL! } });
+  expect(await anon.json()).toEqual({ ok: false, error: 'not_found' });
   await page.goto('/account');
 
   // the wrong kinds of file are refused before and after they reach the server
@@ -87,6 +91,7 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
 
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in/);
+  expect(await page.evaluate(() => localStorage.getItem('adr_chat')), 'the chat key goes with the person').toBeNull();
   expect((await page.request.get('/account', { maxRedirects: 0 })).status()).toBe(307);
 
   await page.getByLabel('Email address').fill(email);

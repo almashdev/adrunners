@@ -22,14 +22,13 @@ import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork, sentLabel } from '../artwork';
 import { uploadKey } from '@almash/kit/uploads/server';
 import { once } from '../uploads';
-import { noteDevice, queueAccountEmail, type Account } from '../account';
+import { noteDevice, queueAccountEmail, securityNotice, type Account } from '../account';
 import { almashApp, provenSession } from '../almash-login';
 import { captureBody, cleanConfig } from '../capture';
 import { Refusal, rpc } from '../db';
 import { receiptPdf } from '../pdf';
 import { documentResponse } from '../documents';
 import { readUnsubscribe } from '../links';
-import { sendMail } from '../mail';
 import { beginBalance, beginPayment, beginTip, cardsOff, settleLink, tellTransfer } from '../pay-core';
 import { clientIp, readJson } from '../request';
 import { deliveryPhoto, deliveryProof, deliveryReport } from '../routes';
@@ -227,7 +226,7 @@ export const accountModule: MobileModule = async (ctx) => {
       await rpc('mobile_sessions_end_all', { p_auth: a.authId });
       const t = randomBytes(32).toString('base64url');
       await rpc('mobile_session_create', { p_auth: a.authId, p_hash: sha(t), p_platform: r.v.platform, p_device: r.v.device });
-      await queueAccountEmail('account_security_notice', a.email, { what: 'Your password was changed', when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${a.id}:${Math.floor(Date.now() / 60_000)}`);
+      await securityNotice(a.authId, { what: 'Your password was changed', when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${a.id}:${Math.floor(Date.now() / 60_000)}`);
       return ctx.ok({ token: t, expires_in_days: 90 });
     }
     case 'POST /artwork': {
@@ -362,8 +361,7 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!isProblemKind(b.kind)) return ctx.fail('Pick what it is about.', 'bad_request', 400);
       if (await busy(ctx, 'change', 10)) return slow(ctx);
       try {
-        const r = await rpc<{ mail: unknown }>('incident_report', { p_token: t, p: { kind: b.kind, body: String(b.body ?? '').slice(0, 4000) } });
-        await sendMail(r.mail);
+        await rpc('incident_report', { p_token: t, p: { kind: b.kind, body: String(b.body ?? '').slice(0, 4000) } });
         return ctx.ok({ message: PROBLEM_THANKS });
       } catch (e) { return ctx.fail(said(e, 'That did not send. Try again in a moment.'), 'refused', 422); }
     }

@@ -99,10 +99,10 @@ export const CATALOGUE = {
       blocks: [{ p: `This link signs you in. It works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Sign in', url: req(v, 'url') } }, { note: 'If you did not ask for this, you can ignore this email.' }] })
   },
   account_security_notice: {
-    trigger: 'A password changes, or somebody signs in from a device the account never used', to: 'account', category: 'transactional',
+    trigger: 'A password changes, or somebody signs in from a device the account never used. Two accounts that were joined: to both addresses, and it names both', to: 'account', category: 'transactional',
     sample: { what: 'Your password was changed', when: 'November 13, 2026 at 2:10 PM' },
     build: (v, s) => ({ subject: 'A change to your AdRunners account', preheader: req(v, 'what'), heading: 'Your account was changed',
-      blocks: [rows([['What', v.what], ['When', v.when]]), { p: `If this was you, there is nothing to do. If it was not, ${v.url ? 'open your account and press Sign out everywhere. Then choose a new password, and ' : ''}write to ${s.supportEmail || CONTACT_US} right away.` },
+      blocks: [rows([['What', v.what], ['When', v.when], ['Sign-ins of this account', v.sign_ins]]), { p: `If this was you, there is nothing to do. If it was not, ${v.url ? 'open your account and press Sign out everywhere. Then choose a new password, and ' : ''}write to ${s.supportEmail || CONTACT_US} right away.` },
         ...(v.url ? [{ button: { label: 'Open your account', url: v.url } }] : [])] })
   },
   account_joined: {

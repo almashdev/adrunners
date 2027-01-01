@@ -3,6 +3,7 @@ import { buildEmail, isEmailCode, URGENT_TEXT } from '@/emails/catalogue';
 import { dollarsCents } from '@/lib/money';
 import { emailSite, setting } from '@/lib/site-types';
 import { rpc } from './db';
+import { mailFrom } from './mail';
 import { siteData } from './site';
 
 // Notices (R2): the database writes one row per moment (a quote sent, a payment, a proof, a reminder), whichever
@@ -10,7 +11,7 @@ import { siteData } from './site';
 // one also goes out as a text on the shared line when the advertiser has a phone. The advertiser sees the same notice
 // on their request page and in their account. Email is the default channel; text is only for urgent notices.
 
-interface Due { id: string; code: string; audience: 'advertiser' | 'staff'; urgent: boolean; to: string | null; phone: string | null; vars: Record<string, unknown> }
+interface Due { id: string; code: string; audience: 'advertiser' | 'staff' | 'distributor'; urgent: boolean; to: string | null; phone: string | null; vars: Record<string, unknown> }
 
 const money = (cents: unknown): string | undefined => (typeof cents === 'number' ? dollarsCents(cents) || undefined : undefined);
 const longDate = (v: unknown): string | undefined => {
@@ -84,6 +85,8 @@ export async function sendNotices(): Promise<{ sent: number; texts: number }> {
 
 /** Queues the email of one notice and gives back the words of its text, or null when it has none. */
 async function tell(n: Due, origin: string, brand: ReturnType<typeof emailSite>): Promise<string | null> {
+  // written by the database as a whole email, in the same step as what it is about (0186)
+  if (n.audience === 'distributor') { await mailFrom([n.vars.mail]); return null; }
   if (!isEmailCode(n.code)) return null;
   const base = noticeVars(n, origin);
   const vars = { ...base, url: noticeUrl(n.code, base, origin) ?? base.url };

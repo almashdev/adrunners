@@ -81,7 +81,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   social_act: { call: 'staff_do', fields: ['what', 'id', 'month', 'caption', 'note', 'url'] },
   fee_evidence_act: { call: 'staff_do', fields: ['what', 'id', 'note'] },
   lead_merge: { call: 'staff_do', fields: ['id', 'into'] },
-  advertiser_merge: { call: 'admin_do', fields: ['from', 'into'] },
+  advertiser_merge: { call: 'admin_do', fields: ['from', 'into', 'confirm'] },
   place_set: { call: 'admin_do', fields: ['slug', 'area_id', 'population', 'lat', 'lng', 'facts_source'] },
   referral_partner_save: { call: 'staff_do', fields: ['id', 'kind', 'business_name', 'contact_name', 'email', 'phone', 'city', 'payout_method', 'payout_email', 'rate_kind', 'flat', 'percent', 'staff_note'] },
   referral_partner_decide: { call: 'admin_do', fields: ['id', 'to', 'reason'] },

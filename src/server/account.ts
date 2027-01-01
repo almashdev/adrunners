@@ -79,12 +79,18 @@ export async function endAllSessions(authId: string, keep: boolean): Promise<voi
   if (keep) await setAccountCookie(authId); else await endAccountSession();
 }
 
+/** A security email goes to every address that proved it opens this account (two after accounts were joined) and names them. Never to one that was only typed. */
+export async function securityNotice(authId: string, vars: Record<string, string | undefined>, dedupe: string): Promise<void> {
+  const to = (await rpc<string[] | null>('account_proven', { p_auth: authId })) ?? [];
+  for (const [i, address] of to.entries()) await queueAccountEmail('account_security_notice', address, { ...vars, sign_ins: to.length > 1 ? to.join(' and ') : undefined }, i ? `${dedupe}:${i + 1}` : dedupe);
+}
+
 /** Tells the advertiser of a sign-in from a device the account never used (0186). The first device of an account says nothing. It never stops a sign-in. */
 export async function noteDevice(authId: string, device: string, platform: 'ios' | 'android' | null = null): Promise<void> {
   try {
-    const d = await rpc<{ id: string; email: string; device: string; at: string } | null>('account_device_seen', { p_auth: authId, p_device: device.slice(0, 400), p_platform: platform });
+    const d = await rpc<{ id: string; device: string; at: string } | null>('account_device_seen', { p_auth: authId, p_device: device.slice(0, 400), p_platform: platform });
     if (!d) return;
-    await queueAccountEmail('account_security_notice', d.email, { what: `A new sign-in with ${d.device}`, url: `${setting(await siteData(), 'site_origin')}/account#details`,
+    await securityNotice(authId, { what: `A new sign-in with ${d.device}`, url: `${setting(await siteData(), 'site_origin')}/account#details`,
       when: new Date(d.at).toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `device:${d.id}:${createHash('sha256').update(d.device).digest('hex').slice(0, 16)}:${d.at.slice(0, 16)}`);
   } catch (e) { console.error(`device note failed: ${e instanceof Error ? e.name : 'error'}`); }
 }

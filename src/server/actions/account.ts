@@ -9,7 +9,7 @@ import { clientIp, foldIdentity, passwordTooLong, signupEmailProblem } from '@/l
 import { auth, WORDS } from '@/integrations/auth';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
-import { currentAccount, endAccountSession, endAllSessions, queueAccountEmail, setStep, startAccountSession, takeStep } from '../account';
+import { currentAccount, endAccountSession, endAllSessions, queueAccountEmail, securityNotice, setStep, startAccountSession, takeStep } from '../account';
 import { Refusal, rpc } from '../db';
 import { isPerson } from '../person';
 import { siteData } from '../site';
@@ -117,7 +117,7 @@ export async function newPassword(_p: FormState, f: FormData): Promise<FormState
   await takeStep('pw');
   // a new password ends every other sign-in of this person: browsers and phones; this browser goes on
   await endAllSessions(account.authId, true);
-  await queueAccountEmail('account_security_notice', account.email, { what: 'Your password was changed',
+  await securityNotice(account.authId, { what: 'Your password was changed',
     when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${account.id}:${Math.floor(Date.now() / 60_000)}`);
   redirect('/account?saved=password');
 }

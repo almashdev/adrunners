@@ -4,9 +4,10 @@
 --   3. Two accounts that are joined keep both ways to sign in, and the advertiser is told.
 --   4. An advertiser reports a problem from the request page: we answer with what to do, tell the distributor, and write how it ended.
 --   5. Staff see the quote email before it goes.
---   6. The chat of a signed-in advertiser shows who they are.
+--   6. A chat belongs to the advertiser who wrote it: only they read it, and the desk sees who they are.
+--   7. A scheduled job that failed stays visible until its next good run.
 -- Nothing goes to old rows: no email, notice or alert is made here.
--- locks-ok: two columns without a rewrite on one small table.
+-- locks-ok: columns without a rewrite on small tables, one index on the small chat table and one check on notice, read once.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzz_gaps_jan1.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
@@ -45,6 +46,7 @@ create table app.advertiser_device (
   device        text not null check (length(device) between 1 and 80),
   first_at      timestamptz not null default now(),
   last_at       timestamptz not null default now(),
+  seeded        boolean not null default false,
   primary key (advertiser_id, device)
 );
 alter table app.advertiser_device enable row level security;
@@ -57,16 +59,16 @@ create function app.device_words(p_ua text, p_platform text default null) return
     from (select lower(btrim(p_ua)) as u) a) b $$;
 revoke all on function app.device_words(text, text) from public, anon, authenticated;
 -- phones that are signed in today are known already
-insert into app.advertiser_device (advertiser_id, device, first_at, last_at)
-  select a.id, app.device_words(m.device, m.platform), min(m.created_at), max(m.last_used_at) from app.mobile_session m join app.advertiser a on a.auth_user_id = m.auth_id where m.revoked_at is null group by 1, 2;
+insert into app.advertiser_device (advertiser_id, device, first_at, last_at, seeded)
+  select a.id, app.device_words(m.device, m.platform), min(m.created_at), max(m.last_used_at), true from app.mobile_session m join app.advertiser a on a.auth_user_id = m.auth_id where m.revoked_at is null group by 1, 2;
 -- Called at every sign-in. Returns what to write about, or null. The first device of an account says nothing: it is the person who made it,
--- or one who was here before we kept devices.
+-- or one who was here before we kept devices. Only phones were known from before, so the first browser after that says nothing either.
 create function app.account_device_seen(p_auth uuid, p_device text, p_platform text default null) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare a app.advertiser; v text := app.device_words(p_device, p_platform); v_had boolean;
 begin
   select * into a from app.advertiser where auth_user_id = p_auth and not blocked and deleted_at is null for update;
   if a.id is null then return null; end if;
-  v_had := exists (select 1 from app.advertiser_device where advertiser_id = a.id);
+  v_had := exists (select 1 from app.advertiser_device where advertiser_id = a.id and (p_platform is not null or not seeded));
   update app.advertiser_device set last_at = now() where advertiser_id = a.id and device = v;
   if found then return null; end if;
   insert into app.advertiser_device (advertiser_id, device) values (a.id, v);
@@ -79,20 +81,68 @@ grant execute on function app.account_device_seen(uuid, text, text) to service_r
 create table app.advertiser_sign_in (
   auth_id       uuid primary key,
   advertiser_id uuid not null references app.advertiser(id) on delete cascade,
+  email         text,
   at            timestamptz not null default now()
 );
+comment on column app.advertiser_sign_in.email is 'The address this sign-in proved. The account is found by it too.';
+create index advertiser_sign_in_email on app.advertiser_sign_in (email);
 create index advertiser_sign_in_advertiser on app.advertiser_sign_in (advertiser_id);
 alter table app.advertiser_sign_in enable row level security;
+-- the ways in of an account that is closed: kept away from every join, refused at the door, given back when it opens again
+alter table app.advertiser add column closed_sign_ins jsonb;
+/* The account an older address belongs to since two accounts were joined. Null when a record has this address itself. */
+create function app.advertiser_by_alias(p_email text) returns uuid language sql stable security definer set search_path = app, pg_temp as $$
+  select s.advertiser_id from app.advertiser_sign_in s join app.advertiser a on a.id = s.advertiser_id and a.deleted_at is null
+   where s.email = lower(btrim(p_email)) and not exists (select 1 from app.advertiser x where x.email = s.email) order by s.at desc limit 1 $$;
+/* The addresses that proved they open this account, the main one first. An address that was only typed on a form is not one. */
+create function app.advertiser_proven(p_id uuid) returns text[] language sql stable security definer set search_path = app, pg_temp as $$
+  select case when exists (select 1 from app.advertiser_sign_in where advertiser_id = p_id and email is not null)
+    then array(select s.email from app.advertiser_sign_in s join app.advertiser a on a.id = s.advertiser_id where s.advertiser_id = p_id and s.email is not null group by s.email, a.email order by s.email is distinct from a.email, min(s.at), s.email)
+    else array(select email from app.advertiser where id = p_id and auth_user_id is not null and email is not null) end $$;
+create function app.account_proven(p_auth uuid) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
+  select to_jsonb(app.advertiser_proven(a.id)) from app.advertiser a where a.auth_user_id = p_auth and not a.blocked and a.deleted_at is null $$;
+revoke all on function app.advertiser_by_alias(text), app.advertiser_proven(uuid), app.account_proven(uuid) from public, anon, authenticated;
+grant execute on function app.account_proven(uuid) to service_role;
+create function app.advertiser_sign_ins_closed(p_id uuid, p_closed boolean) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+begin
+  if p_closed then
+    update app.advertiser set closed_sign_ins = (select jsonb_agg(jsonb_build_object('auth_id', s.auth_id, 'email', s.email)) from app.advertiser_sign_in s where s.advertiser_id = p_id)
+     where id = p_id and exists (select 1 from app.advertiser_sign_in where advertiser_id = p_id);
+    delete from app.advertiser_sign_in where advertiser_id = p_id;
+  else
+    insert into app.advertiser_sign_in (auth_id, advertiser_id, email) select (x ->> 'auth_id')::uuid, p_id, x ->> 'email' from app.advertiser a, jsonb_array_elements(a.closed_sign_ins) x where a.id = p_id on conflict (auth_id) do nothing;
+    update app.advertiser set closed_sign_ins = null where id = p_id;
+  end if;
+end $$;
+revoke all on function app.advertiser_sign_ins_closed(uuid, boolean) from public, anon, authenticated;
+select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$      if not found then raise exception 'That advertiser was not found.' using errcode = 'P0001'; end if;
+      return jsonb_build_object('ok', true);
+    when 'staff_read:calls' then$o$, $n$      if not found then raise exception 'That advertiser was not found.' using errcode = 'P0001'; end if;
+      perform app.advertiser_sign_ins_closed((p ->> 'id')::uuid, (p ->> 'blocked')::boolean);
+      return jsonb_build_object('ok', true);
+    when 'staff_read:calls' then$n$);
 select pg_temp.patch_fn('app.advertiser_link(uuid,text,text)'::regprocedure, $o$  select * into a from app.advertiser where auth_user_id = p_auth;
 $o$, $n$  select * into a from app.advertiser where auth_user_id = p_auth;
   -- an account that was joined with another one: both open the one that was kept
   if a.id is null then select x.* into a from app.advertiser x join app.advertiser_sign_in s on s.advertiser_id = x.id where s.auth_id = p_auth and x.auth_user_id is not null; end if;
+  if a.id is null and exists (select 1 from app.advertiser where closed_sign_ins @> jsonb_build_array(jsonb_build_object('auth_id', p_auth))) then raise exception 'This account is closed. Write to us and we will help.' using errcode = 'P0001'; end if;
+  if a.id is null and app.advertiser_by_alias(v_email) is not null then raise exception 'That address already has an account. Sign in with it.' using errcode = 'P0001'; end if;
 $n$);
 select pg_temp.patch_fn('app.advertiser_link(uuid,text,text)'::regprocedure, $o$'new', v_new)$o$, $n$'new', v_new, 'auth', a.auth_user_id)$n$);
-select pg_temp.patch_fn('app.advertiser_merge(jsonb,uuid)'::regprocedure, $o$  for fk in select$o$, $n$  delete from app.advertiser_device where advertiser_id = a.id and device in (select device from app.advertiser_device where advertiser_id = b.id);
+select pg_temp.patch_fn('app.advertiser_merge(jsonb,uuid)'::regprocedure, $o$  for fk in select$o$, $n$  if a.auth_user_id is not null and b.auth_user_id is not null and not a.blocked and coalesce(p ->> 'confirm', '') not in ('yes', 'true') then
+    raise exception 'Both accounts have a sign-in: % (%) and % (%). If this is the same person, turn on "They are the same person" and press again. Both can then open the account you keep.',
+      coalesce(a.contact_name, a.business_name, 'No name'), coalesce(a.email, 'no address'), coalesce(b.contact_name, b.business_name, 'No name'), coalesce(b.email, 'no address') using errcode = 'P0001';
+  end if;
+  delete from app.advertiser_device where advertiser_id = a.id and device in (select device from app.advertiser_device where advertiser_id = b.id);
   for fk in select$n$);
-select pg_temp.patch_fn('app.advertiser_merge(jsonb,uuid)'::regprocedure, $o$  insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'advertiser_merge'$o$, $n$  if a.auth_user_id is not null and b.auth_user_id is not null and not a.blocked then
-    insert into app.advertiser_sign_in (auth_id, advertiser_id) values (a.auth_user_id, b.id) on conflict (auth_id) do update set advertiser_id = excluded.advertiser_id;
+-- the sign-in of an account that was closed on purpose opens nothing
+select pg_temp.patch_fn('app.advertiser_merge(jsonb,uuid)'::regprocedure, $o$auth_user_id = coalesce(auth_user_id, a.auth_user_id)$o$, $n$auth_user_id = coalesce(auth_user_id, case when not a.blocked then a.auth_user_id end)$n$);
+select pg_temp.patch_fn('app.advertiser_merge(jsonb,uuid)'::regprocedure, $o$  insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'advertiser_merge'$o$, $n$  -- each address that proved itself stays with the account: it signs in, and a request sent from it lands here
+  if a.auth_user_id is not null and not a.blocked then
+    insert into app.advertiser_sign_in (auth_id, advertiser_id, email) values (a.auth_user_id, b.id, a.email) on conflict (auth_id) do update set advertiser_id = excluded.advertiser_id;
+    if b.auth_user_id is not null then insert into app.advertiser_sign_in (auth_id, advertiser_id, email) values (b.auth_user_id, b.id, b.email) on conflict (auth_id) do nothing; end if;
+  end if;
+  if a.auth_user_id is not null and b.auth_user_id is not null and not a.blocked then
     update app.mobile_session set revoked_at = now() where auth_id = a.auth_user_id and revoked_at is null;
   end if;
   -- only an address that signs in hears of it: an address that was only typed on a form is not proven
@@ -105,10 +155,40 @@ select pg_temp.patch_fn('app.advertiser_merge(jsonb,uuid)'::regprocedure, $o$  i
   insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'advertiser_merge'$n$);
 select pg_temp.patch_fn('app.notices_due(integer)'::regprocedure, $o$when n.code = 'advertiser_landing_enquiry' then$o$, $n$when n.code in ('advertiser_landing_enquiry', 'account_joined') then$n$);
 select pg_temp.patch_fn('app.push_on_notice()'::regprocedure, $o$'title', 'An update on your slot'$o$, $n$'title', case when new.code like 'account\_%' then 'An update on your account' else 'An update on your slot' end$n$);
+-- a request, a game, a lead and an email from the older address find the account that was kept
+select pg_temp.patch_fn('app.capture(jsonb)'::regprocedure, $o$  if v_email is not null then
+    insert into app.advertiser (business_name$o$, $n$  v_adv := app.advertiser_by_alias(v_email);
+  if v_adv is not null then
+    update app.advertiser set business_name = coalesce(v_business, business_name), contact_name = v_name, phone = case when phone_sure then phone else coalesce(v_phone, phone) end, industry_id = coalesce(v_industry, industry_id), updated_at = now() where id = v_adv;
+  elsif v_email is not null then
+    insert into app.advertiser (business_name$n$);
+select pg_temp.patch_fn('app.game_claim(jsonb)'::regprocedure, $o$  insert into app.advertiser (contact_name, email, phone) values (v_name, v_email, v_phone)
+  on conflict (email) where email is not null do update set phone = coalesce(app.advertiser.phone, excluded.phone), contact_name = coalesce(app.advertiser.contact_name, excluded.contact_name), updated_at = now()
+  returning id into v_adv;$o$, $n$  v_adv := app.advertiser_by_alias(v_email);
+  if v_adv is null then
+    insert into app.advertiser (contact_name, email, phone) values (v_name, v_email, v_phone)
+    on conflict (email) where email is not null do update set phone = coalesce(app.advertiser.phone, excluded.phone), contact_name = coalesce(app.advertiser.contact_name, excluded.contact_name), updated_at = now()
+    returning id into v_adv;
+  end if;$n$);
+select pg_temp.patch_fn('app.lead_request(jsonb,uuid)'::regprocedure, $o$where x.email = l.email), (select$o$, $n$where x.email = l.email), app.advertiser_by_alias(l.email), (select$n$);
+select pg_temp.patch_fn('app.internal_customer(jsonb)'::regprocedure, $o$c.email = app.email_norm(p ->> 'email', false))$o$, $n$(c.email = app.email_norm(p ->> 'email', false) or c.id = app.advertiser_by_alias(app.email_norm(p ->> 'email', false))::text))$n$);
+select pg_temp.patch_fn('app._mail_people(text)'::regprocedure, $o$where lower(a.email) = p_address and$o$, $n$where (lower(a.email) = p_address or a.id = app.advertiser_by_alias(p_address)) and$n$);
 -- a deleted account leaves no way in and no address behind
-select pg_temp.patch_fn('app.account_delete(uuid,jsonb)'::regprocedure, $o$declare ad app.advertiser; v_open text;$o$, $n$declare ad app.advertiser; v_open text; v_also jsonb;$n$);
+select pg_temp.patch_fn('app.account_delete(uuid,jsonb)'::regprocedure, $o$declare ad app.advertiser; v_open text;$o$, $n$declare ad app.advertiser; v_open text; v_also jsonb; v_old text;$n$);
 select pg_temp.patch_fn('app.account_delete(uuid,jsonb)'::regprocedure, $o$where advertiser_id = ad.id and code = 'advertiser_landing_enquiry';$o$, $n$where advertiser_id = ad.id and code in ('advertiser_landing_enquiry', 'account_joined');
-  select jsonb_agg(auth_id) into v_also from app.advertiser_sign_in where advertiser_id = ad.id;
+  select jsonb_agg(auth_id) into v_also from app.advertiser_sign_in where advertiser_id = ad.id and auth_id <> p_auth;
+  -- the older address of a joined account is forgotten like the main one
+  for v_old in select email from app.advertiser_sign_in where advertiser_id = ad.id and email is distinct from ad.email and email is not null loop
+    insert into app.contact_consent (email, brand_id, channel, status, basis) values (v_old, 'adrunners', 'email', 'withdrawn', 'express');
+    perform app.inbox_forget(v_old, 'customer:' || ad.id);
+    perform app.lead_erase(v_old, null);
+    perform app.sign_doc_email_gone(v_old);
+    delete from app.waitlist where email = v_old;
+    delete from app.greeting_send where email = v_old;
+  end loop;
+  -- their chats stay for the record of the team, with no name and no address, and no device opens them again
+  update app.chat_conversation set advertiser_id = null, name = null, email = null, phone = null, token = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
+    status = 'closed', closed_at = coalesce(closed_at, now()), closed_reason = coalesce(closed_reason, 'account_deleted') where advertiser_id = ad.id;
   delete from app.advertiser_sign_in where advertiser_id = ad.id;
   delete from app.advertiser_device where advertiser_id = ad.id;
   update app.incident set body = 'The account was deleted.', answer = null where by_advertiser and booking_id in (select id from app.slot_booking where advertiser_id = ad.id);$n$);
@@ -121,17 +201,22 @@ create function app.problem_words(p_kind text) returns text language sql immutab
   select case p_kind when 'missed_doors' then 'Doors we missed' when 'damaged' then 'Something was damaged' when 'safety' then 'A safety concern' when 'complaint' then 'A complaint' else 'Something else' end $$;
 revoke all on function app.problem_words(text) from public, anon, authenticated;
 -- The distributors who worked on the run in the last 30 days, once a day for a route. They read the kind of problem, never the words or the name of the advertiser.
-create function app.problem_tell_distributors(p_run uuid, p_kind text) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
-declare r record; v jsonb := '[]'; v_key text;
+-- The email waits in app.notice, written together with the report, so a server that stops in between loses nothing. The minute tick sends it.
+alter table app.notice drop constraint notice_audience_check, add constraint notice_audience_check check (audience in ('advertiser', 'staff', 'distributor')),
+  drop constraint notice_check, add constraint notice_check check (audience <> 'advertiser' or advertiser_id is not null);
+create function app.problem_tell_distributors(p_run uuid, p_kind text) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+declare r record; v_key text;
 begin
-  if p_kind not in ('missed_doors', 'damaged', 'safety') then return v; end if;
+  if p_kind not in ('missed_doors', 'damaged', 'safety') then return; end if;
   for r in select distinct on (distributor_id) id, distributor_id from app.route where run_id = p_run and distributor_id is not null and status in ('started', 'finished', 'sent_back', 'approved') and due_to >= (now() at time zone 'America/Toronto')::date - 30 order by distributor_id, due_to desc, id loop
     v_key := 'route-problem:' || r.id || ':' || (now() at time zone 'America/Toronto')::date;
-    continue when exists (select 1 from app.notification_outbox where dedupe_key = v_key);
-    v := v || app.route_tell(r.id, r.distributor_id, 'distributor_route_problem', app.problem_words(p_kind), v_key);
+    continue when exists (select 1 from app.notice where dedupe = v_key);
+    insert into app.notice (audience, code, vars, dedupe) select 'distributor', 'distributor_route_problem', jsonb_build_object('mail', m), v_key
+      from jsonb_array_elements(app.route_tell(r.id, r.distributor_id, 'distributor_route_problem', app.problem_words(p_kind), v_key)) m on conflict (dedupe) do nothing;
   end loop;
-  return v;
 end $$;
+-- the private link of the distributor leaves with the email
+select pg_temp.patch_fn('app.notices_sent(jsonb)'::regprocedure, $o$set state = 'done', sent_at = now() where id = n.id;$o$, $n$set state = 'done', sent_at = now(), vars = case when audience = 'distributor' then '{}'::jsonb else vars end where id = n.id;$n$);
 revoke all on function app.problem_tell_distributors(uuid, text) from public, anon, authenticated;
 select pg_temp.patch_fn('app.route_tell(uuid,uuid,text,text,text)'::regprocedure, $o$when 'distributor_route_back' then$o$, $n$when 'distributor_route_problem' then 'A problem on your run' when 'distributor_route_back' then$n$);
 create function app.incident_report(p_token text, p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
@@ -140,7 +225,7 @@ begin
   select * into b from app.slot_booking where public_token = p_token and length(p_token) = 64 for update;
   if b.id is null then raise exception 'That request was not found.' using errcode = 'P0001'; end if;
   if b.status not in ('booked', 'artwork_ok', 'printed', 'delivered') then raise exception 'You can report a problem once your slot is booked. Until then, write to us.' using errcode = 'P0001'; end if;
-  if exists (select 1 from app.incident where booking_id = b.id and by_advertiser and status = 'open' and kind = v_kind and body = left(btrim(p ->> 'body'), 4000)) then return jsonb_build_object('ok', true, 'again', true, 'mail', '[]'::jsonb); end if;
+  if exists (select 1 from app.incident where booking_id = b.id and by_advertiser and status = 'open' and kind = v_kind and body = left(btrim(p ->> 'body'), 4000)) then return jsonb_build_object('ok', true, 'again', true); end if;
   if (select count(*) from app.incident where booking_id = b.id and by_advertiser and created_at > now() - interval '1 day') >= 3 then raise exception 'We have your reports of today. A person on our team answers those first.' using errcode = 'P0001'; end if;
   v_id := (app.incident_add(jsonb_build_object('kind', v_kind, 'body', p ->> 'body', 'number', b.number), null) ->> 'id')::uuid;
   update app.incident set by_advertiser = true where id = v_id;
@@ -149,7 +234,8 @@ begin
   perform app.notify('staff_problem_reported', b.id, jsonb_build_object('what', app.problem_words(v_kind)), false, 'staff', 'staffproblem:' || v_id);
   insert into app.activity (kind, summary, url) values ('slot_booking', 'The advertiser reported a problem on ' || b.number, '/staff/bookings/' || b.id);
   perform app.live_bump(array['bookings', 'activity']);
-  return jsonb_build_object('ok', true, 'id', v_id, 'mail', app.problem_tell_distributors(b.run_id, v_kind));
+  perform app.problem_tell_distributors(b.run_id, v_kind);
+  return jsonb_build_object('ok', true, 'id', v_id);
 end $$;
 revoke all on function app.incident_report(text, jsonb) from public, anon, authenticated;
 grant execute on function app.incident_report(text, jsonb) to service_role;
@@ -198,11 +284,31 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
       return app.quote_preview(p);
     when 'staff_do:booking_quote' then$n$);
 
--- 6. A chat that is open already takes the name of the advertiser who signs in later. The server sends it, never the browser.
-select pg_temp.patch_fn('app.chat_open(jsonb)'::regprocedure, $o$  return jsonb_build_object('ok', true, 'token', c.token,$o$, $n$  if c.name is null and nullif(btrim(p ->> 'name'), '') is not null or c.email is null and nullif(btrim(p ->> 'email'), '') is not null then
-    update app.chat_conversation set name = coalesce(name, left(nullif(btrim(p ->> 'name'), ''), 120)), email = coalesce(email, left(lower(nullif(btrim(p ->> 'email'), '')), 254)) where id = c.id;
-    perform app.live_bump(array['messages']);
-  end if;
-  return jsonb_build_object('ok', true, 'token', c.token,$n$);
+-- 6. A chat belongs to the advertiser who wrote it. Who that is comes from the session on our server, never from the browser.
+alter table app.chat_conversation add column advertiser_id uuid references app.advertiser(id) on delete set null;
+create index chat_conversation_advertiser on app.chat_conversation (advertiser_id) where advertiser_id is not null;
+/* Asked before every step of a chat: may the person on this device go on with it. A signed-in advertiser opens their own, a visitor one that no account
+   wrote in. An advertiser who signs in goes on with the chat they began before, when it names nobody or has an address of theirs: it is theirs from then on. */
+create function app.chat_mine(p_token text, p_auth uuid) returns boolean language plpgsql security definer set search_path = app, pg_temp as $$
+declare c app.chat_conversation; a app.advertiser;
+begin
+  select * into c from app.chat_conversation where token = p_token;
+  if c.id is null then return false; end if;
+  select * into a from app.advertiser where auth_user_id = p_auth and not blocked and deleted_at is null;
+  if c.advertiser_id is not null or a.id is null then return c.advertiser_id is not distinct from a.id; end if;
+  if (c.name is not null or c.email is not null or c.phone is not null) and not coalesce(lower(c.email) = any (app.advertiser_proven(a.id)), false) then return false; end if;
+  update app.chat_conversation set advertiser_id = a.id, name = coalesce(left(a.contact_name, 120), name), email = coalesce(email, a.email) where id = c.id and advertiser_id is null;
+  perform app.live_bump(array['messages']);
+  return true;
+end $$;
+revoke all on function app.chat_mine(text, uuid) from public, anon, authenticated;
+grant execute on function app.chat_mine(text, uuid) to service_role;
+
+-- 7. A failed job left the list after two hours, before a daily job ran again. It stays until its next good run, and a job that is no longer in the plan is forgotten.
+select pg_temp.patch_fn('app.heal_signals(timestamptz)'::regprocedure, $o$where not t.ok and t.at > p_now - interval '2 hours' and t.job <> 'heal'$o$, $n$where not t.ok and t.job <> 'heal'$n$);
+select pg_temp.patch_fn('app.heal_tick_report(jsonb,timestamptz)'::regprocedure, $o$    continue when coalesce(r ->> 'name', '')$o$, $n$    if jsonb_typeof(r -> 'plan') = 'array' and r -> 'plan' <> '[]' then delete from app.heal_tick_run t where not t.ok and not (r -> 'plan' ? t.job); end if;
+    continue when coalesce(r ->> 'name', '')$n$);
+-- failures from before the longest pace (a week) belong to jobs that are gone: no alarm about them on the first run
+delete from app.heal_tick_run where not ok and at < now() - interval '8 days';
 
 update app.schema_marker set version = 186, applied_at = now();

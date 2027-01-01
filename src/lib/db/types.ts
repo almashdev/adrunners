@@ -9,6 +9,7 @@ export const FUNCTIONS = {
   account_delete: { p_auth: 'uuid', p: 'jsonb' },
   account_device_seen: { p_auth: 'uuid', p_device: 'text', p_platform: 'text' },
   account_extras: { p_auth: 'uuid', p: 'jsonb' },
+  account_proven: { p_auth: 'uuid' },
   account_session: { p_auth: 'uuid' },
   account_update: { p_auth: 'uuid', p: 'jsonb' },
   admin_digest_due: { p_now: 'timestamp with time zone', staff_id: 'undefined', email: 'undefined', name: 'undefined', lines: 'undefined' },
@@ -59,6 +60,7 @@ export const FUNCTIONS = {
   chat_inbox: { p_by: 'uuid', p: 'jsonb' },
   chat_link_lead: { p_token: 'text', p_ref: 'text' },
   chat_messages_json: { p_conv: 'uuid', p_after: 'bigint', p_staff: 'boolean' },
+  chat_mine: { p_token: 'text', p_auth: 'uuid' },
   chat_open: { p: 'jsonb' },
   chat_poll: { p_token: 'text', p_after: 'bigint' },
   chat_staff_do: { p_by: 'uuid', p_action: 'text', p: 'jsonb' },
@@ -394,6 +396,7 @@ export interface FnArgs {
   account_delete: { p_auth: string; p: Json };
   account_device_seen: { p_auth: string; p_device: string; p_platform?: string | null };
   account_extras: { p_auth: string; p: Json };
+  account_proven: { p_auth: string };
   account_session: { p_auth: string };
   account_update: { p_auth: string; p: Json };
   admin_digest_due: { p_now: string; staff_id: unknown; email: unknown; name: unknown; lines?: unknown | null };
@@ -444,6 +447,7 @@ export interface FnArgs {
   chat_inbox: { p_by: string; p?: Json | null };
   chat_link_lead: { p_token: string; p_ref: string };
   chat_messages_json: { p_conv: string; p_after: number; p_staff: boolean };
+  chat_mine: { p_token: string; p_auth: string };
   chat_open: { p: Json };
   chat_poll: { p_token: string; p_after?: number | null };
   chat_staff_do: { p_by: string; p_action: string; p: Json };
@@ -777,6 +781,7 @@ export interface FnReturns {
   account_delete: Json;
   account_device_seen: Json;
   account_extras: Json;
+  account_proven: Json;
   account_session: number;
   account_update: Json;
   admin_digest_due: unknown;
@@ -827,6 +832,7 @@ export interface FnReturns {
   chat_inbox: Json;
   chat_link_lead: null;
   chat_messages_json: Json;
+  chat_mine: boolean;
   chat_open: Json;
   chat_poll: Json;
   chat_staff_do: Json;
@@ -1170,9 +1176,9 @@ export interface Tables {
   admin_email_pref: { staff_id: string; template: string; mode: string; updated_at: string };
   admin_email_rule: { template: string; mode: string; label: string | null; updated_at: string };
   admin_email_sent: { staff_id: string; at: string };
-  advertiser: { id: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null; industry_id: string | null; created_at: string; updated_at: string; auth_user_id: string | null; account_at: string | null; blocked: boolean; keep_card: boolean; deleted_at: string | null; postal_code: string | null; birth_month: number | null; birth_day: number | null; session_no: number; person_only: boolean; phone_sure: boolean };
-  advertiser_device: { advertiser_id: string; device: string; first_at: string; last_at: string };
-  advertiser_sign_in: { auth_id: string; advertiser_id: string; at: string };
+  advertiser: { id: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null; industry_id: string | null; created_at: string; updated_at: string; auth_user_id: string | null; account_at: string | null; blocked: boolean; keep_card: boolean; deleted_at: string | null; postal_code: string | null; birth_month: number | null; birth_day: number | null; session_no: number; person_only: boolean; phone_sure: boolean; closed_sign_ins: Json | null };
+  advertiser_device: { advertiser_id: string; device: string; first_at: string; last_at: string; seeded: boolean };
+  advertiser_sign_in: { auth_id: string; advertiser_id: string; email: string | null; at: string };
   agent_call: { id: number; item_id: string; tool: string; tag: string | null; args: Json; hash: string; target: string | null; state: string; answer: string | null; at: string; opens: string[]; people: string[]; figures: string[]; before: Json | null; after: Json | null; sent: boolean; theirs: string | null; owes: unknown | null; paid: unknown | null };
   agent_handback_told: { id: number; source: string; at: string };
   agent_hold_mail: { id: number; tool: string; args: Json; answer: Json; at: string };
@@ -1206,7 +1212,7 @@ export interface Tables {
   card_refused: { key: string; title: string; reason: string; times: number; first_at: string; last_at: string; alerted_at: string | null };
   change_ask: { id: string; booking_id: string; kind: string; run_id: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_booking_id: string | null; decided_by: string | null; decided_at: string | null; created_at: string };
   change_offer: { id: string; created_at: string; booking_id: string; from_run: string; to_run: string; note: string | null; status: string; expires_at: string; reminded_at: string | null; answered_at: string | null; created_by: string | null };
-  chat_conversation: { id: string; number: number; token: string; visitor_id: string | null; name: string | null; email: string | null; phone: string | null; status: string; assigned_to: string | null; page: string | null; item: string | null; lead_ref: string | null; human_requested_at: string | null; human_reason: string | null; first_human_reply_at: string | null; last_message_at: string; last_visitor_at: string | null; visitor_seen_at: string | null; staff_read_id: number; visitor_read_id: number; visitor_typing_at: string | null; staff_typing_at: string | null; ai_replies: number; alerted_msg_id: number; closed_at: string | null; closed_by: string | null; closed_reason: string | null; created_at: string; wait_from: string | null; wait_alerts: number };
+  chat_conversation: { id: string; number: number; token: string; visitor_id: string | null; name: string | null; email: string | null; phone: string | null; status: string; assigned_to: string | null; page: string | null; item: string | null; lead_ref: string | null; human_requested_at: string | null; human_reason: string | null; first_human_reply_at: string | null; last_message_at: string; last_visitor_at: string | null; visitor_seen_at: string | null; staff_read_id: number; visitor_read_id: number; visitor_typing_at: string | null; staff_typing_at: string | null; ai_replies: number; alerted_msg_id: number; closed_at: string | null; closed_by: string | null; closed_reason: string | null; created_at: string; wait_from: string | null; wait_alerts: number; advertiser_id: string | null };
   chat_message: { id: number; conversation_id: string; at: string; sender: string; staff_id: string | null; body: string; meta: Json };
   chat_taste: { conversation_id: string; item_id: string; name: string; liked: boolean; at: string };
   client_error: { id: number; at: string; path: string | null; message: string; digest: string | null; portal: boolean; count: number };

@@ -7,8 +7,11 @@ import { readFileSync } from 'node:fs';
 
 const rpc = vi.fn();
 vi.mock('@/server/db', () => ({ rpc, Refusal: class extends Error {} }));
-const { noticeUrl, noticeVars } = await import('@/server/notices');
-const { fromAdvertiser } = await import('@/server/chat');
+const sent: unknown[] = [];
+let mailUp = true;
+vi.mock('@/server/mail', async (orig) => ({ ...(await orig<object>()), mailFrom: async (l: unknown[]) => { if (!mailUp) throw new Error('down'); sent.push(...l); } }));
+const { noticeUrl, noticeVars, sendNotices } = await import('@/server/notices');
+const { visitorStep } = await import('@/server/chat');
 const { noteDevice } = await import('@/server/account');
 const site = { name: 'AdRunners', origin: 'https://adrunners.ca', supportEmail: 'help@example.test' } as never;
 
@@ -23,13 +26,30 @@ describe('the quote', () => {
 });
 
 describe('the chat', () => {
-  const me = { name: 'Nora North', email: 'nora@example.test' };
-  it('takes the name of a signed-in advertiser from the session, never what the browser sent', () => {
-    expect(fromAdvertiser({ action: 'open', vid: 'v', name: 'Someone', email: 'other@example.test' }, me)).toEqual({ action: 'open', vid: 'v', ...me });
+  const T = 'a'.repeat(64), NEW = 'b'.repeat(64), ME = 'auth-1';
+  const run = async (body: Record<string, unknown>, auth: string | null, mine: boolean) => {
+    rpc.mockReset(); rpc.mockResolvedValue(mine);
+    const open = vi.fn(async (p: Record<string, unknown>) => ({ ok: true, token: p.token || NEW })), poll = vi.fn(async () => ({ ok: true, messages: [] })), contact = vi.fn(async () => ({ ok: true }));
+    const out = await visitorStep(body, auth, async () => ({ db: { open, poll, contact } }) as never);
+    return { out, open, poll, contact };
+  };
+  it('a key of somebody else opens nothing: no line is read, and the first words start a new chat', async () => {
+    const p = await run({ action: 'poll', token: T }, null, false);
+    expect(p.out).toEqual({ ok: false, error: 'not_found' }); expect(p.poll).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledWith('chat_mine', { p_token: T, p_auth: null });
+    const o = await run({ action: 'open', token: T, vid: 'v' }, ME, false);
+    expect(o.out.token).toBe(NEW); expect(o.open.mock.calls[0]![0]).toMatchObject({ token: '' });
   });
-  it('leaves a visitor and every other step alone', () => {
-    expect(fromAdvertiser({ action: 'open', vid: 'v' }, null)).toEqual({ action: 'open', vid: 'v' });
-    expect(fromAdvertiser({ action: 'send', body: 'Hi' }, me)).toEqual({ action: 'send', body: 'Hi' });
+  it('a new chat of a signed-in advertiser is theirs at once, and what the browser says about them is left out', async () => {
+    const o = await run({ action: 'open', vid: 'v', name: 'Someone', email: 'other@example.test' }, ME, true);
+    expect(o.open.mock.calls[0]![0]).toMatchObject({ name: undefined, email: undefined });
+    expect(rpc).toHaveBeenLastCalledWith('chat_mine', { p_token: NEW, p_auth: ME });
+    expect((await run({ action: 'contact', token: T, name: 'Someone', email: 'other@example.test' }, ME, true)).contact).not.toHaveBeenCalled();
+  });
+  it('a visitor goes on as before, and a check that fails shows nothing', async () => {
+    expect((await run({ action: 'poll', token: T }, null, true)).out).toEqual({ ok: true, messages: [] });
+    rpc.mockReset(); rpc.mockRejectedValue(new Error('down'));
+    expect(await visitorStep({ action: 'poll', token: T }, null, async () => ({ db: {} }) as never)).toEqual({ ok: false, error: 'server' });
   });
 });
 
@@ -51,10 +71,26 @@ describe('the new notices', () => {
   });
 });
 
+describe('the email to a distributor', () => {
+  const due = { id: 'n1', code: 'distributor_route_problem', audience: 'distributor', urgent: false, to: null, vars: { mail: { to: 'dee@example.test', code: 'distributor_route_problem' } }, attempts: 0 };
+  const go = async () => { rpc.mockReset(); rpc.mockImplementation(async (fn: string) => fn === 'notices_due' ? [due] : fn === 'notices_sent' ? 1 : { settings: {}, areas: [], slot_types: [] }); await sendNotices().catch(() => undefined); return rpc.mock.calls.find((c) => c[0] === 'notices_sent')?.[1]; };
+  it('goes out as the database wrote it, and waits when the queue is down', async () => {
+    expect(JSON.stringify(await go())).not.toContain('error'); expect(sent).toEqual([due.vars.mail]);
+    mailUp = false; expect(await go()).toBeUndefined(); mailUp = true;   // not marked as sent: the next minute tries again
+  });
+});
+
 describe('a new device', () => {
+  it('is told to every address that signs in, with both named', async () => {
+    rpc.mockReset(); rpc.mockImplementation(async (fn: string) => fn === 'account_device_seen' ? { id: 'adv', device: 'Firefox on Linux', at: '2027-01-01T15:00:00Z' } : fn === 'account_proven' ? ['new@example.test', 'old@example.test'] : fn === 'site_data' ? { settings: {}, areas: [], slot_types: [] } : null);
+    await noteDevice('a', 'x');
+    const q = rpc.mock.calls.filter((c) => c[0] === 'email_queue').map((c) => JSON.stringify(c[1]));
+    expect(q).toHaveLength(2); expect(q[0]).toContain('new@example.test'); expect(q[1]).toContain('old@example.test');
+    for (const m of q) expect(m).toContain('new@example.test and old@example.test');
+  });
   it('that cannot be noted never stops a sign-in', async () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    rpc.mockRejectedValueOnce(new Error('down'));
+    rpc.mockReset(); rpc.mockRejectedValueOnce(new Error('down'));
     await expect(noteDevice('a', 'Chrome')).resolves.toBeUndefined();
     rpc.mockResolvedValueOnce(null);
     await noteDevice('a', 'Chrome');

@@ -1,6 +1,6 @@
 import 'server-only';
 import { HOLD } from '@/features/chat/topics';
-import { browseWords, codeThenAi, matching, siteAnswer, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
+import { browseWords, codeThenAi, matching, siteAnswer, visitorAction, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
 import { cleanLead } from '@almash/kit/track';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
@@ -47,9 +47,21 @@ const runs: ChatTool = {
   }
 };
 
-/** Who writes: the signed-in advertiser, from the session and never from the browser, so the desk reads a name in place of Visitor. */
-export const fromAdvertiser = (b: J, me: { name: string | null; email: string } | null): J =>
-  me && b.action === 'open' ? { ...b, name: me.name ?? undefined, email: me.email } : b;
+/** One step of the visitor's chat. `auth` is the person signed in on this request, from the session and never from the browser. A chat that an advertiser
+ *  wrote opens for that advertiser only: for anybody else its key is no key (app.chat_mine, 0186), and their first words start a chat of their own.
+ *  The database puts the name and address of a signed-in advertiser on the chat, so what the browser says about them is left out. */
+export async function visitorStep(body: J, auth: string | null, deps: () => Promise<VisitorDeps> = visitorDeps): Promise<J> {
+  const mine = (token: string) => rpc<boolean>('chat_mine', { p_token: token, p_auth: auth });
+  let b: J = auth ? { ...body, name: undefined, email: undefined } : body;
+  // they are known: only a phone number is news
+  if (auth && b.action === 'contact' && !b.phone) b = { ...b, action: 'poll' };
+  try {
+    if (b.action !== 'hello' && typeof b.token === 'string' && /^[0-9a-f]{64}$/.test(b.token) && !(await mine(b.token))) b = { ...b, token: undefined };
+    const out = await visitorAction(await deps(), b);
+    if (auth && b.action === 'open' && typeof out.token === 'string') await mine(out.token);
+    return out;
+  } catch { return { ok: false, error: 'server' }; }
+}
 
 export async function adrunnersChat(): Promise<BrandChat> {
   const site = await siteData();

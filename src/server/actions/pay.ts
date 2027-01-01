@@ -10,7 +10,6 @@ import { cardRefused, payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
 import { INFO_THANKS, offerThanks, PAY_TOKEN, readTip, readTransfer } from '@/features/mobile/account-input';
 import { isProblemKind, PROBLEM_THANKS } from '@/features/pay/problem-words';
-import { sendMail } from '../mail';
 import { beginBalance, beginPayment, beginTip, settleLink, tellTransfer, type Who } from '../pay-core';
 
 // Signing the advertising terms and paying a quote, adding a promo code, asking for a change and answering a proof,
@@ -101,8 +100,7 @@ export async function reportProblem(_p: PayState, f: FormData): Promise<PayState
   if (!isProblemKind(kind)) return { ok: false, message: 'Pick what it is about.' };
   if (await busy('change', 10)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
   try {
-    const r = await rpc<{ mail: unknown }>('incident_report', { p_token: token, p: { kind, body: String(f.get('body') ?? '').slice(0, 4000) } });
-    await sendMail(r.mail);
+    await rpc('incident_report', { p_token: token, p: { kind, body: String(f.get('body') ?? '').slice(0, 4000) } });
     revalidatePath(`/my-request/${token}`);
     return { ok: true, message: PROBLEM_THANKS };
   } catch (e) { return { ok: false, message: said(e, 'That did not send. Try again in a moment.') }; }
