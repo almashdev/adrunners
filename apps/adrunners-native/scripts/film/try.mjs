@@ -25,10 +25,10 @@ for (const [role, job] of Object.entries(JOBS).filter(([r]) => !only || only.spl
     else if (s.path) await page.goto(`${WEB}${s.path}`);
     else if (s.read) await page.evaluate((k) => { const l = [...document.querySelectorAll('*')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4 && e.getBoundingClientRect().width > 300).pop(); l?.scrollBy(0, innerHeight * 0.6 * k); }, s.read);
     else {
-      const name = s.press ?? s.field; let el = null;
+      const name = s.back ? 'Back' : s.press ?? s.field; let el = null;
       for (let i = 0; i < 24 && !el; i++) { el = (await page.evaluateHandle(find, { name, field: !!s.field })).asElement(); if (!el) await page.waitForTimeout(250); }
       if (!el) { fault(`no ${s.press ? 'button' : 'field'} "${name}". Here: ${(await page.evaluate(() => [...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')))).join(' | ').slice(-900)}`); await shot('missing'); break; }
-      await el.scrollIntoViewIfNeeded(); if (s.press) await el.click({ timeout: 5000 }).catch((e) => fault(e.message.slice(0, 300))); else await el.fill(s.text);
+      await el.scrollIntoViewIfNeeded(); if (s.press || s.back) await el.click({ timeout: 5000 }).catch((e) => fault(e.message.slice(0, 300))); else await el.fill(s.text);
     }
     await page.waitForTimeout(900); await shot(s.press ?? s.field ?? (s.read ? 'read' : 'wait'));
   }
