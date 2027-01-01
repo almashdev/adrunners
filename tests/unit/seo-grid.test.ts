@@ -33,6 +33,12 @@ describe('SEO grid (REQ-071)', () => {
     const t = placeBySlug('canada-ontario-toronto')!; const n = placeIndex().nearby(t, 8)[0]!.place;
     expect(get(`/compare/areas/${t.slug}/vs/${n.slug}`)).not.toBeNull(); expect(get(`/compare/areas/${t.slug}/vs/canada-ontario-ottawa`)).toBeNull();
   });
+  it('every comparison links only to comparisons that exist (REQ-149: dead links found by the simulation)', () => {
+    const dead = new Set<string>();
+    for (const p of basePaths(ADRUNNERS, true).filter((x) => x.startsWith('/compare/')).flatMap((x) => [x, `${x}/for/gyms`, `${x}/in/canada-ontario-toronto`]))
+      for (const l of get(p)!.page.links.flatMap((g) => g.links)) if (l.href.startsWith('/compare/') && !get(l.href)) dead.add(l.href);
+    expect([...dead]).toEqual([]);
+  });
   it('two neighbours are one page, whichever way round', () => {
     const t = placeBySlug('canada-ontario-toronto')!;
     for (const { place: n } of placeIndex().nearby(t, 8)) { const x = get(`/compare/areas/${t.slug}/vs/${n.slug}`)!, y = get(`/compare/areas/${n.slug}/vs/${t.slug}`); if (y) expect([x.moved, y.moved].filter(Boolean)).toHaveLength(1); else expect(x.moved).toBeUndefined(); }
