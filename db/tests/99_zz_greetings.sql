@@ -93,7 +93,7 @@ select test.eq('a slot paid without the discount does not use the code up', (sel
 update app.slot_booking set paid_at = null, status = 'requested' where id = (select id from g where key = 'b');
 -- the same for money recorded by hand on a request whose quote ran out
 update app.slot_booking set promo_cents = 5000, quote_cents = 195000 where id = (select id from g where key = 'b');
-select test.throws('money recorded by hand is held to the full price', format($$select app.slot_manual_payment('{"id": "%s", "amount": "9999999", "method": "cash"}')$$, (select id from g where key = 'b')), '2260.00');
+select test.throws('money recorded by hand is held to the full price', format($$select app.slot_manual_payment('{"id": "%s", "amount": "9999999", "method": "cash"}')$$, (select id from g where key = 'b')), '2,260.00');
 update app.slot_booking set status = 'cancelled' where id = (select id from g where key = 'a');
 update app.slot_booking set status = 'quoted', quote_expires_at = now() + interval '7 days' where id = (select id from g where key = 'b');
 select app.quote_reprice((select id from g where key = 'b'));
