@@ -1,4 +1,4 @@
--- 0187 small things the reference platform had and we did not (almash REQ-150). See docs/changes/0187_gaps_jan1.md.
+-- 0189 small things the reference platform had and we did not (almash REQ-150). See docs/changes/0189_gaps_jan1.md.
 --   1. An email about a moment is dropped when the moment is over for that slot, not only when it is old.
 --   2. A sign-in from a device the account never used is told to the advertiser.
 --   3. Two accounts that are joined keep both ways to sign in, and the advertiser is told.
@@ -314,4 +314,4 @@ select pg_temp.patch_fn('app.heal_tick_report(jsonb,timestamptz)'::regprocedure,
 -- failures from before the longest pace (a week) belong to jobs that are gone: no alarm about them on the first run
 delete from app.heal_tick_run where not ok and at < now() - interval '8 days';
 
-update app.schema_marker set version = 187, applied_at = now();
+update app.schema_marker set version = 189, applied_at = now();

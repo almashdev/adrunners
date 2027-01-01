@@ -106,7 +106,7 @@ export const CATALOGUE = {
         ...(v.url ? [{ button: { label: 'Open your account', url: v.url } }] : [])] })
   },
   account_joined: {
-    trigger: 'Staff join two accounts of one advertiser (0187). It goes to each address that signs in, never to one that was only typed on a form', to: 'account', category: 'transactional',
+    trigger: 'Staff join two accounts of one advertiser (0189). It goes to each address that signs in, never to one that was only typed on a form', to: 'account', category: 'transactional',
     sample: { name: 'Sam Sample', both: 'yes', url: 'https://adrunners.ca/account' },
     build: (v, s) => ({ subject: 'Your AdRunners requests are in one account', preheader: 'Everything is in one place now.', heading: 'We joined your two accounts',
       blocks: [{ p: `Hi ${first(v)}, you had two accounts with us. All your slots, receipts and files are in one account now.` },
@@ -232,7 +232,7 @@ export const CATALOGUE = {
         ...(v.note ? [{ p: req(v, 'note') }] : []), { button: { label: 'Accept or keep my date', url: req(v, 'url') } }, { note: 'No answer means your slot stays on its run.' }] })
   },
   advertiser_problem_received: {
-    trigger: 'An advertiser reports a problem on a booked slot (0187)', to: 'advertiser', category: 'transactional',
+    trigger: 'An advertiser reports a problem on a booked slot (0189)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', what: 'Something was damaged', kind: 'damaged', url: 'https://adrunners.ca/my-request/sample#problem' },
     build: (v) => ({ subject: `We have your report on ${req(v, 'number')}`, preheader: 'A person reads it and writes back to you.', heading: 'We have your report',
       blocks: [{ p: `Hi ${first(v)}, thank you for telling us. A person on our team reads it and writes back to you.` }, rows([['Slot', v.number], ['Area', v.area], ['About', v.what]]),
@@ -240,7 +240,7 @@ export const CATALOGUE = {
         { button: { label: 'See your report', url: req(v, 'url') } }, { note: 'Something to add? Reply to this email.' }] })
   },
   advertiser_problem_settled: {
-    trigger: 'Operations or an Admin settle a problem an advertiser reported, with the answer they wrote (0187)', to: 'advertiser', category: 'transactional',
+    trigger: 'Operations or an Admin settle a problem an advertiser reported, with the answer they wrote (0189)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', what: 'Doors we missed', answer: 'We went back to Maple Street on Tuesday. The 40 doors have your door hanger now.', url: 'https://adrunners.ca/my-request/sample#problem' },
     build: (v) => ({ subject: `Your report on ${req(v, 'number')}: our answer`, preheader: req(v, 'what'), heading: 'Our answer to your report',
       blocks: [{ p: `Hi ${first(v)}, you wrote to us about ${req(v, 'number')}: ${req(v, 'what')}.` }, { p: req(v, 'answer') }, { button: { label: 'See your report', url: req(v, 'url') } }, { note: 'Not solved for you? Reply to this email and a person reads it.' }] })
@@ -547,7 +547,7 @@ export const CATALOGUE = {
       blocks: [rows([['Booking', v.number], ['Refund', v.refund], ['Why', v.reason]]), { button: { label: 'Open approvals', url: req(v, 'url') } }] })
   },
   staff_problem_reported: {
-    trigger: 'An advertiser reports a problem on a booked slot (0187)', to: 'staff', category: 'staff',
+    trigger: 'An advertiser reports a problem on a booked slot (0189)', to: 'staff', category: 'staff',
     sample: { number: 'AR-10001', area: 'Oakville', run_date: 'January 15, 2027', what: 'Doors we missed', url: 'https://adrunners.ca/staff/incidents' },
     build: (v) => ({ subject: `Problem reported on ${req(v, 'number')}: ${req(v, 'what')}`, preheader: 'The advertiser waits for a person.', heading: 'An advertiser reported a problem',
       blocks: [rows([['Booking', v.number], ['Area', v.area], ['Run', v.run_date], ['About', v.what]]), { p: 'Read what they wrote, find out what happened, then settle it with an answer. They read your answer by email.' }, { button: { label: 'Open incidents', url: req(v, 'url') } }] })
@@ -730,7 +730,7 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, we checked ${req(v, 'route')} in ${req(v, 'hood')}. Before we can confirm it:` }, { p: req(v, 'reason') }, { button: { label: 'Fix it now', url: req(v, 'url') } }, { note: 'The route goes on your pay statement once we confirm it.' }] })
   },
   distributor_route_problem: {
-    trigger: 'An advertiser reports missed doors, damage or a safety concern on a run this distributor worked on in the last 30 days; once a day for a route (0187)', to: 'distributor', category: 'transactional',
+    trigger: 'An advertiser reports missed doors, damage or a safety concern on a run this distributor worked on in the last 30 days; once a day for a route (0189)', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', reason: 'Doors we missed', url: 'https://adrunners.ca/my-routes/sample' },
     build: (v) => ({ subject: `A question on your run in ${req(v, 'area')}`, preheader: 'Tell us what you saw. You do not need to go back now.', heading: 'An advertiser reported a problem',
       blocks: [{ p: `Hi ${first(v)}, an advertiser on your run wrote to us. We do not know yet on which route it was, so we ask everyone who worked on it.` }, rows([['About', v.reason], ['Your route', [v.route, v.hood].filter(Boolean).join(', ')]]),

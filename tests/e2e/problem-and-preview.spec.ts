@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { axe, clearVisitorLimit, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// 0187: staff read the quote email before it goes; the advertiser reports a problem, Operations answer it, and both read it.
+// 0189: staff read the quote email before it goes; the advertiser reports a problem, Operations answer it, and both read it.
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits`); });
 test.setTimeout(120_000);
 const as = async (page: Page, role: Parameters<typeof staffSignIn>[1]) => { await page.goto('about:blank'); await page.context().clearCookies(); await staffSignIn(page, role); };
@@ -49,4 +49,20 @@ test('the quote before it goes, then a problem and its answer', async ({ page })
   await snap(page, 'problem-answer');
   await page.request.post(`${process.env.E2E_CONTROL_URL}/tick`);
   await expect.poll(() => sql(`select string_agg(code, ',' order by code) from app.notification_outbox where to_address = '${email}' and code like '%problem%'`)).toBe('advertiser_problem_received,advertiser_problem_settled');
+});
+
+test('two accounts that both sign in are joined only after a yes', async ({ page }) => {
+  const a = `${unique('old')}@example.test`, b = `${unique('kept')}@example.test`;
+  const add = (email: string, name: string) => sql(`insert into app.advertiser (email, contact_name, auth_user_id) values ('${email}', '${name}', gen_random_uuid()) returning id`).split('\n')[0]!;
+  const from = add(a, 'Olga Older'), into = add(b, 'Kim Kept');
+  await as(page, 'admin');
+  await page.goto(`/staff/advertisers/${into}`);
+  await page.getByLabel('Id of the duplicate').fill(from);
+  await page.getByRole('button', { name: 'Merge it into this one' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Both accounts have a sign-in' })).toContainText(`Olga Older (${a}) and Kim Kept (${b})`);
+  expect(sql(`select count(*) from app.advertiser_sign_in where advertiser_id = '${into}'`)).toBe('0');
+  await expect(page.getByLabel('Id of the duplicate')).toHaveValue(from);
+  await page.getByLabel('They are the same person').check();
+  await page.getByRole('button', { name: 'Merge it into this one' }).click();
+  await expect.poll(() => sql(`select count(*) from app.advertiser_sign_in where advertiser_id = '${into}'`)).toBe('2');
 });

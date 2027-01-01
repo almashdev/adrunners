@@ -8,8 +8,8 @@ const start: FormState = { ok: true, message: '' }
 
 /** Delete my account: the person types DELETE to confirm. A refusal (a paid run not delivered yet) is shown in words. */
 export function DeleteAccount() {
-  // the chat of the account goes from this device with it (the database closes it too)
-  const [s, run, pending] = useActionState(async (was: FormState, form: FormData) => { endChat(); return deleteAccount(was, form) }, start)
+  // a refusal comes back with words; a deleted account leaves for the home page, and its chat goes from this device with it (the database closes it too)
+  const [s, run, pending] = useActionState((was: FormState, form: FormData) => deleteAccount(was, form).catch((gone) => { endChat(); throw gone }), start)
   return (
     <form action={run} className="space-y-3" data-testid="delete-account">
       <p className="text-sm text-black">This erases your name, email address, phone number and saved card, cancels your open requests and signs you out. Past payments stay on record without your name, as tax law asks.</p>

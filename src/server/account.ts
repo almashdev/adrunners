@@ -85,7 +85,7 @@ export async function securityNotice(authId: string, vars: Record<string, string
   for (const [i, address] of to.entries()) await queueAccountEmail('account_security_notice', address, { ...vars, sign_ins: to.length > 1 ? to.join(' and ') : undefined }, i ? `${dedupe}:${i + 1}` : dedupe);
 }
 
-/** Tells the advertiser of a sign-in from a device the account never used (0187). The first device of an account says nothing. It never stops a sign-in. */
+/** Tells the advertiser of a sign-in from a device the account never used (0189). The first device of an account says nothing. It never stops a sign-in. */
 export async function noteDevice(authId: string, device: string, platform: 'ios' | 'android' | null = null): Promise<void> {
   try {
     const d = await rpc<{ id: string; device: string; at: string } | null>('account_device_seen', { p_auth: authId, p_device: device.slice(0, 400), p_platform: platform });

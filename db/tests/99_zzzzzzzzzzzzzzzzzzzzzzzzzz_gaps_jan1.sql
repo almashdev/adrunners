@@ -1,4 +1,4 @@
--- 0187: mail that is too late, sign-ins from a new device, joined accounts, problems reported by the advertiser, the quote before it goes, the name in the chat (almash REQ-150).
+-- 0189: mail that is too late, sign-ins from a new device, joined accounts, problems reported by the advertiser, the quote before it goes, the name in the chat (almash REQ-150).
 select test.suite('gaps jan1');
 insert into app.staff (id, email, name, role, active) values (test.id('gj:sal'), 'gj-sal@example.test', 'Sol Sales', 'sales', true), (test.id('gj:ops'), 'gj-ops@example.test', 'Oda Ops', 'ops', true),
   (test.id('gj:fin'), 'gj-fin@example.test', 'Fay Finance', 'finance', true), (test.id('gj:adm'), 'gj-adm@example.test', 'Ade Admin', 'admin', true);
@@ -95,14 +95,14 @@ select test.ok('the private link is not in it', :'pre'::jsonb #> '{vars,token}' 
 select test.ok('nothing was sent and nothing changed', (select b.status = s.status and b.quote_cents is not distinct from s.quote_cents and b.updated_at is not distinct from s.updated_at and s.n = (select count(*) from app.notice) from app.slot_booking b, gj_before s where b.id = test.id('gj:q')));
 
 -- 6. a chat belongs to the advertiser who wrote it
-select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000187e1", "page": "/"}') ->> 'token' as tok \gset
+select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000189e1", "page": "/"}') ->> 'token' as tok \gset
 select test.ok('a visitor goes on with a chat that nobody owns', app.chat_mine(:'tok', null));
 select test.ok('the one they began before the sign-in goes on after it', app.chat_mine(:'tok', test.id('gj:auth-a')));
 select test.eq('and takes the name and the address of the account', (select concat_ws(' ', name, email) from app.chat_conversation where token = :'tok'), 'Nora North gj-old@people.example');
 select test.ok('signed out, or another person on the same computer: its key opens nothing', not app.chat_mine(:'tok', null) and not app.chat_mine(:'tok', test.id('gj:auth-d')));
 select test.ok('the advertiser who wrote it reads on', app.chat_mine(:'tok', test.id('gj:auth-a')));
 select test.ok('a wrong key opens nothing', not app.chat_mine(repeat('0', 64), null));
-select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000187e2", "page": "/", "name": "Olive Other", "email": "gj-olive@people.example"}') ->> 'token' as tok2 \gset
+select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000189e2", "page": "/", "name": "Olive Other", "email": "gj-olive@people.example"}') ->> 'token' as tok2 \gset
 select test.ok('a chat with the address of another person is not taken over', not app.chat_mine(:'tok2', test.id('gj:auth-a')));
 select test.eq('and keeps its name', (select concat_ws(' ', name, email) from app.chat_conversation where token = :'tok2'), 'Olive Other gj-olive@people.example');
 select test.ok('the visitor who wrote it reads on', app.chat_mine(:'tok2', null));
@@ -117,6 +117,13 @@ select test.eq('a security email goes to both addresses that sign in, the main o
 -- the older address finds the account that was kept
 select app.capture('{"kind": "slot_request", "name": "Nora North", "email": "GJ-old@people.example", "area": "gj-area"}') as cap \gset
 select test.eq('a request from it lands there, and no second account is made', (select count(*) from app.advertiser where email = 'gj-old@people.example') || ' ' || (select count(*) from app.slot_booking where advertiser_id = test.id('gj:b') and id not in (test.id('gj:k'), test.id('gj:q'))), '0 1');
+select app.game_claim('{"email": "gj-old@people.example", "name": "Nora North", "visitor": "gj-game"}');
+select test.eq('a game from it lands there', (select count(*) || ' ' || bool_and(advertiser_id = test.id('gj:b')) from app.game_play where email = 'gj-old@people.example'), '1 true');
+insert into app.lead (id, name, email, source, brand_id, kind, owner_id) values (test.id('gj:lead'), 'Nora North', 'gj-old@people.example', 'contact', 'adrunners', 'contact', test.id('gj:sal'));
+select app.door(test.id('gj:sal'), 'aal2', 'staff_do', 'lead_request', jsonb_build_object('id', test.id('gj:lead'), 'area', 'gj-area'));
+select test.eq('a request made from a lead lands there', (select advertiser_id from app.slot_booking where lead_id = test.id('gj:lead')), test.id('gj:b'));
+select test.eq('an email from it is that account in the inbox', (select string_agg(person, ',') from app._mail_people('gj-old@people.example')), 'customer:' || test.id('gj:b'));
+select test.eq('no second account was made on the way', (select count(*) from app.advertiser where email = 'gj-old@people.example'), 0::bigint);
 select test.throws('a new sign-up with it is told to sign in', $$select app.advertiser_link(gen_random_uuid(), 'gj-old@people.example', 'Nora North')$$, 'That address already has an account. Sign in with it.');
 select test.eq('the hub finds it', app.internal_customer('{"email": "gj-old@people.example"}')::text like '%' || test.id('gj:b') || '%', true);
 select test.eq('both addresses hear of it, once', (select count(*) || ' ' || max(vars ->> 'send_to') || ' ' || max(vars ->> 'also_to') || ' ' || max(vars ->> 'both') from app.notice where code = 'account_joined' and advertiser_id = test.id('gj:b')), '1 gj-new@people.example gj-old@people.example yes');

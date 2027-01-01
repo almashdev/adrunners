@@ -21,8 +21,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `account_confirm_email` | account | transactional | An advertiser signs up with an email address and a password (one email per sign-up) | yes |
 | `account_password_reset` | account | transactional | A password reset is asked for  | yes |
 | `account_sign_in_link` | account | transactional | A sign-in link is asked for  | yes |
-| `account_security_notice` | account | transactional | A password changes, or a sign-in from a device the account never used (0187, src/server/account.ts noteDevice; the first device says nothing) | yes |
-| `account_joined` | account | transactional | Staff join two accounts of one advertiser; to each address that signs in (0187) | yes (db/migrations/0187_gaps_jan1.sql) |
+| `account_security_notice` | account | transactional | A password changes, or a sign-in from a device the account never used (0189, src/server/account.ts noteDevice; the first device says nothing) | yes |
+| `account_joined` | account | transactional | Staff join two accounts of one advertiser; to each address that signs in (0189) | yes (db/migrations/0189_gaps_jan1.sql) |
 | `staff_slot_request_new` | staff | staff | A slot request or an estimate is sent from the site | yes |
 | `staff_lead_new` | staff | staff | The contact form is sent | yes |
 | `staff_page_message` | staff | staff | Someone sends the form of a sales person's page; the email goes to that person (0088, src/server/staff-pages.ts) | yes |
@@ -42,8 +42,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_quote_withdrawn` | advertiser | transactional | Staff withdraw a quote that is not paid (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_run_soon` | advertiser | transactional | A set number of days before the run of a booked slot (daily job, once per run date) (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_change_proposed` | advertiser | transactional | Staff propose another run date for a booked slot, with one reminder before it ends (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
-| `advertiser_problem_received` | advertiser | transactional | An advertiser reports a problem on a booked slot; says what to do now (0187) | yes (db/migrations/0187_gaps_jan1.sql) |
-| `advertiser_problem_settled` | advertiser | transactional | That problem is settled, with the answer the advertiser reads (0187) | yes (db/migrations/0187_gaps_jan1.sql) |
+| `advertiser_problem_received` | advertiser | transactional | An advertiser reports a problem on a booked slot; says what to do now (0189) | yes (db/migrations/0189_gaps_jan1.sql) |
+| `advertiser_problem_settled` | advertiser | transactional | That problem is settled, with the answer the advertiser reads (0189) | yes (db/migrations/0189_gaps_jan1.sql) |
 | `advertiser_change_proposal_expired` | advertiser | transactional | A new run date that staff proposed passed its day without an answer (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
 | `advertiser_booking_confirmed` | advertiser | transactional | An advertiser pays a quote (the pay page or the payment webhook), or a lower quote is covered by what they already paid | yes |
@@ -81,7 +81,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_quote_paid` | staff | staff | An advertiser pays a quote or what was left on a booked slot | yes |
 | `staff_payment_failed` | staff | staff | A card payment for a quote does not go through | yes |
 | `staff_approval_needed` | staff | staff | A refund above the Finance limit is asked for | yes |
-| `staff_problem_reported` | staff | staff | An advertiser reports a problem on a booked slot (0187) | yes (db/migrations/0187_gaps_jan1.sql, with the To do and the alert) |
+| `staff_problem_reported` | staff | staff | An advertiser reports a problem on a booked slot (0189) | yes (db/migrations/0189_gaps_jan1.sql, with the To do and the alert) |
 | `staff_proof_answered` | staff | staff | An advertiser approves a proof or asks for a change | yes |
 | `staff_change_request_received` | staff | staff | An advertiser asks to move a slot, add an extra run or change something | yes |
 | `staff_cancellation_received` | staff | staff | An advertiser asks to cancel a paid slot | yes |
@@ -108,7 +108,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `distributor_route_changed` | distributor | transactional | Operations change, cancel or take back a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_tomorrow` | distributor | transactional | The day before a route starts (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_back` | distributor | transactional | Operations send a finished route back with the reason (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
-| `distributor_route_problem` | distributor | transactional | A problem is reported on a run they worked on in the last 30 days; once a day for a route, without the words or the name of the advertiser (0187) | yes (db/migrations/0187_gaps_jan1.sql, with a phone alert) |
+| `distributor_route_problem` | distributor | transactional | A problem is reported on a run they worked on in the last 30 days; once a day for a route, without the words or the name of the advertiser (0189) | yes (db/migrations/0189_gaps_jan1.sql, with a phone alert) |
 | `distributor_step` | distributor | transactional | A step of a new distributor waits for them: after 1, 3 and 6 days, or when staff press Remind them of this step (0150) | yes (db/migrations/0150_suppliers.sql) |
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
 | `distributor_application_received` | distributor | transactional | Somebody writes on the contact form that they want to deliver for us (0176) | yes (db/migrations/0176_emails_and_leads.sql) |

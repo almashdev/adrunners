@@ -143,13 +143,16 @@ test('an advertiser with nothing paid deletes their account', async ({ page }) =
   await page.goto(emailLink(email, 'account_sign_in_link'));
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/account$/);
+  await page.evaluate(() => localStorage.setItem('adr_chat', 'a'.repeat(64)));
   await page.getByText('Delete my account').first().click();
   await page.getByLabel('Type DELETE to confirm').fill('nope');
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await expect(alertOf(page)).toContainText('Type DELETE');
+  expect(await page.evaluate(() => localStorage.getItem('adr_chat')), 'refused: the chat stays').not.toBeNull();
   await page.getByLabel('Type DELETE to confirm').fill('DELETE');
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await expect(page).toHaveURL(/\/\?account=deleted$/);
+  expect(await page.evaluate(() => localStorage.getItem('adr_chat')), 'deleted: the chat key is gone').toBeNull();
   expect(sql(`select count(*) from app.advertiser where email = '${email}'`)).toBe('0');
   await tick(page);
   expect(sql(`select count(*) from app.notification_outbox where to_address = '${email}' and code = 'account_deleted'`)).toBe('1');

@@ -1,5 +1,5 @@
 // A problem on a booked slot, in the advertiser's words: what it is called and what to do right now. Shared by the request page,
-// the native app (GET /my-request/:token sends it) and the email. The names are the same as app.problem_words (0187).
+// the native app (GET /my-request/:token sends it) and the email. The names are the same as app.problem_words (0189).
 export const PROBLEM_KINDS = ['missed_doors', 'damaged', 'safety', 'complaint', 'other'] as const;
 export type ProblemKind = (typeof PROBLEM_KINDS)[number];
 export const PROBLEMS: Readonly<Record<ProblemKind, { label: string; help: string }>> = {
