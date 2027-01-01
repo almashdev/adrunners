@@ -13,14 +13,15 @@ import { FilePicks } from '../../../FilePicks';
 import { artworkProblem } from '../../account/util';
 import { opsApi } from './native';
 import { ActButton, ActForm, Facts, FileButton, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
+import { ANYWAY, PutRight, TransferFailed } from './PayFix';
 import { centsToDollars, dollarsCents, fileSize, FEE_WORD, METHODS, MOVE_LABEL, opts, pathQuery, PAY_WORD, PROOF_WORD } from './util';
 
-interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on?: string | null; untold?: boolean; credit_cents?: number; can_reprice?: boolean
+interface Money { word?: string | null; due_cents?: number; quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on?: string | null; untold?: boolean; credit_cents?: number; can_reprice?: boolean
   price_changes?: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
   proof_status: string; proof_note: string | null; refund_limit_cents: number; tax_rate_bp: number
-  payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
+  payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string; from_bank?: boolean; can_fix?: boolean }>
   held: Array<{ payment_id: string; cents: number; at: string; booked?: boolean; balance?: boolean }>; refunds: Array<{ id: string; by_hand: boolean; at_bank?: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null }>
-  tips: { can: boolean; rows: Array<{ id: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number } | null; shares: Array<{ name: string; cents: number }> }> }
+  tips: { can: boolean; rows: Array<{ id: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number; can_fix?: boolean } | null; shares: Array<{ name: string; cents: number }> }> }
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
@@ -75,7 +76,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
   const open = !['printed', 'delivered', 'cancelled'].includes(b.status);
   const left = m.payments.filter((y) => ['charge', 'manual'].includes(y.kind) && y.status === 'succeeded' && y.captured_cents > y.refunded_cents);
   const tips = m.tips.rows.filter((t) => t.status === 'paid');
-  const pay: FieldSpec[] = [{ name: 'amount', label: 'Amount received, dollars', kind: 'money', required: true }, { name: 'method', label: 'How', kind: 'select', options: opts(METHODS), required: true }, { name: 'note', label: 'Reference', max: 500 }];
+  const pay: FieldSpec[] = [{ name: 'amount', label: 'Amount received, dollars', kind: 'money', required: true }, { name: 'method', label: 'How', kind: 'select', options: opts(METHODS), required: true }, { name: 'note', label: 'Reference', max: 500 }, ANYWAY];
   return (
     <View style={{ gap: space.m }}>
       <Panel title={`${b.number}${b.business_name ? `, ${b.business_name}` : ''}`}>
@@ -146,12 +147,12 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
       <Panel title="Payment">
         {m.held.map((h) => <Note key={h.payment_id} kind="warn">{`${money(h.cents)} came in ${when(h.at)} on a payment link that was already closed. ${h.booked ? `The slot is booked with other money, so this goes back. ${money$ ? 'Refund it below.' : 'Finance sends it back.'}` : h.balance ? `A part of the slot is still to pay. ${money$ ? 'Count it toward what is left to pay, or refund it below.' : 'Finance counts it toward the slot or sends it back.'}` : `The slot is not booked. ${money$ ? 'Book the slot with it when it is paid in full, or refund it below.' : 'Finance books the slot with it or sends it back.'}`}`}</Note>)}
         {m.held.some((h) => !h.booked) && money$ ? <ActButton label={m.held.some((h) => h.balance && !h.booked) ? 'Count it toward the slot' : 'Book the slot with this money'} name="held_payment_book" p={{ id: b.id }} confirm={m.held.some((h) => h.balance && !h.booked) ? 'It pays what is left on the slot and the advertiser gets the receipt.' : 'The slot is booked and the advertiser gets the receipt.'} onDone={reload} /> : null}
-        <P quiet={!m.paid_at}>{m.paid_at ? dots(`Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.`) : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, ${m.balance_due_on || ['requested', 'quoted'].includes(b.status) ? 'left to pay' : 'not on record'} ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
-        {m.paid_at && m.balance_cents > 0 ? <P>{`Left to pay after a change: ${money(m.balance_cents)}${m.balance_due_on ? `, by ${day(m.balance_due_on)}` : ''}.`}</P> : null}
+        <P quiet={!m.paid_at}>{m.paid_at && m.word === 'Waiting for payment' ? 'The slot is booked and its payment was taken back.' : m.paid_at ? dots(`Paid ${when(m.paid_at)}${m.terms_version ? `, terms ${m.terms_version} signed` : ''}.`) : m.paid_cents > 0 ? `Paid so far ${money(m.paid_cents)}, ${m.balance_due_on || ['requested', 'quoted'].includes(b.status) ? 'left to pay' : 'not on record'} ${money(m.balance_cents)}.` : 'Not paid yet.'}</P>
+        {m.paid_at && m.balance_cents > 0 ? <P>{`Left to pay: ${money(m.balance_cents)}${m.balance_due_on ? `, by ${day(m.balance_due_on)}` : ''}.`}</P> : null}
         {m.credit_cents ? <P>{`${money(m.credit_cents)} goes back to the advertiser when an Admin approves it under Approvals.`}</P> : null}
         {m.reward_cents ? <P quiet>{`Repeat advertiser saving ${money(m.reward_cents)}, taken off before HST.`}</P> : null}
         {m.terms_document_id ? <FileButton label="Signed advertising terms (PDF)" path={FILES.document(m.terms_document_id)} filename="advertising-terms.pdf" /> : null}
-        {m.payments.map((y) => <Line key={y.id} sub={`${when(y.created_at)}${y.error ? `: ${y.error}` : ''}`}>{`${money(y.amount_cents)}, ${PAY_WORD[y.status] ?? y.status}${y.card ? `, ${y.card}` : ''}${y.refunded_cents ? `, refunded ${money(y.refunded_cents)}` : ''}`}</Line>)}
+        {m.payments.map((y) => <View key={y.id}><Line sub={`${when(y.created_at)}${y.from_bank ? ', from its bank email' : ''}${y.error ? `: ${y.error}` : ''}`}>{`${money(y.amount_cents)}, ${PAY_WORD[y.status] ?? y.status}${y.card ? `, ${y.card}` : ''}${y.refunded_cents ? `, refunded ${money(y.refunded_cents)}` : ''}`}</Line>{y.can_fix && money$ ? <PutRight pay={y} onDone={reload} /> : null}</View>)}
         {m.refunds.map((a) => <P key={a.id} quiet>{`Refund ${money(a.amount_cents)}: ${a.at_bank && a.status === 'approved' ? 'Sent, waiting for the bank' : REFUND_WORD[a.status] ?? a.status}, asked by ${a.asked_by ?? 'staff'} (${a.reason})`}</P>)}
         {money$ ? m.refunds.filter((a) => !a.by_hand && !a.at_bank && a.status === 'approved').map((a) => <ActButton key={a.id} label={`Try the refund of ${money(a.amount_cents)} again`} name="refund_retry" p={{ id: a.id }} confirm="The payment provider did not confirm it. It is never made twice." onDone={reload} />) : null}
         {role === 'admin' ? m.refunds.filter((a) => a.by_hand && a.status === 'approved').map((a) => <ActForm key={a.id} title={`Record ${money(a.amount_cents)} as sent back`} action="refund_sent" extra={{ id: a.id }} send="Record it as sent" fields={[{ name: 'method', label: 'How it was sent', kind: 'select', options: opts(METHODS), required: true }, { name: 'reference', label: 'Reference', max: 120 }]} onDone={reload} />) : null}
@@ -164,6 +165,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           <>
             <ActForm title="Record the payment" action="payment_manual" extra={{ id: b.id }} initial={{ amount: centsToDollars(m.balance_cents), method: 'etransfer' }} fields={pay} onDone={reload} />
             <P quiet>Paid in full books the slot and emails the receipt. A part payment is acknowledged and the rest stays open.</P>
+            {(m.due_cents ?? 0) > 0 && b.status !== 'requested' ? <TransferFailed extra={{ booking: b.id }} onDone={reload} /> : null}
           </>) : null}
       </Panel>
       {tips.length || (m.tips.can && money$) ? (
@@ -173,6 +175,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
               <Line sub={`${t.paid_at ? day(t.paid_at) : ''}${t.shares.length ? `: ${t.shares.map((s) => `${s.name} ${money(s.cents)}`).join(', ')}` : ''}`}>{`${money(t.amount_cents)}${t.refunded_cents ? `, refunded ${money(t.refunded_cents)}` : ''}`}</Line>
               {t.waits ? <P quiet>The distributor's share waits until Operations confirms who delivered this run.</P> : null}
               {t.waits && t.sales && money$ ? <ActButton label="No distributor: all to the salesperson" name="tip_no_distributor" p={{ id: t.id }} confirm="The whole tip goes to the salesperson." onDone={reload} /> : null}
+              {money$ && t.payment?.can_fix ? <PutRight tip pay={{ id: t.payment.id, amount_cents: t.payment.left_cents }} onDone={reload} /> : null}
               {money$ && t.payment ? <ActForm title="Refund this tip" action="refund_ask" extra={{ id: b.id, tip_id: t.id, payment_id: t.payment.id }} fields={[{ name: 'amount', label: 'Refund, dollars', kind: 'money', required: true }, { name: 'reason', label: 'Why', required: true, max: 500 }]} onDone={reload} /> : null}
             </View>))}
           {m.tips.can && money$ ? <ActForm title="Record a tip paid by hand" action="tip_manual" extra={{ id: b.id }} initial={{ method: 'etransfer' }} fields={pay} onDone={reload} /> : null}

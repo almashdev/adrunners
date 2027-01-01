@@ -388,18 +388,20 @@ export const accountModule: MobileModule = async (ctx) => {
       const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; extra?: boolean; paid_up?: boolean; paid_before_cents?: number; etransfer?: Told | null; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
       if (!v) return ctx.fail(NO_PAGE, 'not_found', 404);
       const intent = now?.intent;
+      const site = await siteData();
       let mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable' = f.status === 'paid' || (f.status !== 'open' && !v.held && v.paid_up) ? 'paid' : v.held ? 'held' : f.status !== 'open' ? 'closed' : 'unavailable';
       let card: ReturnType<typeof readDropInToken> = null;
       let transfer: { steps: string[] | null; email: string; reference: string } | null = null;
+      const cards = !!setup && setup.provider !== 'off';
+      const steps = v.plan ? null : eTransferSteps({ email: setting(site, 'etransfer_email'), reference: v.reference ?? v.number, amountCents: v.total_cents });
+      const ways = { steps: steps ? steps.steps : null, email: writeTo(setting(site, 'support_email')).text, reference: v.reference ?? v.number };
       if (mode === 'unavailable') {
         if (setup?.provider === 'airwallex' && intent?.clientSecret) { card = readDropInToken(intent.clientSecret); if (card) mode = 'card'; }
-        else if (!v.plan && (!setup || setup.provider === 'off')) {
-          const site = await siteData();
-          const steps = eTransferSteps({ email: setting(site, 'etransfer_email'), reference: v.reference ?? v.number, amountCents: v.total_cents });
-          mode = 'etransfer'; transfer = { steps: steps ? steps.steps : null, email: writeTo(setting(site, 'support_email')).text, reference: v.reference ?? v.number };
-        }
+        else if (!v.plan && !cards) { mode = 'etransfer'; transfer = ways; }
+        // beside the card, when Settings has the address
+        if (cards && steps) transfer = ways;
       }
-      const tell = !v.plan && v.status !== 'cancelled' && (mode === 'etransfer' || (mode === 'closed' && (!setup || setup.provider === 'off')));
+      const tell = !v.plan && v.status !== 'cancelled' && (mode === 'etransfer' || !!transfer || (mode === 'closed' && (!cards || !!steps)));
       return ctx.ok({ ...v, mode, card, etransfer: transfer, tell, told: transferWords(v.etransfer) });
     }
     case 'POST /pay/:token/transfer': {

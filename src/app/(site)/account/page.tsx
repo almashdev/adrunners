@@ -11,7 +11,7 @@ import { StillToPay } from '@/features/pay/StillToPay'
 import { dollarsCents } from '@/lib/money'
 import { runDate } from '@/features/request/OpenRuns'
 import { btn, card, h2, Page } from '@/features/site/Page'
-import { OWN_WORDS, RequestSteps } from '@/features/request/RequestSteps'
+import { RequestSteps, statusText } from '@/features/request/RequestSteps'
 import { rewardLines } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 import { setting, writeTo } from '@/lib/site-types'
@@ -24,7 +24,6 @@ import { AccountMore, AccountTop } from '@/features/choices/AccountSections'
 export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Your AdRunners Account', description: 'Your AdRunners account: every slot request with its status and run date, your artwork, signed documents, discounts, saved card and details.', path: '/account', noindex: true })
 
-const WORDS: Record<string, string> = { requested: 'Received. We are on it.', quoted: 'Quote ready. Pay to book.', booked: 'Paid and booked on the run.', artwork_ok: 'Artwork approved.', printed: 'Printed.', delivered: 'Delivered.', cancelled: 'Cancelled.' }
 const ART: Record<string, string> = { missing: 'Not received yet', received: 'Received, being checked', approved: 'Approved' }
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
@@ -45,8 +44,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             const owes = account.owed.find((o) => o.key === b.number)?.kind === 'balance'
             return (
             <li key={b.id} className={card}>
-              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-display text-lg font-bold text-black">Request {b.number}</h3><p className="text-sm font-semibold text-brand-dark">{(b.own_prints && OWN_WORDS[b.status]) || (owes && b.status === 'booked' ? 'Booked on the run. A part is still to pay.' : WORDS[b.status] ?? b.status)}</p></div>
-              <div className="mt-4 [&>div]:mb-4"><RequestSteps status={b.status} proof={b.proof_status} own={b.own_prints} /></div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-display text-lg font-bold text-black">Request {b.number}</h3><p className="text-sm font-semibold text-brand-dark">{statusText(b)}</p></div>
+              <div className="mt-4 [&>div]:mb-4"><RequestSteps status={b.status} proof={b.proof_status} own={b.own_prints} money={b.money} /></div>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 <div><dt className="font-semibold text-mid">Area</dt><dd className="text-black">{b.area ?? 'To be confirmed'}</dd></div>
                 <div><dt className="font-semibold text-mid">Run date</dt><dd className="text-black">{b.run_date ? runDate(b.run_date) : 'To be confirmed'}</dd></div>

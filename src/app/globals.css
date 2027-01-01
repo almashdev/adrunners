@@ -23,6 +23,9 @@
   /* Text and button shades of the logo blue, dark enough for WCAG AA (4.5:1) on white, cream and brand-light and
      under white text. The logo blue itself stays for marks, borders, bars and text on the dark sections. */
   --brand-dark: #1872AD;
+  /* the kit's email box (ui/lead-email.css) */
+  --lem-accent: var(--brand-dark);
+  --lem-accent-fg: #ffffff;
   --brand-deep: #125C8C;
   --brand-light: #E6F3FA;
   --mid: #6b6660;

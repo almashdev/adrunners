@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-01-etransfers', date: '2027-01-01', summary: 'e-Transfers find their slot, and a payment can be put right.',
+    items: [
+      'Finance and Admins: Reconciliation shows each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it and press Record.',
+      'Finance and Admins: an e-Transfer that did not work? Write what went wrong. The advertiser reads it, with what is still to pay.',
+      'Finance and Admins: open Put it right under a payment to take it back, move it to another slot or change the amount. No money moves.',
+      'Everybody: lists of slots say Part paid or Waiting for payment while money is open.',
+      'Owner: the button Record proven ones by itself is off. Until you press it, a person records every e-Transfer.'
+    ] },
   { release: 'p2027-01-01-one-inbox', date: '2027-01-01', summary: 'One inbox: chat, email, texts, calls and forms of one person in one place.',
     items: [
       'Open Inbox under Today. Who waits for an answer is on top. Write your answer there, and their reply comes back to the same conversation.',

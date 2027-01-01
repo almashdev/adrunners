@@ -14,7 +14,7 @@ import { Badge, day, Empty, FillBar, Panel, STATUS_WORD, Table, td, when } from 
 import { door, requireStaff } from '@/server/staff'
 
 interface Run { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; artwork_due: string; unready: string[]; next: string[]; print: RunPrint | null; ready: ReadyLine[] | null; photos: RunPhotoSet
-  bookings: Array<{ id: string; number: string; status: string; business_name: string | null; industry: string | null; quantity: number | null; size: string | null; artwork_status: string; proof_status: string; own_prints: boolean; ready: boolean }>
+  bookings: Array<{ id: string; number: string; status: string; money?: string | null; business_name: string | null; industry: string | null; quantity: number | null; size: string | null; artwork_status: string; proof_status: string; own_prints: boolean; ready: boolean }>
   open_industries: Array<{ id: string; name: string }>; other_runs: Array<{ id: string; run_date: string; open_slots: number }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }> }
 const lbl = 'mb-1 block text-xs font-semibold text-mid'
 const link = 'font-semibold text-brand-dark underline underline-offset-2'
@@ -34,7 +34,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
     slots: <>
       {r.bookings.length === 0 ? <Empty>No business is on this run yet. Offer it from a <Link href="/staff/leads" className={link}>lead</Link> or a <Link href="/staff/bookings?status=requested" className={link}>slot request</Link>.</Empty> : (
         <Table head={['Slot', 'Business', 'Industry', 'Doors', 'Status', 'Artwork']} label="Slots on this run">
-          {r.bookings.map((b) => (<tr key={b.id} data-testid="run-booking"><td className={td}><Link className={link} href={`/staff/bookings/${b.id}`}>{b.number}</Link></td><td className={td}>{b.business_name}</td><td className={td}>{b.industry}</td><td className={td}>{b.quantity?.toLocaleString('en-CA')}</td><td className={td}><Badge status={b.status} /></td>
+          {r.bookings.map((b) => (<tr key={b.id} data-testid="run-booking"><td className={td}><Link className={link} href={`/staff/bookings/${b.id}`}>{b.number}</Link></td><td className={td}>{b.business_name}</td><td className={td}>{b.industry}</td><td className={td}>{b.quantity?.toLocaleString('en-CA')}</td><td className={td}><Badge status={b.status} />{b.money && <span className="mt-1 block text-xs font-semibold text-amber-900">{b.money}</span>}</td>
             <td className={td}>{b.own_prints ? 'Brings its own prints' : b.ready ? <span className="font-semibold text-emerald-800">Ready to print</span> : <Link className={link} href={`/staff/bookings/${b.id}?tab=artwork`}>{b.artwork_status === 'missing' ? 'Artwork missing' : PROOF[b.proof_status] ?? b.proof_status}</Link>}</td></tr>))}
         </Table>)}
       {r.status === 'planned' && r.open_slots > 0 && (

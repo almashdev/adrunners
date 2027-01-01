@@ -4,11 +4,12 @@ import { ArtworkUpload } from '@/features/account/ArtworkUpload'
 import { fileSize } from '@/lib/file-size'
 import { rewardStaff } from '@/features/site/pages-copy'
 import { Act } from '@/features/staff/Act'
+import { Anyway, PutRight, TransferFailed } from '@/features/staff/PutRight'
 import { RestOwed, TellBox } from '@/features/staff/TellBox'
 import { sbtn, sinput } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
-import { HandRefunds, OpenRefunds, HeldMoney, METHODS, RefundPayment, refundable, Salesperson, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
+import { HandRefunds, OpenRefunds, HeldMoney, HOW, METHODS, RefundPayment, refundable, Salesperson, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
 import { centsInput, dollarsCents } from '@/lib/money'
 import { bookingNext, bookingSteps, BOOKING_TABS, suggestedPrice, type BookingTab } from '@/features/staff/booking-next'
 import { Tabs } from '@/features/staff/Tabs'
@@ -29,10 +30,10 @@ interface Booking { referral: { id: string; business_name: string; code: string;
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   info_ask: string | null; info_asked_at: string | null; info_answer: string | null; decline_reason: string | null; offer: { status: string; run_date: string; until: string; answered_at: string | null } | null
   via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
-interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on: string | null; untold: boolean; credit_cents: number; can_reprice: boolean
+interface Money { word?: string | null; due_cents?: number; quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on: string | null; untold: boolean; credit_cents: number; can_reprice: boolean
   price_changes: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
-  payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string }>
+  payments: Array<{ id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; error: string | null; created_at: string; from_bank?: boolean; can_fix?: boolean }>
   held: Held[]; tips: Tips; refunds: Array<{ id: string; by_hand: boolean; at_bank?: boolean; amount_cents: number; reason: string; status: string; asked_by: string | null; created_at: string }>
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null; cancel_refund_cents: number
@@ -41,7 +42,7 @@ const OFFER_WORD: Record<string, string> = { waiting: 'waits for the advertiser'
 const REFUND_WORD: Record<string, string> = { waiting: 'waits for an Admin', approved: 'approved, not sent yet', declined: 'declined', done: 'sent', failed: 'the provider refused it' }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' }
-const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' }
+const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Taken back', released: 'Released' }
 const MOVE_LABEL: Record<string, string> = { requested: 'Back to requested', quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' }
 
 const FEE_WORD: Record<string, string> = { accruing: 'earned once the slot runs and is paid', pending_approval: 'waiting for approval', approved: 'approved', paid: 'paid', reversed: 'not due', void: 'not due' }
@@ -53,7 +54,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const [b, industries, files, phone, site] = await Promise.all([door<Booking | null>(staff, 'staff_read', 'booking', { id }), door<Array<{ id: string; name: string }>>(staff, 'staff_read', 'industries'),
     door<Array<{ id: string; label: string | null; bytes: number; created_at: string; by: string }>>(staff, 'staff_read', 'artwork', { id }), door<{ line: string }>(staff, 'staff_read', 'calls'), siteData()])
   if (!b) notFound()
-  const next = bookingNext(b), price = suggestedPrice(rateCard(site), b), canWrite = staff.role !== 'finance'
+  const next = bookingNext(b), price = suggestedPrice(rateCard(site), b), canWrite = staff.role !== 'finance', canMoney = staff.role === 'finance' || staff.role === 'admin'
   const facts: Array<[string, string | null]> = [['Slot', b.slot_type], ['Industry', b.industry], ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Price on the request', dollars(b.estimate_cents) || null], ['Service', b.service], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]
   const link = 'inline-flex min-h-[44px] max-w-full items-center break-all text-brand-dark underline underline-offset-2 lg:min-h-0'
   const panels: Record<BookingTab, React.ReactNode> = {
@@ -121,12 +122,13 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             </Panel>)}
           <Panel title="Payment">
             <HeldMoney id={b.id} held={b.money.held} can={staff.role === 'finance' || staff.role === 'admin'} />
-            {b.money.paid_at ? <p className="text-sm text-black">{`Paid ${when(b.money.paid_at)}${b.money.terms_version ? `, terms ${b.money.terms_version} signed` : ''}`.replace(/\.?$/, '.')}{b.money.balance_cents > 0 ? ` Left to pay after a change: ${dollarsCents(b.money.balance_cents)}${b.money.balance_due_on ? `, by ${day(b.money.balance_due_on)}` : ''}.` : ''}</p>
+            {b.money.paid_at && b.money.word === 'Waiting for payment' ? <p className="text-sm font-semibold text-black">{`The slot is booked and its payment was taken back. ${dollarsCents(b.money.balance_cents)} is to pay${b.money.balance_due_on ? `, by ${day(b.money.balance_due_on)}` : ''}.`}</p>
+              : b.money.paid_at ? <p className="text-sm text-black">{`Paid ${when(b.money.paid_at)}${b.money.terms_version ? `, terms ${b.money.terms_version} signed` : ''}`.replace(/\.?$/, '.')}{b.money.balance_cents > 0 ? ` Left to pay: ${dollarsCents(b.money.balance_cents)}${b.money.balance_due_on ? `, by ${day(b.money.balance_due_on)}` : ''}.` : ''}</p>
               : b.money.paid_cents > 0 ? <p className="text-sm text-black">Paid so far {dollarsCents(b.money.paid_cents)}, {b.money.balance_due_on || ['requested', 'quoted'].includes(b.status) ? 'left to pay' : 'not on record'} {dollarsCents(b.money.balance_cents)}.</p> : <p className="text-sm text-mid">Not paid yet.</p>}
             {b.money.credit_cents > 0 && <p className="mt-1 text-sm text-black">{dollarsCents(b.money.credit_cents)} goes back to the advertiser when an Admin approves it under <Link href="/staff/approvals" className="text-brand-dark underline underline-offset-2">Approvals</Link>.</p>}
             {b.money.reward_cents > 0 && <p className="mt-1 text-sm text-mid">Repeat advertiser saving {dollarsCents(b.money.reward_cents)}, taken off before HST.</p>}
             {b.money.terms_document_id && <p className="mt-1 text-sm"><a href={`/api/documents/${b.money.terms_document_id}`} className="text-brand-dark underline underline-offset-2">Signed advertising terms (PDF)</a></p>}
-            {b.money.payments.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="payments">{b.money.payments.map((y) => <li key={y.id} className="py-2"><p className="text-black">{dollarsCents(y.amount_cents)}, {PAY_WORD[y.status] ?? y.status}{y.card ? `, ${y.card}` : ''}{y.refunded_cents ? `, refunded ${dollarsCents(y.refunded_cents)}` : ''}</p><p className="text-xs text-mid">{when(y.created_at)}{y.error ? `: ${y.error}` : ''}</p></li>)}</ul>}
+            {b.money.payments.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="payments">{b.money.payments.map((y) => <li key={y.id} className="py-2"><p className="text-black">{dollarsCents(y.amount_cents)}, {PAY_WORD[y.status] ?? y.status}{y.card ? `, ${y.card}` : ''}{y.refunded_cents ? `, refunded ${dollarsCents(y.refunded_cents)}` : ''}</p><p className="text-xs text-mid">{when(y.created_at)}{y.kind === 'manual' ? `, ${HOW[y.method] ?? 'by hand'}${y.from_bank ? ' from its bank email' : ''}` : ''}{y.error ? `: ${y.error}` : ''}</p>{y.can_fix && canMoney && <PutRight id={y.id} fromBank={y.from_bank} />}</li>)}</ul>}
             {b.money.refunds.length > 0 && <ul className="mt-3 space-y-1 text-sm text-mid">{b.money.refunds.map((a) => <li key={a.id}>Refund {dollarsCents(a.amount_cents)}: {REFUND_WORD[a.status] ?? a.status}, asked by {a.asked_by ?? 'staff'} ({a.reason})</li>)}</ul>}
             <HandRefunds refunds={b.money.refunds} admin={staff.role === 'admin'} />
             {(staff.role === 'finance' || staff.role === 'admin') && <OpenRefunds refunds={b.money.refunds} />}
@@ -137,8 +139,10 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <div><label className={lbl} htmlFor="manual_amount">Amount received, dollars</label><input id="manual_amount" name="amount" inputMode="decimal" required defaultValue={centsInput(b.money.balance_cents)} className={sinput} /></div>
                 <div><label className={lbl} htmlFor="manual_method">How</label><select id="manual_method" name="method" className={sinput}>{METHODS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
                 <div><label className={lbl} htmlFor="manual_note">Reference</label><input id="manual_note" name="note" maxLength={500} className={sinput} placeholder="For example: e-Transfer reference" /></div>
+                <Anyway id="manual_anyway" />
                 <p className="text-xs text-mid">Paid in full books the slot and emails the receipt. A part payment is acknowledged and the rest stays open.</p>
               </Act>)}
+            {canMoney && (b.money.due_cents ?? 0) > 0 && ['quoted', 'booked', 'artwork_ok', 'printed', 'delivered'].includes(b.status) && <TransferFailed id={b.id} hidden={{ booking: b.id }} />}
           </Panel>
           {(b.referral || (staff.role === 'admin' || staff.role === 'sales')) && (
             <Panel title="Referral partner">
@@ -257,7 +261,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <div className="min-w-0"><dt className={lbl}>Contact</dt><dd className="text-black">{b.contact_name ?? 'Not given'}</dd>{(b.email || (b.lead_id && (staff.role === 'admin' || staff.role === 'sales'))) && <dd>{b.lead_id && (staff.role === 'admin' || staff.role === 'sales') ? <LeadEmailBox to={b.email} add={addLeadAddress.bind(null, b.lead_id)} send={emailLead.bind(null, b.lead_id)} subject={`Slot request ${b.number}`} /> : canWrite && b.advertiser_id ? <LeadEmailBox to={b.email} send={emailLead.bind(null, `inbox:customer:${b.advertiser_id}`)} subject={`Slot request ${b.number}`} /> : b.email}</dd>}{b.phone && !phone.line && <dd><a className={link} href={`tel:${b.phone}`}>{b.phone}</a></dd>}{b.phone && phone.line && <dd className="text-black">{b.phone}</dd>}</div>
             <div><dt className={lbl}>Run</dt><dd className="text-black">{b.area ?? 'No area'}</dd><dd>{b.run_id && b.run_date ? <Link className={link} href={`/staff/runs/${b.run_id}`}>{day(b.run_date)}</Link> : <span className="text-mid">No run yet</span>}</dd>{b.artwork_due && ['requested', 'quoted', 'booked'].includes(b.status) && <dd className="text-mid">Artwork by {day(b.artwork_due)}</dd>}</div>
-            <div><dt className={lbl}>Money</dt><dd className="text-black">{b.money.quote_cents ? `${dollarsCents(b.money.quote_cents + (b.money.tax_cents ?? 0))} with HST` : 'No quote yet'}</dd>{b.money.quote_cents ? <dd className="text-mid">{b.money.balance_cents > 0 ? `${dollarsCents(b.money.balance_cents)} to pay` : 'Paid in full'}</dd> : null}</div>
+            <div><dt className={lbl}>Money</dt><dd className="text-black">{b.money.quote_cents ? `${dollarsCents(b.money.quote_cents + (b.money.tax_cents ?? 0))} with HST` : 'No quote yet'}</dd>{b.money.quote_cents ? <dd className="text-mid">{b.money.balance_cents > 0 ? `${b.money.word ? `${b.money.word}: ` : ''}${dollarsCents(b.money.balance_cents)} to pay` : 'Paid in full'}</dd> : null}</div>
             <div><dt className={lbl}>Proof</dt><dd className="text-black">{PROOF_WORD[b.money.proof_status] ?? b.money.proof_status}</dd></div>
           </dl>
           {b.phone && phone.line && <div className="mt-3 border-t border-border pt-3"><TextButton phone={b.phone} canSend={canWrite} call={{ kind: 'booking', id: b.id }} /></div>}

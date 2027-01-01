@@ -35,6 +35,7 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
     proof_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/my-request/${str(v.token)}#delivery` : undefined,
     begun: str(v.begun), again: str(v.again), until: deadline(v.until), doors: typeof v.quantity === 'number' ? v.quantity.toLocaleString('en-CA') : undefined,
     what: str(v.what), new_run_date: longDate(v.new_run_date), old_run_date: longDate(v.old_run_date), answer: str(v.answer), balance: money(v.balance_cents), method: METHOD[str(v.method) ?? ''] ?? str(v.method),
+    was_paid: str(v.was_paid), kind: str(v.kind), new_paid: money(v.new_cents), to_number: str(v.to_number), to_balance: money(v.to_balance_cents), to_booked: str(v.to_booked), booked: str(v.booked), closed: str(v.closed), quoted: str(v.quoted), can_pay: str(v.can_pay),
     code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents), old_total: money(v.old_total_cents), new_total: money(v.new_total_cents), due: deadline(v.due_on), extra: str(v.extra),
     slug: str(v.slug), enquirer: str(v.enquirer), enquirer_email: str(v.enquirer_email), enquirer_phone: str(v.enquirer_phone), scans: str(v.scans), visitors: str(v.visitors), enquiries: str(v.enquiries), calls: str(v.calls),
     days: str(v.days), per_scan: money(v.per_scan_cents), manage_url: `${origin}/my-request/${str(v.token) ?? ''}#results`,
@@ -49,7 +50,7 @@ export function noticeUrl(code: string, v: Record<string, string | undefined>, o
   if (code === 'advertiser_run_done' || code === 'advertiser_cancellation_confirmed' || code === 'advertiser_request_declined' || code === 'advertiser_quote_withdrawn') return `${origin}/request`;
   if (code === 'advertiser_change_proposed') return `${v.url}#offer`;
   if (code === 'advertiser_request_needs_info') return `${v.url}#question`;
-  if (code === 'advertiser_quote_unfinished') return `${v.url}#pay`;
+  if (code === 'advertiser_quote_unfinished' || code === 'advertiser_etransfer_not_found' || (code === 'advertiser_payment_corrected' && v.can_pay === 'yes')) return `${v.url}#pay`;
   if (code === 'advertiser_landing_live') return `${origin}/c/${v.slug ?? ''}`;
   if (/^advertiser_(landing|results)_/.test(code)) return v.manage_url;
   if (code === 'staff_approval_needed') return `${origin}/staff/approvals`;

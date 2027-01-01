@@ -11,7 +11,7 @@ import { DataCheckCard } from './StaffDataChecks';
 import { advertiserName, dollarsCents, NOTICE_TITLE } from './util';
 
 interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; person_only?: boolean; created_at: string;
-  bookings: Array<{ id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number | null; tax_cents: number | null; paid_cents: number }>;
+  bookings: Array<{ id: string; number: string; status: string; money?: string | null; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; quote_cents: number | null; tax_cents: number | null; paid_cents: number }>;
   notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string }>; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null;
   checks: Array<{ code: string; level: string; title: string }>; data_checks?: unknown; terms: Array<{ version: number; at: string }> }
 
@@ -36,7 +36,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
           <Panel title="Slot requests">
             {a.bookings.length === 0 ? <P quiet>No slot requests.</P> : a.bookings.map((b) => (
               <Row key={b.id} title={[b.number, b.area, b.run_date ? day(b.run_date) : null].filter(Boolean).join(', ')} badge={<StaffBadge status={b.status} />} onPress={() => go(`/staff/bookings/${b.id}`)}
-                detail={`${b.slot_type}${b.quantity ? `, ${b.quantity.toLocaleString('en-CA')} doors` : ''}. ${b.quote_cents ? `Price ${dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}. ` : ''}Paid ${dollarsCents(b.paid_cents)}. ${when(b.created_at)}`} />))}
+                detail={`${b.slot_type}${b.quantity ? `, ${b.quantity.toLocaleString('en-CA')} doors` : ''}. ${b.quote_cents ? `Price ${dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}. ` : ''}Paid ${dollarsCents(b.paid_cents)}. ${b.money ? `${b.money}. ` : ''}${when(b.created_at)}`} />))}
           </Panel>
           <Panel title="Updates they received">
             {a.notices.length === 0 ? <P quiet>None.</P> : a.notices.map((n, i) => <Line key={i} sub={when(n.at)}>{`${NOTICE_TITLE[n.code] ?? 'Update'}${n.number ? `, ${n.number}` : ''}`}</Line>)}

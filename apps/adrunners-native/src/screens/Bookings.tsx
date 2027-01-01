@@ -10,7 +10,7 @@ import { space } from '../theme';
 export const STATUS: Record<string, string> = { requested: 'Received', quoted: 'Quote ready', booked: 'Paid and booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled' };
 const TONE: Record<string, Kind | 'quiet'> = { quoted: 'warn', delivered: 'ok', cancelled: 'quiet', requested: 'quiet' };
 
-const word = (b: Booking): string => (b.own_prints && ({ artwork_ok: 'Pieces received', printed: 'Packed' } as Record<string, string>)[b.status]) || STATUS[b.status] || b.status;
+const word = (b: Booking): string => (b.status === 'booked' && b.balance_cents > 0 ? 'Booked' : '') || (b.own_prints && ({ artwork_ok: 'Pieces received', printed: 'Packed' } as Record<string, string>)[b.status]) || STATUS[b.status] || b.status;
 
 /** What needs the advertiser next, in one line. */
 export const nextStep = (b: Booking): string =>

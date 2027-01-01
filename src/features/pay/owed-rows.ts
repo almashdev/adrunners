@@ -15,7 +15,7 @@ export function owedList(rows: readonly Owed[] | null | undefined, o: { cardsOff
     const told = transferWords(r.transfer)
     const how = r.checking ? 'Your payment is being checked. Please do not pay again. We email you when it is done.'
       : told?.waiting ? told.message : null
-    const why = r.kind === 'quote' ? 'Your quote. Paying it books the slot.' : r.kind === 'rest' ? 'The rest of your quote. The slot is booked when it is paid.' : r.what ? `What is left after a change: ${/[.!?]$/.test(r.what) ? r.what : r.what + '.'}` : 'The rest of your booked slot.'
+    const why = r.kind === 'quote' ? 'Your quote. Paying it books the slot.' : r.kind === 'rest' ? 'The rest of your quote. The slot is booked when it is paid.' : r.what ? `What is left after a change: ${/[.!?]$/.test(r.what) ? r.what : r.what + '.'}` : 'What is open on your booked slot.'
     const transfer = !o.cardsOff || how ? null : o.etransferEmail ? `Send ${dollarsCents(r.cents)} by Interac e-Transfer to ${o.etransferEmail} with ${r.key} as the message, then press Pay to tell us.` : `Card payments are paused. Press Pay to see how to send it with ${r.key} as the message.`
     return { key: r.key, token: r.token, kind: r.kind, cents: r.cents, dueOn: r.due_on, overdue: r.overdue, how,
       title: ['Slot ' + r.key, r.area, r.run_date ? `run of ${runDate(r.run_date)}` : null].filter(Boolean).join(', '), note: [why, told && !told.waiting ? told.message : null, transfer].filter(Boolean).join(' ') }

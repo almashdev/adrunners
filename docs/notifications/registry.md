@@ -58,7 +58,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_results_second` | advertiser | transactional | A set number of days after delivery (Settings, 21 at the start), once, when the QR code or campaign page was in use | yes |
 | `advertiser_waitlist_open` | advertiser | transactional | A place opens on a run and this business is next on the waitlist (one email per place held) | yes |
 | `advertiser_payment_review` | advertiser | transactional | A card payment comes in on a payment link that had closed (0097, `app.payreq_held`): the money is safe and Finance decides | yes |
-| `advertiser_etransfer_not_found` | advertiser | transactional | Finance looked for an e-Transfer the advertiser told us about and did not find it (0108, `app.etransfer_act`; urgent: also a text) | yes |
+| `advertiser_etransfer_not_found` | advertiser | transactional | Finance did not find an e-Transfer, or says it did not work, with the reason and what is still owed (0108, 0184, `app.etransfer_act`; urgent: also a text) | yes |
+| `advertiser_payment_corrected` | advertiser | transactional | Finance puts right a payment recorded by hand or from a bank email: taken back, another amount, or moved (0184, `app.payment_fix`) | yes (db/migrations/0184_etransfer_match.sql) |
 | `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0098, `app.tip_sync`): a thank-you that is also the receipt | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash), or a payment on a booked slot whose price changed | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid, or a booked slot with a balance after a change, passes its pay-by date (daily job, once a week; urgent: also a text) | yes |

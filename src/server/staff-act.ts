@@ -26,9 +26,9 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   booking_price: { call: 'staff_do', fields: ['id', 'amount', 'reason', 'tell'] },
   booking_tell: { call: 'staff_do', fields: ['id'] },
   proof_send: { call: 'staff_do', fields: ['id', 'note'] },
-  payment_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note'] },
+  payment_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note', 'anyway'] },
   held_payment_book: { call: 'staff_do', fields: ['id'] },
-  tip_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note'] },
+  tip_manual: { call: 'staff_do', fields: ['id', 'amount', 'method', 'note', 'anyway'] },
   tip_no_distributor: { call: 'staff_do', fields: ['id'] },
   tip_staff_paid: { call: 'admin_do', fields: ['id', 'amount_cents', 'method', 'reference', 'paid_on'] },
   refund_sent: { call: 'admin_do', fields: ['id', 'method', 'reference'] },
@@ -111,12 +111,16 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   payout_switch: { call: 'admin_do', fields: ['on'] },
   distributor_payout_cancel: { call: 'staff_do', fields: ['id', 'note', 'checked'] },
   bank_line_act: { call: 'staff_do', fields: ['id', 'what', 'pick', 'note'] },
-  etransfer_act: { call: 'staff_do', fields: ['id', 'what', 'amount', 'note'] }
+  etransfer_act: { call: 'staff_do', fields: ['id', 'booking', 'what', 'amount', 'note', 'reason', 'anyway'] },
+  // the bank's e-Transfer emails, and a payment put right (0184)
+  bank_receipt_settle: { call: 'staff_do', fields: ['id', 'do', 'item', 'note'] },
+  bank_receipt_switch: { call: 'staff_do', fields: ['on'] },
+  payment_fix: { call: 'staff_do', fields: ['payment_id', 'do', 'amount', 'to', 'reason'] }
 };
 
 /** Money approved, sent or recorded (almash REQ-097): each of these needs the second sign-in step from the last 15 minutes.
  *  Who may do them is the database's rule (app.door); this only asks the person at the keyboard to prove it is still them. */
-export const MONEY_ACTIONS: ReadonlySet<string> = new Set(['refund_ask', 'refund_decide', 'refund_retry', 'refund_sent', 'payment_manual', 'etransfer_act', 'held_payment_book', 'tip_manual', 'tip_no_distributor', 'tip_staff_paid',
+export const MONEY_ACTIONS: ReadonlySet<string> = new Set(['refund_ask', 'refund_decide', 'refund_retry', 'refund_sent', 'payment_manual', 'etransfer_act', 'bank_receipt_settle', 'bank_receipt_switch', 'payment_fix', 'held_payment_book', 'tip_manual', 'tip_no_distributor', 'tip_staff_paid',
   'distributor_rate_keep', 'distributor_payout_approve', 'distributor_payout_paid', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid']);
 /** Saving a distributor or a partner is a money action only when it changes where or how much they are paid. */
 const PAYEES: Record<string, { read: string; key: string }> = { distributor_save: { read: 'distributor', key: 'distributor' }, referral_partner_save: { read: 'referral_partner', key: 'partner' } };

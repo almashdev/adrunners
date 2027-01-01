@@ -11,8 +11,10 @@ import { card, Page } from '@/features/site/Page'
 import { payDb, payments } from '@/integrations/payments'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
+import { setting } from '@/lib/site-types'
 import { rpc } from '@/server/db'
 import { settlePayment } from '@/server/actions/pay'
+import { siteData } from '@/server/site'
 
 export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Pay for Your AdRunners Slot', description: 'Pay for your AdRunners slot securely by card. Your card details go straight to our payment provider and your slot is booked at once.', path: '/pay', noindex: true })
@@ -47,8 +49,10 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const elsewhere = f.status !== 'paid' && f.status !== 'open' && !v.held && !!v.paid_up
   const off = !setup || setup.provider === 'off'
   const words = transferWords(v.etransfer)
-  // cards off: say that the e-Transfer was sent, also after the link's two hours
-  const tell = off && !v.plan && v.status !== 'cancelled' && (
+  // e-Transfer is offered while cards are off, and beside the card form when Settings has the address
+  const beside = !off && !v.plan && !!setting(await siteData(), 'etransfer_email')
+  // say that the e-Transfer was sent, also after the link's two hours
+  const tell = (off || beside) && !v.plan && v.status !== 'cancelled' && (
     <div className="mt-4 space-y-3">
       {words && <p role="status" data-testid="transfer-told" className="text-sm font-semibold text-black">{words.message}</p>}
       {!words?.waiting && <TransferSent link={token} amount={(v.total_cents / 100).toFixed(2)} />}
@@ -86,8 +90,13 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                 : off ? <ETransferPay reference={v.reference ?? v.number} amountCents={v.total_cents} what={v.tip ? 'Send your tip' : v.extra ? 'Pay what is left' : 'Pay for your slot'} />
                 : <p role="alert" className="text-sm font-semibold text-red-700">The card form could not be shown. Reload the page in a moment.</p>}
             </div>
-            {tell}
+            {off && tell}
             {!off && <p className="mt-4 text-xs text-mid">Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</p>}
+            {beside && (words?.waiting ? tell : (
+              <details className="mt-6 border-t border-border pt-4" data-testid="etransfer-beside" open={!!words}>
+                <summary className="min-h-[44px] cursor-pointer py-2 font-semibold text-brand-dark">Pay by Interac e-Transfer instead</summary>
+                <div className="mt-2"><ETransferPay beside reference={v.reference ?? v.number} amountCents={v.total_cents} what="" />{tell}</div>
+              </details>))}
           </div>
         )}
       </div>

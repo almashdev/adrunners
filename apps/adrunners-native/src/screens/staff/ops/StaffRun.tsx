@@ -15,7 +15,7 @@ import { pathQuery, PROOF_SHORT } from './util';
 
 interface Run { id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; artwork_due: string; unready: string[]; next: string[]; ready: ReadyLine[] | null; photos: RunPhotoSet
   print: { id: string; number: string; status: string; due_on: string; ready_on: string | null; supplier: string; late: boolean } | null
-  bookings: Array<{ id: string; number: string; status: string; business_name: string | null; industry: string | null; quantity: number | null; artwork_status: string; proof_status: string; own_prints: boolean; ready: boolean }>
+  bookings: Array<{ id: string; number: string; status: string; money?: string | null; business_name: string | null; industry: string | null; quantity: number | null; artwork_status: string; proof_status: string; own_prints: boolean; ready: boolean }>
   open_industries: Array<{ id: string; name: string }>; other_runs: Array<{ id: string; run_date: string; open_slots: number }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>
   next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string } }
 interface Printer { id: string; name: string; status: string }
@@ -59,7 +59,7 @@ function Body({ r, printers, reload, role, start }: { r: Run; printers: Printer[
           {live === 0 ? <P quiet>No business is on this run yet. Offer it from a lead or a slot request.</P> : r.bookings.map((b) => (
             <Panel key={b.id}>
               <Button kind="quiet" title={`${b.number}, ${b.business_name ?? ''}`} onPress={() => go(`/staff/bookings/${b.id}${b.ready ? '' : '?tab=artwork'}`)} />
-              <Facts rows={[['Industry', b.industry], ['Doors', b.quantity?.toLocaleString('en-CA')], ['Status', statusWord(b.status)], ['Artwork', b.own_prints ? 'Brings its own prints' : b.ready ? 'Ready to print' : b.artwork_status === 'missing' ? 'Artwork missing' : PROOF_SHORT[b.proof_status] ?? b.proof_status]]} />
+              <Facts rows={[['Industry', b.industry], ['Doors', b.quantity?.toLocaleString('en-CA')], ['Status', [statusWord(b.status), b.money].filter(Boolean).join('. ')], ['Artwork', b.own_prints ? 'Brings its own prints' : b.ready ? 'Ready to print' : b.artwork_status === 'missing' ? 'Artwork missing' : PROOF_SHORT[b.proof_status] ?? b.proof_status]]} />
             </Panel>))}
           {r.status === 'planned' && r.open_slots > 0 ? <Panel title="Industries still open"><P quiet>{`${r.open_slots} ${r.open_slots === 1 ? 'slot is' : 'slots are'} open. Each of these can take one.`}</P><P>{r.open_industries.map((i) => i.name).join(', ')}</P></Panel> : null}
         </>) : null}

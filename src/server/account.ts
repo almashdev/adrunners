@@ -45,7 +45,7 @@ export interface RewardStatus { runs: number; bp: number; next_runs: number | nu
 export interface AccountFile { id: string; label: string | null; content_type: string; bytes: number; created_at: string }
 export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null
   estimate_cents: number | null; artwork_status: string; own_prints: boolean; token: string; files: AccountFile[]
-  quote_cents: number | null; tax_cents: number | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number }
+  quote_cents: number | null; tax_cents: number | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number; money: string | null }
 export interface Account { authId: string; id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[]; notices: Array<{ code: string; at: string; number: string | null }>
   saved_card: { brand: string | null; last4: string | null } | null; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>
   rewards: RewardStatus | null; owed: Owed[] }

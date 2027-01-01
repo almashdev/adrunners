@@ -63,8 +63,19 @@
           "caption": "An advertiser can press I sent an e-Transfer on the pay page. Finance finds it on Reconciliation, beside the bank lines.",
           "points": [
             "Confirm it only when the money is in the bank",
-            "Not found tells the advertiser by email and text",
+            "The e-Transfer did not work tells the advertiser why, by email and text",
             "The To do closes by itself when you answer"
+          ]
+        },
+        {
+          "caption": "e-Transfers from the bank shows each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it, then press Record."
+        },
+        {
+          "caption": "A payment on the wrong slot, or with the wrong amount: open Put it right under that payment. Take it back, move it or change the amount.",
+          "points": [
+            "No money moves and nothing is deleted",
+            "The advertiser gets one email",
+            "The slot shows Waiting for payment or Part paid until it is paid"
           ]
         },
         {

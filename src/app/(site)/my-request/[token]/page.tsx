@@ -11,7 +11,7 @@ import { transferWords, type Told } from '@/features/pay/transfer-words'
 import { codeKept } from '@/features/site/pages-copy'
 import { DeliveryProof } from '@/features/routes/DeliveryProof'
 import { btn, card, h2, Page } from '@/features/site/Page'
-import { OWN_WORDS, RequestSteps } from '@/features/request/RequestSteps'
+import { RequestSteps, statusText } from '@/features/request/RequestSteps'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { setting, writeTo } from '@/lib/site-types'
@@ -27,14 +27,13 @@ interface Mine { id: string; number: string; status: string; created_at: string;
   quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; proof_note: string | null
   terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ code: string; at: string }>
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number; etransfer: Told | null
-  owed: Owed[]; quote_problem: string | null; credit_cents: number; price_changes: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>
-  campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null
+  money: string | null; owed: Owed[]; quote_problem: string | null; credit_cents: number; price_changes: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>
+  campaign: { number: string; slots: Array<{ number: string; status: string; money?: string | null; area: string | null; run_date: string | null; token: string }> } | null
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
   info_ask: string | null; offer: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
 const CHANGE: Record<string, string> = { waiting: 'With our team', approved: 'Done', declined: 'Not possible' }
 const cap = (w: string | null) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Card')
-const WORDS: Record<string, string> = { requested: 'Received. We are on it.', quoted: 'Quote ready. Pay to book.', booked: 'Paid and booked on the run.', artwork_ok: 'Artwork approved.', printed: 'Printed.', delivered: 'Delivered.', cancelled: 'Cancelled.' }
 const PROOF: Record<string, string> = { none: 'Not sent yet', sent: 'Ready for you to check', approved: 'Approved', changes: 'Changes asked, a new proof is coming' }
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto' })
 
@@ -58,7 +57,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   const stop = quoteStop(r)
   const balance = r.owed.find((o) => o.kind === 'balance')
   const asked = !r.paid_at && ['requested', 'quoted'].includes(r.status)   // booked by hand: the rest may have come another way
-  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', (r.own_prints && OWN_WORDS[r.status]) || (balance && r.status === 'booked' ? 'Booked on the run. A part is still to pay.' : WORDS[r.status] ?? r.status)], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
+  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', statusText(r)], ['Area', r.area], ['Run date', r.run_date ? runDate(r.run_date) : 'To be confirmed'],
     ['Slot', r.slot_type], ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? dollarsCents(r.estimate_cents) : null],
     r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', r.artwork_status === 'missing' ? 'Not received yet' : r.artwork_status === 'received' ? 'Received' : 'Approved'], [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? runDate(r.artwork_due) : null],
     ['Proof', (r.own_prints || r.artwork_status === 'missing') && r.proof_status === 'none' ? null : PROOF[r.proof_status] ?? r.proof_status]]
@@ -66,8 +65,8 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
     <Page tag="Your request" title={q.sent ? 'Your request is in' : `Request ${r.number}`} trail={[['Home', '/'], ['Your request']]} path="/my-request"
       lead={q.sent ? `Thanks. ${setting(site, 'reply_promise')} We also sent this page to your email.` : undefined}>
       {q.paid && r.owed.length === 0 && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">This is paid already. Nothing more was charged.</p>}
-      {balance && <StillToPay owed={[balance]} site={site} />}
-      <RequestSteps status={r.status} proof={r.proof_status} own={r.own_prints} />
+      {balance && <div id="pay" className="scroll-mt-28"><StillToPay owed={[balance]} site={site} /></div>}
+      <RequestSteps status={r.status} proof={r.proof_status} own={r.own_prints} money={r.money} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className={card} data-testid="my-request">
           <dl className="divide-y divide-border">
@@ -83,7 +82,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               <p className="mt-2 text-sm text-black">We ask to move your slot from {runDate(r.offer.old_run_date)} to <strong>{runDate(r.offer.new_run_date)}</strong>. Your price stays the same. Answer by {day(r.offer.until)}. No answer means it stays.</p>
               {r.offer.note && <p className="mt-2 whitespace-pre-wrap text-sm text-mid">{r.offer.note}</p>}<OfferAnswer token={token} /></section>)}
           {r.quote_cents ? (
-            <section id="pay" className={`${card} scroll-mt-28`} data-testid="quote" data-guide="advertiser-quote" aria-labelledby="quote-h">
+            <section id={balance ? 'price' : 'pay'} className={`${card} scroll-mt-28`} data-testid="quote" data-guide="advertiser-quote" aria-labelledby="quote-h">
               <h2 id="quote-h" className="font-display text-xl font-bold text-black">{balance ? 'Your price' : r.paid_at ? 'Your receipt' : 'Your quote'}</h2>
               <dl className="mt-3 divide-y divide-border text-sm">
                 {r.base_cents && r.base_cents !== r.quote_cents ? <div className="flex justify-between py-2"><dt className="text-mid">Slot price</dt><dd className="font-medium text-black">{dollarsCents(r.base_cents)}</dd></div> : null}
@@ -94,7 +93,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
                 <div className="flex justify-between py-2"><dt className="text-mid">Price</dt><dd className="font-medium text-black">{dollarsCents(r.quote_cents)}</dd></div>
                 <div className="flex justify-between py-2"><dt className="text-mid">HST</dt><dd className="font-medium text-black">{dollarsCents(r.tax_cents)}</dd></div>
                 <div className="flex justify-between py-2"><dt className="font-semibold text-black">Total</dt><dd className="font-bold text-black">{dollarsCents(r.total_cents)}</dd></div>
-                {r.paid_at ? <div className="flex justify-between py-2"><dt className="text-mid">Paid</dt><dd className="font-medium text-black">{day(r.paid_at)}</dd></div>
+                {r.paid_at && !r.money ? <div className="flex justify-between py-2"><dt className="text-mid">Paid</dt><dd className="font-medium text-black">{day(r.paid_at)}</dd></div>
                   : r.quote_expires_at && r.status === 'quoted' ? <div className="flex justify-between py-2"><dt className="text-mid">Pay by</dt><dd className="font-medium text-black">{day(r.quote_expires_at)}</dd></div> : null}
                 {(balance || asked) && r.paid_cents > 0 && <><div className="flex justify-between py-2"><dt className="text-mid">Paid so far</dt><dd className="font-medium text-black">{dollarsCents(r.paid_cents)}</dd></div>
                   <div className="flex justify-between py-2"><dt className="font-semibold text-black">Left to pay</dt><dd className="font-bold text-black">{dollarsCents(r.balance_cents)}</dd></div></>}
@@ -134,7 +133,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
               <p className="mt-1 text-sm text-mid">Slots booked together share the bundle saving.</p>
               <ul className="mt-3 divide-y divide-border text-sm" data-testid="campaign">{r.campaign.slots.map((c) => <li key={c.number} className="flex justify-between gap-4 py-2">
                 {c.token === token ? <span className="font-semibold text-black"><span className="whitespace-nowrap">{c.number}</span> (this slot)</span> : <Link href={`/my-request/${c.token}`} className="whitespace-nowrap font-semibold text-brand-dark underline underline-offset-2">{c.number}</Link>}
-                <span className="text-mid">{c.area ?? ''}{c.run_date ? `, ${runDate(c.run_date)}` : ''}, {WORDS[c.status] ?? c.status}</span></li>)}</ul>
+                <span className="text-mid">{c.area ?? ''}{c.run_date ? `, ${runDate(c.run_date)}` : ''}, {statusText(c)}</span></li>)}</ul>
             </section>)}
           {(open || r.changes.length > 0) && (
             <section className={card} aria-labelledby="change-h">

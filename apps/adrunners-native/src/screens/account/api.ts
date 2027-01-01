@@ -12,7 +12,7 @@ export interface AuthOptions { open: boolean; password: boolean; link: boolean; 
 export interface AccountFile { id: string; label: string | null; content_type: string; bytes: number; created_at: string }
 export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null;
   estimate_cents: number | null; artwork_status: string; own_prints: boolean; token: string; files: AccountFile[]; quote_cents: number | null; tax_cents: number | null; total_cents: number | null;
-  quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number }
+  quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number; money?: string | null }
 /** One open amount (REQ-112), in the server's words. `how` stands in place of the Pay button. */
 export interface Owed { key: string; token: string; kind: 'quote' | 'rest' | 'balance'; title: string; note?: string; cents: number; dueOn: string | null; overdue: boolean; how: string | null }
 export interface AccountView { owed?: Owed[]; id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[];
@@ -30,11 +30,11 @@ export interface Estimate { printPrice: number; distPrice: number; bundleDiscoun
 export interface TipOffer { title: string; body: string; options: Array<{ percent_bp: number; cents: number }> }
 /** An e-Transfer they told us about: the words to show, and whether we are still looking for it. */
 export interface Told { waiting: boolean; message: string }
-export interface MyRequest { owed?: Owed[]; stop?: { text: string; ask: boolean } | null; credit_cents?: number; price_changes?: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>; told: Told | null; tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
+export interface MyRequest { money?: string | null; owed?: Owed[]; stop?: { text: string; ask: boolean } | null; credit_cents?: number; price_changes?: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>; told: Told | null; tip?: TipOffer | null; id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null;
   artwork_status: string; own_prints: boolean; quote_open: boolean; quote_cents: number | null; tax_cents: number | null; total_cents: number | null; quote_note: string | null; quote_expires_at: string | null; paid_at: string | null;
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
-  campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null;
+  campaign: { number: string; slots: Array<{ number: string; status: string; money?: string | null; area: string | null; run_date: string | null; token: string }> } | null;
   info_ask?: string | null; offer?: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null;
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>;
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
