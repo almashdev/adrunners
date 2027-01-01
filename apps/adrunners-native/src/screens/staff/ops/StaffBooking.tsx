@@ -26,6 +26,7 @@ interface Money { quote_cents: number | null; tax_cents: number | null; quote_no
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]; no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
+  info_ask?: string | null; info_answer?: string | null; decline_reason?: string | null; offer?: { status: string; run_date: string; until: string } | null;
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string }; steps: Array<{ id: string; label: string; state: 'done' | 'now' | 'next'; at: string | null }>; suggested: { cents: number; basis: string } | null
   assignee_staff_id?: string | null; salesperson?: string | null; via_page?: string | null; sellers?: Array<{ id: string; name: string }> }
@@ -65,6 +66,8 @@ function Steps({ steps }: { steps: Booking['steps'] }) {
   );
 }
 
+const OFFER_WORD: Record<string, string> = { waiting: 'waits for the advertiser', accepted: 'accepted', declined: 'they keep their date', expired: 'no answer, the slot stays', withdrawn: 'taken back' };
+
 function Body({ b, industries, files, slots, reload, role, start }: { b: Booking; industries: Array<{ id: string; name: string }>; files: Files[]; slots: Array<{ id: string; name: string }>; reload: () => void; role: string; start: string }) {
   const m = b.money, n = b.next_step;
   const [tab, setTab] = useState<string>(TABS.some((t) => t.id === start) ? start : 'overview');
@@ -90,6 +93,13 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]} />
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
+      {b.info_ask ? <Panel title="Question to the advertiser"><P>{b.info_ask}</P><P quiet>{b.info_answer ? `Their answer: ${b.info_answer}` : 'No answer yet.'}</P></Panel> : null}
+      {b.decline_reason ? <Panel title="Why it was declined"><P>{b.decline_reason}</P></Panel> : null}
+      {!finance && ['requested', 'quoted'].includes(b.status) ? (
+        <Panel title="Ask or decline">
+          {b.email ? <ActForm title="Ask for more information" send="Send the question" action="booking_info_ask" extra={{ id: b.id }} fields={[{ name: 'note', label: 'What you need to know', kind: 'textarea', required: true, max: 1000 }]} onDone={reload} /> : null}
+          {!m.paid_at && !m.paid_cents ? <ActForm title={b.status === 'quoted' ? 'Withdraw the quote' : 'Decline the request'} send={b.status === 'quoted' ? 'Withdraw and tell them' : 'Decline and tell them'} action="booking_decline" extra={{ id: b.id }} fields={[{ name: 'reason', label: 'The reason (the advertiser reads this)', kind: 'textarea', required: true, max: 1000 }]} onDone={reload} /> : null}
+        </Panel>) : null}
       {finance ? null : <Panel title="Change the status">
         {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => to === 'booked' && !m.paid_at && m.paid_cents > 0 && m.balance_cents > 0 ? (
           <ActForm key={to} title={MOVE_LABEL[to] ?? to} action="booking_move" extra={{ id: b.id, to }} initial={{ rest_owed: 'false' }} fields={[{ name: 'rest_owed', label: `The rest, ${money(m.balance_cents)}, is still to be paid. Leave this off when it came another way.`, kind: 'switch' }]} onDone={reload} />
@@ -187,6 +197,13 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
               <Line>{`Campaign ${m.campaign.number}`}</Line>
               {m.campaign.slots.map((x) => x.id === b.id ? <Row key={x.id} title={`${x.number} (this one)`} /> : <Row key={x.id} title={x.number} detail={[x.area, x.run_date ? day(x.run_date) : null].filter(Boolean).join(', ')} badge={<StaffBadge status={x.status} />} onPress={() => go(`/staff/bookings/${x.id}`)} />)}
             </View>) : null}
+        </Panel>) : null}
+      {b.offer || (!finance && ['booked', 'artwork_ok'].includes(b.status) && b.runs.some((r) => r.id !== b.run_id)) ? (
+        <Panel title="Propose another run date">
+          {b.offer ? <P>{`${day(b.offer.run_date)}: ${OFFER_WORD[b.offer.status] ?? b.offer.status}.`}</P> : null}
+          {finance ? null : b.offer?.status === 'waiting' ? <ActButton label="Take it back" name="change_offer_withdraw" p={{ id: b.id }} onDone={reload} />
+            : ['booked', 'artwork_ok'].includes(b.status) ? <ActForm title="Propose a new run date" send="Ask the advertiser" action="change_offer" extra={{ id: b.id }} onDone={reload}
+              fields={[{ name: 'run_id', label: 'New run date', kind: 'select', required: true, options: b.runs.filter((r) => r.id !== b.run_id).map((r) => ({ value: r.id, label: `${day(r.run_date)} (${r.open_slots} open)` })) }, { name: 'note', label: 'Why (the advertiser reads this)', max: 1000 }]} /> : null}
         </Panel>) : null}
       {!finance && b.status !== 'cancelled' ? (
         <Panel title="Add to the campaign">

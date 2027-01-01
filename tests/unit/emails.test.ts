@@ -119,3 +119,15 @@ describe('emails that are due together arrive as one (REQ-136)', () => {
     expect(sent[0]!.row.html.split('</h1>')).toHaveLength(3);
   });
 });
+
+describe('emails and leads, wave 1: words that are true for every reader (REQ-150)', () => {
+  const text = (c: EmailCode) => buildEmail(c, CATALOGUE[c].sample, site).text;
+  it('distributor terms stand in the email and link no advertiser page', () => {
+    expect(text('distributor_terms_updated')).toContain('kept for 12 months');
+    expect(text('distributor_terms_updated')).not.toMatch(/\/terms|Read the terms/);
+  });
+  it('a run has more than door hangers, and no email says what was charged before we know', () => {
+    expect(text('advertiser_run_soon')).toContain('your ads go out soon');
+    expect(text('advertiser_quote_unfinished')).not.toMatch(/nothing was charged/i);
+  });
+});

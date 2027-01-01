@@ -9,7 +9,7 @@ import { ActButton, ActForm, Facts, Line, OpsPage, Panel, StaffBadge } from './p
 import { DataCheckCard } from './StaffDataChecks';
 import { AWX_RETRY, AWX_STOPPED, AWX_TRIED, awxWord, centsToDollars, DROP_WORD, dollarsCents, opts, PAYOUT_METHOD } from './util';
 
-interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; first_choice?: boolean; created_at: string }
+interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; next_rate_cents?: number | null; next_rate_on?: string | null; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; first_choice?: boolean; created_at: string }
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
@@ -111,13 +111,18 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
           <P quiet>The distributor sees every drop, its amount and what was paid on a private page.</P>
           <ActButton label="Email a new private link" name="distributor_link" p={{ id: d.id }} confirm="Email the distributor a new private link." onDone={reload} />
         </Panel>) : null}
+      {d.next_rate_on ? (
+        <Panel title="New rate">
+          <P>{`${dollarsCents(d.next_rate_cents ?? 0)} per 1,000 doors from ${day(d.next_rate_on)}.`}</P>
+          {admin ? <ActButton label="Keep the rate of today" name="distributor_rate_keep" p={{ id: d.id }} confirm="The planned rate does not come. The distributor is told by email." onDone={reload} /> : null}
+        </Panel>) : null}
       {ops ? (
         <Panel title="Edit">
           <ActForm title="Change the details" send="Save" action="distributor_save" extra={{ id: d.id }} onDone={reload}
             initial={{ name: d.name, email: d.email ?? '', phone: d.phone ?? '', status: d.status, payout_method: d.payout_method, payout_email: d.payout_email ?? '', rate: centsToDollars(d.rate_per_1000_cents), note: d.note ?? '' }}
             fields={[{ name: 'name', label: 'Name', max: 120 }, { name: 'email', label: 'Email', kind: 'email', max: 200 }, { name: 'phone', label: 'Phone', kind: 'phone', max: 40 },
               { name: 'status', label: 'State', kind: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }, { value: 'ended', label: 'Ended' }] },
-              ...(admin ? [{ name: 'payout_method', label: 'Paid by', kind: 'select' as const, options: opts(PAYOUT_METHOD) }, { name: 'payout_email', label: 'e-Transfer email', kind: 'email' as const, max: 200 }, { name: 'rate', label: 'Rate per 1,000 doors, dollars (new drops only)', kind: 'money' as const }] : []),
+              ...(admin ? [{ name: 'payout_method', label: 'Paid by', kind: 'select' as const, options: opts(PAYOUT_METHOD) }, { name: 'payout_email', label: 'e-Transfer email', kind: 'email' as const, max: 200 }, { name: 'rate', label: 'Rate per 1,000 doors, dollars', kind: 'money' as const, hint: 'The distributor is told by email. A lower rate needs days of notice.' }, { name: 'rate_from', label: 'The new rate starts on (YYYY-MM-DD, empty: the first day it can)', max: 10 }] : []),
               { name: 'note', label: 'Staff note', kind: 'textarea', max: 2000 }]} />
         </Panel>) : null}
       {!ops && !money ? <Note kind="warn">You can read this page. Ask Operations or an Admin to change it.</Note> : null}

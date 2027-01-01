@@ -7,7 +7,7 @@ import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
 import { DeliveryProof } from './DeliveryProof';
-import { FileButton, ProofAnswer, ProofFiles, StillToPay } from './parts';
+import { FileButton, OfferAnswer, ProofAnswer, ProofFiles, QuestionAnswer, StillToPay } from './parts';
 import { RequestForm } from './forms';
 import { ResultsSection } from '../results/ResultsSection';
 import { untilWords } from '../results/WaitlistScreen';
@@ -154,6 +154,13 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
       {balance ? <StillToPay rows={[balance]} onDone={m.load} /> : null}
       <Columns>
       <Section><View>{rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}</View></Section>
+      {r.info_ask ? <Section title="We have a question"><P>{r.info_ask}</P><QuestionAnswer token={token} onDone={m.load} /></Section> : null}
+      {r.offer ? (
+        <Section title="Can your slot move?">
+          <P>{`We ask to move your slot from ${longDate(r.offer.old_run_date)} to ${longDate(r.offer.new_run_date)}. Your price stays the same. Answer by ${dayOf(r.offer.until)}. No answer means it stays.`}</P>
+          {r.offer.note ? <P quiet>{r.offer.note}</P> : null}
+          <OfferAnswer token={token} onDone={m.load} />
+        </Section>) : null}
       {r.quote_cents ? (
         <Section title={balance ? 'Your price' : r.paid_at ? 'Your receipt' : 'Your quote'}>
           <View>

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useActionState, useEffect, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { answerProof, applyPromo, askChange, payBalance, startPayment, type PayState } from '@/server/actions/pay'
+import { answerOffer, answerProof, answerQuestion, applyPromo, askChange, payBalance, startPayment, type PayState } from '@/server/actions/pay'
 
 const start: PayState = { ok: true, message: '' }
 const button = 'inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-dark px-6 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-60'
@@ -101,6 +101,29 @@ export function ChangeForm({ token, runs, paid, refund }: { token: string; runs:
       <button type="submit" disabled={pending} className={kind === 'cancel' ? quietButton : button}>{kind === 'cancel' ? 'Cancel this slot' : 'Send my request'}</button>
       <Said s={s} />
     </form>
+  )
+}
+
+/** Answer the question of our team on an open request. */
+export function QuestionAnswer({ token }: { token: string }) {
+  const [s, run, pending] = useActionState(answerQuestion, start)
+  if (s.ok && s.message) return <p role="status" className="mt-3 text-sm font-semibold text-emerald-800">{s.message}</p>
+  return (
+    <form action={run} className="mt-3 space-y-2" data-testid="question-answer"><input type="hidden" name="token" value={token} />
+      <label htmlFor="info-answer" className="block text-sm font-semibold text-black">Your answer</label>
+      <textarea id="info-answer" name="answer" rows={3} required minLength={2} maxLength={2000} className="w-full rounded-xl border border-border bg-white p-3 text-base text-black" />
+      <button type="submit" disabled={pending} className={button}>{pending ? 'Sending' : 'Send my answer'}</button><Said s={s} /></form>
+  )
+}
+
+/** Accept the new run date we propose, or keep the one you have. */
+export function OfferAnswer({ token }: { token: string }) {
+  const [s, run, pending] = useActionState(answerOffer, start)
+  if (s.ok && s.message) return <p role="status" className="mt-3 text-sm font-semibold text-emerald-800">{s.message}</p>
+  return (
+    <form action={run} className="mt-4 flex flex-wrap gap-3" data-testid="offer-answer"><input type="hidden" name="token" value={token} />
+      <button type="submit" name="accept" value="1" disabled={pending} className={button}>Move my slot</button>
+      <button type="submit" name="accept" value="0" disabled={pending} className={quietButton}>Keep my date</button><Said s={s} /></form>
   )
 }
 

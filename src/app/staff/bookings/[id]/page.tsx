@@ -27,6 +27,7 @@ interface Booking { referral: { id: string; business_name: string; code: string;
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
+  info_ask: string | null; info_asked_at: string | null; info_answer: string | null; decline_reason: string | null; offer: { status: string; run_date: string; until: string; answered_at: string | null } | null
   via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on: string | null; untold: boolean; credit_cents: number; can_reprice: boolean
   price_changes: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
@@ -36,6 +37,7 @@ interface Money { quote_cents: number | null; tax_cents: number | null; quote_no
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null; cancel_refund_cents: number
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
+const OFFER_WORD: Record<string, string> = { waiting: 'waits for the advertiser', accepted: 'accepted', declined: 'they keep their date', expired: 'no answer, the slot stays', withdrawn: 'taken back' }
 const REFUND_WORD: Record<string, string> = { waiting: 'waits for an Admin', approved: 'approved, not sent yet', declined: 'declined', done: 'sent', failed: 'the provider refused it' }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' }
@@ -66,6 +68,15 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <Act action="booking_note" guide="booking-note-add" hidden={{ id: b.id }} label="Add note" className="space-y-2"><label className="sr-only" htmlFor="note">Note</label><textarea id="note" name="note" data-guide="booking-note" rows={2} maxLength={2000} className={`${sinput} py-2`} placeholder="What was said, what is next" /></Act>
             <ul className="mt-4 divide-y divide-border">{b.notes.map((n, i) => <li key={i} className="py-2 text-sm"><p className="whitespace-pre-wrap text-black">{n.body}</p><p className="text-xs text-mid">{n.by ?? 'Staff'}, {when(n.at)}</p></li>)}</ul>
           </Panel>
+          {b.info_ask && <Panel title="Question to the advertiser"><div data-testid="info-ask"><p className="whitespace-pre-wrap text-sm text-black">{b.info_ask}</p><p className="text-xs text-mid">Asked {when(b.info_asked_at!)}</p>
+            <p className="mt-2 whitespace-pre-wrap text-sm font-semibold text-black">{b.info_answer ?? 'No answer yet.'}</p></div></Panel>}
+          {b.decline_reason && <Panel title="Why it was declined"><p className="whitespace-pre-wrap text-sm text-black">{b.decline_reason}</p></Panel>}
+          {canWrite && ['requested', 'quoted'].includes(b.status) && <Panel title="Ask or decline">
+            {b.email && <details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Ask for more information</summary><Act action="booking_info_ask" guide="booking-info-ask" hidden={{ id: b.id }} label="Send the question" className="space-y-2">
+              <label className={lbl} htmlFor="info_note">What you need to know</label><textarea id="info_note" name="note" rows={2} required minLength={3} maxLength={1000} className={`${sinput} py-2`} /></Act></details>}
+            {!b.money.paid_at && b.money.paid_cents === 0 && <details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">{b.status === 'quoted' ? 'Withdraw the quote' : 'Decline the request'}</summary><Act action="booking_decline" guide="booking-decline" hidden={{ id: b.id }} label={b.status === 'quoted' ? 'Withdraw and tell them' : 'Decline and tell them'} quiet className="space-y-2">
+              <label className={lbl} htmlFor="decline_reason">The reason (the advertiser reads this)</label><textarea id="decline_reason" name="reason" rows={2} required minLength={3} maxLength={1000} className={`${sinput} py-2`} /></Act></details>}
+          </Panel>}
           {canWrite && <Panel title="Change the status">
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
               <div className="flex flex-wrap gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet>
@@ -202,6 +213,14 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               {b.status === 'quoted' && b.money.quote_cents ? <><p className="text-xs text-mid">Another run is a new version of the quote: the late booking extra and the pay-by date follow the run date.</p><TellBox id="run_tell" /></> : null}
             </Act> : <p className="text-sm text-black">{b.run_date ? day(b.run_date) : 'No run yet'}{b.industry ? `, ${b.industry}` : ''}</p>}
           </Panel>
+          {(b.offer || (canWrite && ['booked', 'artwork_ok'].includes(b.status) && b.runs.some((r) => r.id !== b.run_id))) && (
+            <Panel title="Propose another run date">
+              {b.offer && <p className="mb-3 text-sm text-black" data-testid="change-offer">{day(b.offer.run_date)}: {OFFER_WORD[b.offer.status] ?? b.offer.status}{b.offer.status === 'waiting' ? `, until ${when(b.offer.until)}` : ''}.</p>}
+              {canWrite && b.offer?.status === 'waiting' ? <Act action="change_offer_withdraw" hidden={{ id: b.id }} label="Take it back" quiet />
+                : canWrite && ['booked', 'artwork_ok'].includes(b.status) && <Act action="change_offer" guide="change-offer" hidden={{ id: b.id }} label="Ask the advertiser" className="space-y-2">
+                  <div><label className={lbl} htmlFor="offer_run">New run date</label><select id="offer_run" name="run_id" required defaultValue="" className={sinput}><option value="" disabled>Pick a run</option>{b.runs.filter((r) => r.id !== b.run_id).map((r) => <option key={r.id} value={r.id}>{day(r.run_date)} ({r.open_slots} open)</option>)}</select></div>
+                  <div><label className={lbl} htmlFor="offer_note">Why (the advertiser reads this)</label><input id="offer_note" name="note" maxLength={1000} className={sinput} /></div></Act>}
+            </Panel>)}
           {staff.role !== 'finance' && b.status !== 'cancelled' && (
             <Panel title="Add to the campaign">
               <Act action="booking_copy" hidden={{ id: b.id }} label="Add a slot to the campaign" className="space-y-2">
