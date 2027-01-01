@@ -29,7 +29,7 @@ test('someone else signed up with the address first: only the person with the ma
     await page.getByLabel('Your name').fill(name);
     await page.getByLabel('Email address').fill(email);
     await page.getByRole('button', { name: 'Create my account' }).click();
-    await expect(page.getByRole('status')).toContainText(/check your email/i);
+    await expect(page.getByRole('status').filter({ hasText: /check your email/i })).toBeVisible();
   }
   await page.goto(emailLink(email, 'account_confirm_email'));
   await page.getByRole('button', { name: 'Confirm my email' }).click();

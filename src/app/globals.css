@@ -433,7 +433,7 @@ html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-mo
 .bl__h1,.bl__title{font-weight:800;letter-spacing:-0.015em}
 
 /* Live chat: the kit reads these tokens; the brand blue is too light for white text, so the deep blue is used. */
-.akch,.akch-inbox{--brand:var(--brand-deep);--on-brand:#fff;--text:var(--black);--surface:#fff;--soft:var(--cream);--muted:var(--mid);--focus:var(--brand-dark)}
+.akch,.akch-inbox,.aki,.aki-history{--brand:var(--brand-deep);--on-brand:#fff;--text:var(--black);--surface:#fff;--soft:var(--cream);--muted:var(--mid);--focus:var(--brand-dark)}
 
 /* Kit screens: a short button never breaks into two lines, and the four chat filters fit one row. */
 .lr-row button { white-space: nowrap; flex-shrink: 0; }

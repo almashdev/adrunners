@@ -1,5 +1,19 @@
 [
   {
+    "id": "r67-one-inbox",
+    "title": "January 1, 2027: one inbox",
+    "date": "2027-01-01",
+    "summary": "The team answers every chat, email, text and form of a person in one place, so nobody is asked twice or forgotten.",
+    "points": [
+      "One conversation for each person, with who waits for an answer on top.",
+      "Staff answer the way the person wrote. The reply comes back to the same conversation and opens a To do when it waits.",
+      "A typed address or number never opens an account: staff see who it may be and confirm it with one press.",
+      "Staff email an advertiser from their page or their slot request.",
+      "One history for each advertiser: messages, work, updates and visits, newest first.",
+      "Change record: docs/changes/0179_one_inbox.md."
+    ]
+  },
+  {
     "id": "r66-emails-and-leads",
     "title": "January 1, 2027: nobody waits without word",
     "date": "2027-01-01",

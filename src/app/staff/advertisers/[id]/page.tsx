@@ -1,9 +1,14 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
+import { History } from '@almash/kit/inbox/History'
+import '@almash/kit/inbox/inbox.css'
+import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
+import '@almash/kit/ui/lead-email.css'
+import { emailLead } from '@/server/actions/staff'
 import { sinput } from '@/features/staff/styles'
 import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
-import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
+import { NOTICE_TITLE } from '@/emails/catalogue'
 import { dollarsCents } from '@/lib/money'
 import { Refusal } from '@/server/db'
 import { StaffDataChecks } from '@/features/staff/DataChecks'
@@ -11,7 +16,7 @@ import { door, requireStaff } from '@/server/staff'
 
 interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; person_only: boolean; created_at: string;
   bookings: Array<{ id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; proof_status: string; quote_cents: number | null; tax_cents: number | null; paid_cents: number; campaign: string | null }>;
-  notices: Array<{ code: string; at: string; number: string | null }>; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null;
+  documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null;
   checks: Array<{ code: string; level: string; title: string }>; data_checks?: unknown; terms: Array<{ version: number; at: string }> }
 
 // View as an advertiser: what they see in their account, read only. Every view is written to the audit log.
@@ -26,6 +31,7 @@ export default async function ViewAs({ params }: { params: Promise<{ id: string 
       <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900" data-testid="view-as-banner">You are viewing this account as the advertiser sees it. Their own page cannot be changed from here, and this view is logged. <Link href="/staff/advertisers" className="underline">Back to advertisers</Link></p>
       <Title sub={`${a.name ?? ''}${a.email ? `, ${a.email}` : ''}${a.phone ? `, ${a.phone}` : ''}${a.postal_code ? `, ${a.postal_code}` : ''}`}>{a.business_name ?? a.name ?? 'Advertiser'}</Title>
       <div className="space-y-5">
+        {staff.role !== 'finance' && a.email && !a.blocked && <LeadEmailBox to={a.email} send={emailLead.bind(null, `inbox:customer:${a.id}`)} />}
         <StaffDataChecks issues={a.data_checks} who={a.business_name ?? a.name ?? 'the advertiser'} subject="advertiser" subjectId={a.id} canRemind={!!a.email && !a.blocked} />
         {staff.role !== 'finance' && !a.blocked && (
           <Panel title="Who writes to them">
@@ -41,7 +47,7 @@ export default async function ViewAs({ params }: { params: Promise<{ id: string 
                   <td className={td}>{b.quote_cents ? dollarsCents(b.quote_cents + (b.tax_cents ?? 0)) : ''}</td><td className={td}>{dollarsCents(b.paid_cents)}</td></tr>))}
             </Table>)}
         </Panel>
-        <Panel title="Updates they received"><ul className="space-y-1 text-sm">{a.notices.length === 0 ? <li className="text-mid">None.</li> : a.notices.map((n, i) => <li key={i}>{(isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update'}{n.number ? `, ${n.number}` : ''} <span className="text-mid">{when(n.at)}</span></li>)}</ul></Panel>
+        {(staff.role !== 'finance' || a.bookings.some((b) => b.quote_cents != null)) && <Panel title="History"><History person={`customer:${a.id}`} titles={NOTICE_TITLE} /></Panel>}
         <Panel title="Documents and discounts">
           <ul className="space-y-1 text-sm">{a.documents.map((d) => <li key={d.id}><a className="underline" href={`/api/documents/${d.id}`}>{d.kind.includes('advertising_terms') ? `Signed advertising terms, ${d.subject}` : d.subject}</a> <span className="text-mid">{when(d.created_at)}</span></li>)}
             {a.rewards && a.rewards.bp > 0 && <li>Repeat advertiser: {a.rewards.runs} paid slots in 12 months, {a.rewards.bp / 100} percent off new quotes</li>}

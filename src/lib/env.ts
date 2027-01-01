@@ -21,6 +21,8 @@ export const env = {
   /** the key this app signs with when it calls the hub */
   get bizKey() { return { id: v('BIZ_KEY_ID'), secret: v('BIZ_KEY_SECRET') }; },
   get turnstileSecret() { return v('TURNSTILE_SECRET') || undefined; },
+  /** signs the emails the mail worker hands over (at least 32 characters); empty keeps the door shut */
+  get mailInSecret() { return v('MAIL_IN_SECRET'); },
   get tickSecret() { return v('TICK_SECRET'); },
   get visitorSalt() { return v('VISITOR_SALT') || v('SESSION_SECRET'); },
   get linkSecret() { return v('LINK_SECRET') || v('SESSION_SECRET'); },
