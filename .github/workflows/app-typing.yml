@@ -1,0 +1,92 @@
+name: app-typing
+
+# One short look at the phone app on an iPhone and an iPhone Duo (REQ-120): a finger types whole sentences in the request form, and the Duo is opened
+# and folded with the form on screen. The run fails when a letter is in the wrong place, a word is gone, or the app left a crash report.
+# Saved pages and made-up words only (apps/adrunners-native/scripts/saved-site.mjs); no job here has a secret. Started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      devices: { description: 'JSON list of iphone, duo', type: string, default: '["iphone","duo"]' }
+      tools_ref: { description: 'Branch or tag of almashdev/almash with the finger', type: string, default: main }
+      reuse: { description: 'Look again at the app that an earlier run built (the number in its address)', type: string, default: '' }
+
+permissions: { contents: read, actions: read }
+concurrency: { group: 'app-typing-${{ github.ref }}', cancel-in-progress: false }
+
+jobs:
+  app:
+    if: ${{ !inputs.reuse }}
+    runs-on: xcode-27 # an app built with an older Xcode does not fill an opened Duo
+    timeout-minutes: 90
+    defaults: { run: { working-directory: apps/adrunners-native } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Newest Xcode on the Mac
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/saved-site.mjs prepare
+      # Firebase closes the app at start when the key does not look like one: 39 characters, the first an A.
+      - name: Placeholder Firebase file (Simulator only, never a real key)
+        run: |
+          cat > GoogleService-Info.plist <<'P'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>API_KEY</key><string>A00000000000000000000000000000000000000</string>
+          <key>GCM_SENDER_ID</key><string>000000000000</string>
+          <key>BUNDLE_ID</key><string>placeholder.simulator</string>
+          <key>PROJECT_ID</key><string>placeholder</string>
+          <key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0000000000000000</string>
+          <key>IS_ANALYTICS_ENABLED</key><false/><key>IS_GCM_ENABLED</key><true/>
+          </dict></plist>
+          P
+          echo '{}' > google-services.json
+      - name: Build for the Simulator
+        run: |
+          set -o pipefail
+          npx expo prebuild --platform ios
+          cd ios; WS=$(ls -d *.xcworkspace | head -1)
+          xcodebuild -workspace "$WS" -scheme "${WS%.xcworkspace}" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- \
+            CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES=YES CLANG_ENABLE_EXPLICIT_MODULES=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO > build.log 2>&1 || { grep -E "error:|\*\* BUILD" build.log | sort -u | head -40; exit 1; }
+          tar -C build/Build/Products/Release-iphonesimulator -czf "$RUNNER_TEMP/app.tgz" "$(cd build/Build/Products/Release-iphonesimulator && ls -d *.app)"
+      - uses: actions/upload-artifact@v4
+        with: { name: typing-app, path: '${{ runner.temp }}/app.tgz', retention-days: 3 }
+
+  look: # on another Mac than the build: these have 7 GB
+    needs: app
+    if: ${{ !cancelled() && needs.app.result != 'failure' }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.devices) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: almashdev/almash, ref: '${{ inputs.tools_ref }}', path: tools, sparse-checkout: "scripts\npackages/kit/bin\npackages/kit/assets/sim-hand", persist-credentials: false }
+      # someone else's tool (MIT), read before use and pinned, as in almash native-shots.yml; this job has no secret
+      - uses: actions/checkout@v4
+        if: matrix.device == 'duo'
+        with: { repository: skarol/duoctl, ref: c6ff3e961a9858fb061907448e702d7d1617dc4a, path: duoctl, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Newest Xcode on the Mac, and the finger's builder
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
+          command -v xcodegen > /dev/null || brew install -q xcodegen
+      - uses: actions/download-artifact@v4
+        with: { path: app, name: typing-app, run-id: '${{ inputs.reuse || github.run_id }}', github-token: '${{ github.token }}' }
+      - name: Type, and fold
+        env: { TOOLS: '${{ github.workspace }}/tools', DUOCTL: '${{ github.workspace }}/duoctl/bin/duoctl', DEVICE: '${{ matrix.device }}' }
+        run: |
+          tar -xzf app/app.tgz -C app; sudo mdutil -a -i off > /dev/null 2>&1 || true
+          cd apps/adrunners-native; node scripts/saved-site.mjs serve & sleep 2
+          cd "$GITHUB_WORKSPACE/apps/adrunners-native" && mkdir -p "$GITHUB_WORKSPACE/out" && node scripts/sim-typing.mjs "$DEVICE" "$(ls -d "$GITHUB_WORKSPACE"/app/*.app)" "$GITHUB_WORKSPACE/out"
+      - if: always()
+        run: |
+          bash tools/scripts/native-crashes.sh; cp ~/Library/Logs/DiagnosticReports/AdRunners*.ips out/ 2>/dev/null || true; ls out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'typing-${{ matrix.device }}', path: out, retention-days: 7 }
