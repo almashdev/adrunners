@@ -20,3 +20,6 @@ apps/adrunners-native/GoogleService-Info.plist
 
 # pdf.js, copied from node_modules before each build
 /public/vendor/
+
+# the films' hands, copied from the kit by app-films.yml
+apps/adrunners-native/scripts/film/touch.ts
