@@ -72,6 +72,7 @@ describe('runs', () => {
     const facts = (o: Partial<RunFacts>): RunFacts => ({ id: 'r', status: 'planned', capacity: 8, open_slots: 8, unready: [], print: null, ...o });
     expect(runNext(facts({})).title).toBe('Nothing is booked yet');
     expect(runNext(facts({ open_slots: 5, unready: ['AR-1', 'AR-2'] }))).toMatchObject({ title: '2 proofs to finish', detail: 'Not approved yet: AR-1, AR-2.', tab: 'slots' });
+    expect(runNext(facts({ open_slots: 7, bookings: [{ status: 'requested' }] }))).toMatchObject({ title: 'Nothing is booked yet', tab: 'slots' });
     expect(runNext(facts({ open_slots: 5 }))).toMatchObject({ title: 'Order the prints', tab: 'print' });
     expect(runNext(facts({ status: 'skipped' })).to).toBe('planned');
     expect(runNext(facts({ status: 'printing' })).to).toBe('out');
