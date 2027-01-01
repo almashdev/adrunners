@@ -16,7 +16,7 @@ const PATHS: Array<[string, IconName]> = [
   ['/staff/reply-channels', 'message-circle'], ['/staff/lens', 'video'], ['/staff/deck', 'chart-column'], ['/staff/investors', 'trending-up'], ['/staff/disputes', 'scale'], ['/staff/bug-reports', 'bug'], ['/staff/places', 'map'], ['/staff/print', 'printer'], ['/staff/results', 'chart-column'], ['/staff/waitlist', 'clock'], ['/staff', 'layout-grid'],
   ['/account/notifications', 'bell'], ['/account/password', 'lock'], ['/account', 'circle-user'], ['/sign-in', 'log-in'], ['/sign-up', 'user-plus'], ['/investor', 'trending-up'],
   ['/advertise', 'megaphone'], ['/pricing', 'tag'], ['/bundles', 'layers'], ['/request', 'send'], ['/how-it-works', 'route'], ['/areas', 'map-pin'], ['/guide', 'book-open'], ['/blog', 'newspaper'], ['/compare', 'scale'], ['/faq', 'circle-help'], ['/about', 'info'], ['/contact', 'mail'],
-  ['/careers', 'briefcase'], ['/partners', 'handshake'], ['/privacy', 'shield-check'], ['/terms', 'file-text'], ['/cancellation', 'refresh-cw'], ['/notes', 'pencil'], ['/distribution', 'door-open'], ['/campaign', 'target'], ['/schedule', 'calendar-days'], ['/for', 'building-2'], ['/in', 'map']
+  ['/careers', 'briefcase'], ['/partners', 'handshake'], ['/privacy', 'shield-check'], ['/terms', 'file-text'], ['/cancellation', 'refresh-cw'], ['/notes', 'pencil'], ['/distribution', 'door-open'], ['/services', 'package'], ['/deliver', 'footprints'], ['/design', 'palette'], ['/campaign', 'target'], ['/schedule', 'calendar-days'], ['/for', 'building-2'], ['/in', 'map']
 ];
 /** The icon for a site path (the longest match wins, on whole segments), or null. */
 export function pathIcon(href: string): IconName | null {
