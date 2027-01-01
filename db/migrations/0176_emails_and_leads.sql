@@ -550,4 +550,4 @@ revoke all on function app.booking_info_answer(text, jsonb), app.change_offer_an
 grant execute on function app.booking_info_answer(text, jsonb), app.change_offer_answer(text, jsonb), app.job_change_offers(timestamptz), app.job_unfinished_quotes(timestamptz), app.job_run_soon(date), app.lead_alerts(timestamptz),
   app.distributor_news(timestamptz), app.job_distributor_week(date) to service_role;
 
-update app.schema_marker set version = 175, applied_at = now();
+update app.schema_marker set version = 176, applied_at = now();
