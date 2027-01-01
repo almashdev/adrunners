@@ -49,8 +49,8 @@ function toBp(s: string): number | null {
   return m ? Math.round(Number(m[1]) * 100) : null;
 }
 function toCents(s: string): number | null {
-  const m = /^\$?\s*(\d[\d,]*(?:\.\d{1,2})?)$/.exec(s.trim());
-  return m ? Math.round(Number(amountText(m[1]!)) * 100) : null;
+  const t = amountText(s);
+  return /^\d+(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : null;
 }
 const rows = (s: string): string[] => s.split('\n').map((x) => x.trim()).filter(Boolean);
 /** "words = value", split at the last sign, so the words may hold one. */
