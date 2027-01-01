@@ -5,13 +5,15 @@ import { fileSize } from '@/lib/file-size'
 import { rewardStaff } from '@/features/site/pages-copy'
 import { Act } from '@/features/staff/Act'
 import { Anyway, PutRight, TransferFailed } from '@/features/staff/PutRight'
+import { isoDay } from '@almash/kit/time'
+import { QuoteMissing, QuotePreview } from '@/features/staff/QuotePreview'
 import { RestOwed, TellBox } from '@/features/staff/TellBox'
 import { sbtn, sinput } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
 import { HandRefunds, OpenRefunds, HeldMoney, HOW, METHODS, RefundPayment, refundable, Salesperson, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
 import { centsInput, dollarsCents } from '@/lib/money'
-import { bookingNext, bookingSteps, BOOKING_TABS, suggestedPrice, type BookingTab } from '@/features/staff/booking-next'
+import { bookingNext, bookingSteps, BOOKING_TABS, quoteMissing, suggestedPrice, type BookingTab } from '@/features/staff/booking-next'
 import { Tabs } from '@/features/staff/Tabs'
 import { Timeline } from '@/features/staff/Timeline'
 import { Badge, day, dollars, Panel, STATUS_WORD, when } from '@/features/staff/ui'
@@ -89,9 +91,10 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
     money: <>
           {['requested', 'quoted'].includes(b.status) && staff.role !== 'finance' && (
             <Panel title="Quote">
-              {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(new Date(b.money.quote_expires_at).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }))}` : ''}.
+              {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(isoDay(b.money.quote_expires_at))}` : ''}.
                 {b.money.base_cents && b.money.base_cents !== b.money.quote_cents ? ` Your price ${dollarsCents(b.money.base_cents)}${b.money.bundle_cents ? `, bundle saving ${dollarsCents(b.money.bundle_cents)}` : ''}${b.money.late_cents ? `, late booking ${dollarsCents(b.money.late_cents)}` : ''}${b.money.reward_cents ? `, repeat advertiser saving ${dollarsCents(b.money.reward_cents)}` : ''}${b.money.promo_cents ? `, code ${b.money.promo_code} ${dollarsCents(b.money.promo_cents)}` : ''}.` : ''}</p> : null}
               {b.money.rewards?.bp ? <p className="mb-3 text-sm text-mid" data-testid="quote-reward">{rewardStaff(b.money.rewards)}</p> : null}
+              <QuoteMissing list={quoteMissing(b)} />
               <Act action="booking_quote" guide="booking-quote" hidden={{ id: b.id }} label={b.money.quote_cents ? 'Send a new quote' : 'Send the quote'} className="space-y-3">
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_amount">Price before HST, dollars</label>
                   <input id="quote_amount" name="amount" inputMode="decimal" required defaultValue={b.money.quote_cents ? centsInput((b.money.base_cents ?? b.money.quote_cents)) : b.estimate_cents ? centsInput(b.estimate_cents) : price ? centsInput(price.cents) : ''} className={sinput} />
@@ -100,6 +103,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                   <textarea id="quote_note" name="note" rows={2} maxLength={1000} defaultValue={b.money.quote_note ?? ''} className={`${sinput} py-2`} /></div>
                 <p className="text-xs text-mid">The bundle saving, the larger of the repeat and promo savings, the late-booking extra and HST at {b.money.tax_rate_bp / 100} percent are worked out for you. The advertiser gets a link to sign, pay and book.</p>
                 {b.status === 'quoted' && <TellBox id="quote_tell" />}
+                <QuotePreview />
               </Act>
             </Panel>)}
           {b.money.can_reprice && staff.role !== 'finance' && (

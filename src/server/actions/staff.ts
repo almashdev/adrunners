@@ -8,6 +8,7 @@ import { addLeadEmail, sendLeadEmail, type LeadEmailResult } from '@almash/kit/e
 import { currentStaff, door } from '../staff';
 import { investorDeps } from '../investor';
 import { Refusal } from '../db';
+import { NO_PREVIEW, quotePreview, type QuotePreview } from '../quote-preview';
 
 // Every staff write goes through one action and then through the door (the list and the rules: src/server/staff-act.ts,
 // shared with the native app). The database decides who may do what and says no in plain words.
@@ -17,6 +18,18 @@ export async function act(_prev: ActState, form: FormData): Promise<ActState> {
   const staff = await currentStaff();
   if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
   return runAct(staff, String(form.get('_action') ?? ''), form);
+}
+
+export type PreviewState = ({ ok: true } & QuotePreview) | { ok: false; message: string };
+/** The quote email as it would go out with what is typed now. Nothing is sent or saved. */
+export async function previewQuote(form: FormData): Promise<PreviewState> {
+  const staff = await currentStaff();
+  if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
+  const s = (k: string, max: number) => String(form.get(k) ?? '').slice(0, max);
+  try {
+    const r = await quotePreview(staff, { id: s('id', 36), amount: s('amount', 20), note: s('note', 1000) });
+    return r ? { ok: true, ...r } : { ok: false, message: NO_PREVIEW };
+  } catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not load. Try again in a moment.' }; }
 }
 
 /** What came of a call, in one tap (kit leads/call). */

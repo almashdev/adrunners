@@ -56,6 +56,19 @@ export function bookingNext(b: BookingFacts, now = new Date()): NextAction {
   return { title: 'Delivered', detail: 'Nothing is left to do. A review request went out with the delivery email.' }
 }
 
+/** What a quote still needs, in the order to put it right. Empty: it can go. The first one stops the quote, the others make it better. */
+export function quoteMissing(b: Pick<BookingFacts, 'run_id' | 'industry_id' | 'quantity'> & { email: string | null; no_room?: 'full' | 'taken' | null; info_ask?: string | null; info_answer?: string | null }): string[] {
+  return [
+    !b.run_id && 'No run date yet. Pick one under Run.',
+    b.no_room === 'full' && 'The run is full. Pick another date under Run.',
+    b.no_room === 'taken' && 'Their industry is taken on this run. Pick another date under Run.',
+    !b.industry_id && 'No industry yet. Set it under Run, so no competitor shares the run.',
+    !b.quantity && 'No number of doors on the request. Say it in the note.',
+    !b.email && 'No email address. Call them: the quote cannot reach them by email.',
+    !!b.info_ask && !b.info_answer && 'You asked them a question and they did not answer yet.'
+  ].filter((x): x is string => !!x);
+}
+
 export interface Suggested { cents: number; basis: string }
 /** The rate card's price for this booking, before HST, from what they asked for and the booking's own quantity. Null when it has no quantity. */
 export function suggestedPrice(card: RateCard, b: Pick<BookingFacts, 'config' | 'quantity' | 'area'>): Suggested | null {

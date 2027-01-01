@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Button, Field, H2, Note, success, SwitchRow } from '../../ui';
 import { Choice, DateField } from '../../pick';
@@ -11,7 +11,7 @@ import { refusedSay, SaidNote, type Said } from './SaidNote';
 
 /** A staff form that sends one site write (the site's action name). It keeps what was typed until it is saved, lists what is missing beside
  *  the send button, and shows the database's refusal in its own words. */
-export function StaffForm({ title, fields, action, extra = {}, initial = {}, send = 'Save', onDone }: { title?: string; fields: FieldSpec[]; action: string; extra?: Record<string, Value>; initial?: Record<string, string>; send?: string; onDone?: (message: string) => void }) {
+export function StaffForm({ title, fields, action, extra = {}, initial = {}, send = 'Save', onDone, before }: { title?: string; fields: FieldSpec[]; action: string; extra?: Record<string, Value>; initial?: Record<string, string>; send?: string; onDone?: (message: string) => void; before?: (v: Record<string, string>) => ReactNode }) {
   const [v, setV] = useState<Record<string, string>>(initial);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<Said | null>(null);
@@ -43,6 +43,7 @@ export function StaffForm({ title, fields, action, extra = {}, initial = {}, sen
       })}
       {tried && missing ? <Note kind="warn">{missing}</Note> : null}
       {said ? <SaidNote said={said} /> : null}
+      {before?.(v)}
       <Button title={send} busy={busy} onPress={go} />
     </View>
   );

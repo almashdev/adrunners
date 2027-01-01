@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Linking, Share, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { money } from '../../api';
+import { monthDay } from '../../dates';
 import { ADDRESS_SOON } from '../../brand';
 import { go } from '../../nav';
 import { Button, Field, P, success, useTheme } from '../../ui';
@@ -14,7 +15,7 @@ import { pickPicture, res, sendPagePicture } from './native';
 import { PageForm } from './PageForm';
 
 type Change = (act: string, p: Record<string, unknown>) => Promise<{ ok: true; message: string } | { ok: false; message: string }>;
-const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
+const dayOf = (iso: string) => monthDay(iso);
 
 /** The numbers and the days, in the website's words. */
 export function Tally({ r, today }: { r: Results; today: string }) {

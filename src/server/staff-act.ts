@@ -73,7 +73,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   phone_note: { call: 'staff_do', fields: ['thread', 'body', 'call'] },
   review_set: { call: 'admin_do', fields: ['id', 'status'] },
   incident_add: { call: 'staff_do', fields: ['kind', 'body', 'number'] },
-  incident_resolve: { call: 'staff_do', fields: ['id', 'resolution'] },
+  incident_resolve: { call: 'staff_do', fields: ['id', 'resolution', 'answer'] },
   gsc_disconnect: { call: 'admin_do', fields: [] },
   advertiser_block: { call: 'admin_do', fields: ['id', 'blocked'] },
   ledger_entry: { call: 'staff_do', fields: ['posted_on', 'memo', 'ref', 'action', 'id', ...[1, 2, 3, 4].flatMap((i) => [`account_${i}`, `debit_${i}`, `credit_${i}`])] },

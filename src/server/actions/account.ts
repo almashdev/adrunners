@@ -165,10 +165,10 @@ export async function deleteAccount(_p: FormState, f: FormData): Promise<FormSta
   const a = await currentAccount();
   if (!a) return { ok: false, message: 'Your session ended. Sign in again.' };
   if (await limited('delete', a.email, 5)) return { ok: false, message: BUSY };
-  let gone: { email: string | null; name: string | null };
-  try { gone = await rpc<{ email: string | null; name: string | null }>('account_delete', { p_auth: a.authId, p: { confirm: text(f, 'confirm', 20) } }); }
+  let gone: { email: string | null; name: string | null; also: string[] };
+  try { gone = await rpc<typeof gone>('account_delete', { p_auth: a.authId, p: { confirm: text(f, 'confirm', 20) } }); }
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not work. Try again in a moment.' }; }
-  await (await auth())?.deleteUser(a.authId).catch(() => false);
+  for (const id of [a.authId, ...gone.also]) await (await auth())?.deleteUser(id).catch(() => false);
   if (gone.email) await queueAccountEmail('account_deleted', gone.email, { name: gone.name ?? '' }, `deleted:${a.id}`).catch(() => undefined);
   await endAccountSession();
   redirect('/?account=deleted');

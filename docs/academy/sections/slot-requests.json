@@ -18,7 +18,7 @@
       "title": "Quote and book",
       "scenes": [
         {
-          "caption": "Open Quote and payment. The price is filled in: check it, then press Send the quote. The advertiser gets a link to pay.",
+          "caption": "Open Quote and payment. The price is filled in: check it. See the email first shows what they will get. Then press Send the quote. The advertiser gets a link to pay.",
           "points": [
             "Paid online, the slot books itself",
             "Paid another way, press Book the slot when Finance confirms the money"

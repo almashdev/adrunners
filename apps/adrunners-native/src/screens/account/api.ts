@@ -35,10 +35,12 @@ export interface MyRequest { money?: string | null; owed?: Owed[]; stop?: { text
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
   campaign: { number: string; slots: Array<{ number: string; status: string; money?: string | null; area: string | null; run_date: string | null; token: string }> } | null;
-  info_ask?: string | null; offer?: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null;
+  can_report?: boolean; problems?: Problem[]; problem_kinds?: Array<{ id: string; label: string; help: string }>; info_ask?: string | null; offer?: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null;
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>;
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
+/** A problem the advertiser reported on a booked slot, with our answer once it is settled. */
+export interface Problem { id: string; what: string; body: string; status: 'open' | 'resolved'; answer: string | null; created_at: string }
 export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
 export interface PayView { extra?: boolean; paid_up?: boolean; plan?: boolean; own_prints?: boolean; title?: string; tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
   mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null; tell: boolean; told: Told | null }
@@ -74,6 +76,7 @@ export function accountApi(c: Client) {
     startTip: (token: string, b: { pick?: string; amount?: string }) => c.post<{ link: string }>(`/my-request/${t(token)}/tip`, b),
     promo: (token: string, code: string, remove: boolean) => c.post<Msg>(`/my-request/${t(token)}/promo`, { code, remove }),
     change: (token: string, b: { kind: string; run_id: string | null; note: string }) => c.post<Msg>(`/my-request/${t(token)}/change`, b),
+    problem: (token: string, kind: string, body: string) => c.post<Msg>(`/my-request/${t(token)}/problem`, { kind, body }),
     answer: (token: string, answer: string) => c.post<Msg>(`/my-request/${t(token)}/answer`, { answer }),
     offer: (token: string, accept: boolean) => c.post<Msg>(`/my-request/${t(token)}/offer`, { accept }),
     proof: (token: string, approve: boolean, note: string) => c.post<Msg>(`/my-request/${t(token)}/proof`, { approve, note }),

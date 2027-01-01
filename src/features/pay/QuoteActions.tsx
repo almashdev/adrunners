@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useActionState, useEffect, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { answerOffer, answerProof, answerQuestion, applyPromo, askChange, payBalance, startPayment, type PayState } from '@/server/actions/pay'
+import { answerOffer, answerProof, answerQuestion, applyPromo, askChange, payBalance, reportProblem, startPayment, type PayState } from '@/server/actions/pay'
+import { PROBLEM_KINDS, PROBLEMS, type ProblemKind } from './problem-words'
 
 const start: PayState = { ok: true, message: '' }
 const button = 'inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-dark px-6 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-60'
@@ -113,6 +114,24 @@ export function QuestionAnswer({ token }: { token: string }) {
       <label htmlFor="info-answer" className="block text-sm font-semibold text-black">Your answer</label>
       <textarea id="info-answer" name="answer" rows={3} required minLength={2} maxLength={2000} className="w-full rounded-xl border border-border bg-white p-3 text-base text-black" />
       <button type="submit" disabled={pending} className={button}>{pending ? 'Sending' : 'Send my answer'}</button><Said s={s} /></form>
+  )
+}
+
+/** Report a problem on a booked slot: what to do now shows at once, before anything is sent. */
+export function ProblemForm({ token }: { token: string }) {
+  const [s, run, pending] = useActionState(reportProblem, start)
+  const [kind, setKind] = useState<ProblemKind | null>(null)
+  if (s.ok && s.message) return <p role="status" className="mt-3 text-sm font-semibold text-emerald-800">{s.message}</p>
+  return (
+    <form action={run} className="mt-3 space-y-3" data-testid="problem-form"><input type="hidden" name="token" value={token} />
+      <fieldset><legend className="text-sm font-semibold text-black">What is it about?</legend>
+        <div className="mt-1 grid gap-x-4 sm:grid-cols-2">{PROBLEM_KINDS.map((k) => <label key={k} className="flex min-h-[44px] items-center gap-3 text-base text-black"><input type="radio" name="kind" value={k} required checked={kind === k} onChange={() => setKind(k)} className="h-5 w-5 accent-brand-dark" />{PROBLEMS[k].label}</label>)}</div></fieldset>
+      {kind && <>
+        <p role="status" className={`rounded-xl border p-3 text-sm text-black ${kind === 'safety' ? 'border-red-300 bg-red-50 font-semibold' : 'border-border bg-white'}`}>{PROBLEMS[kind].help}</p>
+        <div><label htmlFor="problem-body" className="block text-sm font-semibold text-black">What happened</label>
+          <textarea id="problem-body" name="body" rows={4} required minLength={3} maxLength={4000} className="mt-1 w-full rounded-xl border border-border bg-white p-3 text-base text-black" /></div>
+        <button type="submit" disabled={pending} className={button}>{pending ? 'Sending' : 'Send my report'}</button></>}
+      <Said s={s} /></form>
   )
 }
 

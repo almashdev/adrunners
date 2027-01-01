@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
-import { AskFreshQuote, ChangeForm, OfferAnswer, PayQuote, PromoForm, ProofAnswer, QuestionAnswer } from '@/features/pay/QuoteActions'
+import { AskFreshQuote, ChangeForm, OfferAnswer, PayQuote, ProblemForm, PromoForm, ProofAnswer, QuestionAnswer } from '@/features/pay/QuoteActions'
+import type { Problem } from '@/features/pay/problem-words'
 import { quoteStop, type Owed } from '@/features/pay/owed-rows'
 import { StillToPay } from '@/features/pay/StillToPay'
 import { TipCard } from '@/features/pay/TipCard'
@@ -30,7 +31,7 @@ interface Mine { id: string; number: string; status: string; created_at: string;
   money: string | null; owed: Owed[]; quote_problem: string | null; credit_cents: number; price_changes: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>
   campaign: { number: string; slots: Array<{ number: string; status: string; money?: string | null; area: string | null; run_date: string | null; token: string }> } | null
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
-  info_ask: string | null; offer: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null
+  can_report: boolean; problems: Problem[]; info_ask: string | null; offer: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
 const CHANGE: Record<string, string> = { waiting: 'With our team', approved: 'Done', declined: 'Not possible' }
 const cap = (w: string | null) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Card')
@@ -144,6 +145,15 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
                 {c.new_token && <p className="mt-1"><Link href={`/my-request/${c.new_token}`} className="font-semibold text-brand-dark underline underline-offset-2">Open extra run {c.new_number}</Link></p>}</li>)}</ul>}
               {open && !waiting && <ChangeForm token={token} paid={!!r.paid_at} refund={r.cancel_refund_cents ? dollarsCents(r.cancel_refund_cents) : r.paid_cents > 0 ? dollarsCents(0) : null}
                 runs={r.runs.map((x) => ({ id: x.id, label: runDate(x.run_date) }))} />}
+            </section>)}
+          {(r.can_report || r.problems.length > 0) && (
+            <section id="problem" className={`${card} scroll-mt-28`} aria-labelledby="problem-h" data-guide="advertiser-problem">
+              <h2 id="problem-h" className={`${h2} text-xl`}>Report a problem</h2>
+              {r.problems.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="problems">{r.problems.map((x) => <li key={x.id} className="py-2">
+                <p className="flex justify-between gap-4"><span className="text-black">{x.what}, {day(x.created_at)}</span><span className="shrink-0 font-semibold text-brand-dark">{x.status === 'resolved' ? 'Answered' : 'With our team'}</span></p>
+                <p className="mt-1 whitespace-pre-wrap text-mid">{x.body}</p>
+                {x.answer && <p className="mt-1 whitespace-pre-wrap text-black"><b>Our answer:</b> {x.answer}</p>}</li>)}</ul>}
+              {r.can_report && <ProblemForm token={token} />}
             </section>)}
           {r.notices.length > 0 && (
             <section className={card} aria-labelledby="updates-h">

@@ -1,7 +1,8 @@
 import { visitorAction } from '@almash/kit/chat';
 import { addressKey } from '@almash/kit/security';
 import { env } from '@/lib/env';
-import { visitorDeps } from '@/server/chat';
+import { currentAccount } from '@/server/account';
+import { fromAdvertiser, visitorDeps } from '@/server/chat';
 import { rpc } from '@/server/db';
 import { clientIp, crossSite, json, readJson } from '@/server/request';
 
@@ -17,5 +18,7 @@ export async function POST(req: Request) {
   const key = await addressKey(clientIp(req), env.visitorSalt);
   const [limit, window] = action === 'send' ? [20, '10 minutes'] : action === 'open' ? [20, '1 hour'] : [240, '10 minutes'];
   if (!(await rpc<boolean>('rate_check', { p_key: `chat:${action}:${key ?? 'x'}`, p_max: limit, p_window: window }).catch(() => false))) return json({ ok: false, error: 'rate' }, 429, H);
-  return json(await visitorAction(await visitorDeps(), body), 200, H);
+  // the name and email of a signed-in advertiser come from the session, so a team member sees who it is
+  const me = action === 'open' ? await currentAccount().catch(() => null) : null;
+  return json(await visitorAction(await visitorDeps(), fromAdvertiser(body, me)), 200, H);
 }

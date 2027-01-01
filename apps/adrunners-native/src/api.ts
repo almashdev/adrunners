@@ -53,4 +53,4 @@ export const withViewUrl = <A extends { get: (p: string) => unknown }>(a: A): A 
 /** Money in cents as the site shows it (CAD). */
 export const money = (cents: number) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format((cents || 0) / 100);
 /** A date such as 2026-12-15 as the site writes it, in Toronto, whatever the phone's own zone. */
-export const longDate = (iso: string | null) => (iso ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00Z` : iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(iso) ? 'UTC' : 'America/Toronto' }) : '');
+export { longDate } from './dates.ts';

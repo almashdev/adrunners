@@ -5,6 +5,7 @@ import { dropFiles } from '../../uploads';
 import { api, setToken, signOut as endMember } from '../../session';
 import { turnOffAlerts } from '../../push';
 import { money, longDate } from '../../api';
+import { monthDay } from '../../dates';
 import { Badge, Button, Columns, Failed, Field, H1, H2, Note, P, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
@@ -15,7 +16,7 @@ import { ArtworkUpload, FileButton, ProofAnswer, StillToPay } from './parts';
 import { ARTWORK_WORDS, fileSize, queryOf, statusWords } from './util';
 import type { AccountBooking } from './api';
 
-const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
+const dayOf = (iso: string) => monthDay(iso);
 
 function BookingCard({ b, owes, maxMb, reload }: { b: AccountBooking; owes: boolean; maxMb: number; reload: () => void }) {
   const { c } = useTheme();
@@ -128,7 +129,7 @@ export function AccountScreen({ path }: RouteProps) {
         {d.promos.length ? <Section title="Your discounts">{d.promos.map((p) => <KV key={p.code} k={`${p.code}: ${p.label}`} v={p.ends_at ? `Use by ${dayOf(p.ends_at)}` : ''} />)}<P quiet>Add a code to a slot request, or to your quote before you pay.</P></Section> : null}
         <Section title="Documents">
           {d.documents.length === 0 ? <P quiet>Your signed advertising terms appear here after you pay a quote.</P> : d.documents.map((x) => (
-            <FileButton key={x.id} title={`${x.kind.includes('advertising_terms') ? `Signed advertising terms, ${x.subject}` : x.subject} (${new Date(x.created_at).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Toronto' })})`} path={`/documents/${x.id}/file`} filename={`${x.subject}.pdf`} />))}
+            <FileButton key={x.id} title={`${x.kind.includes('advertising_terms') ? `Signed advertising terms, ${x.subject}` : x.subject} (${longDate(x.created_at)})`} path={`/documents/${x.id}/file`} filename={`${x.subject}.pdf`} />))}
         </Section>
         <Section title="Saved card">
           {d.saved_card?.last4 ? (<>

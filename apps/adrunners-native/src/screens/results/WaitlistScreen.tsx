@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { longDate } from '../../api';
+import { dayTime } from '../../dates';
 import { go } from '../../nav';
 import { Button, Empty, H1, P, success } from '../../ui';
 import type { RouteProps } from '../registry';
@@ -8,7 +9,7 @@ import { res } from './native';
 
 const TITLE = { offered: 'A place opened for you', claimed: 'You took this place', left: 'You gave this place back', waiting: 'You are in line', missed: 'This place is gone', closed: 'This place is gone' } as const;
 /** Without the last full stop of "p.m.": every sentence that uses it ends with its own. */
-export const untilWords = (iso: string) => new Date(iso).toLocaleString('en-CA', { timeZone: 'America/Toronto', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(/\.$/, '');
+export const untilWords = dayTime;
 
 /** /waitlist/[token]: opened from the waitlist email. Take the place, or give it to the next in line. */
 export function WaitlistScreen({ params }: RouteProps) {

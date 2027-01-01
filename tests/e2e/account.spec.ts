@@ -45,6 +45,9 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await expect(page.locator('#rq-email')).toHaveValue(email);
   await page.goto('/contact');
   await expect(page.locator('#ct-email')).toHaveValue(email);
+  // so does the live chat: the desk reads a name, whatever the browser sends (0186)
+  const chat = await page.evaluate(async (vid) => (await (await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'open', vid, page: '/contact', name: 'Somebody Else' }) })).json()) as { token?: string }, crypto.randomUUID());
+  expect(sql(`select name || ' ' || email from app.chat_conversation where token = '${chat.token}'`)).toBe(`Avery Account ${email}`);
   await page.goto('/account');
 
   // the wrong kinds of file are refused before and after they reach the server

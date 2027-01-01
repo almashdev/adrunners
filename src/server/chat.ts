@@ -47,6 +47,10 @@ const runs: ChatTool = {
   }
 };
 
+/** Who writes: the signed-in advertiser, from the session and never from the browser, so the desk reads a name in place of Visitor. */
+export const fromAdvertiser = (b: J, me: { name: string | null; email: string } | null): J =>
+  me && b.action === 'open' ? { ...b, name: me.name ?? undefined, email: me.email } : b;
+
 export async function adrunnersChat(): Promise<BrandChat> {
   const site = await siteData();
   const areas = site.areas.map((a) => a.name);

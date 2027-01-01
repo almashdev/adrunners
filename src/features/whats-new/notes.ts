@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-01-small-gaps', date: '2027-01-01', summary: 'Read the quote email before it goes, and answer a problem an advertiser reports.',
+    items: [
+      'Sales, Operations and Admins: the quote says what is still missing. Press See the email first to read what the advertiser will get.',
+      'Operations and Admins: an advertiser can report a problem on their request. It is under Incidents, with an alert and a To do. Settle it with the answer they read.',
+      'Sales and Admins: a chat shows the name of an advertiser who is signed in.',
+      'Admins: when you join two accounts, the advertiser gets an email, and both ways to sign in keep working.',
+      'Everybody: a reminder is not sent any more when the matter was settled before it could go.'
+    ] },
   { release: 'p2027-01-01-etransfers', date: '2027-01-01', summary: 'e-Transfers find their slot, and a payment can be put right.',
     items: [
       'Finance and Admins: Reconciliation shows each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it and press Record.',
