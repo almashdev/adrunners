@@ -15,7 +15,7 @@ import { Refusal } from '@/server/db'
 import { StaffDataChecks } from '@/features/staff/DataChecks'
 import { door, requireStaff } from '@/server/staff'
 
-interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; first_choice: boolean; created_at: string }
+interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; payout_method: string; payout_email: string | null; note: string | null; next_rate_cents: number | null; next_rate_on: string | null; has_link: boolean; first_choice: boolean; created_at: string }
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number; tips_cents?: number }
@@ -143,6 +143,9 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
               <p className="mb-2 text-sm text-mid">The distributor sees every drop, its amount and what was paid on a private page.</p>
               <Act action="distributor_link" hidden={{ id: d.id }} label="Email a new private link" quiet />
             </Panel>)}
+          {d.next_rate_on && d.next_rate_cents !== null && (
+            <Panel title="New rate"><p className="text-sm text-black" data-testid="next-rate">{dollarsCents(d.next_rate_cents)} per 1,000 doors from {day(d.next_rate_on)}.</p>
+              {admin && <Act action="distributor_rate_keep" hidden={{ id: d.id }} label="Keep the rate of today" quiet className="mt-2" />}</Panel>)}
           {ops && (
             <Panel title="Edit">
               <Act action="distributor_save" hidden={{ id: d.id }} label="Save" quiet className="space-y-2">
@@ -154,7 +157,8 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
                   <div><label className={lbl} htmlFor="e_method">Paid by</label><select id="e_method" name="payout_method" defaultValue={d.payout_method} className={sinput}>{Object.entries(PAYOUT_METHOD).map(([k, val]) => <option key={k} value={k}>{val}</option>)}</select></div>
                 <div><label className={lbl} htmlFor="e_payemail">e-Transfer email</label><input id="e_payemail" name="payout_email" type="email" maxLength={200} defaultValue={d.payout_email ?? ''} className={sinput} /></div>
                 </>}
-                {admin && <div><label className={lbl} htmlFor="e_rate">Rate per 1,000 doors, dollars</label><input id="e_rate" name="rate" inputMode="decimal" defaultValue={String(d.rate_per_1000_cents / 100)} className={sinput} /><p className="mt-1 text-xs text-mid">A new rate counts for new drops only.</p></div>}
+                {admin && <div><label className={lbl} htmlFor="e_rate">Rate per 1,000 doors, dollars</label><input id="e_rate" name="rate" inputMode="decimal" defaultValue={String(d.rate_per_1000_cents / 100)} className={sinput} /><p className="mt-1 text-xs text-mid">The distributor is told by email. A lower rate needs days of notice, set in Settings.</p></div>}
+                {admin && <div><label className={lbl} htmlFor="e_ratefrom">The new rate starts on</label><input id="e_ratefrom" name="rate_from" type="date" className={sinput} /><p className="mt-1 text-xs text-mid">Empty: the first day it can.</p></div>}
                 <div><label className={lbl} htmlFor="e_note">Staff note</label><textarea id="e_note" name="note" rows={2} maxLength={2000} defaultValue={d.note ?? ''} className={`${sinput} py-2`} /></div>
               </Act>
             </Panel>)}

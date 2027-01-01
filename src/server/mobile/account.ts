@@ -14,7 +14,7 @@ import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting, writeTo } from '@/lib/site-types';
 import { owedList, quoteStop, type Owed } from '@/features/pay/owed-rows';
 import { transferWords, type Told } from '@/features/pay/transfer-words';
-import { PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readTransfer, readUnsub } from '@/features/mobile/account-input';
+import { INFO_THANKS, offerThanks, PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readTransfer, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork, sentLabel } from '../artwork';
 import { uploadKey } from '@almash/kit/uploads/server';
@@ -91,7 +91,8 @@ interface Mine { id: string; number: string; status: string; [k: string]: unknow
 
 export const accountModule: MobileModule = async (ctx) => {
   const { req, params, authId } = ctx;
-  switch (`${ctx.route.method} ${ctx.route.path}`) {
+  const key = `${ctx.route.method} ${ctx.route.path}`;
+  switch (key) {
     // ---------- sign-in steps ----------
     case 'GET /auth/options': {
       const [site, a] = await Promise.all([siteData(), auth()]);
@@ -348,6 +349,18 @@ export const accountModule: MobileModule = async (ctx) => {
         const r = await rpc<{ cancelled?: boolean }>('change_ask_create', { p_token: t, p: c });
         return ctx.ok({ message: r.cancelled ? 'Your request is cancelled. Nothing was charged.' : 'Thank you. Your request is with our team and we answer within 1 business day.' });
       } catch (e) { return ctx.fail(said(e, 'That did not send. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'POST /my-request/:token/answer':
+    case 'POST /my-request/:token/offer': {
+      const t = params.token ?? '', offer = key.endsWith('/offer');
+      if (!REQUEST_TOKEN.test(t)) return ctx.fail('That request was not found.', 'not_found', 404);
+      if (await busy(ctx, 'change', 10)) return slow(ctx);
+      const b = ((await readJson(req)) ?? {}) as Record<string, unknown>;
+      try {
+        if (offer) await rpc('change_offer_answer', { p_token: t, p: { accept: b.accept === true } });
+        else await rpc('booking_info_answer', { p_token: t, p: { answer: String(b.answer ?? '').slice(0, 2000) } });
+        return ctx.ok({ message: offer ? offerThanks(b.accept === true) : INFO_THANKS });
+      } catch (e) { return ctx.fail(said(e, 'That did not save. Try again in a moment.'), 'refused', 422); }
     }
     case 'POST /my-request/:token/proof': {
       const t = params.token ?? '';

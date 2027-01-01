@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { buildEmail } from '@/emails/catalogue';
 import { NOTICE_TITLE } from '@/emails/catalogue';
 import { emailSite, setting } from '@/lib/site-types';
-import { prefsLink } from './capture';
+import { longDate, prefsLink } from './capture';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
 import { siteData } from './site';
@@ -29,13 +29,17 @@ export async function sendNotifyDigests(now = new Date()): Promise<{ digests: nu
   return { digests: due.length };
 }
 
+/** Who a version of the terms is for. */
+export type TermsFor = 'advertiser' | 'staff' | 'distributor';
+export const termsFor = (v: unknown): TermsFor => (v === 'staff' || v === 'distributor' ? v : 'advertiser');
+
 /** The emails of newly published terms, one each (the pop-up shows in the account or the portal). */
-export async function queueTermsEmails(audience: 'advertiser' | 'staff', version: number, summary: string, emails: string[]): Promise<void> {
+export async function queueTermsEmails(audience: TermsFor, version: number, summary: string, emails: string[], startsOn?: string | null): Promise<void> {
   const site = await siteData();
   const origin = setting(site, 'site_origin');
-  const code = audience === 'staff' ? 'staff_terms_updated' : 'advertiser_terms_updated';
+  const code = audience === 'staff' ? 'staff_terms_updated' : audience === 'distributor' ? 'distributor_terms_updated' : 'advertiser_terms_updated';
   for (const to of emails) {
-    const mail = buildEmail(code, { summary, url: `${origin}/terms` }, emailSite(site, await prefsLink(code, to, origin)));
+    const mail = buildEmail(code, { summary, url: `${origin}/terms`, starts_on: startsOn ? longDate(startsOn) : undefined }, emailSite(site, await prefsLink(code, to, origin)));
     await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `terms:${audience}:${version}:${to}` });
   }
 }
@@ -44,10 +48,10 @@ export interface ChoiceResult { ok: boolean; message: string }
 const fail = (e: unknown): ChoiceResult => ({ ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' });
 
 /** Admin: publish new terms. Shared by the site's form (actions/choices.ts) and the native app (mobile/staff-ops.ts). */
-export async function publishTermsAs(s: DoorStaff, audience: 'advertiser' | 'staff', summary: string): Promise<ChoiceResult> {
+export async function publishTermsAs(s: DoorStaff, audience: TermsFor, summary: string): Promise<ChoiceResult> {
   try {
-    const r = await door<{ version: number; summary: string; emails: string[] }>(s, 'admin_do', 'terms_publish', { audience, summary: summary.slice(0, 600) });
-    await queueTermsEmails(audience, r.version, r.summary, r.emails);
+    const r = await door<{ version: number; summary: string; starts_on: string | null; emails: string[] }>(s, 'admin_do', 'terms_publish', { audience, summary: summary.slice(0, 600) });
+    await queueTermsEmails(audience, r.version, r.summary, r.emails, r.starts_on);
     revalidatePath('/staff/terms');
     return { ok: true, message: `Published. ${r.emails.length} ${r.emails.length === 1 ? 'person is' : 'people are'} being emailed.` };
   } catch (e) { return fail(e); }

@@ -18,7 +18,7 @@ import { LeadDashboard } from '@almash/kit/lead-dashboard/view'
 import { rangeOf, type LeadDashboardData } from '@almash/kit/lead-dashboard'
 import '@almash/kit/lead-dashboard/lead-dashboard.css'
 
-interface Lead { follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number }
+interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number }
 const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page', unfinished: 'Unfinished form' }
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ view?: string; range?: string; call?: string }> }) {
@@ -35,13 +35,17 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   const card = (l: Lead) => (
     <li key={l.id} id={`lead-${l.id}`} data-testid="lead-row" className="scroll-mt-20 rounded-xl border border-border bg-white p-4 target:border-brand-dark">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0"><p className="font-display text-lg font-bold text-black">{l.business_name ?? l.name ?? l.email ?? 'A visitor'}</p><p className="text-sm text-mid">{[l.business_name ? l.name : null, KIND[l.kind] ?? l.kind, when(l.created_at)].filter(Boolean).join(', ')}</p></div>
+        <div className="min-w-0"><p className="font-display text-lg font-bold text-black">{l.business_name ?? l.name ?? l.email ?? 'A visitor'}</p><p className="text-sm text-mid">{[l.business_name ? l.name : null, l.wants === 'deliver' ? 'Wants to deliver for us' : KIND[l.kind] ?? l.kind, when(l.created_at)].filter(Boolean).join(', ')}</p></div>
         <p className="flex items-center gap-2">{l.heat > 0 && Heat({ score: l.heat })}<Badge status={l.status} /></p>
       </div>
       {l.why.length > 0 && <p className="mt-1 text-sm font-semibold text-black" data-testid="lead-why">{l.why.join(', ')}</p>}
       {nextLine(l) && <p className="mt-1 text-sm font-semibold text-black">{nextLine(l)}</p>}
       {l.kind === 'unfinished' && l.heat > 0 && <p className="mt-1 text-sm text-mid">They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</p>}
       {l.message && <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
+      {l.wants === 'deliver' && ['new', 'contacted'].includes(l.status) && (staff.role === 'ops' || staff.role === 'admin') && <div className="mt-3 space-y-2 text-sm" data-testid="lead-deliver">
+        <Act action="lead_deliver" hidden={{ id: l.id, what: 'accept' }} label="Accept as a distributor" />
+        <details><summary className="min-h-[44px] cursor-pointer py-2.5 font-semibold text-brand-dark">Say no</summary><Act action="lead_deliver" hidden={{ id: l.id, what: 'decline' }} label="Decline and tell them" quiet className="space-y-2">
+          <label className="block font-semibold" htmlFor={`no-${l.id}`}>Reason (they read this, you can leave it empty)</label><input id={`no-${l.id}`} name="reason" maxLength={500} className={sinput} /></Act></details></div>}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {l.booking_id && <Link className={sbtn} href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}
         {l.phone && l.owner_id && <CallButton kind="lead" id={l.id} className={sbtn2} />}
@@ -51,7 +55,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       </div>
       {mayMail && (l.email || ['new', 'contacted'].includes(l.status)) && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} add={addLeadAddress.bind(null, l.id)} send={emailLead.bind(null, l.id)} /></div>}
       {l.phone && ['new', 'contacted'].includes(l.status) && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">After the call: say how it went</summary><CallResult id={l.id} act={callResult} /></details>}
-      {l.areas && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Make an offer</summary>
+      {l.areas && !l.wants && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Make an offer</summary>
         <Act action="lead_request" hidden={{ id: l.id }} label="Start the request" className="space-y-2 text-sm"><label className="block font-semibold" htmlFor={`area-${l.id}`}>Area</label>
           <select id={`area-${l.id}`} name="area" required defaultValue="" className={sinput}><option value="" disabled>Pick an area</option>{l.areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
           <p className="text-mid">This makes a slot request from the lead. Open it to pick the run and send the quote. Nothing is sent to them yet.</p></Act></details>}

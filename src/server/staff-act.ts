@@ -19,6 +19,10 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   booking_set: { call: 'staff_do', fields: ['id', 'run_id', 'industry_id', 'artwork_status', 'artwork_note', 'estimate_cents', 'assignee_staff_id', 'tell'] },
   booking_note: { call: 'staff_do', fields: ['id', 'note'] },
   booking_quote: { call: 'staff_do', fields: ['id', 'amount', 'note', 'tell'] },
+  booking_info_ask: { call: 'staff_do', fields: ['id', 'note'] },
+  booking_decline: { call: 'staff_do', fields: ['id', 'reason'] },
+  change_offer: { call: 'staff_do', fields: ['id', 'run_id', 'note'] },
+  change_offer_withdraw: { call: 'staff_do', fields: ['id'] },
   booking_price: { call: 'staff_do', fields: ['id', 'amount', 'reason', 'tell'] },
   booking_tell: { call: 'staff_do', fields: ['id'] },
   proof_send: { call: 'staff_do', fields: ['id', 'note'] },
@@ -35,6 +39,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   landing_move: { call: 'staff_do', fields: ['id', 'to', 'note'] },
   waitlist_remove: { call: 'staff_do', fields: ['id'] },
   lead_status: { call: 'staff_do', fields: ['id', 'to'] },
+  lead_deliver: { call: 'ops_do', fields: ['id', 'what', 'reason'] },
   lead_take: { call: 'staff_do', fields: ['id'] },
   lead_email_add: { call: 'staff_do', fields: ['id', 'email'] },
   lead_outcome: { call: 'staff_do', fields: ['id', 'result', 'again', 'lost_why', 'note'] },
@@ -86,7 +91,8 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   referral_payout_prepare: { call: 'staff_do', fields: ['id', 'note'] },
   referral_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
   referral_payout_cancel: { call: 'staff_do', fields: ['id', 'note'] },
-  distributor_save: { call: 'ops_do', fields: ['id', 'name', 'email', 'phone', 'status', 'rate', 'payout_method', 'payout_email', 'note'] },
+  distributor_save: { call: 'ops_do', fields: ['id', 'name', 'email', 'phone', 'status', 'rate', 'rate_from', 'payout_method', 'payout_email', 'note'] },
+  distributor_rate_keep: { call: 'admin_do', fields: ['id'] },
   advertiser_person: { call: 'staff_do', fields: ['id', 'on'] },
   distributor_first: { call: 'admin_do', fields: ['id', 'on'] },
   distributor_step_nudge: { call: 'ops_do', fields: ['id'] },
@@ -111,7 +117,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
 /** Money approved, sent or recorded (almash REQ-097): each of these needs the second sign-in step from the last 15 minutes.
  *  Who may do them is the database's rule (app.door); this only asks the person at the keyboard to prove it is still them. */
 export const MONEY_ACTIONS: ReadonlySet<string> = new Set(['refund_ask', 'refund_decide', 'refund_retry', 'refund_sent', 'payment_manual', 'etransfer_act', 'held_payment_book', 'tip_manual', 'tip_no_distributor', 'tip_staff_paid',
-  'distributor_payout_approve', 'distributor_payout_paid', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid']);
+  'distributor_rate_keep', 'distributor_payout_approve', 'distributor_payout_paid', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid']);
 /** Saving a distributor or a partner is a money action only when it changes where or how much they are paid. */
 const PAYEES: Record<string, { read: string; key: string }> = { distributor_save: { read: 'distributor', key: 'distributor' }, referral_partner_save: { read: 'referral_partner', key: 'partner' } };
 async function payChanges(staff: DoorStaff, name: string, p: Record<string, unknown>): Promise<boolean> {

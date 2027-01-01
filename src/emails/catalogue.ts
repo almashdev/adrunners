@@ -178,6 +178,54 @@ export const CATALOGUE = {
       blocks: [{ p: `Your slot on the ${req(v, 'area')} run of ${req(v, 'run_date')} is not booked yet. Pay ${req(v, 'total')}${v.expires ? ` by ${v.expires}` : ''} to book it.` },
         { button: { label: 'Pay and book my slot', url: req(v, 'url') } }, { note: 'Want a change first? Reply to this email and we update the quote.' }] })
   },
+  advertiser_quote_unfinished: {
+    trigger: 'A quote is not paid an hour after they started to pay, or a set number of hours after it was sent (once per quote, by day)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', slot_type: 'Door hanger', total: '$452.00', expires: 'November 29, 2026', begun: 'yes', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: v.begun === 'yes' ? `Finish booking your slot ${req(v, 'number')}` : `Your slot ${req(v, 'number')} is not booked yet`, preheader: 'One link, and you are where you left off.', heading: `${first(v)}, one step is left`,
+      blocks: [{ p: v.begun === 'yes' ? 'You started to pay for your slot and did not finish. Nothing was charged. The link below opens where you left off.' : 'Your quote is ready and your slot is not booked yet. Sign and pay on one page, and your place on the run is yours.' },
+        rows([['Request', v.number], ['Area', v.area], ['Run date', v.run_date], ['Slot', v.slot_type], ['Total', v.total], ['Pay by', v.expires]]),
+        { button: { label: 'Finish and book my slot', url: req(v, 'url') } }, { note: 'Something holding you back? Reply to this email and a person helps you.' }] })
+  },
+  advertiser_request_needs_info: {
+    trigger: 'Staff ask an advertiser for more information on an open request', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', note: 'Which side of Oakville should we cover, north or south of Dundas?', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `One question about your request ${req(v, 'number')}`, preheader: 'Your answer lets us go on.', heading: `${first(v)}, we have a question`,
+      blocks: [{ p: `Before we can go on with request ${req(v, 'number')}, we need to know:` }, { p: req(v, 'note') }, { button: { label: 'Answer on your request', url: req(v, 'url') } }, { note: 'You can also reply to this email.' }] })
+  },
+  advertiser_request_declined: {
+    trigger: 'Staff decline a slot request, with the reason', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', reason: 'We do not deliver in that area yet.', url: 'https://adrunners.ca/request' },
+    build: (v) => ({ subject: `About your request ${req(v, 'number')}`, preheader: 'We cannot take it on this time. Nothing was charged.', heading: 'We cannot take this request',
+      blocks: [{ p: `Hi ${first(v)}, thank you for asking us. We cannot take request ${req(v, 'number')} this time.` }, ...(v.reason ? [{ p: req(v, 'reason') }] : []), { p: 'Nothing was charged. Another area or another run date may work: see what is open.' },
+        { button: { label: 'See areas and run dates', url: req(v, 'url') } }] })
+  },
+  advertiser_quote_withdrawn: {
+    trigger: 'Staff withdraw a quote that is not paid', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', reason: 'The run is full in your industry.', url: 'https://adrunners.ca/request' },
+    build: (v) => ({ subject: `Your quote ${req(v, 'number')} is withdrawn`, preheader: 'Nothing was charged and there is nothing to pay.', heading: 'We withdrew your quote',
+      blocks: [{ p: `Hi ${first(v)}, we withdrew our quote for request ${req(v, 'number')}. The pay link is closed. Nothing was charged and there is nothing to pay.` }, ...(v.reason ? [{ p: req(v, 'reason') }] : []),
+        { p: 'Still want a slot? Pick another run date, or reply to this email.' }, { button: { label: 'See areas and run dates', url: req(v, 'url') } }] })
+  },
+  advertiser_run_soon: {
+    trigger: 'A set number of days before the run of a booked slot (daily job, once per run date)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', slot_type: 'Door hanger', doors: '2,500', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `Your ${v.area ? `${v.area} ` : ''}run is on ${req(v, 'run_date')}`, preheader: 'Be ready for calls and visits.', heading: 'Your run is almost here',
+      blocks: [{ p: `Hi ${first(v)}, your door hangers go out soon.` }, rows([['Slot', v.number], ['Area', v.area], ['Run date', v.run_date], ['Your slot', v.slot_type], ['Doors', v.doors]]),
+        { p: 'A good moment to check that your phone is answered and your offer is on your website. We email you when the run goes out, and again when it is done.' }, { button: { label: 'See your slot', url: req(v, 'url') } }, { note: 'Rain or snow can move a run by a day or more. We email you the new date.' }] })
+  },
+  advertiser_change_proposed: {
+    trigger: 'Staff propose another run date for a booked slot, with one reminder before it ends', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', old_run_date: 'January 15, 2027', new_run_date: 'January 20, 2027', note: 'The printer needs two more days.', until: 'January 10, 2027', again: 'yes', url: 'https://adrunners.ca/my-request/sample#offer' },
+    build: (v) => ({ subject: `${v.again === 'yes' ? 'We still need your answer: a' : 'A'} new run date for ${req(v, 'number')}?`, preheader: `From ${req(v, 'old_run_date')} to ${req(v, 'new_run_date')}. Accept or keep your date.`, heading: v.again === 'yes' ? 'Can your slot move?' : 'We would like to move your slot',
+      blocks: [{ p: `Hi ${first(v)}, we ask to move your slot to another run. Nothing changes until you say yes. Your price stays the same.` }, rows([['Slot', v.number], ['Area', v.area], ['Now', v.old_run_date], ['New run date', v.new_run_date], ['Answer by', v.until]]),
+        ...(v.note ? [{ p: req(v, 'note') }] : []), { button: { label: 'Accept or keep my date', url: req(v, 'url') } }, { note: 'No answer means your slot stays on its run.' }] })
+  },
+  advertiser_change_proposal_expired: {
+    trigger: 'A new run date that staff proposed passed its day without an answer', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', old_run_date: 'January 15, 2027', new_run_date: 'January 20, 2027', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `Your slot ${req(v, 'number')} keeps its run date`, preheader: `Your run is still on ${req(v, 'old_run_date')}.`, heading: 'Your slot stays as it is',
+      blocks: [{ p: `Hi ${first(v)}, we asked to move your slot to ${req(v, 'new_run_date')} and heard no answer. It stays on the run of ${req(v, 'old_run_date')}.` }, { p: 'Would the other date suit you better after all? Ask for it on your request page.' }, { button: { label: 'See your slot', url: req(v, 'url') } }] })
+  },
   advertiser_quote_expired: {
     trigger: 'A quote passes its pay-by date unpaid (daily job)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', url: 'https://adrunners.ca/my-request/sample' },
@@ -639,6 +687,60 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `Your next step: ${req(v, 'action')}`, preheader: `It takes about ${req(v, 'time')}.`, heading: req(v, 'action'),
       blocks: [{ p: `Hi ${first(v)},` }, { p: req(v, 'why') }, { p: `It takes about ${req(v, 'time')}.` }, { button: { label: v.step === 'bank' ? 'See your steps' : 'Open your page', url: req(v, 'url') } }, { note: 'Something not clear? Reply to this email and a person helps you.' }] })
   },
+  distributor_application_received: {
+    trigger: 'Somebody writes on the contact form that they want to deliver for us', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/deliver' },
+    build: (v) => ({ subject: 'You want to deliver for AdRunners: we have it', preheader: 'What happens next, and the page to apply.', heading: `Thank you, ${first(v)}`,
+      blocks: [{ p: 'We have your message. A person in Operations reads it and answers you by email.' }, { p: 'The page below shows the work, the pay per door and the button to apply. If you have not applied there yet, please do: it is the fastest way in.' },
+        { button: { label: 'See the work and apply', url: req(v, 'url') } }] })
+  },
+  distributor_declined: {
+    trigger: 'Operations say no to somebody who wants to deliver for us', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', reason: 'We have enough people in your area right now.', url: 'https://adrunners.ca/deliver' },
+    build: (v) => ({ subject: 'About delivering for AdRunners', preheader: 'Thank you for your interest.', heading: `Thank you, ${first(v)}`,
+      blocks: [{ p: 'We cannot add you as a distributor right now.' }, ...(v.reason ? [{ p: req(v, 'reason') }] : []), { p: 'New areas open during the year. The page below shows when we are looking for people.' }, { button: { label: 'See open roles', url: req(v, 'url') } }] })
+  },
+  distributor_approved: {
+    trigger: 'Staff add a distributor, or accept somebody who wants to deliver', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', new_rate: '$75.00', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: 'Welcome to AdRunners: you are in', preheader: 'Your private page, and what happens next.', heading: `Welcome, ${first(v)}`,
+      blocks: [{ p: 'You are now an AdRunners distributor. Your routes, photos and pay are on your private page.' }, rows([['Your rate', v.new_rate ? `${v.new_rate} per 1,000 doors` : undefined]]),
+        { p: 'We offer you a route by email. You accept or decline it, walk it, add your photos and press finish. We check it and it goes on your pay statement.' }, { button: { label: 'Open your page', url: req(v, 'url') } }, { note: 'The link is yours alone. Open it on the phone you take along.' }] })
+  },
+  distributor_first_live: {
+    trigger: 'The first route of a distributor is on today (once)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `Your first route is on: ${req(v, 'route')}`, preheader: 'Press start, walk it, add your photos, press finish.', heading: `${first(v)}, your first route is on`,
+      blocks: [routeRows(v), { list: ['Open your page on your phone and press start.', 'Walkways only. Skip a door with a sign that says no flyers.', 'Take the photos as you go, then type your doors and press finish.'] }, { button: { label: 'Open your route', url: req(v, 'url') } }, { note: 'Something wrong on the way? Write it on your page or reply to this email.' }] })
+  },
+  distributor_route_approved: {
+    trigger: 'Staff confirm a finished route', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '590', amount: '$44.25', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `Approved: your route ${req(v, 'route')}`, preheader: v.amount ? `${v.amount} is on your statement.` : 'It is on your statement.', heading: 'Your route is approved',
+      blocks: [{ p: `Thank you, ${first(v)}. We checked your route and it is on your pay statement.` }, rows([['Route', v.route], ['Neighbourhood', v.hood], ['Doors', v.doors], ['Amount', v.amount]]), { button: { label: 'Open your routes', url: req(v, 'url') } }, { note: 'The count does not match yours? Reply to this email.' }] })
+  },
+  distributor_week: {
+    trigger: 'Monday morning, when a distributor worked last week or has a route this week', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', first_drop_on: 'December 21, 2026', last_drop_on: 'December 27, 2026', drops: '3', doors: '1,800', amount: '$135.00', waiting: '1', next: '2', url: 'https://adrunners.ca/my-statement/sample' },
+    build: (v) => ({ subject: 'Your week with AdRunners', preheader: v.drops ? `${req(v, 'doors')} doors confirmed, ${req(v, 'amount')}.` : 'What waits and what comes.', heading: `${first(v)}, here is your week`,
+      blocks: [rows([['From', v.first_drop_on], ['To', v.last_drop_on], ['Drops confirmed', v.drops ?? '0'], ['Doors', v.drops ? v.doors : undefined], ['Amount', v.drops ? v.amount : undefined], ['Being checked', v.waiting === '0' ? undefined : v.waiting], ['Routes this week', v.next === '0' ? undefined : v.next]]),
+        { button: { label: 'Open your statement', url: req(v, 'url') } }, { note: 'The amount is before tips. It is paid with your next payout.' }] })
+  },
+  distributor_rate_changed: {
+    trigger: 'An Admin sets a new rate for a distributor, plans one, or takes a planned one back', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', old_rate: '$75.00', new_rate: '$70.00', from_on: 'January 20, 2027', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => v.stays === 'yes'
+      ? { subject: 'Your AdRunners rate stays the same', preheader: `${req(v, 'old_rate')} per 1,000 doors.`, heading: 'Your rate stays the same',
+        blocks: [{ p: `Hi ${first(v)}, the new rate we told you about does not come. You keep ${req(v, 'old_rate')} per 1,000 doors.` }, { button: { label: 'Open your page', url: req(v, 'url') } }] }
+      : { subject: `Your AdRunners rate from ${req(v, 'from_on')}`, preheader: `${req(v, 'new_rate')} per 1,000 doors.`, heading: 'Your rate is changing',
+        blocks: [{ p: `Hi ${first(v)}, here is your new rate. Doors you deliver before that day keep the rate of today.` }, rows([['Now, per 1,000 doors', v.old_rate], ['New, per 1,000 doors', v.new_rate], ['From', v.from_on]]), { button: { label: 'Open your page', url: req(v, 'url') } }, { note: 'A question about it? Reply to this email and a person answers.' }] }
+  },
+  distributor_terms_updated: {
+    trigger: 'An Admin publishes new terms for distributors, days before they start', to: 'distributor', category: 'transactional',
+    sample: { summary: 'Photos of a route are kept for 12 months.', starts_on: 'January 20, 2027', url: 'https://adrunners.ca/terms' },
+    build: (v) => ({ subject: 'New terms for AdRunners distributors', preheader: v.starts_on ? `They start on ${v.starts_on}.` : 'Please read what changes.', heading: 'Our terms for distributors change',
+      blocks: [{ p: req(v, 'summary') }, rows([['They start on', v.starts_on]]), { button: { label: 'Read the terms', url: req(v, 'url') } }, { note: 'Do you not agree? Reply to this email before that day, and a person talks it through with you.' }] })
+  },
   distributor_data_check: {
     trigger: 'Staff send a distributor the details to fix on their record (data checks, once a day at most)', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', items: 'No phone number for this distributor.\nPaid by e-Transfer, but no e-Transfer email is saved.' },
@@ -707,6 +809,8 @@ export const URGENT_TEXT: Partial<Record<EmailCode, (v: Vars) => string>> = {
 /** The words a notice shows in the advertiser's own pages (in-app). */
 export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_quote_ready: 'Your quote is ready', advertiser_quote_reminder: 'Your quote is still open', advertiser_quote_expired: 'Your quote expired',
+  advertiser_quote_unfinished: 'Finish booking your slot', advertiser_request_needs_info: 'We have a question', advertiser_request_declined: 'Request declined', advertiser_quote_withdrawn: 'Quote withdrawn', advertiser_run_soon: 'Your run is almost here',
+  advertiser_change_proposed: 'A new run date to answer', advertiser_change_proposal_expired: 'Your slot keeps its date',
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',

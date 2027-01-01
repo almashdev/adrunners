@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
 import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
-import { AskFreshQuote, ChangeForm, PayQuote, PromoForm, ProofAnswer } from '@/features/pay/QuoteActions'
+import { AskFreshQuote, ChangeForm, OfferAnswer, PayQuote, PromoForm, ProofAnswer, QuestionAnswer } from '@/features/pay/QuoteActions'
 import { quoteStop, type Owed } from '@/features/pay/owed-rows'
 import { StillToPay } from '@/features/pay/StillToPay'
 import { TipCard } from '@/features/pay/TipCard'
@@ -30,6 +30,7 @@ interface Mine { id: string; number: string; status: string; created_at: string;
   owed: Owed[]; quote_problem: string | null; credit_cents: number; price_changes: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>
   campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
+  info_ask: string | null; offer: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
 const CHANGE: Record<string, string> = { waiting: 'With our team', approved: 'Done', declined: 'Not possible' }
 const cap = (w: string | null) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Card')
@@ -74,6 +75,13 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
           </dl>
         </div>
         <div className="space-y-6">
+          {r.info_ask && (
+            <section id="question" className={`${card} scroll-mt-28`} aria-labelledby="question-h"><h2 id="question-h" className="font-display text-xl font-bold text-black">We have a question</h2>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-black">{r.info_ask}</p><QuestionAnswer token={token} /></section>)}
+          {r.offer && (
+            <section id="offer" className={`${card} scroll-mt-28`} aria-labelledby="offer-h"><h2 id="offer-h" className="font-display text-xl font-bold text-black">Can your slot move?</h2>
+              <p className="mt-2 text-sm text-black">We ask to move your slot from {runDate(r.offer.old_run_date)} to <strong>{runDate(r.offer.new_run_date)}</strong>. Your price stays the same. Answer by {day(r.offer.until)}. No answer means it stays.</p>
+              {r.offer.note && <p className="mt-2 whitespace-pre-wrap text-sm text-mid">{r.offer.note}</p>}<OfferAnswer token={token} /></section>)}
           {r.quote_cents ? (
             <section id="pay" className={`${card} scroll-mt-28`} data-testid="quote" data-guide="advertiser-quote" aria-labelledby="quote-h">
               <h2 id="quote-h" className="font-display text-xl font-bold text-black">{balance ? 'Your price' : r.paid_at ? 'Your receipt' : 'Your quote'}</h2>
