@@ -75,7 +75,7 @@ test.describe('slot request', () => {
     await expect(page.getByTestId('open-runs')).toContainText(/\d+ of \d+ slots open/);
     await page.goto('/request?area=oakville');
     // the open slots of each run are in the run date list (an option is never "visible" to Playwright)
-    await expect(page.getByLabel('Run date')).toContainText(/\d+ of \d+ slots open/);
+    await expect(page.getByLabel('Run date')).toContainText(/\d+ of \d+ open/);
     // a run date and an industry are required when the area has runs (the form lists them as missing otherwise)
     await page.getByLabel('Run date').selectOption({ index: 1 });
     await page.getByLabel('Your industry').selectOption({ index: 1 });
