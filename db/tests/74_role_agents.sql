@@ -72,8 +72,8 @@ select test.ok('what a person got back waits for the person', pg_temp.daily('ops
 delete from app.todo where source = 'agent_handback:ops:incident:' || pg_temp.i('a009');
 update app.lead set email = 'lee@example.com' where id = pg_temp.i('a002');
 select test.eq('a test contact never reaches an agent', pg_temp.waits('lead:' || pg_temp.i('a002')), null);
-update app.lead set email = 'lee@samplegym.example', created_at = now() - interval '5 minutes' where id = pg_temp.i('a002');
-select test.eq('a wait of 5 minutes is left to people', pg_temp.waits('lead:' || pg_temp.i('a002')), null);
+update app.lead set email = 'lee@samplegym.example', created_at = now() - interval '30 seconds' where id = pg_temp.i('a002');
+select test.eq('a wait of half a minute is left to people', pg_temp.waits('lead:' || pg_temp.i('a002')), null);
 update app.lead set created_at = now() - interval '61 days' where id = pg_temp.i('a002');
 select test.eq('a wait of 61 days is too old', pg_temp.waits('lead:' || pg_temp.i('a002')), null);
 update app.lead set created_at = now() - interval '40 minutes' where id = pg_temp.i('a002');
@@ -367,6 +367,8 @@ select test.eq('nobody else does', (select string_agg(n || ' ' || t.x, ', ') fro
 select test.eq('and no list', (select string_agg(n || ' ' || t.x, ', ') from p_id, unnest(array['booking_find', 'lead_find', 'advertiser_find', 'changes', 'todos', 'todo', 'incidents', 'distributors']) t(x) where pg_temp.msg(role, id, t.x, case when t.x like '%find' then '{"q": "sample"}' when t.x = 'todo' then jsonb_build_object('id', pg_temp.i('a00a'))::text else '{}' end::jsonb) !~ '(about one person|not one of yours)'), null);
 select pg_temp.call(role, id, 'run', jsonb_build_object('id', pg_temp.i('a005'))) from p_id;
 select test.ok('the slots on a run come without their names', (select bool_and(pg_temp.call(role, id, 'run', jsonb_build_object('id', pg_temp.i('a005'))) -> 'result' -> 'slots' -> 0 ? 'number' and pg_temp.call(role, id, 'run', jsonb_build_object('id', pg_temp.i('a005')))::text not like '%Sample%') from p_id));
+select test.ok('not while a colleague talks with them in the chat', app._agent_person_has(pg_temp.i('b001')::text));
+update app.chat_message set at = now() - interval '3 hours' where conversation_id = pg_temp.i('b003') and sender = 'staff';
 select test.ok('an email goes to that person', (select pg_temp.does('sales', id, 'booking_email', jsonb_build_object('id', pg_temp.i('b001'), 'body', 'Please upload your artwork on your request page.')) from p_id where n = 'todo') = 'done');
 select test.ok('and to nobody else', (select bool_and(pg_temp.msg(role, id, 'booking_email', jsonb_build_object('id', pg_temp.i('d001'), 'body', 'Please upload your artwork on your request page.')) !~ 'Nothing changed yet') from p_id));
 delete from app.note where subject_id = pg_temp.i('b001') and body like 'Emailed: %';

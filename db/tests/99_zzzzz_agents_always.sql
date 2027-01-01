@@ -73,6 +73,7 @@ select app._agent_handbacks_tick(now() + interval '2 seconds');
 select test.eq('a call closes it too', pg_temp.todo('thread:' || test.id('aa:text')), 0::bigint);
 -- a promise is refused, an answer goes out
 update app.chat_message set at = now() - interval '40 minutes' where conversation_id = test.id('aa:chat');
+update app.chat_message set at = now() - interval '45 minutes' where conversation_id = test.id('aa:chat') and sender = 'staff'; -- before the new question, so the clock cannot overtake it
 insert into app.chat_message (conversation_id, sender, body, at) values (test.id('aa:chat'), 'visitor', 'And in Milton?', now() - interval '10 minutes');
 update app.chat_conversation set assigned_to = null, status = 'waiting' where id = test.id('aa:chat');
 select pg_temp.start('sales', 'chat:' || test.id('aa:chat')) as i \gset
