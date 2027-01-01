@@ -145,7 +145,7 @@ test.describe('slot request', () => {
     await page.getByLabel(/your name/i).fill('Ajax Asker');
     await page.getByLabel('Email address').fill(email);
     await page.getByRole('button', { name: /ask for a run in ajax/i }).click();
-    await expect(page.getByRole('status')).toContainText(/Ajax/);
+    await expect(page.getByRole('status').filter({ hasText: /Ajax/ })).toBeVisible();
     expect(sql(`select kind from app.lead where email = '${email}'`)).toBe('place_lead');
   });
 });

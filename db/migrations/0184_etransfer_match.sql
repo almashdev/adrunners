@@ -920,4 +920,4 @@ end $$;
 -- the server calls these four. Everything else goes through the door
 grant execute on function app.bank_receipt_take(jsonb), app.bank_receipt_tick(), app.bank_receipt_ai_due(), app.bank_receipt_ai_said(jsonb) to service_role;
 
-update app.schema_marker set version = 184, applied_at = now() where true;
+update app.schema_marker set version = 184, applied_at = now();

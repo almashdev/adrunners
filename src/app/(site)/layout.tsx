@@ -1,4 +1,4 @@
-import { ChatWidget } from '@almash/kit/chat/widget'
+import { PublicChat } from '@/features/chat/PublicChat'
 import { ActionBar } from '@/features/site/ActionBar'
 import { Beacon } from '@/features/site/Beacon'
 import { CookieNotice } from '@/features/site/CookieNotice'
@@ -29,7 +29,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <CookieNotice />
       <Lens />
       <GamePopup />
-      <ChatWidget brand="AdRunners" endpoint="/api/chat" storageKey="adr_chat" placeholder="Write a message" emailOnly={!setting(site, 'phone')} />
+      <PublicChat emailOnly={!setting(site, 'phone')} />
     </SiteProvider>
   )
 }

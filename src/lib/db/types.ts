@@ -1169,6 +1169,7 @@ export interface Tables {
   agent_handback_told: { id: number; source: string; at: string };
   agent_hold_mail: { id: number; tool: string; args: Json; answer: Json; at: string };
   agent_item: { id: string; number: string; role: string; source: string; source_ref: string | null; kind: string; title: string; detail: string | null; priority: number; status: string; attempts: number; asked_by: string | null; claimed_at: string | null; finished_at: string | null; outcome: string | null; created_at: string };
+  agent_lesson: { id: string; role: string; lesson: string; source_key: string; active: boolean; at: string };
   agent_person_only: { conv: string; set_by: string | null; at: string };
   agent_role: { role: string; label: string; brief: string; preview_only: boolean; staff_id: string | null; key_hash: string | null; enabled: boolean; note: string | null; max_per_hour: number; max_per_day: number; updated_at: string; updated_by: string | null };
   agent_setting: { one: boolean; business: string; rules: string; banned: string | null; swept_at: string | null; sites: string[]; chat_wait_minutes: number; taken_chat_wait_minutes: number };
