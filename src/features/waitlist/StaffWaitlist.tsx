@@ -12,7 +12,7 @@ export async function StaffWaitlist({ staff }: { staff: DoorStaff & { role: stri
   if (!rows.length) return null
   const runs = [...new Map(rows.map((r) => [r.run_id, r])).values()]
   return (
-    <div className="mb-5" id="waitlist" data-testid="staff-waitlist"><Panel title={`Waitlist (${rows.filter((r) => r.status === 'waiting' || r.status === 'offered').length})`}>
+    <div className="mb-5" id="waitlist" data-testid="staff-waitlist"><Panel title={`Waitlist (${rows.length})`}>
       {runs.map((run) => <details key={run.run_id} open={runs.length === 1} className="border-t border-border first-of-type:border-0"><summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-black">{run.area}, {day(run.run_date)}: {rows.filter((r) => r.run_id === run.run_id).length}</summary>
         <ol className="divide-y divide-border pb-2">{rows.filter((r) => r.run_id === run.run_id).map((w) => (
           <li key={w.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm"><div className="min-w-0"><p className="font-semibold text-black">{w.business_name ?? w.name} <span className="font-normal text-mid">{w.industry}</span></p>
