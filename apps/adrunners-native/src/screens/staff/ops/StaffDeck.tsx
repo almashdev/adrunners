@@ -4,6 +4,7 @@ import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { opsApi } from './native';
 import { Line, OpsPage, Panel } from './parts';
+import { day } from '../words';
 import { slideLines, type Deck, type DeckUpdate } from './deck';
 
 /** /staff/deck (Admin): the investor deck's slides, then the investor updates written from the release notes. */
@@ -13,7 +14,7 @@ export function StaffDeck({ path }: RouteProps) {
     <OpsPage path={path.split('?')[0]!} title="Investor deck" load={load}>
       {({ deck, updates }) => (
         <Columns gap={space.m}>
-          {deck.asOf ? <P quiet>{`As of ${deck.asOf}`}</P> : null}
+          {deck.asOf ? <P quiet>{`As of ${day(deck.asOf)}`}</P> : null}
           {deck.slides.map((s, i) => (
             <Panel key={i}>
               <P quiet>{`${deck.business} | ${i + 1} of ${deck.slides.length}`}</P>

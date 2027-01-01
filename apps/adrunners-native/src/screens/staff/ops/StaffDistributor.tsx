@@ -4,7 +4,7 @@ import { Columns, Note, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
-import { day, when } from '../words';
+import { day, phoneShown, when } from '../words';
 import { ActButton, ActForm, Facts, Line, OpsPage, Panel, StaffBadge } from './parts';
 import { DataCheckCard } from './StaffDataChecks';
 import { AWX_RETRY, AWX_STOPPED, AWX_TRIED, awxWord, centsToDollars, DROP_WORD, dollarsCents, opts, PAYOUT_METHOD } from './util';
@@ -41,7 +41,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
       <View style={{ flexDirection: 'row' }}><StaffBadge status={d.status === 'active' ? 'approved' : d.status} /></View>
       <DataCheckCard issues={v.data_checks} subject="distributor" id={d.id} canRemind={!!(d.email || d.payout_email)} reload={reload} />
       <Panel title={d.name}>
-        <Facts rows={[['Email', d.email], ['Phone', d.phone], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`], ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]} />
+        <Facts rows={[['Email', d.email], ['Phone', phoneShown(d.phone)], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`], ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]} />
         {d.note ? <P>{d.note}</P> : null}
       </Panel>
       {v.steps?.stage ? <Started t={v.steps} d={d} may={ops} reload={reload} /> : null}

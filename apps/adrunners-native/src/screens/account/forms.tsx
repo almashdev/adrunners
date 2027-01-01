@@ -69,8 +69,7 @@ export function ContactForm(_: Props) {
   }
   if (done) return <BackInSight><Section title="Message Received"><P quiet>We'll be in touch within 1 business day.</P></Section></BackInSight>;
   return (
-    <Section title="Ready to Run a Campaign?">
-      <P quiet>Tell us about your business and the neighbourhoods you want to reach. We'll follow up with availability, campaign options, and pricing.</P>
+    <Section title="Send us a message">
       {fields}
       <Chips label="Service needed" value={service} onChange={setService} options={SERVICES.map((s) => ({ id: s, label: s }))} />
       <Field label="Message (optional)" value={message} onChangeText={setMessage} multiline numberOfLines={4} maxLength={2000} />

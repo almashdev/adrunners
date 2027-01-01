@@ -6,7 +6,7 @@ import { cache } from 'react'
 import { onColour } from '@/features/design/colour'
 import { LandingCounter, LandingForm } from '@/features/landing/LandingForm'
 import { LandingView } from '@/features/landing/LandingView'
-import { telHref } from '@/features/results/model'
+import { phoneShown, telHref } from '@/features/results/model'
 import { publicPage } from '@/server/results'
 
 // An advertiser's campaign page (0090): one offer, fast, no menus. It belongs to the advertiser, so it carries their name
@@ -33,7 +33,7 @@ export default async function CampaignPage({ params }: P) {
           <p className="text-sm font-semibold text-black/65">{p.business}</p>
           <h1 className="mt-3 text-balance font-display text-3xl font-extrabold tracking-tight">This offer has ended</h1>
           <p className="mt-3 text-lg text-black/70">Thank you for looking. {p.phone ? 'Call to ask what is on now.' : 'Get in touch with them to ask what is on now.'}</p>
-          {p.phone && <a href={telHref(p.phone)} className="mt-7 inline-flex min-h-[52px] items-center gap-2 rounded-2xl px-6 font-semibold" style={{ backgroundColor: p.colour, color: onColour(p.colour) }}><Phone aria-hidden="true" className="size-5" />Call {p.phone}</a>}
+          {p.phone && <a href={telHref(p.phone)} className="mt-7 inline-flex min-h-[52px] items-center gap-2 rounded-2xl px-6 font-semibold" style={{ backgroundColor: p.colour, color: onColour(p.colour) }}><Phone aria-hidden="true" className="size-5" />Call {phoneShown(p.phone)}</a>}
         </div>
         {foot}
       </main>

@@ -4,7 +4,7 @@ import { Columns, Note, P, Row } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
-import { day, when } from '../words';
+import { day, phoneShown, when } from '../words';
 import { FILES } from './api';
 import { ActButton, ActForm, Facts, FileButton, Line, OpsPage, Panel, StaffBadge } from './parts';
 import { DataCheckCard } from './StaffDataChecks';
@@ -24,7 +24,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
         <Columns gap={space.m}>
           <Note kind="warn">You are viewing this account as the advertiser sees it. Their own page cannot be changed from here, and this view is logged.</Note>
           <Panel title={advertiserName({ business_name: a.business_name, contact_name: a.name, email: a.email })}>
-            <Facts rows={[['Name', a.name], ['Email', a.email], ['Phone', a.phone], ['Postal code', a.postal_code], ['Account', a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'], ['Since', when(a.created_at)]]} />
+            <Facts rows={[['Name', a.name], ['Email', a.email], ['Phone', phoneShown(a.phone)], ['Postal code', a.postal_code], ['Account', a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'], ['Since', when(a.created_at)]]} />
           </Panel>
           <DataCheckCard issues={a.data_checks} subject="advertiser" id={a.id} canRemind={!!a.email && !a.blocked} reload={reload} />
           {me.role !== 'finance' && !a.blocked ? (
