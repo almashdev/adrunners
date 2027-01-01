@@ -18,5 +18,10 @@ export function rowsOf(blocks: unknown): RowItem[] {
 export const rowIndex = (rows: RowItem[], id: string): number => rows.findIndex((r) => r.ids.includes(id));
 /** Rows of `n` cards. */
 export const chunk = <T,>(list: T[], n: number): T[][] => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
+/** The same widths fitted to the room: words give way and wrap, figures (`right`) never. Null when it cannot fit, so the table scrolls sideways. */
+export function fitWidths(cols: number[], right: number[], room: number): number[] | null {
+  const over = cols.reduce((n, x) => n + x, 0) - room, spare = cols.map((x, i) => (right.includes(i) ? 0 : Math.max(0, x - 110))), all = spare.reduce((n, x) => n + x, 0);
+  return over <= 0 ? cols : over <= all ? cols.map((x, i) => x - (over * spare[i]!) / all) : null;
+}
 /** How wide each column of a table wants to be, from its longest text: narrow for a figure, at most two lines or so for words. */
 export const tableWidths = (head: string[], rows: string[][]): number[] => head.map((h, x) => Math.min(210, Math.max(64, 26 + 7.4 * Math.max((h ?? '').length, ...rows.map((r) => (r[x] ?? '').length)))));

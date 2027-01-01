@@ -12,7 +12,7 @@ import { FakeHub, type FakeCustomer, type FakeStaff } from '@almash/kit/src/sso/
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 export interface Stack {
-  BASE: string; ADMIN: string; DB: string; DB_ADMIN: string; KEY: { id: string; secret: string }; TICK: string; hub: FakeHub; people: Record<string, FakeStaff>;
+  BASE: string; ADMIN: string; DB: string; DB_ADMIN: string; dbUrl: string; KEY: { id: string; secret: string }; TICK: string; hub: FakeHub; people: Record<string, FakeStaff>;
   sql(q: string): string; become(role: string): void;
   /** who signs in with Almash as a customer next, or the reason the hub sends them back with */
   customer(email: string, refusal?: 'switched_off' | 'cancelled'): void; log(): string; stop(): Promise<void>;

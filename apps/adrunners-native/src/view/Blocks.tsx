@@ -12,7 +12,7 @@ import { Choice, DateField } from '../pick';
 import { Tiles } from '../layout';
 import { iconOf, pathIcon } from '../icon-names';
 import { brandInk, font, paper, radius, space, tint, type } from '../theme';
-import { tableWidths, type CardBlock, type RowItem } from './rows';
+import { fitWidths, tableWidths, type CardBlock, type RowItem } from './rows';
 
 // Draws the server's view document (@almash/kit/native-app/view) in AdRunners' own components. The kit has a plain drawing of the same
 // document; this one adds the brand look, icons for the site's glyphs, folded answers, and tablet columns.
@@ -78,8 +78,9 @@ function Form({ b, run, busy }: { b: Extract<Block, { t: 'form' }>; run: Run; bu
 export function Table({ b }: { b: Extract<Block, { t: 'table' }> }) {
   const { c } = useTheme();
   const [w, setW] = useState(0);
-  const cols = useMemo(() => tableWidths(b.head, b.rows), [b.head, b.rows]);
-  const wide = w > 0 && cols.reduce((n, x) => n + x, 0) > w;
+  const full = useMemo(() => tableWidths(b.head, b.rows), [b.head, b.rows]);
+  const fit = w > 0 ? fitWidths(full, b.right ?? [], w) : full;
+  const wide = !fit, cols = fit ?? full;
   const grid = [b.head, ...b.rows].map((r, y) => (
     <View key={y} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, backgroundColor: y === 0 ? c.surface : y % 2 ? c.card : tint(c.text2, 0.04), borderTopWidth: y ? 1 : 0, borderColor: c.line }}>
       {r.map((cell, x) => <Text key={x} style={{ ...(wide ? { width: cols[x] } : { flex: cols[x] }), paddingHorizontal: space.m, paddingVertical: space.s, color: y === 0 ? c.text2 : c.text, fontSize: y === 0 ? type.small : type.small + 1, lineHeight: 19, fontWeight: y === 0 ? '700' : x === 0 ? '600' : '400', textAlign: b.right?.includes(x) ? 'right' : 'left' }}>{cell}</Text>)}
