@@ -2,6 +2,7 @@ import 'server-only';
 import { revalidatePath } from 'next/cache';
 import { e164 } from '@almash/kit/comms';
 import { HUB_UNAVAILABLE_MESSAGE, type MoneyDecision } from '@almash/kit/sso';
+import { amountText } from '@almash/kit/native-app/typing';
 import { payments, refundSent } from '@/integrations/payments';
 import { parseBankLines } from '@/lib/bank-lines';
 import { Refusal, rpc } from './db';
@@ -147,13 +148,15 @@ export function moneyStop(d: MoneyDecision): ActState | null {
 /** One value of a form field (FormData or the app's JSON body). */
 export type Fields = { has(k: string): boolean; get(k: string): unknown };
 
+/** The fields that hold dollars or a percentage: "$1,250" and "12,50" are read before the database sees them. */
+const AMOUNTS = /^(amount|refund|rate|flat|percent|price|estimate_cents|(debit|credit)_\d+)$/;
 /** A form action by name (`_action`), for a staff member who is signed in. */
 export async function runAct(staff: ActStaff, name: string, form: Fields): Promise<ActState> {
   // own keys only: a name such as "constructor" is not an action
   const spec = Object.hasOwn(ACTIONS, name) ? ACTIONS[name] : undefined;
   if (!spec) return { ok: false, message: 'That action is not available.' };
   const p: Record<string, unknown> = {};
-  for (const f of spec.fields) if (form.has(f)) p[f] = String(form.get(f) ?? '').slice(0, 4000);
+  for (const f of spec.fields) if (form.has(f)) p[f] = AMOUNTS.test(f) ? amountText(String(form.get(f) ?? '').slice(0, 40)) : String(form.get(f) ?? '').slice(0, 4000);
   // "Tell the customer by email" without its tick: a form sends nothing for an empty box
   if (form.has('tell_shown') && !form.has('tell')) p.tell = 'false';
   const stop = moneyStop(staff.money);
@@ -216,7 +219,7 @@ export async function runRefund(staff: ActStaff, form: Fields): Promise<ActState
   if (stop) return stop;
   const act = String(form.get('_action') ?? ''), decide = act === 'refund_decide', again = act === 'refund_retry';
   const p = again ? { id: String(form.get('id') ?? '') } : decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true', amount_cents: String(form.get('amount_cents') ?? '').slice(0, 12) }
-    : { id: String(form.get('id') ?? ''), amount: String(form.get('amount') ?? '').slice(0, 20), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
+    : { id: String(form.get('id') ?? ''), amount: amountText(String(form.get('amount') ?? '').slice(0, 20)), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
   let r: Ready;
   try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : again ? 'refund_retry' : 'refund_ask', p); }
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }

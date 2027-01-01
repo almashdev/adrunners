@@ -57,7 +57,7 @@ jobs:
 
   look: # on another Mac than the build: these have 7 GB
     needs: app
-    if: ${{ !cancelled() && needs.app.result != 'failure' }}
+    if: ${{ !cancelled() && (needs.app.result == 'success' || inputs.reuse) }}
     runs-on: xcode-27
     timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.devices) }}' } }

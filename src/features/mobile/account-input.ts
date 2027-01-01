@@ -1,5 +1,6 @@
 // REQ-094 account area: the native app's request bodies, read and capped before anything else touches them (checklist 2).
 // Pure code (no server or database import) so it runs in the unit tests. The words are the website's own.
+import { amountText } from '@almash/kit/native-app/typing';
 import { foldIdentity, passwordTooLong, signupEmailProblem } from '../../lib/identity.ts';
 import { B64U43 } from './routes-staff.ts';
 
@@ -91,12 +92,12 @@ export const readExtras = (b: unknown): Record<string, string> => {
 export function readTip(b: Record<string, unknown>): { amountCents: number; percentBp: number | null } | null {
   const pick = typeof b.pick === 'string' ? /^([0-9]{1,5}):([0-9]{1,9})$/.exec(b.pick) : null;
   if (pick) return { amountCents: Number(pick[2]), percentBp: Number(pick[1]) };
-  const typed = typeof b.amount === 'string' ? b.amount.replace(/[$,\s]/g, '') : '';
+  const typed = typeof b.amount === 'string' ? amountText(b.amount) : '';
   return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(typed) && Number(typed) > 0 ? { amountCents: Math.round(Number(typed) * 100), percentBp: null } : null;
 }
 /** "I sent an e-Transfer": the amount typed in dollars and the bank's own reference, when they have it. */
 export function readTransfer(b: Record<string, unknown>): { amount: string; bankReference: string } | null {
-  const amount = typeof b.amount === 'string' ? b.amount.replace(/[$,\s]/g, '') : '';
+  const amount = typeof b.amount === 'string' ? amountText(b.amount) : '';
   return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(amount) && Number(amount) > 0 ? { amount, bankReference: text(b.bank_reference, 40) } : null;
 }
 

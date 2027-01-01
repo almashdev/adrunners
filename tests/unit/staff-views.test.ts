@@ -100,7 +100,7 @@ describe('a print order', () => {
     expect(orderNext(order({ status: 'shipped', agreed_at: 'x', tracking: 'T1' }))).toMatchObject({ what: 'receive', detail: 'Tracking T1.' });
   });
   it('reads a price as whole cents and refuses anything else', () => {
-    expect(['850', '850.5', '$1,850.50'].map(priceCents)).toEqual([85000, 85050, 185050]);
+    expect(['850', '850.5', '$1,850.50', '12,50', '$1,250'].map(priceCents)).toEqual([85000, 85050, 185050, 1250, 125000]); // a comma before two digits is a point, as on a French phone
     expect(['', '0', '-5', 'abc', '1.234', '1e5'].map(priceCents)).toEqual([null, null, null, null, null, null]);
   });
   it('the printer sees sizes and quantities; what the app gets has no money but the printer\'s own price', () => {

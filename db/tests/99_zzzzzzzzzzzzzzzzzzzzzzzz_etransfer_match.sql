@@ -173,7 +173,7 @@ select test.ok('the same advertiser: one email names both', pg_temp.said('s1', '
 -- ---- another amount
 select pg_temp.mk('t', 'Tess Ford'), pg_temp.hand('t', '452', '{"method":"cash"}');
 select test.throws('an amount is needed', $$select pg_temp.fix(pg_temp.pay('t'), 'amount', '{"amount":""}')$$, 'Enter the right amount');
-select pg_temp.fix(pg_temp.pay('t'), 'amount', '{"amount":"400"}');
+select pg_temp.fix(pg_temp.pay('t'), 'amount', '{"amount":"400,00"}');
 select test.eq('the difference is open', pg_temp.st('t') || ' ' || app._money_word(pg_temp.b('t'), true), 'booked/5200/true Part paid');
 select test.throws('not more than is open', $$select pg_temp.fix(pg_temp.pay('t'), 'amount', '{"amount":"500"}')$$, 'more is open');
 select pg_temp.fix(pg_temp.pay('t'), 'amount', '{"amount":"452"}');

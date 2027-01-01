@@ -99,7 +99,7 @@ select test.throws('an amount is needed', $$select pg_temp.sent('mte:1', 'lots')
 select test.throws('not zero', $$select pg_temp.sent('mte:1', '0.00')$$, 'Enter the amount');
 select pg_temp.sent('mte:1', '$113.00', ' ca-ab12 <3> ');
 select test.eq('it is kept with a clean reference', (select amount_cents || '/' || bank_reference || '/' || status from app.etransfer_report where id = pg_temp.rep('mte:1')), '11300/CA-AB123/waiting');
-select test.ok('said twice it is one', (pg_temp.sent('mte:1', '113') ->> 'repeat')::boolean and (select count(*) = 1 from app.etransfer_report where booking_id = test.id('mte:1')));
+select test.ok('said twice it is one', (pg_temp.sent('mte:1', '113,00') ->> 'repeat')::boolean and (select count(*) = 1 from app.etransfer_report where booking_id = test.id('mte:1')));
 select test.eq('it is not a payment', pg_temp.bal('mte:1') || '/' || (select status || coalesce(paid_at::text, '') from app.slot_booking where id = test.id('mte:1')), '11300/quoted');
 select test.ok('Finance has a To do', pg_temp.open('etransfer_check', pg_temp.rep('mte:1')) and (select role = 'finance' from app.todo where subject_id = pg_temp.rep('mte:1')));
 select test.ok('and it is on Reconciliation', exists (select 1 from jsonb_array_elements(app.recon_view() -> 'etransfers') e where e ->> 'number' = 'MTE-1' and (e ->> 'owed_cents')::integer = 11300));
