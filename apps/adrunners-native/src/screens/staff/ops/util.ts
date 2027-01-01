@@ -8,7 +8,7 @@ export function pathQuery(path: string, name: string): string {
 }
 /** "$1,234.56" as the site's dollarsCents writes it (src/lib/money.ts). */
 export const dollarsCents = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
-export const centsToDollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : String(cents / 100));
+export const centsToDollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100));
 export const fileSize = (n: number): string => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`);
 export const opts = (o: Record<string, string>): Array<{ value: string; label: string }> => Object.entries(o).map(([value, label]) => ({ value, label }));
 

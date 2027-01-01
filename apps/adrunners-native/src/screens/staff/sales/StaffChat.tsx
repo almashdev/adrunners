@@ -3,7 +3,6 @@ import { AppState, Keyboard, Text, View, type ScrollViewInstance } from 'react-n
 import { useIsFocused } from '@react-navigation/native';
 import { Badge, Button, Empty, Field, Group, H1, NothingOpen, Note, P, Pair, Panes, Picks, Row, Screen, Skeleton, success, SwitchRow, usePanes, useTheme } from '../../../ui';
 import { space, tint, type } from '../../../theme';
-import { StaffBadge } from '../StaffBadge';
 import { StaffGate } from '../StaffGate';
 import type { ChatRow, ChatThread } from './salesApi';
 import { replyReach, tasteLine } from '@almash/kit/src/chat/reply-path.ts';
@@ -86,8 +85,8 @@ function Inbox() {
         {!thread ? <Skeleton rows={5} /> : (
           <>
             <H1>{thread.name ?? thread.number}</H1>
-            <View style={{ flexDirection: 'row' }}><StaffBadge status={thread.status} /></View>
-            <Small>{CHAT_WORD[thread.status] ?? thread.status}{thread.visitor_online ? ', on the site now' : ''}</Small>
+            <View style={{ flexDirection: 'row' }}><Badge kind={thread.status === 'waiting' ? 'warn' : 'quiet'}>{CHAT_WORD[thread.status] ?? thread.status}</Badge></View>
+            {thread.visitor_online ? <Small>On the site now</Small> : null}
             <P quiet>{[thread.email, thread.phone, thread.page].filter(Boolean).join(', ') || 'No contact yet'}</P>
             {thread.reason ? <P quiet>Handed over: {thread.reason}</P> : null}
             {tasteLine(thread.tastes) ? <P>{tasteLine(thread.tastes)}</P> : null}

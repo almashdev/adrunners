@@ -13,8 +13,11 @@ import { pathQuery } from './util';
 
 const LINES = [1, 2, 3, 4];
 
+/** An account's number and its name share a column, so the amounts stay in sight on a phone. */
+export const oneName = (t: LedgerTable): LedgerTable => (t.head[0] === 'Account' && t.head[1] === 'Name' ? { ...t, head: ['Account', ...t.head.slice(2)], rows: t.rows.map((r) => [[r[0], r[1]].filter(Boolean).join(' '), ...r.slice(2)]) } : t);
 /** One ledger table: columns as wide as their longest figure, scrolled sideways on a phone when they do not fit. */
-export function TableView({ t }: { t: LedgerTable }) {
+export function TableView({ t: whole }: { t: LedgerTable }) {
+  const t = oneName(whole);
   const nums = t.head.map((_, j) => j).filter((j) => t.rows.some((r) => r[j]) && t.rows.every((r) => !r[j] || /^[-(]?\$?[\d,]+\.\d\d\)?$/.test(r[j]!)));
   return <Panel title={t.title}>{t.rows.length === 0 ? <P quiet>Nothing in this period.</P> : <Table b={{ t: 'table', head: t.head, rows: t.rows, right: nums }} />}</Panel>;
 }
