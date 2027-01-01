@@ -108,7 +108,7 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 ## Reply channels {#reply-channels}
 > blurb: Each way customers write to us, and who waits too long.
 
-**Reply channels** lists each way customers write to us (now the live chat). For each one it shows when the last message came in, when the last reply went out, who answered this week (code, the assistant or a person) and how many messages waited past the window. A message with no reply in 10 minutes also opens a To do for Admins. Answer the visitor, and the row is good again.
+**Reply channels** lists each way customers write to us (the live chat, and email to our desk once its door is switched on). For each one it shows when the last message came in, when the last reply went out, who answered this week (code, the assistant or a person) and how many messages waited past the window. A message with no reply in 10 minutes also opens a To do for Admins. Answer the visitor, and the row is good again.
 
 ## Lens {#lens}
 > blurb: Where people click and get stuck on the public pages.

@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-01-one-inbox', date: '2027-01-01', summary: 'One inbox: chat, email, texts, calls and forms of one person in one place.',
+    items: [
+      'Open Inbox under Today. Who waits for an answer is on top. Write your answer there, and their reply comes back to the same conversation.',
+      'Sales: you see every conversation, without the leads of a colleague. Somebody who wrote from a new address? Press Yes, link or Not them.',
+      'Operations: email an advertiser from their page or from their slot request. Sales writes to the leads.',
+      'Finance: you read the conversations of advertisers with a price on a request.',
+      'Everybody: the page of an advertiser has a History of messages, work, updates and visits, newest first.'
+    ] },
   { release: 'p2027-01-01-emails-leads', date: '2027-01-01', summary: 'Nobody waits without word: new emails for advertisers and distributors, and alerts that come back.',
     items: [
       'Sales: ask for more information, decline a request or withdraw a quote with a reason, and propose another run date, all on the slot request.',

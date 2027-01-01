@@ -28,6 +28,7 @@
     "node_modules/@almash/kit/src/steps",
     "node_modules/@almash/kit/src/ui",
     "node_modules/@almash/kit/src/list",
+    "node_modules/@almash/kit/src/inbox",
     "node_modules/@almash/kit/src/native-app/rn"
   ],
   "ignoreLabels": [],

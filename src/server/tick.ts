@@ -54,6 +54,7 @@ const jobs: Job[] = [
   { name: 'chat_waits', every: 1, run: () => rpc('chat_waits') },   // a visitor in the chat with no answer (0156)
   { name: 'chat_auto_close', every: 5, run: () => rpc('job_chat_auto_close') },
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts(sendMail) },
+  { name: 'mail_clean', dailyAt: '03:20', run: () => rpc('inbound_mail_clean') },   // emails that belong to nobody are not kept for ever (0178)
   { name: 'runs_plan', dailyAt: '03:10', run: () => rpc('job_runs_plan') },
   { name: 'run_due', dailyAt: '08:00', run: () => rpc('job_run_due') },
   // the start of a run (0134): slots not signed, runs not ready and missing delivery photos open a To do and come back in the day
