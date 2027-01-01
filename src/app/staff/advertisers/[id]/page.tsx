@@ -15,7 +15,7 @@ import { StaffDataChecks } from '@/features/staff/DataChecks'
 import { door, requireStaff } from '@/server/staff'
 
 interface Adv { id: string; email: string | null; name: string | null; business_name: string | null; phone: string | null; postal_code: string | null; has_account: boolean; blocked: boolean; person_only: boolean; created_at: string;
-  bookings: Array<{ id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; proof_status: string; quote_cents: number | null; tax_cents: number | null; paid_cents: number; campaign: string | null }>;
+  bookings: Array<{ id: string; number: string; status: string; money?: string | null; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; artwork_status: string; proof_status: string; quote_cents: number | null; tax_cents: number | null; paid_cents: number; campaign: string | null }>;
   documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null;
   checks: Array<{ code: string; level: string; title: string }>; data_checks?: unknown; terms: Array<{ version: number; at: string }> }
 
@@ -44,7 +44,7 @@ export default async function ViewAs({ params }: { params: Promise<{ id: string 
               {a.bookings.map((b) => (
                 <tr key={b.id}><td className={td}><Link className="font-semibold underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link><span className="block text-xs text-mid">{when(b.created_at)}</span></td><td className={td}><Badge status={b.status} /></td>
                   <td className={td}>{b.area}<span className="block text-xs text-mid">{b.run_date ? day(b.run_date) : 'No run yet'}</span></td><td className={td}>{b.slot_type}{b.quantity ? `, ${b.quantity.toLocaleString('en-CA')} doors` : ''}</td>
-                  <td className={td}>{b.quote_cents ? dollarsCents(b.quote_cents + (b.tax_cents ?? 0)) : ''}</td><td className={td}>{dollarsCents(b.paid_cents)}</td></tr>))}
+                  <td className={td}>{b.quote_cents ? dollarsCents(b.quote_cents + (b.tax_cents ?? 0)) : ''}</td><td className={td}>{dollarsCents(b.paid_cents)}{b.money && <span className="block text-xs font-semibold text-amber-900">{b.money}</span>}</td></tr>))}
             </Table>)}
         </Panel>
         {(staff.role !== 'finance' || a.bookings.some((b) => b.quote_cents != null)) && <Panel title="History"><History person={`customer:${a.id}`} titles={NOTICE_TITLE} /></Panel>}

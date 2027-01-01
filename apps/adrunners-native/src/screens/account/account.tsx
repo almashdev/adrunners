@@ -24,7 +24,7 @@ function BookingCard({ b, owes, maxMb, reload }: { b: AccountBooking; owes: bool
     <Section>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.s }}>
         <Text style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>Request {b.number}</Text>
-        <Badge kind={b.status === 'delivered' ? 'ok' : b.status === 'cancelled' ? 'quiet' : b.status === 'quoted' ? 'warn' : 'accent'}>{statusWords(b, owes)}</Badge>
+        <Badge kind={b.status === 'delivered' ? 'ok' : b.status === 'cancelled' ? 'quiet' : b.status === 'quoted' ? 'warn' : 'accent'}>{statusWords(b)}</Badge>
       </View>
       <View>
       <KV k="Area" v={b.area ?? 'To be confirmed'} /><KV k="Run date" v={b.run_date ? longDate(b.run_date) : 'To be confirmed'} /><KV k="Slot" v={b.slot_type} />

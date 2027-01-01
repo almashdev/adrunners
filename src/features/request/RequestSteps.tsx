@@ -6,9 +6,16 @@ const AT: Record<string, number> = { requested: 0, quoted: 1, booked: 2, artwork
 // A customer who brings printed pieces has no proof to approve and nothing for us to print.
 const OWN = ['Requested', 'Quoted', 'Paid', 'Pieces received', 'Packed', 'Delivered']
 /** What a status says to a customer who brings printed pieces, where it differs from the usual words. */
-export const OWN_WORDS: Record<string, string> = { artwork_ok: 'Your pieces are here.', printed: 'Packed for the run.' }
-export function RequestSteps({ status, proof, own = false }: { status: string; proof: string; own?: boolean }) {
-  const steps = own ? OWN : STEPS
+const OWN_WORDS: Record<string, string> = { artwork_ok: 'Your pieces are here.', printed: 'Packed for the run.' }
+const WORDS: Record<string, string> = { requested: 'Received. We are on it.', quoted: 'Quote ready. Pay to book.', booked: 'Paid and booked on the run.', artwork_ok: 'Artwork approved.', printed: 'Printed.', delivered: 'Delivered.', cancelled: 'Cancelled.' }
+/** The status in words. `money` is the database's word while money is open ('Part paid', 'Waiting for payment'): then nothing says "Paid". */
+export function statusText(b: { status: string; own_prints?: boolean; money?: string | null }): string {
+  const word = (b.own_prints && OWN_WORDS[b.status]) || (WORDS[b.status] ?? b.status)
+  if (!b.money || b.status === 'requested' || (b.status === 'quoted' && b.money !== 'Part paid')) return word
+  return `${b.status === 'booked' ? 'Booked on the run.' : b.status === 'quoted' ? 'Quote ready.' : word} ${b.money === 'Part paid' ? 'A part is still to pay.' : 'The payment is still open.'}`
+}
+export function RequestSteps({ status, proof, own = false, money = null }: { status: string; proof: string; own?: boolean; money?: string | null }) {
+  const steps = (own ? OWN : STEPS).map((s) => (s === 'Paid' && money ? 'Booked' : s))
   const n = status === 'booked' && proof === 'approved' ? 3 : AT[status]
   if (n === undefined) return null
   return (

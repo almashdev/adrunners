@@ -143,7 +143,10 @@ A slot booked without artwork opens the To-do "Artwork missing".
 6. A balance still owed after the pay-by date, on a quote paid in part or on a booked slot whose price went up, is chased once a week by email and text, and opens a To-do for you.
 7. A cancellation approved by Sales opens a refund To-do with the amount by tier. Send it from **Refund** on the booking; the To-do closes itself. A slot paid in two parts needs a refund for each part: the To-do stays until both are asked for. Cancelling a paid slot yourself opens the same To-do.
 8. A payment that came by e-Transfer, cheque or cash is refunded the same way, but a person sends the money: an Admin sends it, then presses **Record it as sent** on the booking.
-9. An advertiser can say they sent an e-Transfer. You get a To-do, and it shows on **Reconciliation** under **e-Transfers to check**. Look for the money at the bank, then press **It is in the bank**: that records the payment and books the slot. Not there? Press **Not found, tell them**. A pasted bank line with the same amount can be matched to it too.
+9. An advertiser can say they sent an e-Transfer. You get a To-do, and it shows on **Reconciliation** under **e-Transfers to check**. Look for the money at the bank, then press **It is in the bank**: that records the payment and books the slot. Not there, or the security answer was wrong? Open **The e-Transfer did not work**, write what went wrong and press **Tell the advertiser**: they get the reason and what is still to pay. The same form is on the booking. A pasted bank line with the same amount can be matched to it too.
+
+A payment that was typed in wrong, or belongs to another slot: open **Put it right** under that payment. Take it back, move it to another slot or change the amount, and say why. No money moves, the payment stays in the history and the advertiser gets one email. The slot then shows **Waiting for payment** or **Part paid** in every list. A booked slot whose payment was taken back keeps its place on the run and opens a To do: collect the money, or cancel the slot.
+
 10. A box that says money came in on a payment link that was already closed means the money is here and the slot is not booked. Press **Book the slot with this money** when it is paid in full, or refund it. On a booked slot with a part still to pay, press **Count it toward the slot**. Until then the advertiser reads that the payment is being checked and cannot pay it twice.
 11. Recording, sending, refunding or approving money needs your second sign-in step from the last 15 minutes. If it is older, press **Confirm with your second step**. You come back to the same page. Check what you typed, then press the button again.
 
@@ -258,10 +261,13 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 > blurb: Match the bank lines to payments and payouts, and clear the exceptions.
 
 1. Copy the lines from the bank's statement and paste them into **Paste bank lines**, then press **Add the lines**. A line with one clear match is matched at once.
-2. For each open line, pick the payment, refund or payout and press **Match**. Money that is not ours gets **Not platform money** with a note. A card payout gets **Card deposit**.
-3. **Slots still owing** lists booked slots that are not paid in full.
-4. **Exceptions** lists overpaid slots, money kept on a cancellation, payments that name no slot, payouts not on the bank yet and anything the books missed. Work it down to "No exceptions".
-5. A wrong match gets **Reopen**.
+2. **e-Transfers from the bank** lists each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it and press **Record**. Did somebody record it by hand already? Press **It is that payment**, so it is not recorded twice. Not ours? Open **Close it without recording** and say why. An owner can press **Record proven ones by itself**: then only those with a clear number, name and amount are recorded without a person, and the rest still wait here.
+3. For each open line, pick the payment, refund or payout and press **Match**. Money that is not ours gets **Not platform money** with a note. A card payout gets **Card deposit**.
+4. **Slots still owing** lists booked slots that are not paid in full.
+5. **Exceptions** lists overpaid slots, money kept on a cancellation, payments that name no slot, payouts not on the bank yet and anything the books missed. Work it down to "No exceptions".
+6. A wrong match gets **Reopen**.
+
+> Watch out: The page stops a payment that is on a bank email already. Tick **Record it anyway** only when it is another payment.
 
 ## Your morning email {#digest}
 > blurb: What waits for your role, every morning.

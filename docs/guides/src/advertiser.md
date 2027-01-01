@@ -51,8 +51,8 @@ sort: 10
 2. Check the price, any bundle saving, late-booking extra or code, the HST and the pay-by date. Have a promo code? Type it under **Promo code** and press **Apply**.
 3. Read the advertising terms, type your full name as your signature and tick the box to sign electronically.
 4. Press the pay button and enter your card on the secure card form. Tick **Keep my card** to pay your next quote in one tap. Your slot is booked at once and the confirmation email is your receipt.
-5. Paying by e-Transfer or cheque instead? Reply to the quote email. We record it and your slot is booked once the quote is paid in full.
-6. When the payment page shows the steps for an Interac e-Transfer, send it, then come back to that page, enter the amount and press **I sent an e-Transfer**. We check the bank and email you when it is in, or when we cannot find it.
+5. Paying by Interac e-Transfer instead? Open **Pay by Interac e-Transfer instead** on the payment page. Send the amount to the address there with your request number in the message. Then enter the amount and press **I sent an e-Transfer**. We email your receipt when it is in, or tell you what went wrong and what is still to pay.
+6. Paying by cheque? Reply to the quote email. Your slot is booked once the quote is paid in full.
 
 7. Stopped halfway? We send one link that opens where you left off.
 8. We need to know something first? Your request shows **We have a question**. Write your answer and press **Send my answer**.
@@ -67,6 +67,7 @@ sort: 10
 3. We can change the price of a booked slot, for example when you ask for more doors. You get one email with what changed, the new total and what is left. Your slot stays booked.
 4. When the price goes down after you paid, your request shows what is **Coming back to you**. A person checks it, then it goes back the way you paid.
 5. Paid by e-Transfer? The row says that we are checking it, so you do not pay twice.
+6. We put a payment right when it was recorded on the wrong slot or with the wrong amount. You get one email with what changed and what is left to pay.
 
 > Good to know: You pay each amount by itself. Paid in another tab already? The page says so, and nothing more is charged.
 

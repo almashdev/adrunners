@@ -48,6 +48,7 @@
   "advertiser_waitlist_open": {"roles": ["advertiser"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "advertiser_payment_review": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_etransfer_not_found": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
+  "advertiser_payment_corrected": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_tip_received": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_payment_received": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_balance_overdue": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},

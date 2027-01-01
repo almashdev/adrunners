@@ -18,7 +18,7 @@ export const BOOKING_STATUSES = ['requested', 'quoted', 'booked', 'artwork_ok', 
 export const MOVE_LABEL: Record<string, string> = { requested: 'Back to requested', quoted: 'Mark as quoted', booked: 'Book the slot', artwork_ok: 'Approve artwork', printed: 'Mark as printed', delivered: 'Mark as delivered', cancelled: 'Cancel' };
 export const RUN_MOVE: Record<string, string> = { planned: 'Put it back', printing: 'Send to print', out: 'Out for delivery', done: 'Mark as done' };
 export const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' };
-export const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Cancelled', released: 'Released' };
+export const PAY_WORD: Record<string, string> = { succeeded: 'Paid', failed: 'Did not go through', pending: 'Waiting for the bank', authorized: 'Authorized', canceled: 'Taken back', released: 'Released' };
 export const FEE_WORD: Record<string, string> = { accruing: 'earned once the slot runs and is paid', pending_approval: 'waiting for approval', approved: 'approved', paid: 'paid', reversed: 'not due', void: 'not due' };
 export const METHODS: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Another way' };
 export const FEE_STATE: Record<string, string> = { accruing: 'Accruing', pending_approval: 'To approve', approved: 'Approved', paid: 'Paid', reversed: 'Not due', void: 'Not due' };
@@ -71,7 +71,7 @@ export const NOTICE_TITLE: Record<string, string> = {
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',
-  advertiser_payment_received: 'Payment received', advertiser_price_changed: 'Your price changed', advertiser_payment_review: 'Payment being checked', advertiser_etransfer_not_found: 'e-Transfer not found', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
+  advertiser_payment_received: 'Payment received', advertiser_price_changed: 'Your price changed', advertiser_payment_review: 'Payment being checked', advertiser_etransfer_not_found: 'e-Transfer did not work', advertiser_payment_corrected: 'Payment corrected', advertiser_tip_received: 'Thank you for your tip', advertiser_balance_overdue: 'Balance still owed', advertiser_terms_signed: 'Signed terms filed',
   advertiser_change_request_received: 'Your request is with our team', advertiser_change_request_approved: 'Change confirmed', advertiser_change_request_declined: 'Change not possible', advertiser_change_run_moved: 'New run date',
   advertiser_extension_approved: 'Extra run ready to book', advertiser_cancellation_confirmed: 'Cancelled at your request', advertiser_game_code: 'Your discount code',
   advertiser_game_code_reminder: 'Your code ends in 3 days', advertiser_promo_last_day: 'Last day for your code', advertiser_birthday_credit: 'Your birthday credit',

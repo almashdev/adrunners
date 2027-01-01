@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
 import { money, longDate } from '../../api';
-import { Button, Columns, Empty, Field, H1, Note, P, Row, success, useTheme } from '../../ui';
+import { Button, Columns, Empty, Field, Fold, H1, Note, P, Row, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
@@ -13,7 +13,7 @@ import { ResultsSection } from '../results/ResultsSection';
 import { untilWords } from '../results/WaitlistScreen';
 import { isToken } from '../results/model';
 import { res } from '../results/native';
-import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, STATUS_WORDS, statusWords } from './util';
+import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, statusWords } from './util';
 import type { MyRequest, PayView, TipOffer } from './api';
 import { payWithCardSheet } from './native';
 
@@ -144,7 +144,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
   const balance = r.owed?.find((o) => o.kind === 'balance');
   const asked = !r.paid_at && ['requested', 'quoted'].includes(r.status);   // booked by hand: the rest may have come another way
   const total = money(r.balance_cents);
-  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', statusWords(r, !!balance)], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
+  const rows: Array<[string, string | null]> = [['Request', r.number], ['Status', statusWords(r)], ['Area', r.area], ['Run date', r.run_date ? longDate(r.run_date) : 'To be confirmed'], ['Slot', r.slot_type],
     ['Doors', r.quantity ? r.quantity.toLocaleString('en-CA') : null], ['Estimate', !r.quote_cents && r.estimate_cents ? money(r.estimate_cents) : null], r.own_prints ? ['Pieces', 'You bring them, printed'] : ['Artwork', ARTWORK_WORDS[r.artwork_status] ?? r.artwork_status],
     [r.own_prints ? 'Pieces due' : 'Artwork due', r.artwork_due && !r.paid_at ? null : r.artwork_due ? longDate(r.artwork_due) : null], ['Proof', (r.own_prints || r.artwork_status === 'missing') && r.proof_status === 'none' ? null : PROOF_WORDS[r.proof_status] ?? r.proof_status]];
   return (
@@ -170,7 +170,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           {r.reward_cents > 0 ? <KV k="Repeat advertiser saving" v={`-${money(r.reward_cents)}`} /> : null}
           {r.promo_cents > 0 ? <KV k={`Code ${r.promo_code}`} v={`-${money(r.promo_cents)}`} /> : null}
           <KV k="Price" v={money(r.quote_cents)} /><KV k="HST" v={money(r.tax_cents ?? 0)} /><KV k="Total" v={money(r.total_cents ?? 0)} strong />
-          {r.paid_at ? <KV k="Paid" v={dayOf(r.paid_at)} /> : r.quote_expires_at && r.status === 'quoted' ? <KV k="Pay by" v={dayOf(r.quote_expires_at)} /> : null}
+          {r.paid_at && !r.money ? <KV k="Paid" v={dayOf(r.paid_at)} /> : r.quote_expires_at && r.status === 'quoted' ? <KV k="Pay by" v={dayOf(r.quote_expires_at)} /> : null}
           {(balance || asked) && r.paid_cents > 0 ? <><KV k="Paid so far" v={money(r.paid_cents)} /><KV k="Left to pay" v={money(r.balance_cents)} strong /></> : null}
           {r.refunded_cents > 0 ? <KV k="Refunded" v={money(r.refunded_cents)} /> : null}
           {r.credit_cents ? <KV k="Coming back to you" v={money(r.credit_cents)} /> : null}
@@ -201,7 +201,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
           <P quiet>Slots booked together share the bundle saving.</P>
           {r.campaign.slots.map((s) => (
             <View key={s.number}>
-              <Row title={s.token === token ? `${s.number} (this slot)` : s.number} detail={[s.area, s.run_date ? longDate(s.run_date) : null, STATUS_WORDS[s.status] ?? s.status].filter(Boolean).join(', ')} last onPress={s.token === token ? undefined : () => go(`/my-request/${s.token}`)} />
+              <Row title={s.token === token ? `${s.number} (this slot)` : s.number} detail={[s.area, s.run_date ? longDate(s.run_date) : null, statusWords(s)].filter(Boolean).join(', ')} last onPress={s.token === token ? undefined : () => go(`/my-request/${s.token}`)} />
             </View>))}
         </Section>) : null}
       {open || r.changes.length > 0 ? (
@@ -287,6 +287,7 @@ export function PayScreen({ params }: RouteProps) {
               {d.etransfer.steps ? d.etransfer.steps.map((s, i) => <P key={s}>{`${i + 1}. ${s}`}</P>) : <P>Write to {d.etransfer.email} with {d.etransfer.reference} and we will send you a way to pay. Nothing has been charged.</P>}
               {tell}
             </>) : <Note kind="bad">The card form could not be shown. Pull down to reload in a moment.</Note>}
+          {d.mode !== 'etransfer' && d.etransfer?.steps ? (d.told?.waiting ? tell : <Fold title="Pay by Interac e-Transfer instead" open={!!d.told}>{d.etransfer.steps.map((s, i) => <P key={s}>{`${i + 1}. ${s}`}</P>)}{tell}</Fold>) : null}
           {d.mode === 'etransfer' ? null : <P quiet>Your card details go straight to our payment provider. AdRunners never sees or stores the card number.</P>}
         </Section>)}
       </Columns>

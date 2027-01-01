@@ -1,17 +1,18 @@
 import { dollarsCents } from '@/lib/money'
 import { Act } from './Act'
 import { sinput } from './styles'
+import { Anyway, PutRight } from './PutRight'
 import { RefundForm } from './Refund'
 import { day, Panel, when } from './ui'
 
 // The money parts of a slot booking (0097, 0098): money that came in on a closed payment link, the refund of any one
 // payment, a refund that a person sends by hand, and tips.
-export interface MoneyPayment { id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; created_at: string }
+export interface MoneyPayment { id: string; kind: string; method: string; status: string; amount_cents: number; captured_cents: number; refunded_cents: number; card: string | null; created_at: string; from_bank?: boolean; can_fix?: boolean }
 export interface Held { payment_id: string; cents: number; at: string; booked: boolean; balance: boolean }
 export interface HandRefund { id: string; amount_cents: number; status: string; by_hand: boolean; at_bank?: boolean }
-export interface Tips { can: boolean; rows: Array<{ id: string; reference: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number } | null; shares: Array<{ name: string; cents: number }> }> }
+export interface Tips { can: boolean; rows: Array<{ id: string; reference: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number; can_fix?: boolean } | null; shares: Array<{ name: string; cents: number }> }> }
 export const METHODS: Array<[string, string]> = [['etransfer', 'e-Transfer'], ['cheque', 'Cheque'], ['cash', 'Cash'], ['bank', 'Bank transfer'], ['other', 'Another way']]
-const HOW: Record<string, string> = Object.fromEntries(METHODS)
+export const HOW: Record<string, string> = Object.fromEntries(METHODS)
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const field = (id: string, label: string, el: React.ReactNode) => <div><label className={lbl} htmlFor={id}>{label}</label>{el}</div>
 
@@ -93,6 +94,7 @@ export function TipsPanel({ id, tips, limit, money }: { id: string; tips: Tips; 
           {t.waits && <p className="mt-1 text-sm text-black">The distributor&apos;s share waits until Operations confirms who delivered this run.</p>}
           {t.waits && t.sales && money && <Act action="tip_no_distributor" hidden={{ id: t.id }} label="No distributor: all to the salesperson" quiet className="mt-2" />}
           {money && t.payment && <details className="mt-2"><summary className="cursor-pointer py-2 text-sm font-semibold text-mid">Refund this tip</summary><RefundPayment id={id} tipId={t.id} tag={`tip_${t.id}`} limit={limit} payments={[{ id: t.payment.id, label: dollarsCents(t.payment.left_cents) }]} /></details>}
+          {money && t.payment?.can_fix && <PutRight id={t.payment.id} tip />}
         </div>))}
       {tips.can && money && (
         <Act action="tip_manual" hidden={{ id }} label="Record the tip" quiet className="mt-3 space-y-2">
@@ -100,6 +102,7 @@ export function TipsPanel({ id, tips, limit, money }: { id: string; tips: Tips; 
           {field('tip_amount', 'Amount received, dollars', <input id="tip_amount" name="amount" inputMode="decimal" required className={sinput} />)}
           {field('tip_method', 'How', <select id="tip_method" name="method" className={sinput}>{METHODS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>)}
           {field('tip_note', 'Reference', <input id="tip_note" name="note" maxLength={500} className={sinput} />)}
+          <Anyway id="tip_anyway" />
         </Act>)}
     </Panel>
   )

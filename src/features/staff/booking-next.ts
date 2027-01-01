@@ -7,7 +7,7 @@ export const BOOKING_TABS: ReadonlyArray<{ id: BookingTab; label: string }> = [{
 
 export interface BookingFacts { id: string; status: string; created_at: string; run_id: string | null; run_date: string | null; run_status?: string | null; artwork_due?: string | null; artwork_status: string; area: string | null; industry_id: string | null
   quantity: number | null; estimate_cents: number | null; config: Record<string, unknown>; next: string[]; history: Array<{ at: string; to: string }>
-  money: { quote_cents: number | null; quote_expires_at: string | null; paid_cents: number; balance_cents: number; proof_status: string; changes: Array<{ status: string; what: string; kind?: string }> } }
+  money: { word?: string | null; paid_at?: string | null; quote_cents: number | null; quote_expires_at: string | null; paid_cents: number; balance_cents: number; proof_status: string; changes: Array<{ status: string; what: string; kind?: string }> } }
 /** `tab` opens that part of the page, `to` moves the booking on, `url` goes to another page; none of them means wait. */
 export interface NextAction { title: string; detail: string; label?: string; tab?: BookingTab; to?: string; url?: string }
 
@@ -37,6 +37,8 @@ export function bookingNext(b: BookingFacts, now = new Date()): NextAction {
       : { title: 'Waiting for them to pay', detail: 'The slot books itself when the payment arrives. A call often helps.', label: 'See the quote', tab: 'money' }
   }
   const own = b.config.tab === 'Distribution' // they bring printed pieces: no artwork and no proof
+  // its payment was taken back: the place stays theirs until a person decides (0184)
+  if (m.paid_at && m.word === 'Waiting for payment' && ['booked', 'artwork_ok', 'printed'].includes(b.status)) return { title: 'Keep or cancel the slot', detail: 'Its payment was taken back. Collect it, or cancel the slot so somebody else can have the place.', label: 'See the payment', tab: 'money' }
   if (b.status === 'booked' && own) return { title: 'Take in their pieces', detail: 'They bring printed pieces. Count them when they arrive, then press the button.', label: 'Their pieces are here', to: 'artwork_ok' }
   if (b.status === 'booked') {
     if (b.artwork_status === 'missing') return { title: 'Get the artwork', detail: 'Upload the file, or note where it is.', label: 'Add the artwork', tab: 'artwork' }
@@ -50,6 +52,7 @@ export function bookingNext(b: BookingFacts, now = new Date()): NextAction {
   if (b.status === 'artwork_ok') return { title: 'Ready to print', detail: 'It goes to the printer with its run.', label: 'Open the run', url: run }
   if (b.status === 'printed') return b.run_status === 'out' || b.run_status === 'done' ? { title: 'Mark it as delivered', detail: 'The run is out. Close the slot when its doors are done.', label: 'Mark as delivered', to: 'delivered' }
     : { title: 'Printed, waiting for its run', detail: 'It goes out on the run date.', label: 'Open the run', url: run }
+  if (m.paid_at && m.word) return { title: 'Collect what is left to pay', detail: 'The slot is delivered and money is still open. We remind them each week.', label: 'See the payment', tab: 'money' }
   return { title: 'Delivered', detail: 'Nothing is left to do. A review request went out with the delivery email.' }
 }
 

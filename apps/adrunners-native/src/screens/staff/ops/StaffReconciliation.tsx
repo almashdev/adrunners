@@ -7,13 +7,14 @@ import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day } from '../words';
 import { ActButton, ActForm, Line, OpsPage, Panel } from './parts';
+import { ANYWAY, BankBox, TransferFailed, type BankData } from './PayFix';
 import { dollarsCents } from './util';
 
 interface Candidate { kind: string; id: string; label: string; on: string; days: number }
 interface BankLine { id: string; line_on: string; amount_cents: number; description: string; status: string; match_kind: string | null; note: string | null; candidates: Candidate[]; matched: string | null }
 interface Slot { id: string; number: string; status: string }
 interface Told { id: string; number: string; booking_id: string; amount_cents: number; bank_reference: string | null; at: string; cancelled: boolean; owed_cents: number }
-interface View0 { open_lines: number; bank_to: string | null; lines: BankLine[]; etransfers: Told[]
+interface View0 { bank: BankData; open_lines: number; bank_to: string | null; lines: BankLine[]; etransfers: Told[]
   owing: Array<Slot & { total_cents: number; paid_cents: number; owed_cents: number; run_date: string | null }>
   overpaid: Array<Slot & { total_cents: number; paid_cents: number; extra_cents: number }>
   cancelled_kept: Array<{ id: string; number: string; kept_cents: number }>
@@ -24,7 +25,10 @@ interface View0 { open_lines: number; bank_to: string | null; lines: BankLine[];
 
 /** /staff/reconciliation: bank lines against payments and payouts, and every place money and records disagree. Nothing here moves money. */
 export function StaffReconciliation({ path }: RouteProps) {
-  const load = useCallback(() => staffApi.read<View0>('reconciliation'), []);
+  const load = useCallback(async () => {
+    const [v, bank] = await Promise.all([staffApi.read<Omit<View0, 'bank'>>('reconciliation'), staffApi.read<BankData>('bank_receipts')]);
+    return !v.ok ? v : !bank.ok ? bank : { ...v, data: { ...v.data, bank: bank.data } };
+  }, []);
   return (
     <OpsPage path={path.split('?')[0]!} title="Reconciliation" topics={['money']} load={load}>
       {(v, reload) => {
@@ -34,6 +38,7 @@ export function StaffReconciliation({ path }: RouteProps) {
         return (
           <Columns gap={space.m}>
             <P quiet>{`${v.open_lines} bank ${v.open_lines === 1 ? 'line' : 'lines'} to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}</P>
+            <BankBox data={v.bank} onDone={reload} />
             {v.etransfers.length > 0 ? (
               <Panel title="e-Transfers to check">
                 <P quiet>The advertiser says they sent these. Look for the money at the bank first: nothing counts as paid until you confirm it.</P>
@@ -41,8 +46,8 @@ export function StaffReconciliation({ path }: RouteProps) {
                   <View key={e.id} style={{ gap: space.xs, paddingVertical: space.xs }}>
                     <Button kind="quiet" title={`${e.number}: ${dollarsCents(e.amount_cents)} sent, ${dollarsCents(e.owed_cents)} ${e.cancelled ? 'on the quote. This request is cancelled' : 'owed'}`} onPress={() => go(`/staff/bookings/${e.booking_id}`)} />
                     <P quiet>{`Told us on ${day(e.at)}${e.bank_reference ? `, bank reference ${e.bank_reference}` : ''}.`}</P>
-                    {e.cancelled ? null : <ActForm title="It is in the bank" action="etransfer_act" extra={{ id: e.id, what: 'confirm' }} send="Confirm" fields={[{ name: 'amount', label: 'Amount that came in, dollars', required: true, max: 12 }]} initial={{ amount: (e.amount_cents / 100).toFixed(2) }} onDone={reload} />}
-                    <ActButton label="Not found, tell them" name="etransfer_act" p={{ id: e.id, what: 'not_found' }} onDone={reload} />
+                    {e.cancelled ? null : <ActForm title="It is in the bank" action="etransfer_act" extra={{ id: e.id, what: 'confirm' }} send="Confirm" fields={[{ name: 'amount', label: 'Amount that came in, dollars', required: true, max: 12 }, ANYWAY]} initial={{ amount: (e.amount_cents / 100).toFixed(2) }} onDone={reload} />}
+                    {e.cancelled ? null : <TransferFailed extra={{ id: e.id }} onDone={reload} />}
                     <ActForm title="Close without a payment" action="etransfer_act" extra={{ id: e.id, what: 'other' }} fields={[{ name: 'note', label: 'Why it is closed (the advertiser is not told)', required: true, max: 500 }]} onDone={reload} />
                   </View>))}
               </Panel>) : null}

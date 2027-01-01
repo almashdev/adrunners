@@ -4,7 +4,9 @@ import { ensureCustomer, linkTokenHash, newLinkToken, payLinkFacts, settlePayLin
 import { planPaid } from '@almash/kit/plans/run';
 import type { FnName } from '@/lib/db/types';
 import { payDb, payments } from '@/integrations/payments';
+import { setting } from '@/lib/site-types';
 import { Refusal, rpc } from './db';
+import { siteData } from './site';
 
 // Signing the advertising terms and paying a quote: the one implementation, used by the site's server actions
 // (src/server/actions/pay.ts) and by the native app's API (src/server/mobile/account.ts). Callers check the rate limit
@@ -112,7 +114,7 @@ export function cardsOff(): boolean {
 
 /** "I sent an e-Transfer" (0108): what the advertiser says, kept once for Finance to check. It never counts as paid. */
 export async function tellTransfer(link: string, t: { amount: string; bankReference: string }): Promise<PayCore> {
-  if (!cardsOff()) return { ok: false, message: 'Card payments are on. Pay by card on this page.' };
+  if (!cardsOff() && !setting(await siteData(), 'etransfer_email')) return { ok: false, message: 'Card payments are on. Pay by card on this page.' };
   try {
     await rpc('etransfer_sent', { p: { token_sha256: await linkTokenHash(link), amount: t.amount, bank_reference: t.bankReference } });
     return { ok: true, message: 'Thank you. We check the bank and write to you as soon as your money is in.' };
