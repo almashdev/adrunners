@@ -1,5 +1,18 @@
 [
   {
+    "id": "r66-by-kind",
+    "title": "January 1, 2027: pick a kind, we pick the run",
+    "date": "2027-01-01",
+    "summary": "An advertiser can pick door hangers, flyers or delivery only, and the site picks the run with the lowest price.",
+    "points": [
+      "The request form and the pricing page start with the kinds, each with its lowest price. A kind opens the form with the area, the date and the smallest number of doors filled in, at that same...",
+      "When the advertiser's industry is taken on that run, the next free run is picked.",
+      "The request says that the next date at the same price is fine.",
+      "With no open run anywhere, every kind says so and cannot be pressed.",
+      "Change record: docs/changes/0176-by-kind.md."
+    ]
+  },
+  {
     "id": "r65-your-work",
     "title": "December 26, 2026: everybody sees the work they can do",
     "date": "2026-12-26",

@@ -44,6 +44,8 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price before they pay, press **Send a new quote**: the old pay link closes, and the email shows the price before and the new one.
 6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived. When only a part is on record, a box asks about the rest. Leave it empty when the rest came another way: the advertiser is asked for nothing. Tick it when the rest is still to be paid: it shows in their account, and they can pay it online.
 
+> Good to know: **We picked the run** in the message means the advertiser chose a kind, not a run. When that run fills first, move them to the next date at the same price under **Run**.
+
 > Good to know: A slot that is not signed or not paid 14 days before its run opens a To-do for Sales. The alert comes back once a day until it is done, or until you close the To-do.
 
 > Tip: A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready. An advertiser can press **Ask for a fresh quote**: the booking then says so, and your new quote answers it.
