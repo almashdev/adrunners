@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { JOBS } from './jobs.mjs';
 
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT ?? import.meta.dirname}/x.js`)('playwright');
-const [dir, only] = process.argv.slice(2), { people, ids } = JSON.parse(fs.readFileSync(`${dir}/plan.json`)), DB = process.env.DB ?? 'postgres://postgres@127.0.0.1:55404/adrunners_film';
+const [dir, only] = process.argv.slice(2), { people, ids } = JSON.parse(fs.readFileSync(`${dir}/plan.json`)), WEB = `http://127.0.0.1:${Number(process.env.SITE ?? 3360) + 6}`, DB = process.env.DB ?? 'postgres://postgres@127.0.0.1:55404/adrunners_film';
 const ask = (q) => execFileSync('psql', ['-XAtc', q.replace(/\$(\w+)/g, (_, k) => ids[k]), DB], { encoding: 'utf8' }).trim();
 const browser = await chromium.launch(); let bad = 0;
 const find = ({ name, field }) => { const sheet = [...document.querySelectorAll('[aria-modal=true]')].pop() ?? document;
@@ -16,13 +16,13 @@ for (const [role, job] of Object.entries(JOBS).filter(([r]) => !only || only.spl
   const out = `${dir}/try/${role}`; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   const page = await (await browser.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true })).newPage(); let n = 0;
   await page.addInitScript((p) => { localStorage.setItem('ss:adrunners.portal', p.portal); for (const [k, v] of Object.entries(p.keys)) localStorage.setItem(`ss:${k}`, v); }, people[role]);
-  await page.goto('http://127.0.0.1:3366/'); await page.waitForTimeout(2500);
+  await page.goto(`${WEB}/`); await page.waitForTimeout(2500);
   const fault = (m) => { bad++; console.log(`FAULT ${role} step ${n}: ${m}`); }, shot = (s) => page.screenshot({ path: `${out}/${String(n).padStart(2, '0')}-${s.replace(/\W+/g, '_').slice(0, 30)}.png` });
   await shot('start');
   for (const s of job.steps) {
     n++; execFileSync('psql', ['-XAqc', 'delete from app.rate_limit_hits', DB]);
     if (s.wait) await page.waitForTimeout(Math.min(s.wait, 1500));
-    else if (s.path) await page.goto(`http://127.0.0.1:3366${s.path}`);
+    else if (s.path) await page.goto(`${WEB}${s.path}`);
     else if (s.read) await page.evaluate((k) => { const l = [...document.querySelectorAll('*')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4 && e.getBoundingClientRect().width > 300).pop(); l?.scrollBy(0, innerHeight * 0.6 * k); }, s.read);
     else {
       const name = s.press ?? s.field; let el = null;
