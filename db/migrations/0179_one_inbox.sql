@@ -804,9 +804,9 @@ create or replace function app._inbox_events(p_person text, p_before timestamptz
 create or replace function app._inbox_text(p_staff uuid, p_conv text, p_body text) returns void language sql set search_path = app, pg_temp as $$ select app.text_send(jsonb_build_object('thread', substr(p_conv, 6), 'body', p_body), p_staff) $$;
 create or replace function app._inbox_opened(p_staff uuid, p_convs text[]) returns void language sql set search_path = app, pg_temp as $$
   update app.phone_thread set unread = 0 where unread > 0 and id in (select substr(c, 6)::uuid from unnest(p_convs) c where c like 'text:%') $$;
+-- an answer from the inbox closes the To do of the lead through the lead's own rule; closing it here too stopped the answer with an error
 create or replace function app._inbox_lead_answered(p_staff uuid, p_lead text) returns void language sql set search_path = app, pg_temp as $$
-  with l as (update app.lead set status = 'contacted', owner_id = coalesce(owner_id, p_staff), last_contact_at = now() where id = p_lead::uuid and status = 'new' returning id)
-  update app.todo set done_at = now() where kind = 'lead_reply' and done_at is null and subject_id in (select id from l);
+  update app.lead set status = 'contacted', owner_id = coalesce(owner_id, p_staff), last_contact_at = now() where id = p_lead::uuid and status = 'new';
   select app.live_bump(array['leads']) $$;
 
 -- ---- the doors: everybody on the team reads the inbox as far as they may see it. Finance does not write there (the rule of app.door)

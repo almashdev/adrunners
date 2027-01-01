@@ -102,10 +102,6 @@ select pg_temp.patch_fn('app._inbox_mails(text[])'::regprocedure, $o$select h.id
 select pg_temp.patch_fn('app._inbox_mails(text[])'::regprocedure, $o$case when m.lead_id is not null then 'lead:' || m.lead_id when o.id$o$, $n$case when o.id$n$);
 select pg_temp.patch_fn('app._inbox_all(text[])'::regprocedure, $o$max(r.parent) as parent from raw r$o$, $n$coalesce(max(r.parent) filter (where r.channel = 'email'), max(r.parent)) as parent from raw r$n$);
 select pg_temp.patch_fn('app._inbox_all(text[])'::regprocedure, $o$coalesce(k.lead, n.lead,$o$, $n$coalesce(case when k.parent like 'lead:%' and not exists (select 1 from app.lead w where 'lead:' || w.id = r.conv and w.owner_id is not null) and r.conv in (select m.home from mails m) then substr(k.parent, 6) end, k.lead, n.lead,$n$);
--- an answer from the inbox closes the To do of the lead through the lead's own rule; closing it here too stopped the answer with an error
-create or replace function app._inbox_lead_answered(p_staff uuid, p_lead text) returns void language sql set search_path = app, pg_temp as $$
-  update app.lead set status = 'contacted', owner_id = coalesce(owner_id, p_staff), last_contact_at = now() where id = p_lead::uuid and status = 'new';
-  select app.live_bump(array['leads']) $$;
 -- somebody who asks to be forgotten: the lead that an email of theirs made keeps no words either, also when they wrote from another address
 select pg_temp.patch_fn('app.inbox_forget(text, text, text[])'::regprocedure, $o$  delete from app.inbound_mail where id = any (v_mails);$o$, $n$  update app.lead set name = 'Deleted account', email = null, phone = null, business_name = null, message = null where source = 'email' and id in (select m.lead_id from app.inbound_mail m where m.id = any (v_mails));
   delete from app.inbound_mail where id = any (v_mails);$n$);
