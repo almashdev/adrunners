@@ -1,3 +1,4 @@
+import { amountText } from '@almash/kit/native-app/typing'
 import { dollarsCents } from '@/lib/money'
 
 // The words of the printer's page (/print-job/[token]), shared by the site and the native app's view. Pure.
@@ -29,7 +30,7 @@ export const printPrice = (j: PrintJob): string | null => (j.cost_cents ? `${dol
 export const lineSpec = (l: { size: string | null; sides: string | null; colour: string | null; paper: string | null }): string => [l.size, l.sides, l.colour, l.paper].filter(Boolean).join(', ')
 /** "850", "850.50" or "$1,850.50" as whole cents; null when it is not a price. */
 export function priceCents(raw: string): number | null {
-  const t = raw.replace(/[$,\s]/g, '')
+  const t = amountText(raw)
   if (!/^\d{1,7}(\.\d{1,2})?$/.test(t)) return null
   const c = Math.round(Number(t) * 100)
   return c > 0 ? c : null

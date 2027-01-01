@@ -7,7 +7,7 @@ import { space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import type { FieldSpec } from '../form';
 import { staffApi } from '../session';
-import { day, dollars, dots, statusWord, when } from '../words';
+import { day, dollars, dots, phoneShown, statusWord, when } from '../words';
 import { FILES } from './api';
 import { FilePicks } from '../../../FilePicks';
 import { artworkProblem } from '../../account/util';
@@ -109,7 +109,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
       <Pick label="Parts of this request" on={tab} onPick={setTab} items={TABS.map((t) => ({ ...t, dot: n.tab === t.id }))} />
       {tab === 'overview' ? <>
       <Panel title="Details">
-        <Facts rows={[['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', b.phone], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'], ['Slot', b.slot_type], ['Industry', b.industry],
+        <Facts rows={[['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', phoneShown(b.phone)], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'], ['Slot', b.slot_type], ['Industry', b.industry],
           ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]} />
         {b.message ? <P>{b.message}</P> : null}
       </Panel>

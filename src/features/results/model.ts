@@ -40,6 +40,8 @@ export function webAddress(raw: string): string {
   const v = raw.trim();
   return !v || /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;
 }
+/** A number as people write it: (905) 555-0142. A number of another country stays as it was typed. */
+export const phoneShown = (phone: string): string => phone.trim().replace(/^(?:\+?1)?[\s.-]*\(?(\d{3})\)?[\s.-]*(\d{3})[\s.-]*(\d{4})$/, '($1) $2-$3');
 export const telHref = (phone: string): string => `tel:${phone.replace(/(?!^)\+|[^0-9+]/g, '')}`;
 export const mapsHref = (address: string): string => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 

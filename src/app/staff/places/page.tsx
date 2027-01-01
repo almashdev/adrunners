@@ -40,7 +40,7 @@ export default async function PlacesPage() {
                 <Act action="place_set" hidden={{ slug: p.slug }} label="Save" quiet className="grid gap-2 sm:grid-cols-3">
                   <input aria-label={`Population of ${p.name}`} name="population" inputMode="numeric" defaultValue={p.population ?? ''} placeholder="Population" className={sinput} />
                   <input aria-label={`Latitude of ${p.name}`} name="lat" inputMode="decimal" defaultValue={p.lat ?? ''} placeholder="Latitude" className={sinput} />
-                  <input aria-label={`Longitude of ${p.name}`} name="lng" inputMode="decimal" defaultValue={p.lng ?? ''} placeholder="Longitude" className={sinput} />
+                  <input aria-label={`Longitude of ${p.name}`} name="lng" defaultValue={p.lng ?? ''} placeholder="Longitude" className={sinput} />
                   <input aria-label={`Source of the figures for ${p.name}`} name="facts_source" defaultValue={p.facts_source ?? ''} maxLength={200} placeholder="Source, for example Statistics Canada, 2021 Census" className={`${sinput} sm:col-span-3`} />
                 </Act></details>) : p.facts_source ? `${p.population?.toLocaleString('en-CA') ?? ''} people (${p.facts_source})` : 'None yet'}</td>
             </tr>))}

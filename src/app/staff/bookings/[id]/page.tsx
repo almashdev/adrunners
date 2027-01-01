@@ -1,3 +1,4 @@
+import { stop } from '@almash/kit/time';
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArtworkUpload } from '@/features/account/ArtworkUpload'
@@ -223,7 +224,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           </Panel>
           {(b.offer || (canWrite && ['booked', 'artwork_ok'].includes(b.status) && b.runs.some((r) => r.id !== b.run_id))) && (
             <Panel title="Propose another run date">
-              {b.offer && <p className="mb-3 text-sm text-black" data-testid="change-offer">{day(b.offer.run_date)}: {OFFER_WORD[b.offer.status] ?? b.offer.status}{b.offer.status === 'waiting' ? `, until ${when(b.offer.until)}` : ''}.</p>}
+              {b.offer && <p className="mb-3 text-sm text-black" data-testid="change-offer">{day(b.offer.run_date)}: {OFFER_WORD[b.offer.status] ?? b.offer.status}{b.offer.status === 'waiting' ? `, until ${stop(when(b.offer.until))}` : '.'}</p>}
               {canWrite && b.offer?.status === 'waiting' ? <Act action="change_offer_withdraw" hidden={{ id: b.id }} label="Take it back" quiet />
                 : canWrite && ['booked', 'artwork_ok'].includes(b.status) && <Act action="change_offer" guide="change-offer" hidden={{ id: b.id }} label="Ask the advertiser" className="space-y-2">
                   <div><label className={lbl} htmlFor="offer_run">New run date</label><select id="offer_run" name="run_id" required defaultValue="" className={sinput}><option value="" disabled>Pick a run</option>{b.runs.filter((r) => r.id !== b.run_id).map((r) => <option key={r.id} value={r.id}>{day(r.run_date)} ({r.open_slots} open)</option>)}</select></div>

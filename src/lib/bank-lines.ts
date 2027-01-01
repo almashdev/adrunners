@@ -3,6 +3,7 @@
 // with $ and thousands commas inside quotes, (12.34) or -12.34 for money out, and a debit and a credit column (the
 // last two fields, one of them empty). A header row and blank rows are skipped. Anything else is reported by row,
 // including a row with two amounts (an amount and a running balance), which is never guessed.
+import { amountText } from '@almash/kit/native-app/typing';
 export interface BankLine { on: string; cents: number; text: string }
 
 const split = (row: string): string[] => {
@@ -20,11 +21,11 @@ const day = (s: string): string | null => {
   return null;
 };
 const money = (s: string): number | null => {
-  const t = s.replace(/[$\s]/g, '').replace(/,/g, '');
-  const m = /^(\()?(-)?(\d{1,9})(?:\.(\d{1,2}))?\)?$/.exec(t);
+  const below = /^\s*\$?\s*\(.*\)\s*$/.test(s), t = amountText(below ? s.replace(/[()]/g, '') : s);
+  const m = /^(-)?(\d{1,9})(?:\.(\d{1,2}))?$/.exec(t);
   if (!m) return null;
-  const cents = Number(m[3]) * 100 + Number((m[4] ?? '0').padEnd(2, '0'));
-  return m[1] || m[2] ? -cents : cents;
+  const cents = Number(m[2]) * 100 + Number((m[3] ?? '0').padEnd(2, '0'));
+  return below || m[1] ? -cents : cents;
 };
 
 export function parseBankLines(text: string): { lines: BankLine[]; problems: string[] } {
