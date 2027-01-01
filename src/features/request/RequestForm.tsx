@@ -117,7 +117,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
             <label className={label} htmlFor="rq-run">Run date</label>
             <select id="rq-run" className={input} value={f.run} disabled={!area} onChange={(e) => { setF((p) => ({ ...p, hand: true, run: e.target.value })); emitTrack({ k: 'run_pick' }) }}>
               <option value="">{area ? (area.runs.length ? 'Choose a run date' : 'No dates yet, we will suggest one') : 'Choose an area first'}</option>
-              {area?.runs.map((r) => <option key={r.id} value={r.id}>{runDate(r.run_date)} ({isFull(r, hold) ? 'full, waitlist open' : isTaken(r, f.industry, hold) ? 'your industry is taken' : hold?.run_id === r.id ? 'held for you' : `${r.open_slots} of ${r.capacity} slots open`})</option>)}
+              {area?.runs.map((r) => <option key={r.id} value={r.id}>{runDate(r.run_date)} ({isFull(r, hold) ? 'full, waitlist' : isTaken(r, f.industry, hold) ? 'industry taken' : hold?.run_id === r.id ? 'held for you' : `${r.open_slots} of ${r.capacity} open`})</option>)}
             </select>
           </div>
           <div>
@@ -146,7 +146,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
             <span>Add a campaign landing page for the QR code on my piece.</span>
           </label>
           <details className="qa group rounded-xl border border-black/10 md:col-span-2" open={!!(initialPromo || initialReferral) || undefined}>
-            <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold text-black [&::-webkit-details-marker]:hidden">More than one month, or a code<ChevronDown className="h-5 w-5 shrink-0 text-brand-dark transition-transform duration-200 group-open:rotate-180" aria-hidden="true" /></summary>
+            <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 font-semibold text-black [&::-webkit-details-marker]:hidden">More than one month, or a code<ChevronDown className="h-5 w-5 shrink-0 text-brand-dark transition-transform duration-200 group-open:rotate-180" aria-hidden="true" /></summary>
             <div className="grid gap-5 px-4 pb-5 pt-2 md:grid-cols-2">
               <div className="md:col-span-2">
                 <label className={label} htmlFor="rq-months">How many months</label>
