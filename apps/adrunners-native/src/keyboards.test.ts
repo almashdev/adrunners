@@ -16,3 +16,9 @@ test('an amount can be typed with its cents, and a time or a date with its colon
   assert.deepEqual(fields.filter((x) => clock.test(x.label) && numbers.includes(x.keys ?? '')), []);
   assert.deepEqual(specs.filter((x) => clock.test(x.label) && ['money', 'number'].includes(x.kind)), []);
 });
+
+test('one tap works while the keyboard is up: every list and scroller passes it on', () => {
+  const scrollers = code.flatMap(({ f, s }) => [...s.matchAll(/<(?:ScrollView|FlatList(?:<T\[\]>)?)\s[\s\S]*?(?=<(?:View|Text|Fade|Enter|>)|\/>|>\{)/g)].map((m) => ({ f, tag: m[0] })));
+  assert.ok(scrollers.length >= 5, `only ${scrollers.length} found`);
+  assert.deepEqual(scrollers.filter((x) => !x.tag.includes('keyboardShouldPersistTaps="handled"')), []);
+});

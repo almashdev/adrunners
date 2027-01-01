@@ -85,7 +85,7 @@ export function Table({ b }: { b: Extract<Block, { t: 'table' }> }) {
     <View key={y} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, backgroundColor: y === 0 ? c.surface : y % 2 ? c.card : tint(c.text2, 0.04), borderTopWidth: y ? 1 : 0, borderColor: c.line }}>
       {r.map((cell, x) => <Text key={x} style={{ ...(wide ? { width: cols[x] } : { flex: cols[x] }), paddingHorizontal: space.m, paddingVertical: space.s, color: y === 0 ? c.text2 : c.text, fontSize: y === 0 ? type.small : type.small + 1, lineHeight: 19, fontWeight: y === 0 ? '700' : x === 0 ? '600' : '400', textAlign: b.right?.includes(x) ? 'right' : 'left' }}>{cell}</Text>)}
     </View>));
-  return <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.outer, overflow: 'hidden', backgroundColor: c.card }}>{wide ? <ScrollView horizontal showsHorizontalScrollIndicator><View>{grid}</View></ScrollView> : grid}</View>;
+  return <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.outer, overflow: 'hidden', backgroundColor: c.card }}>{wide ? <ScrollView horizontal showsHorizontalScrollIndicator keyboardShouldPersistTaps="handled"><View>{grid}</View></ScrollView> : grid}</View>;
 }
 function Bars({ b }: { b: Extract<Block, { t: 'bars' }> }) {
   const { c } = useTheme();
