@@ -107,6 +107,11 @@ select pg_temp.patch_fn('app.inbox_forget(text, text, text[])'::regprocedure, $o
   delete from app.inbound_mail where id = any (v_mails);$n$);
 -- the note for the agent stands in the inbox only when somebody names a number that is not theirs
 select pg_temp.patch_fn('app._inbox_own_lines(text[])'::regprocedure, $o$and n.body not like 'Emailed: %'$o$, $n$and n.body not like 'Emailed: %' and (n.body not like 'This came by email. %' or n.body like '%not the one on it%')$n$);
+-- a lead of an email counts as an email there, and waits from the moment the email came
+select pg_temp.patch_fn('app._inbox_own(text[])'::regprocedure, $o$a on a.id = l.advertiser_id where (l.source$o$, $n$a on a.id = l.advertiser_id left join lateral (select min(m.received_at) as at from app.inbound_mail m where l.source = 'email' and m.lead_id = l.id) e on true where (l.source$n$);
+select pg_temp.patch_fn('app._inbox_own(text[])'::regprocedure, $o$select 'lead:' || l.id, 'form',$o$, $n$select 'lead:' || l.id, case when e.at is null then 'form' else 'email' end,$n$);
+select pg_temp.patch_fn('app._inbox_own(text[])'::regprocedure, $o$l.last_contact_at is null then l.created_at end$o$, $n$l.last_contact_at is null then coalesce(e.at, l.created_at) end$n$);
+select pg_temp.patch_fn('app._inbox_own(text[])'::regprocedure, $o$where b.lead_id = l.id)), l.created_at, l.message$o$, $n$where b.lead_id = l.id)), coalesce(e.at, l.created_at), l.message$n$);
 -- in the inbox the email itself is shown, not its words a second time as a form
 select pg_temp.patch_fn('app._inbox_own_lines(text[])'::regprocedure, $o$join app.lead l on l.id = i.id where i.k = 'lead'$o$, $n$join app.lead l on l.id = i.id where i.k = 'lead' and not (l.source = 'email' and exists (select 1 from app.inbound_mail m where m.lead_id = l.id))$n$);
 

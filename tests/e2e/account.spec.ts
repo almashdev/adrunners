@@ -14,7 +14,7 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await page.getByLabel('Your name').fill('Avery Account');
   await page.getByLabel('Email address').fill(email);
   await page.getByRole('button', { name: 'Create my account' }).click();
-  await expect(page.getByRole('status')).toContainText(/check your email/i);
+  await expect(page.getByRole('status').filter({ hasText: /check your email/i })).toBeVisible();
   expect(sql(`select count(*) from app.notification_outbox where to_address = '${email}' and code = 'account_confirm_email'`)).toBe('1');
 
   // not confirmed yet: no password signs in
@@ -113,7 +113,7 @@ test('an unknown address gets the same answer as a known one', async ({ page }) 
   await page.goto('/reset-password');
   await page.getByLabel('Email address').fill(`${unique('nobody')}@example.test`);
   await page.getByRole('button', { name: 'Email me a link' }).click();
-  await expect(page.getByRole('status')).toContainText(/If that address has an account/);
+  await expect(page.getByRole('status').filter({ hasText: /If that address has an account/ })).toBeVisible();
 });
 
 test('the account pages need a sign-in and a closed account is signed out at once', async ({ page }) => {

@@ -86,6 +86,13 @@ create function app._agent_follow_watch(p_now timestamptz) returns void
 language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
 declare v_n integer; v_old timestamptz; v_src text := 'agent_handback:sales:follow_ups_late';
 begin
+  -- one that no agent took by the evening comes back in the morning: a run after midnight, with the new day's budget, would write at night
+  if extract(hour from p_now at time zone 'America/Toronto') not between 9 and 19 then
+    delete from app.agent_item i where i.role = 'sales' and i.source = 'routine' and i.status = 'queued' and i.source_ref like '%@follow-%' and not exists (select 1 from app.agent_call c where c.item_id = i.id);
+    -- one that was begun and not finished keeps its record under another name, so that the morning makes a new one
+    update app.agent_item i set status = 'cancelled', finished_at = now(), outcome = 'Nothing was sent by the evening. It comes back in the morning.', source_ref = i.source_ref || '@evening-' || to_char(p_now, 'YYYYMMDD')
+     where i.role = 'sales' and i.source = 'routine' and i.status = 'queued' and i.source_ref like '%@follow-%';
+  end if;
   select count(*), min(due_at) into v_n, v_old from app._agent_follow_due(p_now) where due_at < p_now - interval '1 day';
   if v_n > 3 or v_old < p_now - interval '2 days' then
     if not exists (select 1 from app.todo where source = v_src and done_at is null) then

@@ -29,3 +29,6 @@ select test.ok('somebody else who names it is told nothing', pg_temp.note('<em5>
 select pg_temp.mail('<em6>', 'gail@em-guest.example', 'Hello', 'It is me');
 select test.ok('without a number the desk sees which are theirs', pg_temp.note('<em6>') like '%Theirs: %AR-77001%');
 select test.eq('Sales has one To do for the two emails of one person', (select count(*) from app.todo where kind = 'lead_reply' and role = 'sales' and (subject_id in (pg_temp.lead('<em4>'), pg_temp.lead('<em6>'))) and done_at is null), 1::bigint);
+-- the inbox counts it as an email only, and it waits from the moment the email came
+select pg_temp.mail('<inbox-since>', 'since@mail-answer.example', 'Question', 'How many doors does one run reach?', '{"received_at":"2027-01-01T10:00:00Z"}');
+select test.eq('an email is no form in the inbox, and it waits from its own time', (select string_agg(o.channel, ',') || ' ' || bool_and(o.in_at = '2027-01-01T10:00:00Z') from app._inbox_own(array['lead:' || pg_temp.lead('<inbox-since>')]) o), 'email true');

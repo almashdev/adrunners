@@ -14,7 +14,7 @@ test('staff link an email to its advertiser, answer it and read it in the histor
   sql(`select app.inbox_mail_in(jsonb_build_object('message_id', '<${unique('m')}@example.test>', 'from', '${mail}', 'to', 'hello@example.test', 'subject', 'Our flyer', 'body', 'Can the flyer go out a week later?', 'received_at', now() - interval '2 hours'))`);
   await staffSignIn(page, 'sales');
   await page.goto('/staff/inbox');
-  const row = page.getByRole('button', { name: new RegExp(mail) });
+  const row = page.getByRole('button', { name: new RegExp(`^${mail.split('@')[0]}`) }); // an email from a stranger is a lead (0181), named after the address
   await expect(row).toContainText('Waits 2 h');
   await expect(row).toContainText(`May be ${shop}`);
   await shape(page, 'the inbox'); await axe(page, 'the inbox'); await shot(page, 'inbox-list');
