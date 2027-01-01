@@ -8,6 +8,8 @@ select app.push_device_save('00000000-0000-0000-0000-0000000038a1', repeat('q', 
 select app.push_device_remove('00000000-0000-0000-0000-0000000038a1', repeat('q', 40));
 insert into app.notice (audience, advertiser_id, code, urgent) values ('advertiser', test.id('adv:pa'), 'advertiser_run_started', false);
 select test.eq('the active phone gets the alert, the removed phone does not', (select string_agg(token, ',' order by token) from app.push_outbox where payload ->> 'code' = 'advertiser_run_started'), repeat('p', 40));
+select test.eq('it says what happened, and opens the account when it is about no one slot (0186)', (select (payload ->> 'title') || ' ' || (payload ->> 'url') from app.push_outbox where payload ->> 'code' = 'advertiser_run_started'), 'Your ads are going out now /account');
+select test.eq('every notice an advertiser can get has its own words', (select string_agg(distinct m[1], ',') from pg_proc p, regexp_matches(p.prosrc, 'app\.notify\(''(advertiser_[a-z_]+)''', 'g') m where app.push_words(m[1]) = 'An update on your slot'), null);
 select test.ok('the words carry no name, number or amount', (select payload ->> 'title' || ' ' || (payload ->> 'body') from app.push_outbox where payload ->> 'code' = 'advertiser_run_started') !~ '[0-9$@]|Al|Ert|Plumbing');
 insert into app.notify_pref (who, topic, channel, enabled) values (app.nwho('advertiser', 'pa-adv@example.test'), 'runs', 'push', false) on conflict (who, topic, channel) do update set enabled = false;
 insert into app.notice (audience, advertiser_id, code) values ('advertiser', test.id('adv:pa'), 'advertiser_run_done');

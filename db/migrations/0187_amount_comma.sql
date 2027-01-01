@@ -1,4 +1,4 @@
--- 0186 An amount typed "12,50" is 12.50, not 1,250 (almash REQ-120). A phone set to French types a comma for the cents, and three functions took
+-- 0187 An amount typed "12,50" is 12.50, not 1,250 (almash REQ-120). A phone set to French types a comma for the cents, and three functions took
 -- every comma out of what a person typed. One function reads it now: a comma with three digits after it parts the thousands, any other single comma is the point.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzz_amount_comma.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
@@ -27,4 +27,4 @@ select pg_temp.patch_fn('app.outcome_set(text, jsonb)'::regprocedure, $old$regex
 select pg_temp.patch_fn('app.etransfer_sent(jsonb)'::regprocedure, $old$regexp_replace(coalesce(p ->> 'amount', ''), '[$,[:space:]]', '', 'g')$old$, $new$app._amount_text(p ->> 'amount')$new$);
 select pg_temp.patch_fn('app.payment_fix(jsonb, uuid)'::regprocedure, $old$regexp_replace(coalesce(p ->> 'amount', ''), '[$,[:space:]]', '', 'g')$old$, $new$app._amount_text(p ->> 'amount')$new$);
 
-update app.schema_marker set version = 186, applied_at = now();
+update app.schema_marker set version = 187, applied_at = now();

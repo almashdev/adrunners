@@ -1,4 +1,4 @@
--- An amount as a person types it (0186, almash REQ-120)
+-- An amount as a person types it (0187, almash REQ-120)
 select test.suite('99_amount_comma');
 select test.eq('"' || t || '" is ' || w, app._amount_text(t), w) from (values ('12,50', '12.50'), ('12,5', '12.5'), ('$12,50', '12.50'), ('12,50 $', '12.50'), ('12.50', '12.50'), ('1,250', '1250'),
   ('$1,250', '1250'), ('$1,250.00', '1250.00'), ('1 250,00', '1250.00'), ('12,345,678', '12345678'), ('1250', '1250'), ('-12,50', '-12.50'), ('abc', 'abc'),
