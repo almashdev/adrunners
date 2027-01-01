@@ -1,4 +1,4 @@
-// 0186 (almash REQ-150): what a quote still needs, who writes in the chat, where the new notices lead, and the words for a problem.
+// 0187 (almash REQ-150): what a quote still needs, who writes in the chat, where the new notices lead, and the words for a problem.
 import { describe, expect, it, vi } from 'vitest';
 import { buildEmail } from '@/emails/catalogue';
 import { PROBLEM_KINDS, PROBLEMS } from '@/features/pay/problem-words';
@@ -66,7 +66,7 @@ describe('the new notices', () => {
     expect(mail('missed_doors')).not.toContain('911');
   });
   it('name a problem as the database does', () => {
-    const sql = readFileSync('db/migrations/0186_gaps_jan1.sql', 'utf8');
+    const sql = readFileSync('db/migrations/0187_gaps_jan1.sql', 'utf8');
     for (const k of PROBLEM_KINDS) expect(sql).toContain(k === 'other' ? `else '${PROBLEMS[k].label}'` : `when '${k}' then '${PROBLEMS[k].label}'`);
   });
 });

@@ -180,7 +180,7 @@ export async function sendIndexNowGrid(now = new Date()): Promise<{ sent: number
 export async function runTick(now = new Date()): Promise<TickResult[]> {
   // self-healing (0045): each result is reported, a job a fix asked for runs again once, then the engine runs
   const results = await tickWithHeal(jobs, {
-    // the plan first: a job that failed and is no longer in it is forgotten, every other failure stays until its next good run (0186)
+    // the plan first: a job that failed and is no longer in it is forgotten, every other failure stays until its next good run (0187)
     report: (r) => rpc<string[]>('heal_tick_report', { p: [{ plan: jobs.map((j) => j.name) }, ...r.map((x) => ({ name: x.name, ok: x.ok, error: x.error }))] }),
     heal: () => rpc('job_heal')
   }, now, torontoOffset(now), SLUG);

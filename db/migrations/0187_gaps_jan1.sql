@@ -1,4 +1,4 @@
--- 0186 small things the reference platform had and we did not (almash REQ-150). See docs/changes/0186_gaps_jan1.md.
+-- 0187 small things the reference platform had and we did not (almash REQ-150). See docs/changes/0187_gaps_jan1.md.
 --   1. An email about a moment is dropped when the moment is over for that slot, not only when it is old.
 --   2. A sign-in from a device the account never used is told to the advertiser.
 --   3. Two accounts that are joined keep both ways to sign in, and the advertiser is told.
@@ -154,7 +154,10 @@ select pg_temp.patch_fn('app.advertiser_merge(jsonb,uuid)'::regprocedure, $o$  i
   end if;
   insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'advertiser_merge'$n$);
 select pg_temp.patch_fn('app.notices_due(integer)'::regprocedure, $o$when n.code = 'advertiser_landing_enquiry' then$o$, $n$when n.code in ('advertiser_landing_enquiry', 'account_joined') then$n$);
-select pg_temp.patch_fn('app.push_on_notice()'::regprocedure, $o$'title', 'An update on your slot'$o$, $n$'title', case when new.code like 'account\_%' then 'An update on your account' else 'An update on your slot' end$n$);
+select pg_temp.patch_fn('app.push_words(text)'::regprocedure, $o$    else 'An update on your slot'$o$, $n$    when 'advertiser_problem_received' then 'We have your report'
+    when 'advertiser_problem_settled' then 'We answered your report'
+    when 'account_joined' then 'Your two accounts are one now'
+    else 'An update on your slot'$n$);
 -- a request, a game, a lead and an email from the older address find the account that was kept
 select pg_temp.patch_fn('app.capture(jsonb)'::regprocedure, $o$  if v_email is not null then
     insert into app.advertiser (business_name$o$, $n$  v_adv := app.advertiser_by_alias(v_email);
@@ -311,4 +314,4 @@ select pg_temp.patch_fn('app.heal_tick_report(jsonb,timestamptz)'::regprocedure,
 -- failures from before the longest pace (a week) belong to jobs that are gone: no alarm about them on the first run
 delete from app.heal_tick_run where not ok and at < now() - interval '8 days';
 
-update app.schema_marker set version = 186, applied_at = now();
+update app.schema_marker set version = 187, applied_at = now();

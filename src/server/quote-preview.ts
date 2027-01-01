@@ -5,7 +5,7 @@ import { noticeVars } from './notices';
 import { siteData } from './site';
 import { door, type DoorStaff } from './staff';
 
-// The quote email as the advertiser would get it (0186). The database really makes the quote and takes it back, so the numbers
+// The quote email as the advertiser would get it (0187). The database really makes the quote and takes it back, so the numbers
 // are the ones that go out; the words come from the same template. The advertiser's private link is left out.
 export const NO_PREVIEW = 'This advertiser has no email address, so no email goes out. Call them with the price.';
 export interface QuotePreview { to: string; subject: string; text: string }

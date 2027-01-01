@@ -1,4 +1,4 @@
--- 0186: mail that is too late, sign-ins from a new device, joined accounts, problems reported by the advertiser, the quote before it goes, the name in the chat (almash REQ-150).
+-- 0187: mail that is too late, sign-ins from a new device, joined accounts, problems reported by the advertiser, the quote before it goes, the name in the chat (almash REQ-150).
 select test.suite('gaps jan1');
 insert into app.staff (id, email, name, role, active) values (test.id('gj:sal'), 'gj-sal@example.test', 'Sol Sales', 'sales', true), (test.id('gj:ops'), 'gj-ops@example.test', 'Oda Ops', 'ops', true),
   (test.id('gj:fin'), 'gj-fin@example.test', 'Fay Finance', 'finance', true), (test.id('gj:adm'), 'gj-adm@example.test', 'Ade Admin', 'admin', true);
@@ -95,14 +95,14 @@ select test.ok('the private link is not in it', :'pre'::jsonb #> '{vars,token}' 
 select test.ok('nothing was sent and nothing changed', (select b.status = s.status and b.quote_cents is not distinct from s.quote_cents and b.updated_at is not distinct from s.updated_at and s.n = (select count(*) from app.notice) from app.slot_booking b, gj_before s where b.id = test.id('gj:q')));
 
 -- 6. a chat belongs to the advertiser who wrote it
-select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000186e1", "page": "/"}') ->> 'token' as tok \gset
+select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000187e1", "page": "/"}') ->> 'token' as tok \gset
 select test.ok('a visitor goes on with a chat that nobody owns', app.chat_mine(:'tok', null));
 select test.ok('the one they began before the sign-in goes on after it', app.chat_mine(:'tok', test.id('gj:auth-a')));
 select test.eq('and takes the name and the address of the account', (select concat_ws(' ', name, email) from app.chat_conversation where token = :'tok'), 'Nora North gj-old@people.example');
 select test.ok('signed out, or another person on the same computer: its key opens nothing', not app.chat_mine(:'tok', null) and not app.chat_mine(:'tok', test.id('gj:auth-d')));
 select test.ok('the advertiser who wrote it reads on', app.chat_mine(:'tok', test.id('gj:auth-a')));
 select test.ok('a wrong key opens nothing', not app.chat_mine(repeat('0', 64), null));
-select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000186e2", "page": "/", "name": "Olive Other", "email": "gj-olive@people.example"}') ->> 'token' as tok2 \gset
+select app.chat_open('{"vid": "00000000-0000-4000-8000-0000000187e2", "page": "/", "name": "Olive Other", "email": "gj-olive@people.example"}') ->> 'token' as tok2 \gset
 select test.ok('a chat with the address of another person is not taken over', not app.chat_mine(:'tok2', test.id('gj:auth-a')));
 select test.eq('and keeps its name', (select concat_ws(' ', name, email) from app.chat_conversation where token = :'tok2'), 'Olive Other gj-olive@people.example');
 select test.ok('the visitor who wrote it reads on', app.chat_mine(:'tok2', null));

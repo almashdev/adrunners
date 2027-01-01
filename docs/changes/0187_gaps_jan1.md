@@ -1,4 +1,4 @@
-# 0186: small gaps closed (REQ-150)
+# 0187: small gaps closed (REQ-150)
 
 **Why.** An advertiser had no place to report a problem after delivery. A sign-in from a new device and two joined accounts were told to nobody. Staff could not read a quote before it went. A phone could show a date in its own way.
 

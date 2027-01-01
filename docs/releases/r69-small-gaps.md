@@ -1,6 +1,6 @@
 # January 1, 2027: a problem gets an answer
 
-Built 2027-01-01 (migrations 0186 and 0187, almash REQ-150).
+Built 2027-01-01 (migrations 0187 and 0188, almash REQ-150).
 
 Investor update: An advertiser can report a problem from the request page and reads how it ended. Staff read a quote before it goes.
 
@@ -13,4 +13,4 @@ Investor update: An advertiser can report a problem from the request page and re
 - Joining two accounts that both sign in shows both people and asks for a yes.
 - A daily job that failed stays on the list until it works again.
 - The app writes every date the same way on every phone.
-- Change record: `docs/changes/0186_gaps_jan1.md`.
+- Change record: `docs/changes/0187_gaps_jan1.md`.

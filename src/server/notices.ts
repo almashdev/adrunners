@@ -85,7 +85,7 @@ export async function sendNotices(): Promise<{ sent: number; texts: number }> {
 
 /** Queues the email of one notice and gives back the words of its text, or null when it has none. */
 async function tell(n: Due, origin: string, brand: ReturnType<typeof emailSite>): Promise<string | null> {
-  // written by the database as a whole email, in the same step as what it is about (0186)
+  // written by the database as a whole email, in the same step as what it is about (0187)
   if (n.audience === 'distributor') { await mailFrom([n.vars.mail]); return null; }
   if (!isEmailCode(n.code)) return null;
   const base = noticeVars(n, origin);

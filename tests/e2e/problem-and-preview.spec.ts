@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { axe, clearVisitorLimit, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// 0186: staff read the quote email before it goes; the advertiser reports a problem, Operations answer it, and both read it.
+// 0187: staff read the quote email before it goes; the advertiser reports a problem, Operations answer it, and both read it.
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits`); });
 test.setTimeout(120_000);
 const as = async (page: Page, role: Parameters<typeof staffSignIn>[1]) => { await page.goto('about:blank'); await page.context().clearCookies(); await staffSignIn(page, role); };

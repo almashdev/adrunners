@@ -48,7 +48,7 @@ const runs: ChatTool = {
 };
 
 /** One step of the visitor's chat. `auth` is the person signed in on this request, from the session and never from the browser. A chat that an advertiser
- *  wrote opens for that advertiser only: for anybody else its key is no key (app.chat_mine, 0186), and their first words start a chat of their own.
+ *  wrote opens for that advertiser only: for anybody else its key is no key (app.chat_mine, 0187), and their first words start a chat of their own.
  *  The database puts the name and address of a signed-in advertiser on the chat, so what the browser says about them is left out. */
 export async function visitorStep(body: J, auth: string | null, deps: () => Promise<VisitorDeps> = visitorDeps): Promise<J> {
   const mine = (token: string) => rpc<boolean>('chat_mine', { p_token: token, p_auth: auth });
