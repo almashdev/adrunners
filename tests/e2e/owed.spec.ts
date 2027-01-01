@@ -153,6 +153,7 @@ test('booked by staff with a part on record: the rest is owed only when staff sa
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/staff-book-rest-${wide ? 1440 : 375}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Book the slot' }).click();
     await expect(page.getByRole('button', { name: 'Book the slot' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Saving' })).toHaveCount(0); // the button says Saving while it works: leaving then showed the booking as it was
     await page.goto(`/my-request/${a.token}`);
     if (rest) await expect(page.getByTestId('owed')).toContainText('$352.00');
     else await expect(page.getByTestId('owed')).toHaveCount(0);
