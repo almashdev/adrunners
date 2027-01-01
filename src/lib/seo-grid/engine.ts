@@ -120,7 +120,7 @@ function build(ctx: Ctx): GridPage {
     if (down.length) links.push({ title: 'Narrow it down', links: down });
     if (sib.length) links.push({ title: 'Other choices', links: sib });
   } else {
-    links.push({ title: 'More comparisons', links: group!.items.filter((i) => i.slug !== sel[0]!.slug && i.slug !== sel[1]!.slug).slice(0, 6).map((i) => ({ href: `/compare/${group!.slug}/${sel[0]!.slug}-vs-${i.slug}${tail}`, label: `${sel[0]!.name} vs ${i.name}` })) });
+    links.push({ title: 'More comparisons', links: group!.items.filter((i) => i.slug !== sel[0]!.slug && i.slug !== sel[1]!.slug).slice(0, 6).map((i) => { const [a, b] = i.slug < sel[0]!.slug ? [i, sel[0]!] : [sel[0]!, i]; return { href: `/compare/${group!.slug}/${a.slug}-vs-${b.slug}${tail}`, label: `${a.name} vs ${b.name}` }; }) });
   }
   const sources = sel.flatMap((i) => i.sources ?? []); if (sources.length) links.push({ title: 'Sources', links: sources });
   if (!uc && !fam?.noUseCases) links.push({ title: 'By use case', links: brand.useCases.map((u) => ({ href: `${basePath}/for/${u.slug}${tail}`, label: `${h1Core} for ${u.audience}` })) });
