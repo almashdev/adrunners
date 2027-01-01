@@ -454,7 +454,9 @@ html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-mo
 html:root { --bm-ledge: #0e4a70; --bm-glow: rgb(255 255 255 / 0.28); --bm-glow-ghost: rgb(24 114 173 / 0.1); --bm-switch-on: #125C8C; --bm-switch-off: #6b7280; --bm-focus: #125C8C; }
 
 /* REQ-081: the SEO data cards use the brand colour */
+/* the fonts are named on body, so a board's fonts are too */
 :root { --vz-brand: var(--brand-dark); }
+body { --vz-font-display: var(--font-display), system-ui, sans-serif; --vz-font-text: var(--font-sans), system-ui, sans-serif; }
 .vz { margin-bottom: 3rem; }
 
 /* The kit alerts list and leads dashboard in this brand's colours (REQ-112). */
@@ -617,6 +619,7 @@ html[data-motion='paused'] body > canvas { display: none; } /* the confetti */
 /* Search pages: cards flow in two even columns with no holes, and a figure never breaks in the middle */
 .grid-board { font-size: 1rem; }
 .grid-board .vz { margin-bottom: 1rem; }
+.grid-board .vz-faq { margin-top: 1.5rem; }
 @media (min-width: 52rem) {
   .grid-board .vz-board { display: block; columns: 2; column-gap: 1rem; }
   .grid-board .vz-board > * { break-inside: avoid; margin-bottom: 1rem; }

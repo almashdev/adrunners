@@ -101,3 +101,8 @@ test('a money refusal with the site\'s own code offers the second step, any othe
   assert.ok(site('src/server/mobile/staff.ts').includes("r.stepUp ? ctx.fail(r.message, 'step_up', 403)"));
   assert.ok(site('src/app/sso/start/route.ts').includes("q.get('fresh') === '1'"));
 });
+test('an amount with a comma is read as written: 12,50 is 12.50 and $1,250 is 1250 (REQ-120)', () => {
+  const f = [{ name: 'a', label: 'A', kind: 'money' as const }, { name: 'b', label: 'B', kind: 'money' as const }];
+  assert.deepEqual(formValues(f, { a: '12,50', b: '$1,250' }), { a: '12.50', b: '1250' });
+  assert.equal(whatIsMissing(f, { a: '12,50', b: '$1,250' }), '');
+});

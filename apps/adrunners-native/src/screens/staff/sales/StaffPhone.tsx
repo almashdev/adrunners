@@ -5,7 +5,7 @@ import { space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { StaffForm } from '../StaffForm';
 import { StaffGate } from '../StaffGate';
-import { when } from '../words';
+import { phoneShown, when } from '../words';
 import { queryOf } from './sales';
 import { ActButton, Page, Panel, Small, useCall, useRead } from './shared';
 import { salesApi } from './salesSession';
@@ -49,7 +49,7 @@ function Body({ thread, to, canSend }: { thread?: string; to: string | null; can
             : <P quiet>{lineOn ? 'Finance staff read here.' : 'Texts can be sent once the shared line is connected.'}</P>}
         </Panel>) : null}
       {(threads.data ?? []).length === 0 ? <Empty title="No calls or texts yet." /> : <Group>{(threads.data ?? []).map((t, i, all) => (
-        <Row key={t.id} icon={t.missed ? 'phone' : 'message-circle'} title={t.name ?? t.phone} detail={[t.missed ? 'Missed call' : null, t.last ? `${t.last.direction === 'out' ? 'You: ' : ''}${t.last.body}` : t.name ? t.phone : 'Call', when(t.last_at)].filter(Boolean).join(', ')} badge={t.unread > 0 ? <Badge kind="warn">{`${t.unread} unread`}</Badge> : undefined} last={i === all.length - 1} onPress={() => go(`/staff/phone?thread=${t.id}`)} />))}</Group>}
+        <Row key={t.id} icon={t.missed ? 'phone' : 'message-circle'} title={t.name ?? phoneShown(t.phone) ?? t.phone} detail={[t.missed ? 'Missed call' : null, t.last ? `${t.last.direction === 'out' ? 'You: ' : ''}${t.last.body}` : t.name ? phoneShown(t.phone) : 'Call', when(t.last_at)].filter(Boolean).join(', ')} badge={t.unread > 0 ? <Badge kind="warn">{`${t.unread} unread`}</Badge> : undefined} last={i === all.length - 1} onPress={() => go(`/staff/phone?thread=${t.id}`)} />))}</Group>}
     </Page>
   );
 }
@@ -58,10 +58,10 @@ function ThreadView({ id, canSend, lineOn }: { id: string; canSend: boolean; lin
   const { c } = useTheme();
   const { data: d, err, busy, reload } = useRead<Detail | null>('thread', { id }, ['texts', 'calls']);
   return (
-    <Page title={d?.person.name ?? d?.phone ?? 'Thread'} busy={busy} onRefresh={reload} err={err} loaded={d !== null}>
+    <Page title={d?.person.name ?? phoneShown(d?.phone) ?? 'Thread'} busy={busy} onRefresh={reload} err={err} loaded={d !== null}>
       {d ? (
         <>
-          <P quiet>{[d.person.business_name, d.person.name ? d.phone : null].filter(Boolean).join(', ')}{d.opted_out ? ' Opted out of marketing texts (STOP).' : ''}</P>
+          <P quiet>{[d.person.business_name, d.person.name ? phoneShown(d.phone) : null].filter(Boolean).join(', ')}{d.opted_out ? ' Opted out of marketing texts (STOP).' : ''}</P>
           <Pair>
             <Button icon="phone" title="Call" onPress={() => Linking.openURL(`tel:${d.phone}`)} />
             <Button kind="quiet" title="All threads" onPress={() => go('/staff/phone')} />

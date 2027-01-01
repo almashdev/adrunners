@@ -38,7 +38,7 @@ function Write({ p }: { p: PublicPage }) {
 export function CampaignScreen({ params }: RouteProps) {
   const { c } = useTheme(), slug = params.slug ?? '', m = useLoad(() => res.page(slug), [slug]), p = m.data, live = !!p && !p.ended;
   useEffect(() => { if (live) void res.tap(slug, 'view'); }, [live, slug]);
-  if (!p) return <Page>{m.error ? <><Empty title={m.missing ? 'That page was not found' : 'Something went wrong'} body={m.error} /><Button title="Try again" onPress={m.load} /></> : <Loading />}</Page>;
+  if (!p) return <Page>{m.error ? <><Empty title={m.missing ? 'That page was not found' : 'Something went wrong'} body={m.error} /><Button title={m.missing ? 'Contact us' : 'Try again'} onPress={() => (m.missing ? go('/contact') : m.load())} /></> : <Loading />}</Page>;
   const on = onColour(p.colour), open = (k: 'call' | 'directions', url: string) => { void res.tap(slug, k); Linking.openURL(url).catch(() => undefined); };
   const call = () => open('call', `tel:${p.phone!.replace(/[^0-9+]/g, '')}`);
   if (p.ended) return <Page><Empty title="This offer has ended" body={`Get in touch with ${p.business} to ask what is on now.`} />{p.phone ? <Button title="Call" onPress={() => { Linking.openURL(`tel:${p.phone!.replace(/[^0-9+]/g, '')}`).catch(() => undefined); }} /> : null}</Page>;

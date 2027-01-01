@@ -10,10 +10,10 @@ import { sinput } from './styles'
 export function AnswerForms({ issue, subjectId }: { issue: DataIssue; subjectId: string }) {
   return (
     <div className="flex flex-wrap items-end gap-2">
-      <Act action="data_check_answer" quiet label="Remind me later" hidden={{ key: issue.key, subject_id: subjectId, answer: 'later' }} />
       <Act action="data_check_answer" quiet label="It is correct" className="flex flex-wrap items-end gap-2" hidden={{ key: issue.key, subject_id: subjectId, answer: 'correct' }}>
         <label className="text-sm font-semibold text-black">Why it is correct<input name="reason" required minLength={5} maxLength={300} className={`${sinput} mt-1 w-64 max-w-full`} /></label>
       </Act>
+      <Act action="data_check_answer" quiet label="Remind me later" hidden={{ key: issue.key, subject_id: subjectId, answer: 'later' }} />
     </div>
   )
 }

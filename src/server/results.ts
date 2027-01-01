@@ -2,6 +2,7 @@ import 'server-only';
 import { cleanPicture } from './picture';
 import { createHash } from 'node:crypto';
 import { addressKey, checkUpload, isCrawler, storageKey } from '@almash/kit/security';
+import { amountText } from '@almash/kit/native-app/typing';
 import { storage } from '@/integrations/storage';
 import { deviceOf, PAGE_SLUG, SCAN_CODE, TOKEN, torontoDay, webAddress, type EndedPage, type PublicPage, type Results } from '@/features/results/model';
 import { env } from '@/lib/env';
@@ -105,7 +106,7 @@ export async function resultsDo(req: Request, who: Owner, act: string, p: Record
         await door(who.staff, 'staff_do', 'landing_move', { id: who.booking, to: 'back', note: String(p.note ?? '').slice(0, 500) }); return { ok: true, message: 'Sent back with your note.' };
       case 'outcome':
         if (!('token' in who)) break;
-        await rpc('outcome_set', { p_token: who.token, p: { jobs: String(p.jobs ?? '').slice(0, 8), value: String(p.value ?? '').slice(0, 14) } }); return { ok: true, message: 'Saved. Your return is worked out below.' };
+        await rpc('outcome_set', { p_token: who.token, p: { jobs: String(p.jobs ?? '').slice(0, 8), value: amountText(String(p.value ?? '').slice(0, 14)) } }); return { ok: true, message: 'Saved. Your return is worked out below.' };
     }
     return { ok: false, message: 'That action is not available.', status: 400 };
   } catch (e) { return said(e); }

@@ -36,7 +36,7 @@ export function StaffPlaces({ path }: RouteProps) {
                     fields={[{ name: 'area_id', label: 'Delivery area (empty: no run here yet)', kind: 'select', options: (meta.current?.areas ?? []).map((a) => ({ value: a.id, label: a.name })) }]} />
                   <StaffForm action="place_set" send="Save the figures" extra={{ slug: open.slug }} onDone={() => setBump((b) => b + 1)}
                     initial={{ population: open.population === null ? '' : String(open.population), lat: open.lat === null ? '' : String(open.lat), lng: open.lng === null ? '' : String(open.lng), facts_source: open.facts_source ?? '' }}
-                    fields={[{ name: 'population', label: 'Population', kind: 'number' }, { name: 'lat', label: 'Latitude', kind: 'number' }, { name: 'lng', label: 'Longitude', kind: 'number' }, { name: 'facts_source', label: 'Source, for example Statistics Canada, 2021 Census', max: 200 }]} />
+                    fields={[{ name: 'population', label: 'Population', kind: 'number' }, { name: 'lat', label: 'Latitude', kind: 'number' }, { name: 'lng', label: 'Longitude', kind: 'number', minus: true }, { name: 'facts_source', label: 'Source, for example Statistics Canada, 2021 Census', max: 200 }]} />
                 </>) : <P quiet>An Admin links delivery areas and records the figures.</P>}
             </Columns>) : null}
         </Sheet>

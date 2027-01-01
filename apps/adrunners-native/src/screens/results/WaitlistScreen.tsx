@@ -13,7 +13,7 @@ export const untilWords = (iso: string) => new Date(iso).toLocaleString('en-CA',
 /** /waitlist/[token]: opened from the waitlist email. Take the place, or give it to the next in line. */
 export function WaitlistScreen({ params }: RouteProps) {
   const token = params.token ?? '', m = useLoad(() => res.place(token), [token]), [ask, setAsk] = useState(false), [busy, setBusy] = useState(false), [said, setSaid] = useState<Said>(null), w = m.data;
-  if (!w) return <Page>{m.error ? <><Empty title={m.missing ? 'That page was not found' : 'Something went wrong'} body={m.error} /><Button title="Try again" onPress={m.load} /></> : <Loading />}</Page>;
+  if (!w) return <Page>{m.error ? <><Empty title={m.missing ? 'That page was not found' : 'Something went wrong'} body={m.error} /><Button title={m.missing ? 'Contact us' : 'Try again'} onPress={() => (m.missing ? go('/contact') : m.load())} /></> : <Loading />}</Page>;
   async function leave() {
     if (!ask) { setAsk(true); return; }
     setBusy(true); const r = await res.leave(token); setBusy(false);

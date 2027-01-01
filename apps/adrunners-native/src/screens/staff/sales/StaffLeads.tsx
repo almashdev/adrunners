@@ -7,7 +7,7 @@ import { StaffDetail } from '../StaffDetail';
 import { StaffGate } from '../StaffGate';
 import { StaffList } from '../StaffList';
 import { staffApi } from '../session';
-import { STATUS_WORD, when } from '../words';
+import { phoneShown, STATUS_WORD, when } from '../words';
 import { LEAD_KIND, queryOf } from './sales';
 import { salesApi } from './salesSession';
 import { ActButton, useRead } from './shared';
@@ -49,7 +49,7 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
   return (
     <StaffDetail title={l.name ?? 'Lead'} sub={l.business_name ?? undefined} status={l.status} onChanged={reload}
       sections={[
-        { title: 'Reach them', rows: [['Email', l.email], ['Phone', l.phone]] },
+        { title: 'Reach them', rows: [['Email', l.email], ['Phone', phoneShown(l.phone)]] },
         { title: 'The lead', rows: [['From', l.wants === 'deliver' ? 'Wants to deliver for us' : LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Next', nextLine(l)], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
       ]}
       actions={[

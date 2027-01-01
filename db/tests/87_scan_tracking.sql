@@ -51,6 +51,8 @@ update app.slot_booking set status = 'delivered' where id = (select id from bk);
 alter table app.slot_booking enable trigger user;
 insert into app.status_history (entity, entity_id, from_status, to_status, at) select 'slot_booking', id, 'printed', 'delivered', now() - interval '8 days' from bk;
 select test.throws('a word is not a number of jobs', $$select app.outcome_set((select public_token from bk), '{"jobs":"many","value":"400"}')$$, 'number of jobs');
+select app.outcome_set((select public_token from bk), '{"jobs":"3","value":"12,50"}');
+select test.eq('a comma before two digits is the point', (select job_value_cents from app.booking_outcome where booking_id = (select id from bk)), 1250::bigint);
 select app.outcome_set((select public_token from bk), '{"jobs":"3","value":"$1,400.50"}');
 select test.eq('jobs times their value', app.my_results((select public_token from bk)) -> 'results' ->> 'earned_cents', '420150');
 select test.eq('the next run is filled in with the same details', (select (x ->> 'area') || ' ' || (x ->> 'industry') || ' ' || (x ->> 'quantity') || ' ' || (x ->> 'email') from app.request_again((select public_token from bk)) x), 'oakville plumbing 2000 scan87@example.test');
