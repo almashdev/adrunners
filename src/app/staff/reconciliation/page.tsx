@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import type { BankReceiptData } from '@almash/kit/payments/BankReceipts'
+import type { BankData } from '@/features/staff/BankBox'
 import { Act } from '@/features/staff/Act'
 import { BankBox } from '@/features/staff/BankBox'
 import { Anyway, TransferFailed } from '@/features/staff/PutRight'
@@ -31,7 +31,7 @@ const sub = 'text-xs text-mid'
 export default async function Reconciliation() {
   const staff = await requireStaff('/staff/reconciliation')
   if (staff.role !== 'admin' && staff.role !== 'finance') redirect('/staff')
-  const [v, bank] = await Promise.all([door<View>(staff, 'staff_read', 'reconciliation'), door<BankReceiptData>(staff, 'staff_read', 'bank_receipts')])
+  const [v, bank] = await Promise.all([door<View>(staff, 'staff_read', 'reconciliation'), door<BankData>(staff, 'staff_read', 'bank_receipts')])
   const gap = v.distributors_owed.drops_cents - v.distributors_owed.books_cents
   const sum = (a: Array<{ owed_cents?: number }>) => a.reduce((s, x) => s + (x.owed_cents ?? 0), 0)
   return (

@@ -261,7 +261,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 > blurb: Match the bank lines to payments and payouts, and clear the exceptions.
 
 1. Copy the lines from the bank's statement and paste them into **Paste bank lines**, then press **Add the lines**. A line with one clear match is matched at once.
-2. **e-Transfers from the bank** lists each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it and press **Record**. Not ours? Open **Close it without recording** and say why. An owner can press **Record proven ones by itself**: then only those with a clear number, name and amount are recorded without a person, and the rest still wait here.
+2. **e-Transfers from the bank** lists each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it and press **Record**. Did somebody record it by hand already? Press **It is that payment**, so it is not recorded twice. Not ours? Open **Close it without recording** and say why. An owner can press **Record proven ones by itself**: then only those with a clear number, name and amount are recorded without a person, and the rest still wait here.
 3. For each open line, pick the payment, refund or payout and press **Match**. Money that is not ours gets **Not platform money** with a note. A card payout gets **Card deposit**.
 4. **Slots still owing** lists booked slots that are not paid in full.
 5. **Exceptions** lists overpaid slots, money kept on a cancellation, payments that name no slot, payouts not on the bank yet and anything the books missed. Work it down to "No exceptions".

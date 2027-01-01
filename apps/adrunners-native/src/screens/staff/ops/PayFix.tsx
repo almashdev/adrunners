@@ -25,7 +25,7 @@ export const TransferFailed = ({ extra, onDone }: { extra: Record<string, string
   <ActForm title="The e-Transfer did not work" action="etransfer_act" extra={{ ...extra, what: 'not_found' }} send="Tell the advertiser" onDone={onDone} fields={[{ name: 'reason', label: 'What went wrong (the advertiser reads this)', required: true, max: 300 }]} />);
 
 export interface BankData { by_itself: boolean; owner: boolean
-  waiting: Array<{ id: string; amount_cents: number; sender: string | null; memo: string | null; bank_reference: string | null; at: string; verified: boolean; why: string | null; item: string | null; number: string | null; url: string | null }>
+  waiting: Array<{ id: string; amount_cents: number; sender: string | null; memo: string | null; bank_reference: string | null; at: string; verified: boolean; why: string | null; item: string | null; number: string | null; url: string | null; hand?: Array<{ payment: string; number: string; on: string }> }>
   open: Array<{ item: string; number: string; name: string | null; owed_cents: number }>
   settled: Array<{ id: string; amount_cents: number; sender: string | null; status: string; how: string | null; note: string | null; extra_cents: number; at: string }> }
 
@@ -39,7 +39,8 @@ export function BankBox({ data, onDone }: { data: BankData; onDone: () => void }
         <View key={r.id} style={{ gap: space.xs, paddingVertical: space.xs }}>
           <Line sub={[when(r.at), r.memo ? `Message: ${r.memo}` : 'No message', r.bank_reference].filter(Boolean).join(', ')}>{`${dollarsCents(r.amount_cents)}${r.sender ? ` from ${r.sender}` : ''}`}</Line>
           {r.why ? <P quiet>{`${r.why}${r.verified ? '' : ' Check the bank account first.'}`}</P> : null}
-          <ActForm title={`Record ${dollarsCents(r.amount_cents)}`} action="bank_receipt_settle" extra={{ id: r.id, do: 'record' }} initial={{ item: r.item ?? '' }} send="Record it" onDone={onDone} fields={[{ name: 'item', label: 'What it pays', kind: 'select', required: true, options: open }]} />
+          <ActForm title={`Record ${dollarsCents(r.amount_cents)}`} action="bank_receipt_settle" extra={{ id: r.id, do: 'record' }} initial={{ item: r.item ?? '' }} send="Record it" onDone={onDone} fields={[{ name: 'item', label: 'What it pays', kind: 'select', required: true, options: open }, ...(r.hand?.length ? [ANYWAY] : [])]} />
+          {(r.hand ?? []).map((h) => <ActButton key={h.payment} label={`It is the payment on ${h.number} already`} name="bank_receipt_settle" p={{ id: r.id, do: 'link', payment: h.payment }} onDone={onDone} />)}
           {r.url ? <Button kind="quiet" title={`Open ${r.number}`} onPress={() => go(r.url!)} /> : null}
           <ActForm title="Close it without recording" action="bank_receipt_settle" extra={{ id: r.id, do: 'ignore' }} send="Close" onDone={onDone} fields={[{ name: 'note', label: 'Why', required: true, max: 500 }]} />
         </View>))}

@@ -219,6 +219,72 @@ select test.throws('a card payment is refunded, not put right', $$select pg_temp
 select test.throws('typed twice it is stopped while it is open elsewhere', $$select app._bank_hand_check('{"method":"etransfer"}', 'slot:x', pg_temp.num('m'), 45200)$$, 'from its bank email');
 select app._bank_hand_check('{"method":"etransfer","anyway":true}', 'slot:x', pg_temp.num('m'), 45200);
 
+-- ---- the GST/HST return (lines 103, 104 and 109): tax counts once after take back and pay again, a move and another amount
+create function pg_temp.tax(p_from date default (now() at time zone 'America/Toronto')::date, p_to date default (now() at time zone 'America/Toronto')::date) returns bigint[] language sql as $$ select array_agg((l ->> 'cents')::bigint order by l ->> 'line') from jsonb_array_elements(app.ledger_report(jsonb_build_object('view', 'tax', 'from', p_from, 'to', p_to)) -> 'lines') l where l ->> 'line' in ('103', '104', '109') $$;
+create temp table tx (v bigint[]);
+create function pg_temp.grew() returns text language plpgsql as $$ declare n bigint[]; o bigint[]; begin perform app.api_ledger_sweep('{}'); n := pg_temp.tax(); select v into o from tx; update tx set v = n; return (n[1] - o[1]) || ' ' || (n[2] - o[2]) || ' ' || (n[3] - o[3]); end $$;
+select app.api_ledger_sweep('{}'); insert into tx select pg_temp.tax();
+select pg_temp.mk('x1', 'Xena Moor'), pg_temp.mk('x2', 'Yuri Pell'), pg_temp.hand('x1', '452');
+select test.eq('paid: tax collected', pg_temp.grew(), '5200 0 5200');
+select pg_temp.fix(pg_temp.pay('x1'), 'take_back');
+select test.eq('taken back: an adjustment', pg_temp.grew(), '0 -5200 -5200');
+select pg_temp.hand('x1', '452');
+select test.eq('paid again: once in all', pg_temp.grew(), '5200 0 5200');
+select pg_temp.fix(pg_temp.pay('x1'), 'move', jsonb_build_object('to', pg_temp.num('x2')));
+select test.eq('moved: no net change', pg_temp.grew(), '5200 -5200 0');
+select pg_temp.fix(pg_temp.pay('x2'), 'amount', '{"amount":"226"}');
+select test.eq('half the amount: half the tax', pg_temp.grew(), '2600 -5200 -2600');
+insert into app.ledger_period (month, closed_at) values (date_trunc('month', now() at time zone 'America/Toronto')::date, now()) on conflict (month) do update set closed_at = now();
+create temp table cl as select pg_temp.pay('x2') as pay;
+select pg_temp.fix(pay, 'take_back') from cl;
+select test.eq('this month is closed: it goes in the next open one', (select j.posted_on || ' ' || (select sum(l.debit_cents) from app.journal_line l where l.journal_id = j.id and l.account_code = '2100') from app.journal j, cl where j.source_key = 'payback:' || cl.pay), (date_trunc('month', now() at time zone 'America/Toronto') + interval '1 month')::date || ' 2600');
+update app.ledger_period set closed_at = null where month = date_trunc('month', now() at time zone 'America/Toronto')::date;
+
+-- ---- booked by staff with only a part on record: nothing is made up, and no refund is asked
+create function pg_temp.part(p_key text, p_name text) returns uuid language plpgsql as $$ begin
+  perform pg_temp.mk(p_key, p_name), pg_temp.hand(p_key, '100'); perform pg_temp.d('em_adm', 'booking_move', jsonb_build_object('id', test.id('em:' || p_key), 'to', 'booked')); return pg_temp.pay(p_key); end $$;
+create function pg_temp.asked(p_key text) returns bigint language sql as $$ select count(*) from app.refund_ask where booking_id = test.id('em:' || p_key) $$;
+create temp table pt as select pg_temp.part('k1', 'Kit Lowe') as k1, pg_temp.part('k2', 'Lou Mars') as k2, pg_temp.part('k3', 'Mia Nash') as k3; select pg_temp.mk('k4', 'Ned Ochs');
+select test.eq('the state is the one meant', (select pg_temp.st('k1') || ' ' || coalesce((pg_temp.b('k1')).settled_cents::text, 'null')), 'booked/35200/false null');
+select pg_temp.fix(k1, 'amount', '{"amount":"150"}'), pg_temp.fix(k2, 'take_back'), pg_temp.fix(k3, 'move', jsonb_build_object('to', pg_temp.num('k4'))) from pt;
+select test.eq('another amount', pg_temp.st('k1') || ' ' || app.booking_net_cents(test.id('em:k1')) || ' ' || pg_temp.asked('k1'), 'booked/30200/false 15000 0');
+select test.eq('taken back', pg_temp.st('k2') || ' ' || app.booking_net_cents(test.id('em:k2')) || ' ' || pg_temp.asked('k2'), 'booked/45200/false 0 0');
+select test.eq('moved', pg_temp.st('k3') || ' ' || pg_temp.st('k4') || ' ' || pg_temp.asked('k3') || pg_temp.asked('k4'), 'booked/45200/false quoted/35200/false 00');
+select test.eq('a person decides about the two slots with no money on them', pg_temp.todo('taken_back_hold', 'k1') || '/' || pg_temp.todo('taken_back_hold', 'k2') || '/' || pg_temp.todo('taken_back_hold', 'k3'), '0/1/1');
+select test.ok('the advertiser reads what is open and is not asked to pay before staff say so', (select v ->> 'balance_cents' = '45200' and v ->> 'can_pay' is null from (select pg_temp.var('k2', 'advertiser_payment_corrected') as v) z) and app.booking_due_cents(test.id('em:k2')) = 0);
+
+-- ---- correcting one payment leaves another "I sent it" alone
+create function pg_temp.sent(p_key text, p_cents integer) returns void language sql as $$ insert into app.etransfer_report (booking_id, reference, amount_cents) values (test.id('em:' || p_key), pg_temp.num(p_key), p_cents) $$;
+create function pg_temp.rep(p_key text) returns text language sql as $$ select string_agg(amount_cents || ' ' || status || ' ' || coalesce((select captured_cents || ' ' || status from app.payment y where y.id = e.payment_id), 'none'), ', ' order by created_at, amount_cents) from app.etransfer_report e where booking_id = test.id('em:' || p_key) $$;
+select pg_temp.mk('r1', 'Rhea Stone'), pg_temp.mk('r2', 'Sol Tate'), pg_temp.mk('r3', 'Tia Upton'), pg_temp.mk('r4', 'Uma Voss');
+select pg_temp.sent('r1', 10000); select pg_temp.hand('r1', '100'); select pg_temp.sent('r1', 30000);
+select pg_temp.fix(pg_temp.pay('r1'), 'amount', '{"amount":"120"}');
+select test.eq('another amount: its own report follows, the other still waits', pg_temp.rep('r1'), '10000 confirmed 12000 succeeded, 30000 waiting none');
+select pg_temp.sent('r2', 20000); select pg_temp.hand('r3', '150');
+select pg_temp.fix(pg_temp.pay('r3'), 'move', jsonb_build_object('to', pg_temp.num('r2')));
+select test.eq('moved here with another amount: it still waits', pg_temp.rep('r2'), '20000 waiting none');
+select pg_temp.hand('r3', '200');
+select pg_temp.fix(pg_temp.pay('r3'), 'move', jsonb_build_object('to', pg_temp.num('r2')));
+select test.eq('moved here with the same amount: that is the one', pg_temp.rep('r2'), '20000 confirmed 20000 succeeded');
+select pg_temp.sent('r4', 45200); select pg_temp.hand('r4', '452');
+select test.eq('a new payment still answers it', pg_temp.rep('r4'), '45200 confirmed 45200 succeeded');
+
+-- ---- a bank email for money that a person wrote down
+select pg_temp.mk('h1', 'Hugo Wynn'), pg_temp.hand('h1', '200'), pg_temp.take('h-1', 20000, 'Hugo Wynn', pg_temp.num('h1'));
+create temp table hp as select pg_temp.pay('h1') as pay;
+select test.throws('recording it is stopped', $$select pg_temp.settle('h-1', 'slot:' || test.id('em:h1'))$$, 'recorded by hand on');
+select test.eq('the page offers the payment that is there', (select w -> 'hand' -> 0 ->> 'payment' || ' ' || (w -> 'hand' -> 0 ->> 'number') from jsonb_array_elements(pg_temp.d('em_fin', 'bank_receipts', '{}', 'staff_read') -> 'waiting') w where w ->> 'sender' = 'Hugo Wynn'), (select pay || ' ' || pg_temp.num('h1') from hp));
+select test.throws('not any payment', $$select pg_temp.d('em_fin', 'bank_receipt_settle', jsonb_build_object('id', (select id from app.bank_receipt where ref = 'h-1'), 'do', 'link', 'payment', pg_temp.pay('a')))$$, 'cannot be this e-Transfer');
+select pg_temp.d('em_fin', 'bank_receipt_settle', jsonb_build_object('id', (select id from app.bank_receipt where ref = 'h-1'), 'do', 'link', 'payment', (select pay from hp)));
+select test.eq('linked: one payment, and the email is settled', pg_temp.st('h1') || ' ' || (select status || ' ' || (payment_ref = (select pay::text from hp)) from app.bank_receipt where ref = 'h-1'), 'quoted/25200/false recorded true');
+select pg_temp.mk('h2', 'Iris Yates'), pg_temp.hand('h2', '200'), pg_temp.take('h-2', 20000, 'Iris Yates', pg_temp.num('h2'));
+select pg_temp.d('em_fin', 'bank_receipt_settle', jsonb_build_object('id', (select id from app.bank_receipt where ref = 'h-2'), 'do', 'record', 'item', 'slot:' || test.id('em:h2'), 'anyway', 'on'));
+select test.eq('ticked, it is another payment', pg_temp.st('h2'), 'quoted/5200/false');
+
+-- ---- 200 stuck ones with a To do never hide the next, and the fast read says what the slow one does
+select test.ok('the watch leaves out what has a To do before it counts to 200', pg_get_functiondef('app._part_paid_watch()'::regprocedure) ~ 'not exists[^;]*order by[^;]*limit 200');
+select test.eq('what the bank match reads is app.booking_balance for every slot', (select count(*) from (select 'slot:' || id as item, app.booking_balance(id) as cents from app.slot_booking where status <> 'cancelled' and quote_cents > 0 and app.booking_balance(id) > 0) a full join (select item, owed_cents from app._bank_owed() where item like 'slot:%') b using (item) where a.cents is distinct from b.owed_cents), 0::bigint);
+
 -- ---- who may call what
 select test.ok('the server calls four of these, a browser none', (select count(*) filter (where has_function_privilege('service_role', p.oid, 'execute')) = 4 and not bool_or(has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))
   from pg_proc p where p.pronamespace = 'app'::regnamespace and (p.proname like '\_bank\_%' or p.proname like 'bank\_receipt\_%' or p.proname in ('payment_fix', '_etransfer_no', '_taken_back', '_was_fixed', '_money_word', '_part_paid_watch'))));

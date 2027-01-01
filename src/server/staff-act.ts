@@ -113,7 +113,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   bank_line_act: { call: 'staff_do', fields: ['id', 'what', 'pick', 'note'] },
   etransfer_act: { call: 'staff_do', fields: ['id', 'booking', 'what', 'amount', 'note', 'reason', 'anyway'] },
   // the bank's e-Transfer emails, and a payment put right (0184)
-  bank_receipt_settle: { call: 'staff_do', fields: ['id', 'do', 'item', 'note'] },
+  bank_receipt_settle: { call: 'staff_do', fields: ['id', 'do', 'item', 'note', 'payment', 'anyway'] },
   bank_receipt_switch: { call: 'staff_do', fields: ['on'] },
   payment_fix: { call: 'staff_do', fields: ['payment_id', 'do', 'amount', 'to', 'reason'] }
 };

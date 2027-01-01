@@ -10,7 +10,11 @@
 - A slot with a payment taken back owes again everywhere: request page, account, pay list, bank match, reminders (counted from that day), run check, exports. `app._money_word` gives the lists one word: Part paid or Waiting for payment.
 - Its place on the run stays. A To do asks Finance to collect the money or cancel the slot. A part-paid quote that can no longer be booked opens a To do too.
 - A referral fee follows the payment: not earned while the slot owes, taken off the next payout when it was paid out, and given once when the slot is paid again. Shares of a tip that is taken back are not owed any more. What a distributor earns is for doors delivered and does not change.
-- The books turn the old entry round in the open month. Only a payment that stands is posted, so HST counts once.
+- The books turn the old entry round in the open month, or the next open one, as its own kind `payment_back`. The GST/HST return counts it on line 104, so HST counts once.
+- A slot staff booked with a part on record keeps that: after a correction what is paid is what is on record, and the rest is asked for only when staff say so.
+- Correcting one payment leaves another "I sent it" waiting. A move answers the one on the new slot only when the amount is the same.
+- A bank email for money that somebody typed already is linked to that payment, or recorded only after "Record it anyway".
+- The open amounts are read in one query and the words of an advertiser only for those who wrote: with 2,000 open slots one email takes under 0.1 seconds (it took 7 to 13).
 
 **Who.** Finance and Admin, within the limit of their role, with the second sign-in step. Sales and Operations read the word in their lists. Agents never touch money.
 

@@ -83,6 +83,8 @@ language plpgsql set search_path = app, pg_temp as $$ begin raise exception 'Thi
 -- What was written with the customer of one item between two moments: mine is true when WE wrote it. Facts to weigh, never proof by itself.
 create function app._bank_words(p_item text, p_from timestamptz, p_to timestamptz) returns table (at timestamptz, mine boolean, body text)
 language sql stable set search_path = app, pg_temp as $$ select null::timestamptz, null::boolean, null::text where false $$;
+-- the items whose customer wrote to us between two moments
+create function app._bank_wrote(p_from timestamptz, p_to timestamptz) returns setof text language sql stable set search_path = app, pg_temp as $$ select null::text where false $$;
 create function app._bank_todo(p_ref text, p_title text, p_detail text) returns void
 language sql set search_path = app, pg_temp as $$
   insert into app.todo (title, priority, source) select p_title || ' ' || p_detail, 1, 'bank_receipt:' || p_ref
@@ -130,31 +132,37 @@ language sql stable set search_path = app, pg_temp as $$
 -- timing: they wrote at all around then, which proves nothing and is only shown).
 create function app._bank_candidates(r app.bank_receipt) returns table (item text, number text, url text, names text[], owed_cents bigint, by_number boolean, name_full boolean, name_part boolean, quoted boolean, said boolean, timing boolean, fits boolean, over bigint, signs int, why text)
 language sql stable set search_path = app, pg_temp as $$
-  with o as (
-    select x.*, coalesce(regexp_replace(upper(x.number), '[^A-Z0-9]', '', 'g') = any (app._bank_numbers(r.memo)), false) as num, exists (select 1 from unnest(x.names) n where app._bank_name(n) = app._bank_name(r.sender_name)) or r.amount_cents = x.owed_cents and app._bank_payer(r, x.names) as nf,
-      exists (select 1 from unnest(x.names) n, regexp_split_to_table(regexp_replace(lower(n), '[^a-z]+', ' ', 'g'), ' ') w where length(w) >= 3 and w not in ('inc', 'ltd', 'corp', 'limited', 'company', 'group', 'services', 'the', 'and') and w = any (regexp_split_to_array(regexp_replace(lower(coalesce(r.sender_name, '')), '[^a-z]+', ' ', 'g'), ' '))) as np,
-      r.amount_cents = x.owed_cents or coalesce(r.amount_cents = any (x.parts) and r.amount_cents <= x.owed_cents, false) as ex
-      from app._bank_owed() x where x.owed_cents > 0),
+  with s as materialized (select app._bank_numbers(r.memo) as nums, app._bank_name(r.sender_name) as full_name, regexp_split_to_array(regexp_replace(lower(coalesce(r.sender_name, '')), '[^a-z]+', ' ', 'g'), ' ') as words,
+      array(select app._bank_wrote(r.sent_at - interval '72 hours', r.sent_at + interval '2 hours')) as wrote),
+  o as (
+    select x.*, coalesce(regexp_replace(upper(x.number), '[^A-Z0-9]', '', 'g') = any (s.nums), false) as num, exists (select 1 from unnest(x.names) n where app._bank_name(n) = s.full_name) or r.amount_cents = x.owed_cents and app._bank_payer(r, x.names) as nf,
+      exists (select 1 from unnest(x.names) n, regexp_split_to_table(regexp_replace(lower(n), '[^a-z]+', ' ', 'g'), ' ') w where length(w) >= 3 and w not in ('inc', 'ltd', 'corp', 'limited', 'company', 'group', 'services', 'the', 'and') and w = any (s.words)) as np,
+      r.amount_cents = x.owed_cents or coalesce(r.amount_cents = any (x.parts) and r.amount_cents <= x.owed_cents, false) as ex,
+      x.item = any (s.wrote) as wrote
+      from s cross join app._bank_owed() x where x.owed_cents > 0),
   k as (
     select o.*, (r.amount_cents - o.owed_cents) as ov, w.quoted as q, w.said as sd, w.timing as t from o
       cross join lateral (select coalesce(bool_or(hit), false) as quoted, coalesce(bool_or(hit and z.at between r.sent_at - interval '24 hours' and r.sent_at + interval '2 hours'), false) as said, coalesce(bool_or(z.at between r.sent_at - interval '24 hours' and r.sent_at + interval '2 hours'), false) as timing
         from (select a.at, a.body ~* replace('(\$ ?AMT|(sent|send|sending|pay|paid|payment|transfer|transferred|transfered) [^0-9.]{0,30}AMT|(^|[^0-9.,])AMT ?(\$|dollars|bucks|cad))($|[^0-9.,]|[.,]($|[^0-9]))', 'AMT', regexp_replace((r.amount_cents / 100)::text, '(\d)(\d{3})$', '\1,?\2') || case when r.amount_cents % 100 = 0 then '(\.00)?' else '\.' || lpad((r.amount_cents % 100)::text, 2, '0') end) as hit
-                from app._bank_words(o.item, r.sent_at - interval '72 hours', r.sent_at + interval '2 hours') a where not a.mine) z) w
+                from app._bank_words(o.item, r.sent_at - interval '72 hours', r.sent_at + interval '2 hours') a where o.wrote and not a.mine) z) w
      where o.num or o.nf or o.np or o.ex or w.quoted)
   select k.item, k.number, k.url, k.names, k.owed_cents, k.num, k.nf, k.np, k.q, k.sd, k.t, k.ex or k.ov between 1 and 100, greatest(k.ov, 0), k.np::int + k.q::int + k.ex::int,
     concat_ws(', ', case when k.num then 'its number is in the message' end, case when k.nf then 'the sender is known as this customer' when k.np then 'the sender shares a name with this customer' end,
       case when k.ex then 'the amount is what is owed' when k.ov between 1 and 100 then 'the amount is $' || to_char(k.ov / 100.0, 'FM0.00') || ' over what is owed' when k.ov > 0 then 'the amount is more than is owed' else 'the amount is less than is owed' end,
       case when k.q then 'the customer wrote this amount to us' when k.t then 'the customer wrote to us around that time' end) from k $$;
 
+-- every candidate of one email, read once for all the questions about it
+create function app._bank_all(r app.bank_receipt) returns jsonb
+language sql stable set search_path = app, pg_temp as $$ select coalesce(jsonb_agg(to_jsonb(k)), '[]') from app._bank_candidates(r) k $$;
 -- the sender is somebody else we know: the customer of another open amount that this fits
-create function app._bank_someone_else(r app.bank_receipt, p_item text, p_names text[]) returns text
+create function app._bank_someone_else(p_all jsonb, p_item text, p_names text[]) returns text
 language sql stable set search_path = app, pg_temp as $$
-  select coalesce(k.number, 'another order') from app._bank_candidates(r) k where k.item <> p_item and k.name_full and k.fits and not coalesce(k.names && p_names, false) order by k.over limit 1 $$;
+  select coalesce(k.number, 'another order') from jsonb_to_recordset(p_all) as k(item text, number text, url text, names text[], owed_cents bigint, by_number boolean, name_full boolean, fits boolean, over bigint) where k.item <> p_item and k.name_full and k.fits and not coalesce(k.names && p_names, false) order by k.over limit 1 $$;
 
 -- What fits this receipt: {do: record | already | ask, item, number, url, payment_ref, why}. Changes nothing.
 create function app._bank_judge(r app.bank_receipt) returns jsonb
 language plpgsql stable set search_path = app, pg_temp as $$
-declare v_nums text[] := app._bank_numbers(r.memo); v_day date := (r.sent_at at time zone 'America/Toronto')::date; v_n int; v record; o record; v_fit jsonb; v_who text;
+declare v_nums text[] := app._bank_numbers(r.memo); v_day date := (r.sent_at at time zone 'America/Toronto')::date; v_n int; v record; o record; v_fit jsonb; v_who text; v_all jsonb;
 begin
   -- a person recorded it before the email was read
   if r.bank_reference is not null then
@@ -167,12 +175,13 @@ begin
     end if;
   end if;
   if cardinality(v_nums) > 1 then return jsonb_build_object('do', 'ask', 'why', 'The message names more than one number.'); end if;
+  v_all := app._bank_all(r);
   if cardinality(v_nums) = 1 then
-    select count(*) over () as n, x.* into o from app._bank_owed() x where regexp_replace(upper(x.number), '[^A-Z0-9]', '', 'g') = v_nums[1] and x.owed_cents > 0 limit 1;
+    select count(*) over () as n, k.* into o from jsonb_to_recordset(v_all) as k(item text, number text, url text, names text[], owed_cents bigint, by_number boolean, name_full boolean, fits boolean, over bigint) where k.by_number limit 1;
   else
     -- an exact amount wins over one that is up to $1 below what was sent
-    select count(*) over () as n, k.* into o from app._bank_candidates(r) k where k.name_full and k.fits
-       and (k.over = 0 or not exists (select 1 from app._bank_candidates(r) e where e.name_full and e.fits and e.over = 0)) limit 1;
+    select count(*) over () as n, k.* into o from jsonb_to_recordset(v_all) as k(item text, number text, url text, names text[], owed_cents bigint, by_number boolean, name_full boolean, fits boolean, over bigint) where k.name_full and k.fits
+       and (k.over = 0 or not exists (select 1 from jsonb_to_recordset(v_all) as e(name_full boolean, fits boolean, over bigint) where e.name_full and e.fits and e.over = 0)) limit 1;
   end if;
   if o.item is not null and o.n = 1 then v_fit := jsonb_build_object('item', o.item, 'number', o.number, 'url', o.url); end if;
   -- Recorded by hand, not tied to an email yet. It is this payment for certain only when it has no reference of its own, was
@@ -196,8 +205,8 @@ begin
   end if;
   v_who := app._bank_typed(r, o.number, o.names);
   if v_who is not null then return v_fit || jsonb_build_object('do', 'ask', 'why', v_who || ' was written down by hand around that day, with no bank email of its own. It may be this payment.'); end if;
-  if cardinality(v_nums) = 1 and not coalesce((select k.name_full from app._bank_candidates(r) k where k.item = o.item), false) then
-    v_who := app._bank_someone_else(r, o.item, o.names);
+  if cardinality(v_nums) = 1 and not coalesce(o.name_full, false) then
+    v_who := app._bank_someone_else(v_all, o.item, o.names);
     if v_who is not null then return v_fit || jsonb_build_object('do', 'ask', 'why', 'The sender is the customer of ' || v_who || ', which this amount fits too.'); end if;
   end if;
   return v_fit || jsonb_build_object('do', 'record');
@@ -292,7 +301,7 @@ begin
   elsif not k.fits and not k.by_number and not k.said then raise exception 'It is not the amount owed, and the customer did not write that they send this much.' using errcode = 'P0001';
   end if;
   if not k.name_full then
-    v := app._bank_someone_else(r, k.item, k.names);
+    v := app._bank_someone_else(app._bank_all(r), k.item, k.names);
     if v is not null then raise exception 'The sender is the customer of %.', v using errcode = 'P0001'; end if;
   end if;
   select coalesce(x.number, 'Another order') into v from app._bank_candidates(r) x where x.item <> k.item and x.over <= 100 and (x.by_number, x.name_full, x.signs) >= (k.by_number, k.name_full, k.signs) limit 1;
@@ -400,10 +409,10 @@ create function app._bank_may(p_staff uuid) returns boolean
 language sql stable set search_path = app, pg_temp as $$
   select exists (select 1 from app.staff s where s.id = p_staff and s.active and (s.owner or exists (select 1 from app.manual_payment_limit l where l.role = s.role))) and not app._agent_is(p_staff) $$;
 
--- A person settles one. p: id, do = record (item) or ignore (note).
+-- A person settles one. p: id, do = record (item, anyway), link (payment: one that is recorded already) or ignore (note).
 create function app.bank_receipt_settle(p jsonb, p_staff uuid) returns jsonb
 language plpgsql security definer set search_path = app, pg_temp as $$
-declare r app.bank_receipt; o record; v_pay text; v_note text := nullif(left(btrim(p ->> 'note'), 500), '');
+declare r app.bank_receipt; o record; h record; v_item text := p ->> 'item'; v_pay text; v_note text := nullif(left(btrim(p ->> 'note'), 500), '');
 begin
   if not app._bank_may(p_staff) then raise exception 'You do not have access.' using errcode = '42501'; end if;
   perform pg_advisory_xact_lock(hashtext('app.bank_receipt'));
@@ -414,13 +423,21 @@ begin
     select x.* into o from app._bank_owed() x where x.item = p ->> 'item' limit 1;
     if o.item is null then raise exception 'Choose an amount that is still owed.' using errcode = '22023'; end if;
     if r.amount_cents > o.owed_cents + 100 then raise exception 'It is more than what is owed. Record it on its own page, then close this one with a note.' using errcode = '22023'; end if;
+    select x.* into h from app._bank_hand(r) x order by x.paid_on desc limit 1;
+    if h.payment_ref is not null and coalesce(p ->> 'anyway', '') not in ('true', 'on') then
+      raise exception '% is on % already, recorded by hand on %. Say that this email is that payment, or choose "Record it anyway" when it is another one.', app.money_text(r.amount_cents), h.number, to_char(h.paid_on, 'FMMonth FMDD') using errcode = '22023'; end if;
     v_pay := app._bank_write(r, o.item, 'by a person', v_note, p_staff);
+  elsif p ->> 'do' = 'link' then
+    select x.* into h from app._bank_hand(r) x where x.payment_ref = p ->> 'payment';
+    if h.payment_ref is null then raise exception 'That payment cannot be this e-Transfer any more. Reload the page.' using errcode = '22023'; end if;
+    v_pay := h.payment_ref; v_item := h.item;
+    update app.bank_receipt set status = 'recorded', item = h.item, payment_ref = v_pay, how = 'recorded before', note = v_note, settled_by = p_staff, settled_at = now() where id = r.id;
   elsif p ->> 'do' = 'ignore' then
     if coalesce(length(v_note), 0) < 3 then raise exception 'Write why it is closed.' using errcode = '22023'; end if;
     update app.bank_receipt set status = 'ignored', how = 'by a person', note = v_note, settled_by = p_staff, settled_at = now() where id = r.id;
   else raise exception 'Choose what to do.' using errcode = '22023';
   end if;
-  insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'bank_receipt.' || (p ->> 'do'), r.id::text, jsonb_build_object('item', p ->> 'item', 'payment', v_pay, 'amount_cents', r.amount_cents));
+  insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'bank_receipt.' || (p ->> 'do'), r.id::text, jsonb_build_object('item', v_item, 'payment', v_pay, 'amount_cents', r.amount_cents));
   perform app._bank_todo_close(r.id::text);
   perform app._bank_unproven_close();
   return jsonb_build_object('ok', true);
@@ -440,7 +457,8 @@ begin
   if not app._bank_may(p_staff) then raise exception 'You do not have access.' using errcode = '42501'; end if;
   return jsonb_build_object('by_itself', (select by_itself from app.bank_receipt_setting), 'owner', (select owner from app.staff where id = p_staff),
     'waiting', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'amount_cents', r.amount_cents, 'sender', r.sender_name, 'memo', r.memo, 'bank_reference', r.bank_reference, 'at', r.sent_at,
-        'verified', r.verified, 'deposited', r.deposited, 'why', coalesce(nullif(concat_ws(' ', j ->> 'why', app._bank_missing(r), r.ai_said), ''), r.note), 'item', j ->> 'item', 'number', j ->> 'number', 'url', j ->> 'url') order by r.verified desc, r.received_at desc), '[]')
+        'verified', r.verified, 'deposited', r.deposited, 'why', coalesce(nullif(concat_ws(' ', j ->> 'why', app._bank_missing(r), r.ai_said), ''), r.note), 'item', j ->> 'item', 'number', j ->> 'number', 'url', j ->> 'url',
+        'hand', (select coalesce(jsonb_agg(jsonb_build_object('payment', h.payment_ref, 'number', h.number, 'on', h.paid_on) order by h.paid_on desc), '[]') from app._bank_hand(r::app.bank_receipt) h)) order by r.verified desc, r.received_at desc), '[]')
       from (select * from app.bank_receipt where status = 'new' order by verified desc, received_at desc limit 100) r cross join lateral app._bank_judge(r::app.bank_receipt) j),
     'open', (select coalesce(jsonb_agg(jsonb_build_object('item', x.item, 'number', x.number, 'name', x.names[1], 'owed_cents', x.owed_cents) order by x.number), '[]') from (select * from app._bank_owed() limit 500) x),
     'settled', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'amount_cents', r.amount_cents, 'sender', r.sender_name, 'item', r.item, 'status', r.status, 'how', r.how, 'note', r.note, 'extra_cents', r.extra_cents, 'at', r.settled_at) order by r.settled_at desc), '[]')
@@ -498,10 +516,15 @@ language sql stable set search_path = app, pg_temp as $$
     when case when p_staff and b.paid_at is null then app.booking_balance(b.id) else app.booking_due_cents(b.id) end <= 0 then null
     when app.booking_net_cents(b.id) > 0 then 'Part paid' else 'Waiting for payment' end $$;
 
+-- Read in one go: the amounts of app.booking_balance for every slot together, not one by one (2,000 open slots took half a second a read).
 create or replace function app._bank_owed() returns table (item text, number text, names text[], owed_cents bigint, parts bigint[], url text)
 language sql stable set search_path = app, pg_temp as $$
+  with y as materialized (select reference, sum(captured_cents) filter (where status = 'succeeded') as paid, sum(refunded_cents) as back from app.payment where kind in ('charge', 'manual') group by reference),
+  c as materialized (select booking_id, sum(amount_cents) as cents from app.refund_ask where price_credit and status in ('approved', 'done') group by booking_id)
   select 'slot:' || x.id, x.number, array_remove(array[a.contact_name, a.business_name], null), x.cents, null::bigint[], '/staff/bookings/' || x.id || '?tab=money'
-    from (select b.id, b.number, b.advertiser_id, app.booking_balance(b.id) as cents from app.slot_booking b where b.status <> 'cancelled' and b.quote_cents > 0) x
+    from (select b.id, b.number, b.advertiser_id, (b.quote_cents + coalesce(b.tax_cents, 0) - case when b.settled_cents is not null then b.settled_cents - coalesce(c.cents, 0)
+              else coalesce(y.paid, 0) - case when b.paid_at is null and b.status in ('requested', 'quoted') then coalesce(y.back, 0) else 0 end end)::bigint as cents
+            from app.slot_booking b left join y on y.reference = b.number left join c on c.booking_id = b.id where b.status <> 'cancelled' and b.quote_cents > 0) x
     join app.advertiser a on a.id = x.advertiser_id where x.cents > 0
   union all
   select 'tip:' || t.id, t.reference, array_remove(array[a.contact_name, a.business_name], null), t.amount_cents, null, '/staff/bookings/' || b.id || '?tab=money'
@@ -615,7 +638,12 @@ select pg_temp.patch_fn('app.tip_sync(uuid)'::regprocedure, $old$  if v_paid = 0
   if v_paid = 0 then return; end if;$new$);
 
 -- "I sent it" is answered by any e-Transfer that is recorded on the same number, also when the amount is another one
-select pg_temp.patch_fn('app.etransfer_settle()'::regprocedure, $old$(amount_cents = new.captured_cents and new.method in ('etransfer', 'bank'))$old$, $new$new.method = 'etransfer' or (amount_cents = new.captured_cents and new.method = 'bank')$new$);
+-- While a payment is put right its own report follows it (app.payment_fix). One that still waits is about other money, unless a move brings exactly its amount.
+select pg_temp.patch_fn('app.etransfer_settle()'::regprocedure, $old$begin
+  update$old$, $new$begin
+  if current_setting('app.payment_fix', true) = 'own' then return null; end if;
+  update$new$);
+select pg_temp.patch_fn('app.etransfer_settle()'::regprocedure, $old$(amount_cents = new.captured_cents and new.method in ('etransfer', 'bank'))$old$, $new$new.method = 'etransfer' and coalesce(current_setting('app.payment_fix', true), '') = '' or (amount_cents = new.captured_cents and (new.method = 'bank' or current_setting('app.payment_fix', true) = 'move' and new.method = 'etransfer'))$new$);
 select pg_temp.patch_fn('app.etransfer_found(uuid, uuid, text)'::regprocedure, $old$jsonb_build_object('id', r.booking_id, 'method', 'etransfer',$old$, $new$jsonb_build_object('id', r.booking_id, 'method', 'etransfer', 'anyway', current_setting('app.anyway', true) = '1',$new$);
 select pg_temp.patch_fn('app.etransfer_public(text)'::regprocedure, $old$'at', created_at)$old$, $new$'at', created_at, 'told', told)$new$);
 
@@ -728,15 +756,17 @@ begin
     v_same := tb.advertiser_id = b.advertiser_id;
   end if;
 
+  perform set_config('app.payment_fix', case when v_do = 'move' and not exists (select 1 from app.etransfer_report where payment_id = y.id) then 'move' else 'own' end, true);
   -- a receipt that did not go out yet says something that is not true any more
   update app.notice set state = 'done' where state = 'queued' and audience = 'advertiser' and booking_id = b.id and (dedupe = 'manual:' || y.id or dedupe = 'paid:' || b.id and b.payment_id = y.id);
   insert into app.payment_fix (staff_id, payment_id, booking_id, to_booking_id, kind, amount_cents, new_amount_cents, reason) values (p_staff, y.id, b.id, tb.id, v_do, y.amount_cents, v_new, v_reason);
   -- What is paid on the slot, before the payment itself changes: everything that follows the payment reads the end result, so a fee that stays earned is not undone in between.
   if t.id is null then
     if b.status in ('booked', 'artwork_ok', 'printed', 'delivered') then
-      update app.slot_booking set settled_cents = coalesce(settled_cents, v_total) - y.amount_cents + coalesce(v_new, 0), payment_id = case when payment_id = y.id then null else payment_id end where id = b.id;
+      -- booked by staff and never paid in full here: what is paid is what is on record, and the rest is asked for only when staff say so. Nothing to write down.
+      update app.slot_booking set settled_cents = case when settled_cents is null and paid_at is null then null else coalesce(settled_cents, v_total) - y.amount_cents + coalesce(v_new, 0) end, payment_id = case when payment_id = y.id then null else payment_id end where id = b.id;
       -- the days to pay, and the reminders, count from today
-      update app.slot_booking set balance_due_on = (now() at time zone 'America/Toronto')::date + app.setting_int('balance_chase_days', 7), balance_chased_at = now() where id = b.id and app.booking_balance(b.id) > 0;
+      update app.slot_booking set balance_due_on = (now() at time zone 'America/Toronto')::date + app.setting_int('balance_chase_days', 7), balance_chased_at = now() where id = b.id and app.booking_due_cents(b.id) > 0;
       if v_new is not null then
         insert into app.payment (reference, party_id, kind, method, status, amount_cents, captured_cents, currency, note, recorded_by, created_at)
         values (b.number, y.party_id, 'manual', y.method, 'succeeded', v_new, v_new, y.currency, left('Put right, it said ' || app.money_text(y.amount_cents) || ': ' || v_reason || coalesce('. ' || y.note, ''), 500), p_staff, y.created_at) returning * into n;
@@ -763,10 +793,12 @@ begin
   end if;
   if n.id is not null then update app.payment_fix set new_payment_id = n.id where payment_id = y.id; end if;
 
-  -- the books: what was posted is turned round today, in the open month
+  perform set_config('app.payment_fix', '', true);
+
+  -- the books: what was posted is turned round today, in the next open month when this one is closed. Its own kind: the GST/HST return counts it, and leaves out what a person types (manual, reversal)
   select * into l from app.journal where source_key = 'pay:' || y.id;
   if l.id is not null then
-    perform app.ledger_post('payback:' || y.id, 'reversal', (now() at time zone 'America/Toronto')::date, l.ref, left('Payment put right on ' || y.reference || ': ' || v_reason, 300),
+    perform app.ledger_post('payback:' || y.id, 'payment_back', (now() at time zone 'America/Toronto')::date, l.ref, left('Payment put right on ' || y.reference || ': ' || v_reason, 300),
       (select jsonb_agg(jsonb_build_object('a', x.account_code, 'party', x.party_id, 'cents', x.credit_cents - x.debit_cents)) from app.journal_line x where x.journal_id = l.id), p_staff);
   end if;
   -- the bank email goes with the money, and so does who is known to pay for whom. Taken back, it stays closed: a person records it where it belongs
@@ -789,7 +821,7 @@ begin
   end if;
 
   select * into b from app.slot_booking where id = b.id;
-  v_left := case when t.id is null and b.status <> 'cancelled' then app.booking_due_cents(b.id) else 0 end;
+  v_left := case when t.id is null and b.status <> 'cancelled' then app.booking_balance(b.id) else 0 end;
   -- the place on the run stays theirs until a person decides: it is never offered to somebody else by itself
   if v_left > 0 and v_do <> 'amount' and b.status in ('booked', 'artwork_ok', 'printed') then
     perform app.todo_open('taken_back_hold', b.id, 'Keep or cancel the slot ' || b.number || ': its payment was taken back, ' || app.money_text(v_left) || ' is open', 'finance', '/staff/bookings/' || b.id || '?tab=money', (now() at time zone 'America/Toronto')::date, 1);
@@ -799,7 +831,7 @@ begin
   perform app.notify('advertiser_payment_corrected', b.id, jsonb_strip_nulls(jsonb_build_object('kind', v_do, 'paid_cents', y.amount_cents, 'new_cents', v_new, 'balance_cents', nullif(v_left, 0), 'due_on', case when v_open and b.status not in ('requested', 'quoted') then b.balance_due_on end,
       'can_pay', case when v_open then 'yes' end, 'tip', case when t.id is not null then 'yes' end, 'closed', case when b.status = 'cancelled' then 'yes' end, 'quoted', case when b.status in ('requested', 'quoted') then 'yes' end,
       'booked', case when v_status in ('requested', 'quoted') and b.status = 'booked' then 'yes' end)
-      || case when v_same then jsonb_build_object('to_number', tb.number, 'to_balance_cents', nullif(app.booking_due_cents(tb.id), 0), 'to_booked', case when tb.status in ('requested', 'quoted') and (select status from app.slot_booking where id = tb.id) = 'booked' then 'yes' end) else '{}' end),
+      || case when v_same then jsonb_build_object('to_number', tb.number, 'to_balance_cents', nullif(app.booking_balance(tb.id), 0), 'to_booked', case when tb.status in ('requested', 'quoted') and (select status from app.slot_booking where id = tb.id) = 'booked' then 'yes' end) else '{}' end),
     false, 'advertiser', 'payfix:' || y.id);
   insert into app.audit_log (actor, action, subject, detail) values (p_staff::text, 'payment.' || v_do, y.id::text, jsonb_strip_nulls(jsonb_build_object('reference', y.reference, 'to', tb.number, 'amount_cents', y.amount_cents, 'new_amount_cents', v_new, 'reason', v_reason)));
   insert into app.activity (kind, summary, url, actor) values ('payment', case v_do when 'move' then app.money_text(y.amount_cents) || ' moved from ' || y.reference || ' to ' || tb.number when 'amount' then 'A payment on ' || y.reference || ' put right from ' || app.money_text(y.amount_cents) || ' to ' || app.money_text(v_new)
@@ -825,8 +857,8 @@ create function app._part_paid_watch() returns integer
 language plpgsql set search_path = app, pg_temp as $$
 declare b app.slot_booking; n integer := 0;
 begin
-  for b in select * from app.slot_booking where status in ('requested', 'quoted') and paid_at is null and quote_cents > 0 and app.booking_net_cents(id) > 0 and app.booking_balance(id) > 0 and (status = 'requested' or app.run_problem(id) is not null) limit 200 loop
-    continue when exists (select 1 from app.todo where kind = 'part_paid_stuck' and subject_id = b.id and done_at is null);
+  for b in select * from app.slot_booking where status in ('requested', 'quoted') and paid_at is null and quote_cents > 0 and app.booking_net_cents(id) > 0 and app.booking_balance(id) > 0 and (status = 'requested' or app.run_problem(id) is not null)
+      and not exists (select 1 from app.todo t where t.kind = 'part_paid_stuck' and t.subject_id = slot_booking.id and t.done_at is null) order by created_at, id limit 200 loop
     perform app.todo_open('part_paid_stuck', b.id, b.number || ' is part paid (' || app.money_text(app.booking_net_cents(b.id)) || ') and cannot be booked: move its run, send a fresh quote, or refund it', 'finance', '/staff/bookings/' || b.id || '?tab=money', (now() at time zone 'America/Toronto')::date, 1);
     n := n + 1;
   end loop;
@@ -841,7 +873,7 @@ select pg_temp.patch_fn('app.slot_booking_notices()'::regprocedure, $old$'paid_c
 select pg_temp.patch_fn('app.slot_booking_notices()'::regprocedure, $old$case when v_held > 0 then 'advertiser_booking_cancelled_by_us'$old$, $new$case when v_held > 0 or old.status not in ('requested', 'quoted') and app._was_fixed(new.id) then 'advertiser_booking_cancelled_by_us'$new$);
 select pg_temp.patch_fn('app.change_ask_create(text, jsonb)'::regprocedure, $old$'advertiser_cancellation_confirmed', b.id, jsonb_build_object('refund_cents', 0)$old$, $new$'advertiser_cancellation_confirmed', b.id, jsonb_build_object('refund_cents', 0, 'was_paid', app._was_fixed(b.id))$new$);
 -- a slot with no money on it is not a run towards the repeat advertiser saving
-select pg_temp.patch_fn('app.reward_runs(uuid)'::regprocedure, $old$and status <> 'cancelled'$old$, $new$and status <> 'cancelled' and not (coalesce(settled_cents, 1) <= 0 and app._was_fixed(id))$new$);
+select pg_temp.patch_fn('app.reward_runs(uuid)'::regprocedure, $old$and status <> 'cancelled'$old$, $new$and status <> 'cancelled' and not (app._was_fixed(id) and app.booking_net_cents(id) <= 0)$new$);
 
 -- ---- every list says it while money is open
 select pg_temp.patch_fn('app.run_ready(uuid)'::regprocedure, $old$from b where paid_at is null) as unpaid, (select id from b where paid_at is null order by$old$, $new$from b where paid_at is null or app.booking_due_cents(id) > 0) as unpaid, (select id from b where paid_at is null or app.booking_due_cents(id) > 0 order by$new$);

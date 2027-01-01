@@ -64,3 +64,19 @@ test('an e-Transfer is recorded from its bank email, then taken back, and the ad
   await expect(page.getByText('We check the bank and write to you').first()).toBeVisible();
   expect(sql(`select status || ' ' || amount_cents from app.etransfer_report where booking_id = '${a.id}'`)).toBe('waiting 45200');
 });
+
+// Money a person typed already: the page offers that payment, and records a second one only when told so.
+test('a bank email for a payment that is there already is linked to it', async ({ page }, info) => {
+  const wide = info.project.name.startsWith('desktop') ? 40 : 0, name = `Otto ${unique('Hill').replace(/[^A-Za-z]/g, '')}`, a = slot(`${unique('ty')}@example.test`, name, 62 + wide), ref = `TYP${Date.now()}${wide}`;
+  await staffSignIn(page, 'finance');
+  sql(`insert into app.payment (reference, kind, method, status, amount_cents, captured_cents, recorded_by) select '${a.number}', 'manual', 'etransfer', 'succeeded', 20000, 20000, id from app.staff where role = 'finance' limit 1`);
+  sql(`select app.bank_receipt_take(jsonb_build_object('ref', '${ref}', 'amount_cents', 20000, 'sender_name', '${name}', 'memo', '${a.number}', 'bank_reference', '${ref}', 'sent_at', now(), 'verified', true, 'deposited', true))`);
+  await page.goto('/staff/reconciliation');
+  await page.getByTestId('bank-receipt').filter({ hasText: ref }).getByRole('button', { name: 'Record $200.00' }).click();
+  await expect(page.getByRole('button', { name: 'Record it anyway' })).toBeVisible();
+  await shape(page, 'reconciliation, recorded by hand already');
+  await axe(page, 'reconciliation, recorded by hand already');
+  await page.getByTestId('bank-typed').locator('form').filter({ hasText: a.number }).getByRole('button', { name: 'It is that payment' }).click();
+  await expect(page.getByTestId('bank-receipt').filter({ hasText: ref })).toHaveCount(0);
+  expect(sql(`select count(*) || ' ' || (select status from app.bank_receipt where ref = '${ref}') from app.payment where reference = '${a.number}'`)).toBe('1 recorded');
+});
