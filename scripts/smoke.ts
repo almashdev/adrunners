@@ -121,7 +121,7 @@ try {
   // ---- the slot request, end to end
   const run = JSON.parse(sql(`select jsonb_build_object('id', r.id, 'date', r.run_date) from app.run r join app.area a on a.id = r.area_id where a.slug = 'mississauga' order by r.run_date limit 1`)) as { id: string; date: string };
   const reqPage = await (await get(`/request?area=mississauga&run=${run.id}`)).text();
-  ok('the request page lists the run with its open slots', reqPage.includes('slots open') && reqPage.includes(run.id));
+  ok('the request page lists the run with its open slots', /\d of \d+ open/.test(reqPage) && reqPage.includes(run.id));
   const t0 = Date.now();
   const sent = await lead({ kind: 'slot_request', area: 'mississauga', run_id: run.id, slot_type: 'door_hanger', industry: 'dental', quantity: 2500, name: 'Pat Example', business_name: 'Example Dental', email: 'pat@example.test', phone: '(555) 010-0101',
     config: { tab: 'Bundle Both', areas: ['Mississauga'], printQuantity: 2500, distQuantity: 2500, frequency: 'One-Time', total: 1 }, consent_marketing: true });
