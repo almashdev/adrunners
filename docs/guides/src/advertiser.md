@@ -9,10 +9,11 @@ sort: 10
 > blurb: Pick an area and a run, tell us about your business.
 
 1. On the home page, choose **Your area** and **Your industry**. You see the next run, the slots left and a price. Press **Request this slot** and the form opens with both filled in.
-2. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry or a full run shows other open dates, free areas nearby and the waitlist.
-3. **Your piece**: choose the **Slot type**, then **Print and deliver** or **Delivery only, I have the pieces**. When we print, say whether your artwork is ready.
-4. **Who do we reply to**: fill in **Your name**, **Business name** and **Email**. The box beside the form shows your run and the estimate as you go.
-5. Press **Send slot request**. We reply within one business day, and your confirmation email has a link to follow your request.
+2. Not sure where or when? Under **Pick a kind, we pick the run**, press a slot type or **Delivery only**. The form opens with the lowest price that still has a place, on the soonest date. You can change it.
+3. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry or a full run shows other open dates, free areas nearby and the waitlist.
+4. **Your piece**: choose the **Slot type**, then **Print and deliver** or **Delivery only, I have the pieces**. When we print, say whether your artwork is ready.
+5. **Who do we reply to**: fill in **Your name**, **Business name** and **Email**. The box beside the form shows your run and the estimate as you go.
+6. Press **Send slot request**. We reply within one business day, and your confirmation email has a link to follow your request.
 
 > Tip: **Still needed** beside the button lists anything missing. What you typed is kept.
 

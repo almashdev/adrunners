@@ -9,6 +9,8 @@ import {
   ABOUT, BUNDLES, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bundleRepeat, bpText, CAREERS, DELIVER, deliverFaq, centsText, CONTACT_PAGE, FAQ_PAGE, HOW_PAGE, PARTNERS, partnerFaq, partnerLead,
   partnerSteps, pctText, PRICING,
 } from '@/features/site/pages-copy';
+import { kindBlock } from '@almash/kit/by-category';
+import { KINDS_TITLE, KINDS_WORDS, requestKinds } from '@/features/request/pick';
 import { campaignEstimate, nextRun, requestHref } from '@/features/request/quick';
 import { runDate } from '@/features/request/run-date';
 import { TRADES } from '@/features/site/HangerArt';
@@ -123,6 +125,7 @@ export function pricingPage(site: SiteData): ViewDoc {
   ];
   return doc('/pricing', [...home, ['Pricing']], [
     top(PRICING.tag, PRICING.title, `Printing is priced per piece, distribution per door. Book both together and the bundle discount takes ${Math.round(c.bundle_discount * 100)}% off.`),
+    kindBlock(requestKinds(site), KINDS_TITLE, KINDS_WORDS),
     h2(PRICING.bundlesTitle),
     p(`${size} full colour, double sided, printed and delivered once in ${site.areas[0]?.name}, bundle discount included.`),
     { t: 'table', head: ['Doors', 'Estimate', 'A door, all in'], rows: sample.map((q) => {

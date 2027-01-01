@@ -10,7 +10,7 @@ const PAGES: Item[] = [
   { t: 'Bundles', s: 'Several areas or runs at a lower price', h: '/bundles', g: 'pages', w: 'discount multi area campaign' },
   { t: 'How it works', s: 'From your idea to the front door', h: '/how-it-works', g: 'pages', w: 'steps process print delivery proof' },
   { t: 'Guide', s: 'Tips for a door hanger or flyer that gets calls', h: '/guide', g: 'pages', w: 'help design artwork' },
-  { t: 'Request a slot', s: 'Send a slot request and get a quote', h: '/request', g: 'pages', w: 'book order campaign' },
+  { t: 'Request a slot', s: 'Send a slot request and get a quote', h: '/request', g: 'pages', w: 'book order campaign door hanger flyer delivery only cheapest lowest price pick for me' },
   { t: 'Questions and answers', s: 'Payment, artwork, proofs and delivery', h: '/faq', g: 'pages', w: 'faq help support' },
   { t: 'About AdRunners', s: 'Who delivers your ads', h: '/about', g: 'pages' },
   { t: 'Contact', s: 'Send us a message', h: '/contact', g: 'pages', w: 'phone email whatsapp' },
