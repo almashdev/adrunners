@@ -35,6 +35,7 @@ export interface MyRequest { owed?: Owed[]; stop?: { text: string; ask: boolean 
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
   campaign: { number: string; slots: Array<{ number: string; status: string; area: string | null; run_date: string | null; token: string }> } | null;
+  info_ask?: string | null; offer?: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null;
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>;
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
@@ -73,6 +74,8 @@ export function accountApi(c: Client) {
     startTip: (token: string, b: { pick?: string; amount?: string }) => c.post<{ link: string }>(`/my-request/${t(token)}/tip`, b),
     promo: (token: string, code: string, remove: boolean) => c.post<Msg>(`/my-request/${t(token)}/promo`, { code, remove }),
     change: (token: string, b: { kind: string; run_id: string | null; note: string }) => c.post<Msg>(`/my-request/${t(token)}/change`, b),
+    answer: (token: string, answer: string) => c.post<Msg>(`/my-request/${t(token)}/answer`, { answer }),
+    offer: (token: string, accept: boolean) => c.post<Msg>(`/my-request/${t(token)}/offer`, { accept }),
     proof: (token: string, approve: boolean, note: string) => c.post<Msg>(`/my-request/${t(token)}/proof`, { approve, note }),
     payView: (link: string) => c.get<PayView>(`/pay/${t(link)}`),
     settle: (link: string) => c.post<Msg>(`/pay/${t(link)}/settle`, {}),

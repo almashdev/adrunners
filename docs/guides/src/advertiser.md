@@ -54,6 +54,9 @@ sort: 10
 5. Paying by e-Transfer or cheque instead? Reply to the quote email. We record it and your slot is booked once the quote is paid in full.
 6. When the payment page shows the steps for an Interac e-Transfer, send it, then come back to that page, enter the amount and press **I sent an e-Transfer**. We check the bank and email you when it is in, or when we cannot find it.
 
+7. Stopped halfway? We send one link that opens where you left off.
+8. We need to know something first? Your request shows **We have a question**. Write your answer and press **Send my answer**.
+
 > Tip: A card that does not go through charges nothing. You get an email and a text with a link to try again.
 
 ## See what is still to pay {#owed}
@@ -95,7 +98,9 @@ sort: 10
 2. Pick **Move to another run date** or **Add an extra run** and choose an open date in your area (only dates with room for your industry are listed), or write what you need under **Something else**.
 3. We answer by email and on the same page. An extra run comes with its own quote to pay.
 4. To cancel, pick **Cancel this slot**. The page shows what comes back by our terms: everything before you approve your proof, the distribution part after it, nothing once the run is out. A request not paid yet is cancelled at once.
-5. You get an email when a refund is sent. Banks take 5 to 10 business days to show it. A payment you made by e-Transfer or cheque comes back by hand.
+5. We may ask to move your slot. Your request then shows **Can your slot move?** Press **Move my slot** or **Keep my date**. No answer means it stays.
+6. A few days before the run we email you the day and the area.
+7. You get an email when a refund is sent. Banks take 5 to 10 business days to show it. A payment you made by e-Transfer or cheque comes back by hand.
 
 ## Leave a tip {#tip}
 > blurb: Only if you want to, after your run is delivered.

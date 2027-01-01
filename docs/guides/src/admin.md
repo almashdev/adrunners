@@ -17,8 +17,9 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 2. The **Rate card** holds the print price per piece and the multipliers for colour, sides, paper, quantity breaks and frequency.
 3. Runs: the advertiser slots per run, the day of the month a run goes out and how many months are planned ahead.
    Routes: one photo for so many doors, the fewest and the most photos a route takes, the largest photo, the photos one link may send in an hour, and the days a private link in a route email works.
+   Emails about a run: how many days before it the advertisers are told, and how many days they have to answer a new run date.
    The start of a run: how many days before it an unsigned slot and a run that is not ready open a To-do, how many days after it missing delivery photos are asked for, the first run date they are asked for, and the most photos on one run.
-4. Payments: the HST rate, the days a quote can be paid, when the one reminder goes, the Finance refund limit and the version of the advertising terms. Change the terms version whenever the terms page changes.
+4. Payments: the HST rate, the days a quote can be paid, when the one reminder goes, the hours before an unpaid quote gets its link to finish, the Finance refund limit and the version of the advertising terms. Change the terms version whenever the terms page changes.
 5. Artwork: the days before a run when artwork is due, and the smallest image size for print. Printing: the days before a run when the prints are due, and the usual delivery address on a print order.
 6. Pricing: the bundle saving (slots in a campaign and the saving on each), **Late booking** (on or off, and the extra by days to the run), the most a bundle and a code together can take off, for the bundle saving and a code together, and the most months on the request form. **Repeat advertiser saving**: on or off, and the steps (paid slots in the last 12 months and the saving on each new quote).
 7. Payments: the refund after the proof is approved (the distribution part), the days between balance reminders (also the days to pay when a price goes up), and electronic signing of the advertising terms (keep it on).
@@ -136,11 +137,12 @@ Greetings are on. On the day of a holiday, each advertiser who agreed to tips an
 - Nothing goes out until our own web address and mailing address are set. Greetings use at most half of the day's email limit in Settings, so a larger list needs a higher limit.
 
 ## Publish updated terms {#terms}
-> blurb: One click for every advertiser or every staff member, logged.
+> blurb: One click for every advertiser, distributor or staff member, logged.
 
 1. Change the words on the **Terms** page first.
 2. Open **Updated terms**, choose who it is for, say in a sentence or two what changed and press **Publish and email everyone**.
 3. Each person gets one email and a box in their account or portal until they press **I agree**. The table shows how many have agreed to each version.
+4. Distributors have no account: they get the email only. Write the whole change, because their email holds your words and no link. It names the day the terms start, 14 days ahead. Change the days in **Settings**, under Runs.
 
 ## Payouts to banks {#payouts}
 > blurb: Airwallex sends distributor pay to verified bank accounts once you approve it.
@@ -151,6 +153,8 @@ Greetings are on. On the day of a holiday, each advertiser who agreed to tips an
 4. On a prepared payout, press **Send it through Airwallex**. The site sends it within minutes and records it as paid when Airwallex confirms; the distributor gets the usual email.
 5. Hand payment stays the fallback: when it is off, the account is not verified or Airwallex fails, use **Record it as sent** as before.
 6. Approving, sending or recording a payout, checking a bank account and changing where or how much a person is paid need your second sign-in step from the last 15 minutes. Press **Confirm with your second step**, then press the button again.
+
+7. A new rate for a distributor: open them, and under **Edit** set the rate and the day it starts. They are told by email. A lower rate for somebody who works for us needs 14 days of notice. Doors of an earlier day keep the old rate. Changed your mind? Press **Keep the rate of today**.
 
 **First choice for routes:** open an active distributor and press **Make them the first choice**. Each route nobody has is then offered to them first. Only one distributor is the first choice. **No first choice** turns it off.
 

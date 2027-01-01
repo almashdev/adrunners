@@ -18,7 +18,7 @@ import { saveArtwork, sentLabel, artworkResponse } from '../artwork';
 import { uploadKey } from '@almash/kit/uploads/server';
 import { once } from '../uploads';
 import { clearAreaMap, saveAreaMap } from '../area-map';
-import { publishTermsAs, remindDetailsAs } from '../choices';
+import { publishTermsAs, remindDetailsAs, termsFor } from '../choices';
 import { Refusal, rpc } from '../db';
 import { emailRules } from '../email-rules';
 import { documentResponse } from '../documents';
@@ -162,7 +162,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
     }
     case 'POST /staff/ops/terms-publish': {
       const b = await readJson(ctx.req);
-      const r = await publishTermsAs(ds, b?.audience === 'staff' ? 'staff' : 'advertiser', typeof b?.summary === 'string' ? b.summary : '');
+      const r = await publishTermsAs(ds, termsFor(b?.audience), typeof b?.summary === 'string' ? b.summary : '');
       return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'POST /staff/ops/data-check-remind': {

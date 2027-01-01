@@ -8,7 +8,7 @@ import { payLinkFacts, payLinkTrouble, type FakePayments } from '@almash/kit/pay
 import { env } from '@/lib/env';
 import { cardRefused, payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
-import { PAY_TOKEN, readTip, readTransfer } from '@/features/mobile/account-input';
+import { INFO_THANKS, offerThanks, PAY_TOKEN, readTip, readTransfer } from '@/features/mobile/account-input';
 import { beginBalance, beginPayment, beginTip, settleLink, tellTransfer, type Who } from '../pay-core';
 
 // Signing the advertising terms and paying a quote, adding a promo code, asking for a change and answering a proof,
@@ -90,6 +90,30 @@ export async function askChange(_p: PayState, f: FormData): Promise<PayState> {
     revalidatePath('/account');
     return { ok: true, message: r.cancelled ? 'Your request is cancelled. Nothing was charged.' : 'Thank you. Your request is with our team and we answer within 1 business day.' };
   } catch (e) { return { ok: false, message: said(e, 'That did not send. Try again in a moment.') }; }
+}
+
+/** The answer to a question of our team on an open request (0176). */
+export async function answerQuestion(_p: PayState, f: FormData): Promise<PayState> {
+  const token = String(f.get('token') ?? '');
+  if (!TOKEN.test(token)) return { ok: false, message: 'That request was not found.' };
+  if (await busy('change', 10)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
+  try {
+    await rpc('booking_info_answer', { p_token: token, p: { answer: String(f.get('answer') ?? '').slice(0, 2000) } });
+    revalidatePath(`/my-request/${token}`);
+    return { ok: true, message: INFO_THANKS };
+  } catch (e) { return { ok: false, message: said(e, 'That did not send. Try again in a moment.') }; }
+}
+
+/** Yes or no to a new run date we proposed (0176). */
+export async function answerOffer(_p: PayState, f: FormData): Promise<PayState> {
+  const token = String(f.get('token') ?? ''), accept = f.get('accept') === '1';
+  if (!TOKEN.test(token)) return { ok: false, message: 'That request was not found.' };
+  if (await busy('change', 10)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
+  try {
+    await rpc('change_offer_answer', { p_token: token, p: { accept } });
+    revalidatePath(`/my-request/${token}`);
+    return { ok: true, message: offerThanks(accept) };
+  } catch (e) { return { ok: false, message: said(e, 'That did not save. Try again in a moment.') }; }
 }
 
 /** After the card was confirmed in the provider's frame (and on the pay page's return): read the payment from the provider and book. */

@@ -9,7 +9,7 @@ import { sbtn, sinput } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
 import { Live } from '@/features/staff/Live'
 import { HandRefunds, OpenRefunds, HeldMoney, METHODS, RefundPayment, refundable, Salesperson, TipsPanel, type Held, type Tips } from '@/features/staff/BookingMoney'
-import { dollarsCents } from '@/lib/money'
+import { centsInput, dollarsCents } from '@/lib/money'
 import { bookingNext, bookingSteps, BOOKING_TABS, suggestedPrice, type BookingTab } from '@/features/staff/booking-next'
 import { Tabs } from '@/features/staff/Tabs'
 import { Timeline } from '@/features/staff/Timeline'
@@ -27,6 +27,7 @@ interface Booking { referral: { id: string; business_name: string; code: string;
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
+  info_ask: string | null; info_asked_at: string | null; info_answer: string | null; decline_reason: string | null; offer: { status: string; run_date: string; until: string; answered_at: string | null } | null
   via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
 interface Money { quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on: string | null; untold: boolean; credit_cents: number; can_reprice: boolean
   price_changes: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
@@ -36,6 +37,7 @@ interface Money { quote_cents: number | null; tax_cents: number | null; quote_no
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null; cancel_refund_cents: number
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
+const OFFER_WORD: Record<string, string> = { waiting: 'waits for the advertiser', accepted: 'accepted', declined: 'they keep their date', expired: 'no answer, the slot stays', withdrawn: 'taken back' }
 const REFUND_WORD: Record<string, string> = { waiting: 'waits for an Admin', approved: 'approved, not sent yet', declined: 'declined', done: 'sent', failed: 'the provider refused it' }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const PROOF_WORD: Record<string, string> = { none: 'Not sent', sent: 'Sent, waiting for the advertiser', approved: 'Approved by the advertiser', changes: 'Changes asked' }
@@ -66,6 +68,15 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <Act action="booking_note" guide="booking-note-add" hidden={{ id: b.id }} label="Add note" className="space-y-2"><label className="sr-only" htmlFor="note">Note</label><textarea id="note" name="note" data-guide="booking-note" rows={2} maxLength={2000} className={`${sinput} py-2`} placeholder="What was said, what is next" /></Act>
             <ul className="mt-4 divide-y divide-border">{b.notes.map((n, i) => <li key={i} className="py-2 text-sm"><p className="whitespace-pre-wrap text-black">{n.body}</p><p className="text-xs text-mid">{n.by ?? 'Staff'}, {when(n.at)}</p></li>)}</ul>
           </Panel>
+          {b.info_ask && <Panel title="Question to the advertiser"><div data-testid="info-ask"><p className="whitespace-pre-wrap text-sm text-black">{b.info_ask}</p><p className="text-xs text-mid">Asked {when(b.info_asked_at!)}</p>
+            <p className="mt-2 whitespace-pre-wrap text-sm font-semibold text-black">{b.info_answer ?? 'No answer yet.'}</p></div></Panel>}
+          {b.decline_reason && <Panel title="Why it was declined"><p className="whitespace-pre-wrap text-sm text-black">{b.decline_reason}</p></Panel>}
+          {canWrite && ['requested', 'quoted'].includes(b.status) && <Panel title="Ask or decline">
+            {b.email && <details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Ask for more information</summary><Act action="booking_info_ask" guide="booking-info-ask" hidden={{ id: b.id }} label="Send the question" className="space-y-2">
+              <label className={lbl} htmlFor="info_note">What you need to know</label><textarea id="info_note" name="note" rows={2} required minLength={3} maxLength={1000} className={`${sinput} py-2`} /></Act></details>}
+            {!b.money.paid_at && b.money.paid_cents === 0 && <details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">{b.status === 'quoted' ? 'Withdraw the quote' : 'Decline the request'}</summary><Act action="booking_decline" guide="booking-decline" hidden={{ id: b.id }} label={b.status === 'quoted' ? 'Withdraw and tell them' : 'Decline and tell them'} quiet className="space-y-2">
+              <label className={lbl} htmlFor="decline_reason">The reason (the advertiser reads this)</label><textarea id="decline_reason" name="reason" rows={2} required minLength={3} maxLength={1000} className={`${sinput} py-2`} /></Act></details>}
+          </Panel>}
           {canWrite && <Panel title="Change the status">
             {b.next.length === 0 ? <p className="text-sm text-mid">This slot booking is finished.</p> : (
               <div className="flex flex-wrap gap-2">{b.next.map((to) => <Act key={to} action="booking_move" guide="booking-move" hidden={{ id: b.id, to }} label={MOVE_LABEL[to] ?? to} quiet>
@@ -82,7 +93,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               {b.money.rewards?.bp ? <p className="mb-3 text-sm text-mid" data-testid="quote-reward">{rewardStaff(b.money.rewards)}</p> : null}
               <Act action="booking_quote" guide="booking-quote" hidden={{ id: b.id }} label={b.money.quote_cents ? 'Send a new quote' : 'Send the quote'} className="space-y-3">
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_amount">Price before HST, dollars</label>
-                  <input id="quote_amount" name="amount" inputMode="decimal" required defaultValue={b.money.quote_cents ? String((b.money.base_cents ?? b.money.quote_cents) / 100) : b.estimate_cents ? String(b.estimate_cents / 100) : price ? String(price.cents / 100) : ''} className={sinput} />
+                  <input id="quote_amount" name="amount" inputMode="decimal" required defaultValue={b.money.quote_cents ? centsInput((b.money.base_cents ?? b.money.quote_cents)) : b.estimate_cents ? centsInput(b.estimate_cents) : price ? centsInput(price.cents) : ''} className={sinput} />
                   {price && <p className="mt-1 text-xs text-mid" data-testid="rate-card-price">Rate card today: {dollarsCents(price.cents)} for {price.basis}.{b.estimate_cents && b.estimate_cents !== price.cents ? ` The price on the request is ${dollarsCents(b.estimate_cents)}.` : ''}</p>}</div>
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_note">Note for the advertiser</label>
                   <textarea id="quote_note" name="note" rows={2} maxLength={1000} defaultValue={b.money.quote_note ?? ''} className={`${sinput} py-2`} /></div>
@@ -95,7 +106,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               <p className="mb-3 text-sm text-mid">For more doors, an add-on or a mistake. A higher price asks the advertiser for the difference. A lower price prepares one refund, and an Admin who did not change the price approves it.</p>
               <Act action="booking_price" hidden={{ id: b.id }} label="Save the new price" className="space-y-3">
                 <div><label className={lbl} htmlFor="price_amount">Slot price before HST, dollars</label>
-                  <input id="price_amount" name="amount" inputMode="decimal" required defaultValue={String((b.money.base_cents ?? b.money.quote_cents ?? 0) / 100)} className={sinput} />
+                  <input id="price_amount" name="amount" inputMode="decimal" required defaultValue={centsInput((b.money.base_cents ?? b.money.quote_cents ?? 0))} className={sinput} />
                   <p className="mt-1 text-xs text-mid">Now {dollarsCents(b.money.base_cents ?? b.money.quote_cents)}. The savings, the code and the late booking extra stay as they were agreed. The total is {dollarsCents((b.money.quote_cents ?? 0) + (b.money.tax_cents ?? 0))} with HST.</p></div>
                 <div><label className={lbl} htmlFor="price_reason">What changed (the advertiser reads this)</label>
                   <input id="price_reason" name="reason" required minLength={3} maxLength={500} className={sinput} placeholder="For example: 2,000 more doors" /></div>
@@ -123,7 +134,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {(staff.role === 'finance' || staff.role === 'admin') && b.money.quote_cents && b.money.balance_cents > 0 && b.status !== 'cancelled' && (
               <Act action="payment_manual" hidden={{ id: b.id }} label="Record the payment" className="mt-4 space-y-2 border-t border-border pt-4">
                 <p className="text-sm font-semibold text-black">Payment made another way</p>
-                <div><label className={lbl} htmlFor="manual_amount">Amount received, dollars</label><input id="manual_amount" name="amount" inputMode="decimal" required defaultValue={String(b.money.balance_cents / 100)} className={sinput} /></div>
+                <div><label className={lbl} htmlFor="manual_amount">Amount received, dollars</label><input id="manual_amount" name="amount" inputMode="decimal" required defaultValue={centsInput(b.money.balance_cents)} className={sinput} /></div>
                 <div><label className={lbl} htmlFor="manual_method">How</label><select id="manual_method" name="method" className={sinput}>{METHODS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
                 <div><label className={lbl} htmlFor="manual_note">Reference</label><input id="manual_note" name="note" maxLength={500} className={sinput} placeholder="For example: e-Transfer reference" /></div>
                 <p className="text-xs text-mid">Paid in full books the slot and emails the receipt. A part payment is acknowledged and the rest stays open.</p>
@@ -173,8 +184,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                   {c.status === 'waiting' && staff.role !== 'finance' && (
                     <div className="mt-2 space-y-2">
                       {c.kind === 'new_quote' ? <p><Link href={`/staff/bookings/${b.id}?tab=money`} className="text-brand-dark underline underline-offset-2">Send the new quote</Link>. It answers this by itself.</p> : <Act action="change_decide" hidden={{ id: c.id, approve: 'true' }} label={c.kind === 'cancel' ? 'Approve the cancellation' : c.kind === 'extra_run' ? 'Approve and send the quote' : 'Approve'} className="space-y-2">
-                        {c.kind === 'extra_run' && <div><label className={lbl} htmlFor={`x_${c.id}`}>Price of the extra run before HST, dollars</label><input id={`x_${c.id}`} name="amount" inputMode="decimal" defaultValue={b.money.base_cents ? String(b.money.base_cents / 100) : ''} className={sinput} /></div>}
-                        {c.kind === 'cancel' && <div><label className={lbl} htmlFor={`r_${c.id}`}>Refund, dollars</label><input id={`r_${c.id}`} name="refund" inputMode="decimal" defaultValue={String((c.refund_cents ?? 0) / 100)} className={sinput} /></div>}
+                        {c.kind === 'extra_run' && <div><label className={lbl} htmlFor={`x_${c.id}`}>Price of the extra run before HST, dollars</label><input id={`x_${c.id}`} name="amount" inputMode="decimal" defaultValue={b.money.base_cents ? centsInput(b.money.base_cents) : ''} className={sinput} /></div>}
+                        {c.kind === 'cancel' && <div><label className={lbl} htmlFor={`r_${c.id}`}>Refund, dollars</label><input id={`r_${c.id}`} name="refund" inputMode="decimal" defaultValue={centsInput((c.refund_cents ?? 0))} className={sinput} /></div>}
                         <div><label className={lbl} htmlFor={`a_${c.id}`}>Note for the advertiser (optional)</label><input id={`a_${c.id}`} name="answer" maxLength={1000} className={sinput} /></div>
                       </Act>}
                       <Act action="change_decide" hidden={{ id: c.id, approve: 'false' }} label="Decline" quiet className="space-y-2">
@@ -198,10 +209,18 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="industry_id">Industry</label>
                 <select id="industry_id" name="industry_id" defaultValue={b.industry_id ?? ''} className={sinput}><option value="">Not set</option>{industries.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></div>
               <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="estimate_cents">Price, dollars</label>
-                <input id="estimate_cents" name="estimate_cents" inputMode="decimal" defaultValue={b.estimate_cents === null ? '' : String(b.estimate_cents / 100)} className={sinput} /></div>
+                <input id="estimate_cents" name="estimate_cents" inputMode="decimal" defaultValue={b.estimate_cents === null ? '' : centsInput(b.estimate_cents)} className={sinput} /></div>
               {b.status === 'quoted' && b.money.quote_cents ? <><p className="text-xs text-mid">Another run is a new version of the quote: the late booking extra and the pay-by date follow the run date.</p><TellBox id="run_tell" /></> : null}
             </Act> : <p className="text-sm text-black">{b.run_date ? day(b.run_date) : 'No run yet'}{b.industry ? `, ${b.industry}` : ''}</p>}
           </Panel>
+          {(b.offer || (canWrite && ['booked', 'artwork_ok'].includes(b.status) && b.runs.some((r) => r.id !== b.run_id))) && (
+            <Panel title="Propose another run date">
+              {b.offer && <p className="mb-3 text-sm text-black" data-testid="change-offer">{day(b.offer.run_date)}: {OFFER_WORD[b.offer.status] ?? b.offer.status}{b.offer.status === 'waiting' ? `, until ${when(b.offer.until)}` : ''}.</p>}
+              {canWrite && b.offer?.status === 'waiting' ? <Act action="change_offer_withdraw" hidden={{ id: b.id }} label="Take it back" quiet />
+                : canWrite && ['booked', 'artwork_ok'].includes(b.status) && <Act action="change_offer" guide="change-offer" hidden={{ id: b.id }} label="Ask the advertiser" className="space-y-2">
+                  <div><label className={lbl} htmlFor="offer_run">New run date</label><select id="offer_run" name="run_id" required defaultValue="" className={sinput}><option value="" disabled>Pick a run</option>{b.runs.filter((r) => r.id !== b.run_id).map((r) => <option key={r.id} value={r.id}>{day(r.run_date)} ({r.open_slots} open)</option>)}</select></div>
+                  <div><label className={lbl} htmlFor="offer_note">Why (the advertiser reads this)</label><input id="offer_note" name="note" maxLength={1000} className={sinput} /></div></Act>}
+            </Panel>)}
           {staff.role !== 'finance' && b.status !== 'cancelled' && (
             <Panel title="Add to the campaign">
               <Act action="booking_copy" hidden={{ id: b.id }} label="Add a slot to the campaign" className="space-y-2">

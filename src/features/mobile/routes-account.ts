@@ -37,6 +37,8 @@ export const ACCOUNT_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/my-request/:token/tip', auth: 'public', perMinute: 10, what: 'Leave a tip on a delivered run' },
   { method: 'POST', path: '/my-request/:token/promo', auth: 'public', perMinute: 10, what: 'Add or take off a promo code' },
   { method: 'POST', path: '/my-request/:token/change', auth: 'public', perMinute: 10, what: 'Ask to move, extend or cancel' },
+  { method: 'POST', path: '/my-request/:token/answer', auth: 'public', perMinute: 10, what: 'Answer a question of our team' },
+  { method: 'POST', path: '/my-request/:token/offer', auth: 'public', perMinute: 10, what: 'Accept a new run date, or keep yours' },
   { method: 'POST', path: '/my-request/:token/proof', auth: 'public', perMinute: 10, what: 'Approve the proof or ask for changes' },
   { method: 'GET', path: '/my-request/:token/receipt', auth: 'public', perMinute: 20, what: 'Receipt or invoice (PDF) by the request link' },
   { method: 'GET', path: '/my-request/:token/delivery', auth: 'public', perMinute: 30, what: 'Delivery proof: doors, neighbourhoods, dates, dots and the photos staff picked (or none yet)' },

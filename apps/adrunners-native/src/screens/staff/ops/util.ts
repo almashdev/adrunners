@@ -8,7 +8,7 @@ export function pathQuery(path: string, name: string): string {
 }
 /** "$1,234.56" as the site's dollarsCents writes it (src/lib/money.ts). */
 export const dollarsCents = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
-export const centsToDollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : String(cents / 100));
+export const centsToDollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100));
 export const fileSize = (n: number): string => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`);
 export const opts = (o: Record<string, string>): Array<{ value: string; label: string }> => Object.entries(o).map(([value, label]) => ({ value, label }));
 
@@ -66,6 +66,8 @@ export const safeName = (n: string): string => n.replace(/[^A-Za-z0-9._-]/g, '-'
 /** The titles of the updates an advertiser received (copy of NOTICE_TITLE in src/emails/catalogue.ts; ops.test.ts fails when they drift). */
 export const NOTICE_TITLE: Record<string, string> = {
   advertiser_quote_ready: 'Your quote is ready', advertiser_quote_reminder: 'Your quote is still open', advertiser_quote_expired: 'Your quote expired',
+  advertiser_quote_unfinished: 'Finish booking your slot', advertiser_request_needs_info: 'We have a question', advertiser_request_declined: 'Request declined', advertiser_quote_withdrawn: 'Quote withdrawn', advertiser_run_soon: 'Your run is almost here',
+  advertiser_change_proposed: 'A new run date to answer', advertiser_change_proposal_expired: 'Your slot keeps its date',
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',
   advertiser_run_started: 'Your run is out', advertiser_run_done: 'Delivered',

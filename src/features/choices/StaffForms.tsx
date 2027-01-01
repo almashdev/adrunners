@@ -12,10 +12,10 @@ export function PublishTermsForm() {
   return (
     <SelfForm run={publishTerms} label="Publish and email everyone">
       <label className="block text-sm font-semibold text-black">Who are the terms for<br />
-        <select name="audience" className={`${field} mt-1 sm:w-64`}><option value="advertiser">Advertisers</option><option value="staff">Staff</option></select></label>
+        <select name="audience" className={`${field} mt-1 sm:w-64`}><option value="advertiser">Advertisers</option><option value="distributor">Distributors</option><option value="staff">Staff</option></select></label>
       <label className="block text-sm font-semibold text-black">What changed, in a sentence or two<br />
         <textarea name="summary" required rows={3} maxLength={600} className={`${field} mt-1`} /></label>
-      <p className="text-sm text-mid">Update the page at /terms first. Each person is emailed once and sees a pop-up with one button until they agree.</p>
+      <p className="text-sm text-mid">Advertisers and staff: update the page at /terms first. They are emailed once and see a pop-up until they agree. Distributors: write the whole change here. Their email holds these words and the day the terms start.</p>
     </SelfForm>
   )
 }

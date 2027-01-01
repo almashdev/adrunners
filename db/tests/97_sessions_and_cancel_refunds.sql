@@ -29,7 +29,7 @@ select test.eq('asking for the refund closes it', (select count(*) from app.todo
 -- we cancel one with no money
 select pg_temp.d('sc_sal', 'staff_do', 'booking_move', jsonb_build_object('id', test.id('book:sc2'), 'to', 'cancelled'));
 select test.eq('no money, no To do', (select count(*) from app.todo where kind = 'cancel_refund' and subject_id = test.id('book:sc2')), 0::bigint);
-select test.eq('and the email says nothing was charged', (select vars ->> 'paid' from app.notice where code = 'advertiser_booking_cancelled_by_us' and booking_id = test.id('book:sc2')), 'false');
+select test.eq('and the email says nothing was charged', (select vars ->> 'paid' from app.notice where code = 'advertiser_quote_withdrawn' and booking_id = test.id('book:sc2')), 'false');
 -- the advertiser cancels after the proof was approved: half of 452.00, less a refund made before
 select pg_temp.d('sc_fin', 'staff_do', 'payment_manual', jsonb_build_object('id', test.id('book:sc3'), 'amount', '452', 'method', 'etransfer'));
 update app.slot_booking set artwork_status = 'received', proof_status = 'approved' where id = test.id('book:sc3');

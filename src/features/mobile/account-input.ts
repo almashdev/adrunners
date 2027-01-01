@@ -99,3 +99,7 @@ export function readTransfer(b: Record<string, unknown>): { amount: string; bank
   const amount = typeof b.amount === 'string' ? b.amount.replace(/[$,\s]/g, '') : '';
   return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(amount) && Number(amount) > 0 ? { amount, bankReference: text(b.bank_reference, 40) } : null;
 }
+
+/** What the site and the app say after an answer to our question, or to a new run date we proposed. */
+export const INFO_THANKS = 'Thank you. Our team has your answer and goes on with your request.';
+export const offerThanks = (accept: boolean): string => (accept ? 'Thank you. Your slot moved to the new run date. We sent you an email about it.' : 'Thank you. Your slot stays on its run date.');

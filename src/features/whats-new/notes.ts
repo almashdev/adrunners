@@ -7,6 +7,15 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sales: when a request says "We picked the run", the advertiser chose a kind such as Door hanger or Delivery only. The next date at the same price is fine, so you can move them when the run fills.',
       'The kinds and their lowest price stand on the request form and the pricing page, on the website and in the app.'
     ] },
+  { release: 'p2027-01-01-emails-leads', date: '2027-01-01', summary: 'Nobody waits without word: new emails for advertisers and distributors, and alerts that come back.',
+    items: [
+      'Sales: ask for more information, decline a request or withdraw a quote with a reason, and propose another run date, all on the slot request.',
+      'Sales: a lead nobody took alerts again until somebody takes it. A hot lead who is back on the site alerts you once a day.',
+      'Operations: people who want to deliver show on Leads for you. Accept them or say no, and they hear it by email.',
+      'Advertisers get one link to finish an unpaid quote, and an email some days before their run.',
+      'Distributors get a welcome, an email for their first route and for each confirmed route, and their week on Monday.',
+      'Admins: a lower rate or new terms for distributors start after days of notice. Set the days in Settings.'
+    ] },
   { release: 'p2026-12-26-caller-address', date: '2026-12-26', summary: 'Add the email address of a caller to their lead.',
     items: [
       'Sales: a lead who called and left no email address has a field for it now, on the website and in the app. Ask for it, type it and press Save email address. The slot request and its quote use it too.'

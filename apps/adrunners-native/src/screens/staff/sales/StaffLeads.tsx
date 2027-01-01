@@ -15,7 +15,7 @@ import { ActForm } from '../ops/parts';
 import { useState } from 'react';
 import { CALL_TAPS, nextLine } from '@almash/kit/leads';
 
-interface Lead { follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat?: number; why?: string[]; heat_word?: string }
+interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat?: number; why?: string[]; heat_word?: string }
 
 /** Leads: one list for every form on the site, hottest first with the reason. Open one to take it, move it on, merge a repeat, call, text or email. */
 export function StaffLeads({ path }: RouteProps) {
@@ -25,7 +25,7 @@ export function StaffLeads({ path }: RouteProps) {
     <StaffList<Lead> title="Leads" sub="Hottest first, with the reason. A lead without an owner is open to anyone in Sales."
       load={() => staffApi.read<Lead[]>('leads')} rowKey={(l) => l.id} keepOrder topics={['leads']}
       row={(l) => ({ title: l.business_name ?? l.name ?? l.email ?? 'Lead', detail: [l.heat_word ? `${l.heat_word}: ${(l.why ?? []).join(', ') || 'no sign yet'}` : null, l.business_name ? l.name : null, LEAD_KIND[l.kind] ?? l.kind, l.owner ? `Owner: ${l.owner}` : 'No owner'].filter(Boolean).join(', '), trailing: when(l.created_at), status: l.status })}
-      filters={[{ id: 'new', label: STATUS_WORD.new!, test: (l) => l.status === 'new' }, { id: 'open', label: 'No owner', test: (l) => !l.owner_id }, { id: 'contacted', label: STATUS_WORD.contacted!, test: (l) => l.status === 'contacted' }]}
+      filters={[{ id: 'new', label: STATUS_WORD.new!, test: (l) => l.status === 'new' }, { id: 'open', label: 'No owner', test: (l) => !l.owner_id }, { id: 'contacted', label: STATUS_WORD.contacted!, test: (l) => l.status === 'contacted' }, { id: 'spam', label: STATUS_WORD.spam!, test: (l) => l.status === 'spam' }]}
       onOpen={(l) => go(`/staff/leads?id=${l.id}`)} empty={{ title: 'No leads yet', body: 'Every form on the site lands here.' }} />))}
     </StaffGate>
   );
@@ -50,12 +50,12 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
     <StaffDetail title={l.name ?? 'Lead'} sub={l.business_name ?? undefined} status={l.status} onChanged={reload}
       sections={[
         { title: 'Reach them', rows: [['Email', l.email], ['Phone', l.phone]] },
-        { title: 'The lead', rows: [['From', LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Next', nextLine(l)], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
+        { title: 'The lead', rows: [['From', l.wants === 'deliver' ? 'Wants to deliver for us' : LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Next', nextLine(l)], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
       ]}
       actions={[
         ...(l.owner || finance ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),
         ...(l.phone && ['new', 'contacted'].includes(l.status) && !finance && role !== 'ops' ? CALL_TAPS.map((t) => ({ label: `Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
-        ...(finance ? [] : l.next).map((to) => ({ label: STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
+        ...(finance ? [] : l.next).map((to) => ({ label: to === 'new' ? 'Not spam' : STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
       ]}>
       {l.kind === 'unfinished' && l.next.length ? <P>They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</P> : null}
       {l.repeat_of ? (
@@ -71,7 +71,13 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
       {!l.email && ['new', 'contacted'].includes(l.status) && (role === 'sales' || role === 'admin') ? (
         <ActForm title="Their email address" action="lead_email_add" extra={{ id: l.id }} send="Save email address" onDone={reload}
           fields={[{ name: 'email', label: 'Their email address', kind: 'email', required: true, hint: 'They called and left none? Ask for it. The quote goes there.' }]} />) : null}
-      {l.areas && (role === 'sales' || role === 'admin') ? (
+      {l.wants === 'deliver' && ['new', 'contacted'].includes(l.status) && (role === 'ops' || role === 'admin') ? (
+        <View style={{ gap: space.s }}>
+          <ActButton label="Accept as a distributor" name="lead_deliver" kind="primary" p={{ id: l.id, what: 'accept' }} onDone={reload} />
+          <ActButton label="They want to buy: give to Sales" name="lead_deliver" p={{ id: l.id, what: 'customer' }} onDone={reload} />
+          <ActForm title="Say no" action="lead_deliver" extra={{ id: l.id, what: 'decline' }} send="Decline and tell them" onDone={reload} fields={[{ name: 'reason', label: 'Reason (they read this, you can leave it empty)', max: 500 }]} />
+        </View>) : null}
+      {l.areas && !l.wants && (role === 'sales' || role === 'admin') ? (
         <ActForm title="Make an offer" action="lead_request" extra={{ id: l.id }} send="Start the request" onDone={reload}
           fields={[{ name: 'area', label: 'Area', kind: 'select', required: true, hint: 'This makes a slot request from the lead. Open it to pick the run and send the quote. Nothing is sent to them yet.', options: l.areas.map((a) => ({ value: a.slug, label: a.name })) }]} />) : null}
       {l.booking_id ? <Button kind="quiet" title="Open the request" onPress={() => go(`/staff/bookings/${l.booking_id}`)} /> : null}

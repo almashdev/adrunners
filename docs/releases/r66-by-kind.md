@@ -1,6 +1,6 @@
 # January 1, 2027: pick a kind, we pick the run
 
-Built 2027-01-01 (migration 0176, platform REQ-148).
+Built 2027-01-01 (migration 0178, platform REQ-148).
 
 Investor update: An advertiser can pick door hangers, flyers or delivery only, and the site picks the run with the lowest price.
 
@@ -8,4 +8,4 @@ Investor update: An advertiser can pick door hangers, flyers or delivery only, a
 - When the advertiser's industry is taken on that run, the next free run is picked.
 - The request says that the next date at the same price is fine.
 - With no open run anywhere, every kind says so and cannot be pressed.
-- Change record: `docs/changes/0176-by-kind.md`.
+- Change record: `docs/changes/0178-by-kind.md`.

@@ -1,0 +1,138 @@
+name: app-films
+
+# A film of the phone app for each role, one real job each, on the iPhone Simulator (REQ-120): made-up people on a site and a database that run on the
+# same Mac, never the live site. Started by hand. The jobs are in apps/adrunners-native/scripts/film/jobs.mjs; try them in a browser first (try.mjs).
+# The films and a last picture of each are the artifact "films"; a film whose job is not in the database fails the run. No job here has a secret.
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: 'These roles only, with commas: visitor, advertiser, distributor, sales, operations, finance, admin', type: string, default: '' }
+      kit_ref: { description: 'Branch or tag of almashdev/almash with the kit''s hands for films (packages/kit/assets/sim-touch)', type: string, default: main }
+      runner: { description: 'Mac: macos-26-intel is slower and often free when macos-26 is not', type: choice, options: [macos-26, macos-26-intel], default: macos-26 }
+      reuse: { description: 'Film again with the app that an earlier run built (the number in its address)', type: string, default: '' }
+
+permissions: { contents: read, actions: read }
+concurrency: { group: 'app-films-${{ github.ref }}', cancel-in-progress: false }
+
+jobs:
+  app:
+    if: ${{ !inputs.reuse }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    defaults: { run: { working-directory: apps/adrunners-native } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: almashdev/almash, ref: '${{ inputs.kit_ref }}', path: .kit, sparse-checkout: packages/kit/assets/sim-touch, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/adrunners-native/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - name: The films' own entry and address (this copy only)
+        run: |
+          cp "$GITHUB_WORKSPACE/.kit/packages/kit/assets/sim-touch/touch.ts" scripts/film/touch.ts && rm -rf "$GITHUB_WORKSPACE/.kit"
+          node -e 'const f = require("fs"), edit = (n, g) => { const x = JSON.parse(f.readFileSync(n, "utf8")); g(x); f.writeFileSync(n, JSON.stringify(x, null, 2)); };
+            edit("package.json", (p) => { p.main = "scripts/film/entry.jsx"; }); edit("app.json", (a) => { (a.expo.extra ??= {}).apiBase = "http://localhost:3400/api/m/v1"; }); edit("brand.json", (b) => { b.site = "http://localhost:3400"; });'
+      # Firebase closes the app at start when the key does not look like one: 39 characters, the first an A.
+      - name: Placeholder Firebase file (Simulator only, never a real key)
+        run: |
+          cat > GoogleService-Info.plist <<'P'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>API_KEY</key><string>A00000000000000000000000000000000000000</string>
+          <key>GCM_SENDER_ID</key><string>000000000000</string>
+          <key>BUNDLE_ID</key><string>placeholder.simulator</string>
+          <key>PROJECT_ID</key><string>placeholder</string>
+          <key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0000000000000000</string>
+          <key>IS_ANALYTICS_ENABLED</key><false/><key>IS_GCM_ENABLED</key><true/>
+          </dict></plist>
+          P
+          echo '{}' > google-services.json
+      - name: Build for the Simulator
+        run: |
+          set -o pipefail
+          npx expo prebuild --platform ios
+          cd ios; WS=$(ls -d *.xcworkspace | head -1)
+          xcodebuild -workspace "$WS" -scheme "${WS%.xcworkspace}" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- \
+            CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES=YES CLANG_ENABLE_EXPLICIT_MODULES=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO > build.log 2>&1 || { grep -E "error:|\*\* BUILD" build.log | sort -u | head -40; exit 1; }
+          tar -C build/Build/Products/Release-iphonesimulator -czf "$RUNNER_TEMP/app.tgz" "$(cd build/Build/Products/Release-iphonesimulator && ls -d *.app)"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'film-app', path: '${{ runner.temp }}/app.tgz', retention-days: 3 }
+
+  site: # the site and the made-up business, made on Linux and run beside the Simulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16 # the pg_dump of this runner is 16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: The made-up business
+        env: { PGADMIN: 'postgres://postgres:postgres@localhost:5432/postgres' }
+        run: |
+          node apps/adrunners-native/scripts/film/seed.mts "$RUNNER_TEMP/film"
+          rm -rf "$RUNNER_TEMP/film/tmp"; tar -czf "$RUNNER_TEMP/site.tgz" -C "$PWD/.next" standalone -C "$RUNNER_TEMP" film
+      - uses: actions/upload-artifact@v4
+        with: { name: film-site, path: '${{ runner.temp }}/site.tgz', retention-days: 3 }
+
+  film: # on another Mac than the build: these have 7 GB, and a build beside a Simulator's first start stands still
+    needs: [app, site]
+    if: ${{ !cancelled() && needs.site.result == 'success' && needs.app.result != 'failure' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: got, name: film-app, run-id: '${{ inputs.reuse || github.run_id }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { path: got, name: film-site }
+      - name: Start the Simulator
+        run: |
+          read -r RT TYPE < <(xcrun simctl list runtimes -j | python3 -c "
+          import json, re, sys
+          found = [(int(m[1]), r['version'], r['identifier'], t['identifier']) for r in json.load(sys.stdin)['runtimes'] if r['platform'] == 'iOS' and r['isAvailable'] for t in r['supportedDeviceTypes'] for m in [re.match(r'iPhone (\d+)$', t['name'])] if m]
+          print(*max(found)[2:])")
+          UDID=$(xcrun simctl create film "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
+          tar -xzf got/app.tgz; tar -xzf got/site.tgz; sudo mdutil -a -i off > /dev/null || true
+          boot() { xcrun simctl boot "$UDID" || true; perl -e 'alarm shift; exec @ARGV' 1500 xcrun simctl bootstatus "$UDID" -b > boot.txt; }
+          boot || { echo 'The first boot hung: starting it again'; xcrun simctl shutdown "$UDID" || true; boot; }
+          # a first boot keeps the Mac busy for a while, and a film made then stutters
+          for i in $(seq 60); do L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); echo "$(date +%T) load $L"; [ "$L" -lt 8 ] && break; sleep 20; done
+          xcrun simctl install "$UDID" "$(ls -d *.app)"
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl privacy "$UDID" grant location ca.adrunners.app; xcrun simctl location "$UDID" set 43.5931,-79.6412
+      - name: Start the database and the site
+        run: |
+          # Postgres as ready programs from npm, and the picture library for a Mac: the site was built on Linux
+          ARCH=$(node -p process.arch); SHARP=$(node -p 'require("./package.json").dependencies.sharp'); T="$RUNNER_TEMP/npm"
+          npm install --silent --no-audit --no-fund --prefix "$T" "@embedded-postgres/darwin-$ARCH@17.12.0-beta.19" postgres@3.4.9 "sharp@$SHARP"
+          mkdir -p node_modules && cp -R "$T/node_modules/postgres" node_modules/; cp -R "$T/node_modules/@img/." standalone/node_modules/@img/
+          export PATH="$T/node_modules/@embedded-postgres/darwin-$ARCH/native/bin:$PATH"
+          initdb -D pg -U postgres -A trust > /dev/null; pg_ctl -D pg -o "-p 5433" -l pg.log -w start
+          node apps/adrunners-native/scripts/film/restore.mjs postgresql://postgres@127.0.0.1:5433 film/site.sql
+          cd standalone
+          NODE_ENV=production APP_ENV=test PAYMENTS_PROVIDER=fake APP_URL=http://localhost:3400 PORT=3400 HOSTNAME=0.0.0.0 DATABASE_URL=postgres://adr_web@127.0.0.1:5433/adrunners_film SESSION_SECRET=film-session-film-session-film-session HUB_INTERNAL_URL=http://127.0.0.1:9 HUB_PUBLIC_URL=http://127.0.0.1:9 \
+            HUB_KEY_ID=film HUB_KEY_SECRET=film-secret-film-secret-film-secret TICK_SECRET=film-tick EMAIL_PROVIDER=log AUTH_PROVIDER=fake SEARCH_PROVIDER=fake STORAGE_DIR="$GITHUB_WORKSPACE/film/files" FIELD_KEY_1="$(openssl rand -base64 32)" nohup node server.js > ../site.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:3400/api/m/v1/meta > /dev/null && break; sleep 2; done; curl -sf http://localhost:3400/api/m/v1/meta || { tail -40 site.log; exit 1; }
+      - name: Film
+        env: { DATABASE_URL: 'postgresql://postgres@127.0.0.1:5433/adrunners_film', ONLY: '${{ inputs.only }}' }
+        run: node apps/adrunners-native/scripts/film/drive.mjs film out
+      - if: always()
+        run: |
+          mkdir -p out; cp site.log ~/Library/Logs/DiagnosticReports/*.ips out/ 2>/dev/null || true; tail -20 site.log || true; ls -la out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: films, path: out, retention-days: 7 }

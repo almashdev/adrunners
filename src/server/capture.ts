@@ -48,7 +48,7 @@ export async function queue(code: EmailCode, to: string, vars: Record<string, st
   await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
 }
 
-interface Captured { lead_id: string; booking_id: string | null; number: string | null; token: string | null; repeat: boolean }
+interface Captured { lead_id: string; booking_id: string | null; number: string | null; token: string | null; repeat: boolean; wants?: string | null; junk?: boolean }
 
 export async function captureForm(req: Request): Promise<Response> {
   if (crossSite(req)) return json({ ok: false, message: 'This form was sent from another website, so it was not accepted. Open the site and try again.' }, 403);
@@ -103,7 +103,10 @@ export async function captureBody(body: Record<string, unknown>, key: string | n
         industry: site.industries.find((i) => i.id === body.industry)?.name, estimate: est ? money(est.total) : undefined, reply_promise: setting(site, 'reply_promise')
       };
       const staffTo = await rpc<string>('setting_text', { p_key: 'staff_alert_email' });
-      if (out.booking_id) {
+      if (out.junk) return json({ ok: true, number: null, token: null });   // kept under Spam: no email to anybody
+      if (out.wants === 'deliver') {
+        if (lead.lead.email) await queue('distributor_application_received', lead.lead.email, { name, url: `${origin}/deliver` }, site, `deliver:${out.lead_id}`);
+      } else if (out.booking_id) {
         if (lead.lead.email) await queue('advertiser_request_received', lead.lead.email, { ...vars, url: `${origin}/my-request/${out.token}` }, site, `req:${out.booking_id}`);
         if (staffTo) await queue('staff_slot_request_new', staffTo, { ...vars, url: `${origin}/staff/bookings/${out.booking_id}` }, site, `staffreq:${out.booking_id}`);
       } else {

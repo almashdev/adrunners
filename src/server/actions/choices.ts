@@ -9,7 +9,7 @@ import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
 import { setting } from '@/lib/site-types';
 import { currentAccount } from '../account';
-import { publishTermsAs, remindDetailsAs } from '../choices';
+import { publishTermsAs, remindDetailsAs, termsFor } from '../choices';
 import { Refusal, rpc } from '../db';
 import { siteData } from '../site';
 import { currentStaff, door } from '../staff';
@@ -100,7 +100,7 @@ export async function saveExtras(_p: ChoiceState, form: FormData): Promise<Choic
 export async function publishTerms(_p: ChoiceState, form: FormData): Promise<ChoiceState> {
   const s = await currentStaff();
   if (!s) return SIGN_IN;
-  return publishTermsAs(s, String(form.get('audience') ?? '') === 'staff' ? 'staff' : 'advertiser', String(form.get('summary') ?? ''));
+  return publishTermsAs(s, termsFor(form.get('audience')), String(form.get('summary') ?? ''));
 }
 
 /** Staff: remind an advertiser of the details to fix (the database allows it and returns what to write). */

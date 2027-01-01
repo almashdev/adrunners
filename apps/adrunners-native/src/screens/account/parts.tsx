@@ -11,6 +11,38 @@ import { FilePicks } from '../../FilePicks';
 import { openFile } from './native';
 import { artworkProblem } from './util';
 
+/** Answer the question of our team on an open request (same words as the site). */
+export function QuestionAnswer({ token, onDone }: { token: string; onDone?: () => void }) {
+  const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  if (said?.kind === 'ok') return <Says said={said} />;
+  return (
+    <View style={{ gap: space.m }}>
+      <Field label="Your answer" value={text} onChangeText={setText} multiline numberOfLines={3} maxLength={2000} />
+      <Button title="Send my answer" busy={busy} disabled={busy || text.trim().length < 2} onPress={async () => { setBusy(true); setSaid(null); const r = await acct.answer(token, text); setBusy(false); setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error }); if (r.ok) { success(); onDone?.(); } }} />
+      <Says said={said} />
+    </View>
+  );
+}
+
+/** Accept the new run date we propose, or keep the one you have. */
+export function OfferAnswer({ token, onDone }: { token: string; onDone?: () => void }) {
+  const [busy, setBusy] = useState<boolean | null>(null); const [said, setSaid] = useState<Said>(null);
+  async function send(accept: boolean) {
+    setBusy(accept); setSaid(null);
+    const r = await acct.offer(token, accept);
+    setBusy(null); setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error });
+    if (r.ok) { success(); onDone?.(); }
+  }
+  if (said?.kind === 'ok') return <Says said={said} />;
+  return (
+    <View style={{ gap: space.m }}>
+      <Button icon="check" title="Move my slot" onPress={() => send(true)} busy={busy === true} disabled={busy !== null} />
+      <Button kind="quiet" title="Keep my date" onPress={() => send(false)} busy={busy === false} disabled={busy !== null} />
+      <Says said={said} />
+    </View>
+  );
+}
+
 /** Approve the proof, or say what to change (same words as the site). */
 export function ProofAnswer({ token, onDone }: { token: string; onDone?: () => void }) {
   const [note, setNote] = useState(''); const [busy, setBusy] = useState<'ok' | 'change' | null>(null); const [said, setSaid] = useState<Said>(null);

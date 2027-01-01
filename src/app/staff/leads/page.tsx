@@ -18,7 +18,7 @@ import { LeadDashboard } from '@almash/kit/lead-dashboard/view'
 import { rangeOf, type LeadDashboardData } from '@almash/kit/lead-dashboard'
 import '@almash/kit/lead-dashboard/lead-dashboard.css'
 
-interface Lead { follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number }
+interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number }
 const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page', unfinished: 'Unfinished form' }
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ view?: string; range?: string; call?: string }> }) {
@@ -31,17 +31,22 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
     return <><Live topics={['leads']} /><Title sub="Every way people reach us, and what became of them.">Leads</Title>{views}<LeadDashboard d={d} base="/staff/leads?view=dashboard" words={{ request: 'Slot requests', win: 'Paid runs' }} /></>
   }
   const [rows, { line }] = await Promise.all([door<Lead[]>(staff, 'staff_read', 'leads'), door<{ line: string }>(staff, 'staff_read', 'calls')])
-  const open = rows.filter((l) => l.heat > 0), closed = rows.filter((l) => l.heat <= 0)
+  const open = rows.filter((l) => l.heat > 0), spam = rows.filter((l) => l.status === 'spam'), closed = rows.filter((l) => l.heat <= 0 && l.status !== 'spam')
   const card = (l: Lead) => (
     <li key={l.id} id={`lead-${l.id}`} data-testid="lead-row" className="scroll-mt-20 rounded-xl border border-border bg-white p-4 target:border-brand-dark">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0"><p className="font-display text-lg font-bold text-black">{l.business_name ?? l.name ?? l.email ?? 'A visitor'}</p><p className="text-sm text-mid">{[l.business_name ? l.name : null, KIND[l.kind] ?? l.kind, when(l.created_at)].filter(Boolean).join(', ')}</p></div>
+        <div className="min-w-0"><p className="font-display text-lg font-bold text-black">{l.business_name ?? l.name ?? l.email ?? 'A visitor'}</p><p className="text-sm text-mid">{[l.business_name ? l.name : null, l.wants === 'deliver' ? 'Wants to deliver for us' : KIND[l.kind] ?? l.kind, when(l.created_at)].filter(Boolean).join(', ')}</p></div>
         <p className="flex items-center gap-2">{l.heat > 0 && Heat({ score: l.heat })}<Badge status={l.status} /></p>
       </div>
       {l.why.length > 0 && <p className="mt-1 text-sm font-semibold text-black" data-testid="lead-why">{l.why.join(', ')}</p>}
       {nextLine(l) && <p className="mt-1 text-sm font-semibold text-black">{nextLine(l)}</p>}
       {l.kind === 'unfinished' && l.heat > 0 && <p className="mt-1 text-sm text-mid">They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</p>}
       {l.message && <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
+      {l.wants === 'deliver' && ['new', 'contacted'].includes(l.status) && (staff.role === 'ops' || staff.role === 'admin') && <div className="mt-3 space-y-2 text-sm" data-testid="lead-deliver">
+        <Act action="lead_deliver" hidden={{ id: l.id, what: 'accept' }} label="Accept as a distributor" />
+        <Act action="lead_deliver" hidden={{ id: l.id, what: 'customer' }} label="They want to buy: give to Sales" quiet />
+        <details><summary className="min-h-[44px] cursor-pointer py-2.5 font-semibold text-brand-dark">Say no</summary><Act action="lead_deliver" hidden={{ id: l.id, what: 'decline' }} label="Decline and tell them" quiet className="space-y-2">
+          <label className="block font-semibold" htmlFor={`no-${l.id}`}>Reason (they read this, you can leave it empty)</label><input id={`no-${l.id}`} name="reason" maxLength={500} className={sinput} /></Act></details></div>}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {l.booking_id && <Link className={sbtn} href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}
         {l.phone && l.owner_id && <CallButton kind="lead" id={l.id} className={sbtn2} />}
@@ -51,7 +56,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       </div>
       {mayMail && (l.email || ['new', 'contacted'].includes(l.status)) && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} add={addLeadAddress.bind(null, l.id)} send={emailLead.bind(null, l.id)} /></div>}
       {l.phone && ['new', 'contacted'].includes(l.status) && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">After the call: say how it went</summary><CallResult id={l.id} act={callResult} /></details>}
-      {l.areas && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Make an offer</summary>
+      {l.areas && !l.wants && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Make an offer</summary>
         <Act action="lead_request" hidden={{ id: l.id }} label="Start the request" className="space-y-2 text-sm"><label className="block font-semibold" htmlFor={`area-${l.id}`}>Area</label>
           <select id={`area-${l.id}`} name="area" required defaultValue="" className={sinput}><option value="" disabled>Pick an area</option>{l.areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
           <p className="text-mid">This makes a slot request from the lead. Open it to pick the run and send the quote. Nothing is sent to them yet.</p></Act></details>}
@@ -59,7 +64,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <dl className="grid gap-2 text-sm sm:grid-cols-2">{([['Email', l.email], ['Phone', l.phone], ['Owner', l.owner ?? 'Nobody yet'], ['Came from', l.source_label ?? l.path]] as Array<[string, string | null | undefined]>).filter((f) => f[1]).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold text-mid">{k}</dt><dd className="break-words text-black">{v}</dd></div>)}</dl>
         {l.message && l.message.length > 180 && <p className="mt-2 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
         {l.repeat_of && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-900">Repeat of {l.repeat_of_name ?? 'an open lead'}{staff.role !== 'finance' && <Act action="lead_merge" hidden={{ id: l.id }} label="Merge" quiet />}</div>}
-        {l.next.length > 0 && staff.role !== 'finance' && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-mid">Mark as</span>{l.next.map((to) => <Act key={to} action="lead_status" hidden={{ id: l.id, to }} label={STATUS_WORD[to] ?? to} quiet />)}</div>}
+        {l.next.length > 0 && staff.role !== 'finance' && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-mid">Mark as</span>{l.next.map((to) => <Act key={to} action="lead_status" hidden={{ id: l.id, to }} label={to === 'new' ? 'Not spam' : STATUS_WORD[to] ?? to} quiet />)}</div>}
       </details>
     </li>)
   return (
@@ -71,6 +76,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       {rows.length > 0 && <ExportLink kind="leads" role={staff.role} />}
       {rows.length === 0 ? <Empty>No leads yet. See where people are under <Link href="/staff/visitors" className="font-semibold text-brand-dark underline underline-offset-2">Visitors</Link>.</Empty>
         : open.length === 0 ? <Empty>Every lead has an outcome. New ones land here on their own.</Empty> : <Records id="leads" className="space-y-3">{open.map(card)}</Records>}
+      {spam.length > 0 && <details className="mt-6" data-testid="leads-spam"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-black">Spam ({spam.length})</summary><p className="text-sm text-mid">A real person in here? Open Details and status and press Not spam.</p><Records id="leads-spam" className="mt-2 space-y-3">{spam.map(card)}</Records></details>}
       {closed.length > 0 && <details className="mt-6"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-black">Closed or booked ({closed.length})</summary><Records id="leads-closed" className="mt-2 space-y-3">{closed.map(card)}</Records></details>}
     </>
   )

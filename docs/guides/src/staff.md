@@ -48,7 +48,10 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 
 > Good to know: A slot that is not signed or not paid 14 days before its run opens a To-do for Sales. The alert comes back once a day until it is done, or until you close the To-do.
 
-> Tip: A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready. An advertiser can press **Ask for a fresh quote**: the booking then says so, and your new quote answers it.
+7. Something missing in the request? On Overview press **Ask for more information**, write the question and press **Send the question**. They answer on their request page, and you get an alert and a To-do. No answer after 3 days: a To-do asks you to call.
+8. You cannot take it? Press **Decline the request**, or **Withdraw the quote** when a quote is out, and write the reason. They read it word for word. With money in, use **Cancel** under **Change the status**.
+
+> Tip: An advertiser who starts to pay and stops gets one link to finish after an hour. One who does not start gets it a day after the quote. A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready. An advertiser can press **Ask for a fresh quote**: the booking then says so, and your new quote answers it.
 
 > Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. When the run is full or the industry is taken, **Run and industry** shows the nearest free dates: press one to move the request there. The refusal names them too.
 
@@ -145,6 +148,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 3. **Add an extra run**: check the price, then **Approve and send the quote**. The extra run is a new slot in the campaign with its own pay link.
 4. A cancellation: call first, a move often saves the booking. **Approve the cancellation** with the refund by tier (you can change it), and Finance gets the refund To-do.
 5. **Decline** always needs the reason; the advertiser reads it word for word.
+6. You need to move a booked slot yourself? On the **Run** tab, under **Propose another run date**, pick the run, say why and press **Ask the advertiser**. They accept or keep their date. Nothing moves before they accept. They get one reminder, and after some days the offer ends. **Take it back** closes it.
 
 ## Campaigns, bundles and promo codes {#campaigns}
 > blurb: Several slots, one saving.
@@ -214,6 +218,8 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 2. The steps: email and phone on file, a first route offered, and the route accepted. A distributor paid by bank transfer also needs the private link, a bank account, and a call from an Admin to check it.
 3. The distributor sees their own step at the top of their routes page, after their money: being checked, to be paid and paid.
 4. When a step waits for them they get an email after 1, 3 and 6 days. After the last one Operations gets a To-do to call. **Remind them of this step** sends one more, once a day at most.
+
+5. They get a welcome email when you add them, one on the day of their first route, one for each route you confirm, and on Monday their week in numbers.
 
 > Good to know: Getting started goes away once they accept a route or have a drop.
 
@@ -299,7 +305,11 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 4. After a call, press what came of it, under **After the call: say how it went**: talked, no answer, left a message, call later or not interested. Write the note first if you have one. The lead moves on by itself, and a To do opens when it is time to call again.
 5. Press **Open the request** to go to its slot request.
 6. No request yet? Open **Make an offer** on the lead, pick the area and press **Start the request**. Then open the request, pick the run and send the quote. Nothing goes to them before that.
-7. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
+7. A lead nobody took alerts again after 30 minutes, then after a longer wait each time, from 8 in the morning to 9 in the evening. Press **Take it** and it stops. A hot lead who comes back to the site alerts you too, once a day.
+8. Operations: a lead that says **Wants to deliver for us** is yours. Press **Accept as a distributor**, or **Say no** with a reason. They hear it by email. If they want to buy, press **They want to buy: give to Sales**.
+9. Sales pitches and codes wait under **Spam**, below the open leads. A real person in there? Press **Not spam**, and the lead is new again.
+10. In an email or a text, use only our own phone number and email address. The site stops a message with another one. Theirs is fine.
+11. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
 
 > Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 
