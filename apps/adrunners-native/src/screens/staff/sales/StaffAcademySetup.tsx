@@ -18,7 +18,7 @@ export function StaffAcademySetup() {
 function Body() {
   const { data: d, err, busy, reload } = useCall<AcademyAdminData>(salesApi.setup);
   return (
-    <Page title="Academy setup" sub="The lessons and quizzes come from the repository (docs/academy). An edit here is kept when new content arrives; the section then shows Edited here." busy={busy} onRefresh={reload} err={err} loaded={!!d}>
+    <Page title="Academy setup" sub="The lessons and quizzes come with each release. An edit here is kept when new content arrives; the section then shows Edited here." busy={busy} onRefresh={reload} err={err} loaded={!!d}>
       {d ? (
         <>
           <Settings d={d} onSaved={reload} />
@@ -26,7 +26,7 @@ function Body() {
             {d.progress.length === 0 ? <P quiet>No staff yet.</P> : d.progress.map((p) => <Row key={p.staff_id} title={p.name} detail={`${p.role}, ${p.passed} of ${p.total} passed, ${p.attempts} attempts`} trailing={p.last_at ? when(p.last_at) : undefined} />)}
           </Panel>
           <Panel title="Paths">
-            {d.paths.length === 0 ? <P quiet>No path yet. Paths come from docs/academy/paths.json.</P> : d.paths.map((p) => <View key={p.code}><Text style={{ fontWeight: '700' }}>{p.title}</Text><Small>for {p.roles.join(', ')}: {p.sections.length ? p.sections.join(', ') : 'no sections yet'}</Small></View>)}
+            {d.paths.length === 0 ? <P quiet>No path yet. Paths come with each release.</P> : d.paths.map((p) => <View key={p.code}><Text style={{ fontWeight: '700' }}>{p.title}</Text><Small>for {p.roles.join(', ')}: {p.sections.length ? p.sections.join(', ') : 'no sections yet'}</Small></View>)}
           </Panel>
           {d.sections.map((s) => <SectionEditor key={s.slug} s={s} onSaved={reload} />)}
         </>) : null}
