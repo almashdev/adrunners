@@ -1,12 +1,13 @@
 // Pure rules for StaffForm and StaffList (tested in staff.test.ts).
+import { amountText } from '@almash/kit/native-app/typing';
 export type FieldKind = 'text' | 'textarea' | 'money' | 'number' | 'date' | 'select' | 'switch' | 'email' | 'phone';
-export interface FieldSpec { name: string; label: string; kind?: FieldKind; required?: boolean; options?: Array<{ value: string; label: string }>; hint?: string; max?: number }
+export interface FieldSpec { name: string; label: string; kind?: FieldKind; required?: boolean; options?: Array<{ value: string; label: string }>; hint?: string; max?: number; /** may go below zero: an iPhone's number keys have no minus */ minus?: boolean }
 
 /** A field's value is ready to send: money is dollars with up to 2 decimals, a date is YYYY-MM-DD, a select is one of its options. */
 export function fieldProblem(f: FieldSpec, v: string): string | null {
   const t = v.trim();
   if (!t) return f.required ? 'missing' : null;
-  if (f.kind === 'money' && !/^\d{1,9}(\.\d{1,2})?$/.test(t.replace(/[$,\s]/g, ''))) return 'money';
+  if (f.kind === 'money' && !/^\d{1,9}(\.\d{1,2})?$/.test(amountText(t))) return 'money';
   if (f.kind === 'number' && !Number.isFinite(Number(t))) return 'number';
   if (f.kind === 'date' && !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(t)) return 'date';
   if (f.kind === 'select' && f.options && !f.options.some((o) => o.value === t)) return 'select';
@@ -25,7 +26,7 @@ export function formValues(fields: FieldSpec[], values: Record<string, string>):
   for (const f of fields) {
     const v = values[f.name];
     if (v === undefined) continue;
-    out[f.name] = (f.kind === 'money' ? v.replace(/[$,\s]/g, '') : f.kind === 'switch' ? (v === 'true' ? 'true' : 'false') : v.trim()).slice(0, f.max ?? 4000);
+    out[f.name] = (f.kind === 'money' ? amountText(v) : f.kind === 'switch' ? (v === 'true' ? 'true' : 'false') : v.trim()).slice(0, f.max ?? 4000);
   }
   return out;
 }

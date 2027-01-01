@@ -12,7 +12,7 @@ import { chunk } from './view/rows';
 import { brandInk, font, HIT, lift, motion, radius, space, tint, type } from './theme';
 
 import { Done } from '@almash/kit/native-app/Done';
-import { typingFor } from '@almash/kit/native-app/typing';
+import { pointTyped, typingFor } from '@almash/kit/native-app/typing';
 import { voice } from '@almash/kit/native-app/voice-slot';
 export { useTheme, ThemeProvider } from '@almash/kit/native-app/theme';
 import { usePageTitle } from './page-top';
@@ -94,11 +94,12 @@ export function Field({ label, error, hint, style, secureTextEntry, multiline, k
   const [show, setShow] = useState(false);
   // a field that names no keyboard gets the one its label asks for; what the field says itself wins
   const typing = keyboardType || multiline || secureTextEntry ? { keyboardType } : { ...typingFor(label), ...(p.autoComplete === 'organization' ? { autoCorrect: false } : {}) }; // the phone must not "correct" the name of a business
+  const decimals = keyboardType === 'decimal-pad' || keyboardType === 'numeric'; // a phone set to French types 12,50
   return (
     <View style={{ gap: 6 }}>
       <Text style={[s.label, { color: c.text }]}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: multiline ? 'flex-start' : 'center', backgroundColor: c.card, borderRadius: radius.inner, borderWidth: 1.5, borderColor: error ? c.bad : on ? c.ink : c.line }}>
-        <TextInput placeholderTextColor={tint(c.text2, 0.75)} accessibilityLabel={error ? `${label}. ${error}` : label} selectionColor={c.ink} {...typing} {...p} multiline={multiline} secureTextEntry={!!secureTextEntry && !show}
+        <TextInput placeholderTextColor={tint(c.text2, 0.75)} accessibilityLabel={error ? `${label}. ${error}` : label} selectionColor={c.ink} {...typing} {...p} onChangeText={decimals && p.onChangeText ? (v) => p.onChangeText!(pointTyped(v, p.value)) : p.onChangeText} multiline={multiline} secureTextEntry={!!secureTextEntry && !show}
           onFocus={(e) => { setOn(true); p.onFocus?.(e); }} onBlur={(e) => { setOn(false); p.onBlur?.(e); }}
           style={[s.input, multiline ? { minHeight: 104, textAlignVertical: 'top' } : null, { color: c.text }, style]} />
         {secureTextEntry ? <IconButton icon={show ? 'eye-off' : 'eye'} label={show ? 'Hide the password' : 'Show the password'} color={c.text2} onPress={() => setShow(!show)} /> : null}

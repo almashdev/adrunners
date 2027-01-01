@@ -1,5 +1,6 @@
 /** Settings in the words an Admin uses: dollars and percents, one line per step, never cents, hundredths of a percent or JSON.
  *  The app keeps the same file (apps/adrunners-native/src/screens/staff/ops/setting-words.ts); a test compares the two. */
+import { amountText } from '@almash/kit/native-app/typing';
 type Way = 'money' | 'percent' | 'percents' | 'tiers' | 'late' | 'prizes' | 'plan' | 'lines';
 const WAY: Record<string, Way> = {
   referral_flat_cents: 'money', refund_finance_limit_cents: 'money', tip_min_cents: 'money', tip_max_cents: 'money', ledger_card_fee_cents: 'money', birthday_credit_cents: 'money', distributor_rate_per_1000_cents: 'money',
@@ -49,7 +50,7 @@ function toBp(s: string): number | null {
 }
 function toCents(s: string): number | null {
   const m = /^\$?\s*(\d[\d,]*(?:\.\d{1,2})?)$/.exec(s.trim());
-  return m ? Math.round(Number(m[1]!.replace(/,/g, '')) * 100) : null;
+  return m ? Math.round(Number(amountText(m[1]!)) * 100) : null;
 }
 const rows = (s: string): string[] => s.split('\n').map((x) => x.trim()).filter(Boolean);
 /** "words = value", split at the last sign, so the words may hold one. */

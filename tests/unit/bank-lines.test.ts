@@ -13,6 +13,9 @@ describe('bank statement lines (0057)', () => {
   it('reads a debit and a credit column and money out in brackets', () => {
     expect(parseBankLines('2026-11-08,E-TRF SENT,306.97,\n2026-11-09,DEPOSIT,,50\n2026-11-10,FEE,(1.50)').lines.map((l) => l.cents)).toEqual([-30697, 5000, -150]);
   });
+  it('a comma before two digits is the point of a French bank file', () => {
+    expect(parseBankLines('2026-11-08,DEPOSIT,"12,50"\n2026-11-09,FEE,"(1,50)"\n2026-11-10,DEPOSIT,"1,250"').lines.map((l) => l.cents)).toEqual([1250, -150, 125000]);
+  });
   it('never guesses: two amounts or an unreadable row are reported', () => {
     expect(parseBankLines('2026-11-08,E-TRF,306.97,1200.00').problems[0]).toMatch(/two amounts/);
     expect(parseBankLines('2026-11-08,E-TRF,abc').problems[0]).toMatch(/amount could not be read/);
