@@ -1,3 +1,4 @@
+import { stop } from '@almash/kit/time';
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { REF_COOKIE, isRefCode } from '@/features/partners/model'
@@ -37,7 +38,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
     <Page tag="Slot request" title="Request your slot on a run" trail={[['Home', '/'], ['Request a slot']]} path={PATH}
       lead={`One business per industry on each run. Sending a request is free and books nothing. ${setting(site, 'reply_promise')}`}>
       <SiteProvider site={site}>
-        {start.hold && <p role="status" className="mb-6 rounded-xl bg-brand-light p-4 text-base font-semibold text-black" data-testid="held">This place is held for you until {dayClock(start.hold.until)}.</p>}
+        {start.hold && <p role="status" className="mb-6 rounded-xl bg-brand-light p-4 text-base font-semibold text-black" data-testid="held">This place is held for you until {stop(dayClock(start.hold.until))}</p>}
         {kinds && <div className="mb-8"><KindTiles kinds={requestKinds(site)} title={KINDS_TITLE} lead={KINDS_LEAD} words={KINDS_WORDS} /></div>}
         <RequestForm key={pick ? q.pick : ''} picked={pick ? q.pick : ''} initial={start.initial} hold={start.hold} initialArea={pick?.area.slug ?? q.area ?? start.area} initialRun={pick?.run.id ?? q.run ?? start.run} initialPromo={/^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo : ''} initialReferral={ref} initialIndustry={q.industry ?? ''} initialQty={pick ? rateCard(site).qty_min : Number(q.qty) || 0} initialSlot={pick?.slot ?? q.slot ?? ''} initialNeed={pick?.need ?? (q.need === 'delivery' ? 'delivery' : 'both')} />
       </SiteProvider>

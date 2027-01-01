@@ -1,3 +1,4 @@
+import { stop } from '@almash/kit/time';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { FilePicks } from '../../../FilePicks';
@@ -29,7 +30,7 @@ export function RunPhotos({ runId, photos, reload }: { runId: string; photos: Ru
       {photos.list.length ? <P quiet>The advertisers see only the photos you pick. Nothing is blurred: do not pick one where a house number, a face or a licence plate can be read.</P> : null}
       {photos.list.map((p) => (
         <View key={p.id} style={{ gap: space.xs }}>
-          <Pressy label={`Delivery photo added ${when(p.at)}. Open it.`} onPress={async () => { const bad = await openStaffFile(FILES.runPhoto(p.id), 'delivery-photo.jpg'); setSaid(bad ? { ok: false, m: bad } : null); }}>
+          <Pressy label={`Delivery photo added ${stop(when(p.at))} Open it.`} onPress={async () => { const bad = await openStaffFile(FILES.runPhoto(p.id), 'delivery-photo.jpg'); setSaid(bad ? { ok: false, m: bad } : null); }}>
             {h ? <Image source={staffSource(FILES.runPhoto(p.id, true), h)} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.inner, backgroundColor: c.surface, borderWidth: p.shared ? 3 : 0, borderColor: c.ink }} /> : null}
           </Pressy>
           <P quiet>{`${when(p.at)}${p.by ? `, by ${p.by}` : ''}`}</P>

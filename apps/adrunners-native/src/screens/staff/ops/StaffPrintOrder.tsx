@@ -5,6 +5,7 @@ import { Button, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
+import { stop } from '@almash/kit/time';
 import { dots, day, when } from '../words';
 import { FILES } from './api';
 import { ActButton, ActForm, Facts, FileButton, Line, NextStep, OpsPage, Panel, StaffBadge } from './parts';
@@ -61,7 +62,7 @@ export function StaffPrintOrder({ path, params }: RouteProps) {
               {o.photo ? <FileButton label="Photo of the delivery" path={FILES.printPhoto(o.id)} filename={`${o.number}-delivery.jpg`} /> : null}
             </Panel>
             <Panel title="Cost">
-              <P quiet={!o.cost_cents}>{o.cost_cents ? dots(`${dollarsCents(o.cost_cents)} before tax${o.agreed_at ? `, agreed ${when(o.agreed_at)}` : ', not agreed yet'}.`) : 'The printer sends a price.'}</P>
+              <P quiet={!o.cost_cents}>{o.cost_cents ? dots(`${dollarsCents(o.cost_cents)} before tax${o.agreed_at ? `, agreed ${stop(when(o.agreed_at))}` : ', not agreed yet.'}`) : 'The printer sends a price.'}</P>
               {o.bill ? <P>{`Bill ${dollarsCents(o.bill.amount_cents + o.bill.tax_cents)} with HST: ${o.bill.status === 'paid' ? `paid ${day(o.bill.paid_on)}` : `to pay by ${day(o.bill.due_on)}`}.`}</P> : null}
               {o.bill && me.role !== 'ops' ? <Button kind="quiet" title="Bills to pay" onPress={() => go('/staff/bills')} /> : null}
             </Panel>

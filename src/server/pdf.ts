@@ -1,3 +1,4 @@
+import { stop } from '@almash/kit/time';
 import 'server-only';
 import { CONTACT_US } from '@/lib/site-types';
 import type { DeliveryProofData } from '@/features/routes/model';
@@ -131,7 +132,7 @@ export function disputeKitPdf(k: Kit): Promise<Uint8Array> {
   if (k.changes.length) sections.push({ title: 'Changes the advertiser asked for', lines: k.changes.map((c) => `${when(c.at)}: ${c.kind.replace(/_/g, ' ')}, ${c.status}${c.refund_cents ? `, refund ${money(c.refund_cents)}` : ''}`) });
   if (k.fees.length) sections.push({ title: 'Fees and their evidence', lines: k.fees.flatMap((f) => [`${f.kind.replace(/_/g, ' ')} ${money(f.amount_cents)}: evidence ${f.evidence_state}${f.override_reason ? ` (${f.override_reason})` : ''}`, ...f.evidence.map((e) => `   ${e.kind}${e.note ? `: ${e.note}` : ''}`)]) });
   sections.push({ title: 'Payments', lines: k.payments.length ? k.payments.map((p) => `${when(p.at)}: ${p.kind} by ${p.method}, ${p.status}, ${money(p.captured_cents || p.amount_cents)}${p.refunded_cents ? `, refunded ${money(p.refunded_cents)}` : ''}`) : ['None.'] });
-  return write(`Dispute kit ${k.dispute.id}`, `${k.business.name}, ${k.business.origin.replace(/^https?:\/\//, '')}. Made ${when(new Date().toISOString())}.`, sections, `${k.business.name}. Contact ${k.business.support_email || CONTACT_US}`);
+  return write(`Dispute kit ${k.dispute.id}`, `${k.business.name}, ${k.business.origin.replace(/^https?:\/\//, '')}. Made ${stop(when(new Date().toISOString()))}`, sections, `${k.business.name}. Contact ${k.business.support_email || CONTACT_US}`);
 }
 
 /** The advertiser's delivery report (0086): doors, neighbourhoods and dates, the picture of where photos were taken (rounded, no
