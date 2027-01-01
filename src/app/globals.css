@@ -634,3 +634,5 @@ td a[href^='/staff/bookings/'] { white-space: nowrap; }
 .knd h2 { font-family: var(--font-display); font-size: 1.5rem; line-height: 2rem; font-weight: 800; letter-spacing: -0.02em; }
 .knd-lead { color: var(--mid); }
 @media (min-width: 640px) { .knd ul { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); } }
+/* Guide me (kit guide-me) in our own colours */
+:root { --gm-accent: var(--brand-dark); }

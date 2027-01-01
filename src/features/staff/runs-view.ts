@@ -26,7 +26,7 @@ export function filterRuns(runs: PlanRun[], f: { area?: string; show?: string })
     : f.show === 'late' ? !!r.late : f.show === 'proofs' ? openProofs(r) > 0 : f.show === 'print' ? !!r.print && ['sent', 'accepted', 'printed', 'shipped'].includes(r.print.status) : true))
 }
 
-export interface RunFacts { id: string; status: string; capacity: number; open_slots: number; unready: string[]; print: RunPrint | null; ready?: ReadyLine[] | null; photos?: { missing: number } }
+export interface RunFacts { id: string; status: string; capacity: number; open_slots: number; unready: string[]; print: RunPrint | null; ready?: ReadyLine[] | null; photos?: { missing: number }; bookings?: Array<{ status: string }> }
 export type RunTab = 'slots' | 'print' | 'routes' | 'plan' | 'history'
 /** What stands on the readiness card: a line whose page this role cannot open says who does it. */
 export const readyFor = (lines: ReadyLine[], role: string): ReadyLine[] => lines.map((l) => (role !== 'admin' && role !== 'ops' && (l.key === 'prints' || l.key === 'routes') ? { ...l, who: 'Operations' } : l))
@@ -41,6 +41,8 @@ export function runNext(r: RunFacts): RunNext {
   if (r.status === 'out') return { title: 'Out for delivery', detail: 'Mark it as done when every door is counted.', label: 'Mark as done', to: 'done' }
   if (r.status === 'planned') {
     if (r.open_slots >= r.capacity) return { title: 'Nothing is booked yet', detail: 'Offer it to a business in an industry that is still open.', label: 'See open industries', tab: 'slots' }
+    // a place that is only asked for holds a slot, and there is nothing to print for it yet
+    if (r.bookings?.length && r.bookings.every((b) => b.status === 'requested' || b.status === 'quoted')) return { title: 'Nothing is booked yet', detail: `${r.bookings.length === 1 ? '1 business' : `${r.bookings.length} businesses`} asked for a slot. Answer the request first.`, label: 'See the slots', tab: 'slots' }
     if (r.unready.length) return { title: r.unready.length === 1 ? '1 proof to finish' : `${r.unready.length} proofs to finish`, detail: `Not approved yet: ${r.unready.join(', ')}.`, label: 'See the slots', tab: 'slots' }
     return p ? { title: 'Send the print order', detail: `${p.number} is a draft.`, label: 'Open the order', url: order } : { title: 'Order the prints', detail: 'Every proof is approved.', label: 'Make a print order', tab: 'print' }
   }

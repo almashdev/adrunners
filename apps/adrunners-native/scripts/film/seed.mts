@@ -1,6 +1,6 @@
 // The made-up business of the films (app-films.yml): the built site on a fresh database, filled through the app's own calls, and a key for each role.
 //   npm run build && PGADMIN=... node apps/adrunners-native/scripts/film/seed.mts out [--stay]
-// Writes out/{site.sql,plan.json,files/,photo.jpg}. --stay keeps the site up (port 3360) to try the films in a browser (try.mjs). Nobody here is real.
+// Writes out/{site.sql,plan.json,files/,photo0.jpg to photo4.jpg}. --stay keeps the site up (port 3360) to try the films in a browser (try.mjs). Nobody here is real.
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -84,7 +84,8 @@ for (const [name, hood, status, doors] of [['Lakeshore loop', 'L5G', 'offered', 
 sql(`insert into app.route (run_id, name, hood, instructions, streets, doors_planned, due_from, due_to) values ('${walked}', 'Clarkson west', 'L5J', 'Park at the school.', E'Maple Road\\nPine Street', 600, app.today(), app.today() + 5)`);
 
 const door = (wall: string, paint: string) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="${wall}"/><rect y="1040" width="900" height="160" fill="#8d8d86"/><rect x="250" y="130" width="400" height="910" fill="${paint}" stroke="#f4efe6" stroke-width="26"/><rect x="310" y="200" width="280" height="240" fill="#a9c6d4"/><circle cx="592" cy="640" r="20" fill="#d9b44a"/><g transform="translate(540 625)"><rect width="104" height="270" rx="8" fill="#0f766e"/><circle cx="52" cy="40" r="22" fill="${paint}"/><rect x="18" y="90" width="68" height="16" fill="#fff"/><rect x="18" y="120" width="68" height="16" fill="#fff"/><rect x="27" y="170" width="50" height="50" fill="#fff"/></g></svg>`)).jpeg().toBuffer();
-fs.writeFileSync(`${out}/photo.jpg`, await door('#b9a48c', '#274c5e'));
+// five doors of other colours than those below: the site refuses a photo that it has already
+for (const [i, [wall, paint]] of [['#d8cdbb', '#1d6b8f'], ['#a65f48', '#f0e9dc'], ['#c9d0d3', '#a33b2b'], ['#e4dccb', '#3f6f4a'], ['#9a8f84', '#d9a441']].entries()) fs.writeFileSync(`${out}/photo${i}.jpg`, await door(wall!, paint!));
 const north = sql(`select id from app.route where name = 'North side'`), COLOURS = ['#7a2e2e', '#2e4f7a', '#33573c', '#3b3b46', '#8a5a2b', '#274c5e', '#5b3a6b', '#1f5f5b', '#6b6b2f'];
 for (const [i, paint] of COLOURS.entries()) {
   const f = new FormData(); f.set('file', new Blob([new Uint8Array(await door(i % 2 ? '#b9a48c' : '#c8c2b4', paint))], { type: 'image/jpeg' }), 'door.jpg');
