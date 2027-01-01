@@ -12,7 +12,7 @@
     "parity": "node scripts/merge-parity.mjs"
   },
   "dependencies": {
-    "@almash/kit": "github:almashdev/almash#kit-v0.121.16",
+    "@almash/kit": "github:almashdev/almash#kit-v0.121.17",
     "@expo/ui": "~58.1.2",
     "@maplibre/maplibre-react-native": "^11.5.2",
     "@react-native-firebase/app": "^27.1.1",
