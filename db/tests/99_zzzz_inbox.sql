@@ -14,7 +14,7 @@ create function pg_temp.mail(p_id text, p_from text, p_words text, p_more jsonb 
 create function pg_temp.send(p_who text, p_id text, p_body text) returns text language sql as $$
   select pg_temp.say(p_who, 'staff_do', 'lead_email', jsonb_build_object('id', p_id, 'subject', 'Re: Question', 'body', p_body, 'html', '<p>x</p>', 'text', p_body)) $$;
 create function pg_temp.a(p text) returns text language sql as $$ select 'customer:' || test.id('ib:' || p) $$;
-insert into app.advertiser (id, email, contact_name, business_name, phone, auth_user_id) values (test.id('ib:acct'), 'owner.ib@example.test', 'Olive Owner', 'Ibis Roofing', '+14165550141', null), (test.id('ib:plain'), 'plain.ib@example.test', 'Pat Plain', 'Plain Ibis', null, null);
+insert into app.advertiser (id, email, contact_name, business_name, phone, auth_user_id) values (test.id('ib:acct'), 'owner.ib@example.test', 'Olive Owner', 'Ibis Roofing', '+14165550140', null), (test.id('ib:plain'), 'plain.ib@example.test', 'Pat Plain', 'Plain Ibis', null, null);
 set session_replication_role = replica;
 update app.advertiser set auth_user_id = gen_random_uuid() where id = test.id('ib:acct');
 set session_replication_role = default;
@@ -39,7 +39,7 @@ select app.inbox_wait_fill();
 select test.ok('the menu counts who waits', (pg_temp.d('adm', 'staff_read', 'nav_counts') ->> '/staff/inbox')::int >= 2);
 update app.reply_event set received_at = now() - interval '2 hours' where channel = 'email';
 select app.reply_watch();
-select test.eq('the To do of Sales opens the conversation', (select role || ' ' || detail || ' ' || url from app.todo where source = 'reply_unanswered:email:mailx:' || md5('owner.ib@example.test') and done_at is null), 'sales They wrote: Ibis mail one /staff/inbox?c=mailx:' || md5('owner.ib@example.test'));
+select test.eq('the To do of Sales opens the conversation; somebody with that address is a lead, so it holds no words', (select role || ' ' || detail || ' ' || url from app.todo where source = 'reply_unanswered:email:mailx:' || md5('owner.ib@example.test') and done_at is null), 'sales About a lead. Open it to read it. /staff/inbox?c=mailx:' || md5('owner.ib@example.test'));
 create temp table c as select 'mailx:' || md5('owner.ib@example.test') as m;
 select test.eq('Finance writes nothing here', pg_temp.say('fin', 'staff_do', 'inbox', jsonb_build_object('do', 'link', 'c', (select m from c), 'to', pg_temp.a('acct'))), 'Finance staff can read here. Ask Sales or Operations to make this change.');
 select pg_temp.d('ops', 'staff_do', 'inbox', jsonb_build_object('do', 'link', 'c', (select m from c), 'to', pg_temp.a('acct')));
@@ -96,6 +96,21 @@ select test.eq('a text the site sent by itself is no answer', pg_temp.find('adm'
 select app.inbox_wait_fill();
 select test.eq('the same number as the list', (select string_agg(coalesce(pg_temp.d(w, 'staff_read', 'nav_counts') ->> '/staff/inbox', '0'), ' ' order by w) from unnest(array['adm', 'sal', 'sal2', 'ops', 'fin']) w), (select string_agg(pg_temp.d(w, 'staff_read', 'inbox') #>> '{counts,waiting}', ' ' order by w) from unnest(array['adm', 'sal', 'sal2', 'ops', 'fin']) w));
 select test.ok('the glance does not work it out', (select prosrc not like '%inbox%' from pg_proc where oid = 'app.staff_nav_counts(uuid, text)'::regprocedure));
+
+-- one thread is read without the others, and is the same as in the whole inbox
+select test.eq('one thread reads as in the whole', (select count(*) from (select distinct conv, key from app._inbox_all()) c where (select array_agg(t order by t.conv, t.last_at, t.words) from app._inbox_thread(c.conv) t) is distinct from (select array_agg(a order by a.conv, a.last_at, a.words) from app._inbox_all() a where a.key = c.key)), 0::bigint);
+-- the number a form put there is not sure because the customer saved their name
+insert into app.advertiser (id, email, contact_name, phone) values (test.id('ib:pre'), 'pre.ib@example.test', 'Pia Prefilled', '+14165550147');
+set session_replication_role = replica;
+update app.advertiser set auth_user_id = test.id('ib:pre') where id = test.id('ib:pre');
+set session_replication_role = default;
+create function pg_temp.sure(p_phone text) returns boolean language sql as $$ select app.account_update(test.id('ib:pre'), jsonb_build_object('name', 'Pia P', 'phone', p_phone)); select phone_sure from app.advertiser where id = test.id('ib:pre') $$;
+select test.eq('only a number they changed is sure, and it stays sure', concat_ws(' ', pg_temp.sure('+14165550147'), pg_temp.sure('+14165550148'), pg_temp.sure('+14165550148'), pg_temp.sure('')), 'f t t f');
+select test.eq('Finance and a customer that is none', app._inbox_sees(test.id('staff:ib_fin'), 'customer:none', null) or app._inbox_sees(test.id('staff:ib_fin'), 'p1', null), false);
+-- a new email from the address of a colleague's lead
+insert into app.lead (id, name, email, message, source, owner_id) values (test.id('ib:l5'), 'Lou Lead', 'lou.ib@example.test', 'Ibis five', 'website', test.id('staff:ib_sal'));
+select pg_temp.mail('<ib-5@x>', 'lou.ib@example.test', 'Ibis new email of Lou');
+select test.eq('is not for the other sellers', pg_temp.find('sal', 'ibis new email of lou') || '/' || pg_temp.find('sal2', 'ibis new email of lou'), 'lou.ib@example.test|waits/');
 
 -- ---- the first day, and a lead whose words are not for everybody
 insert into app.lead (id, name, email, message, source, owner_id, created_at) values (test.id('ib:old'), 'Old Ibis', 'old.ib@example.test', 'Ibis long ago', 'website', test.id('staff:ib_sal'), now() - interval '30 days');

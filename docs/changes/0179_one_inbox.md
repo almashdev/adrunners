@@ -8,11 +8,11 @@
 | --- | --- | --- |
 | Chat | `chat_conversation`, `chat_message` | the lead made in the chat, else nobody |
 | Form | `lead` | the advertiser this form made, or for whom staff made a request from it; else only suggested |
-| Text, call | `phone_thread` | the one advertiser who set that number signed in (`advertiser.phone_sure`); else only suggested |
+| Text, call | `phone_thread` | the one advertiser who set or changed that number signed in (`advertiser.phone_sure`); else only suggested |
 | Email | `inbound_mail`, `lead_email_sent` | an answer: the conversation our email was in. Else the advertiser when the sender is proven (SPF or DKIM) or staff linked it; else only suggested |
 
 **Who.**
-- Admin reads and writes all. Sales does not see a lead of a colleague. Operations reads all and emails advertisers, not leads.
+- Admin reads and writes all. Sales does not see a lead of a colleague, nor an email from the address of that lead. Operations reads all and emails advertisers, not leads.
 - Finance reads advertisers with a price on a request and writes nothing (the rule of `app.door`). Agents are refused.
 - Link, unlink, take and answer are in the audit log as `inbox.*`. Linking sends nothing and can be undone.
 - A merge keeps every conversation on the advertiser that stays. What was linked to a lead stays with the lead. A deleted account takes its emails away, also those linked from another address and those to its leads.
