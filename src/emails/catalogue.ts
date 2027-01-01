@@ -182,7 +182,7 @@ export const CATALOGUE = {
     trigger: 'A quote is not paid an hour after they started to pay, or a set number of hours after it was sent (once per quote, by day)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', slot_type: 'Door hanger', total: '$452.00', expires: 'November 29, 2026', begun: 'yes', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: v.begun === 'yes' ? `Finish booking your slot ${req(v, 'number')}` : `Your slot ${req(v, 'number')} is not booked yet`, preheader: 'One link, and you are where you left off.', heading: `${first(v)}, one step is left`,
-      blocks: [{ p: v.begun === 'yes' ? 'You started to pay for your slot and did not finish. Nothing was charged. The link below opens where you left off.' : 'Your quote is ready and your slot is not booked yet. Sign and pay on one page, and your place on the run is yours.' },
+      blocks: [{ p: v.begun === 'yes' ? 'You started to pay for your slot and did not finish. The link below opens where you left off.' : 'Your quote is ready and your slot is not booked yet. Sign and pay on one page, and your place on the run is yours.' },
         rows([['Request', v.number], ['Area', v.area], ['Run date', v.run_date], ['Slot', v.slot_type], ['Total', v.total], ['Pay by', v.expires]]),
         { button: { label: 'Finish and book my slot', url: req(v, 'url') } }, { note: 'Something holding you back? Reply to this email and a person helps you.' }] })
   },
@@ -210,7 +210,7 @@ export const CATALOGUE = {
     trigger: 'A set number of days before the run of a booked slot (daily job, once per run date)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', slot_type: 'Door hanger', doors: '2,500', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: `Your ${v.area ? `${v.area} ` : ''}run is on ${req(v, 'run_date')}`, preheader: 'Be ready for calls and visits.', heading: 'Your run is almost here',
-      blocks: [{ p: `Hi ${first(v)}, your door hangers go out soon.` }, rows([['Slot', v.number], ['Area', v.area], ['Run date', v.run_date], ['Your slot', v.slot_type], ['Doors', v.doors]]),
+      blocks: [{ p: `Hi ${first(v)}, your ads go out soon.` }, rows([['Slot', v.number], ['Area', v.area], ['Run date', v.run_date], ['Your slot', v.slot_type], ['Doors', v.doors]]),
         { p: 'A good moment to check that your phone is answered and your offer is on your website. We email you when the run goes out, and again when it is done.' }, { button: { label: 'See your slot', url: req(v, 'url') } }, { note: 'Rain or snow can move a run by a day or more. We email you the new date.' }] })
   },
   advertiser_change_proposed: {
@@ -737,9 +737,9 @@ export const CATALOGUE = {
   },
   distributor_terms_updated: {
     trigger: 'An Admin publishes new terms for distributors, days before they start', to: 'distributor', category: 'transactional',
-    sample: { summary: 'Photos of a route are kept for 12 months.', starts_on: 'January 20, 2027', url: 'https://adrunners.ca/terms' },
+    sample: { summary: 'Photos of a route are kept for 12 months.', starts_on: 'January 20, 2027' },
     build: (v) => ({ subject: 'New terms for AdRunners distributors', preheader: v.starts_on ? `They start on ${v.starts_on}.` : 'Please read what changes.', heading: 'Our terms for distributors change',
-      blocks: [{ p: req(v, 'summary') }, rows([['They start on', v.starts_on]]), { button: { label: 'Read the terms', url: req(v, 'url') } }, { note: 'Do you not agree? Reply to this email before that day, and a person talks it through with you.' }] })
+      blocks: [{ p: req(v, 'summary') }, rows([['They start on', v.starts_on]]), { note: 'Do you not agree, or is something unclear? Reply to this email before that day, and a person talks it through with you.' }] })
   },
   distributor_data_check: {
     trigger: 'Staff send a distributor the details to fix on their record (data checks, once a day at most)', to: 'distributor', category: 'transactional',

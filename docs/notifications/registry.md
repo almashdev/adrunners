@@ -35,13 +35,13 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_plan_ended` | staff | staff | A page plan ends: the page stays on its free address (0088) | yes |
 | `advertiser_quote_ready` | advertiser | transactional | Staff send the price of a slot request (R2), or its next version when the price or the run changes | yes |
 | `advertiser_quote_reminder` | advertiser | transactional | A quote is close to its pay-by date and is not paid (daily job, once per quote) | yes |
-| `advertiser_quote_unfinished` | advertiser | transactional | A quote is not paid an hour after they started to pay, or a set number of hours after it was sent (once per quote, by day) (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `advertiser_request_needs_info` | advertiser | transactional | Staff ask an advertiser for more information on an open request (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `advertiser_request_declined` | advertiser | transactional | Staff decline a slot request, with the reason (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `advertiser_quote_withdrawn` | advertiser | transactional | Staff withdraw a quote that is not paid (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `advertiser_run_soon` | advertiser | transactional | A set number of days before the run of a booked slot (daily job, once per run date) (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `advertiser_change_proposed` | advertiser | transactional | Staff propose another run date for a booked slot, with one reminder before it ends (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `advertiser_change_proposal_expired` | advertiser | transactional | A new run date that staff proposed passed its day without an answer (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
+| `advertiser_quote_unfinished` | advertiser | transactional | A quote is not paid an hour after they started to pay, or a set number of hours after it was sent (once per quote, by day) (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `advertiser_request_needs_info` | advertiser | transactional | Staff ask an advertiser for more information on an open request (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `advertiser_request_declined` | advertiser | transactional | Staff decline a slot request, with the reason (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `advertiser_quote_withdrawn` | advertiser | transactional | Staff withdraw a quote that is not paid (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `advertiser_run_soon` | advertiser | transactional | A set number of days before the run of a booked slot (daily job, once per run date) (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `advertiser_change_proposed` | advertiser | transactional | Staff propose another run date for a booked slot, with one reminder before it ends (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `advertiser_change_proposal_expired` | advertiser | transactional | A new run date that staff proposed passed its day without an answer (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
 | `advertiser_booking_confirmed` | advertiser | transactional | An advertiser pays a quote (the pay page or the payment webhook), or a lower quote is covered by what they already paid | yes |
 | `advertiser_payment_failed` | advertiser | transactional | A card payment for a quote or a balance does not go through (urgent: also a text) | yes |
@@ -105,14 +105,14 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `distributor_route_back` | distributor | transactional | Operations send a finished route back with the reason (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_step` | distributor | transactional | A step of a new distributor waits for them: after 1, 3 and 6 days, or when staff press Remind them of this step (0150) | yes (db/migrations/0150_suppliers.sql) |
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
-| `distributor_application_received` | distributor | transactional | Somebody writes on the contact form that they want to deliver for us (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `distributor_declined` | distributor | transactional | Operations say no to somebody who wants to deliver for us (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `distributor_approved` | distributor | transactional | Staff add a distributor, or accept somebody who wants to deliver (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `distributor_first_live` | distributor | transactional | The first route of a distributor is on today (once) (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `distributor_route_approved` | distributor | transactional | Staff confirm a finished route (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `distributor_week` | distributor | transactional | Monday morning, when a distributor worked last week or has a route this week (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `distributor_rate_changed` | distributor | transactional | An Admin sets a new rate for a distributor, plans one, or takes a planned one back (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
-| `distributor_terms_updated` | distributor | transactional | An Admin publishes new terms for distributors, days before they start (0175) | yes (db/migrations/0175_emails_and_leads.sql) |
+| `distributor_application_received` | distributor | transactional | Somebody writes on the contact form that they want to deliver for us (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `distributor_declined` | distributor | transactional | Operations say no to somebody who wants to deliver for us (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `distributor_approved` | distributor | transactional | Staff add a distributor, or accept somebody who wants to deliver (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `distributor_first_live` | distributor | transactional | The first route of a distributor is on today (once) (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `distributor_route_approved` | distributor | transactional | Staff confirm a finished route (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `distributor_week` | distributor | transactional | Monday morning, when a distributor worked last week or has a route this week (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `distributor_rate_changed` | distributor | transactional | An Admin sets a new rate for a distributor, plans one, or takes a planned one back (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
+| `distributor_terms_updated` | distributor | transactional | An Admin publishes new terms for distributors, days before they start (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `printer_job_sent` | supplier | transactional | Staff send a print order to the printer, or send its link again (0095) | yes |
 | `printer_job_update` | supplier | transactional | Staff agree the price of a print order, ask for another price, or cancel it (0095) | yes |
 | `document_to_sign` | signer | transactional | Staff send a document to be signed (0111) | yes |

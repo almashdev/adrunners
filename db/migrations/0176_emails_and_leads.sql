@@ -1,4 +1,4 @@
--- 0175 Emails and leads (almash REQ-150). Every moment below had no email, or nobody was told:
+-- 0176 Emails and leads (almash REQ-150). Every moment below had no email, or nobody was told:
 --   advertisers   a quote not paid (one link to finish), more information needed, a request declined with the reason, a quote withdrawn,
 --                 the days before their run, a new run date staff propose (accept or decline, one reminder, an end day)
 --   Sales         a new request nobody took comes back in the day, a lead who returns to the site, an answer from an advertiser
@@ -28,7 +28,7 @@ insert into app.alert_rule (rule, label, grp, who, tier, topic, hint) values
   ('lead_hot', 'A hot lead is on the site now', 'leads', '{admin,sales}', 'urgent', 'leads', 'Once a day for each lead. A lead with an owner alerts that person only.'),
   ('advertiser_answered', 'An advertiser answered our question or a new run date', 'bookings', '{admin,sales}', 'normal', 'bookings', 'Open the slot booking to read the answer.'),
   ('deliver_new', 'Somebody wants to deliver for us', 'runs', '{admin,ops}', 'normal', 'runs', 'Add them as a distributor from the lead, or decline.');
-insert into app.todo_rule (src, role) values ('deliver_reply', 'ops');
+insert into app.todo_rule (src, role) values ('deliver_reply', 'ops'), ('distributor_rate_tell', 'ops'), ('distributor_terms_tell', 'ops');
 insert into app.email_life (code, hours) values ('advertiser_quote_unfinished', 24), ('advertiser_run_soon', 20), ('advertiser_change_proposed', 48), ('distributor_first_live', 16), ('distributor_week', 48);
 
 -- 2. New columns and one table ----------------------------------------------------------------------------------------------------------
@@ -74,6 +74,10 @@ select pg_temp.patch_fn('app.notify_class(text)'::regprocedure, $o$when p_code i
 select pg_temp.patch_fn('app.mail_unasked(text)'::regprocedure, $o$'advertiser_quote_reminder', 'advertiser_quote_expired',$o$, $n$'advertiser_quote_reminder', 'advertiser_quote_unfinished', 'advertiser_run_soon', 'advertiser_quote_expired',$n$);
 
 -- 4. More information, decline, withdraw ------------------------------------------------------------------------------------------------
+-- somebody of the team wrote to them: the lead is answered, so Unanswered and the agents leave it
+create function app.booking_lead_answered(p_lead uuid) returns void
+language sql security definer set search_path = app, pg_temp as $$
+  update app.lead set status = case when status = 'new' then 'contacted' else status end, owner_id = coalesce(owner_id, nullif(current_setting('app.staff_id', true), '')::uuid), last_contact_at = now() where id = p_lead $$;
 create function app.booking_info_ask(p jsonb) returns jsonb
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare b app.slot_booking; v_note text := nullif(btrim(left(p ->> 'note', 1000)), ''); v_email text;
@@ -88,6 +92,7 @@ begin
   update app.slot_booking set info_ask = v_note, info_asked_at = clock_timestamp(), info_answer = null, info_answered_at = null where id = b.id returning * into b;
   perform app.notify('advertiser_request_needs_info', b.id, jsonb_build_object('note', v_note), false, 'advertiser', 'info:' || b.id || ':' || b.info_asked_at);
   perform app.todo_close('slot_request_reply', b.id);
+  perform app.booking_lead_answered(b.lead_id);
   insert into app.activity (kind, summary, url, actor) values ('slot_booking', 'Asked for more information on ' || b.number, '/staff/bookings/' || b.id, current_setting('app.staff_id', true));
   perform app.live_bump(array['bookings', 'activity']);
   return jsonb_build_object('ok', true);
@@ -121,6 +126,7 @@ begin
   if b.paid_at is not null or app.booking_held_cents(b.number) > 0 or app.etransfer_waiting(b.number) then raise exception 'Money came in on this request. Cancel it under Change the status, so the refund is prepared.' using errcode = 'P0001'; end if;
   update app.payment_request set status = 'canceled' where reference = b.number and status = 'open';
   update app.slot_booking set status = 'cancelled', decline_reason = v_why where id = b.id;
+  perform app.booking_lead_answered(b.lead_id);
   insert into app.activity (kind, summary, url, actor) values ('slot_booking', case when b.status = 'quoted' then 'Quote withdrawn: ' else 'Request declined: ' end || b.number, '/staff/bookings/' || b.id, current_setting('app.staff_id', true));
   perform app.live_bump(array['bookings', 'activity']);
   return jsonb_build_object('ok', true);
@@ -223,6 +229,7 @@ begin
         and not exists (select 1 from app.notice x where x.booking_id = s.id and x.code = 'advertiser_payment_failed' and x.created_at > s.quote_sent_at)
         and not exists (select 1 from app.change_ask a where a.booking_id = s.id and a.status = 'waiting')
         and not (s.info_asked_at is not null and s.info_answered_at is null)
+        and app.booking_held_cents(s.number) = 0 and not exists (select 1 from app.payment y where y.reference = s.number and y.status in ('pending', 'authorized'))   -- their money is on its way or looked at
         and app.booking_net_cents(s.id) = 0 and not app.etransfer_waiting(s.number) and not app.price_untold(s.id) and app.run_problem(s.id) is null
       for update of s skip locked loop
       perform app.notify('advertiser_quote_unfinished', b.id, jsonb_build_object('begun', b.begun is not null), false, 'advertiser', 'unfinished:' || b.id || ':' || b.quote_sent_at);
@@ -293,25 +300,19 @@ begin
 end $$;
 select pg_temp.patch_fn('app.leads_waiting()'::regprocedure, $o$where x.source <> 'unfinished_form' and x.status = 'new'$o$, $n$where x.source <> 'unfinished_form' and x.wants is null and x.status = 'new'$n$);
 
--- 8. What a message is: somebody who wants to deliver, or no lead at all ----------------------------------------------------------------
-create function app.message_wants(p_service text, p_message text) returns text
-language sql immutable set search_path = pg_catalog, pg_temp as $$
-  select case when p_service = 'Deliver for AdRunners'
-    or p_message ~* '\m(are|is) (you|adrunners|your (company|team))( guys| currently| still)? (hiring|looking for (people|distributors|drivers|walkers|runners))\M'
-    or p_message ~* '\mi(''m| am)? ?(would|want|wanna|like|love|looking|interested|can|could)?[^.?!\n]{0,40}\m(deliver|distribute|hand out|hang)(ing)? (flyers?|door ?hangers?|for you|for your (company|team)|routes?)\M[^.?!\n]{0,40}\m(job|work|you|paid|pay|hire|position)\M'
-    or p_message ~* '\m(apply|application|job|position|work)\M[^.?!\n]{0,40}\m(distributor|flyer (delivery|distributor)|door ?hanger delivery)\M' then 'deliver' end $$;
--- only what cannot be a customer: a code, a bank's notice, or a pitch that sells us search ranking, links or leads. In doubt it is a lead.
+-- 8. What a message is: their own choice on the form, to deliver for us, or no lead at all ----------------------------------------------------------------
+-- Only what cannot be a customer: a code, a bank's notice, or an offer of search ranking, links or leads for our own business.
+-- A lost customer costs more than a pitch in the list, so a message with one buying word is always a lead, and so is a doubt.
 create function app.message_junk(p_message text) returns boolean
 language sql immutable set search_path = pg_catalog, pg_temp as $$
-  select coalesce(p_message ~* '\m(verification|security|one[- ]time|login) (code|password|passcode)( is)?:? *[0-9]{4,8}\M'
-    or p_message ~* '\myour (e-?transfer|interac)[^.\n]{0,60}(deposited|accepted|expires)\M'
-    or p_message ~* '\m(guest post|sponsored post|link (insertion|exchange)|(high|quality|do-?follow)[- a-z]{0,20}backlinks?)\M'
-    or p_message ~* '\m(rank|ranking)\M[^.\n]{0,40}\m(your (web)?site|first page of google|page one of google|#1 on google)\M'
-    or p_message ~* '\mwe (can|will|could|would like to|provide|offer|sell)\M[^.\n]{0,60}\m(seo services?|web(site)? (design|development|redesign) services?|qualified leads for your business|email lists?)\M', false) $$;
+  select coalesce(p_message !~* '(flyer|flier|hanger|\mslots?\M|\mpric(e|es|ing)\M|\mquotes?\M|\mdeposits?\M|\mcosts?\M|how much|advert|campaign|\mprint|\mdeliver|\mdistribut|\mbook(ing)?\M|\morders?\M|\mareas?\M|neighbou?rhood|\mdoors?\M)'
+    and (p_message ~* '\myour (verification|security|one[- ]time|login) (code|password|passcode) is:? *[0-9]{4,8}\M'
+    or p_message ~* '\minterac e-?transfer\M[^.?\n]{0,60}\m(has been|was|will be|is) (automatically )?(deposited|accepted|expired)\M'
+    or p_message ~* '\mwe (can|will|could|would like to|provide|offer|sell)\M[^.?\n]{0,60}\m(seo|backlinks?|guest posts?|sponsored posts?|web(site)? (design|development|redesign)|qualified leads|email lists?|rank)\M[^.?\n]{0,60}\m(your (web)?site|your (business|company)|first page of google)\M'), false) $$;
 
 select pg_temp.patch_fn('app.capture(jsonb)'::regprocedure, $o$v_adv uuid; v_lead uuid; v_booking uuid; v_number text; v_token text; v_area_name text;
 begin$o$, $n$v_adv uuid; v_lead uuid; v_booking uuid; v_number text; v_token text; v_area_name text;
-  v_wants text := case when v_kind = 'contact' then app.message_wants(nullif(p ->> 'service', ''), v_message) end;
+  v_wants text := case when v_kind = 'contact' and p ->> 'service' = 'Deliver for AdRunners' then 'deliver' end;
   v_junk boolean := v_kind = 'contact' and app.message_junk(v_message);
 begin$n$);
 select pg_temp.patch_fn('app.capture(jsonb)'::regprocedure, $o$visitor, brand_id, kind, advertiser_id, form_data)$o$, $n$visitor, brand_id, kind, advertiser_id, wants, status, form_data)$n$);
@@ -320,16 +321,47 @@ select pg_temp.patch_fn('app.capture(jsonb)'::regprocedure, $o$  else
     perform app.todo_open('lead_reply', v_lead, 'Reply to a new enquiry',$o$, $n$  elsif v_junk then
     null;   -- kept under Spam on the leads page, and nobody is called for it
   elsif v_wants = 'deliver' then
-    perform app.todo_open('deliver_reply', v_lead, 'Answer ' || v_name || ', who wants to deliver', 'ops', '/staff/leads?lead=' || v_lead, null, 1);
-    perform app.alert_raise('deliver_new', 'Somebody wants to deliver for us', null, '/staff/leads?lead=' || v_lead);
+    perform app.lead_call_team(x) from app.lead x where x.id = v_lead;
     insert into app.activity (kind, summary, url) values ('lead', 'Somebody wants to deliver for us', '/staff/leads');
   else
     perform app.todo_open('lead_reply', v_lead, 'Reply to a new enquiry',$n$);
 select pg_temp.patch_fn('app.capture(jsonb)'::regprocedure, $o$'token', v_token, 'repeat', false);$o$, $n$'token', v_token, 'repeat', false, 'wants', v_wants, 'junk', v_junk);$n$);
+-- Spam is kept where staff find it, above the closed ones, and a person can take a lead out of it: it is new again, with its To do and alert
+insert into app.status_flow (entity, from_status, to_status) values ('lead', 'spam', 'new');
+select pg_temp.patch_fn('app.staff_leads()'::regprocedure, $o$order by (l.status in ('new', 'contacted')) desc, l.created_at desc$o$,
+  $n$order by case when l.status in ('new', 'contacted') then 0 when l.status = 'spam' and l.created_at > now() - interval '60 days' then 1 else 2 end, l.created_at desc$n$);
+create function app.lead_call_team(l app.lead) returns void
+language plpgsql security definer set search_path = app, pg_temp as $$
+begin
+  if l.wants = 'deliver' then
+    perform app.todo_open('deliver_reply', l.id, 'Answer ' || coalesce(l.name, 'somebody') || ', who wants to deliver', 'ops', '/staff/leads?lead=' || l.id, null, 1);
+    perform app.alert_raise('deliver_new', 'Somebody wants to deliver for us', null, '/staff/leads?lead=' || l.id);
+  else
+    perform app.todo_open('lead_reply', l.id, 'Reply to a new enquiry', 'sales', '/staff/leads?lead=' || l.id, null, 1);
+    perform app.alert_raise('lead_new', 'An enquiry waits for an answer', null, '/staff/leads?lead=' || l.id);
+  end if;
+end $$;
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$      update app.lead set status = p ->> 'to', owner_id = coalesce(owner_id, p_staff) where id = (p ->> 'id')::uuid and app.lead_seen(owner_id);$o$,
+  $n$      if p ->> 'to' = 'new' then   -- not spam: the team is called for it as for a new lead, and it keeps no owner it did not have
+        perform app.lead_not_spam((p ->> 'id')::uuid); return jsonb_build_object('ok', true);
+      end if;
+      update app.lead set status = p ->> 'to', owner_id = coalesce(owner_id, p_staff) where id = (p ->> 'id')::uuid and app.lead_seen(owner_id);$n$);
+create function app.lead_not_spam(p_id uuid) returns void
+language plpgsql security definer set search_path = app, pg_temp as $$
+declare l app.lead;
+begin
+  update app.lead set status = 'new' where id = p_id and status = 'spam' and app.lead_seen(owner_id) returning * into l;
+  if l.id is null then raise exception 'This lead is not under Spam any more. Reload the page.' using errcode = 'P0001'; end if;
+  perform app.lead_call_team(l);
+  perform app.live_bump(array['leads']);
+end $$;
 select pg_temp.patch_fn('app.staff_leads()'::regprocedure, $o$'kind', l.kind,$o$, $n$'kind', l.kind, 'wants', l.wants,$n$);
 
 -- an agent answers advertisers: a person who wants to deliver waits for Operations
 select pg_temp.patch_fn('app._agent_inbox()'::regprocedure, $o$where l.source <> 'unfinished_form' and l.status = 'new'$o$, $n$where l.source <> 'unfinished_form' and l.wants is null and l.status = 'new'$n$);
+
+-- a request with our question open is not one that went quiet
+select pg_temp.patch_fn('app._agent_daily(text)'::regprocedure, $o$where b.status = 'requested' and b.created_at between now() - interval '14 days'$o$, $n$where b.status = 'requested' and b.info_asked_at is null and b.created_at between now() - interval '14 days'$n$);
 
 -- Operations answer a person who wants to deliver: they become a distributor, or hear no with a reason
 create function app.lead_deliver(p jsonb, p_staff uuid) returns jsonb
@@ -339,7 +371,10 @@ begin
   select * into l from app.lead where id = (p ->> 'id')::uuid and wants = 'deliver' for update;
   if l.id is null then raise exception 'That person was not found.' using errcode = 'P0001'; end if;
   if l.status not in ('new', 'contacted') then raise exception 'This one is answered already.' using errcode = 'P0001'; end if;
-  if p ->> 'what' = 'accept' then
+  if p ->> 'what' = 'customer' then   -- they want to buy: Sales answer them
+    update app.lead set wants = null, status = case when status = 'contacted' then status else 'new' end where id = l.id returning * into l;
+    perform app.lead_call_team(l);
+  elsif p ->> 'what' = 'accept' then
     if exists (select 1 from app.distributor d where (l.email is not null and lower(l.email) in (lower(d.email), lower(d.payout_email))) or app.phone_e164(d.phone) = app.phone_e164(l.phone)) then raise exception 'This person is a distributor already. Mark the lead as won.' using errcode = 'P0001'; end if;
     v := app.distributor_save(jsonb_build_object('name', l.name, 'email', l.email, 'phone', l.phone), p_staff, false);
     update app.lead set status = 'won', owner_id = coalesce(owner_id, p_staff), last_contact_at = now() where id = l.id;
@@ -361,6 +396,15 @@ language sql stable set search_path = app, pg_temp as $$
 select pg_temp.patch_fn('app.distributor_drop_add(jsonb, uuid)'::regprocedure, $o$(p ->> 'doors')::integer, d.rate_per_1000_cents,$o$, $n$(p ->> 'doors')::integer, app.distributor_rate_on(d, v_on),$n$);
 select pg_temp.patch_fn('app.route_do(text, jsonb)'::regprocedure, $o$app.today(), v_doors, d.rate_per_1000_cents,$o$, $n$app.today(), v_doors, app.distributor_rate_on(d, app.today()),$n$);
 
+-- A distributor without an email address hears it from a person: a To do for Operations with the words to say
+create function app.distributor_tell(d app.distributor, p_kind text, p_what text) returns void
+language plpgsql security definer set search_path = app, pg_temp as $$
+begin
+  if coalesce(d.email, d.payout_email) is not null then return; end if;
+  perform app.todo_close(p_kind, d.id);   -- the last word counts
+  perform app.todo_open(p_kind, d.id, 'No email address: tell ' || d.name || ' that ' || p_what, 'ops', '/staff/distributors/' || d.id, null, 1);
+end $$;
+
 -- A lower rate for somebody who works for us waits the days of notice; a higher one may start today. Either way they are told by email.
 create function app.distributor_rate_set(d app.distributor, p_rate integer, p_from text) returns jsonb
 language plpgsql security definer set search_path = app, pg_temp as $$
@@ -374,13 +418,15 @@ begin
   if v_notice and v_from < v_today + v_days then raise exception 'A lower rate needs % days of notice. Pick % or later.', v_days, to_char(v_today + v_days, 'FMMonth FMDD, YYYY') using errcode = 'P0001'; end if;
   if v_from > v_today + 365 then raise exception 'Pick a day within a year.' using errcode = 'P0001'; end if;
   if v_from <= v_today then
-    -- who never worked has no earlier rate to keep
-    update app.distributor set rate_was_cents = case when app.distributor_worked(d.id) then rate_per_1000_cents end, rate_since = case when app.distributor_worked(d.id) then v_today end, rate_per_1000_cents = p_rate, next_rate_cents = null, next_rate_on = null where id = d.id;
+    -- who never worked has no earlier rate to keep, and a rate put right the same day or the next keeps the one from before the mistake
+    update app.distributor set rate_was_cents = case when rate_since >= v_today - 1 then rate_was_cents when app.distributor_worked(d.id) then rate_per_1000_cents end,
+      rate_since = case when rate_since >= v_today - 1 then rate_since when app.distributor_worked(d.id) then v_today end, rate_per_1000_cents = p_rate, next_rate_cents = null, next_rate_on = null where id = d.id;
   else
     if d.next_rate_cents = p_rate and d.next_rate_on = v_from then return '[]'::jsonb; end if;
     update app.distributor set next_rate_cents = p_rate, next_rate_on = v_from where id = d.id;
   end if;
   if d.status = 'ended' then return '[]'::jsonb; end if;
+  if app.distributor_worked(d.id) then perform app.distributor_tell(d, 'distributor_rate_tell', 'their rate per 1,000 doors is ' || app.money_text(p_rate) || ' from ' || to_char(greatest(v_from, v_today), 'FMMonth FMDD')); end if;
   return app.distributor_mail(d, 'distributor_rate_changed', jsonb_build_object('path', '/my-routes/' || app.distributor_key_new(d.id), 'old_cents', d.rate_per_1000_cents, 'new_cents', p_rate, 'from_on', greatest(v_from, v_today)), 'drate:' || d.id || ':' || p_rate || ':' || v_from || ':' || extract(epoch from now())::bigint);
 end $$;
 
@@ -392,6 +438,7 @@ begin
   select * into d from app.distributor where id = (p ->> 'id')::uuid for update;
   if d.next_rate_on is null then raise exception 'No new rate is planned for this distributor.' using errcode = 'P0001'; end if;
   update app.distributor set next_rate_cents = null, next_rate_on = null, updated_at = now() where id = d.id;
+  perform app.distributor_tell(d, 'distributor_rate_tell', 'their rate stays ' || app.money_text(d.rate_per_1000_cents) || ' per 1,000 doors');
   perform app.live_bump(array['runs']);
   return jsonb_build_object('ok', true, 'mail', app.distributor_mail(d, 'distributor_rate_changed', jsonb_build_object('path', '/my-routes/' || app.distributor_key_new(d.id), 'old_cents', d.rate_per_1000_cents, 'new_cents', d.next_rate_cents, 'from_on', d.next_rate_on, 'stays', 'yes'),
     'dratekeep:' || d.id || ':' || extract(epoch from now())::bigint));
@@ -455,6 +502,10 @@ select pg_temp.patch_fn('app.terms_publish(jsonb, uuid)'::regprocedure, $o$(audi
 select pg_temp.patch_fn('app.terms_publish(jsonb, uuid)'::regprocedure, $o$    union select email from app.staff where v_aud = 'staff'$o$, $n$    union select coalesce(email, payout_email) from app.distributor where v_aud = 'distributor' and status in ('active', 'paused') and coalesce(email, payout_email) is not null
     union select email from app.staff where v_aud = 'staff'$n$);
 select pg_temp.patch_fn('app.terms_publish(jsonb, uuid)'::regprocedure, $o$'summary', left(v_sum, 600), 'emails'$o$, $n$'summary', left(v_sum, 600), 'starts_on', v_from, 'emails'$n$);
+select pg_temp.patch_fn('app.terms_publish(jsonb, uuid)'::regprocedure, $o$  return jsonb_build_object('ok', true, 'version', v_ver,$o$, $n$  if v_aud = 'distributor' then
+    perform app.distributor_tell(d, 'distributor_terms_tell', 'our terms change on ' || to_char(v_from, 'FMMonth FMDD')) from app.distributor d where d.status in ('active', 'paused');
+  end if;
+  return jsonb_build_object('ok', true, 'version', v_ver,$n$);
 select pg_temp.patch_fn('app.terms_admin()'::regprocedure, $o$'published_at', v.published_at,$o$, $n$'published_at', v.published_at, 'starts_on', v.starts_on,$n$);
 
 -- 10. Staff write with our own contact details ------------------------------------------------------------------------------------------
@@ -492,7 +543,7 @@ select pg_temp.patch_fn('app.account_delete(uuid, jsonb)'::regprocedure, $o$  up
   update app.payment_request set status = 'canceled' where party_id = ad.id and status = 'open';$n$);
 
 -- helpers are closed to everybody; the site's own calls are the six jobs and the two answers of an advertiser
-revoke all on function app.booking_info_ask(jsonb), app.booking_decline(jsonb), app.change_offer_create(jsonb, uuid), app.change_offer_withdraw(jsonb), app.message_wants(text, text), app.message_junk(text), app.lead_deliver(jsonb, uuid),
+revoke all on function app.booking_info_ask(jsonb), app.booking_decline(jsonb), app.change_offer_create(jsonb, uuid), app.change_offer_withdraw(jsonb), app.message_junk(text), app.lead_deliver(jsonb, uuid), app.booking_lead_answered(uuid), app.lead_call_team(app.lead), app.lead_not_spam(uuid), app.distributor_tell(app.distributor, text, text),
   app.distributor_rate_on(app.distributor, date), app.distributor_rate_set(app.distributor, integer, text), app.distributor_rate_keep(jsonb), app.contact_error(text, text, text) from public, anon, authenticated, service_role;
 revoke all on function app.booking_info_answer(text, jsonb), app.change_offer_answer(text, jsonb), app.job_change_offers(timestamptz), app.job_unfinished_quotes(timestamptz), app.job_run_soon(date), app.lead_alerts(timestamptz),
   app.distributor_news(timestamptz), app.job_distributor_week(date) from public, anon, authenticated;

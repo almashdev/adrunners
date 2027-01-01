@@ -31,7 +31,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
     return <><Live topics={['leads']} /><Title sub="Every way people reach us, and what became of them.">Leads</Title>{views}<LeadDashboard d={d} base="/staff/leads?view=dashboard" words={{ request: 'Slot requests', win: 'Paid runs' }} /></>
   }
   const [rows, { line }] = await Promise.all([door<Lead[]>(staff, 'staff_read', 'leads'), door<{ line: string }>(staff, 'staff_read', 'calls')])
-  const open = rows.filter((l) => l.heat > 0), closed = rows.filter((l) => l.heat <= 0)
+  const open = rows.filter((l) => l.heat > 0), spam = rows.filter((l) => l.status === 'spam'), closed = rows.filter((l) => l.heat <= 0 && l.status !== 'spam')
   const card = (l: Lead) => (
     <li key={l.id} id={`lead-${l.id}`} data-testid="lead-row" className="scroll-mt-20 rounded-xl border border-border bg-white p-4 target:border-brand-dark">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -44,6 +44,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       {l.message && <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
       {l.wants === 'deliver' && ['new', 'contacted'].includes(l.status) && (staff.role === 'ops' || staff.role === 'admin') && <div className="mt-3 space-y-2 text-sm" data-testid="lead-deliver">
         <Act action="lead_deliver" hidden={{ id: l.id, what: 'accept' }} label="Accept as a distributor" />
+        <Act action="lead_deliver" hidden={{ id: l.id, what: 'customer' }} label="They want to buy: give to Sales" quiet />
         <details><summary className="min-h-[44px] cursor-pointer py-2.5 font-semibold text-brand-dark">Say no</summary><Act action="lead_deliver" hidden={{ id: l.id, what: 'decline' }} label="Decline and tell them" quiet className="space-y-2">
           <label className="block font-semibold" htmlFor={`no-${l.id}`}>Reason (they read this, you can leave it empty)</label><input id={`no-${l.id}`} name="reason" maxLength={500} className={sinput} /></Act></details></div>}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
@@ -63,7 +64,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <dl className="grid gap-2 text-sm sm:grid-cols-2">{([['Email', l.email], ['Phone', l.phone], ['Owner', l.owner ?? 'Nobody yet'], ['Came from', l.source_label ?? l.path]] as Array<[string, string | null | undefined]>).filter((f) => f[1]).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold text-mid">{k}</dt><dd className="break-words text-black">{v}</dd></div>)}</dl>
         {l.message && l.message.length > 180 && <p className="mt-2 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
         {l.repeat_of && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-900">Repeat of {l.repeat_of_name ?? 'an open lead'}{staff.role !== 'finance' && <Act action="lead_merge" hidden={{ id: l.id }} label="Merge" quiet />}</div>}
-        {l.next.length > 0 && staff.role !== 'finance' && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-mid">Mark as</span>{l.next.map((to) => <Act key={to} action="lead_status" hidden={{ id: l.id, to }} label={STATUS_WORD[to] ?? to} quiet />)}</div>}
+        {l.next.length > 0 && staff.role !== 'finance' && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-mid">Mark as</span>{l.next.map((to) => <Act key={to} action="lead_status" hidden={{ id: l.id, to }} label={to === 'new' ? 'Not spam' : STATUS_WORD[to] ?? to} quiet />)}</div>}
       </details>
     </li>)
   return (
@@ -75,6 +76,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       {rows.length > 0 && <ExportLink kind="leads" role={staff.role} />}
       {rows.length === 0 ? <Empty>No leads yet. See where people are under <Link href="/staff/visitors" className="font-semibold text-brand-dark underline underline-offset-2">Visitors</Link>.</Empty>
         : open.length === 0 ? <Empty>Every lead has an outcome. New ones land here on their own.</Empty> : <Records id="leads" className="space-y-3">{open.map(card)}</Records>}
+      {spam.length > 0 && <details className="mt-6" data-testid="leads-spam"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-black">Spam ({spam.length})</summary><p className="text-sm text-mid">A real person in here? Open Details and status and press Not spam.</p><Records id="leads-spam" className="mt-2 space-y-3">{spam.map(card)}</Records></details>}
       {closed.length > 0 && <details className="mt-6"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-black">Closed or booked ({closed.length})</summary><Records id="leads-closed" className="mt-2 space-y-3">{closed.map(card)}</Records></details>}
     </>
   )

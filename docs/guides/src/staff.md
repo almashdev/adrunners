@@ -304,9 +304,10 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 5. Press **Open the request** to go to its slot request.
 6. No request yet? Open **Make an offer** on the lead, pick the area and press **Start the request**. Then open the request, pick the run and send the quote. Nothing goes to them before that.
 7. A lead nobody took alerts again after 30 minutes, then after a longer wait each time, from 8 in the morning to 9 in the evening. Press **Take it** and it stops. A hot lead who comes back to the site alerts you too, once a day.
-8. Operations: a lead that says **Wants to deliver for us** is yours. Press **Accept as a distributor**, or **Say no** with a reason. They hear it by email.
-9. In an email or a text, use only our own phone number and email address. The site stops a message with another one. Theirs is fine.
-10. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
+8. Operations: a lead that says **Wants to deliver for us** is yours. Press **Accept as a distributor**, or **Say no** with a reason. They hear it by email. If they want to buy, press **They want to buy: give to Sales**.
+9. Sales pitches and codes wait under **Spam**, below the open leads. A real person in there? Press **Not spam**, and the lead is new again.
+10. In an email or a text, use only our own phone number and email address. The site stops a message with another one. Theirs is fine.
+11. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
 
 > Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 

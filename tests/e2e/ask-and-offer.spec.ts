@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { axe, clearVisitorLimit, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// 0175: staff ask, the advertiser answers on their page; staff propose a run date, the advertiser accepts; a person who wants to deliver.
+// 0176: staff ask, the advertiser answers on their page; staff propose a run date, the advertiser accepts; a person who wants to deliver.
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits`); });
 test.afterEach(async ({ page }) => { await page.request.post(`${process.env.E2E_CONTROL_URL}/tick`); });
 test.setTimeout(120_000);
@@ -56,4 +56,18 @@ test('a person who wants to deliver goes to Operations and becomes a distributor
   await row.getByRole('button', { name: 'Accept as a distributor' }).click();
   await expect.poll(() => sql(`select count(*) from app.distributor where email = '${email}'`)).toBe('1');
   await expect.poll(() => sql(`select count(*) from app.notification_outbox where to_address = '${email}' and code = 'distributor_approved'`)).toBe('1');
+});
+
+test('staff find a real person under Spam and take them out', async ({ page }) => {
+  const email = `${unique('spam')}@example.test`, name = unique('Pat Pitch');
+  const r = await page.request.post('/api/lead', { data: { kind: 'contact', name, email, message: 'We offer SEO services for your business' }, headers: { 'sec-fetch-site': 'same-origin' } });
+  expect(r.ok()).toBe(true);
+  await as(page, 'sales');
+  await page.goto('/staff/leads');
+  await page.getByTestId('leads-spam').getByText(/^Spam \(/).click();
+  const row = page.getByTestId('lead-row').filter({ hasText: name });
+  await row.getByText('Details and status').click();
+  await snap(page, 'leads-spam');
+  await row.getByRole('button', { name: 'Not spam' }).click();
+  await expect.poll(() => sql(`select status from app.lead where email = '${email}'`)).toBe('new');
 });

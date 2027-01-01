@@ -1,4 +1,4 @@
-# 0175: emails and leads, wave 1 (REQ-150)
+# 0176: emails and leads, wave 1 (REQ-150)
 
 **Why.** Many moments had no email, or nobody on the team was told. Timing and guards follow the reference platform.
 
@@ -18,8 +18,9 @@
 **Rules.**
 - A cancellation with money in keeps its own email and its refund. Decline and withdraw are refused once money is in.
 - A lower rate for a distributor who has worked waits for the notice. Doors of an earlier day keep the rate of that day.
-- A contact message that wants to deliver goes to Operations, not to Sales. The application itself stays in the central hub.
-- A sales pitch or a code sent through the contact form is kept as Spam: no alert, no To do, no email.
+- Who picks **Deliver for AdRunners** on the contact form goes to Operations, not to Sales. Operations can give them back to Sales. The application itself stays in the central hub.
+- Only an unmistakable pitch, code or bank notice is kept as Spam: no alert, no To do, no email. One buying word keeps it a lead. Staff take a lead out with **Not spam**.
+- A distributor without an email address: Operations get a To do to tell them of a new rate or new terms.
 - An email or a text that staff write is refused when it holds a phone number or an address that is not ours or the reader's own.
 - On the first run nothing goes to people whose moment is long past: quotes of the last days only, and distributors who worked before are marked as told.
 

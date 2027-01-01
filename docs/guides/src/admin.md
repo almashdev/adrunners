@@ -142,7 +142,7 @@ Greetings are on. On the day of a holiday, each advertiser who agreed to tips an
 1. Change the words on the **Terms** page first.
 2. Open **Updated terms**, choose who it is for, say in a sentence or two what changed and press **Publish and email everyone**.
 3. Each person gets one email and a box in their account or portal until they press **I agree**. The table shows how many have agreed to each version.
-4. Distributors have no account: they get the email only. It names the day the terms start, 14 days ahead. Change the days in **Settings**, under Runs.
+4. Distributors have no account: they get the email only. Write the whole change, because their email holds your words and no link. It names the day the terms start, 14 days ahead. Change the days in **Settings**, under Runs.
 
 ## Payouts to banks {#payouts}
 > blurb: Airwallex sends distributor pay to verified bank accounts once you approve it.

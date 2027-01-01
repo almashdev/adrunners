@@ -18,15 +18,15 @@ function Publish({ onDone }: { onDone: () => void }) {
   return (
     <View style={{ gap: space.m }}>
       <Segmented label="Who it is for" value={audience} onChange={setAudience} options={[{ id: 'advertiser', label: 'Advertisers' }, { id: 'distributor', label: 'Distributors' }, { id: 'staff', label: 'Staff' }]} />
-      <FieldBox value={summary} onChange={setSummary} />
+      <FieldBox hint={audience === 'distributor' ? 'Write the whole change: their email holds these words and the day the terms start.' : undefined} value={summary} onChange={setSummary} />
       {said ? <Said ok={said.ok}>{said.m}</Said> : null}
       <Button title="Publish and email everyone" busy={busy} disabled={summary.trim().length < 3}
         onPress={async () => { setBusy(true); setSaid(null); const r = await opsApi.termsPublish(audience, summary.trim()); setBusy(false); if (r.ok) { setSaid({ ok: true, m: r.data.message }); setSummary(''); onDone(); } else setSaid({ ok: false, m: r.error }); }} />
     </View>
   );
 }
-function FieldBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <Field label="What changed (shown in the pop-up)" value={value} onChangeText={onChange} multiline numberOfLines={4} maxLength={600} />;
+function FieldBox({ value, onChange, hint }: { hint?: string; value: string; onChange: (v: string) => void }) {
+  return <Field label="What changed (they read this)" hint={hint} value={value} onChangeText={onChange} multiline numberOfLines={4} maxLength={600} />;
 }
 
 /** /staff/terms (Admin only): publish new terms. The advertisers or staff see a one-click pop-up and are emailed. */
