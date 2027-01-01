@@ -1,4 +1,4 @@
-// Films the jobs of jobs.mjs on one booted Simulator, one film per role (app-films.yml):   UDID=... DATABASE_URL=... node drive.mjs <folder of plan.json and photo.jpg> <out>
+// Films the jobs of jobs.mjs on one booted Simulator, one film per role (app-films.yml):   UDID=... DATABASE_URL=... node drive.mjs <folder of plan.json and the photos> <out>
 // entry.jsx in the app asks this script what to do next. The run fails when a button is missing, the app reports an error or the job is not in the database.
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,10 +9,10 @@ import { JOBS } from './jobs.mjs';
 const [dir, out] = process.argv.slice(2), { UDID, DATABASE_URL, ONLY } = process.env, { people, ids } = JSON.parse(fs.readFileSync(`${dir}/plan.json`, 'utf8')), BUNDLE = 'ca.adrunners.app';
 fs.mkdirSync(out, { recursive: true }); const db = postgres(DATABASE_URL, { max: 1, onnotice() {} });
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); }), sim = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
-let next = null, id = 0, now = null, faults = 0;
+let next = null, id = 0, now = null, faults = 0, photo = 0;
 const fault = (s) => { faults++; console.log(`::error::${s}`); }, say = (s) => console.log(`${new Date().toISOString().slice(11, 19)} ${s}`);
 http.createServer((q, r) => {
-  if (q.url === '/photo.jpg') { r.setHeader('content-type', 'image/jpeg'); r.end(fs.readFileSync(`${dir}/photo.jpg`)); return; }
+  if (q.url === '/photo.jpg') { r.setHeader('content-type', 'image/jpeg'); r.end(fs.readFileSync(`${dir}/photo${photo++ % 5}.jpg`)); return; }
   let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { if (q.url === '/poll') { now = { ...JSON.parse(b), at: Date.now() }; now.errors.forEach((e) => fault(`the app says: ${e}`)); r.end(JSON.stringify(next)); } else { fault(`the app reports: ${b.slice(0, 600)}`); r.end('{}'); } });
 }).listen(3499);
 const until = async (f, ms) => { for (const t = Date.now(); Date.now() - t < ms; await wait(80)) if (f()) return true; return false; };
