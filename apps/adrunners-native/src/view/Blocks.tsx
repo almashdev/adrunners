@@ -63,7 +63,7 @@ function Form({ b, run, busy }: { b: Extract<Block, { t: 'form' }>; run: Run; bu
     if (f.kind === 'date') return <DateField key={f.id} label={f.label} value={str} onChange={put(f.id)} clear={!f.required} />;
     const k = f.kind;
     return <Field key={f.id} label={f.label} value={str} onChangeText={put(f.id)} multiline={k === 'long'} secureTextEntry={k === 'password'} placeholder={f.hint}
-      keyboardType={k === 'email' ? 'email-address' : k === 'number' ? 'decimal-pad' : k === 'code' ? 'number-pad' : 'default'} autoComplete={k === 'email' ? 'email' : k === 'code' ? 'one-time-code' : undefined} autoCapitalize={k === 'email' || k === 'password' || k === 'code' ? 'none' : 'sentences'} autoCorrect={k === 'text' || k === 'long'} />;
+      keyboardType={k === 'email' ? 'email-address' : k === 'number' ? 'decimal-pad' : k === 'code' ? 'number-pad' : undefined} {...(k === 'email' ? { autoComplete: 'email' } : k === 'code' ? { autoComplete: 'one-time-code' } : {})} {...(k === 'text' || k === 'long' ? {} : { autoCapitalize: 'none', autoCorrect: false })} />;
   };
   return (
     <Card>
