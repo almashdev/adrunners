@@ -1,6 +1,6 @@
 // Staff words and formats, ported from the site (src/features/staff/ui.tsx STATUS_WORD, dollars, day, when, and
 // src/features/staff/sso-words.ts). Pure code; staff.test.ts fails when a copy drifts from the site.
-import { dayClockTo } from '@almash/kit/time';
+import { dayClockTo, isoDay } from '@almash/kit/time';
 
 export const STATUS_WORD: Record<string, string> = { requested: 'Requested', quoted: 'Quoted', booked: 'Booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled',
   skipped: 'Skipped', draft: 'Draft', sent: 'Waiting for the printer', accepted: 'Accepted', shipped: 'On its way', to_pay: 'To pay', active: 'Active', paused: 'Paused', ended: 'Ended', paid: 'Paid', void: 'Void', planned: 'Planned', printing: 'Printing', out: 'Out for delivery', done: 'Done', new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost', spam: 'Spam', missing: 'No artwork yet', received: 'Received', approved: 'Approved', taken_down: 'Taken down' };
@@ -14,9 +14,9 @@ export const when = (iso: string | null | undefined) => (iso ? dayClockTo(iso) :
 /** One full stop where a time that ends in "p.m." meets the end of its sentence. */
 export const dots = (s: string) => s.replace(/\.\.(?!\.)/g, '.');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/** A calendar date ("2026-11-15") as "Nov 15, 2026". */
+/** A calendar date ("2026-11-15") as "Nov 15, 2026". A time is read as its day in Toronto: 9 p.m. is still that day. */
 export function day(iso: string | null | undefined): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((iso?.length ?? 0) > 10 ? isoDay(iso!) : iso ?? '');
   return m ? `${MON[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : '';
 }
 export const dollars = (cents: number | null | undefined) => (cents === null || cents === undefined ? '' : `$${(cents / 100).toLocaleString('en-CA')}`);
