@@ -21,7 +21,7 @@ export function StaffPayoutRun({ path }: RouteProps) {
   const on = new URLSearchParams(path.split('?')[1] ?? '').get('on');
   const load = useCallback(() => staffApi.read<View0>('payout_run'), []);
   return (
-    <OpsPage path={path.split('?')[0]!} title="Payout run" topics={['money']} load={load} sub="Everybody we owe, on one page: distributors, referral partners and the sales share of tips. Approving a run prepares each payout. No money leaves by itself.">
+    <OpsPage path={path.split('?')[0]!} title="Payout run" topics={['money']} load={load} sub="Everybody we owe. Approving prepares each payout: no money leaves by itself.">
       {(v, reload, me) => (
         <View style={{ gap: space.m }}>
           <Panel title={`Due now: ${dollarsCents(v.total_cents)}`}>

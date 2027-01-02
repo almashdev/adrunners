@@ -1,5 +1,18 @@
 [
   {
+    "id": "r71-money",
+    "title": "January 2, 2027: one payout run, statements, expenses and the margin",
+    "date": "2027-01-02",
+    "summary": "Everybody who is owed money stands in one payout run, each distributor gets a monthly statement, and the margin of each run and month is on one page.",
+    "points": [
+      "The website shows the volume, repeat and bundle saving steps as a quote gives them, held at the highest saving in Settings. What is charged did not change.",
+      "Each distributor gets a statement for a month, drafted at night, approved by Finance or an Admin, then sent with its private page and PDF.",
+      "One payout run for distributors, referral partners and the sales share of tips. An Admin approves it. It prepares payouts and sends no money.",
+      "Expenses and subscriptions with a receipt. Each posts to the books once. One reminder a month for missing receipts.",
+      "Money in, cost and margin for each month and each run, on the website and in the app."
+    ]
+  },
+  {
     "id": "r70-supply",
     "title": "January 2, 2027: documents, outreach and a call first",
     "date": "2027-01-02",

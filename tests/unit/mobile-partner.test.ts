@@ -14,7 +14,7 @@ const feed = [{ id: 'r1', title: 'A thing', date: '2026-11-20', points: ['One po
 
 describe('partner area routes', () => {
   it('every route is listed with a limit and matches', () => {
-    for (const r of PARTNER_ROUTES) { expect(r.perMinute).toBeGreaterThan(0); expect(matchRoute(r.method, r.path.replace(':id', '00000000-0000-4000-8000-000000000001'))?.route).toBe(r); expect(MOBILE_ROUTES).toContain(r); }
+    for (const r of PARTNER_ROUTES) { expect(r.perMinute).toBeGreaterThan(0); expect(matchRoute(r.method, r.path.replace(':id', '00000000-0000-4000-8000-000000000001').replace(':month', '2026-12-01'))?.route).toBe(r); expect(MOBILE_ROUTES).toContain(r); }
   });
   it('the sign-in link route is the tightest', () => { expect(PARTNER_ROUTES.find((r) => r.path === '/investor/link')!.perMinute).toBeLessThanOrEqual(5); });
 });

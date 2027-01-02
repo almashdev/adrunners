@@ -36,6 +36,8 @@
   "/staff/settings": "StaffSettings",
   "/staff/supplier-prices": "StaffSupplierPrices",
   "/staff/terms": "StaffTerms",
+  "/staff/expenses": "StaffExpenses",
+  "/staff/finance": "StaffFinance",
   "/staff/payout-run": "StaffPayoutRun",
   "/staff/statements": "StaffStatements",
   "/staff/tips": "StaffTips",

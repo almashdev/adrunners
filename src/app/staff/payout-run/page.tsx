@@ -18,7 +18,7 @@ export default async function PayoutRunPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <Live topics={['money']} />
-      <Title sub="Everybody we owe, on one page: distributors, referral partners and the sales share of tips. Approving a run prepares each payout. No money leaves by itself.">Payout run</Title>
+      <Title sub="Everybody we owe. Approving prepares each payout: no money leaves by itself.">Payout run</Title>
       <div className="space-y-5">
         <Panel title={`Due now: ${dollarsCents(v.total_cents)}`}>
           {v.due.length === 0 ? <p className="text-sm text-mid">Nobody is owed money now. Confirmed drops, approved fees and tips show here at once.</p> : (
@@ -26,7 +26,7 @@ export default async function PayoutRunPage({ searchParams }: { searchParams: Pr
               <li key={`${d.kind}-${d.party_id}`} data-row={d.party_id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 first:pt-0">
                 <div className="min-w-0"><p className={`break-words font-semibold ${d.left_out ? 'text-mid' : 'text-black'}`}>{d.name}: {dollarsCents(d.amount_cents)}</p>
                   <p className="break-words text-xs text-mid">{PARTY[d.kind] ?? d.kind}. {PAY_WAY[d.method ?? ''] ?? 'Another way'}{d.send_to ? ` to ${d.send_to}` : ''}.{d.kind === 'distributor' && d.tips_cents ? ` ${dollarsCents(d.tips_cents)} of it is tips.` : ''}{d.payout_id ? ' Already prepared.' : ''}{d.later_cents > 0 ? ` ${dollarsCents(d.later_cents)} more waits for the next run.` : ''}</p></div>
-                <Act action="payout_run_act" hidden={{ what: d.left_out ? 'put_back' : 'leave', kind: d.kind, id: d.party_id }} label={d.left_out ? 'Put back' : 'Leave for later'} quiet />
+                <Act key={String(d.left_out)} action="payout_run_act" hidden={{ what: d.left_out ? 'put_back' : 'leave', kind: d.kind, id: d.party_id }} label={d.left_out ? 'Put back' : 'Leave for later'} quiet />
               </li>))}</Records>)}
           {kept > 0 && <p className="mt-3 text-sm text-mid">{kept === 1 ? 'One person is' : `${kept} people are`} kept for a later run.</p>}
           {v.total_cents > 0 && <div className="mt-4 border-t border-border pt-4">{staff.role === 'admin'

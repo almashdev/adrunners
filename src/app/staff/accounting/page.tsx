@@ -56,7 +56,7 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
           </Panel>)) : null}
         {d && view === 'journal' ? <>
           <Panel title="Write a manual entry">
-            <p className="mb-3 text-sm text-mid">For bank fees, printer bills (5100), distributor pay (5110), HST paid on bills (1300), a CRA remittance or an opening balance. Debits must equal credits. A posted entry is reversed, never changed.</p>
+            <p className="mb-3 text-sm text-mid">For a CRA remittance, the owner&apos;s money put in, a correction of your accountant or an opening balance. Debits must equal credits. A posted entry is reversed, never changed.</p>
             <Act action="ledger_entry" label="Post the entry" className="space-y-3">
               <div className="grid gap-2 sm:grid-cols-3">
                 <div><label className={lbl} htmlFor="e_on">Date</label><input id="e_on" type="date" name="posted_on" className={sinput} /></div>

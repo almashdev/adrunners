@@ -61,7 +61,7 @@ function Body({ path, admin }: { path: string; admin: boolean }) {
       {d && view === 'journal' ? (
         <>
           <Panel title="Write a manual entry">
-            <P quiet>For what the platform does not post itself: bank fees, printer bills (5100), distributor pay (5110), HST paid on bills (1300), a remittance to the CRA, an opening balance. Debits must equal credits. Entries are never changed; reverse one instead.</P>
+            <P quiet>For what the platform does not post itself: a remittance to the CRA, an opening balance. Debits must equal credits. Entries are never changed; reverse one instead.</P>
             <ActForm title="Post the entry" action="ledger_entry" onDone={load}
               fields={[{ name: 'posted_on', label: 'Date', kind: 'date' }, { name: 'memo', label: 'What it is for', required: true, max: 300 }, { name: 'ref', label: 'Reference (optional)', max: 80 },
                 ...LINES.flatMap((i) => [{ name: `account_${i}`, label: `Account ${i} (4 digits: ${d.accounts.slice(0, 3).map((a) => a.code).join(', ')}...)`, kind: 'number' as const }, { name: `debit_${i}`, label: `Debit ${i}`, kind: 'money' as const }, { name: `credit_${i}`, label: `Credit ${i}`, kind: 'money' as const }])]} />

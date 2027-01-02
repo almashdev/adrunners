@@ -21,7 +21,7 @@ export const STAFF_READS: Readonly<Record<string, DoorRead>> = Object.fromEntrie
   ...['settings', 'staff_pages', 'terms'].map((n) => [n, 'admin_read'] as const),
   ...['routes', 'route', 'outreach'].map((n) => [n, 'ops_read'] as const),
   ...['accounting', 'advertiser', 'advertisers', 'alerts', 'approvals', 'artwork', 'bank_receipts', 'booking', 'booking_results', 'bookings', 'call_bookings', 'calls', 'changes', 'data_checks', 'desk', 'dispute_kit', 'disputes',
-    'distributor', 'distributor_bank', 'distributors', 'evidence', 'gift_cards', 'incidents', 'industries', 'invoice', 'invoices', 'jump', 'leads', 'logs', 'nav_counts', 'notify', 'orders', 'overview', 'payout_run', 'statements', 'places', 'print_order', 'print_orders', 'promos', 'quote_preview',
+    'distributor', 'distributor_bank', 'distributors', 'evidence', 'gift_cards', 'incidents', 'industries', 'invoice', 'invoices', 'jump', 'leads', 'logs', 'nav_counts', 'notify', 'orders', 'overview', 'payout_run', 'statements', 'expenses', 'finance_overview', 'places', 'print_order', 'print_orders', 'promos', 'quote_preview',
     'reconciliation', 'referral_partner', 'referral_partners', 'release_seen', 'reviews', 'results', 'run', 'runs', 'runs_plan', 'seo', 'sign_doc', 'sign_docs', 'social', 'sourcing', 'supplier_bills', 'suppliers', 'terms_pending', 'thread', 'threads', 'tips', 'todos',
     'unanswered', 'versions', 'visitors', 'waitlist', 'whoami'].map((n) => [n, 'staff_read'] as const)
 ]);

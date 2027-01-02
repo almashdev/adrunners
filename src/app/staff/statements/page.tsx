@@ -20,8 +20,8 @@ export default async function StatementsPage({ searchParams }: { searchParams: P
   return (
     <>
       <Live topics={['money']} />
-      <Title sub="One for each distributor and month. Each drop, tip and payment stands on one statement only. Check it, then approve it: that emails the distributor their private page with the PDF.">Statements</Title>
-      {v.rows.length === 0 ? <Empty>The first statements appear here on the first day of a month with drops, tips or payments before it.</Empty> : (
+      <Title sub="One for each distributor and month. Check it, then approve it to send it.">Statements</Title>
+      {v.rows.length === 0 ? <Empty>The first ones appear at the start of a month.</Empty> : (
         <Records id="statements" className="space-y-3" testId="statements">{v.rows.map((s) => (
           <li key={s.id} id={`row-${s.id}`} data-row={s.id} className="rounded-xl border border-border bg-white p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

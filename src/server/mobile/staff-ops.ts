@@ -22,6 +22,7 @@ import { publishTermsAs, remindDetailsAs, termsFor } from '../choices';
 import { Refusal, rpc } from '../db';
 import { emailRules } from '../email-rules';
 import { documentResponse } from '../documents';
+import { receiptFile, RECEIPT_MAX, saveReceipt } from '../expenses';
 import { statementFile } from '../statement';
 import { staffDocumentFile } from '../distributor-documents';
 import { investorDeps } from '../investor';
@@ -133,6 +134,15 @@ export const staffOpsModule: MobileModule = async (ctx) => {
       if (!(f instanceof File)) return ctx.fail('Pick a photo to add.', 'bad_request', 400);
       const out = await once(`staff:${s.id}`, 'run-photo', uploadKey(ctx.req.headers), () => addRunPhoto(ds, String(up.form.get('run_id') ?? ''), f));
       return out.ok ? ctx.ok({ id: out.id }) : ctx.fail(out.message, 'refused', out.status);
+    }
+    case 'GET /staff/ops/expense/:id/receipt': return receiptFile(ds, ctx.id ?? '');
+    case 'POST /staff/ops/expense-receipt': {
+      const up = await readUpload(ctx, RECEIPT_MAX, 'receipt', 120);
+      if ('fail' in up) return up.fail;
+      const f = up.form.get('file');
+      if (!(f instanceof File)) return ctx.fail('Pick a file to upload.', 'bad_request', 400);
+      const out = await saveReceipt(ds, String(up.form.get('id') ?? ''), f);
+      return out.ok ? ctx.ok({ message: 'Receipt saved.' }) : ctx.fail(out.message, 'refused', out.status);
     }
     case 'POST /staff/ops/route-map': {
       const up = await readUpload(ctx, MAP_MAX, 'routemap');
