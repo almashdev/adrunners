@@ -5,6 +5,7 @@ import { space } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { DistributorPage, ReferralPage } from './api';
 import { Documents } from './Documents';
+import { Monthly } from './Monthly';
 import { bankErrors, type BankForm } from './logic';
 import { forgetPage } from './route-native';
 import { Heading, Lines, Pair, PullPage, useLoad, type PageRow } from './Shared';
@@ -96,6 +97,7 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
       </Card>) },
     ...(d.tips?.length ? [{ key: 'tips', node: <Card><Heading>{d.tipsHeading ?? 'Tips'}</Heading><P quiet>{d.tipsIntro ?? ''}</P><Lines lines={d.tips} /></Card> }] : []),
     ...(d.payouts.length ? [{ key: 'paid', node: <Card><Heading>{d.paidHeading}</Heading><Lines lines={d.payouts} /></Card> }] : []),
+    ...(d.monthly?.months.length ? [{ key: 'monthly', node: <Monthly token={token} d={d.monthly} /> }] : []),
     { key: 'mm', node: <P quiet>{d.mismatch}</P> }
   ] : [];
   const bank: PageRow[] = d ? [

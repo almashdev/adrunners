@@ -200,6 +200,19 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 5. **Decline** always needs the reason; the advertiser reads it word for word.
 6. You need to move a booked slot yourself? On the **Run** tab, under **Propose another run date**, pick the run, say why and press **Ask the advertiser**. They accept or keep their date. Nothing moves before they accept. They get one reminder, and after some days the offer ends. **Take it back** closes it.
 
+## Payout run, statements and expenses (Finance and Admin) {#money-runs}
+> blurb: Pay everybody from one page, send each distributor a statement, and keep every receipt.
+
+1. Open **Payout run**. It shows everybody we owe: distributors with their tips, referral partners, and the sales share of tips. Press **Leave for later** for a person who waits. Finance presses **Ask an Admin to approve it**.
+2. An Admin checks the total and approves it. That prepares each payout and sends no money. Open each name below, send the money, and record it as sent.
+3. Open **Statements** at the start of a month. There is one draft for each distributor with work or a payment in the month before. Read **What it says**, then press **Approve and send**. The distributor gets an email with their page and the PDF. A correction stands on the next statement.
+4. Open **Expenses** to record a cost: who was paid, the amount, the HST in it and who paid. Add the receipt below it. Tick **Pay this person back** when a person of the team paid: an Admin gets a To do and records it after the money is sent.
+5. Tick **It is a subscription** for a cost that comes back each month. It is then recorded each month by itself. Once a month you get one To do for the receipts that are missing.
+6. A wrong expense gets **Take it back** with the reason. The books take it out again. Then record the right one.
+7. **Money in and margin** shows each month and each run: money in, printing, distributors, referral fees and what is left.
+
+> Watch out: Do not enter an expense a second time under Accounting, Manual entries. It is in the books already.
+
 ## Campaigns, bundles and promo codes {#campaigns}
 > blurb: Several slots, one saving.
 
@@ -213,7 +226,7 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 
 1. Open **Accounting**. Every card payment, payment recorded by hand, refund, distributor payout and chargeback is posted as a balanced entry within a minute, once. Dates are Toronto dates.
 2. Pick a view: **Trial balance**, **Profit and loss**, **Balance sheet**, **General ledger**, **GST/HST return** (by CRA line), **Payouts owed** or **Manual entries**. Press **Download CSV** or **Download PDF** to send a view to the accountant.
-3. For what the platform does not post itself (bank fees, bills with no print order, distributor pay, HST paid on bills, a remittance to the CRA), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
+3. For what the platform does not post itself (a remittance to the CRA, money the owner puts in, a correction of your accountant), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
 4. A mistake is never edited. Use **Reverse a manual entry** with its entry number, then post the right one.
 5. On the 1st you get last month's statement by email. Check it against the bank and Airwallex statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
 6. An invoice you sent is income when its money comes in. A gift card is not: it stands in the books as "Gift cards not used yet" until it pays for a slot.

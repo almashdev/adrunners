@@ -17,6 +17,7 @@ import { PICKED_MESSAGE, pickedNote, pickRun } from './pick'
 import { runDate } from './run-date'
 import { Availability } from '@/features/waitlist/Availability'
 import { isFull, isTaken, type Hold } from '@/features/waitlist/rules'
+import { bundleFacts } from '@/features/site/pages-copy'
 
 // The slot request in three short steps on one page, with the run and the price beside it: area, slot type, run date, industry, quantity and who to reply to. What is missing is listed
 // beside the send button and nothing typed is lost. The database has the last word (a full run, a taken industry).
@@ -63,7 +64,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
     return m
   }, [area, run, f.industry, f.name, f.business, f.email, qty, taken, full, card.qty_min, card.qty_max])
   const industry = site.industries.find((i) => i.id === f.industry)?.name
-  const tiers = (Array.isArray(site.settings.bundle_tiers) ? site.settings.bundle_tiers : []) as unknown as Array<[number, number]>
+  const { tiers } = bundleFacts(site.settings)
   const saving = tiers.filter(([n]) => Number(f.months) >= n).reduce((m, [, bp]) => Math.max(m, bp), 0) / 100
   const price = area && Number.isFinite(qty) && qty >= card.qty_min && qty <= card.qty_max ? campaignEstimate(card, area.name, qty, need) : null
   const money = (n: number) => `$${n.toLocaleString('en-CA')}`
@@ -153,7 +154,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
                 <select id="rq-months" className={input} value={f.months} onChange={set('months')}>
                   {[1, 2, 3, 6, 12].filter((n) => n <= (Number(site.settings.campaign_months_max) || 12)).map((n) => <option key={n} value={String(n)}>{n === 1 ? 'One run' : `${n} months, one run a month`}</option>)}
                 </select>
-                <p className={hint}>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : 'Book two months or more and each slot costs less.'} <a href="/bundles" className="underline">How bundles work</a></p>
+                <p className={hint}>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : tiers[0] ? `Book ${tiers[0][0]} months or more and each slot costs less.` : 'We place one slot on the first open run of each month.'} <a href="/bundles" className="underline">How bundles work</a></p>
               </div>
               <div>
                 <label className={label} htmlFor="rq-promo">Promo code (optional)</label>

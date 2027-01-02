@@ -5,13 +5,14 @@ import { calendarDay } from '@/lib/clock'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { distributorBankSave } from '@/server/actions/distributor'
+import { MonthStatement } from '@/features/partner/MonthStatement'
 import { DocumentSend } from '@/features/partner/DocumentSend'
-import { DISTRIBUTOR_COPY, DOCUMENT_COPY, documentState, type DistributorDocs, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD as WORD, METHOD_WORD as METHOD, bankOnFile, distributorLead, distributorTitle, tipLine, type TipShare } from '@/features/partner/copy'
+import { DISTRIBUTOR_COPY, DOCUMENT_COPY, documentState, monthWords, STATEMENT_COPY, type MonthStatement as Statement, type DistributorDocs, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD as WORD, METHOD_WORD as METHOD, bankOnFile, distributorLead, distributorTitle, tipLine, type TipShare } from '@/features/partner/copy'
 import { rpc } from '@/server/db'
 
 export const metadata = meta({ title: 'Your Distributor Statement', description: 'Your AdRunners distributor statement: every confirmed drop with its doors, rate and amount, and each payment sent to you.', path: '/my-statement', noindex: true })
 
-interface Portal { documents: DistributorDocs; bank_link: boolean; tips: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
+interface Portal { documents: DistributorDocs; statements: Statement[]; bank_link: boolean; tips: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
   drops: Array<{ drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; status: string; run_date: string | null; area: string | null }>
   payouts: Array<{ paid_on: string; amount_cents: number; method: string; first_drop_on: string; last_drop_on: string }> }
 interface Bank { holder: string; last4: string; verified: boolean }
@@ -19,7 +20,7 @@ const input = 'mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 te
 
 // A distributor's statement (0056), opened by the link in their email only: each drop is its doors times the rate kept
 // on it, to the cent, and each payment lists the drops it covered.
-export default async function DistributorStatement({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ bank?: string; error?: string }> }) {
+export default async function DistributorStatement({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ bank?: string; error?: string; month?: string }> }) {
   const { token } = await params
   const q = await searchParams
   if (!/^[0-9a-f]{64}$/.test(token)) notFound()
@@ -43,6 +44,12 @@ export default async function DistributorStatement({ params, searchParams }: { p
           <ul className="mt-3 space-y-1 text-black" data-testid="statement-tips">{d.tips.map((t, i) => <li key={i}>{tipLine(t, calendarDay)}</li>)}</ul></section>}
         {d.payouts.length > 0 && <section aria-labelledby="ms-paid"><h2 id="ms-paid" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.paidHeading}</h2>
           <ul className="mt-3 space-y-1 text-mid">{d.payouts.map((o, i) => <li key={i}>{calendarDay(o.paid_on)}: <b className="text-black">{dollarsCents(o.amount_cents)}</b> by {METHOD[o.method] ?? o.method}, for drops from {calendarDay(o.first_drop_on)} to {calendarDay(o.last_drop_on)}</li>)}</ul></section>}
+        {d.statements.length > 0 && <section id="monthly" aria-labelledby="ms-months" className="scroll-mt-24"><h2 id="ms-months" className="font-display text-xl font-bold text-black">{STATEMENT_COPY.heading}</h2>
+          <p className="mt-2 text-mid">{STATEMENT_COPY.intro}</p>
+          <div className="mt-3 divide-y divide-border border-y border-border" data-testid="my-months">{d.statements.map((s, i) => (
+            <details key={s.month} open={q.month ? s.month.startsWith(q.month) : i === 0}><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-2 font-semibold text-black"><span>{monthWords(s.month)}</span><span>{s.closing_cents < 0 ? `-${dollarsCents(-s.closing_cents)}` : dollarsCents(s.closing_cents)}</span></summary>
+              <MonthStatement s={s} file={`/api/month-statement?t=${token}&m=${s.month}`} /></details>))}</div>
+        </section>}
         {(d.documents.kinds.length > 0 || d.documents.docs.length > 0) && <section id="documents" aria-labelledby="ms-docs" className="scroll-mt-24"><h2 id="ms-docs" className="font-display text-xl font-bold text-black">{DOCUMENT_COPY.heading}</h2>
           <p className="mt-2 text-mid">{DOCUMENT_COPY.intro}</p>
           {d.documents.docs.length === 0 ? <p className="mt-2 text-mid">{DOCUMENT_COPY.none}</p> : <ul className="mt-3 divide-y divide-border border-y border-border" data-testid="my-documents">{d.documents.docs.map((x) => (

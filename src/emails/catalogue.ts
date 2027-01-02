@@ -819,6 +819,13 @@ export const CATALOGUE = {
         rows([['Amount', v.amount], ['Tips in it', v.tips], ['Drops', v.drops], ['Doors', v.doors], ['From', v.first_drop_on], ['To', v.last_drop_on], ['Sent on', v.paid_on], ['How', v.method]]),
         { button: { label: 'See your statement', url: req(v, 'url') } }, { note: 'Something does not match your count? Reply to this email with the date and the doors.' }] })
   },
+  distributor_statement_ready: {
+    trigger: 'Finance or an Admin approve the monthly statement of a distributor', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', month: 'December 2026', earned: '$294.47', tips: '$12.50', paid: '$210.00', open: '$96.97', url: 'https://adrunners.ca/my-statement/sample?month=2026-12#monthly' },
+    build: (v) => ({ subject: `Your AdRunners statement for ${req(v, 'month')}`, preheader: 'Every drop, tip and payment of the month, each once.', heading: `Your statement for ${req(v, 'month')}`,
+      blocks: [{ p: `Hi ${first(v)}, we checked the month. Here it is in short.` }, rows([['Drops', v.earned], ['Tips', v.tips], ['Paid in the month', v.paid], ['Still to pay', v.open]]),
+        { button: { label: 'See the statement', url: req(v, 'url') } }, { note: 'The page has the PDF. Something does not match your count? Reply to this email with the date and the doors.' }] })
+  },
   distributor_route_offered: {
     trigger: 'Operations offer a distributor a route', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', url: 'https://adrunners.ca/my-routes/sample' },

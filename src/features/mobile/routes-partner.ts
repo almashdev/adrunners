@@ -17,6 +17,7 @@ export const PARTNER_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/partner/print/act', auth: 'public', perMinute: 20, what: 'The printer sends a price, a date, printed or shipped (a form, with an optional photo)' },
   { method: 'POST', path: '/partner/referral', auth: 'public', perMinute: 60, what: 'Referral partner page' },
   { method: 'POST', path: '/partner/distributor', auth: 'public', perMinute: 60, what: 'Distributor statement and bank account on file' },
+  { method: 'GET', path: '/partner/distributor/statement/:month/file', auth: 'public', perMinute: 20, what: 'One monthly statement (PDF); the link is in the x-partner-link header' },
   { method: 'POST', path: '/partner/distributor/bank', auth: 'public', perMinute: 10, what: 'Distributor saves a bank account for payouts' },
   { method: 'POST', path: '/partner/distributor/document', auth: 'public', perMinute: 10, what: 'A distributor sends one document (?kind=&ends_on=; the link is in the x-partner-link header, read before the body)' },
   { method: 'GET', path: '/partner/distributor/document/:id/file', auth: 'public', perMinute: 60, what: 'One document this distributor sent' },

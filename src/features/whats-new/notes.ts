@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-money', date: '2027-01-02', summary: 'One payout run, monthly statements, expenses with receipts, and the margin of each run.',
+    items: [
+      'Finance and Admins: Payout run shows everybody we owe on one page. An Admin approves it once. Each payout is then sent and recorded as before.',
+      'Finance and Admins: Statements has one page for each distributor and month. Approve it, and the distributor gets it by email with a PDF.',
+      'Finance and Admins: Expenses keeps each cost with its receipt, who paid and whether they are paid back. It goes in the books by itself.',
+      'Finance and Admins: Money in and margin shows money in, cost and margin for each month and each run.',
+      'Everybody: the saving steps on the website now show what a quote gives, never more.'
+    ] },
   { release: 'p2027-01-02-people', date: '2027-01-02', summary: 'New leads go out in turns, and one answer can go to several people.',
     items: [
       'Sales: somebody who bought before goes to their own salesperson first, then to everybody in Sales, then to the Admins.',

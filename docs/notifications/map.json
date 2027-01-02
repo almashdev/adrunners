@@ -109,6 +109,7 @@
   "partner_link": {"roles": ["partner"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the person works from a private link in the email"},
   "partner_payout_sent": {"roles": ["partner"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the person works from a private link in the email"},
   "distributor_statement_link": {"roles": ["distributor"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "distributor_statement_ready": {"roles": ["distributor"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "distributor_payout_sent": {"roles": ["distributor"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "distributor_route_offered": {"roles": ["distributor"], "channels": ["email", "push"], "surfaces": ["alert", "widget"], "opens": "/my-routes"},
   "distributor_route_changed": {"roles": ["distributor"], "channels": ["email", "push"], "surfaces": ["alert", "widget"], "opens": "/my-routes"},

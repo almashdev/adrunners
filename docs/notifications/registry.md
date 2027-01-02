@@ -120,6 +120,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `partner_link` | partner | transactional | An Admin sends a referral partner a new private page link (0055) | yes |
 | `partner_payout_sent` | partner | transactional | An Admin records a referral payout as sent (0055) | yes |
 | `distributor_statement_link` | distributor | transactional | An Admin sends a distributor the link to their statement (0056) | yes |
+| `distributor_statement_ready` | distributor | transactional | Finance or an Admin approve the monthly statement of a distributor (0207) | yes (db/migrations/0207_distributor_statements.sql) |
 | `distributor_payout_sent` | distributor | transactional | An Admin records a distributor payout as sent (0056) | yes |
 | `distributor_route_offered` | distributor | transactional | Operations offer a distributor a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_changed` | distributor | transactional | Operations change, cancel or take back a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |

@@ -13,7 +13,7 @@ import { api, API_BASE, BUILD, getToken } from './session';
 // Files sent behind the person (kit uploads, REQ-112). One queue for the phone: an advertiser and a staff member may both be signed
 // in on it, so each file belongs to a side and leaves with that side's sign-out.
 type Side = 'member' | 'staff';
-const SIDE: Record<string, Side> = { artwork: 'member', staffArtwork: 'staff', areaMap: 'staff', runPhoto: 'staff', routeMap: 'staff', staffPagePicture: 'staff', pagePicture: 'member', 'bug-shot': 'staff' };
+const SIDE: Record<string, Side> = { artwork: 'member', staffArtwork: 'staff', areaMap: 'staff', runPhoto: 'staff', routeMap: 'staff', receipt: 'staff', staffPagePicture: 'staff', pagePicture: 'member', 'bug-shot': 'staff' };
 type Who = { phone: string } & Partial<Record<Side, string>>;
 const KEPT = `${FileSystem.documentDirectory}uploads-who.json`;   // this phone's own id, and whose files wait on it (ids only)
 let kept: Promise<Who> | null = null;
@@ -59,6 +59,7 @@ export const uploads: AppUploads = createAppUploads({
     staffArtwork: named(appSender({ url: `${API_BASE}/staff/ops/artwork`, getToken: tokenOf('staff'), headers })),
     areaMap: appSender({ url: `${API_BASE}/staff/ops/area-map`, getToken: tokenOf('staff'), headers }),
     routeMap: appSender({ url: `${API_BASE}/staff/ops/route-map`, getToken: tokenOf('staff'), headers }),
+    receipt: appSender({ url: `${API_BASE}/staff/ops/expense-receipt`, getToken: tokenOf('staff'), headers }),
     // the holder of a private link is not signed in: the link is the key, and the file is never kept for a later visit
     pagePicture: appSender({ url: (a) => `${API_BASE}/results/${a.token}/picture`, getToken: async () => null, headers }),
     staffPagePicture: appSender({ url: (a) => `${API_BASE}/staff/results/${a.id}/picture`, getToken: tokenOf('staff'), headers }),

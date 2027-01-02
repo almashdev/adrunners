@@ -1,6 +1,7 @@
 import { stop } from '@almash/kit/time';
 import 'server-only';
 import { CONTACT_US } from '@/lib/site-types';
+import { monthWords, statementLine, statementTotals, type MonthStatement } from '@/features/partner/copy';
 import type { Invoice } from './account';
 import type { DeliveryProofData } from '@/features/routes/model';
 
@@ -107,6 +108,15 @@ export function invoicePdf(i: Invoice & { hst_number: string | null }, b: { name
     { title: 'Total', rows: [['Subtotal', money(i.subtotal_cents)], [`HST ${i.tax_rate_bp / 100}%`, money(i.tax_cents)], ['Total', money(i.total_cents)], ...(i.paid_cents ? [['Paid', money(i.paid_cents)] as Row] : []), ...(i.status === 'open' ? [['Left to pay', money(i.owed_cents)] as Row] : [])] },
     ...(i.note ? [{ title: 'Note', lines: i.note.split('\n') }] : [])
   ], `${b.name}. Questions? Write to ${b.support_email || CONTACT_US}`);
+}
+
+/** One month of a distributor (0207): the amounts, then each drop, tip and payment. */
+export function statementPdf(s: MonthStatement & { name: string; status: string }, b: { name: string; origin: string; support_email: string }): Promise<Uint8Array> {
+  return write(`Statement, ${monthWords(s.month)}${s.status === 'draft' ? ', draft' : ''}`, `${b.name}, ${b.origin.replace(/^https?:\/\//, '')}`, [
+    { title: 'For', rows: [['Distributor', s.name], ['Month', monthWords(s.month)], ...(s.sent_at ? [['Sent', when(s.sent_at)] as Row] : [])] },
+    { title: 'The month', rows: statementTotals(s).map(([k, v]): Row => [v, k]) },
+    { title: 'Each drop, tip and payment', rows: s.lines.map((l): Row => { const [what, cents] = statementLine(l); return [`${when(l.on)}`, `${cents}: ${what}`]; }) }
+  ], `${b.name}. Something does not match your count? Write to ${b.support_email || CONTACT_US}`);
 }
 
 export interface Kit {

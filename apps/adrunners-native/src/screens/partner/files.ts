@@ -53,6 +53,16 @@ export async function sendDocument(token: string, kind: string, ends: string, f:
     return j?.ok ? null : j?.error ?? 'That did not send. Try again.';
   } catch { return 'No connection. Check your signal and try again.'; }
 }
+/** Open one monthly statement of this distributor as PDF. */
+export async function openMonthStatement(token: string, month: string): Promise<string | null> {
+  try {
+    const d = await FileSystem.downloadAsync(`${API_BASE}/partner/distributor/statement/${month}/file`, `${FileSystem.cacheDirectory}statement-${month.slice(0, 7)}.pdf`, { headers: link(token) });
+    if (d.status !== 200) return 'That file could not be opened. Try again.';
+    if (!(await Sharing.isAvailableAsync())) return 'This phone cannot open the file from here.';
+    await Sharing.shareAsync(d.uri, { mimeType: 'application/pdf', dialogTitle: 'Open the statement' });
+    return null;
+  } catch { return 'No connection. Check your signal and try again.'; }
+}
 /** Open a document this distributor sent, in the phone's own viewer. */
 export async function openDocumentSent(token: string, id: string, pdf: boolean): Promise<string | null> {
   try {
