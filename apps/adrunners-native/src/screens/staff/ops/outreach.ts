@@ -1,5 +1,5 @@
 import { stop } from '@almash/kit/time'
-/** Outreach to possible distributors and partners (0193): the row app.outreach_read returns, and the words around it. */
+/** Outreach to possible distributors and partners (0207): the row app.outreach_read returns, and the words around it. */
 export interface Prospect { id: string; kind: 'person' | 'company' | 'partner'; name: string; email: string | null; phone: string | null; area: string | null; source: string; note: string | null; status: string; created_at: string; added_by: string | null
   approved_at: string | null; approved_by: string | null; sent_at: string | null; followed_at: string | null; replied_at: string | null; lead_id: string | null; stopped: boolean; message: { subject: string; body: string } }
 export interface Outreach { on: boolean; daily: number; follow_days: number; sent_today: number; ready: boolean; rows: Prospect[] }

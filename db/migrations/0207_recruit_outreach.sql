@@ -1,4 +1,4 @@
--- 0193 Outreach to people who could deliver for us or send businesses our way (almash REQ-150). See docs/changes/0193_recruit_outreach.md.
+-- 0207 Outreach to people who could deliver for us or send businesses our way (almash REQ-150). See docs/changes/0207_recruit_outreach.md.
 --   1. A list of people, delivery companies and business partners, kept by Operations and Admin: by hand or pasted, each with the place the address was published.
 --   2. The message is written from our template for each one. An Admin reads, changes and approves it: nothing goes without that.
 --   3. Approved messages leave through the normal outbox, a few a day, once each and one short reminder at most, with one-click unsubscribe.

@@ -1,4 +1,4 @@
--- 0192 The documents of a distributor (almash REQ-150). See docs/changes/0192_distributor_documents.md.
+-- 0206 The documents of a distributor (almash REQ-150). See docs/changes/0206_distributor_documents.md.
 --   1. A distributor sends a document from their private page or the app: insurance, a work permit form or a signed form. Operations keep the list of kinds.
 --   2. Operations or an Admin approve it or send it back with the reason, and the distributor is told.
 --   3. A document close to its end date reminds the distributor, then opens a To do for Operations.

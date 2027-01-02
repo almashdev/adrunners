@@ -1,4 +1,4 @@
--- 0191 Sales calls a lead before the first email or quote (almash REQ-150). See docs/changes/0191_call_first.md.
+-- 0205 Sales calls a lead before the first email or quote (almash REQ-150). See docs/changes/0205_call_first.md.
 --   1. A lead who left a phone number is taken and called first. How the call went, answered or not, is what opens the email and the quote.
 --   2. An Admin goes on without it. So do the agents and every automatic message: they never pass this check.
 --   3. Answering is always free: a person who wrote by email, chat or text, asked not to be called, left no number or is a customer already is never held back.

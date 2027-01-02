@@ -7,7 +7,7 @@ import { siteData } from './site';
 
 interface Next { id: string; kind: 'person' | 'company' | 'partner'; name: string; email: string; step: 1 | 2; subject: string; body: string }
 
-// The tick job of the outreach (0193): who, when and how many is the database's rule, and the words are the ones an Admin approved.
+// The tick job of the outreach (0207): who, when and how many is the database's rule, and the words are the ones an Admin approved.
 // A commercial message needs our own web address and our mailing address in it, so nothing goes without both.
 export async function sendOutreach(): Promise<{ queued: number; hold?: true }> {
   const site = await siteData(), own = ownAddress(site), base = emailSite(site);
