@@ -39,7 +39,7 @@ export default async function StaffHome() {
           ...late.map((x) => ({ label: LATE[x.key]![0], value: x.n, href: LATE[x.key]![1], urgent: true, note: x.cents === null ? undefined : dollarsCents(x.cents) })),
           { label: 'To do next', value: waiting, href: '#desk-next', icon: <ListChecks /> },
           // six tiles make one line on a computer: with all five late lists showing, the runs stay in their own section below
-          ...(late.length < 5 ? [{ label: 'Runs this week', value: week ? d.runs.length : 0, href: '/staff/runs', icon: <Truck /> }] : [])
+          ...(late.length < 5 ? [{ label: week ? 'Runs this week' : 'Next runs', value: d.runs.slice(0, week ? 8 : 4).length, href: '/staff/runs', icon: <Truck /> }] : [])
         ] : []} />
       {d && (
         <div className="space-y-8">
@@ -62,7 +62,7 @@ export default async function StaffHome() {
                 {d.runs.slice(0, week ? 8 : 4).map((r) => (<li key={r.id}><Link href={`/staff/runs/${r.id}`} className="block h-full rounded-xl border border-border bg-white p-4 hover:border-mid"><span className="flex items-start justify-between gap-2"><span className="font-semibold text-black">{r.area}<span className="block text-sm font-normal text-mid">{day(r.run_date)}</span></span><Badge status={r.status} /></span>
                   <span className="mt-3 block"><FillBar booked={r.booked} capacity={r.capacity} /></span>{r.status === 'planned' && r.unready > 0 && <span className="mt-1 block text-xs font-semibold text-black">{r.unready} {r.unready === 1 ? 'proof' : 'proofs'} to finish</span>}</Link></li>))}
               </ul>)}
-            <p className="mt-3"><Link href="/staff/runs" className={`${sbtn2} min-h-[44px]`}>All runs</Link></p>
+            <p className="mt-3"><Link href="/staff/runs" className={sbtn2}>All runs</Link></p>
           </section>
           <section aria-labelledby="desk-numbers"><h2 id="desk-numbers" className={h2}>Last 30 days</h2>
             <ul className={TILE_GRID} data-testid="desk-numbers">
