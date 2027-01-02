@@ -343,7 +343,7 @@ An Admin reads the words and presses **Approve these words**. Change them after 
 ## Reconciliation (Finance and Admin) {#reconciliation}
 > blurb: Match the bank lines to payments and payouts, and clear the exceptions.
 
-In the app, the tab at the bottom is called **Match bank**.
+In the app, the tab at the bottom is called "Match bank".
 
 1. Copy the lines from the bank's statement and paste them into **Paste bank lines**, then press **Add the lines**. A line with one clear match is matched at once.
 2. **e-Transfers from the bank** lists each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it and press **Record**. Did somebody record it by hand already? Press **It is that payment**, so it is not recorded twice. Not ours? Open **Close it without recording** and say why. An owner can press **Record proven ones by itself**: then only those with a clear number, name and amount are recorded without a person, and the rest still wait here.
