@@ -102,7 +102,7 @@ const jobs: Job[] = [
     await rpc('email_queue', { p_to: w.to, p_code: 'staff_request_waiting', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `waiting:${now.toISOString().slice(0, 10)}` });
   } },
   // reference platform release 50 port (0045): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
-  // staff pages that open slowly (0191): once a day one To do for the Admin
+  // staff pages that open slowly (0201): once a day one To do for the Admin
   { name: 'slow_pages', every: 60, run: () => rpc('slow_pages_tick') },
   { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
   { name: 'admin_digest', every: 15, run: () => sendAdminDigests() },
