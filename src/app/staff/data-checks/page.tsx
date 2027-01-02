@@ -3,6 +3,7 @@ import { readIssues, type DataIssue } from '@almash/kit/data-checks'
 import { Live } from '@/features/staff/Live'
 import { RemindForm } from '@/features/choices/StaffForms'
 import { AnswerForms } from '@/features/staff/DataChecks'
+import { sbtn2 } from '@/features/staff/styles'
 import { Empty, Panel, Records, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
@@ -28,7 +29,7 @@ export default async function DataChecks() {
   const people = (rows: Row[], href: ((id: string) => string) | null, subject: 'advertiser' | 'distributor') => blockingFirst(rows).map((a) => (
     <li key={a.id}>{Panel({ title: a.name, children: <>
       <ul className="mb-3 space-y-3">{readIssues(a.issues).map((i) => <Issue key={i.key} issue={i} subjectId={a.id} />)}</ul>
-      <div className="flex flex-wrap items-center gap-4">{href && <Link href={href(a.id)} className="text-sm font-semibold text-brand-dark underline underline-offset-2">Open the record</Link>}
+      <div className="flex flex-wrap items-center gap-4">{href && <Link href={href(a.id)} className={sbtn2}>Open the record</Link>}
         {a.email && <RemindForm id={a.id} subject={subject} />}{a.reminded_at && <span className="text-sm text-mid">Last reminder {when(a.reminded_at)}</span>}</div></> })}</li>))
   return (
     <>

@@ -1,3 +1,4 @@
+import { sbtn2 } from '@/features/staff/styles'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import '@almash/kit/sign-docs/sign-docs.css'
@@ -20,7 +21,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   return (
     <>
       {d.state !== 'draft' && <Live topics={['sign_docs']} />}
-      <p className="mb-2 text-sm"><Link href="/staff/documents" className="text-brand-dark underline underline-offset-2">All documents to sign</Link></p>
+      <p className="mb-2 text-sm"><Link href="/staff/documents" className={sbtn2}>All documents to sign</Link></p>
       <h1 className="break-words font-display text-2xl font-extrabold tracking-tight text-black">{d.title}</h1>
       <p className="mb-5 mt-1 text-sm text-mid">{d.number}{d.by ? `, made by ${d.by}` : ''}</p>
       <SignDoc doc={d} words={signWords(staff.role)} />

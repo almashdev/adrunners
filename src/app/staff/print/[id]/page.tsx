@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { orderNext, orderSteps, type PrintOrder } from '@/features/staff/print-view'
@@ -25,7 +25,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
   return (
     <>
       <Live topics={['runs', 'money']} />
-      <p className="mb-2 text-sm"><Link href="/staff/print" className="text-brand-dark underline underline-offset-2">All print orders</Link></p>
+      <p className="mb-2 text-sm"><Link href="/staff/print" className={sbtn2}>All print orders</Link></p>
       <h1 className="font-display text-2xl font-extrabold tracking-tight text-black">Print order {o.number}</h1>
       <p className="mb-4 mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><Badge status={o.status} />{o.late && <strong className="text-red-700">Late</strong>}<span>{o.supplier}, for the <Link href={`/staff/runs/${o.run_id}`} className={link}>{o.area} run of {day(o.run_date)}</Link></span></p>
       <section aria-labelledby="po-next" data-testid="print-next" className="mb-5 rounded-xl border-2 border-brand-dark bg-white p-4">
