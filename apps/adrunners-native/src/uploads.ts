@@ -13,7 +13,7 @@ import { api, API_BASE, BUILD, getToken } from './session';
 // Files sent behind the person (kit uploads, REQ-112). One queue for the phone: an advertiser and a staff member may both be signed
 // in on it, so each file belongs to a side and leaves with that side's sign-out.
 type Side = 'member' | 'staff';
-const SIDE: Record<string, Side> = { artwork: 'member', staffArtwork: 'staff', areaMap: 'staff', runPhoto: 'staff', 'bug-shot': 'staff' };
+const SIDE: Record<string, Side> = { artwork: 'member', staffArtwork: 'staff', areaMap: 'staff', runPhoto: 'staff', routeMap: 'staff', staffPagePicture: 'staff', pagePicture: 'member', 'bug-shot': 'staff' };
 type Who = { phone: string } & Partial<Record<Side, string>>;
 const KEPT = `${FileSystem.documentDirectory}uploads-who.json`;   // this phone's own id, and whose files wait on it (ids only)
 let kept: Promise<Who> | null = null;
@@ -58,6 +58,10 @@ export const uploads: AppUploads = createAppUploads({
     artwork: named(appSender({ url: `${API_BASE}/artwork`, getToken: tokenOf('member'), headers })),
     staffArtwork: named(appSender({ url: `${API_BASE}/staff/ops/artwork`, getToken: tokenOf('staff'), headers })),
     areaMap: appSender({ url: `${API_BASE}/staff/ops/area-map`, getToken: tokenOf('staff'), headers }),
+    routeMap: appSender({ url: `${API_BASE}/staff/ops/route-map`, getToken: tokenOf('staff'), headers }),
+    // the holder of a private link is not signed in: the link is the key, and the file is never kept for a later visit
+    pagePicture: appSender({ url: (a) => `${API_BASE}/results/${a.token}/picture`, getToken: async () => null, headers }),
+    staffPagePicture: appSender({ url: (a) => `${API_BASE}/staff/results/${a.id}/picture`, getToken: tokenOf('staff'), headers }),
     runPhoto: appSender({ url: `${API_BASE}/staff/ops/run-photo`, getToken: tokenOf('staff'), headers }),
     'bug-shot': appSender({ url: BUG, getToken: tokenOf('staff'), headers, field: 'shot' })
   },
@@ -86,11 +90,11 @@ async function own(f: Picked): Promise<string> {
   try { await FileSystem.makeDirectoryAsync(dir, { intermediates: true }).catch(() => {}); await FileSystem.copyAsync({ from: f.uri, to }); return to; } catch { return f.uri; }
 }
 /** Files their route stores for good, as they are (print needs every pixel). Answers a problem in plain words, or null. */
-export async function sendFiles(files: Picked[], o: { group: string; sender: string; args: Record<string, string>; mb: number }): Promise<string | null> {
+export async function sendFiles(files: Picked[], o: { group: string; sender: string; args: Record<string, string>; mb: number; /** false: held for this visit only */ keep?: boolean }): Promise<string | null> {
   for (const f of files) {
     const i = await FileSystem.getInfoAsync(f.uri).catch(() => null), size = i?.exists ? i.size : f.size ?? 1;
     const uri = await own(f);
-    if (uploads.add({ group: o.group, file: { uri, type: f.type, size, name: f.name }, name: f.name, sender: o.sender, args: o.args, shrink: false, alone: true, limit: { bytes: o.mb * 1024 * 1024 } }) === null) return uploads.words.signIn;
+    if (uploads.add({ group: o.group, file: { uri, type: f.type, size, name: f.name }, name: f.name, sender: o.sender, args: o.args, shrink: false, keep: o.keep, alone: true, limit: { bytes: o.mb * 1024 * 1024 } }) === null) return uploads.words.signIn;
   }
   return null;
 }
