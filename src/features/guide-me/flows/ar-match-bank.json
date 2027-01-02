@@ -1,0 +1,5 @@
+{ "id": "ar-match-bank", "title": "Match an e-Transfer", "summary": "Tie the money at the bank to the slot it pays.", "who": ["admin", "finance"], "start": "/staff/reconciliation",
+  "steps": [
+    { "id": "transfers", "target": "bank-etransfers", "text": "Each e-Transfer the bank wrote about waits here with its likely slot. Check the name and the amount, then press Record.", "on": "/staff/reconciliation" },
+    { "id": "lines", "target": "bank-line-match", "text": "Pasted bank lines are under it. Pick the payment or the payout a line belongs to and press Match.", "on": "/staff/reconciliation", "done": {"clicked": "bank-line-match"} }
+  ] }

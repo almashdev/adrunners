@@ -4,7 +4,7 @@ import { directionsTo, mapsLink } from '@almash/kit/native-app/directions';
 import { nextCard, progressWords, STATE_WORDS, type Track } from '@almash/kit/steps';
 import { glance } from '../../glance';
 import { go } from '../../nav';
-import { Badge, Button, Card, Empty, Field, H1, H2, Note, Said, P, Pressy, Screen, success, useTheme } from '../../ui';
+import { Badge, Button, Card, Empty, Field, H1, H2, Note, Said, P, Pressy, Queues, Screen, success, TodayHead, useTheme } from '../../ui';
 import { radius, space, type } from '../../theme';
 import { Check, Chips } from '../account/controls';
 import { Ready } from '../../ready';
@@ -65,8 +65,8 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
   const live = d?.routes.find((r) => r.status === 'started' || r.status === 'sent_back')?.id ?? (d?.routes.length === 1 ? d.routes[0]!.id : null);
   const open = openId === undefined ? live : openId;
   const rows: PageRow[] = !d ? [] : [
-    { key: 'h', wide: true, node: <View style={{ gap: space.s }}><P quiet>{d.words.tag}</P><H1>{d.name}</H1></View> },
-    ...(d.tiles?.length ? [{ key: 'money', node: <Card>{d.tiles.map((t) => <View key={t.label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m }}><P quiet>{t.label}</P><P>{t.value}</P></View>)}</Card> }] : []),
+    { key: 'h', wide: true, node: <TodayHead eyebrow={d.words.tag} title={d.name} actions={[{ label: d.words.statement, icon: 'file-text', onPress: () => go(`/my-statement/${token}`) }]} /> },
+    ...(d.tiles?.length ? [{ key: 'money', wide: true, node: <Queues tiles={d.tiles} /> }] : []),
     ...(waits || offline ? [{ key: 'sync', node: <Card><Note kind="warn">{waits ? `${waits} waiting to send. ${offline ? 'They go by themselves when you have signal.' : 'Keep the app open.'}` : 'No signal right now.'}</Note></Card> }] : []),
     ...(d.steps?.stage ? [{ key: 'step', node: <StepCard t={d.steps} /> }] : []),
     ...(d.routes.length ? [] : [{ key: 'none', node: <Card><P quiet>{d.words.none}</P></Card> }]),
@@ -77,7 +77,6 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
     ]),
     { key: 'foot', node: (
       <View style={{ gap: space.s }}>
-        <Button kind="quiet" title={d.words.statement} onPress={() => go(`/my-statement/${token}`)} />
         <Button kind="quiet" title="Turn on alerts for new routes" onPress={async () => setAlerts(await routeAlerts(token))} />
         {alerts ? <Said ok={alerts.ok}>{alerts.message}</Said> : null}
       </View>) }

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Share, View } from 'react-native';
-import { Button, Card, Empty, Field, H1, Header, Note, P, Screen, success } from '../../ui';
+import { Button, Card, Empty, Field, H1, Header, Note, P, Queues, Screen, success } from '../../ui';
 import { space } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { DistributorPage, ReferralPage } from './api';
 import { bankErrors, type BankForm } from './logic';
 import { forgetPage } from './route-native';
-import { Heading, Lines, Pair, PullPage, Tiles, useLoad, type PageRow } from './Shared';
+import { Heading, Lines, Pair, PullPage, useLoad, type PageRow } from './Shared';
 import { getSecret, partnerApi, setSecret, type PartnerKind } from './session';
 
 // Referral partner page and distributor statement, native. Opened by the emailed link (/my-partner/[token], /my-statement/[token])
@@ -44,7 +44,7 @@ export function ReferralBody({ token, fromLink }: { token: string; fromLink?: st
       </Card>) },
     ...(d.payouts.length ? [{ key: 'paid', node: <Card><Heading>{d.paidHeading}</Heading><Lines lines={d.payouts} /></Card> }] : [])
   ] : [];
-  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} /><Tiles tiles={d.tiles} /></> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} /><Queues tiles={d.tiles} /></> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /my-partner/[token] */
@@ -107,7 +107,7 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
   const rows: PageRow[] = d ? [
     ...(part !== 'bank' ? statement : []), ...(part !== 'statement' ? bank : [])
   ] : [];
-  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} />{part !== 'bank' ? <Tiles tiles={d.tiles} /> : null}</> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} />{part !== 'bank' ? <Queues tiles={d.tiles} /> : null}</> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /my-statement/[token] */

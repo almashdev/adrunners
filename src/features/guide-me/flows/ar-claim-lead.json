@@ -1,0 +1,5 @@
+{ "id": "ar-claim-lead", "title": "Claim a lead", "summary": "Take a lead so everybody knows who calls.", "who": ["admin", "sales"], "start": "/staff/leads",
+  "steps": [
+    { "id": "take", "target": "lead-take", "text": "The hottest lead is on top, with the reason. Press Take it. It is yours, and you get the call button.", "on": "/staff/leads", "done": {"clicked": "lead-take"} },
+    { "id": "request", "target": "lead-request", "text": "Did they ask for a slot? Press Open the request to quote it.", "on": "/staff/leads", "done": {"route": "/staff/bookings/*"} }
+  ] }

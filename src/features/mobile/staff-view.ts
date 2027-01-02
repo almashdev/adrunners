@@ -1,9 +1,10 @@
 import { bookingNext, bookingSteps, quoteMissing, suggestedPrice, type BookingFacts, type BookingTab } from '@/features/staff/booking-next'
-import { age, compare, heatWord, KIND_PAGE, numberText, type Desk } from '@/features/staff/desk-view'
+import { age, compare, deskActions, deskLead, deskQueues, heatWord, KIND_PAGE, LATE, numberText, type Desk } from '@/features/staff/desk-view'
 import { orderNext, orderSteps, type PrintOrder } from '@/features/staff/print-view'
 import { FILL_WORD, fillOf, openProofs, runNext, type Plan, type RunFacts, type RunTab } from '@/features/staff/runs-view'
 import { lineSpec } from '@/features/print/copy'
 import { calendarDay } from '@/lib/clock'
+import { dollarsCents } from '@/lib/money'
 import type { RateCard } from '@/lib/pricing'
 
 // What the app's staff screens need beside the door's own answer: the next step, the progress line and the words the site
@@ -14,9 +15,13 @@ const obj = (d: unknown): d is Any => !!d && typeof d === 'object' && !Array.isA
 /** A lead's row on the site is an anchor in the list; the app opens a lead by its id. */
 export const appUrl = (url: string): string => url.replace(/^\/staff\/leads#lead-/, '/staff/leads?id=')
 
-export function deskView(d: Desk, now = Date.now()) {
+/** `who` adds the head of Overview: the queues, the buttons and the line under the title, as the site's page shows them. */
+export type DeskWho = { role: string; counts: Record<string, number> }
+export function deskView(d: Desk, now = Date.now(), who?: DeskWho) {
   return {
     ...d,
+    ...(who ? { head: { eyebrow: new Intl.DateTimeFormat('en-CA', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Toronto' }).format(now), lead: deskLead(d), queues: deskQueues(who.role, who.counts), actions: deskActions(who.role) } } : {}),
+    late: d.late.map((x) => ({ ...x, label: LATE[x.key]?.[0] ?? x.key, url: LATE[x.key]?.[1] ?? '/staff', text: x.cents === null ? null : dollarsCents(x.cents) })),
     next: d.next.map((x) => {
       const waited = age(x.at, now), page = KIND_PAGE[x.kind]
       return { ...x, url: appUrl(x.url), note: [x.due ? `${x.late ? 'Was due' : 'By'} ${calendarDay(x.due)}` : waited ? `Waiting ${waited}` : null, x.detail].filter(Boolean).join('. '),
@@ -26,12 +31,12 @@ export function deskView(d: Desk, now = Date.now()) {
   }
 }
 
-/** Adds what a screen needs to one read. `card` is read only when a price is worked out. */
-export async function staffView(name: string, d: unknown, card: () => Promise<RateCard>): Promise<unknown> {
+/** Adds what a screen needs to one read. `card` is read only when a price is worked out, `who` only for the desk. */
+export async function staffView(name: string, d: unknown, card: () => Promise<RateCard>, who?: () => Promise<DeskWho>): Promise<unknown> {
   if (name === 'leads' && Array.isArray(d)) return d.map((l: Any) => ({ ...l, heat_word: heatWord(Number(l.heat) || 0) }))
   if (!obj(d)) return d
   switch (name) {
-    case 'desk': return deskView(d as unknown as Desk)
+    case 'desk': return deskView(d as unknown as Desk, Date.now(), await who?.())
     case 'booking': {
       const b = d as unknown as BookingFacts
       return { ...d, next_step: bookingNext(b) satisfies { tab?: BookingTab }, steps: bookingSteps(b), quote_missing: ['requested', 'quoted'].includes(b.status) ? quoteMissing(d as never) : null, suggested: ['requested', 'quoted'].includes(b.status) ? suggestedPrice(await card(), b) : null }

@@ -32,7 +32,7 @@ export default async function Distributors() {
             <Table head={['Distributor', 'State', 'Rate', 'To confirm', 'Pay']} label="Distributors">
               {d.rows.map((r) => (
                 <tr key={r.id} data-testid="distributor-row" className="border-t border-border">
-                  <td className={td}><Link className="font-semibold underline" href={`/staff/distributors/${r.id}`}>{r.name}</Link><span className="block text-xs text-mid">{PAYOUT_METHOD[r.payout_method] ?? r.payout_method}{r.first_choice ? '. First choice for routes' : ''}</span></td>
+                  <td className={td}><Link className="font-semibold underline" href={`/staff/distributors/${r.id}`} data-guide="distributor-open">{r.name}</Link><span className="block text-xs text-mid">{PAYOUT_METHOD[r.payout_method] ?? r.payout_method}{r.first_choice ? '. First choice for routes' : ''}</span></td>
                   <td className={td}><Badge status={r.status} /></td>
                   <td className={td}>{dollarsCents(r.rate_per_1000_cents)} per 1,000 doors</td>
                   <td className={td}>{r.to_confirm}</td>

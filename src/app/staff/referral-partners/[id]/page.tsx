@@ -3,10 +3,10 @@ import { NotForRole } from '@/features/staff/NotForRole'
 import { ADDRESS_SOON, bareAddress } from '@/lib/site-types'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PARTNER_KINDS, PAYOUT_METHOD } from '@/features/partners/model'
-import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
+import { Back, Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
 import { Refusal } from '@/server/db'
 import { door, requireStaff } from '@/server/staff'
@@ -40,14 +40,14 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
   return (
     <>
       <Live topics={['leads', 'money']} />
-      <p className="mb-2 text-sm"><Link href="/staff/referral-partners" className="text-brand-dark underline underline-offset-2">All referral partners</Link></p>
+      <Back href="/staff/referral-partners">All referral partners</Back>
       <Title sub={<span className="flex items-center gap-2"><Badge status={p.status === 'active' ? 'approved' : p.status === 'pending' ? 'new' : p.status} /> {p.rate_text}</span>}>{p.business_name}</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           <Panel title="Details">
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{facts.filter((f): f is [string, string] => !!f[1]).map(([k, val]) => <div key={k}><dt className={lbl}>{k}</dt><dd className="text-sm text-black break-words">{val}</dd></div>)}</dl>
             {p.signup_note && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{p.signup_note}</p>}
-            {p.status === 'active' && p.link && <p className="mt-4"><a className="text-sm font-semibold text-brand-dark underline" href={`/staff/referral-partners/${p.id}/flyer`} data-testid="partner-flyer">Download the flyer with the QR code (PDF)</a></p>}
+            {p.status === 'active' && p.link && <p className="mt-4"><a className={sbtn2} href={`/staff/referral-partners/${p.id}/flyer`} data-testid="partner-flyer">Download the flyer with the QR code (PDF)</a></p>}
           </Panel>
           <Panel title="Fees">
             {v.earnings.length === 0 ? <Empty>No fees yet. A slot request with this partner&apos;s code starts one.</Empty> : (

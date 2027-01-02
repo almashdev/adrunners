@@ -1,0 +1,5 @@
+{ "id": "ar-advertiser-proof", "title": "Check your proof", "summary": "Look at your proof and approve it, or ask for a change.", "who": ["advertiser"], "start": "/account",
+  "steps": [
+    { "id": "open", "target": "advertiser-request-open", "text": "Press Open request under your slot.", "on": "/account", "done": {"route": "/my-request/*"} },
+    { "id": "answer", "target": "advertiser-proof", "text": "Download the proof and check every word. Press Approve the proof, or write what to change. We print only after you approve.", "on": "/my-request/*", "done": {"clicked": "advertiser-proof"} }
+  ] }

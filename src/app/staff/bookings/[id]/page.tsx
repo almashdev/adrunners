@@ -17,7 +17,7 @@ import { centsInput, dollarsCents } from '@/lib/money'
 import { bookingNext, bookingSteps, BOOKING_TABS, quoteMissing, suggestedPrice, type BookingTab } from '@/features/staff/booking-next'
 import { Tabs } from '@/features/staff/Tabs'
 import { Timeline } from '@/features/staff/Timeline'
-import { Badge, day, dollars, Panel, STATUS_WORD, when } from '@/features/staff/ui'
+import { Back, Badge, day, dollars, Panel, STATUS_WORD, when } from '@/features/staff/ui'
 import { rateCard } from '@/lib/pricing'
 import { door, requireStaff } from '@/server/staff'
 import { StaffBookingResults } from '@/features/results/StaffResults'
@@ -139,7 +139,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {(staff.role === 'finance' || staff.role === 'admin') && <OpenRefunds refunds={b.money.refunds} />}
             {(staff.role === 'finance' || staff.role === 'admin') && <RefundPayment id={b.id} payments={refundable(b.money.payments)} limit={b.money.refund_limit_cents} />}
             {(staff.role === 'finance' || staff.role === 'admin') && b.money.quote_cents && b.money.balance_cents > 0 && b.status !== 'cancelled' && (
-              <Act action="payment_manual" hidden={{ id: b.id }} label="Record the payment" className="mt-4 space-y-2 border-t border-border pt-4">
+              <Act action="payment_manual" guide="payment-record" hidden={{ id: b.id }} label="Record the payment" className="mt-4 space-y-2 border-t border-border pt-4">
                 <p className="text-sm font-semibold text-black">Payment made another way</p>
                 <div><label className={lbl} htmlFor="manual_amount">Amount received, dollars</label><input id="manual_amount" name="amount" inputMode="decimal" required defaultValue={centsInput(b.money.balance_cents)} className={sinput} /></div>
                 <div><label className={lbl} htmlFor="manual_method">How</label><select id="manual_method" name="method" className={sinput}>{METHODS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
@@ -252,11 +252,11 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <Live topics={['bookings', 'runs']} />
-      <p className="mb-2 text-sm"><Link href="/staff/bookings" className="text-brand-dark underline underline-offset-2">All slot requests</Link></p>
+      <Back href="/staff/bookings">All slot requests</Back>
       <div className="mb-4"><h1 className="font-display text-2xl font-extrabold tracking-tight text-black">Slot request {b.number}</h1>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} />{b.config.tab === 'Distribution' ? <span>Brings printed pieces</span> : <>{b.artwork_status !== 'missing' && <span>Artwork</span>}<Badge status={b.artwork_status} /></>}</p></div>
       <Timeline steps={bookingSteps(b)} cancelled={b.status === 'cancelled'} />
-      <section aria-labelledby="next-step" data-testid="next-action" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-brand-dark bg-white p-4">
+      <section aria-labelledby="next-step" data-testid="next-action" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl staff-next border p-4">
         <div className="min-w-0"><h2 id="next-step" className="font-display text-lg font-bold text-black">{next.title}</h2><p className="text-sm text-mid">{next.detail}</p></div>
         {next.to && canWrite ? <Act action="booking_move" hidden={{ id: b.id, to: next.to }} label={next.label!} />
           : next.label && (next.tab || next.url) ? <Link href={next.url ?? `/staff/bookings/${b.id}?tab=${next.tab}`} scroll={!!next.url} className={`${sbtn} min-h-[44px]`}>{next.label}</Link> : null}

@@ -14,7 +14,7 @@ const lbl = 'mb-1 block text-xs font-semibold text-mid'
 function RunCard({ r, area = false }: { r: PlanRun; area?: boolean }) {
   const f = fillOf(r), open = openProofs(r)
   return (
-    <Link href={`/staff/runs/${r.id}`} data-testid="run-row" className={`block min-h-[44px] rounded-lg border p-2.5 text-left hover:border-black ${TONE[f]}`}>
+    <Link href={`/staff/runs/${r.id}`} data-testid="run-row" data-guide="run-open" className={`block min-h-[44px] rounded-lg border p-2.5 text-left hover:border-black ${TONE[f]}`}>
       <span className={`flex items-baseline gap-2 ${area ? 'justify-between' : 'flex-col gap-y-0'}`}><span className="whitespace-nowrap text-sm font-bold text-black">{area ? `${r.area}, ` : ''}{day(r.run_date).replace(/, \d{4}$/, '')}</span>{f !== 'empty' && f !== 'filling' && <span className="text-xs font-semibold text-black">{FILL_WORD[f]}</span>}</span>
       {f !== 'skipped' && <span className="mt-1.5 block"><FillBar booked={r.booked} capacity={r.capacity} /></span>}
       {(r.asked > 0 || open > 0 || r.print?.late) && <span className="mt-1 block text-xs font-semibold text-black">{[r.print?.late ? 'Prints late' : '', open > 0 ? `${open} ${open === 1 ? 'proof' : 'proofs'} to finish` : '', r.asked > 0 ? `${r.asked} asked` : ''].filter(Boolean).join(', ')}</span>}
@@ -52,8 +52,8 @@ export default async function Runs({ searchParams }: { searchParams: Promise<{ v
       </form>
       {canRun && (
         <details className="mb-5 rounded-xl border border-border bg-white">
-          <summary className="flex min-h-[48px] cursor-pointer items-center gap-2 px-4 text-sm font-semibold text-black"><CalendarPlus aria-hidden className="size-4" />Add a run</summary>
-          <Act action="run_add" label="Add the run" className="grid gap-3 border-t border-border p-4 sm:grid-cols-3">
+          <summary className="flex min-h-[48px] cursor-pointer items-center gap-2 px-4 text-sm font-semibold text-black" data-guide="run-add-open"><CalendarPlus aria-hidden className="size-4" />Add a run</summary>
+          <Act action="run_add" guide="run-add" label="Add the run" className="grid gap-3 border-t border-border p-4 sm:grid-cols-3">
             <div><label className={lbl} htmlFor="r_area">Area</label><select id="r_area" name="area_id" required defaultValue={area ?? ''} className={sinput}><option value="" disabled>Pick the area</option>{plan.areas.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
             <div><label className={lbl} htmlFor="r_date">Run date</label><input id="r_date" name="run_date" type="date" required className={sinput} /></div>
             <div><label className={lbl} htmlFor="r_cap">Slots (empty uses the usual number)</label><input id="r_cap" name="capacity" type="number" min={1} max={500} className={sinput} /></div>

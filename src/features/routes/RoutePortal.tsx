@@ -81,8 +81,8 @@ export function RoutePortal({ token, first }: { token: string; first: MyRoutes }
   return (
     <div className="space-y-6">
       {tiles.length > 0 && (
-        <dl className="grid grid-cols-3 gap-2" data-testid="my-money">{tiles.map((t) => (
-          <div key={t.label} className="flex flex-col justify-between rounded-2xl border border-border bg-white p-3 max-[359px]:p-2"><dt className="text-sm text-mid max-[359px]:text-xs">{t.label}</dt><dd className="font-display text-lg font-bold text-black">{t.value}</dd></div>))}</dl>)}
+        <dl className="today-tiles today-tiles--three" data-testid="my-money">{tiles.map((t) => (
+          <div key={t.label} className="today-tile"><dt className="today-tile__label">{t.label}</dt><dd className="today-tile__value">{t.value}</dd></div>))}</dl>)}
       {(waits > 0 || offline) && (
         <p role="status" data-testid="sync" className="sticky top-2 z-10 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950 shadow-sm">
           {offline ? <CloudOff aria-hidden="true" className="size-5 shrink-0" /> : <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin motion-reduce:animate-none" />}
@@ -238,4 +238,4 @@ function Work({ r, d, token, waits, add, onDrop, act, busy, panel, setPanel }: O
   )
 }
 
-export const StatementLink = ({ token }: { token: string }) => <a href={`/my-statement/${token}`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-dark underline underline-offset-4"><FileText aria-hidden="true" className="size-5" />{PORTAL.statement}</a>
+export const StatementLink = ({ token }: { token: string }) => <a href={`/my-statement/${token}`} className="today-hero__action gap-2"><FileText aria-hidden="true" className="size-5" />{PORTAL.statement}</a>

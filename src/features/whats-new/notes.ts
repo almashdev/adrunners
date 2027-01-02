@@ -2,6 +2,15 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-today', date: '2027-01-02', summary: 'Overview has a new look, and Guide me shows more of your work.',
+    items: [
+      'Everybody: Overview opens with what waits for you, one tile for each list. Press a tile to open it.',
+      'Everybody: on a phone, press anywhere on a card in a list to open it.',
+      'Operations: Guide me shows how to plan a run, give out a route, check the photos and order the prints.',
+      'Finance: Guide me shows how to record a payment, match an e-Transfer and prepare a payout.',
+      'Sales: Guide me shows how to claim a lead.',
+      'Admins: Guide me shows how to change a setting.'
+    ] },
   { release: 'p2027-01-01-small-gaps', date: '2027-01-01', summary: 'Read the quote email before it goes, and answer a problem an advertiser reports.',
     items: [
       'Sales, Operations and Admins: the quote says what is still missing. Press See the email first to read what the advertiser will get.',

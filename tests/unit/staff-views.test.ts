@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bookingNext, bookingSteps, suggestedPrice, type BookingFacts } from '@/features/staff/booking-next';
-import { age, compare, heatWord } from '@/features/staff/desk-view';
+import { age, compare, deskActions, deskLead, deskQueues, heatWord, type DeskItem } from '@/features/staff/desk-view';
+import { navFor } from '@/features/staff/nav';
 import { orderNext, type PrintOrder } from '@/features/staff/print-view';
 import { addMonths, fillOf, filterRuns, monthName, monthsFrom, openProofs, readyFor, runNext, type PlanRun, type RunFacts } from '@/features/staff/runs-view';
 import { priceCents, printStep } from '@/features/print/copy';
@@ -123,10 +124,31 @@ describe('the desk', () => {
     expect(compare(n)).toEqual({ text: 'Down from $90.00', dir: 'down' });
     expect([70, 40, 5].map(heatWord)).toEqual(['Hot', 'Warm', 'Cool']);
   });
+  it('opens with the queues of the role, each a page in its menu with the number the menu shows', () => {
+    for (const role of ['admin', 'sales', 'ops', 'finance']) {
+      const mine = navFor(role).map((n) => n.href), q = deskQueues(role, { '/staff/todos': 4, '/staff/leads': 2 });
+      expect(q.length === 3 || q.length === 6, role).toBe(true);
+      for (const x of [...q, ...deskActions(role)]) expect(mine, `${role} ${x.href}`).toContain(x.href);
+      expect(q.find((x) => x.key === 'todos')?.n ?? 4).toBe(4);
+      expect(deskActions(role)).toHaveLength(3);
+    }
+    expect(deskQueues('nobody', {})).toEqual([]);
+  });
+  it('says how much waits and how much of it is late', () => {
+    const item = (late: boolean, more = 0): DeskItem => ({ kind: 'lead', title: 't', detail: null, url: '/', at: null, due: null, late, more });
+    expect(deskLead({ next: [item(true), item(false, 2)], late: [] })).toBe('4 things need a person, 1 late. Most urgent first.');
+    expect(deskLead({ next: [item(false)], late: [] })).toBe('1 thing needs a person. Most urgent first.');
+    expect(deskLead({ next: [], late: [{ key: 'owing', n: 5, cents: 100 }, { key: 'bills', n: 1, cents: 100 }] })).toBe('6 late or not paid. The rest is up to date.');
+    expect(deskLead({ next: [], late: [] })).toBe('Nothing is waiting for you.');
+  });
   it('gives the app the same words and an address it can open', async () => {
     expect(appUrl('/staff/leads#lead-abc')).toBe('/staff/leads?id=abc');
     const d = deskView({ late: [], more: 0, runs: [], numbers: [], next: [{ kind: 'request', title: 'Answer AR-1', detail: 'Oakville', url: '/staff/bookings/1', at: '2026-12-10T11:00:00Z', due: null, late: false, more: 2 }] }, Date.parse('2026-12-10T12:00:00Z'));
     expect(d.next[0]).toMatchObject({ note: 'Waiting 1 hour. Oakville', more_label: '2 more like this in Slot requests', more_url: '/staff/bookings?status=requested' });
+    expect(d).not.toHaveProperty('head');
+    const own = deskView({ late: [{ key: 'owing', n: 2, cents: 90_00 }], more: 0, runs: [], numbers: [], next: [] }, Date.parse('2026-12-10T12:00:00Z'), { role: 'finance', counts: { '/staff/disputes': 1 } });
+    expect(own.head).toMatchObject({ eyebrow: 'Thursday, December 10', lead: '2 late or not paid. The rest is up to date.', queues: [{ key: 'todos', n: 0 }, { key: 'disputes', n: 1, urgent: true }, { key: 'alerts', n: 0 }] });
+    expect(own.late[0]).toMatchObject({ label: 'Slots not paid', url: '/staff/reconciliation#owing', text: '$90.00' });
     const card = async () => rateCard(site);
     expect(await staffView('booking', booking(), card)).toMatchObject({ next_step: { tab: 'money' }, suggested: { basis: '2,500 doors in Oakville, delivery only' } });
     expect(await staffView('booking', null, card)).toBeNull();

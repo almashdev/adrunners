@@ -40,7 +40,7 @@ export default async function Reconciliation() {
       <Title sub={`${v.open_lines} bank ${v.open_lines === 1 ? 'line' : 'lines'} to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}>Reconciliation</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
-          <div id="bank" className="scroll-mt-20"><Panel title="e-Transfers from the bank"><BankBox data={bank} /></Panel></div>
+          <div id="bank" className="scroll-mt-20" data-guide="bank-etransfers"><Panel title="e-Transfers from the bank"><BankBox data={bank} /></Panel></div>
           {v.etransfers.length > 0 && (
             <Panel title="e-Transfers to check">
               <p className={sub}>The advertiser says they sent these. Look for the money at the bank first: nothing counts as paid until you confirm it.</p>
@@ -69,7 +69,7 @@ export default async function Reconciliation() {
                       {l.status === 'open' ? (
                         <div className="space-y-2">
                           {l.candidates.length > 0 ? (
-                            <Act action="bank_line_act" hidden={{ id: l.id, what: 'match' }} label="Match" quiet className="space-y-1">
+                            <Act action="bank_line_act" hidden={{ id: l.id, what: 'match' }} guide="bank-line-match" label="Match" quiet className="space-y-1">
                               <label className="sr-only" htmlFor={`pick-${l.id}`}>Match to</label>
                               <select id={`pick-${l.id}`} name="pick" className={sinput}>{l.candidates.map((c) => <option key={`${c.kind}:${c.id}`} value={`${c.kind}:${c.id}`}>{c.label}, {day(c.on)}</option>)}</select>
                             </Act>) : <p className={sub}>No payment or payout with this amount within 10 days.</p>}

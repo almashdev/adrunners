@@ -29,7 +29,7 @@ export default async function Routes({ searchParams }: { searchParams: Promise<{
           <Link key={s} href={href(s)} aria-current={on ? 'page' : undefined} className={spick(on)}>{SHOW[s]}<span className={`rounded-full px-2 text-xs ${on ? 'bg-white text-brand-deep' : s === 'late' && n ? 'bg-red-100 text-red-900' : 'bg-cream text-black'}`}>{n}</span></Link>) })}
       </nav>
       <details className="mb-6 rounded-xl border border-border bg-white p-4" open={!!run && list.length === 0}>
-        <summary className="flex min-h-11 cursor-pointer items-center font-display text-lg font-bold text-black">Add a route</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center font-display text-lg font-bold text-black" data-guide="route-add-open">Add a route</summary>
         {d.runs.filter((r) => r.status !== 'done').length === 0 ? <p className="text-sm text-mid">No open run in the coming 60 days.</p> : (
           <Act action="route_save" label="Add the route" className="mt-3 space-y-3" guide="route-add">
             <RouteFields runs={d.runs.filter((r) => r.status !== 'done').map((r) => ({ id: r.id, label: `${r.area}, ${day(r.run_date)}` }))} run={run} today={one && one.run_date >= d.today ? one.run_date : d.today} distributors={d.distributors} />
@@ -37,7 +37,7 @@ export default async function Routes({ searchParams }: { searchParams: Promise<{
       </details>
       {list.length === 0 ? <Empty>No routes here.</Empty> : (
         <Records id="routes" className="grid gap-3 lg:grid-cols-2" testId="routes">{list.map((r) => (
-          <li key={r.id}><Link href={`/staff/routes/${r.id}`} className="block rounded-xl border border-border bg-white p-4 hover:border-mid" data-testid="route-row">
+          <li key={r.id}><Link href={`/staff/routes/${r.id}`} className="block rounded-xl border border-border bg-white p-4 hover:border-mid" data-testid="route-row" data-guide="route-open">
             <span className="flex flex-wrap items-center justify-between gap-2"><span className="font-display text-lg font-bold text-black">{r.name}</span>{RouteState({ r })}</span>
             <span className="mt-1 block text-sm text-mid">{r.hood}, {r.area}. {(r.doors_done ?? r.doors_planned).toLocaleString('en-CA')} doors{r.doors_done ? '' : ' planned'}. {dueStaff(r)}</span>
             <span className="mt-1 block text-sm text-black">{r.distributor ?? 'Nobody yet'}{r.photos ? `, ${r.photos} photos` : ''}{r.problems ? `, ${r.problems} ${r.problems === 1 ? 'note' : 'notes'}` : ''}</span></Link></li>))}

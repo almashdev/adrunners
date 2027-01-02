@@ -8,7 +8,7 @@ import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PAYOUT_METHOD } from '@/features/partners/model'
-import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
+import { Back, Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { tipLine, type TipShare } from '@/features/partner/copy'
 import { dollarsCents } from '@/lib/money'
 import { Refusal } from '@/server/db'
@@ -50,7 +50,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
   return (
     <>
       <Live topics={['runs', 'money']} />
-      <p className="mb-2 text-sm"><Link href="/staff/distributors" className="text-brand-dark underline underline-offset-2">All distributors</Link></p>
+      <Back href="/staff/distributors">All distributors</Back>
       <Title sub={<span className="flex items-center gap-2"><Badge status={d.status === 'active' ? 'approved' : d.status} /> {dollarsCents(d.rate_per_1000_cents)} per 1,000 doors{d.first_choice && d.status === 'active' ? '. First choice for routes' : ''}</span>}>{d.name}</Title>
       <StaffDataChecks issues={v.data_checks} who={d.name} subject="distributor" subjectId={d.id} canRemind={!!(d.email || d.payout_email)} />
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -124,7 +124,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
                     </Act>) : <p className="text-sm text-mid">An Admin sends the money by hand and records it here.</p>}
                 </>
               ) : toPay > 0 ? (
-                <Act action="distributor_payout_prepare" hidden={{ id: d.id }} label={`Prepare a payout of ${dollarsCents(toPay)}`} className="space-y-2"><p className="text-xs text-mid">{v.tips_owed_cents ? `Includes ${dollarsCents(v.tips_owed_cents)} of tips. ` : ''}An Admin gets a To-do to send it. Nothing is sent by the site.</p></Act>
+                <Act action="distributor_payout_prepare" guide="payout-prepare" hidden={{ id: d.id }} label={`Prepare a payout of ${dollarsCents(toPay)}`} className="space-y-2"><p className="text-xs text-mid">{v.tips_owed_cents ? `Includes ${dollarsCents(v.tips_owed_cents)} of tips. ` : ''}An Admin gets a To-do to send it. Nothing is sent by the site.</p></Act>
               ) : <p className="text-sm text-mid">No confirmed drop to pay.</p>}
             </Panel>)}
           {bv && (
