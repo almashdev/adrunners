@@ -15,6 +15,13 @@ test('a sign-out with no signal waits and is sent on the next start', async () =
   assert.equal(await flushEndings(s, async () => ({ ok: false, code: 'auth' })), 0); // the server no longer knows it
   assert.equal(s.v, null);
 });
+test('every kind of sign-in waits the same way', async () => {
+  const s = box();
+  for (const kind of ['member', 'staff', 'investor'] as const) await addEnding(s, { kind, token: kind });
+  const sent: string[] = [];
+  assert.equal(await flushEndings(s, async (e) => { sent.push(e.kind); return { ok: true }; }), 0);
+  assert.deepEqual(sent, ['member', 'staff', 'investor']);
+});
 test('a sign-out added while the list is being sent is kept', async () => {
   const s = box(JSON.stringify([{ kind: 'member', token: 'a' }]));
   assert.equal(await flushEndings(s, async () => { await addEnding(s, { kind: 'member', token: 'c' }); return { ok: true }; }), 1);
