@@ -43,6 +43,9 @@ select app.unsubscribe('nora@rn.example.ca');
 select test.eq('one click stops it', pg_temp.due(pg_temp.am(3)) || (select app.run_news_view(id) ->> 'state' from n1), 'off');
 select test.ok('a stopped address may ask again', app.run_news_ask('{"email": "nora@rn.example.ca", "areas": ["mississauga"]}') is not null);
 select app.run_news_set(id, '{"what": "save", "areas": ["oakville"]}') from n1;
+select test.ok('the stop for every other email stays', exists (select 1 from app.email_suppression where address = 'nora@rn.example.ca') and not app.email_may_send('nora@rn.example.ca', 'marketing'));
+select app.email_queue('nora@rn.example.ca', 'advertiser_run_news', 'S', '<p>x</p>', 'x', 'marketing', 'https://ads.example.test/u', 'sr-rn-yes'), app.email_queue('nora@rn.example.ca', 'advertiser_birthday_credit', 'S', '<p>x</p>', 'x', 'transactional', null, 'sr-rn-no');
+select test.eq('the run dates go, nothing else does', (select string_agg(status, ' ' order by dedupe_key desc) from app.notification_outbox where dedupe_key like 'sr-rn-%'), 'queued suppressed');
 select test.ok('on again for run dates, still out of offers and outreach', (select app.run_news_may(n) from app.run_news n join n1 using (id)) and not app.greeting_may('nora@rn.example.ca') and app.email_said_no('nora@rn.example.ca'));
 select test.throws('nothing picked is a stop, and says so', $$select app.run_news_set((select id from n1), '{"what": "save", "areas": []}')$$, 'press Stop');
 select app.run_news_set(id, '{"what": "stop"}') from n1;
@@ -76,6 +79,10 @@ select test.eq('not the day before, not at night', pg_temp.next(39) || pg_temp.n
 update app.setting set value = '""' where key = 'mail_address';
 select test.eq('not without our mailing address', pg_temp.next(40), '');
 update app.setting set value = '"1 Sample Street, Toronto, ON"' where key = 'mail_address';
+create temp table stops as select * from app.text_stop_sync;
+delete from app.text_stop_sync where true;
+select test.eq('not before the STOP list is known', pg_temp.next(40), '');
+insert into app.text_stop_sync select * from stops;
 select test.eq('on its day: only who agreed to offers', pg_temp.next(40), 'yes@pc.example.ca');
 select test.eq('the code: the percent, once a person, never added to another saving', (select p.percent_bp || ' ' || p.max_off_cents || ' ' || p.source from app.promo_code p join app.promo_event e on e.code = p.code where e.id = (select id from e1)), '1000 10000 greeting');
 select test.ok('once in the outbox', app.promo_event_queue((select id from e1), 'yes@pc.example.ca', 'S', '<p>x</p>', 'x', 'https://ads.example.test/u') and not app.promo_event_queue((select id from e1), 'yes@pc.example.ca', 'S', '<p>x</p>', 'x', 'https://ads.example.test/u'));
@@ -92,6 +99,11 @@ insert into app.slot_booking (id, advertiser_id, area_id, run_id, slot_type_id, 
 insert into app.slot_booking (id, advertiser_id, area_id, run_id, slot_type_id, status) select test.id('sr:bb'), test.id('sr:b'), r.area_id, r.id, (select id from app.slot_type order by id limit 1), 'requested' from app.run r where r.id = test.id('sr:new2');
 insert into app.slot_booking (id, advertiser_id, area_id, slot_type_id, status) select test.id('sr:bc'), test.id('sr:b'), (select id from app.area where slug = 'mississauga'), (select id from app.slot_type order by id limit 1), 'requested';
 delete from app.review where true;
+insert into app.slot_booking (id, advertiser_id, slot_type_id, status, public_token) values (test.id('sr:rv'), test.id('sr:a'), (select id from app.slot_type order by id limit 1), 'delivered', repeat('9', 64));
+select app.review_submit(repeat('9', 64), '{"rating": "5", "body": "Great"}');
+select test.ok('five stars waits for an Admin before it shows', app.reviews_public() is null);
+delete from app.review where true;
+delete from app.slot_booking where id = test.id('sr:rv');
 select test.ok('no published review: nothing at all', app.reviews_public() is null and not (app.site_data() #>> '{settings,reviews_shown}')::boolean);
 insert into app.review (booking_id, rating, body, status) values (test.id('sr:ba'), 2, 'Late.', 'private');
 select test.ok('a private one is not shown', app.reviews_public() is null);
@@ -128,3 +140,4 @@ select test.ok('no other read gives a number away', not exists (select 1 from un
 create function pg_temp.box(p_who text, p_more jsonb default '{}') returns text language sql as $$ select x ->> 'phone' || '|' || (x ->> 'name') || '|' || (x #>> '{card,phone}') from app._inbox_phones(test.id('sr:' || p_who), jsonb_build_object('person', 'customer:' || test.id('sr:b'), 'name', '+15555550177', 'phone', '+15555550177', 'card', jsonb_build_object('phone', '+15555550177', 'label', 'Bold Taps')) || p_more) x $$;
 select test.eq('one conversation: its end for Finance, whole for Sales and for who took it', pg_temp.box('fin') || ' / ' || pg_temp.box('sal') || ' / ' || pg_temp.box('fin', '{"mine": true}'),
   'Ends in 0177|Ends in 0177|Ends in 0177 / +15555550177|+15555550177|+15555550177 / +15555550177|+15555550177|+15555550177');
+select test.ok('the text way to answer names no more than the end', (app._inbox_phones(test.id('sr:fin'), jsonb_build_object('person', 'customer:' || test.id('sr:b'), 'ways', '[{"channel": "text", "id": "text:x", "to": "+15555550177"}]'::jsonb)) #>> '{ways,0,to}') = 'Ends in 0177');

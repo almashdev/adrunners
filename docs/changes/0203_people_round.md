@@ -26,3 +26,6 @@ every count, alert, To do, digest, export, report and the hub's view. Money or a
 **An expired quote** already had its one follow-up with a link to ask for a new one: `app.job_booking_followups`, `advertiser_quote_expired`.
 
 **Test.** `db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_people_round.sql`, `tests/unit/people-round.test.ts`, `tests/e2e/people.spec.ts`.
+
+**Second reading.** A batch says since when each person waits: nothing goes to somebody who was answered after that, also in the middle of the
+batch. A lead who left only a phone number is texted by that number.

@@ -151,7 +151,8 @@ begin
     perform app.todo_close('promo_event', e.id);
   end loop;
   update app.promo_event_send x set status = 'skipped', at = p_now from app.promo_event v where v.id = x.event_id and x.status = 'waiting' and (v.status <> 'sent' or v.send_on < v_day or v_hour >= g.until_hour);
-  if app.greeting_hold() is not null or v_hour < g.from_hour or v_hour >= g.until_hour then return v_out; end if;
+  -- as the greetings: not before the numbers that texted STOP are known
+  if app.greeting_hold() is not null or not app.text_stops_known() or v_hour < g.from_hour or v_hour >= g.until_hour then return v_out; end if;
   select * into e from app.promo_event where send_on = v_day and status in ('approved', 'sent') for update;
   if e.id is null then return v_out; end if;
   if e.status = 'approved' then

@@ -101,8 +101,7 @@ begin
   select coalesce(array_agg(a.id), '{}') into v_areas from app.area a where a.active and case when jsonb_typeof(p -> 'areas') = 'array' then p -> 'areas' else '[]' end ? a.slug;
   if v_areas = '{}' and not v_new then raise exception 'Pick an area, or new areas. To get none of these emails, press Stop.' using errcode = 'P0001'; end if;
   if app.email_texted_stop(n.email) then raise exception 'You texted STOP to us, so we send you no news. Write to us to get it again.' using errcode = 'P0001'; end if;
-  -- they stopped all our emails once and now ask for this one. Their no to offers stays in app.contact_consent
-  delete from app.email_suppression where address = n.email and reason = 'unsubscribe';
+  -- somebody who stopped all our emails once and now asks for this one gets this one only: the stop stays for every other email (app.run_news_address_ok)
   if n.stopped_at is not null or n.confirmed_at is null then delete from app.run_news_area where news_id = n.id; end if;
   update app.run_news set confirmed_at = case when stopped_at is null then coalesce(confirmed_at, now()) else now() end, stopped_at = null, asked = null, new_areas = v_new where id = n.id;
   delete from app.run_news_area where news_id = n.id and area_id <> all (v_areas);
@@ -120,8 +119,16 @@ create function app.run_news_items(n app.run_news) returns table (subject uuid, 
   union all
   select a.id, jsonb_build_object('area', a.name, 'slug', a.slug), true from app.area a
    where n.new_areas and a.active and a.opened_at > n.confirmed_at and not exists (select 1 from app.run_news_told t where t.news_id = n.id and t.subject = a.id) $$;
+-- These emails have their own yes: an earlier unsubscribe does not hold them back, a bounce, a complaint or a text STOP does.
+create function app.run_news_address_ok(p_email text) returns boolean language sql stable security definer set search_path = app, pg_temp as $$
+  select app.email_may_send(p_email, 'transactional') and not app.email_texted_stop(p_email)
+     and exists (select 1 from app.run_news n where n.email = lower(btrim(p_email)) and n.confirmed_at is not null and n.stopped_at is null) $$;
 create function app.run_news_may(n app.run_news) returns boolean language sql stable security definer set search_path = app, pg_temp as $$
-  select n.confirmed_at is not null and n.stopped_at is null and app.email_may_send(n.email, 'marketing') $$;
+  select n.confirmed_at is not null and n.stopped_at is null and app.run_news_address_ok(n.email) $$;
+-- the guard of the outbox asks that question for this one email, and the usual one for every other
+select pg_temp.patch_fn('app.notification_outbox_guard()'::regprocedure, pg_get_functiondef('app.notification_outbox_guard()'::regprocedure),
+  replace(replace(pg_get_functiondef('app.notification_outbox_guard()'::regprocedure), 'not app.email_may_send(new.to_address, ', 'not (case when new.code = ''advertiser_run_news'' then app.run_news_address_ok(new.to_address) else app.email_may_send(new.to_address, '),
+    'else new.category end)', 'else new.category end) end)'));
 
 -- Who gets an email now: in the day, at most one a day each, and only while the day's email limit has room.
 create function app.run_news_due(p_now timestamptz default now()) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
@@ -166,7 +173,7 @@ create function app.email_said_no(p_email text) returns boolean language sql sta
 select pg_temp.patch_fn('app.recruit_next(timestamptz)'::regprocedure, $o$and exists (select 1 from app.email_suppression s where s.address = app.email_norm(r.email, false))$o$, $n$and (app.email_said_no(r.email) or exists (select 1 from app.email_suppression s where s.address = app.email_norm(r.email, false)))$n$);
 select pg_temp.patch_fn('app.recruit_queue(uuid, integer, text, text, text, text)'::regprocedure, $o$or not app.email_may_send(r.email, 'marketing')$o$, $n$or app.email_said_no(r.email) or not app.email_may_send(r.email, 'marketing')$n$);
 
-revoke all on function app.run_news_open(), app.run_news_ask(jsonb), app.run_news_view(uuid), app.run_news_set(uuid, jsonb), app.run_news_items(app.run_news), app.run_news_may(app.run_news), app.run_news_due(timestamptz),
+revoke all on function app.run_news_open(), app.run_news_ask(jsonb), app.run_news_view(uuid), app.run_news_set(uuid, jsonb), app.run_news_items(app.run_news), app.run_news_may(app.run_news), app.run_news_address_ok(text), app.run_news_due(timestamptz),
   app.run_news_queue(uuid, jsonb, text, text, text, text, timestamptz), app.email_said_no(text) from public, anon, authenticated, service_role;
 grant execute on function app.run_news_ask(jsonb), app.run_news_view(uuid), app.run_news_set(uuid, jsonb), app.run_news_due(timestamptz), app.run_news_queue(uuid, jsonb, text, text, text, text, timestamptz) to service_role;
 update app.schema_marker set version = 214, applied_at = now();

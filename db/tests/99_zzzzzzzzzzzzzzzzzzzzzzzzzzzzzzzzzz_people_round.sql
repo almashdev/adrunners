@@ -55,6 +55,8 @@ select test.eq('a text goes back by text', pg_temp.batch('sal', test.id('pr:t1')
 select test.eq('who wrote STOP is left out', pg_temp.batch('sal', test.id('pr:t2')::text) || ' ' || pg_temp.batch('sal', test.id('pr:t3')::text), 'text|They asked for no texts text|They asked for no texts');
 select test.eq('Operations text, Sales answers leads', pg_temp.batch('ops', test.id('pr:t1')::text) || ' ' || pg_temp.batch('ops', test.id('pr:w1')::text), 'text|goes email|Sales answers leads');
 select test.throws('Finance has no list', $$select pg_temp.d('fin', 'staff_read', 'answer_batch')$$, 'Sales, Operations');
+select test.ok('Operations read the end of a number there, Sales all of it', (pg_temp.d('ops', 'staff_read', 'answer_batch'))::text !~ '5550100411' and (pg_temp.d('ops', 'staff_read', 'unanswered'))::text !~ '5550100411'
+  and (pg_temp.d('ops', 'staff_read', 'answer_batch'))::text ~ 'Ends in 0411' and (pg_temp.d('sal', 'staff_read', 'unanswered'))::text ~ '5550100411');
 select test.eq('the dry run sends nothing', (select count(*) from app.text_outbox where thread_id in (test.id('pr:t1'), test.id('pr:t2'))) + (select count(*) from app.notification_outbox where to_address = 'wendy.pr@example.test'), 0::bigint);
 
 -- ---- 3. waves
@@ -121,6 +123,16 @@ delete from app.alert where code = 'lead_burst';
 select app.lead_waves(); select app.lead_waves();
 select test.eq('a rush alerts Sales and Admins once', pg_temp.told('sal', 'lead_burst', '/staff/leads') || ' ' || pg_temp.told('adm', 'lead_burst', '/staff/leads') || ' ' || pg_temp.told('ops', 'lead_burst', '/staff/leads'), '1 1 0');
 update app.setting set value = '10' where key = 'lead_burst_count';
+
+-- ---- a batch that runs while somebody else answers, or a second press, sends nothing more
+insert into app.phone_thread (id, phone, unread) values (test.id('pr:t9'), '+15550100419', 1);
+create function pg_temp.txt(p_who text, p_body text) returns text language sql as $$ select pg_temp.say(p_who, 'staff_do', 'text_send', jsonb_build_object('thread', test.id('pr:t9'), 'body', p_body, 'since', now() - interval '1 hour')) $$;
+select test.ok('the first answer goes', pg_temp.txt('sal', 'Yes, we are.') like '%"ok": true%');
+select test.ok('a colleague''s second one does not', pg_temp.txt('sal2', 'Yes, come by.') like '%answered them just now%');
+insert into app.lead (id, name, email, source) values (test.id('pr:w9'), 'Nina Nine', 'nina.pr@example.test', 'website');
+create function pg_temp.em(p_who text, p_body text) returns text language sql as $$ select pg_temp.say(p_who, 'staff_do', 'lead_email', jsonb_build_object('id', test.id('pr:w9'), 'subject', 'Hello', 'body', p_body, 'html', '<p>x</p>', 'text', p_body, 'since', now() - interval '1 hour')) $$;
+select test.ok('the first email goes', pg_temp.em('sal', 'Here are the dates.') like '%"ok": true%');
+select test.ok('a second person''s does not', pg_temp.em('adm', 'Here are our dates.') like '%answered them just now%');
 
 -- ---- 4. the week
 select (date_trunc('week', now() at time zone 'America/Toronto') - interval '3 days') at time zone 'America/Toronto' as lastweek \gset
