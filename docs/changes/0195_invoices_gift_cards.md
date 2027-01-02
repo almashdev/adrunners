@@ -9,10 +9,12 @@
 - **Money nothing asked for** (late money on a void or paid invoice, or a second payment) goes to account 2400 and opens a To do. It is never income and never lost.
 - **Gift card.** A card works only when all of its money is in. It pays for a slot on the payment page, in full or in part, and has no last day. The slot is locked first and the card second, so a code pressed twice at the same moment pays once. The code has 16 letters and digits from a random source and is limited to 10 tries an hour for each address. Staff see its last four only.
 - **Books.** A sold card is owed: account 2300, no income and no HST. Income and HST are booked when it pays for a slot. An invoice is income on account 4030.
-- **Refunds.** A card goes back only when nothing of it was used, and whole. Finance asks and an Admin decides. A slot that a gift card paid for goes back on the card. A refund or a dispute that is open puts the card on hold.
+- **Refunds.** A card goes back only when nothing of it was used, and whole. Finance asks and an Admin decides. A card that only part of the money came in for gives it back the same way. Extra money that is already asked back is not free a second time. A card that closes or loses its money drops its waiting gift email. A slot that a gift card paid for goes back on the card. A refund or a dispute that is open puts the card on hold.
 - **Off.** `gift_cards_on` is off. Then the page answers 404 and no menu, sitemap or search file names it. A card sold before keeps working, and its holder can still see what is left.
 
 **Who.** Invoices and Gift cards: Finance and Admins. Sales and Operations see neither. Advertisers read their own in their account. Website and app both.
+
+**Bank emails.** An e-Transfer reaches a gift card by itself only when it names the number (GIFT-1001), because anyone can order a card under any name. An invoice is paid when the money that is still here covers it: money given back on an open invoice is owed again.
 
 **Emails.** New: `payer_invoice`, `payer_invoice_reminder`, `payer_invoice_void`, `payer_payment_received`, `payer_refund`, `payer_payment_corrected`, `payer_etransfer_not_found`, `gift_bought`, `gift_delivered` and `gift_used`. New alerts: `invoice_paid` and `gift_card_sold`, to Finance and Admins.
 

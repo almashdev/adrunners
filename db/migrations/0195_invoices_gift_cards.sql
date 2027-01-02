@@ -145,6 +145,9 @@ language sql stable set search_path = app, pg_temp as $$
   select 'gift', g.id, g.number, g.status, array[g.buyer_name], g.buyer_name, g.buyer_email, null, g.amount_cents,
       case when g.status = 'waiting' then greatest(0, g.amount_cents - m.net) else 0 end, greatest(0, m.net - case when g.status = 'closed' then 0 else g.amount_cents end), '/staff/gift-cards#' || g.number, '/gift-cards/' || g.public_token
     from app.gift_card g cross join lateral app.side_money(g.number) m where g.number = p_ref $$;
+-- asked back and not sent yet
+create function app.side_asked(p_ref text) returns bigint language sql stable set search_path = app, pg_temp as $$
+  select coalesce(sum(a.amount_cents), 0)::bigint from app.refund_ask a join app.payment y on y.id = a.payment_id where y.reference = p_ref and a.status in ('waiting', 'approved') $$;
 -- Before any payment row of it is locked, so two ways to pay never wait on each other.
 create function app.side_lock(p_ref text) returns void language plpgsql set search_path = app, pg_temp as $$
 begin
@@ -173,7 +176,7 @@ begin
   select * into m from app.side_money(p_ref);
   select * into i from app.invoice where number = p_ref;
   if i.id is not null then
-    if i.status = 'open' and m.gross >= i.total_cents then
+    if i.status = 'open' and m.net >= i.total_cents then  -- what is here, not what once came in
       update app.invoice set status = 'paid', paid_at = now(), updated_at = now() where id = i.id returning * into i;
       perform app.todo_close('invoice_overdue', i.id);
       perform app.alert_raise('invoice_paid', i.number || ' is paid', i.bill_to || ', ' || app.money_text(i.total_cents), '/staff/invoices/' || i.id);
@@ -199,6 +202,8 @@ begin
       elsif m.lost = 0 and v_gap > 0 then insert into app.gift_move (gift_id, kind, cents, left_cents, payment_id) values (g.id, 'books', -v_gap, g.balance_cents, y.id); end if;
       if v_gap > 0 then perform app.todo_open('gift_gap', g.id, app.money_text(v_gap) || ' of ' || g.number || ' was used and its money went back: decide with the buyer', 'finance', '/staff/gift-cards#' || g.number, (now() at time zone 'America/Toronto')::date, 1); end if;
     end if;
+    -- a card that does not work sends no gift email later, and one that is paid again gets its email again
+    if g.status <> 'active' then delete from app.notice where state = 'queued' and code = 'gift_delivered' and dedupe like 'gift:' || g.id || ':%'; end if;
   end if;
   select * into s from app.side_item(p_ref);
   update app.payment_request set status = 'canceled' where reference = p_ref and status = 'open' and kind = 'charge' and amount_cents <> s.owed_cents and payment_id is distinct from y.id
@@ -294,11 +299,12 @@ begin
   select * into r from app.staff where id = p_staff;
   select max_cents into v_limit from app.manual_payment_limit where role = r.role;
   if not r.owner and y.amount_cents > coalesce(v_limit, 0) then raise exception 'Your role can put right up to % at a time. Ask an administrator.', app.money_text(coalesce(v_limit, 0)) using errcode = 'P0001'; end if;
-  if s.kind = 'gift' and s.extra_cents < y.captured_cents then
+  -- extra that is already asked back does not cover this one
+  if s.kind = 'gift' and s.extra_cents - app.side_asked(s.number) < y.captured_cents then
     select * into g from app.gift_card where id = s.id;
     if g.status = 'active' and g.balance_cents < g.value_cents then raise exception '% was used already, so its payment stays. Talk to an Admin.', g.number using errcode = 'P0001'; end if;
   end if;
-  update app.notice set state = 'done', vars = '{}' where state = 'queued' and (dedupe = 'paid:' || y.id or dedupe = 'gift:' || s.id || ':first');
+  update app.notice set state = 'done', vars = '{}' where state = 'queued' and dedupe = 'paid:' || y.id;
   update app.payment set status = 'canceled', error = left('Taken back: ' || v_reason, 300), updated_at = now() where id = y.id;
   if s.kind = 'gift' then update app.gift_card set activated_at = null where id = s.id and status = 'waiting'; end if;
   select * into l from app.journal where source_key = 'pay:' || y.id;
@@ -365,9 +371,15 @@ select pg_temp.patch_fn('app._bank_record(text,bigint,date,text,uuid)'::regproce
     v := app.side_manual(v || jsonb_build_object('ref', (select number from app.invoice where id = v_id union all select number from app.gift_card where id = v_id)), p_staff);
   else v := app.slot_manual_payment$n$);
 
+-- anyone orders a gift card under any name and amount with no person looking, so money reaches one only by its number or by a person
+select pg_temp.patch_fn('app._bank_judge(app.bank_receipt)'::regprocedure, $o$  v_who := app._bank_typed(r, o.number, o.names);$o$, $n$  if cardinality(v_nums) = 0 and o.item like 'gift:%' then return v_fit || jsonb_build_object('do', 'ask', 'why', 'It may be for a gift card, and the message does not name its number. A person decides.'); end if;
+  v_who := app._bank_typed(r, o.number, o.names);$n$);
+select pg_temp.patch_fn('app._bank_pick(uuid,text,text)'::regprocedure, $o$  if not (k.by_number or k.name_full) then$o$, $n$  if k.item like 'gift:%' and not k.by_number then raise exception 'A gift card is matched by its number.' using errcode = 'P0001'; end if;
+  if not (k.by_number or k.name_full) then$n$);
+
 -- Refunds. The ask, the approval and "sent by hand" are the ones of a slot.
 create function app.side_refund_ask(p jsonb, p_staff uuid, p_admin boolean) returns jsonb language plpgsql set search_path = app, pg_temp as $$
-declare s record; g app.gift_card; y app.payment; a app.refund_ask; v_cents bigint; v_left bigint; v_now boolean; v_reason text := btrim(left(coalesce(p ->> 'reason', ''), 500));
+declare s record; g app.gift_card; y app.payment; a app.refund_ask; v_cents bigint; v_left bigint; v_now boolean; v_free bigint; v_reason text := btrim(left(coalesce(p ->> 'reason', ''), 500));
 begin
   perform app.side_lock(p ->> 'ref');
   select * into s from app.side_item(p ->> 'ref');
@@ -375,20 +387,24 @@ begin
   if length(v_reason) < 3 then raise exception 'Write why this refund is made.' using errcode = 'P0001'; end if;
   begin v_cents := round(nullif(app._amount_text(p ->> 'amount'), '')::numeric * 100); exception when others then v_cents := null; end;
   if coalesce(v_cents, 0) <= 0 then raise exception 'Enter the amount to refund, in dollars.' using errcode = 'P0001'; end if;
-  if s.kind = 'gift' and v_cents > s.extra_cents then
+  v_free := greatest(0, s.extra_cents - app.side_asked(s.number));  -- extra that is not asked back already
+  if s.kind = 'gift' and v_cents > v_free then
     select * into g from app.gift_card where id = s.id;
-    if g.status <> 'active' then raise exception '% has no money to give back.', g.number using errcode = 'P0001'; end if;
+    if g.status = 'closed' then raise exception '% has no money to give back.', g.number using errcode = 'P0001'; end if;
+    -- a card that only part of the money came in for never worked: what came in goes back as it is
+    if g.status = 'active' then
     if g.balance_cents < g.value_cents then raise exception '% was used, so it is not refunded. What is left on it stays good.', g.number using errcode = 'P0001'; end if;
     if v_cents <> g.value_cents then raise exception 'A gift card is refunded as a whole: %.', app.money_text(g.value_cents) using errcode = 'P0001'; end if;
+    end if;
   end if;
   select q.* into y from app.payment q where q.reference = s.number and q.kind in ('charge', 'manual') and q.status = 'succeeded' and not q.disputed and q.captured_cents - q.refunded_cents > 0
     and (nullif(p ->> 'payment_id', '') is null or q.id = (p ->> 'payment_id')::uuid)
-    order by q.captured_cents - q.refunded_cents >= v_cents desc, q.kind, q.created_at desc limit 1 for update;
+    order by q.captured_cents - q.refunded_cents - coalesce((select sum(k.amount_cents) from app.refund_ask k where k.payment_id = q.id and k.status in ('waiting', 'approved')), 0) >= v_cents desc, q.kind, q.created_at desc limit 1 for update;
   if y.id is null then raise exception 'There is no payment on % to refund.', s.number using errcode = 'P0001'; end if;
   v_left := y.captured_cents - y.refunded_cents - coalesce((select sum(amount_cents) from app.refund_ask where payment_id = y.id and status in ('waiting', 'approved')), 0);
   if v_cents > v_left then raise exception 'Refund up to % of this payment. Each payment is refunded on its own.', app.money_text(greatest(v_left, 0)) using errcode = 'P0001'; end if;
   -- an unused card is given back only by an Admin; the rest follows the limit of a slot
-  v_now := v_cents <= app.setting_int('refund_finance_limit_cents', 50000) and (p_admin or s.kind = 'invoice' or v_cents <= s.extra_cents);
+  v_now := v_cents <= app.setting_int('refund_finance_limit_cents', 50000) and (p_admin or s.kind = 'invoice' or v_cents <= v_free);
   insert into app.refund_ask (payment_id, amount_cents, reason, asked_by, by_hand, status, decided_by, decided_at)
     values (y.id, v_cents, v_reason, p_staff, y.kind = 'manual', case when v_now then 'approved' else 'waiting' end, case when v_now then p_staff end, case when v_now then now() end) returning * into a;
   if not v_now then
@@ -763,6 +779,9 @@ begin
   select * into i from app.invoice where number = x.reference;
   if i.id is null then return null; end if;
   select coalesce(sum(y.captured_cents), 0) into v_before from app.payment y where y.reference = x.reference and y.kind in ('charge', 'manual') and y.status = 'succeeded' and y.id <> x.id and (y.created_at, y.id) < (x.created_at, x.id);
+  -- what was given back before the invoice was paid did not pay any of it, so the money that replaces it is income
+  v_before := v_before - (select coalesce(sum(r.amount_cents), 0) from app.payment r join app.payment y on y.id = r.parent_id
+    where y.reference = x.reference and (y.created_at, y.id) < (x.created_at, x.id) and y.status = 'succeeded' and r.kind = 'refund' and r.status = 'succeeded' and r.created_at <= x.created_at and (i.paid_at is null or r.created_at < i.paid_at));
   v_before := least(v_before, i.total_cents); v_after := case when i.status = 'void' then v_before else least(v_before + x.captured_cents, i.total_cents) end;
   v_tax := round(v_after::numeric * i.tax_cents / i.total_cents) - round(v_before::numeric * i.tax_cents / i.total_cents);
   return jsonb_build_array(jsonb_build_object('a', '4030', 'cents', v_after - v_before - v_tax), jsonb_build_object('a', '2100', 'cents', v_tax), jsonb_build_object('a', '2400', 'cents', x.captured_cents - (v_after - v_before)));
@@ -779,7 +798,7 @@ select pg_temp.patch_fn('app.ledger_extra_post(text,integer,text)'::regprocedure
   elsif p_o = 45 then$n$);
 
 do $$ declare f text; begin
-  foreach f in array array['gift_code_new()', 'side_money(text)', 'side_item(text)', 'side_lock(text)', 'side_mail(text,text,text,jsonb,timestamptz)', 'gift_code_words(text)', 'gift_deliver(app.gift_card,text)', 'side_sync(text,app.payment,boolean,bigint)', 'side_payment()', 'side_dispute()', 'side_manual(jsonb,uuid)', 'side_take_back(jsonb,uuid)',
+  foreach f in array array['gift_code_new()', 'side_asked(text)', 'side_money(text)', 'side_item(text)', 'side_lock(text)', 'side_mail(text,text,text,jsonb,timestamptz)', 'gift_code_words(text)', 'gift_deliver(app.gift_card,text)', 'side_sync(text,app.payment,boolean,bigint)', 'side_payment()', 'side_dispute()', 'side_manual(jsonb,uuid)', 'side_take_back(jsonb,uuid)',
     '_side_etransfer_no(app.etransfer_report,text,uuid)', 'side_refund_ask(jsonb,uuid,boolean)', 'gift_return(app.refund_ask,app.payment)', 'invoice_json(app.invoice)', 'side_payments(text)', 'invoice_save(jsonb,uuid)', 'invoice_act(jsonb,uuid)', 'invoice_public(text)', 'side_link(text,text,text)', 'invoice_begin(jsonb)',
     'gift_hold(app.gift_card)', 'gift_begin(jsonb)', 'gift_json(app.gift_card)', 'gift_public(text)', 'gift_cards_state()', 'gift_by_code(text)', 'gift_balance(text)', 'gift_use(jsonb)', 'gift_act(jsonb,uuid)', 'invoices_view(jsonb)', 'gift_cards_view()', 'side_door(text,jsonb,uuid,text,boolean)', 'invoice_parts(app.payment)'] loop
     execute 'revoke all on function app.' || f || ' from public, anon, authenticated';

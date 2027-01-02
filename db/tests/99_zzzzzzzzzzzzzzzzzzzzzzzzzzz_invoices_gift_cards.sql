@@ -261,3 +261,79 @@ select test.eq('on sale', app.gift_cards_state(), 'on');
 update app.setting set value = 'false' where key in ('gift_cards_on', 'ledger_on');
 select test.eq('off sale, a card that was sold still pays for a slot', app.gift_cards_state(), 'use');
 select test.ok('the invoice page prints the HST number, or none', app.invoice_public((select public_token from app.invoice where sent_at is not null limit 1)) ? 'hst_number');
+
+-- Review: money given back, asked twice, part paid, and what is queued on a card that closes
+update app.setting set value = 'true' where key in ('gift_cards_on', 'ledger_on');
+create function pg_temp.pay(p_ref text, p_amount text) returns text language sql as $$ select pg_temp.fin('staff_do:side_payment', jsonb_build_object('ref', p_ref, 'amount', p_amount, 'method', 'cash', 'anyway', 'true')) ->> 'id' $$;
+create function pg_temp.ask(p_ref text, p_amount text, p_pay text default null, p_who text default 'iv:fin') returns jsonb language sql as $$
+  select pg_temp.fin('staff_do:side_refund_ask', jsonb_build_object('ref', p_ref, 'amount', p_amount, 'reason', 'Review case', 'payment_id', p_pay), p_who) $$;
+create function pg_temp.hand_back(p_ask text) returns jsonb language sql as $$ select pg_temp.fin('admin_do:refund_sent', jsonb_build_object('method', 'etransfer', 'id', p_ask), 'iv:adm') $$;
+create function pg_temp.queued(p_to text) returns bigint language sql as $$ select count(*) from app.notice where code = 'gift_delivered' and state = 'queued' and vars #>> '{mail,to}' = p_to $$;
+
+-- money given back on an open invoice is still owed, and the books count it once
+select pg_temp.inv('[{"label":"Review","quantity":"1","unit":"100"}]', '{"send":"true"}') ->> 'id' as rvi \gset
+select number as rvn from app.invoice where id = :'rvi' \gset
+select pg_temp.pay(:'rvn', '50') as rvp \gset
+select pg_temp.ask(:'rvn', '50', :'rvp') ->> 'ask_id' as rva \gset
+select pg_temp.hand_back(:'rva');
+select pg_temp.pay(:'rvn', '63');
+select test.eq('review: money given back is still owed', (select i.status || ' ' || s.owed_cents from app.invoice i, app.side_item(i.number) s where i.id = :'rvi'), 'open 5000');
+select pg_temp.pay(:'rvn', '50') where (select status from app.invoice where id = :'rvi') = 'open';
+select app.api_ledger_sweep('{}');
+select test.eq('review: the income is the invoice, once', (pg_temp.acct('4030', :'rvn') + pg_temp.acct('4900', :'rvn')) || ' ' || pg_temp.acct('2100', :'rvn') || ' ' || pg_temp.acct('2400', :'rvn'), '10000 1300 0');
+
+-- the same extra money is not asked for twice without an Admin
+select pg_temp.buy('v1g', '{"to_email":""}') ->> 'reference' as dbl \gset
+select app.payreq_attach((select id from app.payment_request where token_sha256 = pg_temp.sha('v1g')), 'pi_v1g');
+select pg_temp.pay(:'dbl', '100') as dblcash \gset
+select pg_temp.card_pays('v1g', 'pi_v1g');
+select pg_temp.ask(:'dbl', '100', (select id::text from app.payment where reference = :'dbl' and kind = 'charge'));
+select pg_temp.ask(:'dbl', '100', :'dblcash');
+select test.eq('review: one goes at once, the second waits for an Admin', (select string_agg(a.status, ' ' order by a.status) from app.refund_ask a join app.payment y on y.id = a.payment_id where y.reference = :'dbl'), 'approved waiting');
+
+-- a card that is only part paid can give its money back, by an Admin
+select pg_temp.buy('v2g', '{"to_email":""}') ->> 'reference' as part \gset
+select pg_temp.pay(:'part', '40') as partpay \gset
+create function pg_temp.try_ask(p_ref text, p_amount text, p_pay text) returns text language plpgsql as $$ begin
+  perform pg_temp.ask(p_ref, p_amount, p_pay); return (select a.status from app.refund_ask a where a.payment_id = p_pay::uuid order by a.created_at desc limit 1);
+exception when others then return sqlerrm; end $$;
+select test.eq('review: part paid, Finance asks and an Admin decides', pg_temp.try_ask(:'part', '40', :'partpay'), 'waiting');
+
+-- a card that closes does not send its gift email later
+select pg_temp.buy('v3g', jsonb_build_object('send_on', (now() at time zone 'America/Toronto')::date + 5, 'to_email', 'closed@friends.example')) ->> 'reference' as cls \gset
+select pg_temp.pay(:'cls', '100') as clspay \gset
+select pg_temp.ask(:'cls', '100', :'clspay', 'iv:adm') ->> 'ask_id' as clsask \gset
+select pg_temp.hand_back(:'clsask');
+select test.eq('review: refunded, its gift email does not go out', (select status from app.gift_card where number = :'cls') || ' ' || pg_temp.queued('closed@friends.example'), 'closed 0');
+
+-- taking back the second payment keeps the gift email, and a card paid again after a take back gets one
+select pg_temp.buy('v4g', jsonb_build_object('send_on', (now() at time zone 'America/Toronto')::date + 5, 'to_email', 'kept@friends.example')) ->> 'reference' as kp \gset
+select app.payreq_attach((select id from app.payment_request where token_sha256 = pg_temp.sha('v4g')), 'pi_v4g');
+select pg_temp.pay(:'kp', '100') as kp1 \gset
+select pg_temp.card_pays('v4g', 'pi_v4g');
+select pg_temp.fin('staff_do:side_take_back', jsonb_build_object('payment_id', :'kp1', 'reason', 'Written twice'));
+select test.eq('review: the extra is taken back, the gift email stays', pg_temp.queued('kept@friends.example'), 1::bigint);
+select pg_temp.buy('v5g', jsonb_build_object('send_on', (now() at time zone 'America/Toronto')::date + 5, 'to_email', 'again@friends.example')) ->> 'reference' as ag \gset
+select pg_temp.pay(:'ag', '100') as ag1 \gset
+select pg_temp.fin('staff_do:side_take_back', jsonb_build_object('payment_id', :'ag1', 'reason', 'Wrong card'));
+select test.eq('review: taken back, no gift email waits', pg_temp.queued('again@friends.example'), 0::bigint);
+select pg_temp.pay(:'ag', '100');
+select test.eq('review: paid again, the gift email waits again', pg_temp.queued('again@friends.example'), 1::bigint);
+
+-- a take back that would leave a used card without its money, while the extra is going back
+select pg_temp.buy('v6g', '{"to_email":""}') ->> 'reference' as tk \gset
+select app.payreq_attach((select id from app.payment_request where token_sha256 = pg_temp.sha('v6g')), 'pi_v6g');
+select pg_temp.pay(:'tk', '100') as tk1 \gset
+select pg_temp.card_pays('v6g', 'pi_v6g');
+select pg_temp.slot('iv:v6', 'AR-88006', 2000, 260), pg_temp.link('iv:v6', 'v6s');
+select app.gift_use(jsonb_build_object('token_sha256', pg_temp.sha('v6s'), 'code', (select code from app.gift_card where number = :'tk'), 'next_sha256', pg_temp.sha('v6n')));
+select pg_temp.ask(:'tk', '100', (select id::text from app.payment where reference = :'tk' and kind = 'charge'));
+select test.throws('review: the extra is spoken for, so the other payment stays', format($$select pg_temp.fin('staff_do:side_take_back', '{"payment_id":"%s","reason":"wrong one"}')$$, :'tk1'), 'used already');
+
+-- anyone may order a card under any name, so only its number ties a bank email to it
+select pg_temp.buy('v7g', '{"buyer_name":"Vera Vantongeren","amount":"77.77","to_email":""}') ->> 'reference' as bk \gset
+create function pg_temp.mail(p_memo text) returns app.bank_receipt language sql as $$
+  select jsonb_populate_record(null::app.bank_receipt, jsonb_build_object('id', gen_random_uuid(), 'sender_name', 'Vera Vantongeren', 'memo', p_memo, 'amount_cents', 7777, 'sent_at', now(), 'received_at', now(), 'verified', true, 'deposited', true, 'status', 'new')) $$;
+select test.eq('review: a name and an amount are not enough for a gift card', app._bank_judge(pg_temp.mail('')) ->> 'do', 'ask');
+select test.eq('review: its number is', app._bank_judge(pg_temp.mail(:'bk')) ->> 'do', 'record');
+update app.setting set value = 'false' where key in ('gift_cards_on', 'ledger_on');
