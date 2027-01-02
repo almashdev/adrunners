@@ -2,8 +2,8 @@ import { BookingResults } from './StaffResults';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Columns, Note, P, Pair, Row, useTheme } from '../../../ui';
-import { space, type } from '../../../theme';
+import { Badge, Button, Columns, HeadBadges, Note, P, Pair, Row, useTheme } from '../../../ui';
+import { brandInk, space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import type { FieldSpec } from '../form';
 import { staffApi } from '../session';
@@ -48,7 +48,9 @@ export function StaffBooking({ path, params }: RouteProps) {
     return { ok: true as const, data: { b: b.data, industries: industries.ok ? industries.data : [], files: files.ok ? files.data : [], slots: types.ok ? types.data.slot_types : [] } };
   }, [id]);
   return (
-    <OpsPage path={path.split('?')[0]!} title="Slot request" topics={['bookings', 'runs']} load={load}>
+    <OpsPage path={path.split('?')[0]!} title="Slot request" topics={['bookings', 'runs']} load={load}
+      head={({ b }) => ({ eyebrow: 'Slot request', title: b.business_name ?? b.number, lead: [b.business_name ? b.number : null, b.area, b.run_date ? `run of ${day(b.run_date)}` : null].filter(Boolean).join(', '),
+        children: <><HeadBadges><StaffBadge status={b.status} />{b.config.tab === 'Distribution' ? <Badge kind="quiet">Brings printed pieces</Badge> : <StaffBadge status={b.artwork_status} />}</HeadBadges><Steps steps={b.steps} /></> })}>
       {({ b, industries, files, slots }, reload, me) => <Body b={b} industries={industries} files={files} slots={slots} reload={reload} role={me.role} start={pathQuery(path, 'tab')} />}
     </OpsPage>
   );
@@ -58,12 +60,11 @@ const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'money', label: 'Quot
 
 /** The six steps from request to delivery: a bar each, and the step it is on in words. */
 function Steps({ steps }: { steps: Booking['steps'] }) {
-  const { c } = useTheme();
   const at = Math.max(0, steps.findIndex((s) => s.state === 'now')), on = steps.find((s) => s.state === 'now') ?? steps[steps.length - 1];
   return (
     <View accessible accessibilityLabel={`Step ${steps.some((s) => s.state === 'now') ? at + 1 : steps.length} of ${steps.length}: ${on?.label ?? ''}`} style={{ gap: space.xs }}>
-      <View style={{ flexDirection: 'row', gap: 4 }}>{steps.map((s) => <View key={s.id} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: s.state === 'next' ? c.line : c.accent }} />)}</View>
-      <Text style={{ color: c.text2, fontSize: type.small }}>{`${on?.label ?? ''}${on?.at ? `, ${when(on.at)}` : ''}`}</Text>
+      <View style={{ flexDirection: 'row', gap: 4 }}>{steps.map((s) => <View key={s.id} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: s.state === 'next' ? brandInk.lineDark : brandInk.blue }} />)}</View>
+      <Text style={{ color: brandInk.onDark2, fontSize: type.small }}>{`${on?.label ?? ''}${on?.at ? `, ${when(on.at)}` : ''}`}</Text>
     </View>
   );
 }
@@ -99,10 +100,6 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
   const pay: FieldSpec[] = [{ name: 'amount', label: 'Amount received, dollars', kind: 'money', required: true }, { name: 'method', label: 'How', kind: 'select', options: opts(METHODS), required: true }, { name: 'note', label: 'Reference', max: 500 }, ANYWAY];
   return (
     <View style={{ gap: space.m }}>
-      <Panel title={`${b.number}${b.business_name ? `, ${b.business_name}` : ''}`}>
-        <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}><StaffBadge status={b.status} />{b.config.tab === 'Distribution' ? <P quiet>Brings printed pieces</P> : <StaffBadge status={b.artwork_status} />}</View>
-        <Steps steps={b.steps} />
-      </Panel>
       <NextStep title={n.title} detail={n.detail}>
         {n.to ? (finance ? null : <ActButton label={n.label ?? 'Next'} name="booking_move" kind="primary" p={{ id: b.id, to: n.to }} confirm={n.detail} onDone={reload} />)
           : n.url ? <Button title={n.label ?? 'Open'} onPress={() => go(n.url!)} /> : n.tab && n.tab !== tab ? <Button title={n.label ?? 'Open'} onPress={() => setTab(n.tab!)} /> : null}

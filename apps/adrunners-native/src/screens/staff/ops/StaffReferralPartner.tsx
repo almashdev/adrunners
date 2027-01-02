@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { ADDRESS_SOON } from '../../../brand';
 import { go } from '../../../nav';
-import { Button, Columns, P } from '../../../ui';
+import { Button, Columns, HeadBadges, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -21,15 +21,15 @@ interface View0 { partner: Partner; earnings: Earning[]; slots_no_fee: Array<{ b
 export function StaffReferralPartner({ params }: RouteProps) {
   const id = params.id ?? '';
   return (
-    <OpsPage path={`/staff/referral-partners/${id}`} title="Referral partner" topics={['leads', 'money']} load={() => staffApi.read<View0>('referral_partner', { id })}>
+    <OpsPage path={`/staff/referral-partners/${id}`} title="Referral partner" topics={['leads', 'money']} load={() => staffApi.read<View0>('referral_partner', { id })}
+      head={({ partner: p }) => ({ eyebrow: 'Referral partner', title: p.business_name, lead: p.rate_text, children: <HeadBadges><StaffBadge status={partnerStatus(p.status)} /></HeadBadges> })}>
       {(v, reload, me) => {
         const p = v.partner, admin = me.role === 'admin', money = admin || me.role === 'finance';
         const prepared = v.payouts.find((o) => o.status === 'prepared');
         const toPay = v.earnings.filter((e) => e.status === 'approved' && !e.payout_id).reduce((s, e) => s + e.amount_cents, 0);
         return (
           <Columns gap={space.m}>
-            <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(p.status)} /></View>
-            <Panel title={p.business_name}>
+            <Panel title="Details">
               <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', phoneShown(p.phone)], ['City', p.city], ['Code', p.code], ['Link', p.link ? p.link.replace(/^https?:\/\//, '') : ADDRESS_SOON], ['Rate', p.rate_text],
                 ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`], ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]} />
               {p.signup_note ? <P>{p.signup_note}</P> : null}

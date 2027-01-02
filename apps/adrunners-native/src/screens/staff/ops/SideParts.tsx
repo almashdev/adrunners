@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { amountText } from '@almash/kit/native-app/typing';
-import { Button, Field, H2, KV, Note, P, success, SwitchRow } from '../../../ui';
+import { Badge, Button, Field, H2, KV, Note, P, success, SwitchRow } from '../../../ui';
 import { Choice, DateField } from '../../../pick';
 import { space } from '../../../theme';
 import { refusedSay, SaidNote, type Said } from '../SaidNote';
 import { staffApi } from '../session';
 import { when } from '../words';
-import { ActButton, ActForm, Line } from './parts';
+import { ActButton, ActForm, Line, StaffBadge } from './parts';
 import { ANYWAY } from './PayFix';
 import { centsToDollars, dollarsCents, METHODS, opts } from './util';
 
@@ -15,6 +15,9 @@ import { centsToDollars, dollarsCents, METHODS, opts } from './util';
 export interface Person { name: string; email: string; kind: string }
 export interface Draft { id: string; bill_to: string; contact_name: string | null; email: string | null; address: string | null; note: string | null; due_on: string | null; lines: Array<{ label: string; quantity: number; unit_cents: number }> }
 export interface SidePay { payments: Array<{ id: string; kind: string; method: string; status: string; cents: number; refunded_cents: number; card: string | null; note: string | null; at: string; can_take_back: boolean }>; refunds: Array<{ id: string; amount_cents: number; reason: string; status: string; by_hand: boolean; at_bank?: boolean }>; extra_cents: number }
+
+/** Where an invoice stands. */
+export const InvoiceBadge = ({ status, late }: { status: string; late: boolean }) => (late ? <Badge kind="bad">Overdue</Badge> : <StaffBadge status={status} />);
 
 const num = (v: string) => { const n = Number(amountText(v)); return Number.isFinite(n) ? n : 0; };
 export function InvoiceForm({ people, rate, due, draft, onDone }: { people: Person[]; rate: number; due: string; draft?: Draft; onDone: () => void }) {

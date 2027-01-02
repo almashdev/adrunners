@@ -39,7 +39,7 @@ export function StaffForm({ title, fields, action, extra = {}, initial = {}, sen
         if (f.kind === 'date') return <DateField key={f.name} label={f.label} value={val} onChange={(x) => set(f.name, x)} />;
         if (f.kind === 'city' || f.kind === 'hood') return <PlaceField key={f.name} label={f.label} value={val} onChange={(x) => set(f.name, x)} hood={f.kind === 'hood'} max={f.max} />;
         return <Field key={f.name} label={f.label} value={val} onChangeText={(x) => set(f.name, x)} placeholder={f.hint}
-          multiline={f.kind === 'textarea'} maxLength={f.max ?? 4000}
+          style={f.kind === 'textarea' && (initial[f.name]?.length ?? 0) > 200 ? { minHeight: 260 } : undefined} multiline={f.kind === 'textarea'} maxLength={f.max ?? 4000}
           keyboardType={f.kind === 'money' ? 'decimal-pad' : f.kind === 'number' ? (f.minus ? 'numbers-and-punctuation' : 'decimal-pad') : f.kind === 'email' ? 'email-address' : f.kind === 'phone' ? 'phone-pad' : undefined}
           autoCapitalize={f.kind === 'email' ? 'none' : 'sentences'} />;
       })}

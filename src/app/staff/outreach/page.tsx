@@ -39,7 +39,7 @@ export default async function OutreachPage({ searchParams }: { searchParams: Pro
           <Panel title="Sending">
             <p className="text-sm text-black" data-testid="outreach-sending">{sendingLine(d)}</p>
             <p className="mt-2 text-sm text-mid">Each person gets one message and one short reminder at most. Every email has a link to stop, and our stop lists count.</p>
-            {admin && <Act key={String(d.on)} action="setting_set" hidden={{ key: 'recruit_mail_on', _kind: 'boolean', value: String(!d.on) }} label={d.on ? 'Switch sending off' : 'Switch sending on'} quiet className="mt-3" />}
+            {admin && <Act action="setting_set" hidden={{ key: 'recruit_mail_on', _kind: 'boolean', value: String(!d.on) }} label={d.on ? 'Switch sending off' : 'Switch sending on'} quiet className="mt-3" />}
             {admin && waiting.map(([k, n]) => <Act key={k} action="outreach_act" hidden={{ what: 'approve_all', kind: k }} label={`Approve ${n} with our words: ${PROSPECT_KIND[k]!.toLowerCase()}`} quiet className="mt-3" />)}
           </Panel>
           <Panel title="Add to the list">

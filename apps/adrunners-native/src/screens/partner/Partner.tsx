@@ -110,7 +110,7 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
     ...((part === 'all' || part === 'documents') && d.documents ? [{ key: 'documents', node: <Documents token={token} d={d.documents} reload={reload} /> }] : []),
     ...(part === 'all' || part === 'bank' ? bank : [])
   ] : [];
-  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} />{part === 'all' || part === 'statement' ? <Queues tiles={d.tiles} /> : null}</> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={d ? <>{part === 'documents' || part === 'bank' ? <H1>{part === 'bank' ? 'Bank account' : 'Documents'}</H1> : <Header eyebrow={d.tag} title={d.title} lead={d.lead} />}{part === 'all' || part === 'statement' ? <Queues tiles={d.tiles} /> : null}</> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /my-statement/[token] */

@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Columns, P } from '../../../ui';
+import { Button, Columns, P, Row } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -32,14 +32,14 @@ export function StaffReconciliation({ path }: RouteProps) {
     return !v.ok ? v : !bank.ok ? bank : { ...v, data: { ...v.data, bank: bank.data } };
   }, []);
   return (
-    <OpsPage path={path.split('?')[0]!} title="Reconciliation" topics={['money']} load={load}>
+    <OpsPage path={path.split('?')[0]!} title="Reconciliation" topics={['money']} load={load}
+      head={(v) => ({ lead: v.bank_to ? `Bank lines pasted up to ${day(v.bank_to)}.` : 'No bank lines pasted yet.', tiles: [{ label: 'Bank lines to match', value: v.open_lines }, { label: 'e-Transfers to check', value: v.etransfers.length, urgent: true }, { label: 'Still owed to us', value: dollarsCents(v.owing.reduce((s, x) => s + x.owed_cents, 0)) }] })}>
       {(v, reload) => {
         const gap = v.distributors_owed.drops_cents - v.distributors_owed.books_cents;
         const owed = v.owing.reduce((s, x) => s + x.owed_cents, 0);
         const none = !v.overpaid.length && !v.cancelled_kept.length && !v.unclaimed.length && !v.not_on_bank.length && !v.unlinked && !(v.ledger_on && v.not_posted) && !v.ledger_failed && !(v.ledger_on && gap !== 0);
         return (
           <Columns gap={space.m}>
-            <P quiet>{`${v.open_lines} bank ${v.open_lines === 1 ? 'line' : 'lines'} to match.${v.bank_to ? ` Bank lines pasted up to ${day(v.bank_to)}.` : ' No bank lines pasted yet.'}`}</P>
             <BankBox data={v.bank} onDone={reload} />
             {v.etransfers.length > 0 ? (
               <Panel title="e-Transfers to check">
@@ -77,7 +77,8 @@ export function StaffReconciliation({ path }: RouteProps) {
               {v.owing.length === 0 ? <P quiet>Every booked slot and every invoice is paid.</P> : (
                 <>
                   <P quiet>{`${v.owing.length} ${v.owing.length === 1 ? 'slot or invoice owes' : 'slots and invoices owe'} ${dollarsCents(owed)} in all.`}</P>
-                  {v.owing.map((b) => <Button key={b.id} kind="quiet" title={`${b.number}${b.name ? `, ${b.name}` : ''}, ${b.due_on ? `due ${day(b.due_on)}` : b.run_date ? day(b.run_date) : 'Not set'}: total ${dollarsCents(b.total_cents)}, paid ${dollarsCents(b.paid_cents)}, owed ${dollarsCents(b.owed_cents)}`} onPress={() => go(at(b))} />)}
+                  <View>{v.owing.map((b, i) => <Row key={b.id} last={i === v.owing.length - 1} title={[b.number, b.name].filter(Boolean).join(', ')} trailing={dollarsCents(b.owed_cents)} onPress={() => go(at(b))}
+                    detail={`${b.due_on ? `Due ${day(b.due_on)}` : b.run_date ? `Run of ${day(b.run_date)}` : 'No run yet'}. ${b.paid_cents ? `Paid ${dollarsCents(b.paid_cents)} of ${dollarsCents(b.total_cents)}.` : 'Nothing paid yet.'}`} />)}</View>
                 </>)}
             </Panel>
             <Panel title="Exceptions">

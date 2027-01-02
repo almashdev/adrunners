@@ -2,7 +2,7 @@ import { CALL_TAPS } from '@almash/kit/leads';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { space } from '../../../theme';
-import { Button, Note } from '../../../ui';
+import { Button, H3, Note, Pair } from '../../../ui';
 import { ActButton } from '../ops/parts';
 import { salesApi } from './salesSession';
 
@@ -22,8 +22,9 @@ export function CallFirst({ s, onDone }: { s: CallFirstState; onDone: () => void
       <Note kind="warn">{s.words}</Note>
       {s.need === 'wait' ? null : s.need === 'call' && s.mine ? <Button icon="phone" title="Call" onPress={call} /> : <ActButton label="Take it" name="lead_take" kind="primary" p={{ id: s.lead }} onDone={onDone} />}
       {s.need === 'call' ? <>
-        {CALL_TAPS.map((t) => <ActButton key={t.key} label={`Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`} name="lead_outcome" p={{ id: s.lead, result: t.result, again: t.again, lost_why: t.lost_why }} onDone={onDone} />)}
-        <ActButton label="They asked us not to call" name="lead_no_call" p={{ id: s.lead, on: true }} onDone={onDone} />
+        <H3>How did the call go?</H3>
+        <Pair>{CALL_TAPS.map((t) => <ActButton key={t.key} label={t.label} name="lead_outcome" p={{ id: s.lead, result: t.result, again: t.again, lost_why: t.lost_why }} onDone={onDone} />)}
+        <ActButton label="They asked us not to call" name="lead_no_call" p={{ id: s.lead, on: true }} onDone={onDone} /></Pair>
       </> : null}
       {said ? <Note kind="bad">{said}</Note> : null}
     </View>

@@ -68,7 +68,7 @@ test('an invoice to anyone: written, sent, paid on its page, and a second one pa
   await expect(page.getByTestId('invoice-row').filter({ hasText: company })).toHaveCount(2);
   const [id2, token2] = sql(`select id, public_token from app.invoice where email = '${email}' order by created_at desc limit 1`).split('|');
   await page.goto(`/staff/invoices/${id2}`);
-  await page.getByText('Record a payment').click();
+  await page.getByText('Record a payment', { exact: true }).click();
   await page.getByLabel('Amount received, dollars').fill('400');
   await page.getByRole('button', { name: 'Record the payment' }).click();
   await expect(alertOf(page)).toBeVisible(); // more than is open

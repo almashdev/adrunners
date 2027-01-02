@@ -10,7 +10,7 @@ const MAIN: Record<string, Array<[string, string, string]>> = {
   admin: [['home', 'Overview', '/staff'], ['bookings', 'Slot requests', '/staff/bookings'], ['todos', 'To do', '/staff/todos'], ['approvals', 'Approvals', '/staff/approvals']],
   sales: [['home', 'Overview', '/staff'], ['leads', 'Leads', '/staff/leads'], ['bookings', 'Slot requests', '/staff/bookings'], ['inbox', 'Inbox', '/staff/inbox']],
   ops: [['home', 'Overview', '/staff'], ['runs', 'Runs', '/staff/runs'], ['bookings', 'Slot requests', '/staff/bookings'], ['todos', 'To do', '/staff/todos']],
-  finance: [['home', 'Overview', '/staff'], ['accounting', 'Accounting', '/staff/accounting'], ['approvals', 'Approvals', '/staff/approvals'], ['reconciliation', 'Reconciliation', '/staff/reconciliation']]
+  finance: [['home', 'Overview', '/staff'], ['accounting', 'Accounting', '/staff/accounting'], ['approvals', 'Approvals', '/staff/approvals'], ['reconciliation', 'Match bank', '/staff/reconciliation']]
 };
 const LABEL: Record<string, string> = { admin: 'Admin', sales: 'Sales', ops: 'Operations', finance: 'Finance' };
 

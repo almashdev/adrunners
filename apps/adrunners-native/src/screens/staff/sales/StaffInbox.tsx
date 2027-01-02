@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { CHANNEL_WORD, INBOX_EMPTY, answerSubject, at, newestShown, waitFor, wayFirst, wayNow, type Channel, type InboxLine, type InboxList, type InboxThread, type InboxWay } from '@almash/kit/inbox';
 import { go } from '../../../nav';
-import { Badge, Button, Card, Empty, Failed, Field, Fold, Group, H1, NothingOpen, Note, P, Pair, Panes, Picks, Row, Screen, SearchField, Sheet, Skeleton, success, usePanes, useTheme } from '../../../ui';
+import { Badge, Button, Card, Empty, Failed, Field, Fold, Group, H1, NothingOpen, Note, P, Pair, Panes, Picks, Row, Screen, SearchField, Sheet, Skeleton, success, TodayHead, usePanes, useTheme } from '../../../ui';
 import { space, tint, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { StaffGate } from '../StaffGate';
@@ -26,13 +26,13 @@ function Desk({ start }: { start: string | null }) {
   const s = useAsk<InboxList>({ what: 'list', tab, from, ...(find ? { q: find } : {}) }, 10_000), d = s.data;
   const list = (
     <Screen onRefresh={s.reload}>
-      <H1>Inbox</H1>
+      <TodayHead record title="Inbox" lead="Every channel in one list. Who waits longest comes first." />
       <Picks label="Which conversations" value={tab} onChange={(id) => { setTab(id); setFrom(0); }} options={[{ id: 'waiting', label: d?.counts.waiting ? `Waiting ${d.counts.waiting}` : 'Waiting' }, { id: 'mine', label: d?.counts.mine ? `Mine ${d.counts.mine}` : 'Mine' }, { id: 'all', label: 'All' }]} />
       <SearchField label="Find a conversation" value={q} onChange={(v) => { setQ(v); setFrom(0); }} />
       {s.err && d ? <Note kind="bad">{s.err}</Note> : null}
       {!d ? s.err ? <Failed text={s.err} onRetry={s.reload} /> : <Skeleton rows={6} /> : d.rows.length === 0 ? <Empty title={find ? 'No conversation has that.' : INBOX_EMPTY[tab]} /> : (
         <Group>{d.rows.map((r, i, all) => (
-          <Row key={r.c} title={r.name ?? 'Visitor'} last={i === all.length - 1} onPress={() => setSel(r.c)} trailing={r.waits ? undefined : at(r.at)}
+          <Row key={r.c} title={r.name ?? 'Visitor'} last={i === all.length - 1} onPress={() => (two ? setSel(r.c) : go(`/staff/inbox?c=${encodeURIComponent(r.c)}`))} trailing={r.waits ? undefined : at(r.at)}
             badge={r.waits ? <Badge kind="warn">{`Waits ${waitFor(r.since)}`}</Badge> : r.unread ? <Badge kind="quiet">New</Badge> : undefined}
             detail={`${[r.channels.map(word).join(', '), r.with, r.guess && `may be ${r.guess}`].filter(Boolean).join(', ')}\n${r.ours ? 'You: ' : ''}${r.words}`} />))}</Group>)}
       {d && (from > 0 || d.more) ? <Pair>{[from > 0 ? <Button key="n" kind="quiet" title="Newer" onPress={() => setFrom(Math.max(0, from - 50))} /> : null, d.more ? <Button key="o" kind="quiet" title="Older" onPress={() => setFrom(from + 50)} /> : null]}</Pair> : null}
@@ -55,7 +55,7 @@ function Thread({ c, back, moved, changed }: { c: string; back: (() => void) | n
     if (r.data.c && r.data.c !== c) moved(r.data.c); else { await s.reload(); void changed(); }   // linking changes the address of the conversation
     return true;
   };
-  const top = back ? <Button kind="ghost" small icon="chevron-left" title="All conversations" onPress={back} /> : null;
+  const top = back ? <View style={{ flexDirection: 'row' }}><Button kind="ghost" small icon="chevron-left" title="All conversations" onPress={back} /></View> : null;
   if (!t) return <Screen>{top}{s.err ? <Failed text={s.err} onRetry={s.reload} /> : <Skeleton rows={5} />}</Screen>;
   const shown = all ? t.lines : t.lines.slice(-6), joined = t.parts.filter((p) => p.link), records = (t.card?.records ?? []).filter((r) => r.url !== t.card?.url);
   return (

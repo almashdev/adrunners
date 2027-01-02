@@ -3,7 +3,7 @@ import { Image, View } from 'react-native';
 import { go } from '../../../nav';
 import { FilePicks } from '../../../FilePicks';
 import { uploads } from '../../../uploads';
-import { Button, Note, Said, P, Pressy, success, useTheme } from '../../../ui';
+import { Badge, Button, HeadBadges, Note, P, Pressy, Said, success, Tiles, useTheme, useWide } from '../../../ui';
 import { radius, space } from '../../../theme';
 import { Dots } from '../../Dots';
 import type { RouteProps } from '../../registry';
@@ -24,7 +24,8 @@ interface View0 extends StaffRouteRow { instructions: string | null; streets: st
 export function StaffRoute({ params }: RouteProps) {
   const id = params.id ?? '';
   return (
-    <OpsPage path="/staff/routes" title="Route" topics={['runs']} load={() => staffApi.read<View0>('route', { id })}>
+    <OpsPage path="/staff/routes" title="Route" topics={['runs']} load={() => staffApi.read<View0>('route', { id })}
+      head={(r) => ({ eyebrow: 'Route', title: r.name, lead: `${r.hood}. ${r.area} run of ${day(r.run_date)}. Due ${dueLine(r)}.`, children: <HeadBadges>{r.late ? <Badge kind="bad">Late</Badge> : null}<RouteBadges r={{ status: r.status, late: false }} /></HeadBadges> })}>
       {(r, reload) => <Body r={r} reload={reload} />}
     </OpsPage>
   );
@@ -36,10 +37,7 @@ function Body({ r, reload }: { r: View0; reload: () => void }) {
     r.photo_list.some((p) => p.seen_before) ? 'A photo here was also sent on another route.' : '', placed.length === 0 ? 'No photo has a place: the phone did not allow it.' : ''].filter(Boolean);
   return (
     <View style={{ gap: space.m }}>
-      <Panel title={r.name}>
-        <RouteBadges r={r} />
-        <P quiet>{`${r.hood}. ${r.area} run of ${day(r.run_date)}. Due ${dueLine(r)}.`}</P>
-        <P>{r.distributor ?? 'Nobody has it yet.'}</P>
+      <Panel title={r.distributor ?? 'Nobody has it yet'}>
         {r.started_at ? <P quiet>{`Started ${when(r.started_at)}${r.finished_at ? `, finished ${when(r.finished_at)}` : ''}`}</P> : null}
         {r.start_lat !== null && r.start_lng !== null ? <Button kind="quiet" title="Where it started" onPress={() => openOutside(spot(r.start_lat!, r.start_lng!))} /> : null}
         <Button kind="quiet" title="Routes of this run" onPress={() => go(`/staff/routes?run=${r.run_id}`)} />
@@ -79,13 +77,13 @@ function Body({ r, reload }: { r: View0; reload: () => void }) {
   );
 }
 function Photos({ list, reload }: { list: Shot[]; reload: () => void }) {
-  const { c } = useTheme();
+  const { c } = useTheme(), { columns } = useWide();
   const [h, setH] = useState<Record<string, string> | null>(null), [bad, setBad] = useState<string | null>(null);
   useEffect(() => { headers().then(setH); }, []);
   return (
     <View style={{ gap: space.m }}>
       {bad ? <Note kind="bad">{bad}</Note> : null}
-      {list.map((p) => (
+      <Tiles n={columns === 1 ? 2 : 3}>{list.map((p) => (
         <View key={p.id} style={{ gap: space.xs }}>
           <Pressy label={`Photo taken ${when(p.taken_at).replace(/\.$/, '')}. Open it.`} onPress={async () => setBad(await openStaffFile(FILES.routePhoto(p.id), 'route-photo.jpg'))}>
             {h ? <Image source={staffSource(FILES.routePhoto(p.id, true), h)} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.inner, backgroundColor: c.surface, borderWidth: p.shared ? 3 : 0, borderColor: c.ink }} /> : null}
@@ -93,7 +91,7 @@ function Photos({ list, reload }: { list: Shot[]; reload: () => void }) {
           <P quiet>{`${when(p.taken_at)}${p.lat === null ? ', no place' : p.accuracy_m !== null ? `, within ${p.accuracy_m} m` : ''}${p.seen_before ? '. Also on another route' : ''}`}</P>
           {p.lat !== null && p.lng !== null ? <Button kind="quiet" title="Open the place" onPress={() => openOutside(spot(p.lat!, p.lng!))} /> : null}
           <ActButton label={p.shared ? 'Shown: hide it' : 'Show to advertisers'} name="route_photo_share" p={{ id: p.id, on: p.shared ? 'false' : 'true' }} onDone={reload} />
-        </View>))}
+        </View>))}</Tiles>
     </View>
   );
 }

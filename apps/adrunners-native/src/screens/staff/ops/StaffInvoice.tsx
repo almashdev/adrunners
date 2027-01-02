@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Columns, Empty, KV, P } from '../../../ui';
+import { Button, Columns, Empty, HeadBadges, KV, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
-import { day, statusWord, when } from '../words';
+import { day, when } from '../words';
 import { ActButton, ActForm, Facts, OpsPage, Panel } from './parts';
-import { InvoiceForm, SideMoney, type Draft, type Person, type SidePay } from './SideParts';
+import { InvoiceBadge, InvoiceForm, SideMoney, type Draft, type Person, type SidePay } from './SideParts';
 import { dollarsCents } from './util';
 
 interface One extends SidePay, Draft { number: string; token: string; status: string; late: boolean; subtotal_cents: number; tax_cents: number; tax_rate_bp: number; total_cents: number; paid_cents: number; owed_cents: number; sent_at: string | null; reminded_at: string | null; paid_at: string | null; voided_at: string | null; void_reason: string | null; etransfer: { status: string; amount_cents: number } | null; lines: Array<{ label: string; quantity: number; unit_cents: number; cents: number }> }
@@ -22,16 +22,17 @@ export function StaffInvoice({ path, params }: RouteProps) {
     return { ...r, data: { i: r.data as One | null, people: p.ok ? p.data.people : [] } };
   }, [id]);
   return (
-    <OpsPage path={path.split('?')[0]!} title="Invoice" topics={['money']} load={load}>
+    <OpsPage path={path.split('?')[0]!} title="Invoice" topics={['money']} load={load}
+      head={({ i }) => (i ? { eyebrow: `Invoice ${i.number}`, title: i.bill_to, lead: i.status === 'open' ? `${dollarsCents(i.owed_cents)} ${i.paid_cents ? `of ${dollarsCents(i.total_cents)} ` : ''}to pay, due ${day(i.due_on)}` : dollarsCents(i.total_cents), children: <HeadBadges><InvoiceBadge late={i.late} status={i.status} /></HeadBadges> } : {})}>
       {({ i, people }, reload, me) => {
         if (!i) return <Empty title="That invoice was not found" />;
         const draft = i.status === 'draft';
         return (
           <Columns gap={space.m}>
-            {draft ? <Panel title={`${i.number}, draft`}><InvoiceForm people={people} rate={i.tax_rate_bp} due={i.due_on ?? ''} draft={i} onDone={reload} /></Panel> : (
-              <Panel title={`${i.number}, ${i.late ? 'overdue' : statusWord(i.status).toLowerCase()}`}>
+            {draft ? <Panel title="The draft"><InvoiceForm people={people} rate={i.tax_rate_bp} due={i.due_on ?? ''} draft={i} onDone={reload} /></Panel> : (
+              <Panel title="The invoice">
                 <Facts rows={[['For', i.bill_to], ['Contact', i.contact_name], ['Email', i.email], ['Address', i.address], ['Due', day(i.due_on)], ['Sent', when(i.sent_at)], ['Reminded', when(i.reminded_at)], ['Paid', when(i.paid_at)], ['Void', i.voided_at ? `${when(i.voided_at)}: ${i.void_reason ?? ''}` : null]]} />
-                <View>{i.lines.map((l, n) => <KV key={n} k={l.quantity === 1 ? l.label : `${l.label}: ${l.quantity} at ${dollarsCents(l.unit_cents)}`} v={dollarsCents(l.cents)} />)}
+                <View>{i.lines.map((l, n) => <KV key={n} k={l.quantity === 1 ? l.label : `${l.label}: ${l.quantity.toLocaleString('en-CA')} at ${dollarsCents(l.unit_cents)}`} v={dollarsCents(l.cents)} />)}
                   <KV k={`HST ${i.tax_rate_bp / 100}%`} v={dollarsCents(i.tax_cents)} /><KV k="Total" v={dollarsCents(i.total_cents)} strong /><KV k="Open" v={dollarsCents(i.owed_cents)} strong last /></View>
                 {i.note ? <P>{i.note}</P> : null}
                 <Button kind="quiet" title="Page they pay on, with the PDF" onPress={() => go(`/invoice/${i.token}`)} />

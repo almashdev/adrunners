@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Empty, Field, H1, Note, P, Pair, Screen, Skeleton } from '../../../ui';
+import { Button, Empty, Field, Note, P, Pair, Screen, Skeleton, TodayHead } from '../../../ui';
 import { Choice, DateField } from '../../../pick';
 import { Table } from '../../../view/Blocks';
 import type { RouteProps } from '../../registry';
@@ -43,8 +43,7 @@ function Body({ path, admin }: { path: string; admin: boolean }) {
   const cur = { view, from: from || undefined, to: to || undefined, account: account || undefined };
   return (
     <Screen onRefresh={load}>
-      <H1>Accounting</H1>
-      <P quiet>{`AdRunners keeps its own books. Every payment, refund, payout and chargeback is posted as a balanced entry within a minute, once. Amounts are in ${d?.currency ?? 'CAD'}.`}</P>
+      <TodayHead record title="Accounting" lead={`Every payment, refund, payout and chargeback is posted within a minute. Amounts are in ${d?.currency ?? 'CAD'}.`} />
       <Choice label="Report" value={view} onChange={show} few={1} options={Object.entries(d?.views ?? { tb: 'Trial balance', pl: 'Profit and loss' }).map(([id, label]) => ({ id, label }))} />
       <Pair>
         {asOf ? null : <DateField label="From" value={from} onChange={setFrom} clear={false} />}

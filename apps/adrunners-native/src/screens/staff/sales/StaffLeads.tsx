@@ -1,6 +1,6 @@
 import { Linking, Text, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, Note, P, Pair, useTheme } from '../../../ui';
+import { Button, Card, Note, P, Pair, useTheme } from '../../../ui';
 import { space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { StaffDetail } from '../StaffDetail';
@@ -49,7 +49,7 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
     if (r.ok) Linking.openURL(r.data.url).catch(() => setSaid('The phone did not open. Try again.')); else setSaid(r.error);
   }
   return (
-    <StaffDetail title={l.name ?? 'Lead'} sub={l.business_name ?? undefined} status={l.status} onChanged={reload}
+    <StaffDetail kind="Lead" title={l.name ?? 'Lead'} sub={l.business_name ?? undefined} status={l.status} onChanged={reload}
       sections={[
         { title: 'Reach them', rows: [['Email', l.email], ['Phone', phoneShown(l.phone)]] },
         { title: 'The lead', rows: [['From', l.wants === 'deliver' ? 'Wants to deliver for us' : LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Next', nextLine(l)], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
@@ -57,9 +57,9 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
       actions={[
         ...(l.owner || finance || first ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),
         ...(l.email && ['new', 'contacted'].includes(l.status) && (role === 'admin' || role === (l.wants === 'deliver' ? 'ops' : 'sales')) ? [{ label: 'Email the link to book a call', name: 'call_link_send', p: { id: l.id } }] : []),
-        ...(l.phone && live && mine && !l.no_call && !first ? CALL_TAPS.map((t) => ({ label: `Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
-        ...(l.phone && live && mine && !first ? [{ label: l.no_call ? 'They may be called again' : 'They asked us not to call', name: 'lead_no_call', p: { id: l.id, on: !l.no_call } }] : []),
-        ...(finance ? [] : l.next).map((to) => ({ label: to === 'new' ? 'Not spam' : STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
+        ...(l.phone && live && mine && !l.no_call && !first ? CALL_TAPS.map((t) => ({ group: 'How did the call go?', label: t.label, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
+        ...(l.phone && live && mine && !first ? [{ group: l.no_call ? 'Calls' : 'How did the call go?', label: l.no_call ? 'They may be called again' : 'They asked us not to call', name: 'lead_no_call', p: { id: l.id, on: !l.no_call } }] : []),
+        ...(finance ? [] : l.next).map((to) => ({ group: 'Move the lead to', label: to === 'new' ? 'Not spam' : STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
       ]}>
       {l.kind === 'unfinished' && l.next.length ? <P>They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</P> : null}
       {l.repeat_of ? (
@@ -67,7 +67,7 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
           <Text style={{ color: c.warn, fontSize: type.body, fontWeight: '600' }}>Repeat of {l.repeat_of_name ?? 'an open lead'}</Text>
           {finance ? null : <ActButton label="Merge" name="lead_merge" p={{ id: l.id }} onDone={reload} />}
         </View>) : null}
-      {first ? <CallFirst s={first} onDone={reload} /> : null}
+      {first ? <Card><CallFirst s={first} onDone={reload} /></Card> : null}
       {l.no_call ? <Note kind="warn">They asked us not to call. Write to them instead.</Note> : null}
       <Pair>
       {l.email && !first ? <Button kind="quiet" icon="mail" title="Email" onPress={() => Linking.openURL(`mailto:${l.email}`)} /> : null}

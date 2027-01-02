@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { actionWords, fillScript, progressWords, waitsOn, type Track } from '@almash/kit/steps';
-import { Columns, Note, P } from '../../../ui';
+import { Columns, HeadBadges, Note, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -27,7 +27,8 @@ export function StaffDistributor({ params, path }: RouteProps) {
     return v.ok ? { ok: true as const, data: { v: v.data, bv: bv.ok ? bv.data : null } } : v;
   };
   return (
-    <OpsPage path={`/staff/distributors/${id}`} title="Distributor" topics={['runs', 'money']} load={load}>
+    <OpsPage path={`/staff/distributors/${id}`} title="Distributor" topics={['runs', 'money']} load={load}
+      head={({ v }) => ({ eyebrow: 'Distributor', title: v.distributor.name, lead: `${dollarsCents(v.distributor.rate_per_1000_cents)} per 1,000 doors`, children: <HeadBadges><StaffBadge status={v.distributor.status === 'active' ? 'approved' : v.distributor.status} /></HeadBadges> })}>
       {({ v, bv }, reload, me) => <Body v={v} bv={bv} reload={reload} role={me.role} myId={me.id} docId={queryOf(path).doc} />}
     </OpsPage>
   );
@@ -40,9 +41,8 @@ function Body({ v, bv, reload, role, myId, docId }: { docId?: string; v: View0; 
   const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0) + (prepared ? 0 : v.tips_owed_cents ?? 0);
   return (
     <Columns gap={space.m}>
-      <View style={{ flexDirection: 'row' }}><StaffBadge status={d.status === 'active' ? 'approved' : d.status} /></View>
       <DataCheckCard issues={v.data_checks} subject="distributor" id={d.id} canRemind={!!(d.email || d.payout_email)} reload={reload} />
-      <Panel title={d.name}>
+      <Panel title="Reach and pay them">
         <Facts rows={[['Email', d.email], ['Phone', phoneShown(d.phone)], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`], ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]} />
         {d.note ? <P>{d.note}</P> : null}
       </Panel>
