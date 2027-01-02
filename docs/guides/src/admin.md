@@ -175,7 +175,7 @@ A review you published under **Reviews** shows on the website and in the app, wi
 ## How long files are kept {#old-files}
 > blurb: Old artwork, route photos and replaced documents, deleted only when you say yes.
 
-1. Open **Settings**, then **Order files**. Set how many months to keep artwork, route photos, and documents that a newer one replaced. 0 keeps them for ever, and that is how it starts. The least is 6.
+1. Open **Settings**, then **Order files**. Set how many months to keep artwork, route photos, and documents that a newer one replaced. A signed form is always kept. 0 keeps them for ever, and that is how it starts. The least is 6.
 2. Each morning the site counts the files past that date. When there are some, you get one To do.
 3. **Order files past their date** in Settings lists them, oldest first, 200 at a time. Open the ones you are not sure about.
 4. Tick the box and press **Delete these files**. Only the files on the list you saw are deleted, and the log keeps who did it.
