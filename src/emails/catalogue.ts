@@ -1,3 +1,4 @@
+import { isProblemKind, PROBLEMS } from '@/features/pay/problem-words';
 import { markTogether } from '@almash/kit/email';
 import { CONTACT_US } from '../lib/site-types';
 import { renderEmail, type Block, type Rendered } from './theme';
@@ -98,10 +99,19 @@ export const CATALOGUE = {
       blocks: [{ p: `This link signs you in. It works for ${req(v, 'minutes')} minutes and only once.` }, { button: { label: 'Sign in', url: req(v, 'url') } }, { note: 'If you did not ask for this, you can ignore this email.' }] })
   },
   account_security_notice: {
-    trigger: 'A password or sign-in detail changes ', to: 'account', category: 'transactional',
+    trigger: 'A password changes, or somebody signs in from a device the account never used. Two accounts that were joined: to both addresses, and it names both', to: 'account', category: 'transactional',
     sample: { what: 'Your password was changed', when: 'November 13, 2026 at 2:10 PM' },
     build: (v, s) => ({ subject: 'A change to your AdRunners account', preheader: req(v, 'what'), heading: 'Your account was changed',
-      blocks: [rows([['What', v.what], ['When', v.when]]), { p: `If this was you, there is nothing to do. If it was not, write to ${s.supportEmail || CONTACT_US} right away.` }] })
+      blocks: [rows([['What', v.what], ['When', v.when], ['Sign-ins of this account', v.sign_ins]]), { p: `If this was you, there is nothing to do. If it was not, ${v.url ? 'open your account and press Sign out everywhere. Then choose a new password, and ' : ''}write to ${s.supportEmail || CONTACT_US} right away.` },
+        ...(v.url ? [{ button: { label: 'Open your account', url: v.url } }] : [])] })
+  },
+  account_joined: {
+    trigger: 'Staff join two accounts of one advertiser (0189). It goes to each address that signs in, never to one that was only typed on a form', to: 'account', category: 'transactional',
+    sample: { name: 'Sam Sample', both: 'yes', url: 'https://adrunners.ca/account' },
+    build: (v, s) => ({ subject: 'Your AdRunners requests are in one account', preheader: 'Everything is in one place now.', heading: 'We joined your two accounts',
+      blocks: [{ p: `Hi ${first(v)}, you had two accounts with us. All your slots, receipts and files are in one account now.` },
+        { p: v.both === 'yes' ? 'You can sign in the way you did before, with either one. Both open the same account.' : 'You sign in the same way as before.' },
+        { button: { label: 'Open your account', url: req(v, 'url') } }, { note: `Is something in there not yours? Write to ${s.supportEmail || CONTACT_US} and we look at once.` }] })
   },
   staff_slot_request_new: {
     trigger: 'A slot request or an estimate is sent from the site', to: 'staff', category: 'staff',
@@ -220,6 +230,20 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `${v.again === 'yes' ? 'We still need your answer: a' : 'A'} new run date for ${req(v, 'number')}?`, preheader: `From ${req(v, 'old_run_date')} to ${req(v, 'new_run_date')}. Accept or keep your date.`, heading: v.again === 'yes' ? 'Can your slot move?' : 'We would like to move your slot',
       blocks: [{ p: `Hi ${first(v)}, we ask to move your slot to another run. Nothing changes until you say yes. Your price stays the same.` }, rows([['Slot', v.number], ['Area', v.area], ['Now', v.old_run_date], ['New run date', v.new_run_date], ['Answer by', v.until]]),
         ...(v.note ? [{ p: req(v, 'note') }] : []), { button: { label: 'Accept or keep my date', url: req(v, 'url') } }, { note: 'No answer means your slot stays on its run.' }] })
+  },
+  advertiser_problem_received: {
+    trigger: 'An advertiser reports a problem on a booked slot (0189)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', what: 'Something was damaged', kind: 'damaged', url: 'https://adrunners.ca/my-request/sample#problem' },
+    build: (v) => ({ subject: `We have your report on ${req(v, 'number')}`, preheader: 'A person reads it and writes back to you.', heading: 'We have your report',
+      blocks: [{ p: `Hi ${first(v)}, thank you for telling us. A person on our team reads it and writes back to you.` }, rows([['Slot', v.number], ['Area', v.area], ['About', v.what]]),
+        ...(isProblemKind(v.kind) && ['safety', 'damaged'].includes(v.kind) ? [{ p: PROBLEMS[v.kind].help.replace(/ (Then write here|Write where).*$/, '') }] : []),
+        { button: { label: 'See your report', url: req(v, 'url') } }, { note: 'Something to add? Reply to this email.' }] })
+  },
+  advertiser_problem_settled: {
+    trigger: 'Operations or an Admin settle a problem an advertiser reported, with the answer they wrote (0189)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', what: 'Doors we missed', answer: 'We went back to Maple Street on Tuesday. The 40 doors have your door hanger now.', url: 'https://adrunners.ca/my-request/sample#problem' },
+    build: (v) => ({ subject: `Your report on ${req(v, 'number')}: our answer`, preheader: req(v, 'what'), heading: 'Our answer to your report',
+      blocks: [{ p: `Hi ${first(v)}, you wrote to us about ${req(v, 'number')}: ${req(v, 'what')}.` }, { p: req(v, 'answer') }, { button: { label: 'See your report', url: req(v, 'url') } }, { note: 'Not solved for you? Reply to this email and a person reads it.' }] })
   },
   advertiser_change_proposal_expired: {
     trigger: 'A new run date that staff proposed passed its day without an answer', to: 'advertiser', category: 'transactional',
@@ -522,6 +546,12 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `Refund to approve: ${req(v, 'number')} (${req(v, 'refund')})`, preheader: 'An Admin other than the person who asked approves it.', heading: 'A refund waits for an Admin',
       blocks: [rows([['Booking', v.number], ['Refund', v.refund], ['Why', v.reason]]), { button: { label: 'Open approvals', url: req(v, 'url') } }] })
   },
+  staff_problem_reported: {
+    trigger: 'An advertiser reports a problem on a booked slot (0189)', to: 'staff', category: 'staff',
+    sample: { number: 'AR-10001', area: 'Oakville', run_date: 'January 15, 2027', what: 'Doors we missed', url: 'https://adrunners.ca/staff/incidents' },
+    build: (v) => ({ subject: `Problem reported on ${req(v, 'number')}: ${req(v, 'what')}`, preheader: 'The advertiser waits for a person.', heading: 'An advertiser reported a problem',
+      blocks: [rows([['Booking', v.number], ['Area', v.area], ['Run', v.run_date], ['About', v.what]]), { p: 'Read what they wrote, find out what happened, then settle it with an answer. They read your answer by email.' }, { button: { label: 'Open incidents', url: req(v, 'url') } }] })
+  },
   staff_proof_answered: {
     trigger: 'An advertiser approves a proof or asks for a change', to: 'staff', category: 'staff',
     sample: { number: 'AR-10001', approved: 'no', note: 'Make the phone number bigger.', url: 'https://adrunners.ca/staff/bookings/sample' },
@@ -699,6 +729,13 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `One more thing on your route ${req(v, 'route')}`, preheader: 'Fix it on your page, then finish again.', heading: 'Your route needs one more thing',
       blocks: [{ p: `Hi ${first(v)}, we checked ${req(v, 'route')} in ${req(v, 'hood')}. Before we can confirm it:` }, { p: req(v, 'reason') }, { button: { label: 'Fix it now', url: req(v, 'url') } }, { note: 'The route goes on your pay statement once we confirm it.' }] })
   },
+  distributor_route_problem: {
+    trigger: 'An advertiser reports missed doors, damage or a safety concern on a run this distributor worked on in the last 30 days; once a day for a route (0189)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', reason: 'Doors we missed', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `A question on your run in ${req(v, 'area')}`, preheader: 'Tell us what you saw. You do not need to go back now.', heading: 'An advertiser reported a problem',
+      blocks: [{ p: `Hi ${first(v)}, an advertiser on your run wrote to us. We do not know yet on which route it was, so we ask everyone who worked on it.` }, rows([['About', v.reason], ['Your route', [v.route, v.hood].filter(Boolean).join(', ')]]),
+        { p: 'You do not need to go back now. Do you know something about it? Reply to this email. Operations write to you when there is something to do.' }, { button: { label: 'Open your routes', url: req(v, 'url') } }] })
+  },
   distributor_step: {
     trigger: 'A step of a new distributor waits for them: after 1, 3 and 6 days, or when staff press Remind them of this step', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', action: 'Accept or decline your first route', why: 'Accept it and the route is yours. If you cannot do it, decline it, so someone else can.', time: '1 minute', step: 'accept', url: 'https://adrunners.ca/my-routes/sample' },
@@ -828,6 +865,7 @@ export const URGENT_TEXT: Partial<Record<EmailCode, (v: Vars) => string>> = {
 export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_quote_ready: 'Your quote is ready', advertiser_quote_reminder: 'Your quote is still open', advertiser_quote_expired: 'Your quote expired',
   advertiser_quote_unfinished: 'Finish booking your slot', advertiser_request_needs_info: 'We have a question', advertiser_request_declined: 'Request declined', advertiser_quote_withdrawn: 'Quote withdrawn', advertiser_run_soon: 'Your run is almost here',
+  advertiser_problem_received: 'We have your report', advertiser_problem_settled: 'Our answer to your report', account_joined: 'Your accounts are joined',
   advertiser_change_proposed: 'A new run date to answer', advertiser_change_proposal_expired: 'Your slot keeps its date',
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',

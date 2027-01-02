@@ -7,7 +7,7 @@ import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import { acct, Check, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
 import { DeliveryProof } from './DeliveryProof';
-import { FileButton, OfferAnswer, ProofAnswer, ProofFiles, QuestionAnswer, StillToPay } from './parts';
+import { FileButton, OfferAnswer, ProblemForm, ProofAnswer, ProofFiles, QuestionAnswer, StillToPay } from './parts';
 import { RequestForm } from './forms';
 import { ResultsSection } from '../results/ResultsSection';
 import { untilWords } from '../results/WaitlistScreen';
@@ -17,7 +17,7 @@ import { ARTWORK_WORDS, CHANGE_KINDS, CHANGE_WORDS, PROOF_WORDS, queryOf, status
 import type { MyRequest, PayView, TipOffer } from './api';
 import { payWithCardSheet } from './native';
 
-const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
+const dayOf = longDate;
 const cap = (w: string | null) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Card');
 const NO_LINK = 'This link is not valid any more. Open the link in a newer email from us.';
 
@@ -213,6 +213,16 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
               {x.new_token ? <Button kind="quiet" title={`Open extra run ${x.new_number}`} onPress={() => go(`/my-request/${x.new_token}`)} /> : null}
             </View>))}
           {open && !waiting ? <ChangeForm token={token} paid={!!r.paid_at} refund={r.cancel_refund_cents ? money(r.cancel_refund_cents) : r.paid_cents > 0 ? money(0) : null} runs={r.runs.map((x) => ({ id: x.id, label: longDate(x.run_date) }))} onDone={m.load} /> : null}
+        </Section>) : null}
+      {r.can_report || r.problems?.length ? (
+        <Section title="Report a problem">
+          {r.problems?.map((x) => (
+            <View key={x.id} style={{ gap: 2, paddingVertical: space.xs }}>
+              <KV k={`${x.what}, ${dayOf(x.created_at)}`} v={x.status === 'resolved' ? 'Answered' : 'With our team'} />
+              <P quiet>{x.body}</P>
+              {x.answer ? <P>{`Our answer: ${x.answer}`}</P> : null}
+            </View>))}
+          {r.can_report && r.problem_kinds ? <ProblemForm token={token} kinds={r.problem_kinds} onDone={m.load} /> : null}
         </Section>) : null}
       {r.notices.length ? <Section title="Updates"><View>{r.notices.map((n, i) => <KV key={i} k={n.title} v={dayOf(n.at)} />)}</View></Section> : null}
       </Columns>

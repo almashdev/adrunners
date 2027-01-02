@@ -9,6 +9,7 @@ import { env } from '@/lib/env';
 import { cardRefused, payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
 import { INFO_THANKS, offerThanks, PAY_TOKEN, readTip, readTransfer } from '@/features/mobile/account-input';
+import { isProblemKind, PROBLEM_THANKS } from '@/features/pay/problem-words';
 import { beginBalance, beginPayment, beginTip, settleLink, tellTransfer, type Who } from '../pay-core';
 
 // Signing the advertising terms and paying a quote, adding a promo code, asking for a change and answering a proof,
@@ -89,6 +90,19 @@ export async function askChange(_p: PayState, f: FormData): Promise<PayState> {
     revalidatePath(`/my-request/${token}`);
     revalidatePath('/account');
     return { ok: true, message: r.cancelled ? 'Your request is cancelled. Nothing was charged.' : 'Thank you. Your request is with our team and we answer within 1 business day.' };
+  } catch (e) { return { ok: false, message: said(e, 'That did not send. Try again in a moment.') }; }
+}
+
+/** Report a problem on a booked slot (0189): our team, the distributor of the run, and an email with what to do now. */
+export async function reportProblem(_p: PayState, f: FormData): Promise<PayState> {
+  const token = String(f.get('token') ?? ''), kind = f.get('kind');
+  if (!TOKEN.test(token)) return { ok: false, message: 'That request was not found.' };
+  if (!isProblemKind(kind)) return { ok: false, message: 'Pick what it is about.' };
+  if (await busy('change', 10)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
+  try {
+    await rpc('incident_report', { p_token: token, p: { kind, body: String(f.get('body') ?? '').slice(0, 4000) } });
+    revalidatePath(`/my-request/${token}`);
+    return { ok: true, message: PROBLEM_THANKS };
   } catch (e) { return { ok: false, message: said(e, 'That did not send. Try again in a moment.') }; }
 }
 

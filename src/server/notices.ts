@@ -3,6 +3,7 @@ import { buildEmail, isEmailCode, URGENT_TEXT } from '@/emails/catalogue';
 import { dollarsCents } from '@/lib/money';
 import { emailSite, setting } from '@/lib/site-types';
 import { rpc } from './db';
+import { mailFrom } from './mail';
 import { siteData } from './site';
 
 // Notices (R2): the database writes one row per moment (a quote sent, a payment, a proof, a reminder), whichever
@@ -10,7 +11,7 @@ import { siteData } from './site';
 // one also goes out as a text on the shared line when the advertiser has a phone. The advertiser sees the same notice
 // on their request page and in their account. Email is the default channel; text is only for urgent notices.
 
-interface Due { id: string; code: string; audience: 'advertiser' | 'staff'; urgent: boolean; to: string | null; phone: string | null; vars: Record<string, unknown> }
+interface Due { id: string; code: string; audience: 'advertiser' | 'staff' | 'distributor'; urgent: boolean; to: string | null; phone: string | null; vars: Record<string, unknown> }
 
 const money = (cents: unknown): string | undefined => (typeof cents === 'number' ? dollarsCents(cents) || undefined : undefined);
 const longDate = (v: unknown): string | undefined => {
@@ -35,7 +36,7 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
     proof_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/my-request/${str(v.token)}#delivery` : undefined,
     begun: str(v.begun), again: str(v.again), until: deadline(v.until), doors: typeof v.quantity === 'number' ? v.quantity.toLocaleString('en-CA') : undefined,
     what: str(v.what), new_run_date: longDate(v.new_run_date), old_run_date: longDate(v.old_run_date), answer: str(v.answer), balance: money(v.balance_cents), method: METHOD[str(v.method) ?? ''] ?? str(v.method),
-    was_paid: str(v.was_paid), kind: str(v.kind), new_paid: money(v.new_cents), to_number: str(v.to_number), to_balance: money(v.to_balance_cents), to_booked: str(v.to_booked), booked: str(v.booked), closed: str(v.closed), quoted: str(v.quoted), can_pay: str(v.can_pay),
+    was_paid: str(v.was_paid), kind: str(v.kind), both: str(v.both), new_paid: money(v.new_cents), to_number: str(v.to_number), to_balance: money(v.to_balance_cents), to_booked: str(v.to_booked), booked: str(v.booked), closed: str(v.closed), quoted: str(v.quoted), can_pay: str(v.can_pay),
     code: str(v.code), prize: str(v.prize), ends: longDate(v.ends_at), original: str(v.original), credit: money(v.credit_cents), old_total: money(v.old_total_cents), new_total: money(v.new_total_cents), due: deadline(v.due_on), extra: str(v.extra),
     slug: str(v.slug), enquirer: str(v.enquirer), enquirer_email: str(v.enquirer_email), enquirer_phone: str(v.enquirer_phone), scans: str(v.scans), visitors: str(v.visitors), enquiries: str(v.enquiries), calls: str(v.calls),
     days: str(v.days), per_scan: money(v.per_scan_cents), manage_url: `${origin}/my-request/${str(v.token) ?? ''}#results`,
@@ -53,6 +54,9 @@ export function noticeUrl(code: string, v: Record<string, string | undefined>, o
   if (code === 'advertiser_quote_unfinished' || code === 'advertiser_etransfer_not_found' || (code === 'advertiser_payment_corrected' && v.can_pay === 'yes')) return `${v.url}#pay`;
   if (code === 'advertiser_landing_live') return `${origin}/c/${v.slug ?? ''}`;
   if (/^advertiser_(landing|results)_/.test(code)) return v.manage_url;
+  if (/^advertiser_problem_/.test(code)) return `${v.url}#problem`;
+  if (code === 'staff_problem_reported') return `${origin}/staff/incidents`;
+  if (code === 'account_joined') return `${origin}/account`;
   if (code === 'staff_approval_needed') return `${origin}/staff/approvals`;
   if (code === 'advertiser_birthday_credit') return `${origin}/account#rewards`;
   if (code === 'advertiser_terms_signed') return `${origin}/account#documents`;
@@ -81,6 +85,8 @@ export async function sendNotices(): Promise<{ sent: number; texts: number }> {
 
 /** Queues the email of one notice and gives back the words of its text, or null when it has none. */
 async function tell(n: Due, origin: string, brand: ReturnType<typeof emailSite>): Promise<string | null> {
+  // written by the database as a whole email, in the same step as what it is about (0189)
+  if (n.audience === 'distributor') { await mailFrom([n.vars.mail]); return null; }
   if (!isEmailCode(n.code)) return null;
   const base = noticeVars(n, origin);
   const vars = { ...base, url: noticeUrl(n.code, base, origin) ?? base.url };
@@ -88,6 +94,9 @@ async function tell(n: Due, origin: string, brand: ReturnType<typeof emailSite>)
     const prefs = n.audience === 'advertiser' ? await rpc<string | null>('notify_token', { p_audience: 'advertiser', p_email: n.to }) : null;
     const mail = buildEmail(n.code, vars, prefs ? { ...brand, prefsUrl: `${origin}/notifications/${prefs}` } : brand);
     await rpc('email_queue', { p_to: n.to, p_code: n.code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `notice:${n.id}` });
+    // two accounts that were joined: the other address that signs in reads it too
+    const also = n.code === 'account_joined' ? str(n.vars.also_to) : undefined;
+    if (also) await rpc('email_queue', { p_to: also, p_code: n.code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `notice:${n.id}:2` });
   }
   return n.urgent && n.phone ? URGENT_TEXT[n.code]?.(vars) ?? null : null;
 }
