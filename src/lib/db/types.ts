@@ -1270,7 +1270,11 @@ export interface Tables {
   helcim_intent: { id: string; key: string; checkout_token: string | null; transaction_id: number | null; capture_transaction_id: number | null; customer_code: string | null; amount_cents: number; status: string; created_ms: number; row: Json; updated_at: string };
   hub_door_allow: { call: string; name: string; area: string; label: string; path: string | null };
   inbound_mail: { id: string; message_id: string; from_address: string; from_name: string | null; to_address: string; subject: string; body: string; received_at: string; proven: boolean; known: boolean; status: string; person: string | null; item: string | null; how: string | null; filed_by: string | null; filed_at: string | null; created_at: string; lead_id: string | null; why: string | null; answers: string | null; automated: boolean; words: string | null; conv: string | null };
+  inbox_links: { staff: string; n: number; at: string };
+  inbox_row: { key: string | null; lead: string | null; link: string | null; apart: boolean | null; assigned_to: string | null; done_at: string | null; conv: string | null; channel: string | null; name: string | null; email: string | null; phone: string | null; in_at: string | null; out_at: string | null; last_at: string | null; words: string | null; ours_last: boolean | null; seen_at: string | null; aside: boolean | null; sees: string | null; guess: string | null };
+  inbox_sig: { conv: string; sig: number };
   inbox_state: { conv: string; link_to: string | null; linked_by: string | null; linked_at: string | null; apart: boolean; assigned_to: string | null; done_at: string | null; read_at: string | null };
+  inbox_sync: { one: boolean; full_at: string | null; ticked_at: string | null };
   inbox_wait: { key: string; lead: string; in_at: string | null; out_at: string | null };
   incident: { id: string; created_at: string; kind: string; body: string; run_id: string | null; booking_id: string | null; reporter_id: string | null; status: string; resolution: string | null; resolved_at: string | null; resolved_by: string | null; by_advertiser: boolean; answer: string | null };
   indexnow_run: { id: number; at: string; urls: number; ok: boolean; status: number | null; note: string | null };

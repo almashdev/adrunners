@@ -44,7 +44,7 @@ function Desk({ start }: { start: string | null }) {
 
 /** One person: what was written on every channel, and the answer, which goes back the way they wrote. */
 function Thread({ c, back, moved, changed }: { c: string; back: (() => void) | null; moved: (c: string) => void; changed: () => unknown }) {
-  const s = useAsk<InboxThread>({ what: 'thread', c }, 5_000), t = s.data;
+  const s = useAsk<InboxThread & { can_take?: boolean; can_done?: boolean }>({ what: 'thread', c }, 5_000), t = s.data;
   const [all, setAll] = useState(false), [bad, setBad] = useState(''), [busy, setBusy] = useState(''), [link, setLink] = useState(false);
   const act: Act = async (name, body) => {
     setBad(''); setBusy(name);
@@ -74,9 +74,9 @@ function Thread({ c, back, moved, changed }: { c: string; back: (() => void) | n
         {shown.length ? shown.map((l, i) => <Line key={`${l.conv}${l.at}${i}`} l={l} who={t.name} subject={l.subject !== shown[i - 1]?.subject} />) : <P quiet>Nothing was written yet.</P>}</View>
       {t.ways.length ? <Reply t={t} act={act} /> : null}
       {bad ? <Note kind="bad">{bad}</Note> : null}
-      {t.ways.length || t.can_link ? <Pair>{[
-        t.waits ? <Button key="d" kind="quiet" title="No answer needed" busy={busy === 'done'} onPress={() => act('done', { action: 'do', do: 'done', c: t.c, at: newestShown(t.lines) })} /> : null,
-        <Button key="t" kind="quiet" title={t.mine ? 'Give back' : t.with ? `Take from ${t.with}` : 'Take it'} busy={busy === 'take'} onPress={() => act('take', { action: 'do', do: t.mine ? 'release' : 'take', c: t.c })} />]}</Pair> : null}
+      {t.can_take || t.can_done ? <Pair>{[
+        t.can_done && t.waits ? <Button key="d" kind="quiet" title="No answer needed" busy={busy === 'done'} onPress={() => act('done', { action: 'do', do: 'done', c: t.c, at: newestShown(t.lines) })} /> : null,
+        t.can_take ? <Button key="t" kind="quiet" title={t.mine ? 'Give back' : t.with ? `Take from ${t.with}` : 'Take it'} busy={busy === 'take'} onPress={() => act('take', { action: 'do', do: t.mine ? 'release' : 'take', c: t.c })} /> : null]}</Pair> : null}
       {t.can_link && !t.person ? <Button kind="quiet" title="Link to a customer" onPress={() => setLink(true)} /> : null}
       {t.can_link && joined.length ? <Fold title="Linked conversations">{joined.map((p) => <View key={p.conv} style={{ gap: space.xs }}><P>{`${word(p.channel)}, ${at(p.at)}`}</P>
         <Button kind="quiet" small title="Not theirs" busy={busy === p.conv} onPress={() => act(p.conv, { action: 'do', do: 'unlink', conv: p.conv, c: p.conv })} /></View>)}</Fold> : null}
