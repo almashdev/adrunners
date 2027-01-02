@@ -17,7 +17,7 @@ const LABEL: Record<string, string> = { admin: 'Admin', sales: 'Sales', ops: 'Op
 /** The staff portals (Admin, Sales, Operations, Finance). */
 export const staffPortals = (): AppPortal[] => Object.entries(MAIN).map(([role, tabs]) => ({
   id: `staff-${role}`, label: LABEL[role]!, role, icon: 'briefcase',
-  tabs: [...tabs.map(([id, label, path]) => ({ id, label, icon: pathIcon(path) ?? undefined, render: () => <RouteView path={path} /> })), { id: 'more', label: 'More', icon: 'menu', render: () => <StaffMore /> }]
+  tabs: [...tabs.map(([id, label, path]) => ({ id, label, path, icon: pathIcon(path) ?? undefined, render: () => <RouteView path={path} /> })), { id: 'more', label: 'More', icon: 'menu', render: () => <StaffMore /> }]
 }));
 /** Staff roles the phone is signed in as, read from the staff token (empty when not signed in or the token ended). */
 export const staffRoles = async (): Promise<string[]> => { const r = await staffRole().catch(() => null); return r ? [r] : []; };

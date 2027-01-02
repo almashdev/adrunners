@@ -55,6 +55,7 @@ export function ViewScreen({ path, views, go: goOut, custom }: { path: string; v
   useBack(load);
   useEffect(() => { if (!doc?.live || !front) return; const t = setInterval(load, Math.max(5, doc.live) * 1000); return () => clearInterval(t); }, [doc?.live, front, load]);
 
+  const toTop = () => list.current?.scrollToOffset({ offset: 0, animated: true });
   const run: Run = async (a, values = {}) => {
     if (!(await confirmAct(a))) return { ok: false };
     setBusy(true); setMsg(null);
@@ -62,9 +63,10 @@ export function ViewScreen({ path, views, go: goOut, custom }: { path: string; v
     const r: Answer<ActResult> = hasFile(body) ? { ok: false, code: 'refused', error: 'This version of the app cannot send that file. Update the app.' } : await views.post<ActResult>(`/v${p}${query({ ...Object.fromEntries(qs.current), act: a.act })}`, body);
     const filed = r.ok && r.data.file ? await saveAndShare(r.data.file) : null;
     setBusy(false);
-    if (!r.ok) { setMsg({ ok: false, text: r.error }); return { ok: false, message: r.error }; }
-    if (filed && !filed.ok) { const text = filed.message ?? 'That did not work. Try again.'; setMsg({ ok: false, text }); return { ok: false, message: text }; }
-    if (r.data.message) setMsg({ ok: true, text: r.data.message });
+    if (!r.ok) { toTop(); setMsg({ ok: false, text: r.error }); return { ok: false, message: r.error }; }
+    if (filed && !filed.ok) { const text = filed.message ?? 'That did not work. Try again.'; toTop(); setMsg({ ok: false, text }); return { ok: false, message: text }; }
+    // the answer stands at the top of the page: a press low on it must not leave it out of sight (REQ-149)
+    if (r.data.message) { setMsg({ ok: true, text: r.data.message }); toTop(); }
     if (r.data.to) go(r.data.to); else if (r.data.reload !== false) await load();
     return { ok: true, message: r.data.message };
   };

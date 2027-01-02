@@ -14,10 +14,10 @@ import { partnerPortals } from './screens/partner/portal';
 export function buildPortals(signedOut: () => void, signedInAs: { advertiser: boolean }): AppPortal[] {
   return [
     { id: 'site', label: BRAND.name, role: 'public', icon: 'globe', tabs: [
-      { id: 'home', label: 'Home', icon: 'house', render: () => <RouteView path="/" /> },
-      { id: 'advertise', label: 'Advertise', icon: 'megaphone', render: () => <RouteView path="/advertise" /> },
-      { id: 'pricing', label: 'Pricing', icon: 'tag', render: () => <RouteView path="/pricing" /> },
-      { id: 'request', label: 'Request', icon: 'send', render: () => <RouteView path="/request" /> },
+      { id: 'home', path: '/', label: 'Home', icon: 'house', render: () => <RouteView path="/" /> },
+      { id: 'advertise', path: '/advertise', label: 'Advertise', icon: 'megaphone', render: () => <RouteView path="/advertise" /> },
+      { id: 'pricing', path: '/pricing', label: 'Pricing', icon: 'tag', render: () => <RouteView path="/pricing" /> },
+      { id: 'request', path: '/request', label: 'Request', icon: 'send', render: () => <RouteView path="/request" /> },
       { id: 'menu', label: 'Menu', icon: 'menu', render: () => <RouteView path={signedInAs.advertiser ? '/__menu?in=1' : '/__menu'} /> }
     ] },
     { id: 'advertiser', label: 'My slots', role: 'advertiser', icon: 'calendar-days', tabs: [

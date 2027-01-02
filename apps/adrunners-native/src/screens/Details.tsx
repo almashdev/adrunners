@@ -4,7 +4,7 @@ import { go } from '../nav';
 import { longDate, money, type Check, type Rewards } from '../api';
 import { api } from '../session';
 import { useBack } from '../Offline';
-import { Badge, Button, Card, Columns, Empty, Failed, Field, H3, Header, Note, P, Screen, Skeleton, success } from '../ui';
+import { InSight, Badge, Button, Card, Columns, Empty, Failed, Field, H3, Header, Note, P, Screen, Skeleton, success } from '../ui';
 
 /** Details to fix (a blocking one stays until fixed, a warning can wait 30 days) and the rewards: the birthday credit, used with one button. */
 export function Details({ back }: { back: () => void }) {
@@ -31,7 +31,7 @@ export function Details({ back }: { back: () => void }) {
     <Screen onRefresh={load}>
       <View style={{ alignItems: 'flex-start' }}><Button kind="ghost" small icon="chevron-left" title="Back" onPress={back} /></View>
       <Header title="Details and rewards" lead="What we still need from you, and what you have earned." />
-      {msg ? <Note kind={msg.kind}>{msg.text}</Note> : null}
+      {msg ? <InSight key={msg.text}><Note kind={msg.kind}>{msg.text}</Note></InSight> : null}
       {checks === null ? (err ? <Failed text={err} onRetry={load} /> : <Skeleton cards={2} />) : (
         <Columns>
           {checks.length === 0 ? <Card><Empty icon="circle-check" title="Nothing to fix" body="We have the details we need." /></Card> : checks.map((k) => (
