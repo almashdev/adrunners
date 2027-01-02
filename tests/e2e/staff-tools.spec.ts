@@ -34,7 +34,7 @@ test('calls: each role opens a script on the ringing call, and all but Finance s
     const call = unique('tool'), phone = `+1555019700${n}`, note = `Asked about ${call}`;
     sql(`select app.phone_event('{"type":"call","id":"${call}","phone":"${phone}","direction":"in"}')`);
     await as(page, role);
-    const card = page.getByTestId('caller-popup').getByRole('region').filter({ hasText: phone });
+    const card = page.getByTestId('caller-popup').getByRole('region').filter({ hasText: role === 'admin' || role === 'sales' ? phone : `Ends in ${phone.slice(-4)}` }); // 0216: Operations and Finance read the last digits
     await expect(card).toContainText('New caller', { timeout: 15_000 });
     await expect(card).toContainText(new RegExp(`Say: .*${role}`, 'i'));
     await card.getByRole('button', { name: 'Price questions' }).click();
