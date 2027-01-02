@@ -7,6 +7,7 @@ import { ownAddress } from '@/lib/site-types';
 import { siteData } from '../site';
 import { BUSINESS, investorDeps, investorFeedItems } from '../investor';
 import { saveDistributorBank } from '../distributor-bank';
+import { myDocumentFile, takeDocument } from '../distributor-documents';
 import { rpc } from '../db';
 import { printJob, printJobAct } from '../print-job';
 import { readJson } from '../request';
@@ -52,6 +53,11 @@ export const partnerModule: MobileModule = async (ctx) => {
     const r = await takeRoutePhoto(held, ctx.url.searchParams.get('route') ?? '', ctx.url.searchParams.get('id') ?? '', ctx.req);
     return r.ok ? ctx.ok({}) : ctx.fail(r.message, r.status === 429 ? 'rate' : r.status === 404 ? 'not_found' : 'refused', r.status);
   }
+  if (key === 'POST /partner/distributor/document') {
+    const r = await takeDocument(held, ctx.url.searchParams, ctx.req);
+    return r.ok ? ctx.ok({}) : ctx.fail(r.message, r.status === 429 ? 'rate' : r.status === 404 ? 'not_found' : 'refused', r.status);
+  }
+  if (key === 'GET /partner/distributor/document/:id/file') return myDocumentFile(held, ctx.id ?? '');
   if (key === 'GET /partner/routes/photo/:id/file') return myRouteFile(held, 'photo', ctx.id ?? '', ctx.url.searchParams.has('s'));
   if (key === 'GET /partner/routes/:id/map') return myRouteFile(held, 'map', ctx.id ?? '');
   const body = ctx.route.method === 'POST' ? await readJson(ctx.req) : null;

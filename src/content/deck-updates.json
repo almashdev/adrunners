@@ -1,5 +1,18 @@
 [
   {
+    "id": "r70-supply",
+    "title": "January 2, 2027: documents, outreach and a call first",
+    "date": "2027-01-02",
+    "summary": "Distributors send their documents from their own page, and new distributors are found from one list.",
+    "points": [
+      "A distributor sends insurance, a work permit form or a signed form from the private page or the app. Operations approve it or send it back with the reason.",
+      "A document close to its end reminds the distributor, then Operations.",
+      "Outreach: one list of people, delivery companies and business partners, with the place each address is published. An Admin approves the words. Sending is off until an Admin switches it on.",
+      "Sales call a lead who left a phone number before the first email or quote. The page shows the missing step.",
+      "Change records: docs/changes/0191_call_first.md, docs/changes/0192_distributor_documents.md, docs/changes/0193_recruit_outreach.md."
+    ]
+  },
+  {
     "id": "r69-small-gaps",
     "title": "January 1, 2027: a problem gets an answer",
     "date": "2027-01-01",

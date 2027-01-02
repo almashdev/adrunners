@@ -18,6 +18,8 @@ export const PARTNER_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/partner/referral', auth: 'public', perMinute: 60, what: 'Referral partner page' },
   { method: 'POST', path: '/partner/distributor', auth: 'public', perMinute: 60, what: 'Distributor statement and bank account on file' },
   { method: 'POST', path: '/partner/distributor/bank', auth: 'public', perMinute: 10, what: 'Distributor saves a bank account for payouts' },
+  { method: 'POST', path: '/partner/distributor/document', auth: 'public', perMinute: 10, what: 'A distributor sends one document (?kind=&ends_on=; the link is in the x-partner-link header, read before the body)' },
+  { method: 'GET', path: '/partner/distributor/document/:id/file', auth: 'public', perMinute: 60, what: 'One document this distributor sent' },
   { method: 'POST', path: '/partner/routes', auth: 'public', perMinute: 60, what: 'Distributor routes: today, coming and being checked' },
   { method: 'POST', path: '/partner/routes/do', auth: 'public', perMinute: 60, what: 'One step on a route: accept, decline, start, a problem, a photo taken off, finish' },
   { method: 'POST', path: '/partner/routes/photo', auth: 'public', perMinute: 60, what: 'One route photo (?route=&id=; the link is in the x-partner-link header, read before the body)' },

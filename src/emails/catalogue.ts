@@ -796,6 +796,32 @@ export const CATALOGUE = {
     build: (v) => ({ subject: 'New terms for AdRunners distributors', preheader: v.starts_on ? `They start on ${v.starts_on}.` : 'Please read what changes.', heading: 'Our terms for distributors change',
       blocks: [{ p: req(v, 'summary') }, rows([['They start on', v.starts_on]]), { note: 'Do you not agree, or is something unclear? Reply to this email before that day, and a person talks it through with you.' }] })
   },
+  distributor_document_approved: {
+    trigger: 'Operations or an Admin approve a document of a distributor', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', title: 'Insurance', due_on: 'January 20, 2028', url: 'https://adrunners.ca/my-statement/sample#documents' },
+    build: (v) => ({ subject: `Approved: your document ${req(v, 'title')}`, preheader: v.due_on ? `It is good until ${v.due_on}.` : 'Nothing more to do.', heading: 'Your document is approved',
+      blocks: [{ p: `Thank you, ${first(v)}. We checked your document and it is in order.` }, rows([['Document', v.title], ['Good until', v.due_on]]), ...(v.due_on ? [{ p: 'We write to you before that day, so you can send the new one in time.' }] : []), { button: { label: 'See your documents', url: req(v, 'url') } }] })
+  },
+  distributor_document_returned: {
+    trigger: 'Operations or an Admin send a document of a distributor back with the reason', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', title: 'Insurance', reason: 'The end date is cut off. Please take the picture again.', url: 'https://adrunners.ca/my-statement/sample#documents' },
+    build: (v) => ({ subject: `One more thing on your document ${req(v, 'title')}`, preheader: 'Send it again from your page.', heading: 'Your document needs one more thing',
+      blocks: [{ p: `Hi ${first(v)}, we looked at your document ${req(v, 'title')}. Before we can approve it:` }, { p: req(v, 'reason') }, { button: { label: 'Send it again', url: req(v, 'url') } }, { note: 'The link is yours alone. Something not clear? Reply to this email.' }] })
+  },
+  distributor_document_ending: {
+    trigger: 'A document of a distributor is close to its end date (once for each document)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', title: 'Insurance', due_on: 'January 20, 2027', url: 'https://adrunners.ca/my-statement/sample#documents' },
+    build: (v) => ({ subject: v.what === 'ended' ? `Your document ${req(v, 'title')} has ended` : `Your document ${req(v, 'title')} ends on ${req(v, 'due_on')}`, preheader: 'Send the new one from your page. It takes about 2 minutes.', heading: v.what === 'ended' ? 'Time for a new document' : 'A document ends soon',
+      blocks: [{ p: `Hi ${first(v)}, please send us the new one as soon as you have it.` }, rows([['Document', v.title], [v.what === 'ended' ? 'Ended on' : 'Ends on', v.due_on]]), { button: { label: 'Send the new one', url: req(v, 'url') } }, { note: 'A photo or a PDF is fine. The link is yours alone.' }] })
+  },
+  recruit_outreach: {
+    trigger: 'A message an Admin approved for somebody who could deliver for us or send businesses our way, and one short reminder (setting recruit_mail_on)', to: 'partner', category: 'marketing',
+    why: 'You get this because your address is published for business contact. We write once, with one reminder at most. One click below stops it.',
+    sample: { subject: 'Paid delivery routes near you', message: 'Hello Sam Sample,\n\nWe are AdRunners. We deliver door hangers and flyers for local businesses in Oakville, and we look for people to walk our routes.\n\nYou see the map, the doors and the days first, and you accept only the routes you want.', kind: 'person', step: '1', url: 'https://adrunners.ca/deliver' },
+    build: (v) => ({ subject: v.step === '2' ? `A short reminder: ${req(v, 'subject')}` : req(v, 'subject'), preheader: v.step === '2' ? 'Our only reminder.' : 'A short note from AdRunners.', heading: req(v, 'subject'),
+      blocks: [...(v.step === '2' ? [{ p: 'We wrote to you last week. This is our only reminder, and here is the note again.' }] : []), ...req(v, 'message').split(/\n{2,}/).map((x) => x.trim()).filter(Boolean).map((p) => ({ p })),
+        { button: { label: v.kind === 'partner' ? 'See how it works' : 'See the work and the pay', url: req(v, 'url') } }, { note: 'Reply to this email with a question, or with "stop" and we do not write again.' }] })
+  },
   distributor_data_check: {
     trigger: 'Staff send a distributor the details to fix on their record (data checks, once a day at most)', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', items: 'No phone number for this distributor.\nPaid by e-Transfer, but no e-Transfer email is saved.' },

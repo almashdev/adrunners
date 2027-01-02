@@ -43,6 +43,11 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   lead_deliver: { call: 'ops_do', fields: ['id', 'what', 'reason'] },
   lead_take: { call: 'staff_do', fields: ['id'] },
   lead_email_add: { call: 'staff_do', fields: ['id', 'email'] },
+  distributor_doc_act: { call: 'ops_do', fields: ['id', 'what', 'ends_on', 'reason'] },
+  distributor_doc_kind_save: { call: 'ops_do', fields: ['id', 'name', 'hint', 'needs_end', 'active'] },
+  outreach_add: { call: 'ops_do', fields: ['kind', 'source', 'published', 'list', 'note'] },
+  outreach_act: { call: 'ops_do', fields: ['id', 'what', 'kind', 'subject', 'body', 'note'] },
+  lead_no_call: { call: 'staff_do', fields: ['id', 'on'] },
   lead_outcome: { call: 'staff_do', fields: ['id', 'result', 'again', 'lost_why', 'note'] },
   lead_request: { call: 'staff_do', fields: ['id', 'area'] },
   todo_close: { call: 'staff_do', fields: ['id'] },
@@ -198,6 +203,7 @@ export async function runAct(staff: ActStaff, name: string, form: Fields): Promi
     // a partner or distributor email the write asked for (0055, 0056); the write stands even when queueing fails
     if (out && typeof out === 'object' && 'mail' in out && !(await sendMail(out.mail))) return { ok: true, message: 'Saved. The email did not queue: send a new link from this page.' };
     if (out && typeof out === 'object' && (out as { quiet?: unknown }).quiet === true) return { ok: true, message: 'Saved. No email went out. You can send it later from Quote and payment.' };
+    if (out && typeof out === 'object' && typeof (out as { message?: unknown }).message === 'string') return { ok: true, message: (out as { message: string }).message };
     const told = out && typeof out === 'object' && 'told' in out ? Number((out as { told: unknown }).told) : 0;
     return { ok: true, message: told > 0 ? `Saved. ${told === 1 ? '1 advertiser is' : `${told} advertisers are`} told by email.` : 'Saved.' };
   } catch (e) {
