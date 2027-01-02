@@ -69,6 +69,10 @@ describe('the email of an answer', () => {
     expect(b.text).toMatch(/Hi Jo,[\s\S]*One\.[\s\S]*Two\./);
     const l = build({ name: null, number: null, message: 'Yes, we do.', path: '/request' });
     expect(l.subject).toBe('A reply from AdRunners');
+    expect(l.text).toContain('Send a slot request');
+    // somebody who wants to deliver for us buys nothing
+    const d = build({ name: null, number: null, message: 'Yes, we do.', path: '/deliver' });
+    expect(d.text).toContain('See delivering for us'); expect(d.html).toContain('https://adrunners.ca/deliver'); expect(d.text + d.html).not.toContain('slot request');
     expect(l.html).toContain('https://adrunners.ca/request');
     expect(l.text).toContain('Hi there,');
   });

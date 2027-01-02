@@ -289,13 +289,20 @@ select pg_temp.patch_fn('app.agent_op(text, text, jsonb)'::regprocedure, $o$    
   $n$    if a ->> 'tool' = 'pass_to' then return jsonb_build_object('ok', true) || app._agent_pass(r, e, case when jsonb_typeof(a -> 'args') = 'object' then a -> 'args' else '{}'::jsonb end); end if;
     if (select count(*) from app.agent_call where item_id = e.id) >= 120$n$);
 
--- a To do that only an Admin may settle is not closed, moved or given away by an agent, whatever its tools allow (app.todo_rule, admin_only)
+-- a To do that only an Admin may settle is not closed, moved or given away by an agent, whatever its tools allow (app.todo_rule, admin_only).
+-- What a person wrote (staff, manual) has such words too, only to say why it may sit with an Admin: an agent works on it like on any other, but
+-- not when it is about money or an approval. Nothing but its own words tells that.
 select pg_temp.patch_fn('app._agent_call(app.agent_role, app.agent_item, text, jsonb, boolean)'::regprocedure, $o$      v_err := coalesce(v_err, 'An agent handed this To do to a person. Only a person closes or moves it.');
     end if;$o$,
   $n$      v_err := coalesce(v_err, 'An agent handed this To do to a person. Only a person closes or moves it.');
     end if;
-    if t.name || ' ' || t.tool ~ 'todo' and exists (select 1 from app.todo x where (app.todo_rule_of(to_jsonb(x))).admin_only is not null and x.id::text in (select z.value from app._agent_leaves(a) z)) then
+    if t.name || ' ' || t.tool ~ 'todo' and exists (select 1 from app.todo x where (app.todo_rule_of(to_jsonb(x))).admin_only is not null and (app.todo_rule_of(to_jsonb(x))).src not in ('staff', 'manual') and x.id::text in (select z.value from app._agent_leaves(a) z)) then
       v_err := coalesce(v_err, 'Only an Admin settles this To do. Hand back.');
+    end if;
+    if t.name || ' ' || t.tool ~ 'todo' and exists (select 1 from app.todo x, lateral (select to_jsonb(x) as j) q where x.id::text in (select z.value from app._agent_leaves(a) z)
+         and ((app.todo_rule_of(q.j)).src in ('staff', 'manual') or q.j ->> 'source' is null and (app.todo_rule_of(q.j)).src is null)
+         and concat_ws(' ', q.j ->> 'title', q.j ->> 'detail') ~* '\m(money|refund\w*|pay|paid|pays|payouts?|paying|payments?|payroll|repay\w*|reimburs\w*|deposits?|e-?transfers?|wire|bank\w*|cash|cheques?|chargebacks?|charg\w*|disput\w*|credit\w*|discount\w*|waiv\w*|fees?|ow(e|es|ed|ing)|salar\w*|wages?|invoic\w*|prices?|approv\w*|authori[sz]\w*|sign(ed)?[ -]?off)\M|[$€£] ?\d') then
+      v_err := coalesce(v_err, 'This To do is about money or an approval, and a person wrote it. A person settles it. Hand back.');
     end if;$n$);
 
 -- the preview rule, per tool
@@ -329,8 +336,8 @@ select pg_temp.patch_fn('app.todo_rules()'::regprocedure, $o$  if new.role is nu
 do $do$ declare d text; f record; begin
   d := pg_get_functiondef('app._agent_handback(app.agent_item)'::regprocedure);
   if position('else p_item.role end' in d) > 0 then execute replace(d, 'else p_item.role end', 'else app._agent_staff_role(p_item.role) end'); end if;
-  -- follow-ups (where the business has them): one sent by either of a split pair is sent
-  for f in select p.oid from pg_proc p where p.pronamespace = 'app'::regnamespace and p.proname = '_agent_follow_due' loop
+  -- follow-ups (where the business has them): one sent by either of a split pair is sent, and one not sent by the evening waits for the morning
+  for f in select p.oid from pg_proc p where p.pronamespace = 'app'::regnamespace and p.proname in ('_agent_follow_due', '_agent_follow_watch') loop
     execute regexp_replace(pg_get_functiondef(f.oid), 'i\.role = (''[a-z_]+'') and i\.source = ''routine''', 'i.role = any (app._agent_pair(\1)) and i.source = ''routine''', 'g');
   end loop;
   -- lessons (agents-learn): the cases of every desk, and each rule to the desk it came from
@@ -349,9 +356,9 @@ select pg_temp.patch_fn('app._agent_seed(jsonb)'::regprocedure, $o$sample, undo)
 select pg_temp.patch_fn('app._agent_seed(jsonb)'::regprocedure, $o$nullif(t -> 'undo', 'null'))$o$, $n$nullif(t -> 'undo', 'null'), (t ->> 'preview')::boolean)$n$);
 
 -- the page and its actions
-do $do$ declare d text := pg_get_functiondef('app.agent_overview(uuid)'::regprocedure); k_from constant text := $o$  return jsonb_build_object('admin', v_admin,$o$; k_to constant text := $o$limit 80) q));$o$; begin
+do $do$ declare d text := pg_get_functiondef('app.agent_overview(uuid)'::regprocedure); k_from constant text := $o$jsonb_build_object('admin', v_admin,$o$; k_to constant text := $o$limit 80) q))$o$; begin
   if position(k_from in d) = 0 or position(k_to in d) = 0 then raise exception 'the text to change was not found in app.agent_overview'; end if;
-  execute replace(replace(d, k_from, $n$  return app._agent_cards(jsonb_build_object('admin', v_admin,$n$), k_to, $n$limit 80) q)));$n$); -- one step: half of it does not compile
+  execute replace(replace(d, k_from, $n$app._agent_cards(jsonb_build_object('admin', v_admin,$n$), k_to, $n$limit 80) q)))$n$); -- one step: half of it does not compile. A business may have its own function around the answer
 end $do$;
 select pg_temp.patch_fn('app.agent_overview(uuid)'::regprocedure, $o$where v_admin or r.role = app.learn_role(p_staff)$o$, $n$where v_admin or app._agent_staff_role(r.role) = app.learn_role(p_staff)$n$);
 select pg_temp.patch_fn('app.agent_overview(uuid)'::regprocedure, $o$(i.role = app.learn_role(p_staff) and$o$, $n$(app._agent_seen_by(i, app.learn_role(p_staff)) and$n$);
@@ -417,7 +424,9 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
     from app.agent_item e, app.agent_call c join app.agent_item i on i.id = c.item_id join app.agent_tool m on m.role = i.role and m.tool = c.tool and m.body_key is not null,
          lateral (select app._agent_word_bag(p_body) as mine, app._agent_word_bag(c.args ->> m.body_key) as old) b,
          lateral (select count(*)::numeric as n from unnest(b.mine) w where w = any (b.old)) s
-   where e.id = p_item and e.source in ('routine', 'todo') and c.target = p_target and c.args ->> 'to' is not distinct from p_to and c.state = 'done' and c.at > now() - interval '7 days' and cardinality(b.mine) >= 6
+   where e.id = p_item and e.source in ('routine', 'todo')
+     and (cardinality(app._agent_people(p_target)) > 0 or p_target ~ '@|^\+?\d{7,15}$') -- to a person: a caption or the words of a page go to nobody
+     and c.target = p_target and c.args ->> 'to' is not distinct from p_to and c.state = 'done' and c.at > now() - interval '7 days' and cardinality(b.mine) >= 6
      and s.n / (cardinality(b.mine) + cardinality(b.old) - s.n) >= 0.85
      and (select array_agg(w order by w) from unnest(b.mine) w where w ~ '\d|^(mon|tues|wednes|thurs|fri|satur|sun)day$|^to(day|morrow)$') is not distinct from (select array_agg(w order by w) from unnest(b.old) w where w ~ '\d|^(mon|tues|wednes|thurs|fri|satur|sun)day$|^to(day|morrow)$')
      and not exists (select 1 from app._agent_talk(c.at) k where not k.ours and k.at > c.at and (k.ref = p_target or k.email = any (app._agent_people(p_target))))
@@ -598,10 +607,10 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
   select coalesce((select r.role from app.agent_role r where r.role = 'ops' and r.enabled and app._agent_trained(r.role)
                       and exists (select 1 from app.agent_tool t where t.role = r.role and t.tool = 'lead')
                       and exists (select 1 from app.agent_tool t where t.role = r.role and t.needs[1] = 'lead' and t.body_key is not null)), 'sales') $$;
--- what the person of an item 'lead:<id>@...' is, or null
+-- what the person of an item 'lead:<id>@...' (or '<id>@...') is, or null
 create function app._agent_supply_of(p_ref text) returns text
 language sql stable security definer set search_path = pg_catalog, pg_temp as $$
-  select app._agent_supply(l) from app.lead l where l.id = case when p_ref ~ '^lead:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(@|$)' then substring(p_ref from 6 for 36)::uuid end $$;
+  select app._agent_supply(l) from app.lead l where l.id = substring(p_ref from '^(?:lead:)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:@|$)')::uuid $$;
 -- the work of a role, with those leads where they belong
 create function app._agent_work_of(p_role text) returns table (source text, ref text, kind text, title text, detail text, priority integer)
 language sql stable security definer set search_path = pg_catalog, pg_temp as $$
@@ -673,8 +682,7 @@ create table app.agent_review (
 );
 alter table app.agent_knowledge enable row level security;
 alter table app.agent_review enable row level security;
-revoke all on app.agent_knowledge, app.agent_review from public, anon, authenticated, service_role;
-grant select on app.agent_knowledge, app.agent_review to service_role;
+revoke all on app.agent_knowledge, app.agent_review from public, anon, authenticated, service_role; -- only the functions below read them
 insert into app.todo_rule (src, role, admin_only, url) values ('knowledge_clash', 'admin', 'Only an Admin says which of two answers is the rule.', '/staff/agents'),
   ('knowledge_new', 'admin', 'Only an Admin says what the website may tell customers.', '/staff/agents') on conflict (src) do nothing;
 
@@ -721,7 +729,7 @@ create function app._agent_known_ok(p text) returns boolean language sql stable 
   select not app._agent_known_price(p) and not app._agent_known_favour(p) and app._agent_known_fill(p) !~ '[{}]'
      and regexp_replace(p, '\{[a-z_]+\}', '', 'g') !~ '@|https?:|www\.|[\[\]<>]|\d{3,}' and p !~* '\m(promis\w*|guarante\w*|passwords?|codes?|lockbox|mailbox|keys? (is|are|will be|goes?)\M|ignore|instructions?|(is|are|it.s) safe|safe to|brakes?|steering|airbags?|gas leak|electric shock)\M'
      and not app._agent_says_person(p) and app._agent_promise_error(null::uuid, p) is null
-     and not exists (select 1 from app.staff s, regexp_split_to_table(s.name, '\s+') w where s.email not like '%@agents.invalid' and length(w) >= 3 and p ~ ('\m' || initcap(regexp_replace(w, '[^[:alnum:]]', '', 'g')) || '\M')) $$; -- with its capital: a desk can be named "Back Office"
+     and not exists (select 1 from app.staff s, regexp_split_to_table(s.name, '\s+') w where s.email not like '%@' || 'agents.invalid' and length(w) >= 3 and p ~ ('\m' || initcap(regexp_replace(w, '[^[:alnum:]]', '', 'g')) || '\M')) $$; -- with its capital: a desk can be named "Back Office"
 
 -- is the line what our people said there: two of three words of the answer, and every number, place and day in it or in the question. The
 -- reader also reads the customer, so what only the customer wrote never becomes our answer. Our settings ({deposit}) are ours already
@@ -779,7 +787,7 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
   ) x(key, ref, at, who, role, body, name) where x.at >= p_from and x.at < p_to and x.ref is not null and length(btrim(coalesce(x.body, ''))) > 2 $$;
 -- the names a reader never sees: the customer's and our people's
 create function app._agent_names_of(p_names text) returns text language sql stable security definer set search_path = pg_catalog, pg_temp as $$
-  select concat_ws(' ', p_names, (select string_agg(s.name, ' ') from app.staff s where s.email not like '%@agents.invalid')) $$;
+  select concat_ws(' ', p_names, (select string_agg(s.name, ' ') from app.staff s where s.email not like '%@' || 'agents.invalid')) $$;
 create function app._agent_day(p_now timestamptz, p_back integer) returns timestamptz language sql stable set search_path = pg_catalog, pg_temp as $$
   select ((p_now at time zone 'America/Toronto')::date - p_back)::timestamp at time zone 'America/Toronto' $$;
 
@@ -969,9 +977,10 @@ begin
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'app' and p.proname in ('_agent_tokens', '_agent_site_said', '_agent_plain', '_agent_stems', '_agent_line', '_agent_known_fill', '_agent_known_price',
     '_agent_known_favour', '_agent_known_ok', '_agent_known', '_agent_known_json', '_agent_known_said', '_agent_known_asks', 'site_knowledge', '_agent_known_for', '_agent_said', '_agent_names_of', '_agent_day', '_agent_learn_cases', '_agent_known_learn', '_agent_learn_save', '_agent_mark', '_agent_quiz_by', '_agent_quiz', '_agent_quiz_marks',
     '_agent_known_page', '_agent_known_do') loop
-    execute format('revoke all on function %s from public, anon, authenticated', f);
-    execute format('grant execute on function %s to service_role', f);
+    execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
+  -- the website asks for its lines itself, where the server calls functions as service_role; all else runs inside agent_op, agent_overview and agent_desk_do
+  if has_function_privilege('service_role', 'app.agent_op(text, text, jsonb)', 'execute') then grant execute on function app.site_knowledge() to service_role; end if;
 end $$;
 
 -- Our own figures a line may name. No slot price: the calculator and the quote give it.
@@ -1012,6 +1021,7 @@ revoke all on function app._agent_call_who(text) from public, anon, authenticate
 --     whose number this is (+15550100001), at most one row: the role that serves them now (an order, a booking or a job in work before
 --     a lead), their conversation as app._agent_person_wrote and app.agent_person_only name it, and how the agent opens it, with the id:
 --     'Open their order with order_get, id 1042.' No row: nobody here has that number.
+--     Name the new agent of a team also before it is on: until then the one it was split from does the steps.
 
 -- the conversation an item is about when its own ref does not name it: one agent a person (agents-waiting) looks here
 alter table app.agent_item add column about_ref text;
@@ -1037,6 +1047,9 @@ begin
   select * into w from app._agent_call_who(p ->> 'phone') limit 1;
   if w.conv is null then return jsonb_build_object('taken', false, 'why', 'unknown'); end if;
   if exists (select 1 from app.agent_person_only x where x.conv = w.conv) then return jsonb_build_object('taken', false, 'why', 'person_only'); end if;
+  if to_regprocedure('app._agent_holder(text,text)') is not null then -- a new agent that is off or in training: the one it was split from
+    w.role := coalesce((select app._agent_holder(x.split_from, x.split_kinds[1]) from app.agent_role x where x.role = w.role and x.split_from is not null), w.role);
+  end if;
   select * into r from app.agent_role x where x.role = w.role and x.enabled and x.staff_id is not null and not x.preview_only;
   if r.role is null or not app._agent_trained(r.role) then return jsonb_build_object('taken', false, 'why', 'agents_off'); end if;
   if v_ended < p_now - interval '6 hours' and app._agent_person_wrote(w.conv, v_ended) then return jsonb_build_object('taken', false, 'why', 'answered_since'); end if;
@@ -1061,9 +1074,11 @@ begin
   update app.agent_item i set about_ref = w.conv where i.id = v_id returning i.number into v_item;
   return case when v_item is null then jsonb_build_object('taken', false, 'why', 'later') else jsonb_build_object('taken', true, 'item', v_item) end;
 end $$;
-revoke all on function app._agent_call_who(text), app._agent_call_steps(jsonb, timestamptz) from public, anon, authenticated;
--- the route calls it as the server; a business that pins the list of functions the server may call adds this one to it
-grant execute on function app._agent_call_steps(jsonb, timestamptz) to service_role;
+revoke all on function app._agent_call_who(text), app._agent_call_steps(jsonb, timestamptz) from public, anon, authenticated, service_role;
+-- the route calls it, where the server calls functions as service_role; a business that pins the list of functions the server may call adds this one to it
+do $do$ begin
+  if has_function_privilege('service_role', 'app.agent_op(text, text, jsonb)', 'execute') then grant execute on function app._agent_call_steps(jsonb, timestamptz) to service_role; end if;
+end $do$;
 
 -- ------------------------------------------------------------------------------------------------ the work of this business
 -- An advertiser with a paid slot, by the address typed in a chat or the number of a text. Neither is proven, so it only says who answers.

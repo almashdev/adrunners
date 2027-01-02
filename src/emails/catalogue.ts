@@ -62,7 +62,7 @@ export const CATALOGUE = {
     sample: { name: 'Sam Sample', number: 'AR-10001', message: 'Your slot is booked and we still need your artwork.\n\nA PNG, JPEG or PDF works.', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: v.number ? `About your request ${v.number}` : 'A reply from AdRunners', preheader: v.number ? `A message about your AdRunners request ${v.number}.` : 'We answered the message you sent us.', heading: v.number ? 'About your request' : 'We answered your message',
       blocks: [{ p: `Hi ${first(v)},` }, ...req(v, 'message').split(/\n\s*\n/).map((p) => ({ p: p.trim() })).filter((b) => b.p),
-        { button: { label: v.number ? 'See your request' : 'Send a slot request', url: req(v, 'url') } }, { note: 'Reply to this email if you have a question. It reaches our team.' }] })
+        { button: { label: v.number ? 'See your request' : req(v, 'url').endsWith('/deliver') ? 'See delivering for us' : 'Send a slot request', url: req(v, 'url') } }, { note: 'Reply to this email if you have a question. It reaches our team.' }] })
   },
   advertiser_continue_request: {
     trigger: 'A slot request form was started with an email and left unfinished for 30 minutes (one reminder per address every 14 days)', to: 'advertiser', category: 'transactional',
