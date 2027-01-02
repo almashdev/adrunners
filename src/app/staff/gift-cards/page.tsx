@@ -30,7 +30,7 @@ export default async function GiftCardsStaff() {
         {v.rows.length === 0 ? <Empty>No gift cards yet.</Empty> : (
           <Records id="gifts" className="space-y-3">{v.rows.map((g) => (
             <li key={g.id} id={g.number} className="scroll-mt-20 rounded-xl border border-border bg-white p-5" data-testid="gift-row">
-              <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-display text-lg font-bold text-black">{g.number}</h2><Badge status={g.held ? 'paused' : g.status} word={g.held ? 'On hold' : undefined} /></div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-display text-lg font-bold text-black">{g.number}</h2><Badge status={g.held ? 'paused' : g.status} word={g.held ? 'On hold' : g.status === 'active' && !g.balance_cents ? 'Used up' : undefined} /></div>
               <p className="mt-1 break-words text-sm text-black"><b>{dollarsCents(g.balance_cents)}</b> left of {dollarsCents(g.amount_cents)}. From {g.buyer_name} ({g.buyer_email}){g.to_email || g.to_name ? `, for ${[g.to_name, g.to_email ? `(${g.to_email})` : null].filter(Boolean).join(' ')}` : ''}.</p>
               <p className="text-xs text-mid">Ordered {day(g.created_at)}. The code ends in {g.code_end}.{g.send_on ? ` Goes out ${day(g.send_on)}.` : ''}{g.close_reason ? ` Closed: ${g.close_reason}` : ''}</p>
               {g.etransfer?.status === 'waiting' && <p className="mt-2 text-sm text-black">They say an e-Transfer is on its way. Answer it on <Link href="/staff/reconciliation" className="text-brand-dark underline underline-offset-2">Reconciliation</Link>.</p>}

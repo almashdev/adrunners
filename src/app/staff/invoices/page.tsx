@@ -17,13 +17,14 @@ export default async function Invoices() {
   const staff = await requireStaff('/staff/invoices')
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')
   const v = await door<View>(staff, 'staff_read', 'invoices')
+  const now = new Date(), due = isoDay(now.setDate(now.getDate() + 14))
   return (
     <>
       <Live topics={['money']} />
       <Title sub={`Bill any person or company, with a private page to pay it. ${v.owed_cents ? `${dollarsCents(v.owed_cents)} is open.` : 'Nothing is open.'}`}>Invoices</Title>
       <div className="space-y-5">
         <details open={v.rows.length === 0} className="rounded-xl border border-border bg-white p-5"><summary className="min-h-[44px] cursor-pointer py-2 font-display text-lg font-bold text-black">New invoice</summary>
-          <div className="mt-3 max-w-3xl"><InvoiceForm people={v.people} rate={v.tax_rate_bp} due={isoDay(new Date(Date.now() + 14 * 86_400_000).toISOString())} /></div></details>
+          <div className="mt-3 max-w-3xl"><InvoiceForm people={v.people} rate={v.tax_rate_bp} due={due} /></div></details>
         {v.rows.length === 0 ? <Empty>No invoices yet.</Empty> : (
           <Panel title="Every invoice">
             <Table head={['Invoice', 'For', 'Total', 'Open', 'Due', 'Status']} label="Invoices">{v.rows.map((i) => (

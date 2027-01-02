@@ -35,7 +35,7 @@ export function InvoiceForm({ people, rate, due, draft }: { people: Person[]; ra
             <div className="col-span-2 sm:col-span-1"><label className={lbl} htmlFor={`iv_l${n}`}>What for</label><input id={`iv_l${n}`} required maxLength={200} value={l.label} onChange={(e) => set(n, 'label', e.target.value)} className={sinput} /></div>
             <div><label className={lbl} htmlFor={`iv_q${n}`}>How many</label><input id={`iv_q${n}`} required inputMode="decimal" maxLength={12} value={l.quantity} onChange={(e) => set(n, 'quantity', e.target.value)} className={sinput} /></div>
             <div><label className={lbl} htmlFor={`iv_u${n}`}>Price of one, $</label><input id={`iv_u${n}`} required inputMode="decimal" maxLength={12} value={l.unit} onChange={(e) => set(n, 'unit', e.target.value)} className={sinput} /></div>
-            {lines.length > 1 && <button type="button" onClick={() => setLines((a) => a.filter((_, i) => i !== n))} className={`${sbtn2} col-span-2 sm:col-span-1`} aria-label={`Take line ${n + 1} off`}>Take off</button>}
+            {lines.length > 1 && <button type="button" onClick={() => setLines((a) => a.filter((_, i) => i !== n))} className={`${sbtn2} col-span-2 sm:col-span-1`} aria-label={`Take off line ${n + 1}`}>Take off</button>}
           </div>))}
         {lines.length < 30 && <button type="button" onClick={() => setLines((a) => [...a, empty])} className={sbtn2}>Add a line</button>}
       </fieldset>

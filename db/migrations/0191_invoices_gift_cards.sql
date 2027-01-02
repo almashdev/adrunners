@@ -481,6 +481,14 @@ begin
   if v_sub <= 0 then raise exception 'The lines add up to nothing to pay. Check the prices.' using errcode = 'P0001'; end if;
   v_tax := round(v_sub * v_rate / 10000.0);
   if v_sub + v_tax > 10000000 then raise exception 'One invoice goes up to $100,000. Split it in two.' using errcode = 'P0001'; end if;
+  -- the button pressed twice: the same bill to the same address is made once
+  if nullif(p ->> 'id', '') is null then
+    perform pg_advisory_xact_lock(hashtextextended('invoice:' || v_email, 0));
+    select o.number into v_label from app.invoice o where o.id <> i.id and o.email = v_email and o.status <> 'void' and o.created_at > now() - interval '10 minutes'
+      and (select jsonb_agg(jsonb_build_array(l.label, l.quantity, l.unit_cents) order by l.position) from app.invoice_line l where l.invoice_id = o.id)
+        = (select jsonb_agg(jsonb_build_array(l.label, l.quantity, l.unit_cents) order by l.position) from app.invoice_line l where l.invoice_id = i.id) limit 1;
+    if v_label is not null then raise exception 'You made this invoice just now: %. Nothing was made twice.', v_label using errcode = 'P0001'; end if;
+  end if;
   update app.invoice set tax_rate_bp = v_rate, subtotal_cents = v_sub, tax_cents = v_tax, total_cents = v_sub + v_tax where id = i.id returning * into i;
   if p ->> 'send' in ('true', 'on') then return app.invoice_act(jsonb_build_object('id', i.id, 'what', 'send'), p_staff); end if;
   perform app.live_bump(array['money']);

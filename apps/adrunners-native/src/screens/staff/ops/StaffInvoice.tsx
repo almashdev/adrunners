@@ -45,7 +45,7 @@ export function StaffInvoice({ path, params }: RouteProps) {
             <Panel title="More">
               {i.status === 'open' ? <ActButton label="Send a reminder" name="invoice_act" p={{ id, what: 'remind' }} confirm={`${i.email ?? ''} gets ${dollarsCents(i.owed_cents)} and the due day by email. Once a day at most.`} onDone={reload} /> : null}
               {draft ? null : <ActButton label="Make a copy to change" name="invoice_act" p={{ id, what: 'copy' }} confirm="A sent invoice stays as it is. The copy is a new draft on top of the list." onDone={reload} />}
-              {i.status === 'void' ? null : i.paid_cents > 0 ? <P quiet>There is money on it. Refund it or take the payment back, then void it.</P> : <ActForm title={`Void ${i.number}`} action="invoice_act" extra={{ id, what: 'void' }} fields={[{ name: 'reason', label: draft ? 'Why' : 'Why (they read this)', required: true, max: 300, hint: 'It stays on the list and can not be paid.' }]} onDone={reload} />}
+              {i.status === 'void' ? null : i.paid_cents > 0 ? <P quiet>There is money on it. Refund it or take the payment back, then void it.</P> : <ActForm title={`Void ${i.number}`} action="invoice_act" extra={{ id, what: 'void' }} fields={[{ name: 'reason', label: draft ? 'Why' : 'Why (they read this)', required: true, max: 300, hint: 'It stays on the list and cannot be paid.' }]} onDone={reload} />}
             </Panel>
           </Columns>);
       }}

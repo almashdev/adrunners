@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-invoices-gift-cards', date: '2027-01-02', summary: 'Bill anyone with an invoice, and gift cards are ready to be turned on.',
+    items: [
+      'Finance and Admins: open Invoices to bill any person or company, a partner too. Write the lines, and they get an email with a page to pay it.',
+      'Finance and Admins: an invoice can be paid in parts, by card, e-Transfer, cheque or cash. A sent invoice stays as it is: copy it or void it.',
+      'Finance and Admins: Reconciliation now says Still owed to us, with the slots and the invoices together.',
+      'Finance and Admins: Gift cards lists each card that was sold, what is left on it and what we owe on all of them.',
+      'Admins: gift cards are off. Turn them on under Settings, Payments, when you want to sell them.'
+    ] },
   { release: 'p2027-01-01-small-gaps', date: '2027-01-01', summary: 'Read the quote email before it goes, and answer a problem an advertiser reports.',
     items: [
       'Sales, Operations and Admins: the quote says what is still missing. Press See the email first to read what the advertiser will get.',

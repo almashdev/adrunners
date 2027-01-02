@@ -3,6 +3,7 @@
 import { clientIp } from '@/lib/identity';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { addressKey } from '@almash/kit/security';
 import { payLinkFacts, payLinkTrouble, type FakePayments } from '@almash/kit/payments';
 import { env } from '@/lib/env';
@@ -106,7 +107,8 @@ export async function spendGiftCard(_p: PayState, f: FormData): Promise<PayState
   if (await busy('gift-code', 10)) return { ok: false, message: SLOW };
   const r = await spendGift(link, readGiftCode(Object.fromEntries(f)));
   if (r.token) revalidatePath(`/my-request/${r.token}`);
-  return { ok: r.ok, message: r.message, go: r.go };
+  if (r.go) redirect(r.go); // from here, not in the form: this link is closed now, so the form is gone before it could go on
+  return { ok: r.ok, message: r.message };
 }
 
 /** What is left on a gift card. */

@@ -37,6 +37,7 @@ select test.throws('a discount above the price', $$select pg_temp.inv('[{"label"
 select test.throws('above the cap', $$select pg_temp.inv('[{"label":"x","quantity":"1","unit":"90000"}]')$$, 'up to $100,000');
 select pg_temp.inv('[{"label":"Design work","quantity":"2.5","unit":"33.33"},{"label":"Discount","quantity":"1","unit":"-10"}]') ->> 'id' as inv \gset
 select test.eq('2.5 x 33.33 rounds to the cent, less 10, and 13% on the sum', (select subtotal_cents || ' ' || tax_cents || ' ' || total_cents from app.invoice where id = :'inv'), '7333 953 8286');
+select test.throws('the button pressed twice makes one', $$select pg_temp.inv('[{"label":"Design work","quantity":"2.5","unit":"33.33"},{"label":"Discount","quantity":"1","unit":"-10"}]')$$, 'Nothing was made twice');
 select test.ok('a draft has no page', app.invoice_public((select public_token from app.invoice where id = :'inv')) is null);
 select number as no, public_token as tok from app.invoice where id = :'inv' \gset
 select test.throws('no money on a draft', format($$select pg_temp.fin('staff_do:side_payment', '{"ref":"%s","amount":"5","method":"cash"}')$$, :'no'), 'Send the invoice first');

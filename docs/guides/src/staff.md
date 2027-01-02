@@ -21,7 +21,7 @@ sort: 1
 | --- | --- |
 | Sales | Inbox, Slot requests, Leads, Texts and calls |
 | Operations | Runs, Routes, Print orders, Distributors, Slot requests |
-| Finance | Accounting, Bills to pay, Reconciliation, Approvals |
+| Finance | Accounting, Invoices, Bills to pay, Reconciliation, Approvals |
 | Admin | Everything, plus Settings |
 
 ## The inbox {#inbox}
@@ -163,6 +163,32 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 > Watch out: Paid, not booked: when a run fills up before a payment lands, the money is kept and a To-do opens. Move the slot to another run with the advertiser, or refund it.
 
+## Invoices to anyone (Finance and Admin) {#invoices}
+> blurb: Bill any person or company, with a private page to pay it.
+
+Slots have their own quote and receipt. Use an invoice for everything else, for example design work or a bill to a partner.
+
+1. Open **Invoices** and press **New invoice**. Pick someone we know, or type a person or company and their email.
+2. Add a line for each thing: what for, how many and the price of one, before HST. The total with HST shows below. Choose the due day.
+3. Leave **Email it now** ticked and press **Make the invoice**. Untick it to keep a draft you can still change, then press **Send** on the invoice.
+4. They get an email with a private page. They pay there by card or e-Transfer and can save the PDF. You get an alert when it is paid.
+5. Paid by e-Transfer, cheque or cash? Open the invoice and **Record a payment**. An e-Transfer our bank wrote to us about also shows on **Reconciliation** with the invoice it pays.
+6. Not paid yet? Press **Send a reminder**, once a day at most.
+7. A sent invoice stays as it is. Something wrong? Press **Make a copy to change**, and **Void** the first one with the reason. They read the reason. A void invoice stays on the list.
+
+> Watch out: Money on an invoice? Refund it, or open **Recorded by mistake** and take it back. Then you can void it.
+
+## Gift cards (Finance and Admin) {#gift-cards}
+> blurb: Who bought one, what is left on it, and a refund of an unused card.
+
+Gift cards are on sale only after an Admin turns them on. The page says so at the top.
+
+1. **Gift cards** lists each card with what is left. A card works only when all of its money is in. Bought by e-Transfer? Answer it on **Reconciliation**, or **Record a payment** on the card.
+2. **Not used yet** is what we owe on all cards together. It is income only when a card pays for a slot.
+3. You see the last four of a code, never the whole code. Somebody lost the email? Open **Send the card again** and check the address with the buyer first.
+4. Open **Refund this unused card** to ask for the money to go back. An Admin decides under **Approvals**. A card that paid for something stays with its holder.
+5. Refund a slot that a gift card paid for, and the money goes back on the card.
+
 ## Changes, extra runs and cancellations {#changes}
 > blurb: Advertisers ask; Sales, Operations and Admins answer.
 
@@ -189,7 +215,8 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 3. For what the platform does not post itself (bank fees, bills with no print order, distributor pay, HST paid on bills, a remittance to the CRA), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
 4. A mistake is never edited. Use **Reverse a manual entry** with its entry number, then post the right one.
 5. On the 1st you get last month's statement by email. Check it against the bank and Airwallex statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
-6. A payment that no slot booking claims waits in Unallocated payments until you move it with a manual entry. If an event cannot be posted, a To-do opens for Finance with the reason.
+6. An invoice you sent is income when its money comes in. A gift card is not: it stands in the books as "Gift cards not used yet" until it pays for a slot.
+7. A payment that no slot booking, invoice or gift card claims waits in Unallocated payments until you move it with a manual entry. If an event cannot be posted, a To-do opens for Finance with the reason.
 
 > Watch out: Printing and distribution are booked by the share set in Settings (Payments, accounting). Confirm it with your accountant before the first month is closed.
 
@@ -263,7 +290,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 1. Copy the lines from the bank's statement and paste them into **Paste bank lines**, then press **Add the lines**. A line with one clear match is matched at once.
 2. **e-Transfers from the bank** lists each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it and press **Record**. Did somebody record it by hand already? Press **It is that payment**, so it is not recorded twice. Not ours? Open **Close it without recording** and say why. An owner can press **Record proven ones by itself**: then only those with a clear number, name and amount are recorded without a person, and the rest still wait here.
 3. For each open line, pick the payment, refund or payout and press **Match**. Money that is not ours gets **Not platform money** with a note. A card payout gets **Card deposit**.
-4. **Slots still owing** lists booked slots that are not paid in full.
+4. **Still owed to us** lists the booked slots and the invoices that are not paid in full.
 5. **Exceptions** lists overpaid slots, money kept on a cancellation, payments that name no slot, payouts not on the bank yet and anything the books missed. Work it down to "No exceptions".
 6. A wrong match gets **Reopen**.
 
@@ -466,6 +493,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 | "The payment of this slot is not recorded yet" | Ask Finance to record the payment, then change the price |
 | "Your role cannot record payments" | Finance or an Admin records payments made another way |
 | "The balance is" an amount | Record up to the balance; anything more is not owed |
+| "has money on it" when you void an invoice | Refund it or take the payment back first |
 | "Write the reason for the advertiser" | A decline always says why |
 | "The shared phone line is not connected yet" | Calls and texts start once the Almash hub gives the number; use email until then |
 | A lead you want has an owner | It stays theirs; ask them or an Admin |

@@ -57,6 +57,8 @@ sort: 10
 7. Stopped halfway? We send one link that opens where you left off.
 8. We need to know something first? Your request shows **We have a question**. Write your answer and press **Send my answer**.
 
+9. Have an AdRunners gift card? Open **Use a gift card** on the payment page and type its code. It pays all or a part. What is left stays on the card, and you pay the rest as usual.
+
 > Tip: A card that does not go through charges nothing. You get an email and a text with a link to try again.
 
 ## See what is still to pay {#owed}
@@ -70,6 +72,17 @@ sort: 10
 6. We put a payment right when it was recorded on the wrong slot or with the wrong amount. You get one email with what changed and what is left to pay.
 
 > Good to know: You pay each amount by itself. Paid in another tab already? The page says so, and nothing more is charged.
+
+## Gift cards and invoices {#gift-cards}
+> blurb: Use a gift card, see what is left on it, and find an invoice.
+
+1. A gift card pays for a slot. Type its code on the payment page of your slot. It has no last day.
+2. Gift cards and invoices with your email show in your account, with what is left and what is still to pay.
+3. When gift cards are on sale, **Gift cards** is at the foot of the website and in the app menu. Pick an amount, and send it to somebody on a day you choose or keep it. It works as soon as your money is in.
+4. An invoice opens from its email. Press **Pay**, by card or e-Transfer, and save the PDF.
+5. Did not use the card? Write to us. An unused card can be refunded the way it was paid.
+
+> Watch out: Whoever has the code can use it. Keep it like cash.
 
 ## Send your artwork {#artwork}
 > blurb: A print-ready file for your slot.
