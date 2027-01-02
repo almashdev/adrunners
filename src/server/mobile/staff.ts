@@ -76,7 +76,8 @@ export const staffModule: MobileModule = async (ctx) => {
         try { const r = await quotePreview(ds, { id: t('id', 36), amount: t('amount', 20), note: t('note', 1000) }); return r ? ctx.ok(r) : ctx.fail(NO_PREVIEW, 'refused', 422); }
         catch (e) { return ctx.fail(said(e) ?? 'That did not load. Try again in a moment.', 'refused', 422); }
       }
-      try { return ctx.ok(await staffView(b.name, await door(ds, call, b.name, b.p), async () => rateCard(await siteData()))); }
+      try { return ctx.ok(await staffView(b.name, await door(ds, call, b.name, b.p), async () => rateCard(await siteData()),
+        async () => ({ role: s.role, counts: await door<Record<string, number>>(ds, 'staff_read', 'nav_counts').catch(() => ({})) }))); }
       catch (e) { const m = said(e); return m ? ctx.fail(m, 'refused', 403) : ctx.fail('That did not load. Try again in a moment.', 'refused', 500); }
     }
     case 'POST /staff/do': {

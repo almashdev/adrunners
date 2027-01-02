@@ -1,0 +1,6 @@
+{ "id": "ar-check-photos", "title": "Check a route and its photos", "summary": "Look at the photos, pick what the advertiser sees and confirm the doors.", "who": ["admin", "ops"], "start": "/staff/routes?show=review",
+  "steps": [
+    { "id": "open", "target": "route-open", "text": "Press a route that waits for review.", "on": "/staff/routes", "done": {"route": "/staff/routes/*"} },
+    { "id": "share", "target": "route-photo-share", "text": "Press Show to advertisers under a clear photo. Leave out any with a house number, a face or a licence plate.", "on": "/staff/routes/*", "done": {"clicked": "route-photo-share"} },
+    { "id": "confirm", "target": "route-confirm", "text": "Doors and photos right? Press Confirm the route. The doors go on the pay statement.", "on": "/staff/routes/*", "done": {"clicked": "route-confirm"} }
+  ] }

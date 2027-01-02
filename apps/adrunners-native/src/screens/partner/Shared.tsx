@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Answer } from '@almash/kit/native-app/api-core';
-import { Columns, Enter, Failed, Grid, H2, KV, Note, P, Screen, SearchField, Skeleton, Stat } from '../../ui';
+import { Columns, Enter, Failed, H2, KV, Note, P, Screen, SearchField, Skeleton } from '../../ui';
 import { useBack } from '../../Offline';
 import { space } from '../../theme';
 
@@ -33,7 +33,6 @@ export function PullPage({ rows, header, loading, err, onRefresh, onTryAgain, ha
     </Screen>
   );
 }
-export const Tiles = ({ tiles }: { tiles: Array<{ label: string; value: string }> }) => <Grid min={140}>{tiles.map((t) => <Stat key={t.label} label={t.label} value={t.value} />)}</Grid>;
 
 export function Heading({ children }: { children: ReactNode }) { return <H2>{children}</H2>; }
 export function Lines({ lines }: { lines: string[] }) { return <View style={{ gap: space.xs }}>{lines.map((l, i) => <P key={i} quiet>{l}</P>)}</View>; }

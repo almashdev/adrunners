@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@almash/kit/native-app/theme';
 import { Icon, type IconName } from './icons';
-import { Columns, Grid, useFoldHalf, useKeepPlace, useWide, useWindowEdges, whole } from './layout';
+import { Columns, Grid, Tiles, useFoldHalf, useKeepPlace, useWide, useWindowEdges, whole } from './layout';
 import { chunk } from './view/rows';
 import { brandInk, font, HIT, lift, motion, radius, space, tint, type } from './theme';
 
@@ -329,6 +329,52 @@ export function Stat({ label, value, unit, icon, tone, onPress }: { label: strin
     </View>
   );
   return onPress ? <Pressy role="link" label={`${label}: ${value}`} onPress={onPress}>{body}</Pressy> : <View accessible accessibilityLabel={`${label}: ${value}`}>{body}</View>;
+}
+
+/** A queue or a figure as a tile with a coloured edge on top: red while something urgent waits, quiet at zero. */
+export interface QueueTile { label: string; value: string | number; note?: string | null; icon?: IconName; urgent?: boolean; onPress?: () => void }
+export function Queue({ label, value, note, icon, urgent, onPress }: QueueTile) {
+  const { c } = useTheme();
+  const red = !!urgent && value !== 0, fg = red ? c.bad : value === 0 ? c.text2 : c.text;
+  // the look sits on the outer box, so the tiles of a row are as tall as each other
+  const box: ViewStyle = { flexGrow: 1, minHeight: 88, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, borderTopWidth: 3, borderTopColor: red ? c.bad : brandInk.blue, backgroundColor: c.card };
+  const long = String(value).length > 7;
+  const body = (
+    <View style={{ gap: 4, padding: space.s + 2 }}>
+      {icon ? <Icon name={icon} size={20} color={red ? c.bad : c.ink} /> : null}
+      <Text numberOfLines={2} style={{ color: c.text, fontSize: type.small - 1, lineHeight: 16, fontWeight: '600' }}>{label}</Text>
+      <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: long ? 17 : 23, lineHeight: 28, color: fg }}>{value}</Text>
+      {note ? <Text numberOfLines={2} style={{ color: red ? c.bad : c.text2, fontSize: type.small - 1, lineHeight: 16 }}>{note}</Text> : null}
+    </View>
+  );
+  const said = `${label}: ${value}${note ? `. ${note}` : ''}`;
+  return onPress ? <Pressy role="link" label={said} onPress={onPress} style={box}>{body}</Pressy> : <View accessible accessibilityLabel={said} style={box}>{body}</View>;
+}
+/** Tiles three in a row on a phone, six on a tablet. */
+export function Queues({ tiles }: { tiles: QueueTile[] }) {
+  const { columns } = useWide();
+  return <Tiles n={columns === 2 && tiles.length > 3 ? 6 : 3} gap={space.s}>{tiles.map((t) => <Queue key={t.label} {...t} />)}</Tiles>;
+}
+/** The dark head of a first screen, as on the site (kit ui/today): the day, the page's name, what waits, the buttons used most, then a tile a queue. */
+export function TodayHead({ eyebrow, title, lead, actions = [], tiles = [] }: { eyebrow: string; title: string; lead?: string; actions?: Array<{ label: string; onPress: () => void; icon?: IconName }>; tiles?: QueueTile[] }) {
+  usePageTitle(title);
+  return (
+    <View style={{ gap: space.m, padding: space.l, borderRadius: radius.outer, backgroundColor: brandInk.night }}>
+      <View style={{ gap: 2 }}>
+        <Text style={{ color: brandInk.onDark2, fontSize: type.small, lineHeight: 18 }}>{eyebrow}</Text>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.6} style={[headFont(font.heavy), { fontSize: 34, lineHeight: 41, color: brandInk.onDark }]}>{title}</Text>
+        {lead ? <Text style={{ color: brandInk.onDark2, fontSize: type.small + 2, lineHeight: 21 }}>{lead}</Text> : null}
+      </View>
+      {actions.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{actions.map((a, i) => (
+        <Pressy key={a.label} role="link" label={a.label} onPress={a.onPress} style={{ flexGrow: 1 }}>
+          <View style={{ minHeight: HIT, flexDirection: 'row', gap: space.s, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.s + 2, borderRadius: radius.pill, borderWidth: 1, borderColor: i ? brandInk.lineDark : brandInk.blue, backgroundColor: i ? brandInk.raisedDark : brandInk.blue }}>
+            {a.icon ? <Icon name={a.icon} size={18} color={i ? brandInk.onDark : brandInk.black} /> : null}
+            <Text numberOfLines={1} style={{ color: i ? brandInk.onDark : brandInk.black, fontSize: type.small + 1, fontWeight: '700' }}>{a.label}</Text>
+          </View>
+        </Pressy>))}</View> : null}
+      {tiles.length ? <Queues tiles={tiles} /> : null}
+    </View>
+  );
 }
 
 /** A remote photo with a tinted placeholder and a fade in. `alt` is required ('' for decoration). */

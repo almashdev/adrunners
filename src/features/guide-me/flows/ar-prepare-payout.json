@@ -1,0 +1,5 @@
+{ "id": "ar-prepare-payout", "title": "Prepare a payout", "summary": "Put a distributor's confirmed doors in one payout for an Admin to send.", "who": ["admin", "finance"], "start": "/staff/distributors",
+  "steps": [
+    { "id": "open", "target": "distributor-open", "text": "Press a distributor with an amount owed.", "on": "/staff/distributors", "done": {"route": "/staff/distributors/*"} },
+    { "id": "prepare", "target": "payout-prepare", "text": "Under Pay, press Prepare a payout. No money moves: an Admin gets a To do to send it.", "on": "/staff/distributors/*", "done": {"clicked": "payout-prepare"} }
+  ] }

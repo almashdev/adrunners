@@ -4,6 +4,7 @@ import { Empty, Panel, Table, td, Title } from '@/features/staff/ui'
 import { sortUnanswered, waitWords } from '@/features/unanswered/model'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { door, requireStaff } from '@/server/staff'
+import { sbtn2 } from '@/features/staff/styles'
 
 interface Row { kind: 'lead' | 'text' | 'missed_call' | 'chat'; id: string; name: string; preview: string | null; waiting_since: string; minutes: number; late: boolean; url: string }
 const WHAT: Record<Row['kind'], string> = { lead: 'Lead', text: 'Text', missed_call: 'Missed call', chat: 'Live chat' }
@@ -27,7 +28,7 @@ export default async function Unanswered() {
               <tr key={`${r.kind}-${r.id}`} data-testid="unanswered-row" className="border-t border-border">
                 <td className={td}>{r.name}</td><td className={td}>{WHAT[r.kind]}</td><td className={td}>{r.preview ?? ''}</td>
                 <td className={`${td} ${r.late ? 'font-semibold text-red-700' : ''}`}>{waitWords(r.minutes)}</td>
-                <td className={td}><Link className="underline underline-offset-2" href={r.url}>{r.kind === 'lead' ? 'Open' : r.kind === 'text' || r.kind === 'chat' ? 'Reply' : 'Call back'}</Link></td>
+                <td className={td}><Link className={sbtn2} href={r.url}>{r.kind === 'lead' ? 'Open' : r.kind === 'text' || r.kind === 'chat' ? 'Reply' : 'Call back'}</Link></td>
               </tr>))}
           </Table>)}
       </Panel>

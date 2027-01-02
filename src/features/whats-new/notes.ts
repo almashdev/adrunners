@@ -2,6 +2,16 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-today', date: '2027-01-02', summary: 'Overview has a new look, and Guide me shows more of your work.',
+    items: [
+      'Everybody: Overview opens with what waits for you, one tile for each list. Press a tile to open it.',
+      'Everybody: on a phone, press anywhere on a card in a list to open it.',
+      'Operations: Guide me shows how to plan a run, give out a route, check the photos and order the prints.',
+      'Finance: Guide me shows how to record a payment, match an e-Transfer and prepare a payout.',
+      'Sales: Guide me shows how to claim a lead.',
+      'Admins: Guide me shows how to change a setting.'
+     ] },
+    ] },
   { release: 'p2027-01-02-addresses-agents', date: '2027-01-02', summary: 'Agents send what you ask, and remind nobody at night.',
     items: [
       'Sales, Operations and Admins: what you ask an agent to send goes out, also to your own lead or request.',
@@ -9,7 +19,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'City and neighbourhood fields suggest names while you type. Pick one, or write your own words.',
       'Admins: a repair that switched itself off is tried again after seven days. One that you switched off stays off.'
      ] },
-    ] },
+     ] },
   { release: 'p2027-01-02-supply', date: '2027-01-02', summary: 'Call first, documents of distributors, and a list to find new ones.',
     items: [
       'Sales: a lead who left a phone number gets a call before the first email or quote. The page shows the button for the missing step. Somebody who waits for an answer never waits for a call.',

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ExportLink } from '@/features/staff/ExportLink'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Table, td, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
@@ -24,7 +24,7 @@ export default async function Evidence() {
     <>
       <Live topics={['todos']} />
       <Title sub="Proof that the advertiser agreed to each fee. Most of it is added by itself.">Fee evidence</Title>
-      <p className="mb-4 text-sm"><Link href="/staff/disputes" className="font-semibold text-brand-dark underline underline-offset-2">Card disputes and the dispute kit</Link></p>
+      <p className="mb-4"><Link href="/staff/disputes" className={sbtn2}>Card disputes and the dispute kit</Link></p>
       {rows.length > 0 && <ExportLink kind="fees" role={staff.role} />}
       {rows.length === 0 ? <Empty>No fees yet. Late and cancellation fees come from the <Link href="/staff/bookings" className="font-semibold text-brand-dark underline underline-offset-2">slot requests</Link>.</Empty> : (
         <Table head={['Booking', 'Fee', 'Evidence', 'State', 'Add or decide']} label="Fee evidence">

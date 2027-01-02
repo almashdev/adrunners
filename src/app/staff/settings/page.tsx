@@ -34,14 +34,14 @@ export default async function SettingsPage() {
         <div className="lr"><AdminEmailRules rows={emailRules} set={emailRuleSet} /></div>
         {sections.map((sec) => (
           <details key={sec} className="group rounded-xl border border-border bg-white">
-            <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden" data-guide="settings-section">
               <h2 className="font-display text-lg font-bold text-black">{SECTION[sec] ?? sec.charAt(0).toUpperCase() + sec.slice(1)}</h2>
               <span className="flex items-center gap-2 text-sm text-mid">{s.settings.filter((x) => x.section === sec).length}<ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" aria-hidden="true" /></span>
             </summary>
             <ul className="space-y-3 px-5 pb-5">
               {s.settings.filter((x) => x.section === sec).map((x) => (
                 <li key={x.key}>
-                  <Act action="setting_set" hidden={{ key: x.key, _kind: hasWords(x.key) ? 'words' : settingKind(x.value) }} label="Save" quiet className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
+                  <Act action="setting_set" guide="setting-save" hidden={{ key: x.key, _kind: hasWords(x.key) ? 'words' : settingKind(x.value) }} label="Save" quiet className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
                     <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor={`s-${x.key}`}>{settingLabel(x.key, x.label)}</label>
                       {typeof x.value === 'boolean'
                         ? <select id={`s-${x.key}`} name="value" defaultValue={String(x.value)} className={sinput}><option value="true">On</option><option value="false">Off</option></select>

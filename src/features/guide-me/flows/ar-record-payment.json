@@ -1,0 +1,6 @@
+{ "id": "ar-record-payment", "title": "Record a payment", "summary": "Record a cheque, cash or a bank transfer on a slot request.", "who": ["admin", "finance"], "start": "/staff/bookings",
+  "steps": [
+    { "id": "open", "target": "booking-open", "text": "Press the number of the request that was paid.", "on": "/staff/bookings", "done": {"route": "/staff/bookings/*"} },
+    { "id": "tab", "target": "part-tab-money", "text": "Press Quote and payment.", "on": "/staff/bookings/*", "done": {"clicked": "part-tab-money"} },
+    { "id": "record", "target": "payment-record", "text": "Type the amount that came in, how it came and the reference, then press Record the payment. The receipt goes out by itself.", "on": "/staff/bookings/*", "done": {"clicked": "payment-record"} }
+  ] }

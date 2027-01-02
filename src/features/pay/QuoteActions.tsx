@@ -151,7 +151,7 @@ export function ProofAnswer({ token }: { token: string }) {
   const [s, run, pending] = useActionState(answerProof, start)
   if (s.ok && s.message) return <p role="status" className="mt-3 text-sm font-semibold text-emerald-800">{s.message}</p>
   return (
-    <div className="mt-4 space-y-4" data-testid="proof-answer">
+    <div className="mt-4 space-y-4" data-testid="proof-answer" data-guide="advertiser-proof">
       <form action={run}><input type="hidden" name="token" value={token} /><input type="hidden" name="answer" value="approve" />
         <button type="submit" disabled={pending} className={button}>Approve the proof</button></form>
       <form action={run} className="space-y-2"><input type="hidden" name="token" value={token} /><input type="hidden" name="answer" value="change" />

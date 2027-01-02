@@ -1,0 +1,7 @@
+{ "id": "ar-print-order", "title": "Order the prints of a run", "summary": "Make the print order from the approved proofs and send it to the printer.", "who": ["admin", "ops"], "start": "/staff/runs",
+  "steps": [
+    { "id": "open", "target": "run-open", "text": "Press the run that goes to print.", "on": "/staff/runs", "done": {"route": "/staff/runs/*"} },
+    { "id": "tab", "target": "part-tab-print", "text": "Press Print.", "on": "/staff/runs/*", "done": {"clicked": "part-tab-print"} },
+    { "id": "make", "target": "run-print-order", "text": "Pick the printer and press Make the order. Nothing goes out yet. If the order is made already, press Open the order.", "on": "/staff/runs/*", "done": {"route": "/staff/print/*"} },
+    { "id": "send", "target": "print-send", "text": "Check the sizes and the numbers, then press Send to the printer. They answer with a price and a day.", "on": "/staff/print/*", "done": {"clicked": "print-send"} }
+  ] }

@@ -54,12 +54,12 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <details><summary className="min-h-[44px] cursor-pointer py-2.5 font-semibold text-brand-dark">Say no</summary><Act action="lead_deliver" hidden={{ id: l.id, what: 'decline' }} label="Decline and tell them" quiet className="space-y-2">
           <label className="block font-semibold" htmlFor={`no-${l.id}`}>Reason (they read this, you can leave it empty)</label><input id={`no-${l.id}`} name="reason" maxLength={500} className={sinput} /></Act></details></div>}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        {l.booking_id && <Link className={sbtn} href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}
+        {l.booking_id && <Link className={sbtn} href={`/staff/bookings/${l.booking_id}`} data-guide="lead-request">Open the request</Link>}
         {l.phone && l.owner_id && !l.no_call && !first(l) && <CallButton kind="lead" id={l.id} className={sbtn2} />}
         {l.phone && line && staff.role !== 'finance' && <Link className={sbtn2} href={`/staff/phone?to=${encodeURIComponent(l.phone)}`}>Text</Link>}
         {l.email && !mayMail && <a className={sbtn2} href={`mailto:${l.email}`}>Email</a>}
         {l.email && ['new', 'contacted'].includes(l.status) && (staff.role === 'admin' || staff.role === (l.wants === 'deliver' ? 'ops' : 'sales')) && <Act action="call_link_send" hidden={{ id: l.id }} label="Email the link to book a call" quiet />}
-        {!l.owner && staff.role !== 'finance' && !first(l) && <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}
+        {!l.owner && staff.role !== 'finance' && !first(l) && <Act action="lead_take" guide="lead-take" hidden={{ id: l.id }} label="Take it" quiet />}
       </div>
       {first(l) ? <CallFirst s={l.call_first!} /> : mayMail && (l.email || ['new', 'contacted'].includes(l.status)) && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} add={addLeadAddress.bind(null, l.id)} send={emailLead.bind(null, l.id)} /></div>}
       {l.phone && !l.no_call && !first(l) && ['new', 'contacted'].includes(l.status) && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">After the call: say how it went</summary><CallResult id={l.id} act={callResult} /></details>}

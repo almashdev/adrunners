@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { btn, Page } from '@/features/site/Page'
+import { qbtn } from '@/features/choices/styles'
 import { calendarDay } from '@/lib/clock'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
@@ -29,9 +30,9 @@ export default async function DistributorStatement({ params, searchParams }: { p
   return (
     <Page tag={DISTRIBUTOR_COPY.tag} title={distributorTitle(d.name)} trail={[['Home', '/'], ['Your statement']]} path="/my-statement"
       lead={distributorLead(d.rate_per_1000_cents)}>
-      <div className="space-y-10">
-        <div className="grid gap-3 sm:grid-cols-3">{tiles.map(([l, c]) => (
-          <div key={l} className="rounded-2xl border border-border bg-cream p-5"><p className="text-sm font-semibold text-mid">{l}</p><p className="mt-1 font-display text-2xl font-extrabold text-black">{dollarsCents(c)}</p></div>))}</div>
+      <div className="portal space-y-10">
+        <div className="today-tiles today-tiles--three">{tiles.map(([l, c]) => (
+          <div key={l} className="today-tile"><p className="today-tile__label">{l}</p><p className="today-tile__value">{dollarsCents(c)}</p></div>))}</div>
         <section aria-labelledby="ms-drops"><h2 id="ms-drops" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.dropsHeading}</h2>
           {d.drops.length === 0 ? <p className="mt-2 text-mid">{DISTRIBUTOR_COPY.noDrops}</p> : (
             <div role="region" aria-labelledby="ms-drops" tabIndex={0} className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-border text-mid"><th scope="col" className="py-2 pr-4">Date</th><th scope="col" className="py-2 pr-4 max-sm:hidden">Area</th><th scope="col" className="py-2 pr-4">Doors</th><th scope="col" className="py-2 pr-4 max-sm:hidden">Rate per 1,000</th><th scope="col" className="py-2 pr-4">Amount</th><th scope="col" className="py-2">State</th></tr></thead>
@@ -64,7 +65,7 @@ export default async function DistributorStatement({ params, searchParams }: { p
             <div className="sm:col-span-2"><button type="submit" className={btn}>{bank ? 'Replace the bank account' : 'Save the bank account'}</button></div>
           </form>}
         </section>
-        <p><a href={`/my-routes/${token}`} className="inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-4">Open your routes</a></p>
+        <p><a href={`/my-routes/${token}`} className={qbtn}>Open your routes</a></p>
         <p className="text-sm text-mid">{DISTRIBUTOR_COPY.mismatch}</p>
       </div>
     </Page>
