@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
 import { go } from '../../../nav';
-import { Button, Columns, P } from '../../../ui';
+import { Badge, Button, Columns, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
-import { day, statusWord, when } from '../words';
-import { ActForm, Facts, OpsPage, Panel } from './parts';
+import { day, when } from '../words';
+import { ActForm, Facts, OpsPage, Panel, StaffBadge } from './parts';
 import { SideMoney, type SidePay } from './SideParts';
 import { dollarsCents } from './util';
 
@@ -16,12 +16,14 @@ interface Card extends SidePay { id: string; number: string; status: string; hel
 export function StaffGiftCards({ path }: RouteProps) {
   const load = useCallback(() => staffApi.read<{ on: boolean; unused_cents: number; books_cents: number; rows: Card[] }>('gift_cards'), []);
   return (
-    <OpsPage path={path.split(/[?#]/)[0]!} title="Gift cards" topics={['money']} load={load}>
+    <OpsPage path={path.split(/[?#]/)[0]!} title="Gift cards" topics={['money']} load={load}
+      head={(v) => ({ lead: v.on ? 'On sale on the website and in the app.' : 'Not on sale. An Admin turns them on under Settings, Payments.', tiles: v.rows.length ? [{ label: 'Not used yet', value: dollarsCents(v.unused_cents) }, { label: 'Ready to use', value: v.rows.filter((g) => g.status === 'active' && g.balance_cents > 0).length }, { label: 'Not paid yet', value: v.rows.filter((g) => g.status === 'waiting').length }] : [] })}>
       {(v, reload, me) => (
         <Columns gap={space.m}>
-          <Panel title="Not used yet"><P>{`${dollarsCents(v.unused_cents)} is on gift cards. We owe it until it is used: it is counted as income only then.`}</P><P quiet>{v.on ? 'On sale on the website and in the app.' : 'Not on sale. An Admin turns them on under Settings, Payments.'}</P></Panel>
+          <P quiet>What is not used yet is money we owe. It is counted as income only when a slot is paid with it.</P>
           {v.rows.length === 0 ? <Panel><P quiet>No gift cards yet.</P></Panel> : v.rows.map((g) => (
-            <Panel key={g.id} title={`${g.number}, ${g.held ? 'on hold' : g.status === 'waiting' ? 'not paid yet' : g.status === 'active' && !g.balance_cents ? 'used up' : statusWord(g.status).toLowerCase()}`}>
+            <Panel key={g.id} title={g.number}>
+              {g.held ? <Badge kind="warn">On hold</Badge> : g.status === 'active' && !g.balance_cents ? <Badge kind="quiet">Used up</Badge> : <StaffBadge status={g.status} />}
               <Facts rows={[['Left', `${dollarsCents(g.balance_cents)} of ${dollarsCents(g.amount_cents)}`], ['From', `${g.buyer_name}, ${g.buyer_email}`], ['For', [g.to_name, g.to_email].filter(Boolean).join(', ')], ['Goes out', day(g.send_on)], ['Ordered', day(g.created_at)], ['Code ends in', g.code_end], ['Closed', g.close_reason]]} />
               {g.etransfer?.status === 'waiting' ? <Button kind="quiet" title="An e-Transfer is on its way: Reconciliation" onPress={() => go('/staff/reconciliation')} /> : null}
               <SideMoney s={g} number={g.number} owed={g.owed_cents} admin={me.role === 'admin'} onDone={reload} refund={g.extra_cents > 0 ? { cents: 0, whole: false, what: 'Send back what was too much' } : g.status === 'active' && g.balance_cents === g.amount_cents ? { cents: g.balance_cents, whole: true, what: 'Refund this unused card' } : null} />

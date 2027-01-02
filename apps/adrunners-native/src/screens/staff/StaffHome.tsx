@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { go } from '../../nav';
-import { Badge, Button, Card, Columns, Empty, Enter, Failed, H1, H2, Note, P, Pressy, Queues, Row, Screen, Skeleton, TodayHead, useTheme, type IconName } from '../../ui';
+import { Badge, Button, Card, Columns, Empty, Enter, Failed, H2, Note, P, Pressy, Queues, Row, Screen, Skeleton, TodayHead, useTheme, type IconName } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { Desk, StaffMe } from './api';
@@ -24,7 +24,7 @@ function Overview({ me }: { me: StaffMe }) {
   const load = useCallback(async () => { const r = await staffApi.read<Desk>('desk'); if (r.ok) { setD(r.data); setErr(null); } else setErr(r.error); }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   useLive(['bookings', 'leads', 'todos', 'runs', 'money', 'alerts', 'chat', 'phone'], load);
-  if (!d) return <Screen><H1>Overview</H1>{err ? <Failed text={err} onRetry={load} /> : <Skeleton rows={6} />}</Screen>;
+  if (!d) return <Screen><TodayHead eyebrow={me.role_label} title="Overview" />{err ? <Failed text={err} onRetry={load} /> : <Skeleton rows={6} />}</Screen>;
   const week = d.runs.some((r) => r.this_week);
   const late = (d.late ?? []).filter((x) => x.label && x.url);
   return (
@@ -39,7 +39,7 @@ function Overview({ me }: { me: StaffMe }) {
         {d.next.length === 0 ? <Empty title="Nothing is waiting for you" body="Good time to look at the runs with open slots." /> : d.next.map((x, i) => (
           <Enter key={`${x.url}-${x.title}`} index={i}>
             <Row title={x.title} detail={x.note} badge={x.late ? <Badge kind="bad">Late</Badge> : undefined} onPress={() => go(x.url)} />
-            {x.more_label && x.more_url ? <Button kind="quiet" title={x.more_label} onPress={() => go(x.more_url!)} /> : null}
+            {x.more_label && x.more_url ? <View style={{ paddingVertical: space.s + 2 }}><Button kind="quiet" title={x.more_label} onPress={() => go(x.more_url!)} /></View> : null}
           </Enter>))}
       </Card>
       <Card>

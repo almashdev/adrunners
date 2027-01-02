@@ -20,11 +20,12 @@ interface Adv { id: string; email: string | null; name: string | null; business_
 export function StaffAdvertiser({ params }: RouteProps) {
   const id = params.id ?? '';
   return (
-    <OpsPage path={`/staff/advertisers/${id}`} title="Advertiser" load={() => staffApi.read<Adv>('advertiser', { id })}>
+    <OpsPage path={`/staff/advertisers/${id}`} title="Advertiser" load={() => staffApi.read<Adv>('advertiser', { id })}
+      head={(a) => ({ eyebrow: 'Advertiser', title: advertiserName({ business_name: a.business_name, contact_name: a.name, email: a.email }), lead: a.blocked ? 'Account closed' : a.has_account ? 'Has an account' : 'No account yet' })}>
       {(a, reload, me) => (
         <Columns gap={space.m}>
           <Note kind="warn">You are viewing this account as the advertiser sees it. Their own page cannot be changed from here, and this view is logged.</Note>
-          <Panel title={advertiserName({ business_name: a.business_name, contact_name: a.name, email: a.email })}>
+          <Panel title="Reach them">
             <Facts rows={[['Name', a.name], ['Email', a.email], ['Phone', phoneShown(a.phone)], ['Postal code', a.postal_code], ['Account', a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'], ['Since', when(a.created_at)]]} />
           </Panel>
           <DataCheckCard issues={a.data_checks} subject="advertiser" id={a.id} canRemind={!!a.email && !a.blocked} reload={reload} />

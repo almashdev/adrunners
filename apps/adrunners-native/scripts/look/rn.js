@@ -18,4 +18,5 @@ const bigger = (Of, box) => React.forwardRef(function Bigger({ maxFontSizeMultip
   const style = scale === 1 || size === undefined ? p.style : [p.style, { fontSize: size * k }, s.lineHeight ? { lineHeight: s.lineHeight * k } : null];
   return React.createElement(Inside.Provider, { value: true }, React.createElement(Of, { ...p, style, ref }));
 });
+export const useWindowDimensions = () => ({ ...R.useWindowDimensions(), fontScale: scale });
 export const Text = bigger(R.Text, false), TextInput = bigger(R.TextInput, true);

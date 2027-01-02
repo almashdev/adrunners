@@ -2,12 +2,12 @@ import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { stop } from '@almash/kit/time';
 import { go } from '../../../nav';
-import { Button, Fold, P, useTheme } from '../../../ui';
+import { Badge, Button, Fold, P, useTheme, type Kind } from '../../../ui';
 import { space, type } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { queryOf } from '../sales/sales';
 import { staffApi } from '../session';
-import { when } from '../words';
+import { phoneShown, when } from '../words';
 import { messageLine, nextStates, PROSPECT_KIND, PROSPECT_STATUS, sendingLine, type Outreach, type Prospect } from './outreach';
 import { ActButton, ActForm, Line, OpsPage, Panel, Pick, Rows } from './parts';
 import { opts } from './util';
@@ -15,12 +15,14 @@ import { opts } from './util';
 const TABS: Array<{ id: string; label: string; has: (p: Prospect) => boolean }> = [
   { id: 'open', label: 'To do', has: (p) => p.status === 'to_contact' || p.status === 'replied' }, { id: 'contacted', label: 'Contacted', has: (p) => p.status === 'contacted' },
   { id: 'joined', label: 'Joined', has: (p) => p.status === 'joined' }, { id: 'closed', label: 'Closed', has: (p) => p.status === 'not_interested' || p.status === 'do_not_contact' }];
+const TONE: Record<string, Kind> = { to_contact: 'warn', contacted: 'accent', replied: 'ok', joined: 'ok', do_not_contact: 'bad' };
 
 /** /staff/outreach: people and companies who could deliver, and businesses that could refer others. An Admin approves the words and switches sending on. */
 export function StaffOutreach({ path }: RouteProps) {
   const load = useCallback(() => staffApi.read<Outreach>('outreach'), []);
   return (
-    <OpsPage path="/staff/outreach" title="Outreach" sub="People who could deliver for us, and businesses that could send others." topics={['outreach']} load={load}>
+    <OpsPage path="/staff/outreach" title="Outreach" sub="People who could deliver for us, and businesses that could send others." topics={['outreach']} load={load}
+      head={(d) => ({ tiles: d.rows.length ? [{ label: 'To contact', value: d.rows.filter((r) => r.status === 'to_contact').length }, { label: 'Replied', value: d.rows.filter((r) => r.status === 'replied').length }, { label: 'Joined', value: d.rows.filter((r) => r.status === 'joined').length }] : [] })}>
       {(d, reload, me) => <Body d={d} reload={reload} admin={me.role === 'admin'} id={queryOf(path).id} />}
     </OpsPage>
   );
@@ -52,7 +54,8 @@ function Row({ r, d, admin, open, reload }: { r: Prospect; d: Outreach; admin: b
   const line = messageLine(r, d, when), first = r.status === 'to_contact' && !r.sent_at, mail = first && !!r.email && !r.stopped;
   return (
     <Panel title={r.name}>
-      <Line sub={`Address from: ${r.source}. Added ${when(r.created_at)}${r.added_by ? ` by ${r.added_by}` : ''}.${r.note ? ` ${r.note}` : ''}`}>{`${PROSPECT_STATUS[r.status] ?? r.status}. ${PROSPECT_KIND[r.kind]}${r.area ? `, ${r.area}` : ''}. ${[r.email, r.phone].filter(Boolean).join(', ')}`}</Line>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}><Badge kind={TONE[r.status] ?? 'quiet'}>{PROSPECT_STATUS[r.status] ?? r.status}</Badge><Badge kind="quiet">{PROSPECT_KIND[r.kind]}</Badge></View>
+      <Line sub={`Address from: ${stop(r.source)} Added ${stop(`${when(r.created_at)}${r.added_by ? ` by ${r.added_by}` : ''}`)}${r.note ? ` ${r.note}` : ''}`}>{[r.email, phoneShown(r.phone), r.area].filter(Boolean).join('\n')}</Line>
       {line ? <P>{line}</P> : null}
       {r.status === 'replied' ? <><P>{`They answered ${stop(when(r.replied_at))}`}</P><Button title="Open the inbox" onPress={() => go(r.lead_id ? `/staff/inbox?c=lead:${r.lead_id}` : '/staff/inbox')} /></> : null}
       {mail && admin ? (

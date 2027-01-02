@@ -16,7 +16,7 @@ function Sent({ token, x }: { token: string; x: Doc }) {
     <View style={{ gap: space.xs, borderTopWidth: 1, borderColor: c.line, paddingTop: space.s }}>
       <Text style={{ color: c.text, fontSize: type.body, fontWeight: '600' }}>{x.title}</Text>
       {x.again ? <Note kind="warn">{x.state}</Note> : <P quiet>{x.state}</P>}
-      <Button kind="quiet" small title={`Open the file of ${x.title}`} busy={busy} onPress={async () => { setBusy(true); setBad(await openDocumentSent(token, x.id, x.pdf)); setBusy(false); }} />
+      <Button kind="quiet" small title="Open the file" label={`Open the file of ${x.title}`} busy={busy} onPress={async () => { setBusy(true); setBad(await openDocumentSent(token, x.id, x.pdf)); setBusy(false); }} />
       {bad ? <Note kind="bad">{bad}</Note> : null}
     </View>
   );

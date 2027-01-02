@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { Linking, View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Badge, Button, HeadBadges, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -27,12 +27,13 @@ export function StaffPrintOrder({ path, params }: RouteProps) {
     return { ok: true as const, data: { o: o.data, printers: printers.ok ? printers.data : [] } };
   }, [id]);
   return (
-    <OpsPage path={path.split('?')[0]!} title="Print order" topics={['runs', 'money']} load={load}>
+    <OpsPage path={path.split('?')[0]!} title="Print order" topics={['runs', 'money']} load={load}
+      head={({ o }) => ({ eyebrow: 'Print order', title: o.number, lead: `${o.supplier}, for the ${o.area} run of ${day(o.run_date)}`, actions: [{ label: 'Open the run', onPress: () => go(`/staff/runs/${o.run_id}`) }],
+        children: <HeadBadges><StaffBadge status={o.status} />{o.late ? <Badge kind="bad">Late</Badge> : null}</HeadBadges> })}>
       {({ o, printers }, reload, me) => {
         const canEdit = me.role !== 'finance', draft = o.status === 'draft', n = o.next_step, act = { name: 'print_order_act', onDone: reload } as const;
         return (
           <View style={{ gap: space.m }}>
-            <Panel title={o.number}><View style={{ flexDirection: 'row' }}><StaffBadge status={o.status} /></View><P quiet>{`${o.supplier}, for the ${o.area} run of ${day(o.run_date)}${o.late ? '. Late.' : '.'}`}</P><Button kind="quiet" title="Open the run" onPress={() => go(`/staff/runs/${o.run_id}`)} /></Panel>
             <NextStep title={n.title} detail={n.detail}>
               {canEdit && n.what === 'send' ? (
                 <>

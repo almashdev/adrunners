@@ -51,10 +51,12 @@ export function Panes({ list, detail, open }: { list: ReactNode; detail: ReactNo
 }
 export const usePanes = (): boolean => useWide().width >= PANES_AT;
 
-/** Two or three buttons beside each other, each as wide as the next; one under the other when there is no room. */
+/** A button in a Pair is as tall as the one beside it. */
+export const InPair = createContext(false);
+/** Two or three buttons beside each other, each as wide as the next; more than three stand two in a row on a phone. */
 export function Pair({ children }: { children: ReactNode }) {
   const all = flat(children);
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{all.map((x, i) => <View key={i} style={{ flexGrow: 1, flexBasis: all.length > 2 ? 96 : 120, minWidth: 0 }}>{x}</View>)}</View>;
+  return <InPair.Provider value><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{all.map((x, i) => <View key={i} style={{ flexGrow: 1, flexBasis: all.length > 3 ? 140 : all.length > 2 ? 96 : 120, minWidth: 0 }}>{x}</View>)}</View></InPair.Provider>;
 }
 
 /** The children of a list, with fragments opened and nothing where a condition was false. */
@@ -65,16 +67,18 @@ export function flat(children: ReactNode): ReactNode[] {
 const WHOLE = new WeakSet<object>([View]);
 export const whole = <T extends object>(...parts: T[]) => parts.forEach((x) => WHOLE.add(x));
 const isWhole = (x: ReactNode) => !isValidElement(x) || (typeof x.type !== 'string' && WHOLE.has(x.type as unknown as object));
-/** Cards in one column on a phone and two where there is room, each keeping its own height. The first goes left, the second right; a heading
+/** Cards in one column on a phone and two where there is room, each keeping its own height. Each goes where there is more room and stays there
+ *  when one over it grows; a heading
  *  or a sentence between them keeps the whole width and starts a new pair of columns. */
 export function Columns({ children, gap = space.l }: { children: ReactNode; gap?: number }) {
   const { columns } = useWide();
-  const tall = useRef(new Map<string, number>()).current;
+  const tall = useRef(new Map<string, number>()).current, sides = useRef(new Map<string, 0 | 1>()).current;
   const [, again] = useReducer((n: number) => n + 1, 0);
   const all = flat(children), used = new Set<string>();
   const keys = all.map((x, i) => { const k = isValidElement(x) && x.key !== null ? String(x.key) : `at${i}`, own = used.has(k) ? `${k}/${i}` : k; used.add(own); return own; });
   const none = keys.map((k) => tall.get(k) === 0), wide = wholeOnes(all.map(isWhole), none);
-  const fit = columns === 2 ? placeCards(keys.map((k) => tall.get(k)), wide, gap) : null;
+  const fit = columns === 2 ? placeCards(keys.map((k) => tall.get(k)), wide, gap, keys.map((k) => sides.get(k))) : null;
+  useLayoutEffect(() => { fit?.at.forEach((p, i) => { if (!wide[i] && !none[i]) sides.set(keys[i]!, p.side); }); });
   const measure = (k: string) => (e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; const was = tall.get(k); if (was !== undefined && (was === 0) === (h === 0) && Math.abs(was - h) <= 0.5) return; tall.set(k, h); again(); };
   // one row that wraps until every card is measured, then each at its own place, half a gap at each side: the same tree at every width
   return (

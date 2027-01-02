@@ -9,18 +9,18 @@ export function pageSize(room: number, width: number): { cls: Cls; columns: 1 | 
 export const PANES_AT = 760;
 export const listWidth = (width: number): number => Math.round(Math.min(400, Math.max(300, width * 0.4)));
 
-/** Cards in two columns, each keeping its own height: the first goes left, the second right. Where each one starts, and the height of the
+/** Cards in two columns, each keeping its own height: each goes to the shorter one, or to the side it was on
+ *  (`kept`), so a form that opens moves nothing to the other side. Where each one starts, and the height of the
  *  whole. A part that is `whole` keeps the full width and starts new columns; one that shows nothing takes no place. Null while a height is
  *  not measured yet. */
-export function placeCards(heights: Array<number | undefined>, whole: boolean[], gap: number): { at: Array<{ top: number; side: 0 | 1 }>; height: number } | null {
+export function placeCards(heights: Array<number | undefined>, whole: boolean[], gap: number, kept: Array<0 | 1 | undefined> = []): { at: Array<{ top: number; side: 0 | 1 }>; height: number } | null {
   const at: Array<{ top: number; side: 0 | 1 }> = [], col: [number, number] = [0, 0];
-  let n = 0;
   for (let i = 0; i < heights.length; i++) {
     const h = heights[i];
     if (h === undefined) return null;
     if (h === 0) { at.push({ top: Math.min(...col), side: 0 }); continue; }
-    if (whole[i]) { const top = Math.max(...col); at.push({ top, side: 0 }); col[0] = col[1] = top + h + gap; n = 0; continue; }
-    const side = n++ % 2 === 0 ? 0 : 1;
+    if (whole[i]) { const top = Math.max(...col); at.push({ top, side: 0 }); col[0] = col[1] = top + h + gap; continue; }
+    const side = kept[i] ?? (col[1] < col[0] ? 1 : 0);
     at.push({ top: col[side], side });
     col[side] += h + gap;
   }

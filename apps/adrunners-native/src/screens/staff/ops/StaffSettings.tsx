@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Columns, Field, H3, Note, Said, P, Picks, success, SwitchRow } from '../../../ui';
+import { Button, Columns, Field, Fold, H3, Note, P, Picks, Said, success, SwitchRow } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -88,10 +88,10 @@ export function StaffSettings({ path }: RouteProps) {
         return (
           <Columns gap={space.m}>
             <EmailRules />
-            {sections.map((sec) => (
-              <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>
+            {sections.map((sec) => { const n = s.settings.filter((x) => x.section === sec).length; return (
+              <Fold key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)} detail={n === 1 ? '1 setting' : `${n} settings`}>
                 {s.settings.filter((x) => x.section === sec).map((x) => <SettingRow key={x.key} s={x} onDone={reload} />)}
-              </Panel>))}
+              </Fold>); })}
             <Panel title="Rate card">{s.rates.map((r) => <RateRow key={`${r.kind}-${r.key}`} r={r} />)}</Panel>
             <Panel title="Areas">
               <P quiet>Households and houses come from a named source (for example Statistics Canada, Census 2021). Leave them empty until you have the real figure: search pages show only what is filled in.</P>

@@ -297,7 +297,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
           <Text style={{ color: brandInk.onDark2, fontSize: type.small, lineHeight: 18 }}>{`${f.need === 'both' ? '4 x 9 inch, full colour, both sides. ' : ''}${o.estimate_note}`}</Text>
         </>) : <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>Pick an area and a number of doors to see a price.</Text>}
       </View>
-      {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">Still needed:</Note>{missing.map((m) => <P key={m} quiet>{`• ${m}`}</P>)}</View> : null}
+      {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">{`Still needed: ${missing.map((m) => m[0]!.toLowerCase() + m.slice(1)).join(', ')}.`}</Note></View> : null}
       <Says said={said} />
       <Button title={busy ? 'Sending your request' : 'Send slot request'} onPress={send} busy={busy} />
       <P quiet>Free to send. It books nothing.</P>

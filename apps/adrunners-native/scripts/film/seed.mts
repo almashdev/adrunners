@@ -55,6 +55,8 @@ const slot = (email: string) => { const [id, token, number] = sql(`select b.id, 
 const mine = slot(ME);
 await act('sales', 'booking_copy', { id: mine.id, area_id: area('mississauga'), run_id: run('mississauga'), slot_type: sql(`select id from app.slot_type where active order by sort limit 1`) });
 const second = (() => { const [id, token] = sql(`select b.id, b.public_token from app.slot_booking b join app.advertiser a on a.id = b.advertiser_id where a.email = '${ME}' and b.id <> '${mine.id}'`).split('|'); return { id: id!, token: token! }; })();
+// a person with a phone number is called before the first quote (0196)
+for (const id of sql(`select id from app.lead where kind = 'slot_request' and status = 'new'`).split('\n')) { await act('sales', 'lead_take', { id }); await act('sales', 'lead_outcome', { id, result: 'reached', again: null, lost_why: null }); }
 for (const [b, amount] of [[mine, '425'], [second, '425'], [slot('priya@greenlane.example.test'), '780'], [slot('sam@northstar.example.test'), '610'], [slot('lee@harbourpizza.example.test'), '425']] as const) await act('sales', 'booking_quote', { id: b.id, amount, note: 'Includes printing of 5,000 door hangers.' });
 for (const b of [mine, second, slot('priya@greenlane.example.test')]) { const left = Number((await api(`/my-request/${b.token}`)).data.balance_cents); await act('finance', 'payment_manual', { id: b.id, amount: (left / 100).toFixed(2), method: 'etransfer', note: 'Received by e-Transfer' }); }
 

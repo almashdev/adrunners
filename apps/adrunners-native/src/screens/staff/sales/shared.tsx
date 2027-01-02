@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Card, Columns, Empty, Enter, Failed, H1, H2, Note, P, Screen, Skeleton, success } from '../../../ui';
+import { Button, Card, Columns, Empty, Enter, Failed, H2, Note, P, Screen, Skeleton, success, TodayHead } from '../../../ui';
 import { space } from '../../../theme';
 import type { Answer, Value } from '../api';
 import { staffApi } from '../session';
@@ -47,8 +47,7 @@ export function useCall<T>(load: () => Promise<Answer<T>>, topics: string[] = []
 export function Page({ title, sub, busy, onRefresh, err, loaded, children }: { title: string; sub?: string; busy: boolean; onRefresh: () => void; err: string | null; loaded: boolean; children: ReactNode }) {
   return (
     <Screen onRefresh={onRefresh} refreshing={busy && loaded}>
-      <H1>{title}</H1>
-      {sub ? <P quiet>{sub}</P> : null}
+      <TodayHead record title={title} lead={sub} />
       {err && loaded ? <Note kind="warn">{`${err} The page shows what loaded last.`}</Note> : null}
       {loaded ? <Columns>{children}</Columns> : err ? <Failed text={err} onRetry={onRefresh} /> : <Skeleton cards={4} />}
     </Screen>

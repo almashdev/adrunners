@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
+import { stop } from '@almash/kit/time';
 import { callTime } from '../../../dates';
 import { go } from '../../../nav';
 import { space } from '../../../theme';
 import { Button, Fold, H3, KV, Note, P, Pair, Small } from '../../../ui';
 import { ActForm } from '../ops/parts';
+import { phoneShown } from '../words';
 import { ActButton, Panel, useRead } from './shared';
 import { salesApi } from './salesSession';
 
@@ -28,12 +30,12 @@ export function BookedCalls({ open }: { open?: string }) {
     <Panel title="Booked calls">
       {said ? <Note kind="bad">{said}</Note> : null}
       {next.length === 0 ? <P quiet>No call is booked. People pick a time from their request page, or from the link you send on a lead.</P> : next.map((c) => (
-        <View key={c.id} style={{ gap: space.xs, paddingVertical: space.s }}>
-          <H3>{`${callTime(c.starts_at)}${c.over ? '. Say how it went' : ''}`}</H3>
-          <P>{[c.name ?? 'Somebody', c.number, c.phone].filter(Boolean).join(', ')}</P>
+        <View key={c.id} style={{ gap: space.s, paddingVertical: space.s }}>
+          <H3>{c.over ? `${stop(callTime(c.starts_at))} Say how it went` : callTime(c.starts_at)}</H3>
+          <P>{[c.name ?? 'Somebody', c.number, phoneShown(c.phone)].filter(Boolean).join(', ')}</P>
           {c.kind === 'distributor' ? <Small>Wants to deliver for us</Small> : null}{c.about ? <Small>{c.about}</Small> : null}
           <Pair><Button icon="phone" title="Call" onPress={() => call(c.id)} /><Button kind="quiet" title="Open" onPress={() => go(c.url)} /></Pair>
-          {c.over ? <><ActButton label="We spoke" name="call_act" p={{ id: c.id, what: 'done' }} onDone={reload} /><ActButton label="Nobody answered" name="call_act" p={{ id: c.id, what: 'missed' }} onDone={reload} /></>
+          {c.over ? <Pair><ActButton label="We spoke" name="call_act" p={{ id: c.id, what: 'done' }} onDone={reload} /><ActButton label="Nobody answered" name="call_act" p={{ id: c.id, what: 'missed' }} onDone={reload} /></Pair>
             : <ActForm title="Cancel this call" action="call_act" extra={{ id: c.id, what: 'cancel' }} send="Cancel and tell them" onDone={reload} fields={[{ name: 'reason', label: 'Why (they read this)', required: true, max: 300 }]} />}
         </View>))}
       {past.length > 0 ? <Fold title={`Settled this week (${past.length})`}>{past.map((c) => <KV key={c.id} k={`${c.name ?? 'Somebody'}, ${callTime(c.starts_at)}`} v={outcome(c)} />)}</Fold> : null}

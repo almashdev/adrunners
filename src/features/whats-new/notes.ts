@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-look', date: '2027-01-02', summary: 'The app looks the same on every staff page, and on/off buttons answer every press.',
+    items: [
+      'Everybody: each page of the app opens with its name, its state and the numbers that matter.',
+      'Everybody: on a phone, the back arrow of a conversation in the Inbox returns to the list.',
+      'Everybody: an on/off button works again as soon as it shows its new word.',
+      'Finance: the Reconciliation tab of the app is now called Match bank, so its name fits.',
+      'Admins: Settings in the app is in sections. Press one to open it.'
+    ] },
   { release: 'p2027-01-02-today', date: '2027-01-02', summary: 'Overview has a new look, and Guide me shows more of your work.',
     items: [
       'Everybody: Overview opens with what waits for you, one tile for each list. Press a tile to open it.',
