@@ -58,7 +58,7 @@ jobs:
   look: # on another Mac than the build: these have 7 GB
     needs: app
     if: ${{ !cancelled() && (needs.app.result == 'success' || inputs.reuse) }}
-    runs-on: xcode-27
+    runs-on: ${{ matrix.device == 'duo' && 'xcode-27' || 'macos-26' }} # only xcode-27 has a Duo, and a macos-26 comes at once
     timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.devices) }}' } }
     steps:
