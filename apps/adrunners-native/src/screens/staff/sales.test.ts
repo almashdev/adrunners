@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createSalesApi } from './sales/salesApi.ts';
 import { postActions } from '@almash/kit/social/model';
-import { CHAT_FILTERS, COVERAGE, HOT, INCIDENT_KIND, LEAD_KIND, REVIEW_WORD, UNANSWERED_WHAT, bpsPct, chatButtons, findEl, kidsOf, menuHas,
+import { CHAT_FILTERS, COVERAGE, HOT, INCIDENT_KIND, INCIDENT_STAGE, LEAD_KIND, REVIEW_WORD, UNANSWERED_WHAT, bpsPct, chatButtons, findEl, kidsOf, menuHas,
   nextMonthFirst, notifyBody, notifyStart, parseHtml, queryOf, scenesText, sortUnanswered, styleOf, textOf, timeOk, unansweredAction, waitWords, type NotifyView } from './sales/sales.ts';
 
 const site = (p: string): string => readFileSync(new URL(`../../../../../${p}`, import.meta.url).pathname, 'utf8');
@@ -13,6 +13,7 @@ test('words copied from the site pages still match them', () => {
   const leads = site('src/app/staff/leads/page.tsx');
   for (const [k, v] of Object.entries(LEAD_KIND)) assert.ok(leads.includes(`${k}: '${v}'`), `lead kind ${k}`);
   const inc = site('src/app/staff/incidents/page.tsx');
+  for (const [k, v] of Object.entries(INCIDENT_STAGE)) assert.ok(inc.includes(`${k}: '${v}'`), `incident step ${k}`);
   for (const [k, v] of Object.entries(INCIDENT_KIND)) assert.ok(inc.includes(`${k}: '${v}'`), `incident kind ${k}`);
   const rev = site('src/app/staff/reviews/page.tsx');
   for (const [k, v] of Object.entries(REVIEW_WORD)) assert.ok(rev.includes(`${k}: '${v}'`), `review ${k}`);

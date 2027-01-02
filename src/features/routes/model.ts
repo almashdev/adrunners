@@ -13,7 +13,9 @@ export interface MyRoute {
   photos: Array<{ id: string; taken_at: string; place: boolean }>; problems: Array<{ id: string; kind: string; note: string | null; at: string }>
 }
 export interface MyRoutes { name: string; today: string; rate_per_1000_cents: number; photos_min: number; photos_doors_each: number; photos_max: number; photo_max_mb: number; routes: MyRoute[]
-  money?: { waiting_cents: number; owed_cents: number; paid_cents: number }; steps?: Track | null }
+  money?: { waiting_cents: number; owed_cents: number; paid_cents: number }; steps?: Track | null
+  /** what is coming and what it pays (0219) */ forecast?: Forecast; /** a document that needs them */ document_need?: string | null; /** the program terms wait for a signature (0220) */ terms_to_sign?: boolean }
+export interface Forecast { rows: Array<{ id: string; name: string; hood: string; due_from: string; due_to: string; status: string; doors: number; cents: number }>; yours_cents: number; offered_cents: number }
 export interface DeliveryProofData {
   number: string; area: string | null; doors: number; other_doors: number; first_on: string; last_on: string; photo_count: number
   hoods: Array<{ hood: string; doors: number; first_on: string; last_on: string }>; photos: Array<{ id: string; hood: string; on: string }>; points: Array<[number, number]>
@@ -51,6 +53,23 @@ export const moneyTiles = (m: MyRoutes['money']): Array<{ label: string; value: 
 export const photosNeeded = (doors: number, s: Pick<MyRoutes, 'photos_min' | 'photos_doors_each' | 'photos_max'>): number =>
   Math.min(Math.max(s.photos_min, Math.ceil(Math.max(0, doors) / Math.max(1, s.photos_doors_each)), 1), Math.max(1, s.photos_max))
 
+/** The most photos picked at once. */
+export const PICK_MOST = 30
+const HOUR = 3600_000
+/** The open route a picked photo belongs to: the one it was picked on, or the one that had begun when it was taken. Null: taken before any of them. */
+export function routeOfPhoto(takenAt: string | undefined, chosen: string, routes: Array<{ id: string; status: string; started_at: string | null }>): string | null {
+  const t = takenAt ? Date.parse(takenAt) : NaN
+  if (Number.isNaN(t)) return chosen
+  const begun = routes.filter((r) => (r.status === 'started' || r.status === 'sent_back') && r.started_at && t >= Date.parse(r.started_at) - HOUR)
+  return begun.some((r) => r.id === chosen) ? chosen : begun.sort((a, b) => Date.parse(b.started_at!) - Date.parse(a.started_at!))[0]?.id ?? null
+}
+/** What to say after photos were picked. */
+export function pickedWords(n: { here: number; other: number; early: number; bad: number; over: number }): string | null {
+  const c = (x: number) => `${x} ${x === 1 ? 'photo' : 'photos'}`
+  return [n.here && `${c(n.here)} added.`, n.other && `${c(n.other)} went to your other open route, by the time they were taken.`, n.early && `${c(n.early)} left out: taken before you started.`,
+    n.bad && `${c(n.bad)} could not be read.`, n.over && `${PICK_MOST} at once is the most. Add the other ${n.over} next.`].filter(Boolean).join(' ') || null
+}
+
 /** Pay for a number of doors at a rate per 1,000, rounded to the cent as the drop is (0056). */
 export const payCents = (doors: number, ratePer1000Cents: number): number => Math.round((doors * ratePer1000Cents) / 1000)
 
@@ -64,6 +83,27 @@ export function groups(d: Pick<MyRoutes, 'today' | 'routes'>): Array<{ key: Grou
 export const dueWords = (from: string, to: string): string => (from === to ? calendarDay(from) : `${calendarDay(from)} to ${calendarDay(to)}`)
 export const routeLine = (r: Pick<MyRoute, 'hood' | 'area' | 'doors_planned'>): string => `${r.hood}, ${r.area}. ${r.doors_planned.toLocaleString('en-CA')} doors.`
 export const payLine = (doors: number, rate: number): string => `${doors.toLocaleString('en-CA')} doors at ${dollarsCents(rate)} per 1,000 is ${dollarsCents(payCents(doors, rate)) || '$0.00'}.`
+
+/** The one thing to do now, across every route. `route` opens that route, `to` another page of theirs. Null: there is nothing. */
+export interface MyNext { title: string; why: string; button: string; route?: string; to?: 'terms' | 'documents' }
+export function myNext(d: Pick<MyRoutes, 'today' | 'routes' | 'photos_min' | 'photos_doors_each' | 'photos_max' | 'document_need' | 'terms_to_sign'>): MyNext | null {
+  const by = (...s: string[]) => d.routes.filter((r) => s.includes(r.status)).sort((a, b) => a.due_to.localeCompare(b.due_to))
+  const [back] = by('sent_back'), [on] = by('started'), [offer] = by('offered'), mine = by('accepted').sort((a, b) => a.due_from.localeCompare(b.due_from))[0]
+  if (back) return { title: `Put ${back.name} right`, why: back.back_reason ?? 'Our office sent it back.', button: 'Open the route', route: back.id }
+  if (on) { const left = photosNeeded(on.doors_planned, d) - on.photos.length; return { title: `Finish ${on.name}`, why: left > 0 ? `${left} more ${left === 1 ? 'photo' : 'photos'}, then your door count.` : 'You have the photos. Enter your door count.', button: 'Open the route', route: on.id } }
+  if (d.terms_to_sign) return { title: 'Sign the program terms', why: 'Read them and sign on your phone. It takes about 3 minutes.', button: 'Read and sign', to: 'terms' }
+  if (mine && mine.due_from <= d.today) return { title: `Start ${mine.name}`, why: `Deliver it by ${dueWords(mine.due_to, mine.due_to)}.`, button: 'Open the route', route: mine.id }
+  if (offer) return { title: `Answer the offer: ${offer.name}`, why: `${offer.doors_planned.toLocaleString('en-CA')} doors, ${dueWords(offer.due_from, offer.due_to)}. Accept it or give it back.`, button: 'See the route', route: offer.id }
+  if (d.document_need) return { title: `Send your document: ${d.document_need}`, why: 'We need a new one. A photo or a PDF is fine.', button: 'Open your documents', to: 'documents' }
+  return mine ? { title: `Next: ${mine.name}`, why: `You can start on ${dueWords(mine.due_from, mine.due_from)}.`, button: 'See the route', route: mine.id } : null
+}
+/** What is coming, in words: one line for each route and the two totals. Null when nothing is coming. */
+export function forecastWords(f: Forecast | undefined): { rows: Array<{ id: string; name: string; line: string; pay: string }>; totals: string[] } | null {
+  if (!f || f.rows.length === 0) return null
+  return { rows: f.rows.map((r) => ({ id: r.id, name: r.name, line: `${dueWords(r.due_from, r.due_to)}. ${r.doors.toLocaleString('en-CA')} doors.${r.status === 'offered' ? ' Not accepted yet.' : ''}`, pay: dollarsCents(r.cents) || '$0.00' })),
+    totals: [f.yours_cents > 0 && `Your routes: ${dollarsCents(f.yours_cents)}.`, f.offered_cents > 0 && `Offers you can still accept: ${dollarsCents(f.offered_cents)}.`].filter((x): x is string => !!x) }
+}
+export const FORECAST = { title: 'What is coming', note: 'A forecast. You are paid for the doors you deliver, once we confirm the route.' }
 
 /** Staff list filters. */
 export interface StaffRoute { id: string; run_id: string; run_date: string; area: string; name: string; hood: string; doors_planned: number; doors_done: number | null; due_from: string; due_to: string; status: RouteStatus

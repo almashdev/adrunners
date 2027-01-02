@@ -23,6 +23,7 @@ export const PARTNER_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/partner/distributor/document/:id/file', auth: 'public', perMinute: 60, what: 'One document this distributor sent' },
   { method: 'POST', path: '/partner/routes', auth: 'public', perMinute: 60, what: 'Distributor routes: today, coming and being checked' },
   { method: 'POST', path: '/partner/routes/do', auth: 'public', perMinute: 60, what: 'One step on a route: accept, decline, start, a problem, a photo taken off, finish' },
+  { method: 'POST', path: '/partner/routes/terms', auth: 'public', perMinute: 10, what: 'The address of the program terms this distributor still has to sign' },
   { method: 'POST', path: '/partner/routes/photo', auth: 'public', perMinute: 60, what: 'One route photo (?route=&id=; the link is in the x-partner-link header, read before the body)' },
   { method: 'GET', path: '/partner/routes/photo/:id/file', auth: 'public', perMinute: 240, what: 'One photo of my route (?s=1 the small copy)' },
   { method: 'GET', path: '/partner/routes/:id/map', auth: 'public', perMinute: 30, what: 'The map of my route' },

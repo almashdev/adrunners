@@ -219,11 +219,12 @@ export function MyRequest({ token, sent, used }: { token: string; sent?: boolean
           {open && !waiting ? <ChangeForm token={token} paid={!!r.paid_at} refund={r.cancel_refund_cents ? money(r.cancel_refund_cents) : r.paid_cents > 0 ? money(0) : null} runs={r.runs.map((x) => ({ id: x.id, label: longDate(x.run_date) }))} onDone={m.load} /> : null}
         </Section>) : null}
       {r.can_report || r.problems?.length ? (
-        <Section title="Report a problem">
+        <Section title={r.can_report ? 'Report a problem' : 'Problems'}>
           {r.problems?.map((x) => (
             <View key={x.id} style={{ gap: 2, paddingVertical: space.xs }}>
-              <KV k={`${x.what}, ${dayOf(x.created_at)}`} v={x.status === 'resolved' ? 'Answered' : 'With our team'} />
-              <P quiet>{x.body}</P>
+              <KV k={`${x.what}, ${dayOf(x.created_at)}`} v={x.state ?? (x.status === 'resolved' ? 'Answered' : 'With our team')} />
+              {x.body ? <P quiet>{x.body}</P> : null}
+              {x.updates?.map((u) => <P key={u.at}>{`${dayOf(u.at)}: ${u.text}`}</P>)}
               {x.answer ? <P>{`Our answer: ${x.answer}`}</P> : null}
             </View>))}
           {r.can_report && r.problem_kinds ? <ProblemForm token={token} kinds={r.problem_kinds} onDone={m.load} /> : null}

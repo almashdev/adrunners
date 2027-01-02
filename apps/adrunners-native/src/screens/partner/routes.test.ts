@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as site from '../../../../../src/features/routes/model.ts';
 import { createPartnerApi } from './api.ts';
-import { createQueue, KEEP_MS, photosNeeded, sentOf, type Sent, type Waiting } from './route-queue.ts';
+import { photoTime as siteTime } from '../../../../../src/features/routes/photo-facts.ts';
+import { createQueue, KEEP_MS, PICK_MOST, photosNeeded, photoTime, pickedWords, routeOfPhoto, sentOf, type Sent, type Waiting } from './route-queue.ts';
 
 const A = 'route-a', B = 'route-b', T64 = 'c'.repeat(64);
 const pic = (id: string, at: number, route = A): Waiting => ({ id, route, at, kind: 'photo', uri: `file:///${id}.jpg`, fields: { taken_at: 'x' } });
@@ -64,4 +65,11 @@ test('the store build may use the camera and the place while open, never in the 
   assert.ok(!blocked.includes('android.permission.CAMERA')); assert.ok(blocked.includes('android.permission.ACCESS_BACKGROUND_LOCATION'));
   const cfg = readFileSync(at('app.config.js'), 'utf8');
   assert.match(cfg, /locationAlwaysPermission: false/); assert.match(cfg, /isAndroidBackgroundLocationEnabled: false/);
+});
+test('photos picked from the gallery: the same time, route, limit and words as the site', () => {
+  for (const [at, zone] of [['2027:01:02 14:03:11', '-05:00'], ['2027:01:02 14:03:11', undefined], ['yesterday', '-05:00'], ['2027:13:40 99:00:00', undefined], [undefined, undefined]] as const) assert.equal(photoTime(at, zone), siteTime(at, zone));
+  assert.equal(PICK_MOST, site.PICK_MOST);
+  const routes = [{ id: A, status: 'started', started_at: '2027-01-02T15:00:00Z' }, { id: B, status: 'started', started_at: '2027-01-01T15:00:00Z' }, { id: 'c', status: 'accepted', started_at: null }];
+  for (const at of [undefined, 'x', '2027-01-02T16:00:00Z', '2027-01-02T14:30:00Z', '2027-01-01T16:00:00Z', '2026-12-01T00:00:00Z']) for (const on of [A, B]) assert.equal(routeOfPhoto(at, on, routes), site.routeOfPhoto(at, on, routes));
+  for (const n of [{ here: 2, other: 0, early: 0, bad: 0, over: 0 }, { here: 1, other: 1, early: 2, bad: 1, over: 4 }, { here: 0, other: 0, early: 0, bad: 0, over: 0 }]) assert.equal(pickedWords(n), site.pickedWords(n));
 });

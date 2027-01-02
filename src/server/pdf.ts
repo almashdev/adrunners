@@ -2,6 +2,7 @@ import { stop } from '@almash/kit/time';
 import 'server-only';
 import { CONTACT_US } from '@/lib/site-types';
 import { monthWords, statementLine, statementTotals, type MonthStatement } from '@/features/partner/copy';
+import type { Field } from '@almash/kit/sign-docs';
 import type { Invoice } from './account';
 import type { DeliveryProofData } from '@/features/routes/model';
 
@@ -17,7 +18,7 @@ type Row = [string, string];
 interface Section { title: string; rows?: Row[]; lines?: string[]; points?: Array<[number, number]>; photos?: Array<{ bytes: Uint8Array; line: string }> }
 
 /** A small document writer: a title block, then sections of label and value rows or plain lines, flowing over pages. */
-async function write(title: string, sub: string, sections: Section[], foot: string): Promise<Uint8Array> {
+async function write(title: string, sub: string, sections: Section[], foot: string, /** gets the page and the height (from the top) of a row to sign */ sign?: { page: number; y: number }): Promise<Uint8Array> {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -68,8 +69,30 @@ async function write(title: string, sub: string, sections: Section[], foot: stri
     }
     y -= 12;
   }
+  if (sign) {
+    room(70);
+    y -= 34;
+    for (const [x, w, label] of [[M, 200, 'Signature'], [270, 160, 'Name'], [446, 112, 'Date']] as const) {
+      page.drawLine({ start: { x, y }, end: { x: x + w, y }, thickness: 0.6, color: mid });
+      page.drawText(label, { x, y: y - 12, size: 8, font, color: mid });
+    }
+    sign.page = doc.getPageCount(); sign.y = H - y - 31;
+  }
   for (const p of doc.getPages()) p.drawText(clean(foot), { x: M, y: 30, size: 8, font, color: mid });
   return doc.save();
+}
+
+/** The program terms of distributors (0220) with the places to sign at the end. A line that starts with ## is a heading. */
+export async function programTermsPdf(body: string, version: number): Promise<{ bytes: Uint8Array; pages: number; fields: Field[] }> {
+  const sections: Section[] = [];
+  for (const line of body.split('\n').map((x) => x.trim()).filter(Boolean)) {
+    if (line.startsWith('## ') || !sections.length) sections.push({ title: line.replace(/^#+\s*/, ''), lines: [] });
+    else sections.at(-1)!.lines!.push(line);
+  }
+  const at = { page: 1, y: 0 };
+  const bytes = await write('Program terms for distributors', `AdRunners, version ${version}`, sections, `AdRunners program terms, version ${version}`, at);
+  const box = (id: string, kind: Field['kind'], x: number, w: number, label: string): Field => ({ id, kind, who: 'signer', n: 0, page: at.page, x: x / 612, y: at.y / 792, w: w / 612, h: 30 / 792, label, required: true });
+  return { bytes, pages: at.page, fields: [box('sign', 'signature', 54, 200, 'Signature'), box('name', 'name', 270, 160, 'Name'), box('day', 'date', 446, 112, 'Date')] };
 }
 
 interface Receipt {

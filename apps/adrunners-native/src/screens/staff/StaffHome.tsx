@@ -42,6 +42,12 @@ function Overview({ me }: { me: StaffMe }) {
             {x.more_label && x.more_url ? <View style={{ paddingVertical: space.s + 2 }}><Button kind="quiet" title={x.more_label} onPress={() => go(x.more_url!)} /></View> : null}
           </Enter>))}
       </Card>
+      {d.days?.map((x) => (
+        <Card key={x.title}>
+          <H2>{x.title}</H2>
+          {x.sections.length === 0 ? <P quiet>Nothing starts or ends.</P> : x.sections.map((s) => (
+            <View key={s.title}><P quiet>{s.title}</P>{s.items.map((r) => <Row key={r.id} title={r.title} detail={`${r.who}. ${[r.line, r.state].filter(Boolean).join('. ')}`} onPress={() => go(r.url)} />)}</View>))}
+        </Card>))}
       <Card>
         <H2>{week ? "This week's runs" : 'Next runs'}</H2>
         {d.runs.length === 0 ? <P quiet>No runs are planned yet. They are planned each night.</P> : d.runs.slice(0, week ? 8 : 4).map((r) => (

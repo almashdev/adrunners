@@ -19,7 +19,7 @@ export const linkKey = (token: string): string => createHash('sha256').update(to
 export const small = (key: string): string => key.replace(/\.jpg$/, '-s.jpg');
 const SAY: Record<string, { status: number; message: string }> = {
   gone: { status: 404, message: 'This route is no longer yours.' }, closed: { status: 409, message: 'This route is not open for photos.' },
-  full: { status: 409, message: 'This route has all the photos it can hold.' }, same: { status: 409, message: 'This photo is already on the route. Take a new one.' }
+  full: { status: 409, message: 'This route has all the photos it can hold.' }, early: { status: 409, message: 'This photo was taken before you started the route.' }, same: { status: 409, message: 'This photo is already on the route. Take a new one.' }
 };
 
 /** Counts one use for this link. Fails closed: no answer is a no. */
@@ -66,7 +66,7 @@ export async function takeRoutePhoto(token: string, routeId: string, photoId: st
   try {
     await store.put(key, pic.big, 'image/jpeg'); await store.put(small(key), pic.tiny, 'image/jpeg');
     const place = readPlace({ lat: form.get('lat'), lng: form.get('lng'), accuracy: form.get('accuracy') ?? undefined });
-    const { state } = await rpc<{ state: string }>('route_photo_add', { p_token: token, p: { route: routeId, id: photoId, taken_at: String(form.get('taken_at') ?? '').slice(0, 40), ...place, storage_key: key, bytes: pic.big.length, sha256: createHash('sha256').update(pic.big).digest('hex') } });
+    const { state } = await rpc<{ state: string }>('route_photo_add', { p_token: token, p: { route: routeId, id: photoId, taken_at: String(form.get('taken_at') ?? '').slice(0, 40), ...place, ...(form.get('picked') === 'true' ? { picked: 'true' } : {}), storage_key: key, bytes: pic.big.length, sha256: createHash('sha256').update(pic.big).digest('hex') } });
     if (state === 'ok') return { ok: true };
     await drop();
     return state === 'have' ? { ok: true } : { ok: false, ...(SAY[state] ?? SAY.gone!) };

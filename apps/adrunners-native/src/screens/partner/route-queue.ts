@@ -58,6 +58,30 @@ export function sentOf(status: number, error?: string): Sent {
   if (status === 0 || status === 429 || status >= 500) return { later: true };
   return { refused: error || 'This did not send.' };
 }
+// The next three are copies of src/features/routes/model.ts; tested against it.
+/** "2027:01:02 14:03:11" with "-05:00", or in the phone's own time when the camera wrote no zone (copy of photoTime in src/features/routes/photo-facts.ts). */
+export function photoTime(text: string | undefined, zone?: string): string | undefined {
+  const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(text ?? '');
+  if (!m) return undefined;
+  const local = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`, d = new Date(/^[+-]\d\d:\d\d$/.test(zone ?? '') ? local + zone : local);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+/** The most photos picked at once. */
+export const PICK_MOST = 30;
+const HOUR = 3600_000;
+/** The open route a picked photo belongs to: the one it was picked on, or the one that had begun when it was taken. Null: taken before any of them. */
+export function routeOfPhoto(takenAt: string | undefined, chosen: string, routes: Array<{ id: string; status: string; started_at: string | null }>): string | null {
+  const t = takenAt ? Date.parse(takenAt) : NaN;
+  if (Number.isNaN(t)) return chosen;
+  const begun = routes.filter((r) => (r.status === 'started' || r.status === 'sent_back') && r.started_at && t >= Date.parse(r.started_at) - HOUR);
+  return begun.some((r) => r.id === chosen) ? chosen : begun.sort((a, b) => Date.parse(b.started_at!) - Date.parse(a.started_at!))[0]?.id ?? null;
+}
+/** What to say after photos were picked. */
+export function pickedWords(n: { here: number; other: number; early: number; bad: number; over: number }): string | null {
+  const c = (x: number) => `${x} ${x === 1 ? 'photo' : 'photos'}`;
+  return [n.here && `${c(n.here)} added.`, n.other && `${c(n.other)} went to your other open route, by the time they were taken.`, n.early && `${c(n.early)} left out: taken before you started.`,
+    n.bad && `${c(n.bad)} could not be read.`, n.over && `${PICK_MOST} at once is the most. Add the other ${n.over} next.`].filter(Boolean).join(' ') || null;
+}
 /** Photos a route needs for so many doors (copy of photosNeeded in src/features/routes/model.ts; tested against it). */
 export const photosNeeded = (doors: number, s: { photos_min: number; photos_doors_each: number; photos_max: number }): number =>
   Math.min(Math.max(s.photos_min, Math.ceil(Math.max(0, doors) / Math.max(1, s.photos_doors_each)), 1), Math.max(1, s.photos_max));

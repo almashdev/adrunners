@@ -43,7 +43,7 @@ export interface MyRequest { money?: string | null; owed?: Owed[]; stop?: { text
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }
 /** A problem the advertiser reported on a booked slot, with our answer once it is settled. */
-export interface Problem { id: string; what: string; body: string; status: 'open' | 'resolved'; answer: string | null; created_at: string }
+export interface Problem { id: string; what: string; body: string | null; status: 'open' | 'resolved'; /** where it stands, in our words */ state?: string; answer: string | null; created_at: string; updates?: Array<{ at: string; text: string }> }
 export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
 export interface PayView { side?: 'invoice' | 'gift'; name?: string; gifts?: boolean; extra?: boolean; paid_up?: boolean; plan?: boolean; own_prints?: boolean; title?: string; tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
   mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null; tell: boolean; told: Told | null }

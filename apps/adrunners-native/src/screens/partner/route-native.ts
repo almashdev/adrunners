@@ -12,7 +12,7 @@ import { BRAND } from '../../brand';
 import { fcmToken } from '../../push';
 import { platform } from '../../session';
 import type { RoutesPage } from './api';
-import { createQueue, sentOf, type Sent, type Waiting } from './route-queue';
+import { createQueue, photoTime, PICK_MOST, pickedWords, routeOfPhoto, sentOf, type Sent, type Waiting } from './route-queue';
 import { partnerApi } from './session';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
@@ -62,6 +62,33 @@ export async function takePhoto(route: string): Promise<boolean> {
   await queue.add({ id, route, at: Date.now(), kind: 'photo', uri, fields: { taken_at, ...(await place()) } });
   return true;
 }
+type Exif = Record<string, unknown>;
+const exifPlace = (e: Exif): Record<string, string> => {
+  const at = (v: unknown, ref: unknown, neg: string) => (typeof v === 'number' && v !== 0 ? (ref === neg && v > 0 ? -v : v) : null);
+  const lat = at(e.GPSLatitude, e.GPSLatitudeRef, 'S'), lng = at(e.GPSLongitude, e.GPSLongitudeRef, 'W');
+  return lat === null || lng === null ? {} : { lat: lat.toFixed(6), lng: lng.toFixed(6) };
+};
+/** Several photos from the gallery. Each keeps the time and place its own file holds (never where the phone is now) and goes to the route that was open then. Answers what to say, or null when the person closed the gallery. */
+export async function pickPhotos(route: string, routes: RoutesPage['routes']): Promise<string | null> {
+  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!perm.granted) throw new Error('Allow photos in your phone settings to choose route photos.');
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.4, exif: true, allowsMultipleSelection: true, selectionLimit: PICK_MOST, orderedSelection: true, preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible });
+  if (r.canceled) return null;
+  const all = r.assets ?? [], n = { here: 0, other: 0, early: 0, bad: 0, over: Math.max(0, all.length - PICK_MOST) };
+  await FileSystem.makeDirectoryAsync(DIR, { intermediates: true });
+  for (const a of all.slice(0, PICK_MOST)) {
+    try {
+      const e = (a.exif ?? {}) as Exif, s = (k: string) => (typeof e[k] === 'string' ? (e[k] as string) : undefined), taken_at = photoTime(s('DateTimeOriginal'), s('OffsetTimeOriginal'));
+      const to = routeOfPhoto(taken_at, route, routes);
+      if (!to) { n.early += 1; continue; }
+      const id = Crypto.randomUUID(), uri = `${DIR}${id}.jpg`;
+      await FileSystem.copyAsync({ from: a.uri, to: uri });
+      await queue.add({ id, route: to, at: Date.now(), kind: 'photo', uri, fields: { picked: 'true', ...(taken_at ? { taken_at } : {}), ...exifPlace(e) } });
+      n[to === route ? 'here' : 'other'] += 1;
+    } catch { n.bad += 1; }
+  }
+  return pickedWords(n);
+}
 export async function addProblem(route: string, kind: string, note: string): Promise<void> {
   await queue.add({ id: Crypto.randomUUID(), route, at: Date.now(), kind: 'problem', fields: { kind, note, ...(await place()) } });
 }
@@ -73,12 +100,11 @@ export async function send(token: string, w: Waiting): Promise<Sent> {
     return r.ok ? { done: true } : r.code === 'offline' || r.code === 'rate' ? { later: true } : sentOf(400, r.error);
   }
   if (!(await FileSystem.getInfoAsync(w.uri!)).exists) return { refused: 'This photo is not on the phone any more.' };
-  const body = new FormData();
-  for (const [k, v] of Object.entries(w.fields)) body.append(k, v);
-  body.append('file', { uri: w.uri, name: 'photo.jpg', type: 'image/jpeg' } as unknown as Blob);
   try {
-    const r = await fetch(`${base}/partner/routes/photo?route=${encodeURIComponent(w.route)}&id=${encodeURIComponent(w.id)}`, { method: 'POST', headers: headers(token), body });
-    const j = (await r.json().catch(() => null)) as { error?: string } | null;
+    // the phone's own upload: an iPhone finishes the photo on its way when the app goes to the background
+    const r = await FileSystem.uploadAsync(`${base}/partner/routes/photo?route=${encodeURIComponent(w.route)}&id=${encodeURIComponent(w.id)}`, w.uri!, { httpMethod: 'POST', uploadType: FileSystem.FileSystemUploadType.MULTIPART, fieldName: 'file', mimeType: 'image/jpeg', parameters: w.fields, headers: headers(token), sessionType: FileSystem.FileSystemSessionType.BACKGROUND });
+    let j: { error?: string } | null = null;
+    try { j = JSON.parse(r.body) as { error?: string }; } catch { /* no words from the server */ }
     return sentOf(r.status, j?.error);
   } catch { return { later: true }; }
 }

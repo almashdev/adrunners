@@ -10,6 +10,7 @@ import { Anyway, PutRight, TransferFailed } from '@/features/staff/PutRight'
 import { isoDay } from '@almash/kit/time'
 import { CallFirst, type CallFirstState } from '@/features/staff/CallFirst'
 import { QuoteMissing, QuotePreview } from '@/features/staff/QuotePreview'
+import { StepFix, type StepFixes } from '@/features/staff/StepFix'
 import { RestOwed, TellBox } from '@/features/staff/TellBox'
 import { sbtn, sinput } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
@@ -35,7 +36,7 @@ interface Booking { is_test?: boolean; call_first: CallFirstState | null; referr
   no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   info_ask: string | null; info_asked_at: string | null; info_answer: string | null; decline_reason: string | null; offer: { status: string; run_date: string; until: string; answered_at: string | null } | null
-  via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
+  via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }>; step_fix_no: StepFixes['step_fix_no']; step_fixes: StepFixes['step_fixes'] }
 interface Money { word?: string | null; due_cents?: number; quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on: string | null; untold: boolean; credit_cents: number; can_reprice: boolean
   price_changes: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
@@ -252,6 +253,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               <li>{when(b.created_at)}: request sent from the website</li>
             </ul>
           </Panel>
+          <StepFix b={b} can={staff.role === 'admin' || staff.role === 'ops'} />
     </>
   }
   return (

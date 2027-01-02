@@ -9,6 +9,8 @@ export interface StaffMe { id: string; role: 'admin' | 'sales' | 'ops' | 'financ
 /** The staff desk (read 'desk', src/features/mobile/staff-view.ts deskView). */
 /** `head` and the words of `late` come from a site of Jan 2, 2027 or later; an older one leaves them out. */
 export interface Desk { head?: { eyebrow: string; lead: string; queues: Array<{ key: string; label: string; href: string; n: number; note: string; urgent?: boolean }>; actions: Array<{ label: string; href: string }> };
+  /** What starts and ends today and tomorrow (Operations and Admins; the server's words). */
+  days?: Array<{ title: string; sections: Array<{ title: string; items: Array<{ id: string; url: string; title: string; who: string; line: string; state: string | null }> }> }> | null;
   late?: Array<{ key: string; n: number; label?: string; url?: string; text?: string | null }>;
   next: Array<{ title: string; note: string; url: string; late: boolean; more_label: string | null; more_url: string | null }>;
   runs: Array<{ id: string; area: string; run_date: string; status: string; capacity: number; booked: number; this_week: boolean; unready: number }>; numbers: Array<{ key: string; label: string; url: string; text: string; compare: string }> }

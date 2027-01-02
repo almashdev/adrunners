@@ -287,6 +287,19 @@ export const CATALOGUE = {
     build: (v) => ({ subject: `Your report on ${req(v, 'number')}: our answer`, preheader: req(v, 'what'), heading: 'Our answer to your report',
       blocks: [{ p: `Hi ${first(v)}, you wrote to us about ${req(v, 'number')}: ${req(v, 'what')}.` }, { p: req(v, 'answer') }, { button: { label: 'See your report', url: req(v, 'url') } }, { note: 'Not solved for you? Reply to this email and a person reads it.' }] })
   },
+  advertiser_problem_update: {
+    trigger: 'Operations or an Admin write an update for the advertiser on an open problem (0215)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', what: 'Doors we missed', answer: 'We checked the photos of Maple Street. A distributor goes back on Tuesday.', url: 'https://adrunners.ca/my-request/sample#problem' },
+    build: (v) => ({ subject: `An update on ${req(v, 'number')}: ${req(v, 'what').toLowerCase()}`, preheader: 'Where it stands now.', heading: 'An update on your slot',
+      blocks: [{ p: `Hi ${first(v)}, here is where we are with ${req(v, 'number')}: ${req(v, 'what').toLowerCase()}.` }, { p: req(v, 'answer') }, { button: { label: 'See where it stands', url: req(v, 'url') } }, { note: 'We write again when it is settled. Something to add? Reply to this email.' }] })
+  },
+  advertiser_step_corrected: {
+    trigger: 'Operations or an Admin undo the last step of a booking or give it its real day, and choose to tell the advertiser (0218)', to: 'advertiser', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', kind: 'undo', what: 'printed', answer: 'artwork approved', url: 'https://adrunners.ca/my-request/sample' },
+    build: (v) => ({ subject: `A correction on your slot ${req(v, 'number')}`, preheader: 'Nothing to do for you.', heading: 'We put your slot right',
+      blocks: [{ p: `Hi ${first(v)}, ${v.kind === 'date' ? `we had the wrong day for your slot. It was ${req(v, 'what')} on ${req(v, 'new_run_date')}.` : `your slot showed as ${req(v, 'what')}, and that was our mistake. It is now at: ${req(v, 'answer')}.`}` }, rows([['Slot', v.number], ['Area', v.area]]),
+        { p: 'Your price and your booking stay the same, and there is nothing to do for you.' }, { button: { label: 'See your slot', url: req(v, 'url') } }] })
+  },
   advertiser_change_proposal_expired: {
     trigger: 'A new run date that staff proposed passed its day without an answer', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', old_run_date: 'January 15, 2027', new_run_date: 'January 20, 2027', url: 'https://adrunners.ca/my-request/sample' },
@@ -883,6 +896,12 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, an advertiser on your run wrote to us. We do not know yet on which route it was, so we ask everyone who worked on it.` }, rows([['About', v.reason], ['Your route', [v.route, v.hood].filter(Boolean).join(', ')]]),
         { p: 'You do not need to go back now. Do you know something about it? Reply to this email. Operations write to you when there is something to do.' }, { button: { label: 'Open your routes', url: req(v, 'url') } }] })
   },
+  distributor_problem_update: {
+    trigger: 'Operations or an Admin write to the distributor a problem concerns, in words meant for them (0215)', to: 'distributor', category: 'transactional',
+    sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', reason: 'Please go back to Maple Street, numbers 2 to 40, by Tuesday. We pay those doors again.', url: 'https://adrunners.ca/my-routes/sample' },
+    build: (v) => ({ subject: `A message about your route ${req(v, 'route')}`, preheader: 'From our Operations team.', heading: 'A message about your route',
+      blocks: [{ p: `Hi ${first(v)}, this is about ${req(v, 'route')} in ${req(v, 'hood')}.` }, { p: req(v, 'reason') }, { button: { label: 'Open your routes', url: req(v, 'url') } }, { note: 'A question, or do you see it in another way? Reply to this email.' }] })
+  },
   distributor_step: {
     trigger: 'A step of a new distributor waits for them: after 1, 3 and 6 days, or when staff press Remind them of this step', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', action: 'Accept or decline your first route', why: 'Accept it and the route is yours. If you cannot do it, decline it, so someone else can.', time: '1 minute', step: 'accept', url: 'https://adrunners.ca/my-routes/sample' },
@@ -1038,7 +1057,7 @@ export const URGENT_TEXT: Partial<Record<EmailCode, (v: Vars) => string>> = {
 export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
   advertiser_quote_ready: 'Your quote is ready', advertiser_quote_reminder: 'Your quote is still open', advertiser_quote_expired: 'Your quote expired',
   advertiser_quote_unfinished: 'Finish booking your slot', advertiser_request_needs_info: 'We have a question', advertiser_request_declined: 'Request declined', advertiser_quote_withdrawn: 'Quote withdrawn', advertiser_run_soon: 'Your run is almost here',
-  advertiser_problem_received: 'We have your report', advertiser_problem_settled: 'Our answer to your report', account_joined: 'Your accounts are joined',
+  advertiser_problem_received: 'We have your report', advertiser_problem_settled: 'Our answer to your report', advertiser_problem_update: 'An update on a problem', advertiser_step_corrected: 'A step put right', account_joined: 'Your accounts are joined',
   advertiser_change_proposed: 'A new run date to answer', advertiser_change_proposal_expired: 'Your slot keeps its date',
   advertiser_booking_confirmed: 'Paid and booked', advertiser_payment_failed: 'A payment did not go through', advertiser_refund_issued: 'Refund sent',
   advertiser_booking_cancelled_by_us: 'Request cancelled', advertiser_proof_ready: 'Your proof is ready to check', advertiser_artwork_reminder: 'Artwork needed',

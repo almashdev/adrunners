@@ -38,10 +38,11 @@ test('the quote before it goes, then a problem and its answer', async ({ page })
   await as(page, 'operations');
   await page.goto(`/staff/incidents#i-${incident}`);
   const row = page.getByTestId('incident-row').filter({ hasText: 'The gate latch is bent.' });
-  await row.getByLabel('How it was settled').fill('Crew lead called');
-  await row.getByLabel('What the advertiser reads').fill('We fixed the latch today.');
+  await row.getByText('Settle it', { exact: true }).click();
+  await row.getByLabel('Note for the team', { exact: true }).fill('Crew lead called');
+  await row.getByLabel('What the advertiser reads', { exact: true }).fill('We fixed the latch today.');
   await axe(page, 'incident'); await shape(page, 'incident'); await snap(page, 'incident');
-  await row.getByRole('button', { name: 'Settle' }).click();
+  await row.getByRole('button', { name: 'Settle', exact: true }).click();
   await expect.poll(() => sql(`select status || ' ' || answer from app.incident where id = '${incident}'`)).toBe('resolved We fixed the latch today.');
   await page.goto(`/my-request/${token}#problem`);
   await expect(page.getByTestId('problems')).toContainText('Our answer: We fixed the latch today.');

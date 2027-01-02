@@ -16,7 +16,7 @@ import { personOptions, ROUTE_FIELDS, RouteBadges } from './RouteForm';
 import { dueLine, EVENT, PROBLEM, scatter, spot, type Person, type StaffRouteRow } from './routes';
 import { dollarsCents, mapProblem } from './util';
 
-interface Shot { id: string; taken_at: string; lat: number | null; lng: number | null; accuracy_m: number | null; shared: boolean; seen_before: boolean }
+interface Shot { id: string; taken_at: string; lat: number | null; lng: number | null; accuracy_m: number | null; shared: boolean; picked?: boolean; seen_before: boolean }
 interface View0 extends StaffRouteRow { instructions: string | null; streets: string | null; map: string | null; finish_note: string | null; back_reason: string | null; start_lat: number | null; start_lng: number | null; photos_needed: number; other_drop: boolean;
   drop: { status: string; amount_cents: number; rate_per_1000_cents: number } | null; distributors: Person[]; photo_list: Shot[]; problem_list: Array<{ kind: string; note: string | null; at: string; lat: number | null; lng: number | null }>; events: Array<{ kind: string; who: string; note: string | null; at: string }> }
 
@@ -88,7 +88,7 @@ function Photos({ list, reload }: { list: Shot[]; reload: () => void }) {
           <Pressy label={`Photo taken ${when(p.taken_at).replace(/\.$/, '')}. Open it.`} onPress={async () => setBad(await openStaffFile(FILES.routePhoto(p.id), 'route-photo.jpg'))}>
             {h ? <Image source={staffSource(FILES.routePhoto(p.id, true), h)} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.inner, backgroundColor: c.surface, borderWidth: p.shared ? 3 : 0, borderColor: c.ink }} /> : null}
           </Pressy>
-          <P quiet>{`${when(p.taken_at)}${p.lat === null ? ', no place' : p.accuracy_m !== null ? `, within ${p.accuracy_m} m` : ''}${p.seen_before ? '. Also on another route' : ''}`}</P>
+          <P quiet>{`${when(p.taken_at)}${p.lat === null ? ', no place' : p.accuracy_m !== null ? `, within ${p.accuracy_m} m` : ''}${p.picked ? ', from the gallery' : ''}${p.seen_before ? '. Also on another route' : ''}`}</P>
           {p.lat !== null && p.lng !== null ? <Button kind="quiet" title="Open the place" onPress={() => openOutside(spot(p.lat!, p.lng!))} /> : null}
           <ActButton label={p.shared ? 'Shown: hide it' : 'Show to advertisers'} name="route_photo_share" p={{ id: p.id, on: p.shared ? 'false' : 'true' }} onDone={reload} />
         </View>))}</Tiles>
