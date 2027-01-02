@@ -135,7 +135,7 @@ test('a campaign page: written, checked once by staff, live, an enquiry reaches 
   await axe(v, '/c ended'); await visitor.close();
 });
 
-test('a taken industry: other options and the waitlist, then the freed place is held for the first in line', async ({ page }) => {
+test('a taken industry: other options and the waitlist, then the place that opens is held for the first in line', async ({ page }) => {
   const run = sql(`insert into app.run (area_id, run_date, capacity) select a.id, (select d::date from generate_series(current_date + 200, current_date + 900, interval '1 day') d where not exists (select 1 from app.run r where r.area_id = a.id and r.run_date = d::date) order by random() limit 1), 5 from app.area a where a.slug = 'oakville' returning id`).split('\n')[0]!;
   const a = await ask(page, `${unique('first')}@example.test`, { industry: 'dental', run_id: run });
   sql(`update app.slot_booking set status = 'booked' where id = '${a.id}'`);
@@ -144,7 +144,7 @@ test('a taken industry: other options and the waitlist, then the freed place is 
   await page.locator('#rq-industry').selectOption('dental');
   const box = page.getByTestId('availability');
   await expect(box).toContainText('is taken on this run');
-  await expect(box).toContainText('Free right now');
+  await expect(box).toContainText('Available right now');
   await page.getByLabel('Name for the waitlist').fill('Wanda Waits'); await page.getByLabel('Email for the waitlist').fill(email);
   await axe(page, 'availability'); await shape(page, 'availability');
   await box.getByRole('button', { name: 'Join the waitlist' }).click();

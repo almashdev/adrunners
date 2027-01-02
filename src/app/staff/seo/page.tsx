@@ -33,7 +33,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
     <>
       <Live topics={['seo']} />
       <Title sub={`${s.indexable} pages are open to search engines. ${s.search_pages.terms_on} of ${s.search_pages.terms_all} search services are switched on.`}>SEO</Title>
-      <p className="-mt-3 mb-5 text-sm"><Link href="/staff/places" className={sbtn2}>Places behind the search pages</Link></p>
+      <p className="-mt-2 mb-5"><Link href="/staff/places" className={sbtn2}>Places behind the search pages</Link></p>
       {q.gsc === 'ok' && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-900">Google Search Console is connected. The first figures arrive within a day.</p>}
       {q.gsc && q.gsc !== 'ok' && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800">{q.gsc === 'scope' ? 'Google did not get permission to read Search Console. Connect again and leave the Search Console box ticked.' : q.gsc === 'vault' ? 'The token could not be stored. The database vault is not available.' : 'Google did not finish the connection. Try again.'}</p>}
       <div className="space-y-5">

@@ -11,7 +11,7 @@ import { Arrow } from './Parts'
 // The next open run and one button at the foot of a phone, once the page has been read a little. It steps aside while a
 // form or a closing call is on the screen (data-noabar), and never shows where someone is asking, paying or signed in.
 // While it is up, globals.css lifts the chat, the game and the cookie bar above it.
-const QUIET = /^\/(request|pay|my-request|my-partner|my-statement|account|sign-in|sign-up|reset-password|auth|unsubscribe|review|notifications|contact|design|deliver|c|partners|careers|privacy|terms|cancellation)(\/|$)/
+const QUIET = /^\/(request|pay|invoice|gift-cards|my-request|my-partner|my-statement|account|sign-in|sign-up|reset-password|auth|unsubscribe|review|notifications|contact|design|deliver|c|partners|careers|privacy|terms|cancellation)(\/|$)/
 export function ActionBar() {
   const { site } = useSite()
   const path = usePathname() ?? '/'

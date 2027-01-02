@@ -20,7 +20,7 @@ function Person({ r, reload }: { r: PageRow; reload: () => void }) {
       {r.live ? <Button kind="quiet" title="Open the page" onPress={() => go(`/p/${r.handle}`)} /> : null}
       {r.taken_down ? <ActButton label="Allow it again" name="page_takedown" p={{ id: r.id, on: 'false' }} onDone={reload} /> : r.handle ? (
         <ActForm title="Take down" send="Take the page down" action="page_takedown" extra={{ id: r.id, on: 'true' }} fields={[{ name: 'reason', label: 'Reason (they see it)', required: true, max: 300 }]} onDone={reload} />) : null}
-      {r.source === 'granted' ? <ActButton label="End the included Pro" name="plan_grant_end" p={{ id: r.id }} confirm="Their page goes back to Free now." onDone={reload} /> : r.active && r.sales ? (
+      {r.source === 'granted' ? <ActButton label="End the included Pro" name="plan_grant_end" p={{ id: r.id }} confirm="Their page goes back to the Free plan now." onDone={reload} /> : r.active && r.sales ? (
         <ActForm title="Include Pro" send="Include Pro at no charge" action="plan_grant" extra={{ id: r.id }} fields={[{ name: 'until', label: 'Last day (empty: no end)', kind: 'date' }, { name: 'note', label: 'Note for Admins', max: 300 }]} onDone={reload} />) : null}
       {r.source === 'card' ? <P quiet>If you include Pro, their paid plan stops now. A month already paid is not sent back.</P> : null}
     </Panel>

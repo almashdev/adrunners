@@ -1,6 +1,9 @@
 {
   "datesAfter": "0186",
   "pages": {
+    "/staff/leads app.lead_waves": "a rush is about all the leads that came in, newest first on this page",
+    "/staff/payout-run app.payout_run_act": "the run has no row before it is approved: the page is the run that waits",
+    "/staff/settings app.job_files_past": "it is about the whole list: an Admin reads it and confirms it there",
     "/staff/accounting app.api_ledger_sweep": "the entry was not made, so it has no row: the page says how many are missing and an entry is posted here",
     "/staff/seo app.gsc_sync_finish": "the connection itself is made on this page",
     "/staff/self-healing app.heal_alert_admins": "it is about the site as a whole: the page shows what was fixed and what is open",
@@ -10,6 +13,8 @@
     "/staff/phone app.texts_watch": "it is about the text line, which this page shows",
     "/staff/alerts app.web_push": "it only says that alerts work, there is nothing to open",
     "/account app.web_push": "it only says that alerts work, there is nothing to open",
-    "/my-routes app.web_push": "it only says that alerts work, there is nothing to open"
+    "/my-routes app.web_push": "it only says that alerts work, there is nothing to open",
+    "/staff/self-healing app._slow_pages_todo": "it is about several pages of the site at once: this page lists each slow one",
+    "/my-statement app.distributor_doc_tell": "the page opens at the distributor's own documents, a short list with the state of each"
   }
 }

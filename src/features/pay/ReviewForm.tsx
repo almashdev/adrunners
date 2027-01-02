@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState } from 'react'
+import { REVIEW_NOTE } from '@/features/site/review-words'
 import { submitReview, type ReviewState } from '@/server/actions/review'
 
 const start: ReviewState = { ok: true, message: '' }
@@ -20,6 +21,7 @@ export function ReviewForm({ token }: { token: string }) {
             <input type="radio" name="rating" value={n} required className="sr-only" />{n} {n === 1 ? 'star' : 'stars'}</label>))}</div></fieldset>
       <div><label htmlFor="review-body" className="block text-sm font-semibold text-black">Anything to add? (optional)</label>
         <textarea id="review-body" name="body" rows={4} maxLength={2000} className="mt-1 w-full rounded-xl border border-border bg-white p-3 text-base text-black" /></div>
+      <p className="text-sm text-mid">{REVIEW_NOTE}</p>
       <button type="submit" disabled={pending} className={button}>Send my review</button>
       {s.message ? <p role="alert" className="text-sm font-semibold text-red-700">{s.message}</p> : null}
     </form>

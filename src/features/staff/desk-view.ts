@@ -8,7 +8,11 @@ export interface DeskNumber { key: string; label: string; unit: 'cents' | 'count
 export interface DeskLate { key: string; n: number; cents: number | null }
 export const LATE: Record<string, [string, string]> = { runs: ['Runs late', '/staff/runs?show=late'], routes: ['Routes late', '/staff/routes?show=late'], print: ['Print orders late', '/staff/print?show=late'],
   owing: ['Slots not paid', '/staff/reconciliation#owing'], bills: ['Bills overdue', '/staff/bills?show=late'] }
-export interface Desk { late: DeskLate[]; next: DeskItem[]; more: number; runs: DeskRun[]; numbers: DeskNumber[] }
+/** What starts, ends and is under way on a day (0219). `days` is null for Sales and Finance. */
+export interface DayItem { id: string; url: string; title: string; line: string; who: string | null; status: string }
+export interface DayPlan { day: string; starts: DayItem[]; ends: DayItem[]; going: DayItem[] }
+export const daySections = (d: DayPlan): Array<{ title: string; items: DayItem[] }> => [{ title: 'Starts', items: d.starts }, { title: 'Ends', items: d.ends }, { title: 'Under way', items: d.going }].filter((x) => x.items.length > 0)
+export interface Desk { days?: DayPlan[] | null; late: DeskLate[]; next: DeskItem[]; more: number; runs: DeskRun[]; numbers: DeskNumber[] }
 
 /** How long something has waited: "12 minutes", "5 hours", "3 days". */
 export function age(at: string | null, now = Date.now()): string | null {
@@ -32,3 +36,25 @@ export function compare(n: DeskNumber): { text: string; dir: 'up' | 'down' | 'sa
 
 /** The word for a lead's heat (app.lead_heat, 0093): a fresh slot request with a phone number is hot. */
 export const heatWord = (score: number): 'Hot' | 'Warm' | 'Cool' => (score >= 60 ? 'Hot' : score >= 35 ? 'Warm' : 'Cool')
+
+/** The dark head of Overview (almash REQ-159): the queues each role works from. `n` is the number beside the same page in the
+ *  menu (read 'nav_counts'), so the head and the menu always agree. `urgent` turns red above zero. */
+export interface DeskQueue { key: string; label: string; href: string; n: number; note: string; urgent?: boolean }
+const QUEUE: Record<string, Omit<DeskQueue, 'key' | 'n'>> = {
+  todos: { label: 'To do', href: '/staff/todos', note: 'Tasks open' }, bookings: { label: 'Slot requests', href: '/staff/bookings', note: 'To answer' }, leads: { label: 'Leads', href: '/staff/leads', note: 'To call' },
+  approvals: { label: 'Approvals', href: '/staff/approvals', note: 'To decide' }, unanswered: { label: 'Unanswered', href: '/staff/unanswered', note: 'To reply to', urgent: true }, bills: { label: 'Bills to pay', href: '/staff/bills', note: 'To pay' },
+  chat: { label: 'Live chat', href: '/staff/chat', note: 'Chats open' }, inbox: { label: 'Inbox', href: '/staff/inbox', note: 'To read' }, print: { label: 'Print orders', href: '/staff/print', note: 'To move on' },
+  distributors: { label: 'Distributors', href: '/staff/distributors', note: 'To check' }, incidents: { label: 'Incidents', href: '/staff/incidents', note: 'Open', urgent: true }, disputes: { label: 'Card disputes', href: '/staff/disputes', note: 'To answer', urgent: true }, alerts: { label: 'Alerts', href: '/staff/alerts', note: 'New' } }
+const ROLE_QUEUES: Record<string, string[]> = { admin: ['todos', 'bookings', 'leads', 'approvals', 'unanswered', 'bills'], sales: ['leads', 'bookings', 'unanswered', 'chat', 'inbox', 'approvals'],
+  ops: ['print', 'distributors', 'incidents', 'approvals', 'unanswered', 'todos'], finance: ['todos', 'disputes', 'alerts'] }
+/** The pages a role opens most, as the buttons of the head; the first is the main one. */
+const ROLE_ACTIONS: Record<string, Array<[string, string]>> = { admin: [['Inbox', '/staff/inbox'], ['Runs', '/staff/runs'], ['Results', '/staff/results']], sales: [['Inbox', '/staff/inbox'], ['Runs', '/staff/runs'], ['Visitors', '/staff/visitors']],
+  ops: [['Runs', '/staff/runs'], ['Routes', '/staff/routes'], ['Print orders', '/staff/print']], finance: [['Reconciliation', '/staff/reconciliation'], ['Accounting', '/staff/accounting'], ['Bills to pay', '/staff/bills']] }
+export const deskQueues = (role: string, counts: Record<string, number>): DeskQueue[] => (ROLE_QUEUES[role] ?? []).map((key) => ({ key, ...QUEUE[key]!, n: counts[QUEUE[key]!.href] ?? 0 }))
+export const deskActions = (role: string): Array<{ label: string; href: string }> => (ROLE_ACTIONS[role] ?? []).map(([label, href]) => ({ label, href }))
+/** The line under the head: how much waits, and how much of it is late. */
+export function deskLead(d: Pick<Desk, 'next' | 'late'>): string {
+  const n = d.next.reduce((t, x) => t + 1 + x.more, 0), late = d.next.filter((x) => x.late).length, owed = d.late.reduce((t, x) => t + x.n, 0)
+  return n > 0 ? `${n} ${n === 1 ? 'thing needs' : 'things need'} a person${late ? `, ${late} late` : ''}. Most urgent first.`
+    : owed > 0 ? `${owed} late or not paid. The rest is up to date.` : 'Nothing is waiting for you.'
+}

@@ -46,19 +46,16 @@ test('a list is searched, filtered and sorted, and the sort is there on the next
   sql(`delete from app.list_sort where list = 'visitors'`);
 });
 
-/** The marked tiles of the Today head are the late or unpaid lists (only those above zero are shown). */
-const late = (page: Page) => page.locator('.today-tile.is-urgent');
-
 test('Overview says what is late or not paid, and each number is the list it opens', async ({ page }) => {
   test.setTimeout(120_000);
   seed();
   for (const [role, keys] of [['admin', ['runs', 'routes', 'print', 'owing', 'bills']], ['operations', ['runs', 'routes', 'print']], ['finance', ['owing', 'bills']]] as const) {
     await page.context().clearCookies(); await staffSignIn(page, role);
-    await expect(late(page)).toHaveCount(keys.length);
+    await expect(page.getByTestId('desk-late').getByRole('listitem')).toHaveCount(keys.length);
     await axe(page, `Overview for ${role}`); await shape(page, `Overview for ${role}`);
     for (const k of keys) {
       const l = LISTS[k]!; await page.goto('/staff');
-      const tile = late(page).filter({ hasText: l.title }), said = Number(await tile.locator('.today-tile__value').innerText());
+      const tile = page.getByTestId('desk-late').getByRole('link').filter({ hasText: l.title }), said = Number(await tile.locator('span').nth(1).innerText());
       expect(said).toBeGreaterThanOrEqual(2);
       await tile.click(); await expect(page).toHaveURL((u) => u.pathname + u.search + u.hash === l.href);
       await expect(l.rows(page), l.title).toHaveCount(said);
@@ -66,7 +63,7 @@ test('Overview says what is late or not paid, and each number is the list it ope
     }
   }
   await page.context().clearCookies(); await staffSignIn(page, 'sales');
-  await expect(late(page)).toHaveCount(0);
+  await expect(page.getByTestId('desk-late')).toHaveCount(0);
 });
 
 test('only a signed-in person keeps a sort', async ({ request, baseURL }) => {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Columns, Field, H3, Note, Said, P, Picks, success, SwitchRow } from '../../../ui';
+import { Button, Columns, Field, Fold, H3, Note, P, Picks, Row, Said, success, SwitchRow } from '../../../ui';
+import { go } from '../../../nav';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -17,6 +18,19 @@ interface Settings { settings: Array<{ key: string; value: string | number | boo
   audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
 interface EmailRule { template: string; label: string | null; default: 'now' | 'digest' | 'off'; mine: 'now' | 'digest' | 'off' | null; locked: boolean }
 const WORD = { now: 'At once', digest: 'Daily email', off: 'Off' } as const;
+
+interface OldFilesState { count: number; removed: number; last_at: string | null; rows: Array<{ id: string; name: string; url: string; bytes: number; until: string }> }
+/** Order files past their keep-until date (0223): the list deletes nothing by itself, an Admin confirms exactly these files. */
+function OldFiles({ d, onDone }: { d: OldFilesState; onDone: () => void }) {
+  const n = d.rows.length, label = n === 1 ? 'Delete this file' : `Delete these ${n} files`;
+  return (
+    <Panel title="Order files past their date">
+      <P quiet>{n === 0 ? 'No file is past its date. Set how many months files are kept under Order files above. 0 keeps them for ever.' : `${d.count === 1 ? '1 file is' : `${d.count} files are`} past the date you set.${d.count > n ? ` These are the ${n} oldest.` : ''} They stay until you confirm.`}</P>
+      {d.rows.map((x, i) => <Row key={x.id} title={x.name} detail={`Kept until ${x.until}`} onPress={() => go(x.url)} last={i === n - 1} />)}
+      {n > 0 ? <ActButton kind="danger" name="files_past_remove" label={label} p={{ lines: d.rows.map((x) => x.id).join(','), sure: 'yes' }} confirm="A deleted file cannot come back." onDone={onDone} /> : null}
+    </Panel>
+  );
+}
 
 /** One setting: its own value, its own Save, with the type it already has (the database refuses a change of type). */
 function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: () => void }) {
@@ -82,16 +96,17 @@ function EmailRules() {
 /** /staff/settings (Admin only): the settings table editor, rate card, areas with coverage maps, staff access and the audit log. */
 export function StaffSettings({ path }: RouteProps) {
   return (
-    <OpsPage path={path.split('?')[0]!} title="Settings" sub="Admin only. Every change is in the audit log below." load={() => staffApi.read<Settings>('settings')}>
+    <OpsPage path={path.split('?')[0]!} title="Settings" sub="Admin only. Every change is in the audit log below." load={async () => { const [s, f] = await Promise.all([staffApi.read<Settings>('settings'), staffApi.read<OldFilesState>('files_past')]); return s.ok && f.ok ? { ...s, data: { ...s.data, old: f.data } } : s.ok ? (f as typeof f & { ok: false }) : s; }}>
       {(s, reload, me) => {
         const sections = [...new Set(s.settings.map((x) => x.section))];
         return (
           <Columns gap={space.m}>
             <EmailRules />
-            {sections.map((sec) => (
-              <Panel key={sec} title={sec.charAt(0).toUpperCase() + sec.slice(1)}>
+            {sections.map((sec) => { const n = s.settings.filter((x) => x.section === sec).length; return (
+              <Fold key={sec} title={sec === 'files' ? 'Order files' : sec.charAt(0).toUpperCase() + sec.slice(1)} detail={n === 1 ? '1 setting' : `${n} settings`}>
                 {s.settings.filter((x) => x.section === sec).map((x) => <SettingRow key={x.key} s={x} onDone={reload} />)}
-              </Panel>))}
+              </Fold>); })}
+            <OldFiles d={s.old} onDone={reload} />
             <Panel title="Rate card">{s.rates.map((r) => <RateRow key={`${r.kind}-${r.key}`} r={r} />)}</Panel>
             <Panel title="Areas">
               <P quiet>Households and houses come from a named source (for example Statistics Canada, Census 2021). Leave them empty until you have the real figure: search pages show only what is filled in.</P>

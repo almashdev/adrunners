@@ -1,14 +1,14 @@
 // Sign-out that survives a phone with no signal (security audit, finding 11). The token leaves its place in the Keychain at
 // once, so the app is signed out, and waits in a short list until the server has ended it. Pure code: storage and sending
 // are passed in (session.ts).
-export interface Ending { kind: 'member' | 'staff'; token: string }
+export interface Ending { kind: 'member' | 'staff' | 'investor'; token: string }
 export interface EndingStore { read: () => Promise<string | null>; write: (v: string | null) => Promise<void> }
 const KEEP = 10;
 
 export function readEndings(raw: string | null): Ending[] {
   try {
     const v: unknown = JSON.parse(raw ?? '[]');
-    return Array.isArray(v) ? v.filter((x): x is Ending => !!x && typeof x.token === 'string' && (x.kind === 'member' || x.kind === 'staff')).slice(-KEEP) : [];
+    return Array.isArray(v) ? v.filter((x): x is Ending => !!x && typeof x.token === 'string' && ['member', 'staff', 'investor'].includes(x.kind as string)).slice(-KEEP) : [];
   } catch { return []; }
 }
 export async function addEnding(store: EndingStore, e: Ending): Promise<void> {

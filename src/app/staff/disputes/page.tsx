@@ -4,6 +4,7 @@ import { Live } from '@/features/staff/Live'
 import { Empty, Table, td, Title, when } from '@/features/staff/ui'
 import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
+import { sbtn2 } from '@/features/staff/styles'
 
 interface Row { id: string; status: string; amount_cents: number | null; reason: string | null; evidence_due_at: string | null; updated_at: string; number: string | null; booking_id: string | null }
 
@@ -22,7 +23,7 @@ export default async function Disputes() {
             <tr key={d.id} data-testid="dispute-row">
               <td className={td}>{d.booking_id ? <Link className="font-semibold underline" href={`/staff/bookings/${d.booking_id}`}>{d.number}</Link> : <span className="text-mid">Not matched</span>}</td>
               <td className={td}>{dollarsCents(d.amount_cents ?? 0)}</td><td className={td}>{d.reason ?? ''}</td><td className={td}>{d.status.replace(/_/g, ' ')}</td><td className={td}>{when(d.evidence_due_at)}</td>
-              <td className={td}><a className="font-semibold text-brand-dark underline" href={`/staff/disputes/${encodeURIComponent(d.id)}/kit`}>Download the kit (PDF)</a></td>
+              <td className={td}><a className={sbtn2} href={`/staff/disputes/${encodeURIComponent(d.id)}/kit`}>Download the kit (PDF)</a></td>
             </tr>))}
         </Table>)}
     </>

@@ -16,7 +16,7 @@ export function rateCard(site: SiteData): RateCard {
   const n = (k: string, d: number) => { const v = Number(site.settings[k]); return Number.isFinite(v) ? v : d; };
   return {
     print_base: of('print_base'), color_mult: of('color_mult'), sides_mult: of('sides_mult'), paper_add: of('paper_add'), freq_mult: of('freq_mult'),
-    qty_breaks: site.rates.filter((r) => r.kind === 'qty_break').map((r) => [Number(r.key), Number(r.value)] as [number, number]).sort((a, b) => a[0] - b[0]),
+    qty_breaks: site.rates.filter((r) => r.kind === 'qty_break').map((r) => [Number(r.key), Number(r.value)] as [number, number]).filter(([q]) => q <= n('qty_max', 25000)).sort((a, b) => a[0] - b[0]),
     area_mult: Object.fromEntries(site.areas.map((a) => [a.name, Number(a.dist_mult)])),
     dist_base: n('dist_base_cents_per_door', 8) / 100, bundle_discount: n('bundle_discount_pct', 10) / 100,
     qty_min: n('qty_min', 500), qty_max: n('qty_max', 25000), qty_step: n('qty_step', 500)

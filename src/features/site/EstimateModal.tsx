@@ -59,6 +59,8 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const missing = [!formState.name.trim() && 'your name', !formState.businessName.trim() && 'your business name', !/^\S+@\S+\.\S+$/.test(formState.email.trim()) && 'a valid email address'].filter(Boolean)
+    if (missing.length) return setError(`Still needed: ${missing.join(', ')}.`)
     setIsSubmitting(true)
     setError('')
 
@@ -162,7 +164,7 @@ export function EstimateModal({ open, onClose, config }: EstimateModalProps) {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
               <CaptureForm form="estimate" />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <input

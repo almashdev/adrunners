@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import Link from 'next/link'
 import { emitTrack } from '@almash/kit/track/emit'
 import { estimate, printNudge, type EstimateTab, type RateCard } from '@/lib/pricing'
+import { shareText } from '@/features/site/pages-copy'
 import { nextRun, requestHref } from '@/features/request/quick'
 import { useSite } from './SiteContext'
 import { EstimateModal } from './EstimateModal'
@@ -93,7 +94,7 @@ export function Calculator() {
             </div>
           </div>
 
-          <div className="sticky bottom-3 z-10 h-fit rounded-3xl bg-black p-5 text-white shadow-2xl shadow-black/25 sm:p-7 lg:bottom-auto lg:top-24" data-noabar="" data-testid="estimate">
+          <div className="sticky bottom-[4.75rem] z-10 h-fit rounded-3xl bg-black p-5 text-white shadow-2xl shadow-black/25 sm:p-7 lg:bottom-auto lg:top-24" data-noabar="" data-testid="estimate">
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 lg:block">
               <div><h3 className="font-display text-lg font-bold lg:text-xl">Your Estimate</h3><p className="text-xs text-white/65 lg:hidden">{unit}</p></div>
               <p className="font-display text-3xl font-extrabold leading-none lg:mt-4 lg:text-5xl" aria-live="polite"><span key={price} className="stat-value"><span className="text-brand">$</span>{price.toLocaleString('en-CA')}</span></p>
@@ -103,7 +104,7 @@ export function Calculator() {
               <div className="mt-5">
                 {showPrint && <LineItem label={`Printing (${printQty.toLocaleString('en-CA')})`} value={`$${printPrice.toLocaleString('en-CA')}`} />}
                 {showDist && <LineItem label={`Distribution (${distQty.toLocaleString('en-CA')})`} value={`$${distPrice.toLocaleString('en-CA')}`} />}
-                {bundleDiscount > 0 && <LineItem label={`Bundle Discount (${Math.round(card.bundle_discount * 100)}%)`} value={`-$${bundleDiscount.toLocaleString('en-CA')}`} highlight />}
+                {bundleDiscount > 0 && <LineItem label={`Bundle Discount (${shareText(card.bundle_discount)})`} value={`-$${bundleDiscount.toLocaleString('en-CA')}`} highlight />}
               </div>
             </div>
             {nudge && (

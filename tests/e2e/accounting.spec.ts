@@ -11,7 +11,7 @@ test.describe('accounting (the in-house ledger)', () => {
     // on a phone the staff menu is closed behind a button
     if (info.project.name.startsWith('phone')) await page.getByText('Menu', { exact: true }).click();
     await page.getByRole('navigation', { name: 'Staff' }).getByRole('button', { name: 'Money' }).click();
-    await expect(page.getByRole('link', { name: 'Accounting' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Accounting' })).toBeVisible();
     for (const v of VIEWS) {
       const res = await page.goto(`/staff/accounting?view=${v}`);
       expect(res?.status(), v).toBe(200);

@@ -14,10 +14,13 @@ test('two columns close their gaps and a heading starts new ones', () => {
   // cards of 100 and 40, then 50 and 50, a heading of 20, then 30 and 10
   const tops = (x: { at: Array<{ top: number; side: number }> } | null) => x!.at.map((p) => [p.side, p.top]);
   const t = placeCards([100, 40, 50, 50, 20, 30, 10], [false, false, false, false, true, false, false], 10)!;
-  assert.deepEqual(tops(t), [[0, 0], [1, 0], [0, 110], [1, 50], [0, 170], [0, 200], [1, 200]]);
+  assert.deepEqual(tops(t), [[0, 0], [1, 0], [1, 50], [0, 110], [0, 170], [0, 200], [1, 200]]);
   assert.equal(t.height, 230);
   const none = placeCards([0, 100, 40, 0, 50], [false, false, false, false, false], 10)!; // a card that shows nothing leaves no hole
-  assert.deepEqual(tops(none).filter((_, i) => i !== 0 && i !== 3), [[0, 0], [1, 0], [0, 110]]);
+  assert.deepEqual(tops(none).filter((_, i) => i !== 0 && i !== 3), [[0, 0], [1, 0], [1, 50]]);
+  // a long card leaves no empty column beside it, and one that grows later moves nothing to the other side
+  assert.deepEqual(tops(placeCards([800, 90, 300], [false, false, false], 10)), [[0, 0], [1, 0], [1, 100]]);
+  assert.deepEqual(tops(placeCards([800, 900, 300], [false, false, false], 10, [0, 1, 1])), [[0, 0], [1, 0], [1, 910]]);
   assert.deepEqual(wholeOnes([true, false, false, true], [false, true, false, false]), [true, false, true, true]);
   assert.equal(placeCards([10, undefined], [false, false], 10), null);
   assert.deepEqual(placeCards([], [], 10), { at: [], height: 0 });

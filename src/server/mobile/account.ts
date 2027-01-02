@@ -1,8 +1,9 @@
 import { tipWords, type TipOffer } from '@/features/pay/tip-words';
 import { kindLine } from '@almash/kit/by-category';
 import { KINDS_WORDS, requestKinds } from '@/features/request/pick';
-import { rewardLines } from '@/features/site/pages-copy';
+import { bundleFacts, rewardLines } from '@/features/site/pages-copy';
 import 'server-only';
+import { searchAccount } from '../account-search';
 import { createHash, randomBytes } from 'node:crypto';
 import { customerSignInNotice } from '@almash/kit/customer-login';
 import { toBlocks } from '@almash/kit/esign';
@@ -11,13 +12,14 @@ import { addressKey } from '@almash/kit/security';
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue';
 import { auth, WORDS, type AuthSession } from '@/integrations/auth';
 import { payDb, payments } from '@/integrations/payments';
+import { addressHelp } from '@/lib/address/lookup';
 import { env } from '@/lib/env';
 import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting, writeTo } from '@/lib/site-types';
 import { owedList, quoteStop, type Owed } from '@/features/pay/owed-rows';
 import { isProblemKind, PROBLEM_KINDS, PROBLEM_THANKS, PROBLEMS } from '@/features/pay/problem-words';
 import { transferWords, type Told } from '@/features/pay/transfer-words';
-import { INFO_THANKS, offerThanks, PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readTransfer, readUnsub } from '@/features/mobile/account-input';
+import { INFO_THANKS, offerThanks, PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readGift, readGiftCode, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readTransfer, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork, sentLabel } from '../artwork';
 import { uploadKey } from '@almash/kit/uploads/server';
@@ -29,7 +31,9 @@ import { Refusal, rpc } from '../db';
 import { receiptPdf } from '../pdf';
 import { documentResponse } from '../documents';
 import { readUnsubscribe } from '../links';
-import { beginBalance, beginPayment, beginTip, cardsOff, settleLink, tellTransfer } from '../pay-core';
+import { beginBalance, beginGift, beginInvoice, beginPayment, beginTip, cardsOff, giftLeft, settleLink, tellTransfer, spendGift } from '../pay-core';
+import { giftAmounts, giftBy, giftState, invoiceBy, invoiceFile } from '../invoice';
+import { GIFT_MOVE, giftLine } from '@/features/pay/gift-words';
 import { clientIp, readJson } from '../request';
 import { deliveryPhoto, deliveryProof, deliveryReport } from '../routes';
 import { siteData, siteDataFresh } from '../site';
@@ -98,6 +102,7 @@ export const accountModule: MobileModule = async (ctx) => {
   const key = `${ctx.route.method} ${ctx.route.path}`;
   switch (key) {
     // ---------- sign-in steps ----------
+    case 'GET /address': return ctx.ok(addressHelp(ctx.url.searchParams));
     case 'GET /auth/options': {
       const [site, a] = await Promise.all([siteData(), auth()]);
       const on = (k: string) => site.settings[k] !== false;
@@ -174,7 +179,7 @@ export const accountModule: MobileModule = async (ctx) => {
       const [a, site] = await Promise.all([account(authId!), siteData()]);
       if (!a) return ctx.fail('Your session ended. Sign in again.', 'auth', 401);
       const { authId: _a, ...rest } = a;
-      return ctx.ok({ ...rest, owed: owedList(a.owed, owedWords(site)),
+      return ctx.ok({ ...rest, gift_cards: a.gift_cards.map((g) => ({ ...g, line: giftLine(g) })), owed: owedList(a.owed, owedWords(site)),
         bookings: a.bookings.map((b) => ({ ...b, quote_cents: money(b.quote_cents), tax_cents: money(b.tax_cents), total_cents: b.quote_cents === null ? null : b.quote_cents + (b.tax_cents ?? 0) })),
         notices: a.notices.slice(0, 50).map((n) => ({ ...n, title: (isEmailCode(n.code) && NOTICE_TITLE[n.code]) || 'Update' })),
         reward_lines: a.rewards ? rewardLines(a.rewards) : [],
@@ -196,6 +201,10 @@ export const accountModule: MobileModule = async (ctx) => {
     case 'POST /account/extras': {
       try { await rpc('account_extras', { p_auth: authId!, p: readExtras(await readJson(req)) }); return ctx.ok({ message: 'Saved.' }); }
       catch (e) { return ctx.fail(said(e, 'That did not save. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'GET /account/search': {
+      try { return ctx.ok({ groups: await searchAccount(authId!, ctx.url.searchParams.get('q') ?? '') }); }
+      catch { return ctx.fail('Your records did not load. Try again in a moment.', 'refused', 500); }
     }
     case 'GET /account/export': {
       const data = await rpc('advertiser_export', { p_auth: authId! }).catch(() => null);
@@ -269,7 +278,7 @@ export const accountModule: MobileModule = async (ctx) => {
       const card = rateCard(site);
       return ctx.ok({
         areas: site.areas.map((a) => ({ slug: a.slug, name: a.name, runs: a.runs, near: a.near })), slot_types: site.slot_types, industries: site.industries, card, kinds: requestKinds(site).map((k) => ({ code: k.code, label: k.label, detail: `${k.line}. ${kindLine(k, KINDS_WORDS)}`, open: k.open })), waitlist: site.settings.waitlist_on !== false,
-        bundle_tiers: Array.isArray(site.settings.bundle_tiers) ? site.settings.bundle_tiers : [], months_max: Number(site.settings.campaign_months_max) || 12,
+        bundle_tiers: bundleFacts(site.settings).tiers, months_max: Number(site.settings.campaign_months_max) || 12,
         reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: writeTo(setting(site, 'support_email')).text, phone: setting(site, 'phone') });
     }
     case 'POST /request/estimate': {
@@ -398,7 +407,7 @@ export const accountModule: MobileModule = async (ctx) => {
       const now = setup ? await payLinkNow(setup.adapter, payDb, t, f, () => settleLink(t)) : null;
       if (now?.checking) return ctx.fail('Your payment is being checked. Please do not pay again. We email you when it is done.', 'refused', 409);
       f = now?.facts ?? f;
-      const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; extra?: boolean; paid_up?: boolean; paid_before_cents?: number; etransfer?: Told | null; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
+      const v = await rpc<{ number: string; plan?: boolean; title?: string; reference?: string; tip?: boolean; held?: boolean; extra?: boolean; paid_up?: boolean; paid_before_cents?: number; etransfer?: Told | null; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number; side?: 'invoice' | 'gift'; name?: string } | null>('pay_view', { p_token_sha256: await linkTokenHash(t) }) ?? await rpc<never>('plan_pay_view', { p_token_sha256: await linkTokenHash(t) });
       if (!v) return ctx.fail(NO_PAGE, 'not_found', 404);
       const intent = now?.intent;
       const site = await siteData();
@@ -415,7 +424,9 @@ export const accountModule: MobileModule = async (ctx) => {
         if (cards && steps) transfer = ways;
       }
       const tell = !v.plan && v.status !== 'cancelled' && (mode === 'etransfer' || !!transfer || (mode === 'closed' && (!cards || !!steps)));
-      return ctx.ok({ ...v, mode, card, etransfer: transfer, tell, told: transferWords(v.etransfer) });
+      const told = transferWords(v.etransfer);
+      const gifts = !v.side && !v.plan && !v.tip && f.status === 'open' && !told?.waiting && (await giftState()) !== 'off';
+      return ctx.ok({ ...v, mode, card, etransfer: transfer, tell, told, gifts });
     }
     case 'POST /pay/:token/transfer': {
       const t = params.token ?? '';
@@ -432,6 +443,47 @@ export const accountModule: MobileModule = async (ctx) => {
       if (await busy(ctx, 'pay-settle', 60)) return slow(ctx);
       const r = await settleLink(t);
       return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message || 'The payment could not be confirmed.', 'refused', 422);
+    }
+    case 'POST /pay/:token/gift': {
+      const t = params.token ?? '';
+      if (!PAY_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
+      if (await busy(ctx, 'gift-code', 10)) return slow(ctx);
+      const r = await spendGift(t, readGiftCode(((await readJson(req)) ?? {}) as Record<string, unknown>));
+      return r.ok ? ctx.ok({ go: r.go }) : ctx.fail(r.message, 'refused', 422);
+    }
+    // an invoice and a gift card (0198), by the long link of their page
+    case 'GET /invoice/:token': {
+      const i = await invoiceBy(params.token ?? '');
+      return i ? ctx.ok({ ...i, told: transferWords(i.etransfer) }) : ctx.fail(NO_PAGE, 'not_found', 404);
+    }
+    case 'GET /invoice/:token/file': return (await invoiceFile(params.token ?? '')) ?? ctx.fail(NO_PAGE, 'not_found', 404);
+    case 'GET /gift-cards/:token': {
+      const g = await giftBy(params.token ?? '');
+      return g ? ctx.ok({ ...g, line: giftLine(g), told: transferWords(g.etransfer), moves: g.moves.map((m) => ({ ...m, what: GIFT_MOVE[m.kind] ?? m.kind })) }) : ctx.fail(NO_PAGE, 'not_found', 404);
+    }
+    case 'POST /invoice/:token/pay':
+    case 'POST /gift-cards/:token/pay': {
+      const t = params.token ?? '';
+      if (!REQUEST_TOKEN.test(t)) return ctx.fail(NO_PAGE, 'not_found', 404);
+      if (await busy(ctx, 'pay', 20)) return slow(ctx);
+      const r = key.startsWith('POST /invoice') ? await beginInvoice(t) : await beginGift({ token: t });
+      return r.ok ? ctx.ok({ message: r.message, link: r.link ?? null }) : ctx.fail(r.message, 'refused', 422);
+    }
+    case 'GET /gift-cards': {
+      const state = await giftState();
+      return state === 'off' ? ctx.fail('Gift cards are not on sale right now.', 'not_found', 404) : ctx.ok({ on: state === 'on', ...giftAmounts(await siteData()) });
+    }
+    case 'POST /gift-cards': {
+      const g = readGift(((await readJson(req)) ?? {}) as Record<string, unknown>);
+      if (g.trap) return ctx.ok({ link: null });
+      if (await busy(ctx, 'gift-buy', 10)) return slow(ctx);
+      const r = await beginGift(g.p);
+      return r.link ? ctx.ok({ link: r.link }) : ctx.fail(r.message, 'refused', 422);
+    }
+    case 'POST /gift-cards/balance': {
+      if (await busy(ctx, 'gift-code', 10)) return slow(ctx);
+      const r = await giftLeft(readGiftCode(((await readJson(req)) ?? {}) as Record<string, unknown>));
+      return r.ok ? ctx.ok({ message: r.message }) : ctx.fail(r.message, 'refused', 422);
     }
     case 'GET /review/:token': {
       const t = params.token ?? '';

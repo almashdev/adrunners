@@ -2,12 +2,12 @@ import { useCallback, useState } from 'react';
 import { readyState, type ReadyLine } from '@almash/kit/ready/model';
 import { View } from 'react-native';
 import { go } from '../../../nav';
-import { Button, P } from '../../../ui';
+import { Button, Group, HeadBadges, P, Row } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day, statusWord, when } from '../words';
-import { ActButton, ActForm, Facts, Fill, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
+import { ActButton, ActForm, Fill, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
 import { Ready } from '../../../ready';
 import { RunPhotos, type RunPhotoSet } from './RunPhotos';
 import { RunRoutesSlot } from './RunRoutesSlot';
@@ -31,7 +31,9 @@ export function StaffRun({ path, params }: RouteProps) {
     return { ok: true as const, data: { r: r.data, printers: printers.ok ? printers.data.filter((s) => s.status === 'active') : [] } };
   }, [id]);
   return (
-    <OpsPage path={path.split('?')[0]!} title="Run" topics={['runs', 'bookings']} load={load}>
+    <OpsPage path={path.split('?')[0]!} title="Run" topics={['runs', 'bookings']} load={load}
+      head={({ r }) => ({ eyebrow: 'Run', title: `${r.area}, ${day(r.run_date)}`, lead: r.status === 'planned' ? `Artwork by ${day(r.artwork_due)}` : undefined,
+        children: <><HeadBadges><StaffBadge status={r.status} /></HeadBadges><Fill onDark booked={r.capacity - r.open_slots} capacity={r.capacity} /></> })}>
       {({ r, printers }, reload, me) => <Body r={r} printers={printers} reload={reload} role={me.role} start={pathQuery(path, 'tab')} />}
     </OpsPage>
   );
@@ -42,11 +44,6 @@ function Body({ r, printers, reload, role, start }: { r: Run; printers: Printer[
   const canRun = role === 'admin' || role === 'ops', n = r.next_step, booked = r.capacity - r.open_slots, live = r.bookings.length;
   return (
     <View style={{ gap: space.m }}>
-      <Panel title={`${r.area}, ${day(r.run_date)}`}>
-        <View style={{ flexDirection: 'row' }}><StaffBadge status={r.status} /></View>
-        <Fill booked={booked} capacity={r.capacity} />
-        {r.status === 'planned' ? <P quiet>{`Artwork by ${day(r.artwork_due)}`}</P> : null}
-      </Panel>
       <NextStep title={n.title} detail={n.detail}>
         {n.to ? (canRun ? <ActButton label={n.label ?? 'Next'} name="run_move" kind="primary" p={{ id: r.id, to: n.to }} confirm={n.detail} onDone={reload} /> : null)
           : n.url ? (role === 'sales' ? null : <Button title={n.label ?? 'Open'} onPress={() => go(n.url!)} />) : n.tab && n.tab !== tab ? <Button title={n.label ?? 'Open'} onPress={() => setTab(n.tab!)} /> : null}
@@ -56,11 +53,9 @@ function Body({ r, printers, reload, role, start }: { r: Run; printers: Printer[
       <Pick label="Parts of this run" on={tab} onPick={setTab} items={TABS.map(([id, label]) => ({ id, label, dot: n.tab === id }))} />
       {tab === 'slots' ? (
         <>
-          {live === 0 ? <P quiet>No business is on this run yet. Offer it from a lead or a slot request.</P> : r.bookings.map((b) => (
-            <Panel key={b.id}>
-              <Button kind="quiet" title={`${b.number}, ${b.business_name ?? ''}`} onPress={() => go(`/staff/bookings/${b.id}${b.ready ? '' : '?tab=artwork'}`)} />
-              <Facts rows={[['Industry', b.industry], ['Doors', b.quantity?.toLocaleString('en-CA')], ['Status', [statusWord(b.status), b.money].filter(Boolean).join('. ')], ['Artwork', b.own_prints ? 'Brings its own prints' : b.ready ? 'Ready to print' : b.artwork_status === 'missing' ? 'Artwork missing' : PROOF_SHORT[b.proof_status] ?? b.proof_status]]} />
-            </Panel>))}
+          {live === 0 ? <P quiet>No business is on this run yet. Offer it from a lead or a slot request.</P> : <Group>{r.bookings.map((b, i) => (
+            <Row key={b.id} last={i === live - 1} title={[b.number, b.business_name].filter(Boolean).join(', ')} badge={<StaffBadge status={b.status} />} onPress={() => go(`/staff/bookings/${b.id}${b.ready ? '' : '?tab=artwork'}`)}
+              detail={`${[b.industry, b.quantity ? `${b.quantity.toLocaleString('en-CA')} doors` : null, b.money].filter(Boolean).join(', ')}\n${b.own_prints ? 'Brings its own prints' : b.ready ? 'Ready to print' : b.artwork_status === 'missing' ? 'Artwork missing' : PROOF_SHORT[b.proof_status] ?? b.proof_status}`} />))}</Group>}
           {r.status === 'planned' && r.open_slots > 0 ? <Panel title="Industries still open"><P quiet>{`${r.open_slots} ${r.open_slots === 1 ? 'slot is' : 'slots are'} open. Each of these can take one.`}</P><P>{r.open_industries.map((i) => i.name).join(', ')}</P></Panel> : null}
         </>) : null}
       {tab === 'print' ? (r.print ? (

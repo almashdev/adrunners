@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { ADDRESS_SOON } from '../../../brand';
 import { go } from '../../../nav';
-import { Button, Columns, P } from '../../../ui';
+import { Button, Columns, HeadBadges, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
@@ -21,15 +21,15 @@ interface View0 { partner: Partner; earnings: Earning[]; slots_no_fee: Array<{ b
 export function StaffReferralPartner({ params }: RouteProps) {
   const id = params.id ?? '';
   return (
-    <OpsPage path={`/staff/referral-partners/${id}`} title="Referral partner" topics={['leads', 'money']} load={() => staffApi.read<View0>('referral_partner', { id })}>
+    <OpsPage path={`/staff/referral-partners/${id}`} title="Referral partner" topics={['leads', 'money']} load={() => staffApi.read<View0>('referral_partner', { id })}
+      head={({ partner: p }) => ({ eyebrow: 'Referral partner', title: p.business_name, lead: p.rate_text, children: <HeadBadges><StaffBadge status={partnerStatus(p.status)} /></HeadBadges> })}>
       {(v, reload, me) => {
         const p = v.partner, admin = me.role === 'admin', money = admin || me.role === 'finance';
         const prepared = v.payouts.find((o) => o.status === 'prepared');
         const toPay = v.earnings.filter((e) => e.status === 'approved' && !e.payout_id).reduce((s, e) => s + e.amount_cents, 0);
         return (
           <Columns gap={space.m}>
-            <View style={{ flexDirection: 'row' }}><StaffBadge status={partnerStatus(p.status)} /></View>
-            <Panel title={p.business_name}>
+            <Panel title="Details">
               <Facts rows={[['Kind', PARTNER_KINDS[p.kind] ?? p.kind], ['Contact', p.contact_name], ['Email', p.email], ['Phone', phoneShown(p.phone)], ['City', p.city], ['Code', p.code], ['Link', p.link ? p.link.replace(/^https?:\/\//, '') : ADDRESS_SOON], ['Rate', p.rate_text],
                 ['Paid by', `${PAYOUT_METHOD[p.payout_method] ?? p.payout_method}${p.payout_email ? ` to ${p.payout_email}` : ''}`], ['Joined', `${p.source === 'signup' ? 'Signed up' : 'Added by staff'} ${when(p.created_at)}`], ['Decided', p.decided_at ? `${when(p.decided_at)}${p.decided_by_name ? ` by ${p.decided_by_name}` : ''}` : null]]} />
               {p.signup_note ? <P>{p.signup_note}</P> : null}
@@ -76,7 +76,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
                 <ActForm title="Change the details" send="Save" action="referral_partner_save" extra={{ id: p.id }} onDone={reload}
                   initial={{ kind: p.kind, business_name: p.business_name, contact_name: p.contact_name ?? '', email: p.email ?? '', phone: p.phone ?? '', city: p.city ?? '', payout_method: p.payout_method, payout_email: p.payout_email ?? '', rate_kind: p.rate_kind, flat: centsToDollars(p.flat_cents), percent: String(p.rate_bp / 100), staff_note: p.staff_note ?? '' }}
                   fields={[{ name: 'kind', label: 'Kind', kind: 'select', options: opts(PARTNER_KINDS) }, { name: 'business_name', label: 'Business name', max: 120 }, { name: 'contact_name', label: 'Contact name', max: 120 }, { name: 'email', label: 'Email', kind: 'email', max: 200 },
-                    { name: 'phone', label: 'Phone', kind: 'phone', max: 40 }, { name: 'city', label: 'City', max: 80 },
+                    { name: 'phone', label: 'Phone', kind: 'phone', max: 40 }, { name: 'city', label: 'City', kind: 'city', max: 80 },
                     ...(admin ? [{ name: 'payout_method', label: 'Paid by', kind: 'select' as const, options: opts(PAYOUT_METHOD) }, { name: 'payout_email', label: 'e-Transfer email', kind: 'email' as const, max: 200 },
                       { name: 'rate_kind', label: 'Rate', kind: 'select' as const, options: [{ value: 'flat', label: 'A flat fee per slot' }, { value: 'percent', label: 'A share of the slot price' }] },
                       { name: 'flat', label: 'Flat fee, dollars', kind: 'money' as const }, { name: 'percent', label: 'Share, percent', kind: 'number' as const }] : []),

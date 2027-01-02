@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { Button, Card, Columns, Empty, Enter, Failed, Fold, H1, H2, KV, Note, P, Pressy, Screen, Sheet, Skeleton, success, useTheme } from '../../../ui';
+import { Button, Card, Columns, Empty, Enter, Failed, Fold, H2, KV, Note, P, Pressy, Screen, Sheet, Skeleton, success, TodayHead, useTheme, type HeadProps } from '../../../ui';
 import { whole } from '../../../layout';
-import { radius, space, type } from '../../../theme';
+import { brandInk, radius, space, type } from '../../../theme';
 import type { Answer, StaffMe, Value } from '../api';
 import { useLive } from '../live';
 import { staffApi } from '../session';
@@ -42,13 +42,13 @@ export function Pick({ items, on, onPick, label }: { items: Array<{ id: string; 
 }
 
 /** How full a run is. */
-export function Fill({ booked, capacity }: { booked: number; capacity: number }) {
+export function Fill({ booked, capacity, onDark }: { booked: number; capacity: number; onDark?: boolean }) {
   const { c } = useTheme();
   const pct = capacity > 0 ? Math.min(100, Math.round((booked / capacity) * 100)) : 0;
   return (
     <View style={{ gap: 4 }}>
-      <View style={{ height: 8, borderRadius: 4, backgroundColor: c.line, overflow: 'hidden' }}><View style={{ width: `${pct}%`, height: 8, backgroundColor: c.accent }} /></View>
-      <Text style={{ color: c.text2, fontSize: type.small }}>{`${booked} of ${capacity} booked`}</Text>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: onDark ? brandInk.lineDark : c.line, overflow: 'hidden' }}><View style={{ width: `${pct}%`, height: 8, backgroundColor: onDark ? brandInk.blue : c.accent }} /></View>
+      <Text style={{ color: onDark ? brandInk.onDark2 : c.text2, fontSize: type.small }}>{`${booked} of ${capacity} booked`}</Text>
     </View>
   );
 }
@@ -95,6 +95,12 @@ export function ActForm({ title, action, fields, extra, initial, send, onDone, o
   return <Disclose title={title} open={open}><StaffForm action={action} fields={fields} extra={extra} initial={initial} send={send ?? title} onDone={() => onDone?.()} before={before} /></Disclose>;
 }
 
+/** An email to a person from their record: in our look, signed with your first name, and the answer comes back to the same conversation in the Inbox. */
+export function EmailForm({ to, id, booking, subject = '', onDone }: { to: string; id: string; booking?: string; subject?: string; onDone?: () => void }) {
+  return <ActForm title={`Email ${to}`} send="Send the email" action="lead_email" extra={{ id, ...(booking ? { booking } : {}) }} initial={{ subject }} onDone={onDone}
+    fields={[{ name: 'subject', label: 'Subject', required: true, max: 200 }, { name: 'body', label: 'Message', kind: 'textarea', required: true, max: 4000, hint: 'Signed with your first name. Their answer comes back to the Inbox.' }]} />;
+}
+
 /** A button that downloads a file (PDF, CSV, artwork) and opens the share sheet. */
 export function FileButton({ label, path, filename, kind = 'quiet' }: { label: string; path: string; filename: string; kind?: 'primary' | 'accent' | 'quiet' }) {
   const [busy, setBusy] = useState(false);
@@ -109,11 +115,12 @@ export function FileButton({ label, path, filename, kind = 'quiet' }: { label: s
 
 export { StaffBadge };
 
-/** A staff page that reads once, stays live on its topics, and shows loading, error and refresh in the site's words. */
-export function OpsPage<T>({ path, title, sub, load, topics, children }: { path: string; title: string; sub?: string; load: () => Promise<Answer<T>>; topics?: string[]; children: (d: T, reload: () => void, me: StaffMe) => ReactNode }) {
-  return <StaffGate path={path}>{(me) => <Loaded me={me} title={title} sub={sub} load={load} topics={topics} render={children} />}</StaffGate>;
+/** A staff page that reads once, stays live on its topics, and shows loading, error and refresh in the site's words. It opens under the dark head of
+ *  the home page; `head` puts the record's own name, state and numbers there. */
+export function OpsPage<T>({ path, title, sub, head, load, topics, children }: { path: string; title: string; sub?: string; head?: (d: T, me: StaffMe) => Partial<HeadProps>; load: () => Promise<Answer<T>>; topics?: string[]; children: (d: T, reload: () => void, me: StaffMe) => ReactNode }) {
+  return <StaffGate path={path}>{(me) => <Loaded me={me} title={title} sub={sub} head={head} load={load} topics={topics} render={children} />}</StaffGate>;
 }
-function Loaded<T>({ me, title, sub, load, topics, render }: { me: StaffMe; title: string; sub?: string; load: () => Promise<Answer<T>>; topics?: string[]; render: (d: T, reload: () => void, me: StaffMe) => ReactNode }) {
+function Loaded<T>({ me, title, sub, head, load, topics, render }: { me: StaffMe; title: string; sub?: string; head?: (d: T, me: StaffMe) => Partial<HeadProps>; load: () => Promise<Answer<T>>; topics?: string[]; render: (d: T, reload: () => void, me: StaffMe) => ReactNode }) {
   const [d, setD] = useState<T | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const ref = useRef(load);
@@ -121,11 +128,10 @@ function Loaded<T>({ me, title, sub, load, topics, render }: { me: StaffMe; titl
   const reload = useCallback(async () => { const r = await ref.current(); if (r.ok) { setD(r.data); setErr(null); } else setErr(r.error); }, []);
   useEffect(() => { Promise.resolve().then(reload); }, [reload]);
   useLive(topics ?? [], reload);
-  if (!d) return <Screen><H1>{title}</H1>{sub ? <P quiet>{sub}</P> : null}{err ? <Failed text={err} onRetry={reload} /> : <Skeleton cards={4} />}</Screen>;
+  if (!d) return <Screen><TodayHead record title={title} lead={sub} />{err ? <Failed text={err} onRetry={reload} /> : <Skeleton cards={4} />}</Screen>;
   return (
     <Screen onRefresh={reload}>
-      <H1>{title}</H1>
-      {sub ? <P quiet>{sub}</P> : null}
+      <TodayHead record title={title} lead={sub} {...head?.(d, me)} />
       {err ? <Note kind="warn">{`${err} The page shows what loaded last.`}</Note> : null}
       <Columns>{render(d, reload, me)}</Columns>
     </Screen>

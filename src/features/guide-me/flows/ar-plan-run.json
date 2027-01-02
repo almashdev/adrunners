@@ -1,0 +1,6 @@
+{ "id": "ar-plan-run", "title": "Plan a run", "summary": "Add a run date for an area and see who is on it.", "who": ["admin", "ops"], "start": "/staff/runs",
+  "steps": [
+    { "id": "add", "target": "run-add-open", "text": "Press Add a run.", "on": "/staff/runs", "done": {"clicked": "run-add-open"} },
+    { "id": "save", "target": "run-add", "text": "Pick the area and the date, then press Add the run. Leave Slots empty for the usual number.", "on": "/staff/runs", "done": {"clicked": "run-add"} },
+    { "id": "open", "target": "run-open", "text": "Press a run to see its slots, its print order and its routes.", "on": "/staff/runs", "done": {"route": "/staff/runs/*"} }
+  ] }

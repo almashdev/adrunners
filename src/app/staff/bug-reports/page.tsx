@@ -2,8 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { BUG_SEVERITY_LABEL, BUG_STATUS_LABEL } from '@almash/kit/bug-report'
-import { sbtn2 } from '@/features/staff/styles'
-import { Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
+import { Back, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { rpc } from '@/server/db'
 import { door, requireStaff } from '@/server/staff'
 
@@ -32,7 +31,7 @@ export default async function BugReports({ searchParams }: { searchParams: Promi
     }
     return (
       <>
-        <p className="mb-3 text-sm"><Link href="/staff/bug-reports" className={sbtn2}>All bug reports</Link></p>
+        <Back href="/staff/bug-reports">All bug reports</Back>
         <Title sub={`${BUG_SEVERITY_LABEL[b.severity]}, from ${b.reporter?.name ?? 'staff'}, ${when(b.created_at)}, on ${b.page_path}`}>{b.number} <Status s={b.status} /></Title>
         <div className="space-y-5">
           <Panel title="What happened">

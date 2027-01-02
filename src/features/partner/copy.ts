@@ -42,3 +42,34 @@ export const distributorTitle = (name: string): string => `Statement for ${name}
 export const distributorLead = (rateCents: number): string => `Your rate: ${dollarsCents(rateCents)} per 1,000 doors. Each drop keeps the rate it was recorded at.`
 export const bankOnFile = (b: { holder: string; last4: string; verified: boolean }): string =>
   `On file: ${b.holder}, account ending ${b.last4}. ${b.verified ? 'Confirmed.' : 'We will call you to confirm it.'}`
+
+/** The documents of a distributor (0200, app.distributor_docs): what may be sent, and each one sent with where it stands. */
+export interface DocKind { id: string; name: string; hint: string | null; needs_end: boolean; active?: boolean }
+export interface DistributorDoc { id: string; kind: string; needs_end: boolean; status: string; ends_on: string | null; ended: boolean; reason: string | null; created_at: string; pdf: boolean; decided_at?: string | null; decided_by?: string | null; opened?: number }
+export interface DistributorDocs { kinds: DocKind[]; docs: DistributorDoc[] }
+export const DOCUMENT_COPY = {
+  heading: 'Your documents',
+  intro: 'Send us a document we asked for, as a PDF or a clear photo. Only Operations and our Admins open it. Cover ID numbers first: we do not need them.',
+  none: 'Nothing sent yet.',
+  kind: 'Which document', ends: 'The day it ends', file: 'The file (PDF, PNG or JPEG, up to 15 MB)', send: 'Send the document', sent: 'Sent. We check it and write to you.'
+} as const
+/** Where one document stands, in the distributor's words. */
+export const documentState = (d: Pick<DistributorDoc, 'status' | 'ends_on' | 'ended' | 'reason'>, date: (d: string) => string): string =>
+  d.status === 'waiting' ? 'We are checking it' : d.status === 'returned' ? `Send it again: ${d.reason ?? ''}` : d.ends_on ? (d.ended ? `Ended on ${date(d.ends_on)}. Send the new one.` : `Approved, good until ${date(d.ends_on)}`) : 'Approved'
+
+/** One month of a distributor (0209, app.statement_json): what was open before, each drop, tip and payment once, and what is open after. */
+export interface StatementLine { kind: string; on: string; amount_cents: number; doors: number | null; rate_cents: number | null; area: string | null; method: string | null }
+export interface MonthStatement { month: string; sent_at: string | null; opening_cents: number; earned_cents: number; tips_cents: number; paid_cents: number; closing_cents: number; doors: number; lines: StatementLine[] }
+export const STATEMENT_COPY = { heading: 'Monthly statements', intro: 'One for each month, sent after we checked it. Each drop, tip and payment stands on one statement only. A correction stands on the next one.', file: 'Open the PDF' } as const
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+export const monthWords = (d: string): string => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`
+const minus = (c: number): string => (c < 0 ? `-${dollarsCents(-c)}` : dollarsCents(c))
+export const statementTotals = (s: MonthStatement): Array<[string, string]> => [['Carried forward from before', minus(s.opening_cents)], [`Drops, ${s.doors.toLocaleString('en-CA')} doors`, minus(s.earned_cents)], ...(s.tips_cents ? [['Tips', minus(s.tips_cents)] as [string, string]] : []), ['Paid in the month', minus(-s.paid_cents)],
+  [s.closing_cents < 0 ? 'Paid ahead: it comes off the next payment' : 'Still to pay at the end of the month', minus(s.closing_cents)]]
+export const statementLine = (l: StatementLine): [string, string] => {
+  const doors = `${(l.doors ?? 0).toLocaleString('en-CA')} doors${l.area ? ` in ${l.area}` : ''}`
+  return [l.kind === 'drop' ? `${doors} at ${dollarsCents(l.rate_cents ?? 0)} per 1,000` : l.kind === 'drop_void' ? `Taken back: ${doors}` : l.kind === 'tip' ? `${l.amount_cents < 0 ? 'Tip refunded' : 'Tip'}${l.area ? `, run in ${l.area}` : ''}` : l.kind === 'payout' ? `Payment, ${METHOD_WORD[l.method ?? ''] ?? 'another way'}` : 'A payment that came back from the bank', minus(l.amount_cents)]
+}
+export const STATEMENT_STATE: Record<string, string> = { draft: 'To check', approved: 'Approved', sent: 'Sent' }
+/** A statement with its words, for the native app (the same lines as MonthStatement.tsx). */
+export const statementView = (s: MonthStatement, day: (iso: string) => string) => ({ month: s.month, title: monthWords(s.month), totals: statementTotals(s), rows: s.lines.map((l): [string, string] => { const [what, cents] = statementLine(l); return [`${what}: ${cents}`, day(l.on)] }) })

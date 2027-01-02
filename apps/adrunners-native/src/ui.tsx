@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@almash/kit/native-app/theme';
 import { Icon, type IconName } from './icons';
-import { Columns, Grid, useFoldHalf, useKeepPlace, useWide, useWindowEdges, whole } from './layout';
+import { Columns, Grid, InPair, Tiles, useFoldHalf, useKeepPlace, useWide, useWindowEdges, flat, whole } from './layout';
 import { chunk } from './view/rows';
 import { sightAt } from './layout-logic';
 import { brandInk, font, HIT, lift, motion, radius, space, tint, type } from './theme';
@@ -19,7 +19,7 @@ import { voice } from '@almash/kit/native-app/voice-slot';
 export { useTheme, ThemeProvider } from '@almash/kit/native-app/theme';
 import { usePageTitle } from './page-top';
 export { Icon, type IconName } from './icons';
-export { Columns, Grid, Pair, Panes, useKeepPlace, usePanes, useWide } from './layout';
+export { Columns, Grid, Pair, Panes, Tiles, useKeepPlace, usePanes, useWide } from './layout';
 
 const ease = Easing.bezier(0.4, 0, 0.2, 1);
 const tick = () => { Haptics.selectionAsync().catch(() => {}); };
@@ -47,7 +47,7 @@ export const Enter = ({ index, children }: { index: number; children: ReactNode 
 export const PickedCtx = createContext<{ on: string | null; press: (id: string) => void } | null>(null);
 
 /** Press squash shared by every tappable thing: a full 44 point target, a tick of haptics, dimmed while pressed. */
-export function Pressy({ onPress, children, label, disabled, style, role = 'button', selected, expanded, hint }: { onPress?: () => void | Promise<unknown>; children: ReactNode; label?: string; disabled?: boolean; style?: StyleProp<ViewStyle>; role?: 'button' | 'link' | 'tab' | 'radio' | 'checkbox'; selected?: boolean; expanded?: boolean; hint?: string }) {
+export function Pressy({ onPress, children, label, disabled, style, role = 'button', selected, expanded, hint, fill }: { /** what is inside takes the whole height */ fill?: boolean; onPress?: () => void | Promise<unknown>; children: ReactNode; label?: string; disabled?: boolean; style?: StyleProp<ViewStyle>; role?: 'button' | 'link' | 'tab' | 'radio' | 'checkbox'; selected?: boolean; expanded?: boolean; hint?: string }) {
   const { reduce, c } = useTheme();
   const me = useId(), picked = useContext(PickedCtx), here = picked?.on === me;
   const scale = useRef(new Animated.Value(1)).current;
@@ -55,7 +55,7 @@ export function Pressy({ onPress, children, label, disabled, style, role = 'butt
   return (
     <Animated.View style={[{ transform: [{ scale }] }, here ? { borderRadius: radius.outer, outlineWidth: 2, outlineStyle: 'solid', outlineColor: c.ink } : null, style]}>
       <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{ disabled: !!disabled, ...(selected === undefined ? {} : role === 'checkbox' || role === 'radio' ? { checked: selected } : { selected }), ...(expanded === undefined ? {} : { expanded }) }}
-        disabled={disabled} hitSlop={4} onPressIn={() => to(0.97)} onPressOut={() => to(1)} onPress={() => { tick(); picked?.press(me); void onPress?.(); }} style={({ pressed }) => ({ minHeight: HIT, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+        disabled={disabled} hitSlop={4} onPressIn={() => to(0.97)} onPressOut={() => to(1)} onPress={() => { tick(); picked?.press(me); void onPress?.(); }} style={({ pressed }) => ({ minHeight: HIT, flexGrow: fill ? 1 : 0, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
         {children}
       </Pressable>
     </Animated.View>
@@ -64,15 +64,16 @@ export function Pressy({ onPress, children, label, disabled, style, role = 'butt
 
 type ButtonKind = 'primary' | 'accent' | 'quiet' | 'danger' | 'ghost';
 /** `primary` is the one main action of a screen; `quiet` has an outline; `ghost` is text alone; `danger` ends or deletes something. */
-export function Button({ title, onPress, kind = 'primary', busy = false, disabled = false, icon, trail, onDark = false, small = false }: { title: string; onPress: () => void | Promise<unknown>; kind?: ButtonKind; busy?: boolean; disabled?: boolean; icon?: IconName; trail?: IconName; onDark?: boolean; small?: boolean }) {
+export function Button({ title, onPress, kind = 'primary', busy = false, disabled = false, icon, trail, onDark = false, small = false, label }: { title: string; /** said instead of the title, when that says too little by itself */ label?: string; onPress: () => void | Promise<unknown>; kind?: ButtonKind; busy?: boolean; disabled?: boolean; icon?: IconName; trail?: IconName; onDark?: boolean; small?: boolean }) {
   const { c } = useTheme();
   const solid = kind === 'primary' || kind === 'accent';
+  const fill = useContext(InPair) ? { flexGrow: 1 } : null; // as tall as the button beside it
   const bg = solid ? (onDark ? brandInk.blueDark : c.ink) : kind === 'quiet' ? (onDark ? 'transparent' : c.card) : kind === 'danger' ? tint(c.bad, 0.1) : 'transparent';
   const fg = onDark ? brandInk.onDark : solid ? c.onInk : kind === 'danger' ? c.bad : c.ink;
   const border = onDark && !solid ? brandInk.lineDark : kind === 'quiet' ? c.line : 'transparent';
   return (
-    <Pressy onPress={onPress} disabled={disabled || busy} label={title}>
-      <View style={[s.btn, small ? s.btnSmall : null, { backgroundColor: bg, borderColor: border, opacity: disabled && !busy ? 0.45 : 1 }]}>
+    <Pressy onPress={onPress} disabled={disabled || busy} label={label ?? title} style={fill} fill={!!fill}>
+      <View style={[s.btn, fill, small ? s.btnSmall : null, { backgroundColor: bg, borderColor: border, opacity: disabled && !busy ? 0.45 : 1 }]}>
         {busy ? <ActivityIndicator color={fg} accessibilityLabel="Working" /> : <>
           {icon ? <Icon name={icon} size={small ? 16 : 18} color={fg} stroke={2.2} /> : null}
           <Text numberOfLines={3} style={[s.btnText, small ? { fontSize: type.small + 1 } : null, { color: fg }]}>{title}</Text>
@@ -296,7 +297,7 @@ export function IconDot({ name, tone = 'accent', size = 36 }: { name: IconName; 
 }
 
 /** A row in a list: icon, title, detail, trailing text or a badge; a chevron when it opens something. The whole row is one tap target. */
-export function Row({ title, detail, trailing, onPress, icon, badge, last, outside }: { title: string; detail?: string; trailing?: string; onPress?: () => void; icon?: IconName; badge?: ReactNode; last?: boolean; outside?: boolean }) {
+export function Row({ title, detail, trailing, onPress, icon, badge, last, outside, full }: { /** a list of names that is read to its end, not cut after three lines */ full?: boolean; title: string; detail?: string; trailing?: string; onPress?: () => void; icon?: IconName; badge?: ReactNode; last?: boolean; outside?: boolean }) {
   const { c } = useTheme();
   const body = (
     <View style={[s.row, { borderColor: c.line, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth }]}>
@@ -305,7 +306,7 @@ export function Row({ title, detail, trailing, onPress, icon, badge, last, outsi
       <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s, rowGap: 4 }}>
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: badge ? 150 : 0, gap: 2, minWidth: 0 }}>
         <Text numberOfLines={3} style={{ color: c.text, fontSize: type.body, lineHeight: 22, fontWeight: '600' }}>{title}</Text>
-        {detail ? <Text numberOfLines={3} style={{ color: c.text2, fontSize: type.small, lineHeight: 18 }}>{detail}</Text> : null}
+        {detail ? <Text numberOfLines={full ? undefined : 3} style={{ color: c.text2, fontSize: type.small, lineHeight: 18 }}>{detail}</Text> : null}
       </View>
       {badge ? <View>{badge}</View> : null}
       </View>
@@ -341,6 +342,62 @@ export function Stat({ label, value, unit, icon, tone, onPress }: { label: strin
     </View>
   );
   return onPress ? <Pressy role="link" label={`${label}: ${value}`} onPress={onPress}>{body}</Pressy> : <View accessible accessibilityLabel={`${label}: ${value}`}>{body}</View>;
+}
+
+/** A queue or a figure as a tile with a coloured edge on top: red while something urgent waits, quiet at zero. */
+export interface QueueTile { label: string; value: string | number; note?: string | null; icon?: IconName; urgent?: boolean; onPress?: () => void }
+export function Queue({ label, value, note, icon, urgent, onPress }: QueueTile) {
+  const { c } = useTheme();
+  const red = !!urgent && value !== 0, fg = red ? c.bad : value === 0 ? c.text2 : c.text;
+  // the look sits on the outer box, so the tiles of a row are as tall as each other
+  const box: ViewStyle = { flexGrow: 1, minHeight: 88, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, borderTopWidth: 3, borderTopColor: red ? c.bad : brandInk.blue, backgroundColor: c.card };
+  const n = String(value).length, size = n > 8 ? 15 : n > 6 ? 17 : 23; // an amount with its cents fits a third of a phone
+  const body = (
+    <View style={{ gap: 4, padding: space.s + 2 }}>
+      {icon ? <Icon name={icon} size={20} color={red ? c.bad : c.ink} /> : null}
+      <Text numberOfLines={2} style={{ color: c.text, fontSize: type.small - 1, lineHeight: 16, fontWeight: '600' }}>{label}</Text>
+      <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: size, lineHeight: 28, color: fg }}>{value}</Text>
+      {note ? <Text numberOfLines={2} style={{ color: red ? c.bad : c.text2, fontSize: type.small - 1, lineHeight: 16 }}>{note}</Text> : null}
+    </View>
+  );
+  const said = `${label}: ${value}${note ? `. ${note}` : ''}`;
+  return onPress ? <Pressy role="link" label={said} onPress={onPress} style={box}>{body}</Pressy> : <View accessible accessibilityLabel={said} style={box}>{body}</View>;
+}
+/** Tiles three in a row on a phone (two with larger text), six on a tablet. */
+export function Queues({ tiles }: { tiles: QueueTile[] }) {
+  const { columns } = useWide(), { fontScale } = useWindowDimensions();
+  // four on a phone are two and two: one alone under three looks forgotten. Larger text: two in a row, so a word stays whole
+  return <Tiles n={columns === 2 && tiles.length > 3 ? (tiles.length === 4 ? 4 : 6) : tiles.length === 4 || (columns === 1 && fontScale > 1.2) ? 2 : 3} gap={space.s}>{tiles.map((t) => <Queue key={t.label} {...t} />)}</Tiles>;
+}
+/** The dark head of a first screen, as on the site (kit ui/today): the day, the page's name, what waits, the buttons used most, then a tile a queue.
+ *  Over a list or a record (`record`) the name is smaller, and its state stands under it (`children`: `HeadBadges`, a bar). */
+export interface HeadProps { eyebrow?: string; title: string; lead?: string; record?: boolean; children?: ReactNode; actions?: Array<{ label: string; onPress: () => void; icon?: IconName }>; tiles?: QueueTile[] }
+export function TodayHead({ eyebrow, title, lead, record, children, actions = [], tiles = [] }: HeadProps) {
+  usePageTitle(title);
+  return (
+    <View style={{ gap: space.m, padding: space.l, borderRadius: radius.outer, backgroundColor: brandInk.night }}>
+      <View style={{ gap: 2 }}>
+        {eyebrow ? <Text style={{ color: brandInk.onDark2, fontSize: type.small, lineHeight: 18 }}>{eyebrow}</Text> : null}
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.6} style={[headFont(font.heavy), { fontSize: record ? 26 : 34, lineHeight: record ? 33 : 41, color: brandInk.onDark }]}>{title}</Text>
+        {lead ? <Text style={{ color: brandInk.onDark2, fontSize: type.small + 2, lineHeight: 21 }}>{lead}</Text> : null}
+      </View>
+      {children}
+      {actions.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{actions.map((a, i) => (
+        <Pressy key={a.label} role="link" label={a.label} onPress={a.onPress} style={{ flexGrow: 1 }}>
+          <View style={{ minHeight: HIT, flexDirection: 'row', gap: space.s, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.s + 2, borderRadius: radius.pill, borderWidth: 1, borderColor: i ? brandInk.lineDark : brandInk.blue, backgroundColor: i ? brandInk.raisedDark : brandInk.blue }}>
+            {a.icon ? <Icon name={a.icon} size={18} color={i ? brandInk.onDark : brandInk.black} /> : null}
+            <Text numberOfLines={1} style={{ flexShrink: 1, color: i ? brandInk.onDark : brandInk.black, fontSize: type.small + 1, fontWeight: '700' }}>{a.label}</Text>
+          </View>
+        </Pressy>))}</View> : null}
+      {tiles.length ? <Queues tiles={tiles} /> : null}
+    </View>
+  );
+}
+
+/** A badge on the dark head: the same one on a light ground, so its words stay easy to read. */
+export function HeadBadges({ children }: { children: ReactNode }) {
+  const { c } = useTheme();
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{flat(children).map((x, i) => <View key={i} style={{ borderRadius: radius.pill, backgroundColor: c.card }}>{x}</View>)}</View>;
 }
 
 /** A remote photo with a tinted placeholder and a fade in. `alt` is required ('' for decoration). */
@@ -461,4 +518,4 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 56, paddingVertical: space.s + 2 }
 });
 
-whole<object>(CardList, Header, H1, H2, H3, P, Small, Note, SearchField, Segmented, Picks, Columns, Grid, Empty, Failed, Skeleton, Button, Eyebrow);
+whole<object>(TodayHead, CardList, Header, H1, H2, H3, P, Small, Note, SearchField, Segmented, Picks, Columns, Grid, Empty, Failed, Skeleton, Button, Eyebrow);

@@ -1,12 +1,13 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { runAct, runRefund, type ActState } from '../staff-act';
 import { lineCall } from '../staff-call';
 import { callTap } from '@almash/kit/leads';
-import { addLeadEmail, sendLeadEmail, type LeadEmailResult } from '@almash/kit/email';
+import { addLeadEmail, type LeadEmailResult } from '@almash/kit/email';
 import { currentStaff, door } from '../staff';
-import { investorDeps } from '../investor';
+import { answerBatch, writeEmail } from '../staff-email';
 import { Refusal } from '../db';
 import { NO_PREVIEW, quotePreview, type QuotePreview } from '../quote-preview';
 
@@ -37,7 +38,8 @@ export async function callResult(form: FormData): Promise<void> {
   const p = callTap(form), staff = p && await currentStaff();
   if (!p) return;
   const r = staff ? await runAct(staff, 'lead_outcome', { has: (k) => k in p, get: (k) => p[k] }) : { ok: false };
-  redirect(`/staff/leads${r.ok ? '' : '?call=no'}#lead-${p.id}`);
+  const back = /^\/staff\/(bookings|advertisers)\/[0-9a-f-]{36}(\?tab=money)?$/.exec(String(form.get('back') ?? ''))?.[0];
+  redirect(back && r.ok ? back : `/staff/leads${r.ok ? '' : '?call=no'}#lead-${p.id}`);
 }
 
 /** Call on the shared line (r44 port, kit 0.1.4): the call is placed in the Almash hub's browser phone from the shared
@@ -63,8 +65,21 @@ export async function refundAct(_prev: ActState, form: FormData): Promise<ActSta
 export async function emailLead(id: string, v: { subject: string; body: string }): Promise<LeadEmailResult> {
   const staff = await currentStaff();
   if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
-  const me = await door<{ name: string }>(staff, 'staff_read', 'whoami');
-  return sendLeadEmail({ brand: investorDeps().brand, id, subject: v.subject, body: v.body, from: me.name, send: (p) => door(staff, 'staff_do', 'lead_email', p), refusal: (e) => (e instanceof Refusal ? e.message : null) });
+  return writeEmail(staff, { id, ...v });
+}
+/** The same from a slot request: the email stands in the notes of the request too (0203). */
+export async function emailFromBooking(id: string, booking: string, v: { subject: string; body: string }): Promise<LeadEmailResult> {
+  const staff = await currentStaff();
+  return staff ? writeEmail(staff, { id, booking, ...v }) : { ok: false, message: 'Your session ended. Sign in again.' };
+}
+
+/** One answer to the people ticked on Unanswered. */
+export async function answerMany(v: { subject: string; body: string; keys: string[] }): Promise<LeadEmailResult> {
+  const staff = await currentStaff();
+  if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
+  const r = await answerBatch(staff, { subject: String(v.subject ?? ''), body: String(v.body ?? ''), keys: Array.isArray(v.keys) ? v.keys.slice(0, 300).map(String) : [] });
+  if (r.ok) revalidatePath('/staff', 'layout');
+  return r;
 }
 
 /** The email address of a lead who left none, as they said it on the phone. */

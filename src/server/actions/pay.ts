@@ -3,14 +3,16 @@
 import { clientIp } from '@/lib/identity';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { addressKey } from '@almash/kit/security';
 import { payLinkFacts, payLinkTrouble, type FakePayments } from '@almash/kit/payments';
 import { env } from '@/lib/env';
 import { cardRefused, payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
-import { INFO_THANKS, offerThanks, PAY_TOKEN, readTip, readTransfer } from '@/features/mobile/account-input';
+import { INFO_THANKS, offerThanks, PAY_TOKEN, readGift, readGiftCode, readTip, readTransfer } from '@/features/mobile/account-input';
 import { isProblemKind, PROBLEM_THANKS } from '@/features/pay/problem-words';
-import { beginBalance, beginPayment, beginTip, settleLink, tellTransfer, type Who } from '../pay-core';
+import { beginBalance, beginGift, beginInvoice, beginPayment, beginTip, giftLeft, settleLink, tellTransfer, spendGift, type Who } from '../pay-core';
+import { isPerson } from '../person';
 
 // Signing the advertising terms and paying a quote, adding a promo code, asking for a change and answering a proof,
 // all from the advertiser's request page (the long request link is the key, as in
@@ -65,6 +67,54 @@ export async function startTip(_p: PayState, f: FormData): Promise<PayState> {
   if (await busy('pay', 20)) return { ok: false, message: 'That is a lot of tries in a short time. Wait a little and try again.' };
   const r = await beginTip({ token, ...t });
   return r.link ? { ok: true, message: '', go: `/pay/${r.link}` } : { ok: false, message: r.message };
+}
+
+const SLOW = 'That is a lot of tries in a short time. Wait a little and try again.';
+/** Pay an invoice, by the long link of its page. */
+export async function payInvoice(_p: PayState, f: FormData): Promise<PayState> {
+  const token = String(f.get('token') ?? '');
+  if (!TOKEN.test(token)) return { ok: false, message: 'That invoice was not found.' };
+  if (await busy('pay', 20)) return { ok: false, message: SLOW };
+  const r = await beginInvoice(token);
+  if (r.paid) revalidatePath(`/invoice/${token}`);
+  return r.link ? { ok: true, message: '', go: `/pay/${r.link}` } : { ok: r.ok, message: r.message };
+}
+
+/** Buy a gift card: the bot check, then a card that waits for its money and a pay link for it. */
+export async function buyGift(_p: PayState, f: FormData): Promise<PayState> {
+  const g = readGift(Object.fromEntries(f));
+  if (g.trap) return { ok: true, message: 'Thank you.' };
+  if (!(await isPerson(await headers(), String(f.get('cf-turnstile-response') ?? '').slice(0, 2048)))) return { ok: false, message: 'We could not confirm you are a person. Tick the check again and send once more.' };
+  if (await busy('gift-buy', 10)) return { ok: false, message: SLOW };
+  const r = await beginGift(g.p);
+  return r.link ? { ok: true, message: '', go: `/pay/${r.link}` } : { ok: false, message: r.message };
+}
+
+/** Pay for a gift card that waits for its money, from its own page. */
+export async function payGift(_p: PayState, f: FormData): Promise<PayState> {
+  const token = String(f.get('token') ?? '');
+  if (!TOKEN.test(token)) return { ok: false, message: 'That gift card was not found.' };
+  if (await busy('pay', 20)) return { ok: false, message: SLOW };
+  const r = await beginGift({ token });
+  if (r.paid) revalidatePath(`/gift-cards/${token}`);
+  return r.link ? { ok: true, message: '', go: `/pay/${r.link}` } : { ok: r.ok, message: r.message };
+}
+
+/** Use a gift card on the pay page of a slot. A code is long and the tries are few, so it is not guessed. */
+export async function spendGiftCard(_p: PayState, f: FormData): Promise<PayState> {
+  const link = String(f.get('link') ?? '');
+  if (!PAY_TOKEN.test(link)) return { ok: false, message: 'That payment link was not found.' };
+  if (await busy('gift-code', 10)) return { ok: false, message: SLOW };
+  const r = await spendGift(link, readGiftCode(Object.fromEntries(f)));
+  if (r.token) revalidatePath(`/my-request/${r.token}`);
+  if (r.go) redirect(r.go); // from here, not in the form: this link is closed now, so the form is gone before it could go on
+  return { ok: r.ok, message: r.message };
+}
+
+/** What is left on a gift card. */
+export async function checkGift(_p: PayState, f: FormData): Promise<PayState> {
+  if (await busy('gift-code', 10)) return { ok: false, message: SLOW };
+  return giftLeft(readGiftCode(Object.fromEntries(f)));
 }
 
 /** Add a promo code to an unpaid quote, or take it off. */

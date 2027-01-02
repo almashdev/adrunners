@@ -2,7 +2,7 @@ import { estimate, type Estimate, type EstimateConfig, type RateCard } from '@/l
 import type { SiteArea, SiteRun } from '@/lib/site-types'
 
 // What the hero's quick start and the request summary work out from an area, an industry and a quantity. Pure.
-/** The first run with an open slot where the industry is still free. */
+/** The first run with an open slot where the industry is still available. */
 export const nextRun = (area: SiteArea | undefined, industry = ''): SiteRun | undefined =>
   area?.runs.find((r) => r.open_slots > 0 && !(industry && industry !== 'other' && r.taken.includes(industry)))
 

@@ -6,7 +6,7 @@ import { BAR_MAP, barLinks } from './bar-map.ts';
 
 const pages = Object.keys(JSON.parse(String(readFileSync(new URL('../parity.json', import.meta.url).pathname))) as Record<string, string>);
 test('every page of staff and every page behind a private link has buttons chosen for it', () => {
-  const own = pages.filter((p) => /^\/(staff|account|investor|my-|pay|auth|print-job|sign-in|sign-up|notifications|waitlist|review|unsubscribe|reset)/.test(p));
+  const own = pages.filter((p) => /^\/(staff|account|investor|my-|pay|auth|print-job|sign-in|sign-up|notifications|waitlist|call|review(?!s)|unsubscribe|reset)/.test(p));
   assert.ok(own.length > 60);
   assert.deepEqual(unnamed(BAR_MAP, own), []);
 });

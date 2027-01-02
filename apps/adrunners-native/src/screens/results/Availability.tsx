@@ -7,7 +7,7 @@ import { longDate } from '../../api';
 import { isFull, isTaken, otherOptions } from './model';
 import { res } from './native';
 
-/** Shown as soon as a run has no room for this business: why, what is free instead, and the waitlist. */
+/** Shown as soon as a run has no room for this business: why, what is available instead, and the waitlist. */
 export function Availability({ o, area, run, industry, who, hold, onPick }: { o: RequestOptions; area?: RequestOptions['areas'][number]; run?: RunOpt; industry: string; who: { name: string; business: string; email: string; phone: string }; hold?: { run_id: string; industry: string } | null; onPick: (area: string, run: string) => void }) {
   const [busy, setBusy] = useState(false), [state, setState] = useState<{ key: string; said: Said }>({ key: '', said: null });
   if (!area || !run) return null;

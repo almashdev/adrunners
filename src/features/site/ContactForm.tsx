@@ -53,6 +53,8 @@ export function ContactForm({ extended = false }: ContactFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const missing = [!formState.name.trim() && 'your name', !formState.businessName.trim() && 'your business name', !/^\S+@\S+\.\S+$/.test(formState.email.trim()) && 'a valid email address', !formState.service && 'the service you need'].filter(Boolean)
+    if (missing.length) return setError(`Still needed: ${missing.join(', ')}.`)
     setIsSubmitting(true)
     setError('')
 
@@ -96,7 +98,7 @@ export function ContactForm({ extended = false }: ContactFormProps) {
             <Link href="/areas" className={`${btn} mt-6`}>See the open runs<Arrow /></Link>
           </SentNotice>
         ) : (
-          <form onSubmit={handleSubmit} className="relative h-fit space-y-4 rounded-3xl border border-black/10 bg-white p-5 shadow-[0_30px_60px_-45px_rgb(0_0_0/0.5)] sm:p-8">
+          <form onSubmit={handleSubmit} noValidate className="relative h-fit space-y-4 rounded-3xl border border-black/10 bg-white p-5 shadow-[0_30px_60px_-45px_rgb(0_0_0/0.5)] sm:p-8">
             <CaptureForm form="contact" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{text('name', 'Name', { required: true, autoComplete: 'name' })}{text('businessName', 'Business Name', { required: true, autoComplete: 'organization' })}</div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{text('email', 'Email', { required: true, type: 'email', autoComplete: 'email' })}{text('phone', 'Phone', { type: 'tel', autoComplete: 'tel' })}</div>

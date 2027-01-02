@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
 // The start of a run (0134): Good to go or Not yet, the refused start, the delivery photos of doors with no route, the nearest
-// free dates on a request, and the same card on a distributor's page.
+// available dates on a request, and the same card on a distributor's page.
 const shot = (page: import('@playwright/test').Page, name: string) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/ad-${name}-${page.viewportSize()!.width}.png`, fullPage: true }) : null);
 const photo = (n: number) => sharp({ create: { width: 900, height: 700, channels: 3, background: { r: (n * 53) % 255, g: (n * 31) % 255, b: 140 } } }).jpeg().toBuffer();
 /** A run on its own day, some months ahead of every other test. */
@@ -63,7 +63,7 @@ test('a run says Not yet, goes out only on purpose, and its missing photos are a
   await expect.poll(() => sql(`select count(*) from app.run_photo where run_id = '${run}'`)).toBe('4');
 });
 
-test('a full run offers the nearest free dates', async ({ page }) => {
+test('a full run offers the nearest available dates', async ({ page }) => {
   const run = newRun('planned', 1);
   slot(run, 'booked', 'other', true);
   sql(`insert into app.run (area_id, run_date, capacity) select area_id, run_date + g, 8 from app.run, generate_series(1, 2) g where id = '${run}' on conflict do nothing`);
@@ -71,8 +71,8 @@ test('a full run offers the nearest free dates', async ({ page }) => {
   await staffSignIn(page, 'sales');
   await page.goto(`/staff/bookings/${ask}?tab=run`);
   const free = page.getByTestId('free-runs');
-  await expect(free).toContainText('This run is full. The nearest free dates:');
-  await shape(page, 'the nearest free dates'); await axe(page, 'the nearest free dates'); await shot(page, 'free-runs');
+  await expect(free).toContainText('This run is full. The nearest available dates:');
+  await shape(page, 'the nearest available dates'); await axe(page, 'the nearest available dates'); await shot(page, 'free-runs');
   await free.getByRole('button').first().click();
   await expect.poll(() => sql(`select b.run_id <> '${run}' and abs(r.run_date - o.run_date) = 1 from app.slot_booking b join app.run r on r.id = b.run_id, app.run o where b.id = '${ask}' and o.id = '${run}'`)).toBe('t');
   await expect(page.getByTestId('free-runs')).toHaveCount(0);

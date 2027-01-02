@@ -2,6 +2,94 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-problems-photos', date: '2027-01-02', summary: 'Today and tomorrow on Overview, problems step by step, and steps you can undo.',
+    items: [
+      'Operations and Admins: Overview shows what starts and ends today and tomorrow, and who works each route.',
+      'Operations and Admins: give a problem a status and notes, and keep the advertiser and the distributor up to date in your own words.',
+      'Operations and Admins: undo the last step of a slot, or give it its real day, under History. Nobody is told unless you tick the box.',
+      'Operations: distributors can pick many photos at once from their phone. The route says which ones came from the gallery.',
+      'Admins: program terms for distributors wait as a draft under Updated terms. Nothing is sent until you publish them.',
+      'Admins: choose how long order files are kept in Settings. Nothing is deleted until you confirm the list.'
+    ] },
+  { release: 'p2027-01-02-promo-calendar', date: '2027-01-02', summary: 'A calendar for sale and event emails, and phone numbers by role.',
+    items: [
+      'Sales and Admins: Promo calendar, under Growth, shows every greeting, sale and event email with its words and how many people get it. Plan one there. It goes out only after an Admin approves it.',
+      "Finance and Operations: a customer's phone number shows its last four digits, unless the record is yours or on your run. Call still works. Show the number shows it and writes down who asked.",
+      'Admins: people can ask for an email about new run dates. It is off. Switch it on in Settings when our web address and mailing address are set.',
+      'Everybody: reviews you published show on the website and in the app, without a name.'
+    ] },
+  { release: 'p2027-01-02-money', date: '2027-01-02', summary: 'One payout run, monthly statements, expenses with receipts, and the margin of each run.',
+    items: [
+      'Finance and Admins: Payout run shows everybody we owe on one page. An Admin approves it once. Each payout is then sent and recorded as before.',
+      'Finance and Admins: Statements has one page for each distributor and month. Approve it, and the distributor gets it by email with a PDF.',
+      'Finance and Admins: Expenses keeps each cost with its receipt, who paid and whether they are paid back. It goes in the books by itself.',
+      'Finance and Admins: Money in and margin shows money in, cost and margin for each month and each run.',
+      'Everybody: the saving steps on the website now show what a quote gives, never more.'
+    ] },
+  { release: 'p2027-01-02-people', date: '2027-01-02', summary: 'New leads go out in turns, and one answer can go to several people.',
+    items: [
+      'Sales: somebody who bought before goes to their own salesperson first, then to everybody in Sales, then to the Admins.',
+      'Sales: a lead you took opens again when nothing was done in two hours of the day. A call, an email or a note keeps it yours.',
+      'Sales and Operations: Unanswered has Write one answer. You see who gets what before it goes, and who is left out and why.',
+      'Sales and Operations: an answer to your email opens a To do for you at once. In the app you can email from the advertiser and the slot request too.',
+      'Sales: a missed call from a new number becomes a lead, once for each number.',
+      'Everybody: on Monday morning you get last week in numbers for your role.',
+      'Admins: press Mark as a test on a request you made yourself. It leaves every count, alert and report.'
+    ] },
+  { release: 'p2027-01-02-look', date: '2027-01-02', summary: 'The app looks the same on every staff page, and on/off buttons answer every press.',
+    items: [
+      'Everybody: each page of the app opens with its name, its state and the numbers that matter.',
+      'Everybody: on a phone, the back arrow of a conversation in the Inbox returns to the list.',
+      'Everybody: an on/off button works again as soon as it shows its new word.',
+      'Finance: the Reconciliation tab of the app is now called Match bank, so its name fits.',
+      'Admins: Settings in the app is in sections. Press one to open it.'
+    ] },
+  { release: 'p2027-01-02-today', date: '2027-01-02', summary: 'Overview has a new look, and Guide me shows more of your work.',
+    items: [
+      'Everybody: Overview opens with what waits for you, one tile for each list. Press a tile to open it.',
+      'Everybody: on a phone, press anywhere on a card in a list to open it.',
+      'Operations: Guide me shows how to plan a run, give out a route, check the photos and order the prints.',
+      'Finance: Guide me shows how to record a payment, match an e-Transfer and prepare a payout.',
+      'Sales: Guide me shows how to claim a lead.',
+      'Admins: Guide me shows how to change a setting.'
+    ] },
+  { release: 'p2027-01-02-addresses-agents', date: '2027-01-02', summary: 'Agents send what you ask, and remind nobody at night.',
+    items: [
+      'Sales, Operations and Admins: what you ask an agent to send goes out, also to your own lead or request.',
+      'Everybody: by itself an agent reminds nobody between 20:00 and 9:00. Those reminders go the next morning.',
+      'City and neighbourhood fields suggest names while you type. Pick one, or write your own words.',
+      'Admins: a repair that switched itself off is tried again after seven days. One that you switched off stays off.'
+    ] },
+  { release: 'p2027-01-02-supply', date: '2027-01-02', summary: 'Call first, documents of distributors, and a list to find new ones.',
+    items: [
+      'Sales: a lead who left a phone number gets a call before the first email or quote. The page shows the button for the missing step. Somebody who waits for an answer never waits for a call.',
+      'Operations and Admins: distributors send insurance and forms from their page or the app. Open the distributor, then approve the document or send it back.',
+      'Operations and Admins: Outreach, under Runs, is the list of people and companies who could deliver or refer others.',
+      'Admins: outreach messages wait for your approval, and sending is off until you switch it on.'
+    ] },
+  { release: 'p2027-01-02-invoices-gift-cards', date: '2027-01-02', summary: 'Bill anyone with an invoice, and gift cards are ready to be turned on.',
+    items: [
+      'Finance and Admins: open Invoices to bill any person or company, a partner too. Write the lines, and they get an email with a page to pay it.',
+      'Finance and Admins: an invoice can be paid in parts, by card, e-Transfer, cheque or cash. A sent invoice stays as it is: copy it or void it.',
+      'Finance and Admins: Reconciliation now says Still owed to us, with the slots and the invoices together.',
+      'Finance and Admins: Gift cards lists each card that was sold, what is left on it and what we owe on all of them.',
+      'Admins: gift cards are off. Turn them on under Settings, Payments, when you want to sell them.'
+    ] },
+  { release: 'p2027-01-02-booked-calls', date: '2027-01-02', summary: 'People pick when you call them, and it lands in your calendar.',
+    items: [
+      'Sales and Admins: booked calls stand at the top of Texts and calls, with an alert, a To do and a calendar entry. Press Email the link to book a call on a lead to send yours.',
+      'Operations and Admins: somebody who wants to deliver can book a call too.',
+      'Sales and Admins: set the days and times under Hours when people can book. It starts as Monday to Friday, 10:00 to 16:00.',
+      'Operations: a route you offer puts its days in the calendar of the distributor. A change moves them, and a route that is cancelled or given back leaves it.'
+    ] },
+  { release: 'p2027-01-02-inbox-app', date: '2027-01-02', summary: 'The inbox is in the phone app, and a conversation stays in one piece.',
+    items: [
+      'Everybody: open Inbox in the phone app. Sales has it at the foot, the others under More. Read, answer, take and link there as on the website.',
+      'Everybody: when they answer our answer, it stays in the same conversation. Before, it could open a new one.',
+      'Everybody: a row in Unanswered, and an alert about a lead or a chat, opens that lead or chat.',
+      'Sales: the seller of a lead keeps every email about it. Mail set aside is read by Admins only.',
+      'Admins: one To do a day names the staff pages that open slowly. What counts as slow is in Settings.'
+    ] },
   { release: 'p2027-01-02-staff-tools', date: '2027-01-02', summary: 'Your own tips, and the whole question of a waiting chat.',
     items: [
       'Sales: open Tips in the menu to see what is owed to you, your part of each tip and what was sent to you. Nobody else sees it there but Finance and Admins.',
@@ -166,7 +254,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Operations: a run says Good to go or Not yet, with a button for each thing that is missing. It does not go out until the list is done, or you tick Send it out anyway.',
       'Operations: add the delivery photos of doors that have no route under Routes and photos. A run with missing photos is asked for each morning.',
       'Sales: a slot that is not signed or not paid 14 days before its run opens a To-do. The alert comes back once a day until it is done.',
-      'Sales: when a run is full or the industry is taken, the request shows the nearest free dates. Press one to move it.'
+      'Sales: when a run is full or the industry is taken, the request shows the nearest available dates. Press one to move it.'
     ] },
   { release: 'p2026-12-25-todos', date: '2026-12-25', summary: 'One To do for each person, and To dos that close by themselves.',
     items: [

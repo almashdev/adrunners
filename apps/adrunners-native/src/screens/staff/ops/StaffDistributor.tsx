@@ -1,12 +1,14 @@
 import { View } from 'react-native';
 import { actionWords, fillScript, progressWords, waitsOn, type Track } from '@almash/kit/steps';
-import { Columns, Note, P } from '../../../ui';
+import { Columns, HeadBadges, Note, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
+import { queryOf } from '../sales/sales';
 import { day, phoneShown, when } from '../words';
 import { ActButton, ActForm, Facts, Line, OpsPage, Panel, StaffBadge } from './parts';
 import { DataCheckCard } from './StaffDataChecks';
+import { DistributorDocs, type DocsData } from './DistributorDocs';
 import { AWX_RETRY, AWX_STOPPED, AWX_TRIED, awxWord, centsToDollars, DROP_WORD, dollarsCents, opts, PAYOUT_METHOD } from './util';
 
 interface Distributor { id: string; name: string; email: string | null; phone: string | null; status: string; rate_per_1000_cents: number; next_rate_cents?: number | null; next_rate_on?: string | null; payout_method: string; payout_email: string | null; note: string | null; has_link: boolean; first_choice?: boolean; created_at: string }
@@ -14,23 +16,24 @@ interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number }
 interface TipShare { on: string; area: string | null; run_date: string | null; amount_cents: number; status: string }
-interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips?: TipShare[]; tips_owed_cents?: number; data_checks?: unknown; steps?: Track | null }
+interface View0 { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips?: TipShare[]; tips_owed_cents?: number; data_checks?: unknown; steps?: Track | null; documents?: DocsData }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null; airwallex: Record<string, { status: string; approved: boolean; tried?: boolean; stopped?: boolean; ref?: string | null; error: string | null }> }
 
 /** /staff/distributors/[id]: drops from recorded to paid, payouts (prepared as a To do, an Admin sends), bank and the statement link. */
-export function StaffDistributor({ params }: RouteProps) {
+export function StaffDistributor({ params, path }: RouteProps) {
   const id = params.id ?? '';
   const load = async () => {
     const [v, bv] = await Promise.all([staffApi.read<View0>('distributor', { id }), staffApi.read<BankView>('distributor_bank', { id })]);
     return v.ok ? { ok: true as const, data: { v: v.data, bv: bv.ok ? bv.data : null } } : v;
   };
   return (
-    <OpsPage path={`/staff/distributors/${id}`} title="Distributor" topics={['runs', 'money']} load={load}>
-      {({ v, bv }, reload, me) => <Body v={v} bv={bv} reload={reload} role={me.role} myId={me.id} />}
+    <OpsPage path={`/staff/distributors/${id}`} title="Distributor" topics={['runs', 'money']} load={load}
+      head={({ v }) => ({ eyebrow: 'Distributor', title: v.distributor.name, lead: `${dollarsCents(v.distributor.rate_per_1000_cents)} per 1,000 doors`, children: <HeadBadges><StaffBadge status={v.distributor.status === 'active' ? 'approved' : v.distributor.status} /></HeadBadges> })}>
+      {({ v, bv }, reload, me) => <Body v={v} bv={bv} reload={reload} role={me.role} myId={me.id} docId={queryOf(path).doc} />}
     </OpsPage>
   );
 }
-function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; reload: () => void; role: string; myId: string }) {
+function Body({ v, bv, reload, role, myId, docId }: { docId?: string; v: View0; bv: BankView | null; reload: () => void; role: string; myId: string }) {
   const d = v.distributor;
   const admin = role === 'admin', money = admin || role === 'finance', ops = admin || role === 'ops';
   const prepared = v.payouts.find((o) => o.status === 'prepared');
@@ -38,9 +41,8 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
   const toPay = v.drops.filter((x) => x.status === 'confirmed' && !x.payout_id).reduce((s, x) => s + x.amount_cents, 0) + (prepared ? 0 : v.tips_owed_cents ?? 0);
   return (
     <Columns gap={space.m}>
-      <View style={{ flexDirection: 'row' }}><StaffBadge status={d.status === 'active' ? 'approved' : d.status} /></View>
       <DataCheckCard issues={v.data_checks} subject="distributor" id={d.id} canRemind={!!(d.email || d.payout_email)} reload={reload} />
-      <Panel title={d.name}>
+      <Panel title="Reach and pay them">
         <Facts rows={[['Email', d.email], ['Phone', phoneShown(d.phone)], ['Rate', `${dollarsCents(d.rate_per_1000_cents)} per 1,000 doors`], ['Paid by', `${PAYOUT_METHOD[d.payout_method] ?? d.payout_method}${d.payout_email ? ` to ${d.payout_email}` : ''}`], ['Statement link', d.has_link ? 'Sent' : 'Not sent yet'], ['Added', when(d.created_at)]]} />
         {d.note ? <P>{d.note}</P> : null}
       </Panel>
@@ -50,6 +52,7 @@ function Body({ v, bv, reload, role, myId }: { v: View0; bv: BankView | null; re
           <P quiet>{!d.first_choice ? 'Each route nobody has is then offered to them first, about 15 minutes after it is saved, the open ones of today too. You can still pick somebody else on a route.' : d.status === 'active' ? 'Each route nobody has is offered to them. A route you give to somebody else stays theirs.' : 'They are the first choice, but get no routes until they are active again.'}</P>
           <ActButton label={d.first_choice ? 'No first choice' : 'Make them the first choice'} name="distributor_first" p={{ id: d.id, on: d.first_choice ? 'false' : 'true' }} onDone={reload} />
         </Panel>) : null}
+      {ops && v.documents ? <DistributorDocs d={v.documents} docId={docId} reload={reload} /> : null}
       <Panel title="Drops">
         {v.drops.length === 0 ? <P quiet>No drops yet. Record one on the Distributors page.</P> : v.drops.map((x) => (
           <View key={x.id} style={{ gap: space.xs, paddingVertical: space.xs }}>

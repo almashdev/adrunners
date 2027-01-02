@@ -1,0 +1,7 @@
+{ "id": "ar-assign-route", "title": "Give a route to a distributor", "summary": "Split a run into routes and offer one to a distributor.", "who": ["admin", "ops"], "start": "/staff/routes",
+  "steps": [
+    { "id": "add", "target": "route-add-open", "text": "Press Add a route. To give out a route that is there already, press it in the list.", "on": "/staff/routes", "done": {"clicked": "route-add-open"} },
+    { "id": "save", "target": "route-add", "text": "Pick the run, name the route and say how many doors. Pick a distributor if you know who, then press Add the route.", "on": "/staff/routes", "done": {"clicked": "route-add"} },
+    { "id": "open", "target": "route-open", "text": "Press the route to open it.", "on": "/staff/routes", "done": {"route": "/staff/routes/*"} },
+    { "id": "offer", "target": "route-offer", "text": "Under Who has it, pick a distributor and press the button. They get an email and accept or decline.", "on": "/staff/routes/*", "done": {"clicked": "route-offer"} }
+  ] }

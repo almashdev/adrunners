@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { AlertTriangle, Camera, Check, ChevronDown, CloudOff, FileText, Flag, Loader2, MapPin, Play, Trash2 } from 'lucide-react'
+import { AlertTriangle, Camera, Check, ChevronDown, CloudOff, FileText, Flag, Images, Loader2, MapPin, Play, Trash2 } from 'lucide-react'
 import { dayClock } from '@/lib/clock'
 import { GoodToGo } from '@almash/kit/ready'
 import '@almash/kit/ready/ready.css'
+import { nextCard } from '@almash/kit/steps'
 import { StepsCard } from '@almash/kit/steps/StepsCard'
 import '@almash/kit/steps/steps.css'
-import { dueWords, groups, moneyTiles, MY_WORD, payLine, photosNeeded, PORTAL, PROBLEM, routeLine, routeReady, RULES, RULES_DONE, type MyRoute, type MyRoutes } from './model'
+import { dueWords, FORECAST, forecastWords, groups, moneyTiles, MY_WORD, myNext, payLine, photosNeeded, PICK_MOST, pickedWords, PORTAL, PROBLEM, routeLine, routeOfPhoto, routeReady, RULES, RULES_DONE, type MyRoute, type MyRoutes } from './model'
+import { photoFacts } from './photo-facts'
 import { drop, place, put, shrink, waiting, type Waiting } from './queue'
 
 // The distributor's page, made for one hand on a phone outside: one route open at a time, big buttons, photos that wait on
@@ -24,6 +26,7 @@ export function RoutePortal({ token, first }: { token: string; first: MyRoutes }
   const [d, setD] = useState(first)
   const [queue, setQueue] = useState<Waiting[]>([])
   const [offline, setOffline] = useState(false)
+  const [sent, setSent] = useState(0) // of the ones now on their way
   const asked = useSearchParams()?.get('on') // the route a phone alert is about
   const [openId, setOpenId] = useState<string | null>(first.routes.find((r) => r.id === asked)?.id ?? first.routes.find((r) => r.status === 'started' || r.status === 'sent_back')?.id ?? (first.routes.length === 1 ? first.routes[0]!.id : null))
   const sending = useRef(false)
@@ -59,13 +62,14 @@ export function RoutePortal({ token, first }: { token: string; first: MyRoutes }
         setOffline(false)
         if (r.ok) {
           await drop(item.id)
-          if (item.kind === 'photo') setD((x) => ({ ...x, routes: x.routes.map((q) => (q.id === item.route && !q.photos.some((p) => p.id === item.id) ? { ...q, photos: [...q.photos, { id: item.id, taken_at: item.fields.taken_at!, place: !!item.fields.lat }] } : q)) }))
+          setSent((n) => n + 1)
+          if (item.kind === 'photo') setD((x) => ({ ...x, routes: x.routes.map((q) => (q.id === item.route && !q.photos.some((p) => p.id === item.id) ? { ...q, photos: [...q.photos, { id: item.id, taken_at: item.fields.taken_at ?? new Date().toISOString(), place: !!item.fields.lat }] } : q)) }))
           else { const j = (await r.json().catch(() => null)) as { page?: MyRoutes | null } | null; if (j?.page) setD(j.page) }
         } else if (r.status === 429 || r.status >= 500) break
         else { const j = (await r.json().catch(() => null)) as { message?: string } | null; await put({ ...item, error: j?.message ?? 'This did not send.' }) }
         setQueue(await waiting(ids.split(',')))
       }
-    } finally { sending.current = false; setQueue(await waiting(ids.split(','))) }
+    } finally { sending.current = false; const left = await waiting(ids.split(',')); setQueue(left); if (!left.some((x) => !x.error)) setSent(0) }
   }, [ids, token])
 
   useEffect(() => {
@@ -79,18 +83,30 @@ export function RoutePortal({ token, first }: { token: string; first: MyRoutes }
 
   const add = useCallback(async (w: Waiting) => { await put(w); setQueue(await waiting(ids.split(','))); void flush() }, [flush, ids])
   const waits = queue.filter((w) => !w.error).length
-  const tiles = moneyTiles(d.money)
+  const tiles = moneyTiles(d.money), steps = d.steps && nextCard(d.steps) ? d.steps : null, next = steps ? null : myNext(d), coming = forecastWords(d.forecast)
+  const openRoute = (id: string) => { setOpenId(id); requestAnimationFrame(() => document.querySelector(`[data-row="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })) }
   return (
     <div className="space-y-6">
       {tiles.length > 0 && (
-        <dl className="grid grid-cols-3 gap-2" data-testid="my-money">{tiles.map((t) => (
-          <div key={t.label} className="flex flex-col justify-between rounded-2xl border border-border bg-white p-3 max-[359px]:p-2"><dt className="text-sm text-mid max-[359px]:text-xs">{t.label}</dt><dd className="font-display text-lg font-bold text-black">{t.value}</dd></div>))}</dl>)}
+        <dl className="today-tiles today-tiles--three" data-testid="my-money">{tiles.map((t) => (
+          <div key={t.label} className="today-tile"><dt className="today-tile__label">{t.label}</dt><dd className="today-tile__value">{t.value}</dd></div>))}</dl>)}
       {(waits > 0 || offline) && (
-        <p role="status" data-testid="sync" className="sticky top-2 z-10 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950 shadow-sm">
+        <div role="status" data-testid="sync" className="sticky top-2 z-10 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950 shadow-sm"><div className="flex items-center gap-2">
           {offline ? <CloudOff aria-hidden="true" className="size-5 shrink-0" /> : <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin motion-reduce:animate-none" />}
-          {waits > 0 ? `${waits} waiting to send. ${offline ? 'They go by themselves when you have signal.' : 'Keep this page open.'}` : 'No signal right now.'}
-        </p>)}
-      {d.steps && <StepsCard t={d.steps} viewer="owner" brand="AdRunners" />}
+          <span className="grow">{waits > 0 ? `${waits} waiting to send. ${offline ? 'They go by themselves when you have signal.' : 'Keep this page open.'}` : 'No signal right now.'}</span>
+          {offline && waits > 0 && <button type="button" className="min-h-11 shrink-0 px-2 underline underline-offset-2" onClick={() => { void flush() }}>Try now</button>}</div>
+          {waits + sent > 1 && <div role="progressbar" aria-label="Photos sent" aria-valuemin={0} aria-valuemax={sent + waits} aria-valuenow={sent} aria-valuetext={`${sent} of ${sent + waits} sent`} className="mt-2 h-2 overflow-hidden rounded-full bg-amber-200"><div className="h-full origin-left rounded-full bg-amber-700 transition-transform motion-reduce:transition-none" style={{ transform: `scaleX(${sent / (sent + waits)})` }} /></div>}
+        </div>)}
+      {steps && <StepsCard t={steps} viewer="owner" brand="AdRunners" />}
+      {steps && d.terms_to_sign && <a href={`/my-routes/${token}/terms`} className={quiet}><FileText aria-hidden="true" className="size-5" />Read and sign the program terms</a>}
+      {next && (
+        <section aria-labelledby="my-next" data-testid="my-next" className="rounded-2xl border border-brand-dark bg-white p-4">
+          <p className="text-sm font-semibold text-brand-dark">Your next step</p>
+          <h2 id="my-next" className="font-display text-xl font-bold text-black">{next.title}</h2>
+          <p className="mb-3 mt-1 text-base text-mid">{next.why}</p>
+          {next.route ? <button type="button" className={main} onClick={() => openRoute(next.route!)}>{next.button}</button>
+            : <a className={main} href={next.to === 'terms' ? `/my-routes/${token}/terms` : `/my-statement/${token}#documents`}>{next.button}</a>}
+        </section>)}
       {d.routes.length === 0 && <p className="rounded-2xl border border-dashed border-border bg-white p-6 text-mid">{PORTAL.none}</p>}
       {groups(d).map((g) => (
         <section key={g.key} aria-labelledby={`g-${g.key}`}>
@@ -99,6 +115,13 @@ export function RoutePortal({ token, first }: { token: string; first: MyRoutes }
             <RouteCard key={r.id} r={r} d={d} token={token} open={openId === r.id} onOpen={() => setOpenId(openId === r.id ? null : r.id)} step={step} add={add}
               waits={queue.filter((w) => w.route === r.id)} onDrop={async (id) => { await drop(id); setQueue(await waiting(ids.split(','))) }} />))}</ul>
         </section>))}
+      {coming && (
+        <section aria-labelledby="my-coming" data-testid="my-coming" className="rounded-2xl border border-border bg-white p-4">
+          <h2 id="my-coming" className="font-display text-lg font-bold text-black">{FORECAST.title}</h2>
+          <ul className="mt-2 divide-y divide-border">{coming.rows.map((r) => <li key={r.id} className="flex items-start justify-between gap-4 py-2"><span><span className="block font-semibold text-black">{r.name}</span><span className="block text-sm text-mid">{r.line}</span></span><span className="shrink-0 font-semibold text-black">{r.pay}</span></li>)}</ul>
+          <p className="mt-2 font-semibold text-black">{coming.totals.join(' ')}</p>
+          <p className="mt-1 text-sm text-mid">{FORECAST.note}</p>
+        </section>)}
     </div>
   )
 }
@@ -116,7 +139,7 @@ function RouteCard({ r, d, token, open, onOpen, step, add, waits, onDrop }: Card
   }
   const live = r.status === 'started' || r.status === 'sent_back'
   return (
-    <li className="rounded-2xl border border-border bg-white" data-row={r.id} data-testid="route" data-status={r.status}>
+    <li className="scroll-mt-4 rounded-2xl border border-border bg-white" data-row={r.id} data-testid="route" data-status={r.status}>
       <button type="button" onClick={onOpen} aria-expanded={open} className="flex min-h-14 w-full items-center justify-between gap-3 p-4 text-left">
         <span><span className="block font-display text-lg font-bold text-black">{r.name}</span>
           <span className="block text-sm text-mid">{routeLine(r)} {dueWords(r.due_from, r.due_to)}</span>
@@ -154,7 +177,7 @@ function Ask({ label, send, busy, onSend, onCancel }: { label: string; send: str
   const [v, setV] = useState('')
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); onSend(v) }}>
-      <label className="block font-semibold text-black">{label}<textarea value={v} onChange={(e) => setV(e.target.value)} required minLength={3} maxLength={500} rows={2} className={`${field} py-2`} /></label>
+      <label className="block font-semibold text-black">{label}<textarea value={v} onChange={(e) => setV(e.target.value)} required minLength={3} maxLength={500} rows={3} className={`${field} py-2`} /></label>
       <button type="submit" className={main} disabled={busy} title={busy ? 'One moment: this is still working.' : undefined}>{send}</button>
       <button type="button" className={quiet} onClick={onCancel}>Back</button>
     </form>
@@ -162,7 +185,7 @@ function Ask({ label, send, busy, onSend, onCancel }: { label: string; send: str
 }
 
 function Work({ r, d, token, waits, add, onDrop, act, busy, panel, setPanel }: Omit<CardProps, 'open' | 'onOpen' | 'step'> & { act: (name: string, make: () => Promise<Record<string, unknown>> | Record<string, unknown>) => Promise<void>; busy: string | null; panel: string | null; setPanel: (p: 'problem' | 'finish' | null) => void }) {
-  const cam = useRef<HTMLInputElement>(null)
+  const cam = useRef<HTMLInputElement>(null), gallery = useRef<HTMLInputElement>(null)
   const [note, setNote] = useState<string | null>(null)
   const [making, setMaking] = useState(0)
   const [doors, setDoors] = useState(String(r.doors_done ?? ''))
@@ -182,6 +205,22 @@ function Work({ r, d, token, waits, add, onDrop, act, busy, panel, setPanel }: O
     }
     if (cam.current) cam.current.value = ''
   }
+  /** Photos from the gallery: each keeps the time and place its own file holds, and goes to the route that was open then. The phone's place now is never used. */
+  async function picked(files: FileList | null) {
+    const all = [...(files ?? [])], n = { here: 0, other: 0, early: 0, bad: 0, over: Math.max(0, all.length - PICK_MOST) }
+    setNote(null); setMaking((x) => x + 1)
+    for (const f of all.slice(0, PICK_MOST)) {
+      try {
+        const facts = photoFacts(await f.slice(0, 262_144).arrayBuffer()), route = routeOfPhoto(facts.taken_at, r.id, d.routes)
+        if (!route) { n.early += 1; continue }
+        const pic = await shrink(f)
+        await add({ id: crypto.randomUUID(), route, at: Date.now(), kind: 'photo', blob: pic.blob, thumb: pic.thumb, fields: { picked: 'true', ...facts } })
+        n[route === r.id ? 'here' : 'other'] += 1
+      } catch { n.bad += 1 }
+    }
+    setMaking((x) => x - 1); setNote(pickedWords(n))
+    if (gallery.current) gallery.current.value = ''
+  }
   async function problem() {
     await add({ id: crypto.randomUUID(), route: r.id, at: Date.now(), kind: 'problem', fields: { kind, note: text, ...(await place()) } })
     setText(''); setPanel(null); setNote('Noted.')
@@ -194,6 +233,8 @@ function Work({ r, d, token, waits, add, onDrop, act, busy, panel, setPanel }: O
       </div>
       <input ref={cam} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-label="Take a photo" data-testid="camera" onChange={(e) => { void shot(e.target.files) }} />
       <button type="button" className={`${main} min-h-20 text-lg`} onClick={() => cam.current?.click()}><Camera aria-hidden="true" className="size-7" />{making > 0 ? 'Saving the photo' : 'Take a photo'}</button>
+      <input ref={gallery} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-label="Choose photos" data-testid="gallery" onChange={(e) => { void picked(e.target.files) }} />
+      <button type="button" className={quiet} onClick={() => gallery.current?.click()}><Images aria-hidden="true" className="size-5" />Choose photos, up to {PICK_MOST}</button>
       {note && <p role="status" className="text-sm font-semibold text-black">{note}</p>}
       {(have > 0 || pics.length > 0) && (
         <ul className="grid grid-cols-4 gap-2" data-testid="photos">
@@ -240,4 +281,4 @@ function Work({ r, d, token, waits, add, onDrop, act, busy, panel, setPanel }: O
   )
 }
 
-export const StatementLink = ({ token }: { token: string }) => <a href={`/my-statement/${token}`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-dark underline underline-offset-4"><FileText aria-hidden="true" className="size-5" />{PORTAL.statement}</a>
+export const StatementLink = ({ token }: { token: string }) => <a href={`/my-statement/${token}`} className="today-hero__action gap-2"><FileText aria-hidden="true" className="size-5" />{PORTAL.statement}</a>

@@ -1,3 +1,4 @@
+import { PhoneNumber } from '@/features/staff/PhoneNumber'
 import { stop } from '@almash/kit/time';
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -7,7 +8,9 @@ import { rewardStaff } from '@/features/site/pages-copy'
 import { Act } from '@/features/staff/Act'
 import { Anyway, PutRight, TransferFailed } from '@/features/staff/PutRight'
 import { isoDay } from '@almash/kit/time'
+import { CallFirst, type CallFirstState } from '@/features/staff/CallFirst'
 import { QuoteMissing, QuotePreview } from '@/features/staff/QuotePreview'
+import { StepFix, type StepFixes } from '@/features/staff/StepFix'
 import { RestOwed, TellBox } from '@/features/staff/TellBox'
 import { sbtn, sinput, sbtn2 } from '@/features/staff/styles'
 import { TextButton } from '@/features/staff/Phone'
@@ -17,22 +20,23 @@ import { centsInput, dollarsCents } from '@/lib/money'
 import { bookingNext, bookingSteps, BOOKING_TABS, quoteMissing, suggestedPrice, type BookingTab } from '@/features/staff/booking-next'
 import { Tabs } from '@/features/staff/Tabs'
 import { Timeline } from '@/features/staff/Timeline'
-import { Badge, day, dollars, Panel, STATUS_WORD, when } from '@/features/staff/ui'
+import { Back, Badge, day, dollars, Panel, STATUS_WORD, when } from '@/features/staff/ui'
 import { rateCard } from '@/lib/pricing'
 import { door, requireStaff } from '@/server/staff'
 import { StaffBookingResults } from '@/features/results/StaffResults'
 import { siteData } from '@/server/site'
-import { addLeadAddress, emailLead } from '@/server/actions/staff'
+import { TestBadge, TestMark } from '@/features/staff/TestMark'
+import { addLeadAddress, emailFromBooking } from '@/server/actions/staff'
 import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
 import '@almash/kit/ui/lead-email.css'
 
-interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; lead_id: string | null; advertiser_id?: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
+interface Booking { is_test?: boolean; call_first: CallFirstState | null; referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; lead_id: string | null; advertiser_id?: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area_id?: string | null; area: string | null; run_status: string | null; artwork_due: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   info_ask: string | null; info_asked_at: string | null; info_answer: string | null; decline_reason: string | null; offer: { status: string; run_date: string; until: string; answered_at: string | null } | null
-  via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }> }
+  via_page: string | null; assignee_staff_id: string | null; salesperson: string | null; sellers: Array<{ id: string; name: string }>; step_fix_no: StepFixes['step_fix_no']; step_fixes: StepFixes['step_fixes'] }
 interface Money { word?: string | null; due_cents?: number; quote_cents: number | null; tax_cents: number | null; quote_note: string | null; quote_sent_at: string | null; quote_expires_at: string | null; paid_at: string | null; terms_version: string | null; balance_due_on: string | null; untold: boolean; credit_cents: number; can_reprice: boolean
   price_changes: Array<{ at: string; kind: string; reason: string | null; from_cents: number | null; to_cents: number; by: string | null; told: boolean }>
   terms_accepted_at: string | null; proof_status: string; proof_note: string | null; proof_sent_at: string | null; refund_limit_cents: number; tax_rate_bp: number
@@ -76,7 +80,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <p className="mt-2 whitespace-pre-wrap text-sm font-semibold text-black">{b.info_answer ?? 'No answer yet.'}</p></div></Panel>}
           {b.decline_reason && <Panel title="Why it was declined"><p className="whitespace-pre-wrap text-sm text-black">{b.decline_reason}</p></Panel>}
           {canWrite && ['requested', 'quoted'].includes(b.status) && <Panel title="Ask or decline">
-            {b.email && <details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Ask for more information</summary><Act action="booking_info_ask" guide="booking-info-ask" hidden={{ id: b.id }} label="Send the question" className="space-y-2">
+            {b.email && b.call_first && <p className="text-sm text-black">{b.call_first.words} <Link href={`/staff/bookings/${b.id}?tab=money`} className={link}>Open Quote and payment</Link></p>}
+            {b.email && !b.call_first && <details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Ask for more information</summary><Act action="booking_info_ask" guide="booking-info-ask" hidden={{ id: b.id }} label="Send the question" className="space-y-2">
               <label className={lbl} htmlFor="info_note">What you need to know</label><textarea id="info_note" name="note" rows={2} required minLength={3} maxLength={1000} className={`${sinput} py-2`} /></Act></details>}
             {!b.money.paid_at && b.money.paid_cents === 0 && <details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">{b.status === 'quoted' ? 'Withdraw the quote' : 'Decline the request'}</summary><Act action="booking_decline" guide="booking-decline" hidden={{ id: b.id }} label={b.status === 'quoted' ? 'Withdraw and tell them' : 'Decline and tell them'} quiet className="space-y-2">
               <label className={lbl} htmlFor="decline_reason">The reason (the advertiser reads this)</label><textarea id="decline_reason" name="reason" rows={2} required minLength={3} maxLength={1000} className={`${sinput} py-2`} /></Act></details>}
@@ -95,6 +100,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               {b.money.quote_cents ? <p className="mb-3 text-sm text-mid">Sent {when(b.money.quote_sent_at!)}: {dollarsCents(b.money.quote_cents)} plus HST {dollarsCents(b.money.tax_cents)}{b.money.quote_expires_at ? `, pay by ${day(isoDay(b.money.quote_expires_at))}` : ''}.
                 {b.money.base_cents && b.money.base_cents !== b.money.quote_cents ? ` Your price ${dollarsCents(b.money.base_cents)}${b.money.bundle_cents ? `, bundle saving ${dollarsCents(b.money.bundle_cents)}` : ''}${b.money.late_cents ? `, late booking ${dollarsCents(b.money.late_cents)}` : ''}${b.money.reward_cents ? `, repeat advertiser saving ${dollarsCents(b.money.reward_cents)}` : ''}${b.money.promo_cents ? `, code ${b.money.promo_code} ${dollarsCents(b.money.promo_cents)}` : ''}.` : ''}</p> : null}
               {b.money.rewards?.bp ? <p className="mb-3 text-sm text-mid" data-testid="quote-reward">{rewardStaff(b.money.rewards)}</p> : null}
+              {b.call_first && <div className="mb-3"><CallFirst s={b.call_first} back={`/staff/bookings/${b.id}?tab=money`} /></div>}
               <QuoteMissing list={quoteMissing(b)} />
               <Act action="booking_quote" guide="booking-quote" hidden={{ id: b.id }} label={b.money.quote_cents ? 'Send a new quote' : 'Send the quote'} className="space-y-3">
                 <div><label className="text-xs font-semibold uppercase tracking-wide text-mid" htmlFor="quote_amount">Price before HST, dollars</label>
@@ -139,7 +145,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {(staff.role === 'finance' || staff.role === 'admin') && <OpenRefunds refunds={b.money.refunds} />}
             {(staff.role === 'finance' || staff.role === 'admin') && <RefundPayment id={b.id} payments={refundable(b.money.payments)} limit={b.money.refund_limit_cents} />}
             {(staff.role === 'finance' || staff.role === 'admin') && b.money.quote_cents && b.money.balance_cents > 0 && b.status !== 'cancelled' && (
-              <Act action="payment_manual" hidden={{ id: b.id }} label="Record the payment" className="mt-4 space-y-2 border-t border-border pt-4">
+              <Act action="payment_manual" guide="payment-record" hidden={{ id: b.id }} label="Record the payment" className="mt-4 space-y-2 border-t border-border pt-4">
                 <p className="text-sm font-semibold text-black">Payment made another way</p>
                 <div><label className={lbl} htmlFor="manual_amount">Amount received, dollars</label><input id="manual_amount" name="amount" inputMode="decimal" required defaultValue={centsInput(b.money.balance_cents)} className={sinput} /></div>
                 <div><label className={lbl} htmlFor="manual_method">How</label><select id="manual_method" name="method" className={sinput}>{METHODS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
@@ -209,7 +215,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           <Panel title="Run and industry">
             {b.no_room && (
               <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3" data-testid="free-runs">
-                <p className="text-sm font-semibold text-amber-950">{b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} {b.free_runs.length ? 'The nearest free dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}</p>
+                <p className="text-sm font-semibold text-amber-950">{b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} {b.free_runs.length ? 'The nearest available dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}</p>
                 {canWrite && b.free_runs.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{b.free_runs.map((f) => <Act key={f.id} action="booking_set" hidden={{ id: b.id, run_id: f.id }} label={`${day(f.run_date)}, ${f.open_slots} open`} quiet />)}</div>}
               </div>)}
             {canWrite ? <Act action="booking_set" hidden={{ id: b.id }} label="Save run and industry" className="space-y-3">
@@ -247,16 +253,17 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               <li>{when(b.created_at)}: request sent from the website</li>
             </ul>
           </Panel>
+          <StepFix b={b} can={staff.role === 'admin' || staff.role === 'ops'} />
     </>
   }
   return (
     <>
       <Live topics={['bookings', 'runs']} />
-      <p className="mb-2 text-sm"><Link href="/staff/bookings" className={sbtn2}>All slot requests</Link></p>
+      <Back href="/staff/bookings">All slot requests</Back>
       <div className="mb-4"><h1 className="font-display text-2xl font-extrabold tracking-tight text-black">Slot request {b.number}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} />{b.config.tab === 'Distribution' ? <span>Brings printed pieces</span> : <>{b.artwork_status !== 'missing' && <span>Artwork</span>}<Badge status={b.artwork_status} /></>}</p></div>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} />{b.is_test && <TestBadge />}{b.config.tab === 'Distribution' ? <span>Brings printed pieces</span> : <>{b.artwork_status !== 'missing' && <span>Artwork</span>}<Badge status={b.artwork_status} /></>}</p></div>
       <Timeline steps={bookingSteps(b)} cancelled={b.status === 'cancelled'} />
-      <section aria-labelledby="next-step" data-testid="next-action" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-brand-dark bg-white p-4">
+      <section aria-labelledby="next-step" data-testid="next-action" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl staff-next border p-4">
         <div className="min-w-0"><h2 id="next-step" className="font-display text-lg font-bold text-black">{next.title}</h2><p className="text-sm text-mid">{next.detail}</p></div>
         {next.to && canWrite ? <Act action="booking_move" hidden={{ id: b.id, to: next.to }} label={next.label!} />
           : next.label && (next.tab || next.url) ? <Link href={next.url ?? `/staff/bookings/${b.id}?tab=${next.tab}`} scroll={!!next.url} className={`${sbtn} min-h-[44px]`}>{next.label}</Link> : null}
@@ -264,12 +271,13 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <aside aria-label="Summary" className="rounded-xl border border-border bg-white p-4 text-sm lg:sticky lg:top-4 lg:order-last" data-testid="booking-summary">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-            <div className="min-w-0"><dt className={lbl}>Contact</dt><dd className="text-black">{b.contact_name ?? 'Not given'}</dd>{(b.email || (b.lead_id && (staff.role === 'admin' || staff.role === 'sales'))) && <dd>{b.lead_id && (staff.role === 'admin' || staff.role === 'sales') ? <LeadEmailBox to={b.email} add={addLeadAddress.bind(null, b.lead_id)} send={emailLead.bind(null, b.lead_id)} subject={`Slot request ${b.number}`} /> : canWrite && b.advertiser_id ? <LeadEmailBox to={b.email} send={emailLead.bind(null, `inbox:customer:${b.advertiser_id}`)} subject={`Slot request ${b.number}`} /> : b.email}</dd>}{b.phone && !phone.line && <dd><a className={link} href={`tel:${b.phone}`}>{b.phone}</a></dd>}{b.phone && phone.line && <dd className="text-black">{b.phone}</dd>}</div>
+            <div className="min-w-0"><dt className={lbl}>Contact</dt><dd className="text-black">{b.contact_name ?? 'Not given'}</dd>{(b.email || (b.lead_id && (staff.role === 'admin' || staff.role === 'sales'))) && <dd>{b.call_first && b.email ? <><span className="block break-words text-black">{b.email}</span><Link className={link} href={`/staff/bookings/${b.id}?tab=money`}>Call them first</Link></> : b.lead_id && (staff.role === 'admin' || staff.role === 'sales') ? <LeadEmailBox to={b.email} add={addLeadAddress.bind(null, b.lead_id)} send={emailFromBooking.bind(null, b.lead_id, b.id)} subject={`Slot request ${b.number}`} /> : canWrite && b.advertiser_id ? <LeadEmailBox to={b.email} send={emailFromBooking.bind(null, `inbox:customer:${b.advertiser_id}`, b.id)} subject={`Slot request ${b.number}`} /> : b.email}</dd>}{b.phone && !phone.line && <dd><a className={link} href={`tel:${b.phone}`}>{b.phone}</a></dd>}{b.phone && phone.line && <dd className="text-black">{b.phone}</dd>}</div>
             <div><dt className={lbl}>Run</dt><dd className="text-black">{b.area ?? 'No area'}</dd><dd>{b.run_id && b.run_date ? <Link className={link} href={`/staff/runs/${b.run_id}`}>{day(b.run_date)}</Link> : <span className="text-mid">No run yet</span>}</dd>{b.artwork_due && ['requested', 'quoted', 'booked'].includes(b.status) && <dd className="text-mid">Artwork by {day(b.artwork_due)}</dd>}</div>
             <div><dt className={lbl}>Money</dt><dd className="text-black">{b.money.quote_cents ? `${dollarsCents(b.money.quote_cents + (b.money.tax_cents ?? 0))} with HST` : 'No quote yet'}</dd>{b.money.quote_cents ? <dd className="text-mid">{b.money.balance_cents > 0 ? `${b.money.word ? `${b.money.word}: ` : ''}${dollarsCents(b.money.balance_cents)} to pay` : 'Paid in full'}</dd> : null}</div>
             <div><dt className={lbl}>Proof</dt><dd className="text-black">{PROOF_WORD[b.money.proof_status] ?? b.money.proof_status}</dd></div>
           </dl>
-          {b.phone && phone.line && <div className="mt-3 border-t border-border pt-3"><TextButton phone={b.phone} canSend={canWrite} call={{ kind: 'booking', id: b.id }} /></div>}
+          {b.phone && phone.line && <div className="mt-3 border-t border-border pt-3"><p className="mb-2 text-black"><PhoneNumber phone={b.phone} kind="booking" id={b.id} /></p><TextButton phone={b.phone} canSend={canWrite} call={{ kind: 'booking', id: b.id }} /></div>}
+          {staff.role === 'admin' && (b.is_test || ['requested', 'quoted', 'cancelled'].includes(b.status)) && <div className="mt-3 border-t border-border pt-3"><TestMark kind="booking" id={b.id} on={!!b.is_test} /></div>}
         </aside>
         <Tabs label="Parts of this request" tabs={BOOKING_TABS.map((t) => ({ ...t, dot: next.tab === t.id, panel: panels[t.id] }))} />
       </div>

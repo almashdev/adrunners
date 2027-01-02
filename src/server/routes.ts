@@ -5,6 +5,7 @@ import { storage } from '@/integrations/storage';
 import { LINK_TOKEN, readPlace, readStep, ROUTE_ID, type DeliveryProofData, type MyRoutes } from '@/features/routes/model';
 import { calendarDay } from '@/lib/clock';
 import { Refusal, rpc } from './db';
+import { sendMail } from './mail';
 import { door, type DoorStaff } from './staff';
 
 // Routes (0086): everything a private link or a staff member does with a route's files. The rules, in order: the link and
@@ -18,7 +19,7 @@ export const linkKey = (token: string): string => createHash('sha256').update(to
 export const small = (key: string): string => key.replace(/\.jpg$/, '-s.jpg');
 const SAY: Record<string, { status: number; message: string }> = {
   gone: { status: 404, message: 'This route is no longer yours.' }, closed: { status: 409, message: 'This route is not open for photos.' },
-  full: { status: 409, message: 'This route has all the photos it can hold.' }, same: { status: 409, message: 'This photo is already on the route. Take a new one.' }
+  full: { status: 409, message: 'This route has all the photos it can hold.' }, early: { status: 409, message: 'This photo was taken before you started the route.' }, same: { status: 409, message: 'This photo is already on the route. Take a new one.' }
 };
 
 /** Counts one use for this link. Fails closed: no answer is a no. */
@@ -65,7 +66,7 @@ export async function takeRoutePhoto(token: string, routeId: string, photoId: st
   try {
     await store.put(key, pic.big, 'image/jpeg'); await store.put(small(key), pic.tiny, 'image/jpeg');
     const place = readPlace({ lat: form.get('lat'), lng: form.get('lng'), accuracy: form.get('accuracy') ?? undefined });
-    const { state } = await rpc<{ state: string }>('route_photo_add', { p_token: token, p: { route: routeId, id: photoId, taken_at: String(form.get('taken_at') ?? '').slice(0, 40), ...place, storage_key: key, bytes: pic.big.length, sha256: createHash('sha256').update(pic.big).digest('hex') } });
+    const { state } = await rpc<{ state: string }>('route_photo_add', { p_token: token, p: { route: routeId, id: photoId, taken_at: String(form.get('taken_at') ?? '').slice(0, 40), ...place, ...(form.get('picked') === 'true' ? { picked: 'true' } : {}), storage_key: key, bytes: pic.big.length, sha256: createHash('sha256').update(pic.big).digest('hex') } });
     if (state === 'ok') return { ok: true };
     await drop();
     return state === 'have' ? { ok: true } : { ok: false, ...(SAY[state] ?? SAY.gone!) };
@@ -81,7 +82,8 @@ export async function routeStep(token: string, body: Record<string, unknown> | n
   if (!p) return { ok: false, status: 400, message: 'That did not send. Try again.' };
   if (!(await linkMay('route-do', token, 600, '1 hour'))) return { ok: false, status: 429, message: 'That is a lot in a short time. Wait a few minutes and try again.' };
   try {
-    const out = await rpc<{ removed?: string | null }>('route_do', { p_token: token, p });
+    const out = await rpc<{ removed?: string | null; mail?: unknown }>('route_do', { p_token: token, p });
+    await sendMail(out.mail);
     if (out.removed) { const s = await storage(); if (s) await Promise.all([s.delete(out.removed), s.delete(small(out.removed))].map((x) => x.catch(() => undefined))); }
     return { ok: true, page: await myRoutes(token) };
   } catch (e) { return e instanceof Refusal ? { ok: false, status: 422, message: e.message } : { ok: false, status: 503, message: RETRY }; }

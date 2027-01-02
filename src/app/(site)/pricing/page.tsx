@@ -5,7 +5,7 @@ import { SizesToScale } from '@/features/site/Sizes'
 import { KindTiles } from '@almash/kit/by-category/KindTiles'
 import { KINDS_LEAD, KINDS_TITLE, KINDS_WORDS, requestKinds } from '@/features/request/pick'
 import { requestHref } from '@/features/request/quick'
-import { centsText as cents, PRICING as P, pctText as pct } from '@/features/site/pages-copy'
+import { centsText as cents, PRICING as P, pctText as pct, shareText } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
 import { calcDistPrice, calcPrintPrice, perThousand, rateCard } from '@/lib/pricing'
 import { setting } from '@/lib/site-types'
@@ -30,7 +30,7 @@ export default async function PricingPage() {
   ]
   return (
     <Page tag={P.tag} title={P.title} trail={[['Home', '/'], ['Pricing']]} path={PATH}
-      lead={`Printing is priced per piece, distribution per door. Book both together and the bundle discount takes ${Math.round(c.bundle_discount * 100)}% off.`}
+      lead={`Printing is priced per piece, distribution per door. Book both together and the bundle discount takes ${shareText(c.bundle_discount)} off.`}
       actions={<><Link href="/request" className={btn}>{P.ctaSecond}<Arrow /></Link><Link href="/#calculator" className={btnGhost}>{P.cta}</Link></>}>
       <div className="mb-10"><KindTiles kinds={requestKinds(site)} title={KINDS_TITLE} lead={KINDS_LEAD} words={KINDS_WORDS} /></div>
       <section className="rounded-3xl bg-black p-5 text-white sm:p-8 lg:p-10" aria-labelledby="pr-sample">

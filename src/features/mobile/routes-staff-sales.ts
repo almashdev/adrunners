@@ -5,6 +5,7 @@ import type { MobileRoute } from './contract.ts';
 // /staff/do (routes-staff.ts). Pure code (tests/unit/mobile-staff-sales.test.ts): the route list and the body readers.
 export const STAFF_SALES_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/staff/chat', auth: 'staff', perMinute: 240, what: 'Live chat inbox: list, read, reply, take, hand back, note, close (the kit chat staff actions)' },
+  { method: 'POST', path: '/staff/inbox', auth: 'staff', perMinute: 240, what: 'The inbox: the list, one conversation, a history, who to link to, and answering by chat, email or text (kit inbox)' },
   { method: 'POST', path: '/staff/call', auth: 'staff', perMinute: 10, what: 'Place a call on the shared line from a lead or a request; answers the hub phone address' },
   { method: 'GET', path: '/staff/calls', auth: 'staff', perMinute: 60, what: 'Calls ringing now or just ended, with what is known about the number and the greeting' },
   { method: 'GET', path: '/staff/live-map', auth: 'staff', perMinute: 60, what: 'The Live map of the Visitors page (Admin and Sales): ?now=1 for who is on the site at this moment, ?since= after something new' },
@@ -38,10 +39,16 @@ export function readChatBody(b: unknown): Record<string, unknown> | null {
   return out;
 }
 
-/** The call body: a lead or a slot request and its uuid. */
-export function readCallBody(b: unknown): { kind: 'lead' | 'booking'; id: string } | null {
+/** The inbox body: what the site's page sends. The kit keeps only the fields it knows and the database decides the rest. */
+export function readInboxBody(b: unknown): Record<string, unknown> | null {
   const o = obj(b);
-  return o && (o.kind === 'lead' || o.kind === 'booking') && typeof o.id === 'string' && UUID.test(o.id) ? { kind: o.kind, id: o.id } : null;
+  return o && (o.action === 'read' || o.action === 'do' || o.action === 'email') ? o : null;
+}
+
+/** The call body: a lead or a slot request and its uuid. */
+export function readCallBody(b: unknown): { kind: 'lead' | 'booking' | 'call'; id: string } | null {
+  const o = obj(b);
+  return o && (o.kind === 'lead' || o.kind === 'booking' || o.kind === 'call') && typeof o.id === 'string' && UUID.test(o.id) ? { kind: o.kind, id: o.id } : null;
 }
 
 /** A flat body of plain values as the form fields the kit's parsers read (`parseQuiz`, `parseAdminChange`): at most 40 keys. */

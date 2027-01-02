@@ -17,12 +17,17 @@ import { StaffDistributors } from './StaffDistributors';
 import { StaffDocument } from './StaffDocument';
 import { StaffDocuments } from './StaffDocuments';
 import { StaffEvidence } from './StaffEvidence';
+import { StaffGiftCards } from './StaffGiftCards';
 import { StaffInvestors } from './StaffInvestors';
+import { StaffInvoice } from './StaffInvoice';
+import { StaffInvoices } from './StaffInvoices';
 import { StaffLens } from './StaffLens';
+import { StaffOutreach } from './StaffOutreach';
 import { StaffPlaces } from './StaffPlaces';
 import { StaffPrintOrder } from './StaffPrintOrder';
 import { StaffPrintOrders } from './StaffPrintOrders';
 import { StaffPrintPartners } from './StaffPrintPartners';
+import { StaffPromoCalendar } from './StaffPromoCalendar';
 import { StaffPromos } from './StaffPromos';
 import { StaffReconciliation } from './StaffReconciliation';
 import { StaffReferralPartner } from './StaffReferralPartner';
@@ -38,8 +43,12 @@ import { StaffSettings } from './StaffSettings';
 import { StaffSupplierPrices } from './StaffSupplierPrices';
 import { StaffTerms } from './StaffTerms';
 import { StaffTips } from './StaffTips';
+import { StaffExpenses } from './StaffExpenses';
+import { StaffFinance } from './StaffFinance';
+import { StaffPayoutRun } from './StaffPayoutRun';
+import { StaffStatements } from './StaffStatements';
 import { StaffTodos } from './StaffTodos';
 
 /** REQ-094 staff-ops area: screen file name -> component (the names used in parity/staff-ops.json). */
 export const STAFF_OPS_SCREENS: Record<string, ComponentType<RouteProps>> = { StaffAccounting, StaffAdvertiser, StaffAdvertisers, StaffAgents, StaffApprovals, StaffBills, StaffBooking, StaffBookings, StaffBugReports, StaffDataChecks, StaffDeck, StaffDisputes, StaffDistributor, StaffDistributors, StaffDocument, StaffDocuments, StaffEvidence,
-  StaffInvestors, StaffLens, StaffPlaces, StaffPrintOrder, StaffPrintOrders, StaffPrintPartners, StaffPromos, StaffReconciliation, StaffReferralPartner, StaffReferralPartners, StaffReplyChannels, StaffResults, StaffRun, StaffRoute, StaffRoutes, StaffRuns, StaffSelfHealing, StaffSettings, StaffSupplierPrices, StaffTerms, StaffTips, StaffTodos };
+  StaffGiftCards, StaffInvestors, StaffInvoice, StaffInvoices, StaffLens, StaffOutreach, StaffPlaces, StaffPrintOrder, StaffPrintOrders, StaffPrintPartners, StaffPromoCalendar, StaffPromos, StaffReconciliation, StaffReferralPartner, StaffReferralPartners, StaffReplyChannels, StaffResults, StaffRun, StaffRoute, StaffRoutes, StaffRuns, StaffSelfHealing, StaffSettings, StaffSupplierPrices, StaffTerms, StaffExpenses, StaffFinance, StaffPayoutRun, StaffStatements, StaffTips, StaffTodos };

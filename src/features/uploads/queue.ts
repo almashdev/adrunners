@@ -29,4 +29,4 @@ const pagePicture: Sender = async (job, ctx) => {
 /** The holder of a private link, who has no sign-in: its own queue, memory only, so the link is never written to the device. */
 export const linkUploads = createUploads({ name: 'adrunners-link', senders: { pagePicture }, words: FILE_WORDS })
 export const uploads = createUploads({ name: 'adrunners-account', senders: { artwork }, words: FILE_WORDS })
-export const staffUploads = createUploads({ name: 'adrunners-staff', senders: { artwork, areaMap: formSender('/api/area-map'), runPhoto: formSender('/api/run-photo'), routeMap: formSender('/api/route-map'), pagePicture, 'bug-shot': bugShotSender() }, finishers: { 'bug-report': bugReportFinisher() }, words: FILE_WORDS })
+export const staffUploads = createUploads({ name: 'adrunners-staff', senders: { artwork, areaMap: formSender('/api/area-map'), runPhoto: formSender('/api/run-photo'), routeMap: formSender('/api/route-map'), receipt: formSender('/api/expense-receipt'), pagePicture, 'bug-shot': bugShotSender() }, finishers: { 'bug-report': bugReportFinisher() }, words: FILE_WORDS })

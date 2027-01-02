@@ -11,4 +11,4 @@ export const PROBLEMS: Readonly<Record<ProblemKind, { label: string; help: strin
 };
 export const isProblemKind = (v: unknown): v is ProblemKind => typeof v === 'string' && (PROBLEM_KINDS as readonly string[]).includes(v);
 export const PROBLEM_THANKS = 'Thank you. Your report is with our team. A person reads it and writes back to you.';
-export interface Problem { id: string; what: string; body: string; status: 'open' | 'resolved'; answer: string | null; created_at: string }
+export interface Problem { id: string; what: string; body: string | null; status: 'open' | 'resolved'; /** where it stands, in our words */ state?: string; answer: string | null; created_at: string; updates?: Array<{ at: string; text: string }> }

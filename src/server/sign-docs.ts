@@ -39,3 +39,15 @@ export const signDocs = createSignDocs<DoorStaff>({
   base: '/staff/documents',
   later: (work) => after(work)
 });
+
+/** Emails with a link to sign that a job asks for (0222). One that does not go out is taken back, so the next tick sends it again. */
+export async function postSignMail(list: SignMail[]): Promise<number> {
+  const own = list.length ? ownAddress(await siteData()) : null, lost: string[] = [];
+  for (const m of list) {
+    const due = m.vars.due_on ? new Date(`${m.vars.due_on}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : undefined;
+    const sent = own ? await mail({ ...m, vars: { ...m.vars, ...(due ? { due_on: due } : {}) }, url: `${own}${m.vars.path ?? ''}` }) : false;
+    if (!sent && m.signer) lost.push(m.signer);
+  }
+  if (lost.length) await rpc('sign_doc_untold', { p_signers: lost });
+  return list.length - lost.length;
+}

@@ -10,8 +10,8 @@ select test.eq('the page reads the slot', app.review_get(repeat('a', 64)) ->> 'n
 select test.eq('an unknown token reads nothing', app.review_get(repeat('f', 64)) is null, true);
 select test.throws('a slot not yet delivered cannot be rated', format($$select app.review_submit(%L, '{"rating": "5"}')$$, repeat('b', 64)), 'once it is delivered');
 select test.throws('a rating outside 1 to 5 is refused', format($$select app.review_submit(%L, '{"rating": "7"}')$$, repeat('a', 64)), 'Pick 1 to 5');
-select test.eq('five stars is published', (app.review_submit(repeat('a', 64), '{"rating": "5", "body": "Great"}') ->> 'rating')::integer, 5);
-select test.eq('the review is stored published', (select status from app.review where booking_id = test.id('book:rv_done')), 'published');
+select test.eq('five stars is taken', (app.review_submit(repeat('a', 64), '{"rating": "5", "body": "Great"}') ->> 'rating')::integer, 5);
+select test.eq('and waits for an Admin to publish it', (select status from app.review where booking_id = test.id('book:rv_done')), 'private');
 select test.throws('a second review is refused', format($$select app.review_submit(%L, '{"rating": "1"}')$$, repeat('a', 64)), 'already has a review');
 select app.review_submit(repeat('c', 64), '{"rating": "2", "body": "Late"}');
 select test.eq('two stars stays private', (select status from app.review where booking_id = test.id('book:rv_low')), 'private');

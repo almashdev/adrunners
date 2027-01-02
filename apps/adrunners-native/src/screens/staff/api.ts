@@ -7,7 +7,12 @@ export interface NavLink { href: string; label: string }
 export interface NavGroup { id: string; label: string; count: number; items: Array<NavLink & { count: number }> }
 export interface StaffMe { id: string; role: 'admin' | 'sales' | 'ops' | 'finance'; role_label: string; owner: boolean; nav: NavLink[]; groups?: NavGroup[]; admin_paths: string[] }
 /** The staff desk (read 'desk', src/features/mobile/staff-view.ts deskView). */
-export interface Desk { next: Array<{ title: string; note: string; url: string; late: boolean; more_label: string | null; more_url: string | null }>;
+/** `head` and the words of `late` come from a site of Jan 2, 2027 or later; an older one leaves them out. */
+export interface Desk { head?: { eyebrow: string; lead: string; queues: Array<{ key: string; label: string; href: string; n: number; note: string; urgent?: boolean }>; actions: Array<{ label: string; href: string }> };
+  /** What starts and ends today and tomorrow (Operations and Admins; the server's words). */
+  days?: Array<{ title: string; sections: Array<{ title: string; items: Array<{ id: string; url: string; title: string; who: string; line: string; state: string | null }> }> }> | null;
+  late?: Array<{ key: string; n: number; label?: string; url?: string; text?: string | null }>;
+  next: Array<{ title: string; note: string; url: string; late: boolean; more_label: string | null; more_url: string | null }>;
   runs: Array<{ id: string; area: string; run_date: string; status: string; capacity: number; booked: number; this_week: boolean; unready: number }>; numbers: Array<{ key: string; label: string; url: string; text: string; compare: string }> }
 export interface Overview { requests_open: number; booked: number; artwork_missing: number; leads_new: number; todos_open: number; visitors_today: number; visitors_live: number
   runs_next: Array<{ id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number }> }

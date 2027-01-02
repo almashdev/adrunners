@@ -10,7 +10,7 @@ import { FORMATS, SERVICES, CAMPAIGN } from './campaign.ts';
 import { FREQUENCIES, PAPERS, SIZES } from './defs.ts';
 import { placeBySlug, placeIndex, type Place } from './places.ts';
 import { calcPrintPrice, rateCard } from '../pricing.ts';
-import { bpText, bundleFacts } from '../../features/site/pages-copy.ts';
+import { bpText, bundleFacts, shareText } from '../../features/site/pages-copy.ts';
 import type { SiteData } from '../site-types.ts';
 
 /** Shared blocks section C of the plan uses (A1 to A15 that exist today, A26, A28, A51). The kit hides each one that has no data. */
@@ -45,7 +45,7 @@ function priceBlocks(site: SiteData | null): { sections: VizSection[]; sources: 
   const c = rateCard(site); const sizes = Object.entries(c.print_base); if (!sizes.length) return none;
   const sections: VizSection[] = [];
   const paper = Object.entries(c.paper_add).filter(([, v]) => v > 0).map(([k, v]) => [k, `adds ${money(v)} per piece`]);
-  const breaks = c.qty_breaks.filter(([, m]) => m < 1).map(([q, m]) => [`${q.toLocaleString('en-CA')} pieces or more`, `${Math.round((1 - m) * 100)}% lower print rate per piece`]);
+  const breaks = c.qty_breaks.filter(([, m]) => m < 1).map(([q, m]) => [`${q.toLocaleString('en-CA')} pieces or more`, `${shareText(1 - m)} lower print rate per piece`]);
   const dbl = Object.entries(c.sides_mult).filter(([, m]) => m > 1).map(([k, m]) => [k, `print rate times ${m}`]);
   const half = c.print_base['5.5x8.5']; const example = half !== undefined && c.qty_min <= 1000 && c.qty_max >= 1000 ? calcPrintPrice(c, 1000, '5.5x8.5', 'Full Colour', 'Single Sided', 'Standard') : null;
   sections.push({ id: 'prices-print', heading: 'Print prices per piece', icon: 'tag', paras: ['The print rate of each size, from the rate card. The estimate on the request page adds paper, sides and quantity for your order.'],
@@ -53,16 +53,16 @@ function priceBlocks(site: SiteData | null): { sections: VizSection[]; sources: 
     table: { head: ['Choice', 'Rate'], rows: [...sizes.map(([k, v]) => [sizeName(k), `${money(v)} per piece`]), ...paper, ...dbl, ...breaks] } });
   const sched = Object.entries(c.freq_mult).map(([k, m]) => [k, m === 1 ? 'the base delivery price' : `${m} times the base delivery price`]);
   sections.push({ id: 'prices-delivery', heading: 'Delivery prices', icon: 'truck', paras: ['Delivery is priced per door, and the schedule and the area change the total. Booking print and delivery together takes the bundle discount.'],
-    stats: [{ value: money(c.dist_base), unit: 'per door', label: 'Base delivery price', key: true }, ...(c.bundle_discount > 0 ? [{ value: `${Math.round(c.bundle_discount * 100)}%`, label: 'Bundle discount on print and delivery' }] : [])],
+    stats: [{ value: money(c.dist_base), unit: 'per door', label: 'Base delivery price', key: true }, ...(c.bundle_discount > 0 ? [{ value: shareText(c.bundle_discount), label: 'Bundle discount on print and delivery' }] : [])],
     table: sched.length ? { head: ['Schedule', 'Price'], rows: sched } : undefined });
   return { sections, sources: [] };
 }
 
 // ---- multi-slot savings, from the setting an Admin changes (the same tiers /bundles shows)
 function bundleBlock(site: SiteData | null): { sections: VizSection[]; sources: Source[] } {
-  const tiers = site ? bundleFacts(site.settings).tiers : [];
-  if (!tiers.length) return { sections: [], sources: [] };
-  return { sections: [{ id: 'prices-bundles', heading: 'Book several runs, pay less on each', icon: 'tag', paras: ['Slots booked together in one campaign cost less each, before HST.'],
+  const f = site ? bundleFacts(site.settings) : null, tiers = f?.tiers ?? [];
+  if (!f || !tiers.length) return { sections: [], sources: [] };
+  return { sections: [{ id: 'prices-bundles', heading: 'Book several runs, pay less on each', icon: 'tag', paras: [`Slots booked together in one campaign cost less each, before HST. All savings on a slot together stop at ${bpText(f.cap)}.`],
     table: { head: ['Slots in the campaign', 'Saving on each slot'], rows: tiers.map(([n, bp]) => [`${n} or more`, bpText(bp)]) } }], sources: [] };
 }
 

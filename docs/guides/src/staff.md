@@ -9,9 +9,9 @@ sort: 1
 > blurb: Sign in, read Overview, know your menu.
 
 1. Open the AdRunners staff portal. You are sent to the Almash hub to sign in with your two steps, then brought back. Your role (Admin, Sales, Operations or Finance) comes from the hub.
-2. You land on **Overview**. **Do this next** lists what needs a person, most urgent first, and each row opens the exact place. Below it are the coming runs with how full they are, and the last 30 days beside the 30 before.
+2. You land on **Overview**. The dark box on top shows the day, how many things need a person, the pages you open most, and a tile for each list you work from with what waits there. A tile turns red when somebody waits for an answer. **Do this next** lists the work, most urgent first, and each row opens the exact place. Below it are the coming runs with how full they are, and the last 30 days beside the 30 before.
 3. The menu has up to seven groups: **Today**, **Sales**, **Runs**, **Money**, **Growth**, **Records** and **Settings**. Press a group to see its pages. A number shows what waits. On a phone, press **Menu**. You see the pages your role may open, and a number counts only what your role can do.
-4. **Late or not paid** stands at the top of Overview when something is late. Operations see **Runs late**, **Routes late** and **Print orders late**. Finance see **Slots not paid** and **Bills overdue**, with the amount. Admins see all five. Press a number to open that list.
+4. **Late or not paid** stands under the dark box when something is late. Operations see **Runs late**, **Routes late** and **Print orders late**. Finance see **Slots not paid** and **Bills overdue**, with the amount. Admins see all five. Press a number to open that list.
 5. Press **Search** (or the / key) and type a booking number, a business, a person, an area or a page.
 6. **Download leads (CSV)**, **Download advertisers (CSV)** and **Download slot requests (CSV)** save the whole list as a file for a spreadsheet. Finance also gets **Download payments (CSV)** on Accounting and **Download fees (CSV)** on the evidence page. Each download is logged. You see the ones your role may use.
 7. **To do** lists the work of your role, what is given to you and what anybody can do. Admins see every one. Press **Done** when it is finished. An e-Transfer is answered on **Reconciliation**, and its To do closes by itself. Add one of your own under **Add a To-do**: everybody sees it.
@@ -21,25 +21,26 @@ sort: 1
 | --- | --- |
 | Sales | Inbox, Slot requests, Leads, Texts and calls |
 | Operations | Runs, Routes, Print orders, Distributors, Slot requests |
-| Finance | Accounting, Bills to pay, Reconciliation, Approvals |
+| Finance | Accounting, Invoices, Bills to pay, Reconciliation, Approvals |
 | Admin | Everything, plus Settings |
 
 ## The inbox {#inbox}
 > blurb: Every conversation with a person in one place.
 
-1. Open **Inbox** under Today. It holds the website chat, emails to our desk, texts, calls and contact forms, one row for each person. **Waiting** shows who waits for an answer, longest first. **Mine** is what you took, **To link** is who may be an advertiser we know, and **All** is everything, newest first. Pitches and machine emails lie under **Set aside**.
+1. Open **Inbox** under Today. It holds the website chat, emails to our desk, texts, calls and contact forms, one row for each person. **Waiting** shows who waits for an answer, longest first. **Mine** is what you took, **To link** is who may be an advertiser we know, and **All** is everything, newest first. Pitches and machine emails lie under **Set aside**: Admins and Operations read those, because a sign-in code or mail of a bank can be among them.
 2. Open a conversation and read it from the top. Their slot requests stand beside the name: press one to open it.
-3. Write your answer and press **Send**. It goes out the way they wrote. To answer another way, press **Chat**, **Text** or **Email** above the box. Their reply comes back to the same conversation.
-4. Press **Take it** so that others know it is yours. Press **No answer needed** when there is nothing to say: they stop waiting until they write again. A quote counts as an answer too.
+3. Write your answer and press **Send**. It goes out the way they wrote. To answer another way, press **Chat**, **Text** or **Email** above the box. Their reply comes back to the same conversation, however often you write to each other.
+4. Press **Take it** so that others know it is yours, also when a colleague had it. **Give back** lets go of it, and of its chat. Press **No answer needed** when there is nothing to say: they stop waiting, here, on Unanswered and in your to-dos, until they write again. On a lead all three do the same as on Leads. A quote counts as an answer too.
 5. Someone wrote from an address we have not proven, or only typed the number of an advertiser? The row says "May be" and a name. Check it, then press **Yes, link** or **Not them**. Or open **Link to a customer** and search. Linking sends nothing. To undo it, open **Linked conversations** and press **Not theirs**.
 6. To write first, open the advertiser or their slot request and press their email address.
 7. **History** on the page of an advertiser shows messages, work, updates and visits to the site, newest first. Press one kind to see only that.
+8. The phone app has the same inbox: **Inbox** at the foot for Sales, under **More** for everybody else. An alert about a chat or a lead opens that one.
 
 | Role | In the inbox |
 | --- | --- |
 | Admin | Reads and answers everything |
-| Sales | Everything, without the leads of a colleague |
-| Operations | Reads everything and writes to advertisers. Sales emails the leads |
+| Sales | Everything, without the leads of a colleague and the mail set aside |
+| Operations | Everything but the mail set aside. Writes to advertisers, and Sales emails the leads |
 | Finance | Reads advertisers with a price on a request |
 
 > Good to know: files that come with an email stay in our mailbox. The message in the inbox has the words only.
@@ -73,7 +74,9 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 
 > Tip: An advertiser who starts to pay and stops gets one link to finish after an hour. One who does not start gets it a day after the quote. A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready. An advertiser can press **Ask for a fresh quote**: the booking then says so, and your new quote answers it.
 
-> Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. When the run is full or the industry is taken, **Run and industry** shows the nearest free dates: press one to move the request there. The refusal names them too.
+> Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. When the run is full or the industry is taken, **Run and industry** shows the nearest available dates: press one to move the request there. The refusal names them too.
+
+> Good to know: Pressed a step by mistake, or a day late? Operations and Admins open **History** on the slot. Under **Put the last step right**, press **Undo** or **Save the real day**. Write the reason first: it stays in the history. Nobody is told unless you tick the box. Steps about a quote or money are put right under **Quote and payment**.
 
 | Status | Meaning |
 | --- | --- |
@@ -127,7 +130,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 > blurb: Who gets a place when one opens.
 
 1. **Runs** shows the waitlist by run, first in line on top.
-2. A freed place is offered by itself: the first in line gets one email with a link that holds the place. When the time runs out, the next one gets it. A held place shows as taken everywhere, so you cannot sell it twice by mistake.
+2. A place that opens is offered by itself: the first in line gets one email with a link that holds the place. When the time runs out, the next one gets it. A held place shows as taken everywhere, so you cannot sell it twice by mistake.
 3. Quote a request that came from the waitlist soon. The place stays held only for the time set in Settings.
 4. Press **Remove** when a business tells you it no longer wants the place.
 
@@ -163,15 +166,54 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 > Watch out: Paid, not booked: when a run fills up before a payment lands, the money is kept and a To-do opens. Move the slot to another run with the advertiser, or refund it.
 
+## Invoices to anyone (Finance and Admin) {#invoices}
+> blurb: Bill any person or company, with a private page to pay it.
+
+Slots have their own quote and receipt. Use an invoice for everything else, for example design work or a bill to a partner.
+
+1. Open **Invoices** and press **New invoice**. Pick someone we know, or type a person or company and their email.
+2. Add a line for each thing: what for, how many and the price of one, before HST. The total with HST shows below. Choose the due day.
+3. Leave **Email it now** ticked and press **Make the invoice**. Untick it to keep a draft you can still change, then press **Send** on the invoice.
+4. They get an email with a private page. They pay there by card or e-Transfer and can save the PDF. You get an alert when it is paid.
+5. Paid by e-Transfer, cheque or cash? Open the invoice and **Record a payment**. An e-Transfer our bank wrote to us about also shows on **Reconciliation** with the invoice it pays.
+6. Not paid yet? Press **Send a reminder**, once a day at most.
+7. A sent invoice stays as it is. Something wrong? Press **Make a copy to change**, and **Void** the first one with the reason. They read the reason. A void invoice stays on the list.
+
+> Watch out: Money on an invoice? Refund it, or open **Recorded by mistake** and take it back. Then you can void it.
+
+## Gift cards (Finance and Admin) {#gift-cards}
+> blurb: Who bought one, what is left on it, and a refund of an unused card.
+
+Gift cards are on sale only after an Admin turns them on. The page says so at the top.
+
+1. **Gift cards** lists each card with what is left. A card works only when all of its money is in. Bought by e-Transfer? Answer it on **Reconciliation**, or **Record a payment** on the card.
+2. **Not used yet** is what we owe on all cards together. It is income only when a card pays for a slot.
+3. You see the last four of a code, never the whole code. Somebody lost the email? Open **Send the card again** and check the address with the buyer first.
+4. Open **Refund this unused card** to ask for the money to go back. An Admin decides under **Approvals**. A card that paid for something stays with its holder.
+5. Refund a slot that a gift card paid for, and the money goes back on the card.
+
 ## Changes, extra runs and cancellations {#changes}
 > blurb: Advertisers ask; Sales, Operations and Admins answer.
 
 1. A request from an advertiser shows under **Approvals** and on the booking's **Run** tab under **Changes and campaign**, with a To-do and an alert.
-2. **Move to another run date**: press **Approve** and the slot moves (the database checks the run has room and the industry is free).
+2. **Move to another run date**: press **Approve** and the slot moves (the database checks the run has room and the industry is available).
 3. **Add an extra run**: check the price, then **Approve and send the quote**. The extra run is a new slot in the campaign with its own pay link.
 4. A cancellation: call first, a move often saves the booking. **Approve the cancellation** with the refund by tier (you can change it), and Finance gets the refund To-do.
 5. **Decline** always needs the reason; the advertiser reads it word for word.
 6. You need to move a booked slot yourself? On the **Run** tab, under **Propose another run date**, pick the run, say why and press **Ask the advertiser**. They accept or keep their date. Nothing moves before they accept. They get one reminder, and after some days the offer ends. **Take it back** closes it.
+
+## Payout run, statements and expenses (Finance and Admin) {#money-runs}
+> blurb: Pay everybody from one page, send each distributor a statement, and keep every receipt.
+
+1. Open **Payout run**. It shows everybody we owe: distributors with their tips, referral partners, and the sales share of tips. Press **Leave for later** for a person who waits. Finance presses **Ask an Admin to approve it**.
+2. An Admin checks the total and approves it. That prepares each payout and sends no money. Open each name below, send the money, and record it as sent.
+3. Open **Statements** at the start of a month. There is one draft for each distributor with work or a payment in the month before. Read **What it says**, then press **Approve and send**. The distributor gets an email with their page and the PDF. A correction stands on the next statement.
+4. Open **Expenses** to record a cost: who was paid, the amount, the HST in it and who paid. Add the receipt below it. Tick **Pay this person back** when a person of the team paid: an Admin gets a To do and records it after the money is sent.
+5. Tick **It is a subscription** for a cost that comes back each month. It is then recorded each month by itself. Once a month you get one To do for the receipts that are missing.
+6. A wrong expense gets **Take it back** with the reason. The books take it out again. Then record the right one.
+7. **Money in and margin** shows each month and each run: money in, printing, distributors, referral fees and what is left.
+
+> Watch out: Do not enter an expense a second time under Accounting, Manual entries. It is in the books already.
 
 ## Campaigns, bundles and promo codes {#campaigns}
 > blurb: Several slots, one saving.
@@ -181,15 +223,26 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes. The tab **Holiday greetings** shows the next holidays and the gift that goes with each greeting. A code from a greeting works once for each advertiser and is never added to another saving.
 4. A discount game player becomes a lead with a To-do **Call ...**: call within the hour and help them send their first slot request.
 
+## Promo calendar (Sales and Admin) {#promo-calendar}
+
+**Promo calendar**, under Growth, shows the greetings of the next 120 days and every sale or event email, each on its day. Press **See the email** to read it as it goes out. The page says how many people get it: only those who agreed to tips and offers.
+
+1. Under **Plan a sale or an event**, pick the kind, the day, the subject and the message.
+2. A sale needs a percent off and the most it takes off. An event may have none. The page says the limit.
+3. Press **Plan it**. An Admin gets a To do.
+
+An Admin reads the words and presses **Approve these words**. Change them after that, and they wait for approval again. Without approval nothing goes out. Nothing goes out either until our own web address and our mailing address are set.
+
 ## Accounting (Finance and Admin) {#accounting}
 > blurb: The books: every payment posts by itself, you check and close the month.
 
 1. Open **Accounting**. Every card payment, payment recorded by hand, refund, distributor payout and chargeback is posted as a balanced entry within a minute, once. Dates are Toronto dates.
 2. Pick a view: **Trial balance**, **Profit and loss**, **Balance sheet**, **General ledger**, **GST/HST return** (by CRA line), **Payouts owed** or **Manual entries**. Press **Download CSV** or **Download PDF** to send a view to the accountant.
-3. For what the platform does not post itself (bank fees, bills with no print order, distributor pay, HST paid on bills, a remittance to the CRA), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
+3. For what the platform does not post itself (a remittance to the CRA, money the owner puts in, a correction of your accountant), open **Manual entries**, fill in the date and what it is for, choose an account and an amount on each line, and press **Post the entry**. Debits must equal credits.
 4. A mistake is never edited. Use **Reverse a manual entry** with its entry number, then post the right one.
 5. On the 1st you get last month's statement by email. Check it against the bank and Airwallex statements, then press **Close the month**. A closed month takes no manual entries; only an Admin can **Reopen** it.
-6. A payment that no slot booking claims waits in Unallocated payments until you move it with a manual entry. If an event cannot be posted, a To-do opens for Finance with the reason.
+6. An invoice you sent is income when its money comes in. A gift card is not: it stands in the books as "Gift cards not used yet" until it pays for a slot.
+7. A payment that no slot booking, invoice or gift card claims waits in Unallocated payments until you move it with a manual entry. If an event cannot be posted, a To-do opens for Finance with the reason.
 
 > Watch out: Printing and distribution are booked by the share set in Settings (Payments, accounting). Confirm it with your accountant before the first month is closed.
 
@@ -208,14 +261,18 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 > blurb: Split a run, offer each route, check the photos and doors.
 
 1. Open **Runs** and press **Routes of this run**, or open **Routes** in the menu.
-2. Press **Add a route**: the run, a name, the neighbourhood or postal area, the doors planned, the first and last day, the streets and any instructions. Pick a distributor to offer it at once, or leave it unassigned.
+2. Press **Add a route**: the run, a name, the neighbourhood or postal area, the doors planned, the first and last day, the streets and any instructions. Pick a distributor to offer it at once, or leave it unassigned. Names of neighbourhoods show while you type: pick one, or write your own words.
 3. On the route you can add a map (PNG, JPEG or PDF). A distributor needs an email address before you can offer them a route.
 4. The distributor gets an email with their own private page. They accept or give the route back with a reason. A route given back is unassigned again and Operations gets an alert.
 5. While they work you see the photos arrive with their time and place, and their notes, such as a dog or a no flyers sign.
 6. When the route is finished it shows under **Waiting for review**. Look at the photos, the dots and the doors. Press **Confirm the route**, or **Send it back** with what is missing. The person who gave out the route, or changed its number of doors, cannot confirm it: someone else in Operations or an Admin does.
 7. **Show to advertisers** on a photo puts it on the delivery proof of every advertiser on that run. No photo is shown until you pick it.
 
+8. Distributors can also pick photos from their phone, up to 30 at once. Each goes to the route that was under way when it was taken. A photo from before the route started is refused. The route says which photos came **from the gallery**.
+
 **First choice:** when an Admin has made a distributor the first choice, a route nobody has is offered to them about 15 minutes after it was saved. Pick somebody yourself and it stays that way. If the first choice gives a route back, it is not offered to them again for the same days.
+
+> Good to know: On their page the distributor sees one next step, and what is coming: each route with its days, its doors and what it pays. An offer is counted apart until they accept it.
 
 > Good to know: Finishing a route records the drop for the distributor's pay. Confirming the route confirms that drop: do not type it again under Distributors.
 
@@ -246,6 +303,32 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 > Good to know: Getting started goes away once they accept a route or have a drop.
 
+## Documents of a distributor (Operations and Admin) {#distributor-documents}
+> blurb: Insurance, a work permit form or a signed form: open it, then approve it or send it back.
+
+1. A distributor sends a document from their private page or from **Documents** in the app. You get an alert and a To do that opens the document on their page.
+2. Press **Open the file**. Check the name and the end date, then press **Approve**. For a document that ends, the day must be right: the reminders count from it.
+3. Something missing? Write what, and press **Send it back**. They read your words in an email and on their page.
+4. Thirty days before a document ends the distributor gets a reminder. Seven days before, with no new one, you get a To do. An Admin changes the days in Settings.
+5. "Documents we ask for", under them, is the list of kinds for every distributor. Add one, change one or hide one. Say what to send, and never ask for an ID number.
+
+6. When an Admin has published the program terms, each distributor gets them by email to sign on the phone. They are under **Documents to sign**. You get a To do to call when they are still not signed a week after the first email.
+
+> Good to know: Only the distributor, Operations and Admins can open a file. The page counts how often our team opened it.
+
+## Outreach (Operations and Admin) {#outreach}
+> blurb: Find new distributors, delivery companies and business partners.
+
+1. Open **Outreach** under **Runs**. Add people by hand or paste a list: a name with an email address or a phone number, one on each line.
+2. Say where the address is published, for example the contact page of their website, and confirm that it is there for business contact. Without that we may not write to them.
+3. An Admin opens **The message**, changes the words if needed and presses **Approve this message**. Or approves everybody of one kind with our words.
+4. Nothing leaves until an Admin presses **Switch sending on**. Then up to 10 messages leave each weekday, from 9 AM to 5 PM.
+5. Each person gets one message and, after 7 days without an answer, one short reminder. Every email has a link to stop. Who stopped our email or texts gets nothing.
+6. An answer moves the row to **Replied** and opens a To do. Answer from the inbox, then set what came of it: **Joined**, **Not interested** or **Do not contact**.
+7. A phone number and no email address? Call them, and press **I called them**.
+
+> Watch out: Do not add an address that came from a bought list, or a page that says no offers. Canadian anti-spam rules count for every message.
+
 ## Supplier prices (Operations, Finance and Admin) {#supplier-prices}
 > blurb: Put the prices of suppliers for the same thing side by side.
 
@@ -260,20 +343,23 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 ## Reconciliation (Finance and Admin) {#reconciliation}
 > blurb: Match the bank lines to payments and payouts, and clear the exceptions.
 
+In the app, the tab at the bottom is called "Match bank".
+
 1. Copy the lines from the bank's statement and paste them into **Paste bank lines**, then press **Add the lines**. A line with one clear match is matched at once.
 2. **e-Transfers from the bank** lists each e-Transfer our bank wrote to us about, with the slot it most likely pays. Check it and press **Record**. Did somebody record it by hand already? Press **It is that payment**, so it is not recorded twice. Not ours? Open **Close it without recording** and say why. An owner can press **Record proven ones by itself**: then only those with a clear number, name and amount are recorded without a person, and the rest still wait here.
 3. For each open line, pick the payment, refund or payout and press **Match**. Money that is not ours gets **Not platform money** with a note. A card payout gets **Card deposit**.
-4. **Slots still owing** lists booked slots that are not paid in full.
+4. **Still owed to us** lists the booked slots and the invoices that are not paid in full.
 5. **Exceptions** lists overpaid slots, money kept on a cancellation, payments that name no slot, payouts not on the bank yet and anything the books missed. Work it down to "No exceptions".
 6. A wrong match gets **Reopen**.
 
 > Watch out: The page stops a payment that is on a bank email already. Tick **Record it anyway** only when it is another payment.
 
 ## Your morning email {#digest}
-> blurb: What waits for your role, every morning.
+> blurb: What waits for your role every morning, and your week on Monday.
 
 1. At 7:40 each morning you get one email with what waits for your role: requests to quote, payments, changes, artwork, proofs, runs or refunds.
 2. A day with nothing waiting sends nothing. Admins also get a summary of the day at 5:40 PM on weekdays.
+3. On Monday at 7:30 you get last week in numbers for your role, and what still waits.
 
 ## Fee evidence and card disputes (Finance and Admin) {#evidence}
 > blurb: Proof for every fee, and the dispute kit for a chargeback.
@@ -301,6 +387,13 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 4. Press **Only a person writes to them** for an advertiser who wants no automatic messages. Reminders, digests and automatic texts stop, and no agent writes to them. Sales gets a To do in place of a reminder. Receipts, quotes and proofs still go.
 5. A lead marked "Repeat of" someone already open has a **Merge** button that moves its details onto the first lead.
 
+## Phone numbers of customers {#phone-numbers}
+
+Sales and Admins read a customer's number. Finance and Operations read **Ends in** and the last four digits, unless the record is theirs: it is given to them, or it is a booked slot on a run that Operations work on.
+
+- **Call** works without the number.
+- **Show the number** shows one number. The log keeps who asked and for which record.
+
 ## Your email choices {#choices}
 > blurb: Choose which of your emails you get, and how often.
 
@@ -326,7 +419,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 > blurb: Every form on the site in one list.
 
 1. Open **Leads**: the contact form, estimates, slot requests and search pages, hottest first. Each lead is **Hot**, **Warm** or **Cool** and says why: what they asked for, how fresh it is and how soon the run goes.
-2. A lead without an owner is open to anyone in Sales: press **Take it**.
+2. A new lead goes out in turns. Somebody who bought before goes to their own salesperson first, for the minutes an Admin sets (10 to start). Then it is open to everybody in Sales: the first to press **Take it** has it. After that the Admins hear of it too. Take it and do something: a call, an email or a note. With nothing done in two hours of the day it opens to everybody again.
 3. Reach them by email, **Call** or **Text**, then move the lead to Contacted, Won, Lost or Spam. A caller who left no email address: ask for it, type it under **Their email address** and press **Save email address**. The quote goes there.
 4. After a call, press what came of it, under **After the call: say how it went**: talked, no answer, left a message, call later or not interested. Write the note first if you have one. The lead moves on by itself, and a To do opens when it is time to call again.
 5. Press **Open the request** to go to its slot request.
@@ -336,6 +429,12 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 9. Sales pitches and codes wait under **Spam**, below the open leads. A real person in there? Press **Not spam**, and the lead is new again.
 10. In an email or a text, use only our own phone number and email address. The site stops a message with another one. Theirs is fine.
 11. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
+
+12. A lead who left a phone number gets a call before the first email or quote. Where the button would be, the page says **Call this person first** and shows what is missing: **Take it**, **Call**, or what came of the call. After that the email and the quote are open.
+13. They asked us not to call? Press **They asked us not to call**, and write to them. An answer never waits for a call: somebody who wrote to us by email or chat, or sent a question, gets it at once. An Admin can go on without the call.
+14. Somebody new called and nobody answered? The call makes a lead, once for each number, and a To do to call back. A number on the STOP list, a customer, a distributor or a partner makes none.
+15. To answer several people with one message, open **Unanswered** and **Write one answer**. Write it, put {name} where the first name goes, and press **Show who gets what**. You see each message word for word, and who is left out and why: they wrote STOP, a colleague has them, or a call comes first. Untick anybody, then press **Send**.
+16. Email an advertiser from their page or from their slot request, on the website or in the app. Their answer comes back to the same conversation in the **Inbox**, and a To do opens for you at once.
 
 > Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 
@@ -379,6 +478,7 @@ An agent works in one staff role: Sales, Operations or Finance. It answers a liv
 2. Its answer shows under **Your requests, and what your agent gave to a person**. Press **Cancel** to stop a request that waits.
 3. When an agent cannot finish, a To do starts with its number (AG-) and says what it found. Open it, decide, then press **Done**.
 4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours. If the visitor writes again and you do not answer for 10 minutes, the agent may answer. It stays out while you type. The assistant shows areas and their next run as cards in the live chat. A visitor can press I like it or Not for me on each. You read both beside the chat, as Likes and Not for them: offer what they liked and leave out the rest.
+5. What you ask an agent to send goes out, at any hour, also to a lead or a request of your own. By itself an agent reminds nobody between 20:00 and 9:00: those reminders go the next morning.
 
 > Good to know: An agent never sends a refund, marks a payment, confirms a drop or approves a proof. You do.
 
@@ -393,6 +493,8 @@ An agent works in one staff role: Sales, Operations or Finance. It answers a liv
 6. When it says **Good to go**, press **Out for delivery**, then **Mark as done** when every door is counted. If something is missing and the runners must leave, open **Send it out anyway** and tick the box.
 7. Under **Routes and photos**, add the delivery photos of doors that have no route. Pick as many as you like at once, then **Show to advertisers** on the good ones.
 8. To change how many advertiser slots a run has, change the number under **Date and notes** and press **Save**.
+
+9. **Today and tomorrow** on Overview shows Operations and Admins what starts, what ends and what is under way, with the distributor who works each route. A run with bookings and no route is there too. Press a line to open it.
 
 > Good to know: A run that is close and has bookings opens the To-do "Run due". Two days before, a run that is not ready opens a To-do and calls Operations every four hours in the day. A run whose photos are missing is asked for each morning. One business per industry goes on each run.
 
@@ -430,6 +532,18 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 
 > Note: Finance staff read threads but do not send texts.
 
+## Booked calls {#booked-calls}
+> blurb: People pick when you call them.
+
+1. An advertiser picks a time on their request page. On a lead with an email address, press **Email the link to book a call**: they get a private link, at most once a day. Somebody who wants to deliver gets the link in the email we send them, and Operations can send it again.
+2. Each booked call stands at the top of **Texts and calls**, the next one first. You get an alert, a To do that opens it and an email that puts it in your calendar. Sales see the calls of advertisers, Operations those of people who want to deliver, Admins both. A lead with an owner alerts that person only.
+3. At the time, press **Call**. It goes out from the shared line, to the number they gave. Greet with your own name.
+4. Afterwards press **We spoke** or **Nobody answered**. The To do closes.
+5. You cannot make it? Press **Cancel this call** and write why. They read it in the email and can pick another time.
+6. Sales and Admins set the days and times under **Hours when people can book**, with the days off. Leave every day empty to switch booking off. Calls that are booked already stay.
+
+> Good to know: One call at a time. A time that is taken is not offered to anybody else. They can change or cancel on the same link, and your calendar follows.
+
 ## Problems on a run {#incidents}
 > blurb: Record one, or answer one an advertiser reported.
 
@@ -437,6 +551,9 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 2. An advertiser reports a problem on their request page. Operations and Admins get an alert, an email and a To do that opens it. The advertiser hears at once that we have it, and for damage or safety what to do now.
 3. For missed doors, damage or safety, each distributor who worked on that run in the last 30 days hears the kind of problem once a day. They never read the words or the name of the advertiser.
 4. Operations or an Admin find out what happened, then settle it. Write a note for the team, and under **What the advertiser reads** the answer. Press **Settle**. They get your answer by email and see it on their request.
+
+5. Until it is settled, give the problem a status: new, we are looking, waiting for an answer, or being put right. Write a note with each step. Notes have a day and a name, and only the team reads them.
+6. Keep both sides up to date from the same box. Write to the advertiser, to the distributor it concerns, or to both, each in your own words. The advertiser gets an email and sees it on the request page. The distributor gets an email. An empty box writes to nobody.
 
 > Watch out: Is anyone hurt? Call the advertiser first and write later. Promise no money in your answer: a refund is asked for on the slot, under **Quote and payment**.
 
@@ -466,6 +583,7 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 | "The payment of this slot is not recorded yet" | Ask Finance to record the payment, then change the price |
 | "Your role cannot record payments" | Finance or an Admin records payments made another way |
 | "The balance is" an amount | Record up to the balance; anything more is not owed |
+| "has money on it" when you void an invoice | Refund it or take the payment back first |
 | "Write the reason for the advertiser" | A decline always says why |
 | "The shared phone line is not connected yet" | Calls and texts start once the Almash hub gives the number; use email until then |
 | A lead you want has an owner | It stays theirs; ask them or an Admin |

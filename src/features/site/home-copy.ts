@@ -73,7 +73,7 @@ export const AREAS_NOTE = "Don't see your area? We're expanding. Reach out and w
 
 export const CALC_HEADER = { tag: 'Pricing Calculator', title: 'Get an Instant Estimate', lead: "Configure your campaign below and get a ballpark price. When you're ready, submit it directly as an inquiry." }
 
-export const SLOT_BOARD = { title: 'Try it: claim your spot', lead: 'Tap your industry. This is one shared run.', yours: 'You', free: 'Open', closed: (name: string) => `${name} is now closed to every other business on this run.`, start: 'Eight slots, eight different industries.' }
+export const SLOT_BOARD = { title: 'Try it: claim your spot', lead: 'Tap your industry. This is one shared run.', yours: 'You', available: 'Open', closed: (name: string) => `${name} is now closed to every other business on this run.`, start: 'Eight slots, eight different industries.' }
 
 export const SIZES = { tag: 'Print sizes', title: 'What lands on the door, to scale', lead: 'Every size on our rate card, drawn beside a bank card so you can judge it by hand.', card: 'Bank card', from: 'per piece, one side', cta: 'See every printing price' }
 
@@ -145,4 +145,9 @@ export const FOOTER_GROUPS: Array<{ title: string; links: Array<{ href: string; 
     { href: '/about', label: 'About' }, { href: '/contact', label: 'Contact' }, { href: '/partners', label: 'Referral Program' }, { href: '/deliver', label: 'Deliver With Us' }, { href: '/careers', label: 'Careers' }, { href: '/sign-in', label: 'Your Account' } ] },
   { title: 'Legal', links: [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 'Terms' }, { href: '/cancellation', label: 'Cancellation policy' }] },
 ]
+/** Gift cards are listed only while they are on sale (setting gift_cards_on, 0198), reviews only when one is published (0216). */
+export const footerGroups = (gifts: boolean, reviews = false) => FOOTER_GROUPS.map((g) => (gifts && g.title === 'Advertise' ? { ...g, links: [...g.links, { href: '/gift-cards', label: 'Gift Cards' }] } : reviews && g.title === 'Learn' ? { ...g, links: [...g.links, { href: '/reviews', label: 'Reviews' }] } : g))
+export const REVIEWS = { tag: 'Reviews', title: 'What advertisers say', cta: 'Read every review', lead: 'Written by businesses after their delivery. We leave names out.' }
+/** The average counts every review we got, also the ones that are not shown. */
+export const reviewLine = (r: { average: number; count: number }) => `${r.average} out of 5 from ${r.count} ${r.count === 1 ? 'review' : 'reviews'}`
 export const FOOTER_LINKS = [...FOOTER_GROUPS.flatMap((g) => g.links), ...OFFERS]

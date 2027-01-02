@@ -1,18 +1,19 @@
 import { Children, cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { listData, type ListOptions } from '@almash/kit/list'
 import { ListRows, ListTools } from '@almash/kit/list/tools'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 import { calendarDay, dayClock } from '@/lib/clock'
 
-/** (owner: "you can fit more than 2 buttons side by side on the top dash"): a phone shows three Today tiles a row. */
-export const TILE_GRID = 'grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-6'
-
 export const STATUS_WORD: Record<string, string> = { taken_down: 'Taken down', requested: 'Requested', quoted: 'Quoted', booked: 'Booked', artwork_ok: 'Artwork approved', printed: 'Printed', delivered: 'Delivered', cancelled: 'Cancelled',
-  skipped: 'Skipped', draft: 'Draft', sent: 'Waiting for the printer', accepted: 'Accepted', shipped: 'On its way', to_pay: 'To pay', active: 'Active', paused: 'Paused', ended: 'Ended', paid: 'Paid', void: 'Void', planned: 'Planned', printing: 'Printing', out: 'Out for delivery', done: 'Done', new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost', spam: 'Spam', missing: 'No artwork yet', received: 'Received', approved: 'Approved' }
+  skipped: 'Skipped', draft: 'Draft', sent: 'Waiting for the printer', accepted: 'Accepted', shipped: 'On its way', to_pay: 'To pay', active: 'Active', paused: 'Paused', ended: 'Ended', paid: 'Paid', void: 'Void', planned: 'Planned', printing: 'Printing', out: 'Out for delivery', done: 'Done', open: 'Open', late: 'Overdue', waiting: 'Not paid yet', closed: 'Closed', new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost', spam: 'Spam', missing: 'No artwork yet', received: 'Received', approved: 'Approved' }
 const TONE: Record<string, string> = { requested: 'bg-amber-100 text-amber-900', new: 'bg-amber-100 text-amber-900', missing: 'bg-amber-100 text-amber-900', cancelled: 'bg-neutral-200 text-neutral-700', skipped: 'bg-neutral-200 text-neutral-700', void: 'bg-neutral-200 text-neutral-700', draft: 'bg-neutral-200 text-neutral-700', to_pay: 'bg-amber-100 text-amber-900', lost: 'bg-neutral-200 text-neutral-700', spam: 'bg-neutral-200 text-neutral-700',
-  delivered: 'bg-emerald-100 text-emerald-900', done: 'bg-emerald-100 text-emerald-900', active: 'bg-emerald-100 text-emerald-900', ended: 'bg-neutral-200 text-neutral-700', won: 'bg-emerald-100 text-emerald-900', paid: 'bg-emerald-100 text-emerald-900', approved: 'bg-emerald-100 text-emerald-900', signed: 'bg-emerald-100 text-emerald-900', withdrawn: 'bg-neutral-200 text-neutral-700', expired: 'bg-amber-100 text-amber-900' }
+  delivered: 'bg-emerald-100 text-emerald-900', done: 'bg-emerald-100 text-emerald-900', active: 'bg-emerald-100 text-emerald-900', ended: 'bg-neutral-200 text-neutral-700', won: 'bg-emerald-100 text-emerald-900', paid: 'bg-emerald-100 text-emerald-900', approved: 'bg-emerald-100 text-emerald-900', waiting: 'bg-amber-100 text-amber-900', late: 'bg-amber-100 text-amber-900', closed: 'bg-neutral-200 text-neutral-700', signed: 'bg-emerald-100 text-emerald-900', withdrawn: 'bg-neutral-200 text-neutral-700', expired: 'bg-amber-100 text-amber-900' }
 export const Badge = ({ status, word }: { status: string; word?: string }) => <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONE[status] ?? 'bg-brand-light text-brand-dark'}`}>{word ?? STATUS_WORD[status] ?? status}</span>
 
-export const Title = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => (<div className="mb-6"><h1 className="font-display text-2xl font-extrabold tracking-tight text-black">{children}</h1>{sub && <p className="mt-1 text-sm text-mid">{sub}</p>}</div>)
+export const Title = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => (<div className="mb-6"><h1 className="font-display text-3xl font-extrabold tracking-tight text-black">{children}</h1>{sub && <p className="mt-1 text-sm text-mid">{sub}</p>}</div>)
+/** The way back from a record to its list. */
+export const Back = ({ href, children }: { href: string; children: ReactNode }) => (<Link href={href} className="-mt-1 mb-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-mid hover:text-black"><ArrowLeft aria-hidden className="size-4" />{children}</Link>)
 export const Panel = ({ title, children }: { title?: string; children: ReactNode }) => (<section className="rounded-xl border border-border bg-white p-5">{title && <h2 className="mb-3 font-display text-lg font-bold text-black">{title}</h2>}{children}</section>)
 export const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-xl border border-dashed border-border bg-white p-6 text-sm text-mid">{children}</p>
 // the kit clock: the same text on the server and in the browser (the reference platform's Release 46)

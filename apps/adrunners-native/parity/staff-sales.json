@@ -4,6 +4,7 @@
   "/staff/academy/[slug]": "StaffAcademySection",
   "/staff/alerts": "StaffAlerts",
   "/staff/chat": "StaffChat",
+  "/staff/inbox": "StaffInbox",
   "/staff/guide": "StaffGuide",
   "/staff/incidents": "StaffIncidents",
   "/staff/leads": "StaffLeads",

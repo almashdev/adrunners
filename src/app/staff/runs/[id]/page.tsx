@@ -10,7 +10,7 @@ import { Live } from '@/features/staff/Live'
 import { RunRoutesSlot } from '@/features/staff/RunRoutesSlot'
 import { PRINT_WORD, readyFor, runNext, type RunPrint, type RunTab } from '@/features/staff/runs-view'
 import { Tabs } from '@/features/staff/Tabs'
-import { Badge, day, Empty, FillBar, Panel, STATUS_WORD, Table, td, when } from '@/features/staff/ui'
+import { Back, Badge, day, Empty, FillBar, Panel, STATUS_WORD, Table, td, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
 interface Run { id: string; area_id: string; area: string; run_date: string; status: string; capacity: number; open_slots: number; notes: string | null; artwork_due: string; unready: string[]; next: string[]; print: RunPrint | null; ready: ReadyLine[] | null; photos: RunPhotoSet
@@ -49,7 +49,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         <p><Link href={`/staff/supplier-prices?run=${r.id}`} className={`${link} inline-flex min-h-11 items-center`}>Compare print prices for this run</Link></p>
         <Panel title="Make a print order">
           {printers.length === 0 ? <p className="text-sm text-black">Add your printer first, under <Link href="/staff/print/partners" className={link}>Print partners</Link>.</p> : (
-            <Act action="print_order_new" hidden={{ run_id: r.id }} label="Make the order" className="space-y-3">
+            <Act action="print_order_new" guide="run-print-order" hidden={{ run_id: r.id }} label="Make the order" className="space-y-3">
               <div><label className={lbl} htmlFor="supplier">Printer</label><select id="supplier" name="supplier_id" required className={sinput}>{printers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
               <p className="text-xs text-mid">The order lists each approved proof with its size and quantity. You check it before it goes to the printer.</p>
             </Act>)}
@@ -94,12 +94,12 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   return (
     <>
       <Live topics={['runs', 'bookings']} />
-      <p className="mb-2 text-sm"><Link href="/staff/runs" className={sbtn2}>All runs</Link></p>
+      <Back href="/staff/runs">All runs</Back>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div><h1 className="font-display text-2xl font-extrabold tracking-tight text-black">{r.area}, {day(r.run_date)}</h1><p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><Badge status={r.status} />{r.status === 'planned' && <span>Artwork by {day(r.artwork_due)}</span>}</p></div>
         <div className="w-full sm:w-56"><FillBar booked={booked} capacity={r.capacity} /></div>
       </div>
-      <section aria-labelledby="run-next" data-testid="run-next" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-brand-dark bg-white p-4">
+      <section aria-labelledby="run-next" data-testid="run-next" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl staff-next border p-4">
         <div className="min-w-0"><h2 id="run-next" className="font-display text-lg font-bold text-black">{next.title}</h2><p className="text-sm text-mid">{next.detail}</p></div>
         {next.to ? canRun && <Act action="run_move" hidden={{ id: r.id, to: next.to }} label={next.label!} /> : next.label && (!next.url || staff.role !== 'sales') ? <Link href={next.url ?? `/staff/runs/${r.id}?tab=${next.tab}`} scroll={!!next.url} className={`${sbtn} min-h-[44px]`}>{next.label}</Link> : null}
       </section>

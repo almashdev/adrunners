@@ -10,7 +10,7 @@ sort: 10
 
 1. On the home page, choose **Your area** and **Your industry**. You see the next run, the slots left and a price. Press **Request this slot** and the form opens with both filled in.
 2. Not sure where or when? Under **Pick a kind, we pick the run**, press a slot type or **Delivery only**. The form opens with the lowest price that still has a place, on the soonest date. You can change it.
-3. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry or a full run shows other open dates, free areas nearby and the waitlist.
+3. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry or a full run shows other open dates, available areas nearby and the waitlist.
 4. **Your piece**: choose the **Slot type**, then **Print and deliver** or **Delivery only, I have the pieces**. When we print, say whether your artwork is ready.
 5. **Who do we reply to**: fill in **Your name**, **Business name** and **Email**. The box beside the form shows your run and the estimate as you go.
 6. Press **Send slot request**. We reply within one business day, and your confirmation email has a link to follow your request.
@@ -22,10 +22,20 @@ sort: 10
 ## Wait for a full run {#waitlist}
 > blurb: First in line gets the place when it opens.
 
-1. When a run is full, or your industry is taken on it, the form says so at once and lists what is free: another date in the same area, or an area nearby. Press one to pick it.
+1. When a run is full, or your industry is taken on it, the form says so at once and lists what is available: another date in the same area, or an area nearby. Press one to pick it.
 2. To wait for that run instead, press **Join the waitlist**. We tell you your number in line.
 3. When the place opens we email you one link. Press **Take this place** before the time in the email runs out, and send the request.
 4. Do not need it any more? Press **I do not need it any more** and the next business gets it.
+
+## Hear about new run dates {#run-news}
+
+When these emails are open, **Email me new dates** stands under the dates of an area.
+
+1. Press it, pick your areas, and **New areas** if you like. Type your email address.
+2. Open the email we send you and press **Check and confirm**, then **Confirm**. Nothing else goes out before that.
+3. When new dates open you get one email with all of them, at most one a day. You read about each date once.
+
+To change your areas or stop, open the link at the foot of any of these emails. In the app it opens the same page.
 
 ## Design your hanger {#design}
 > blurb: Print-ready artwork without a designer.
@@ -57,6 +67,8 @@ sort: 10
 7. Stopped halfway? We send one link that opens where you left off.
 8. We need to know something first? Your request shows **We have a question**. Write your answer and press **Send my answer**.
 
+9. Have an AdRunners gift card? Open **Use a gift card** on the payment page and type its code. It pays all or a part. What is left stays on the card, and you pay the rest as usual.
+
 > Tip: A card that does not go through charges nothing. You get an email and a text with a link to try again.
 
 ## See what is still to pay {#owed}
@@ -70,6 +82,17 @@ sort: 10
 6. We put a payment right when it was recorded on the wrong slot or with the wrong amount. You get one email with what changed and what is left to pay.
 
 > Good to know: You pay each amount by itself. Paid in another tab already? The page says so, and nothing more is charged.
+
+## Gift cards and invoices {#gift-cards}
+> blurb: Use a gift card, see what is left on it, and find an invoice.
+
+1. A gift card pays for a slot. Type its code on the payment page of your slot. It has no last day.
+2. Gift cards and invoices with your email show in your account, with what is left and what is still to pay.
+3. When gift cards are on sale, **Gift cards** is at the foot of the website and in the app menu. Pick an amount, and send it to somebody on a day you choose or keep it. It works as soon as your money is in.
+4. An invoice opens from its email. Press **Pay**, by card or e-Transfer, and save the PDF.
+5. Did not use the card? Write to us. An unused card can be refunded the way it was paid.
+
+> Watch out: Whoever has the code can use it. Keep it like cash.
 
 ## Send your artwork {#artwork}
 > blurb: A print-ready file for your slot.
@@ -121,13 +144,20 @@ sort: 10
 6. We email you when somebody signs in from a device your account never used. Was it not you? Press **Sign out everywhere**, choose a new password and write to us.
 7. You had two accounts with us? We can join them. You get an email, and both ways to sign in open the same account.
 
+## Find something in your account {#search}
+
+1. Open **Your account** and type in **Search your account**: a number, an area or a date.
+2. Your requests, invoices, proofs and runs show under the box. Press one to open it.
+
+On the website the search button at the top finds them too. It shows only what is yours.
+
 ## Email choices, details and rewards {#choices}
 > blurb: Choose what we send you, keep your details right and use your birthday credit.
 
 1. Open **Your account** and press **Choose what we send you**, or use **Email choices** at the foot of any email from us. Tick or untick each topic by email, phone alert and text. Quotes and proofs are yours to choose. Payments, security, terms and booking confirmations always come.
 2. Pick **At once**, **One email a day** or **One email a week**, and your quiet hours for texts and phone alerts. Press **Save my choices**.
 3. For alerts on this computer or phone, press **Turn on alerts** under **Alerts in this browser** and allow them when the browser asks. Press **Turn off in this browser** to stop them. On an iPhone, add AdRunners to your Home Screen first; the card shows how.
-4. If something is missing or looks wrong (your name, your phone, your postal code), a box at the top of your account shows it. Fix it there and press **Save**. A warning can wait 30 days with **Remind me in 30 days**.
+4. If something is missing or looks wrong (your name, your phone, your postal code), a box at the top of your account shows it. Fix it there and press **Save**. A postal code shows its town under it, so you see at once if a letter is wrong. A warning can wait 30 days with **Remind me in 30 days**.
 5. When we change our terms, a box asks you to read them and press **I agree**. Your answer is kept with the date.
 6. Under **Rewards**, add the month and day of your birthday. On that day we send you a $25 credit as a code. Press **Use my credit** to start a slot request with it.
 7. Each request with a price has a **Receipt (PDF)** or **Invoice (PDF)** link. **Download my data** gives you everything we hold about your account in one file.
@@ -181,7 +211,17 @@ sort: 10
 | Booked on the run. A part is still to pay. | Your slot is on the run, and the rest is under **Still to pay** |
 | Artwork approved. | Your file is ready to print |
 
+## Talk to us {#call}
+> blurb: Pick when we call you.
+
+1. Open your request and press **Pick a time for a call**.
+2. Pick a day, then a time. Times are Toronto time. Write the number we call, or leave it empty to use the one we have.
+3. Press **Book the call**. You get an email with a calendar file, and one reminder the day before.
+4. To change or cancel, open the same page again. It is free and books nothing.
+
 ## Report a problem {#problem}
+
+On a long box you can press **Speak** and say it. Read the words before you send them.
 > blurb: Missed doors, damage or a safety concern.
 
 1. Is anyone hurt or in danger? Call 911 first.
@@ -205,7 +245,7 @@ sort: 10
 
 | What you see | What to do |
 | --- | --- |
-| "That run is full" | Pick another date or a free area nearby, or press **Join the waitlist** |
+| "That run is full" | Pick another date or an available area nearby, or press **Join the waitlist** |
 | "Your industry is taken on that run" | Pick another date or area, or press **Join the waitlist**; one business per industry goes on each run |
 | "This place is gone" | The holding time ran out. Pick another date, or join the waitlist again |
 | "That file type is not accepted" | Upload a PNG, a JPEG or a PDF |

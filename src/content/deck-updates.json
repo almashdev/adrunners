@@ -1,5 +1,87 @@
 [
   {
+    "id": "r71-supply",
+    "title": "January 2, 2027: problems, photos and the next step",
+    "date": "2027-01-02",
+    "summary": "A problem on a run is followed step by step, and distributors see their next step, what is coming and what it pays.",
+    "points": [
+      "A problem has a status and dated notes. The advertiser and the distributor each get updates in plain words.",
+      "A distributor picks up to 30 photos at once, on the website and in the app. They are sent in the background, each to the right route.",
+      "Operations and Admins see what starts and ends today and tomorrow, with the distributor of each route.",
+      "The last step of a slot can be undone or given its real day, with a reason. Nobody is told unless staff choose it. Steps about money stay as they are.",
+      "Distributors see one next step and a forecast.",
+      "Program terms for distributors are signed online. The text is a draft: nothing is sent until an Admin publishes it."
+    ]
+  },
+  {
+    "id": "r71-site-round",
+    "title": "January 2, 2027: new dates by email, and a calendar for offers",
+    "date": "2027-01-02",
+    "summary": "People can ask to hear about new run dates, Sales plan offers in one calendar, and advertisers find their own records from one box.",
+    "points": [
+      "Somebody picks areas and confirms from an email. New dates and new areas then come in one email, at most one a day, each date once. Off until an Admin switches it on.",
+      "The promo calendar shows every greeting, sale and event email with its words and the number of people. An Admin approves each sale and event before it can go out.",
+      "Published reviews have a page and a part of the home page. With none published, nothing shows. The average counts every review.",
+      "Finance and Operations read the last digits of a customer's phone number, unless the record is theirs. Showing one is written in the log.",
+      "An advertiser searches their own requests, invoices, proofs and runs from one box, on the website and in the app.",
+      "Long boxes of the request form, a problem report and a route can be spoken on the website."
+    ]
+  },
+  {
+    "id": "r71-people",
+    "title": "January 2, 2027: nobody waits, and a lead has one owner",
+    "date": "2027-01-02",
+    "summary": "New enquiries reach the right salesperson first, and the team answers many people at once without writing to anybody who opted out.",
+    "points": [
+      "A new lead goes to the salesperson who knows the advertiser, then to all of Sales, then to an Admin. One person has it at a time, and a claim with nothing done ends by itself.",
+      "On Unanswered one message answers several people. Staff see who gets what, word for word, before it goes.",
+      "An answer to an email of ours opens a To do for the person who wrote it. The app can email from an advertiser, a slot request and a lead.",
+      "A missed call from a new number becomes a lead, once. A rush of leads alerts Sales and Admins once.",
+      "Every role gets its week in numbers on Monday morning.",
+      "An Admin can mark a request as a test: it leaves every count, alert and report."
+    ]
+  },
+  {
+    "id": "r71-money",
+    "title": "January 2, 2027: one payout run, statements, expenses and the margin",
+    "date": "2027-01-02",
+    "summary": "Everybody who is owed money stands in one payout run, each distributor gets a monthly statement, and the margin of each run and month is on one page.",
+    "points": [
+      "The website shows the volume, repeat and bundle saving steps as a quote gives them, held at the highest saving in Settings. What is charged did not change.",
+      "Each distributor gets a statement for a month, drafted at night, approved by Finance or an Admin, then sent with its private page and PDF.",
+      "One payout run for distributors, referral partners and the sales share of tips. An Admin approves it. It prepares payouts and sends no money.",
+      "Expenses and subscriptions with a receipt. Each posts to the books once. One reminder a month for missing receipts.",
+      "Money in, cost and margin for each month and each run, on the website and in the app."
+    ]
+  },
+  {
+    "id": "r71-look",
+    "title": "January 2, 2027: one look for every staff page, every button pressed",
+    "date": "2027-01-02",
+    "summary": "The staff app has one clear look on phones, tablets and folding phones, and every button of the new pages was pressed and checked.",
+    "points": [
+      "Every staff page of the app opens under the dark head of Overview: name, state and the numbers that matter. Lists, one booking, one lead, runs, accounting, invoices, gift cards, outreach and...",
+      "Buttons that belong together stand in a card with a title, for example \"How did the call go?\" and \"Move the lead to\".",
+      "On a phone the back arrow of a conversation returns to the inbox list.",
+      "Amounts fit their tiles on a small phone. With larger text the tiles stand two in a row, so words stay whole.",
+      "An open folding phone fills both columns, and a card stays on its side.",
+      "An on/off button answers every press. The guard against a double press dropped a second press within half a second, also when the button already asked for the opposite. The button now waits that..."
+    ]
+  },
+  {
+    "id": "r70-supply",
+    "title": "January 2, 2027: documents, outreach and a call first",
+    "date": "2027-01-02",
+    "summary": "Distributors send their documents from their own page, and new distributors are found from one list.",
+    "points": [
+      "A distributor sends insurance, a work permit form or a signed form from the private page or the app. Operations approve it or send it back with the reason.",
+      "A document close to its end reminds the distributor, then Operations.",
+      "Outreach: one list of people, delivery companies and business partners, with the place each address is published. An Admin approves the words. Sending is off until an Admin switches it on.",
+      "Sales call a lead who left a phone number before the first email or quote. The page shows the missing step.",
+      "Change records: docs/changes/0199_call_first.md, docs/changes/0200_distributor_documents.md, docs/changes/0201_recruit_outreach.md."
+    ]
+  },
+  {
     "id": "r70-staff-tools",
     "title": "January 2, 2027: who to call first, in their own words",
     "date": "2027-01-02",
@@ -10,6 +92,76 @@
       "A To do for a waiting chat shows the last three messages.",
       "Sales read their own tips under Tips.",
       "Change record: docs/changes/2027-01-02-0194_staff_tools.md."
+    ]
+  },
+  {
+    "id": "r70-overview",
+    "title": "January 2, 2027: a clearer first screen",
+    "date": "2027-01-02",
+    "summary": "Staff open to one screen that says what waits for them. Guide me now walks each role through its daily work.",
+    "points": [
+      "Overview opens with a dark box: the day, how much needs a person, the pages used most and a tile for each list of the role. The numbers are the ones in the menu.",
+      "Late work, what to do next, the runs and the last 30 days follow in that order. Every row opens the exact place.",
+      "The app shows the same head and the same tiles to staff, and now shows what is late too.",
+      "On a phone a card in a list opens its record wherever you press it. Folds show an arrow, and links to a page or a file are buttons.",
+      "An advertiser's account and request page, and a distributor's routes and statement, use the same cards and tiles.",
+      "Ten new Guide me tours: claim a lead, plan a run, order prints, give out a route, check photos, record a payment, match an e-Transfer, prepare a payout, change a setting, and check your proof. The..."
+    ]
+  },
+  {
+    "id": "r70-invoices-gift-cards",
+    "title": "January 2, 2027: invoices to anyone and gift cards",
+    "date": "2027-01-02",
+    "summary": "Finance can bill any person or company with a page to pay it. Gift cards are ready, and wait for the owner to put them on sale.",
+    "points": [
+      "Write an invoice with lines, HST and a due day, and send it by email. It is paid by card or e-Transfer, all at once or in parts.",
+      "A sent invoice stays as it is. It can be reminded, copied or voided, and it is never deleted.",
+      "Gift cards: buy one, send it to somebody on a day you choose, and use it on a slot in full or in part.",
+      "A gift card works only when its money is in. Until it is used we owe it, and the books say so.",
+      "An unused gift card goes back only after an Admin says yes.",
+      "Gift cards are off. An Admin turns them on under Settings, Payments."
+    ]
+  },
+  {
+    "id": "r70-inbox-app",
+    "title": "January 2, 2027: the inbox in the phone app",
+    "date": "2027-01-02",
+    "summary": "The team answers every advertiser from one inbox, on the website and in the phone app.",
+    "points": [
+      "The inbox is in the phone app: the list, one conversation, the history of an advertiser, and the answer by chat, email or text.",
+      "Take it, Give back and No answer needed change the lead and the chat too, so nothing waits twice.",
+      "Two leads are one conversation only when a person merged them. The same number or email is a question, not an answer.",
+      "Mail set aside, such as sign-in codes, is for an Admin only.",
+      "The team is told when one of its own pages opens slowly.",
+      "Change record: docs/changes/0196_inbox_repairs.md."
+    ]
+  },
+  {
+    "id": "r70-booked-calls",
+    "title": "January 2, 2027: pick when we call you",
+    "date": "2027-01-02",
+    "summary": "People pick when we call them, and calls, run days and route days land in their calendar.",
+    "points": [
+      "An advertiser books a call from the request page, or from a link Sales sends on a lead. They change or cancel it on the same page.",
+      "Somebody who wants to deliver books a call with Operations the same way.",
+      "Sales and Admins set the weekly hours and the days off. One call at a time.",
+      "Calls, confirmed run days and route days reach calendars by email. A new date moves the entry, and a cancellation takes it away.",
+      "Signing out of the investor pages on a phone with no signal is finished at the next start, as for every other sign-in.",
+      "Change record: docs/changes/0197_calls_and_calendar.md."
+    ]
+  },
+  {
+    "id": "r70-addresses-and-agents",
+    "title": "January 2, 2027: addresses help, and agents keep office hours",
+    "date": "2027-01-02",
+    "summary": "Forms help with addresses, and the team's agents write at decent hours and do what their colleagues ask.",
+    "points": [
+      "A postal code says its town and province under it, on the website and in the app.",
+      "City and neighbourhood fields suggest names while you type. All of it comes from our own files: no outside service gets an address.",
+      "What one of the team asks an agent to send goes out. No reminder leaves between 20:00 and 9:00.",
+      "A repair that switched itself off is tried again after seven days.",
+      "The chat has a line of its own on the home page and About.",
+      "Email to the address the site shows always reaches the inbox."
     ]
   },
   {
@@ -75,7 +227,7 @@
     "summary": "An advertiser can pick door hangers, flyers or delivery only, and the site picks the run with the lowest price.",
     "points": [
       "The request form and the pricing page start with the kinds, each with its lowest price. A kind opens the form with the area, the date and the smallest number of doors filled in, at that same...",
-      "When the advertiser's industry is taken on that run, the next free run is picked.",
+      "When the advertiser's industry is taken on that run, the next available run is picked.",
       "The request says that the next date at the same price is fine.",
       "With no open run anywhere, every kind says so and cannot be pressed.",
       "Change record: docs/changes/0178-by-kind.md."
@@ -314,7 +466,7 @@
     "points": [
       "Good to go: the run page lists what is missing before it goes out: a proof, the prints, a route nobody accepted. A distributor sees the same card before a route.",
       "Before the run: a slot that is not signed or not paid, and a run that is not ready, open a To-do. The alert comes back in the day until it is done.",
-      "Free dates: when a run is full or an industry is taken, staff and advertisers are shown the nearest free dates.",
+      "Available dates: when a run is full or an industry is taken, staff and advertisers are shown the nearest available dates.",
       "Delivery photos: staff add photos of doors that have no route, and missing photos are asked for each morning. The advertiser sees the ones staff pick."
     ]
   },

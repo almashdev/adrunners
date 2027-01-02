@@ -23,7 +23,7 @@ const nextKind = (): Kind => { try { const i = KINDS.indexOf((window.localStorag
 /** ?game=show&kind=wheel opens that game (the tests need a known one). */
 const forcedKind = (): Kind | null => { const k = new URLSearchParams(window.location.search).get('kind'); return KINDS.find((x) => x === k) ?? null }
 const WIN = { key: 'discount', short: 'WIN', label: 'a discount' }
-const QUIET = /^\/(pay|my-request|account|sign-in|sign-up|reset-password|request|auth|unsubscribe)(\/|$)/
+const QUIET = /^\/(pay|invoice|gift-cards|my-request|account|sign-in|sign-up|reset-password|request|auth|unsubscribe)(\/|$)/
 const KEY = 'adr_game'
 const read = () => { try { return window.localStorage.getItem(KEY) } catch { return 'off' } }
 const write = (v: string) => { try { window.localStorage.setItem(KEY, v) } catch { /* private mode: shows again next visit */ } }

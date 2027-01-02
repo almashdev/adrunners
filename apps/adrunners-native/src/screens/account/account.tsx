@@ -1,3 +1,4 @@
+import { AccountSearch } from './AccountSearch';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { authChanged, go, goBack, goStart } from '../../nav';
@@ -6,9 +7,10 @@ import { api, setToken, signOut as endMember } from '../../session';
 import { turnOffAlerts } from '../../push';
 import { money, longDate } from '../../api';
 import { monthDay } from '../../dates';
-import { Badge, Button, Columns, Failed, Field, H1, H2, Note, P, success, useTheme } from '../../ui';
+import { Badge, Button, Columns, Failed, Field, H1, H2, Note, P, success, useTheme, Row } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
+import { PostalField } from '../../AddressFields';
 import { Details } from '../Details';
 import { Choices, type ChoiceSource } from '../Choices';
 import { acct, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
@@ -76,7 +78,7 @@ function Extras() {
           <Field label="Day" value={dayNo} onChangeText={(v) => setVals({ ...vals, day: v.replace(/\D/g, '').slice(0, 2) })} keyboardType="number-pad" maxLength={2} />
         </Section>) : null}
       <Section title="Business address">
-        <Field label="Business postal code" value={postal} onChangeText={(v) => setVals({ ...vals, postal: v })} autoComplete="postal-code" autoCapitalize="characters" maxLength={7} />
+        <PostalField label="Business postal code" value={postal} onChange={(v) => setVals((o) => ({ ...o, postal: v }))} />
         <Says said={said} />
         <Button title="Save" busy={busy} onPress={async () => { setBusy(true); const res = await acct.saveExtras({ postal_code: postal, birth_month: month, birth_day: dayNo }); setBusy(false); setSaid(res.ok ? { kind: 'ok', text: res.data.message } : { kind: 'bad', text: res.error }); if (res.ok) { success(); r.load(); } }} />
       </Section>
@@ -118,12 +120,15 @@ export function AccountScreen({ path }: RouteProps) {
       {!d ? (a.error ? <Failed text={a.error} onRetry={a.load} /> : <Loading />) : (<>
         <H1>{d.name ? `Hello, ${d.name.split(' ')[0]}` : 'Your account'}</H1>
         {q.saved === 'password' ? <Note kind="ok">Your new password is saved.</Note> : null}
+        <AccountSearch />
         <StillToPay rows={d.owed ?? []} onDone={a.load} />
         <H2>Your slot requests</H2>
         {d.bookings.length === 0 ? (
           <Section><P quiet>No slot requests yet. Requests sent with {d.email} appear here.</P><Button title="Send a slot request" onPress={() => go('/request')} /></Section>
         ) : <Columns>{d.bookings.map((b) => <BookingCard key={b.id} b={b} owes={!!d.owed?.some((o) => o.key === b.number && o.kind === 'balance')} maxMb={d.max_mb} reload={a.load} />)}</Columns>}
         <Columns>
+        {d.invoices?.length ? <Section title="Invoices">{d.invoices.map((i) => <Row key={i.number} title={`${i.number}: ${money(i.total_cents)}`} detail={i.status === 'open' ? `${money(i.owed_cents)} to pay${i.due_on ? `, due ${longDate(i.due_on)}` : ''}${i.late ? ', overdue' : ''}` : i.status === 'paid' ? 'Paid' : 'Taken back, nothing to pay'} onPress={() => go(`/invoice/${i.token}`)} />)}</Section> : null}
+        {d.gift_cards?.length ? <Section title="Gift cards">{d.gift_cards.map((g) => <Row key={g.number} title={`${money(g.status === 'waiting' ? g.amount_cents : g.balance_cents)}${g.code ? `, ${g.code}` : ''}`} detail={g.mine ? g.line : `From ${g.buyer_name}. ${g.balance_cents ? 'Use the code on the payment page of a slot.' : 'This card is used up.'}`} {...(g.token ? { onPress: () => go(`/gift-cards/${g.token}`) } : {})} />)}</Section> : null}
         {d.notices.length ? <Section title="Updates">{d.notices.map((n, i) => <KV key={i} k={`${n.title}${n.number ? `, ${n.number}` : ''}`} v={dayOf(n.at)} />)}</Section> : null}
         {d.reward_lines?.length ? <Section title="Repeat advertiser saving">{d.reward_lines.map((t, i) => (i ? <P key={t} quiet>{t}</P> : <P key={t}>{t}</P>))}</Section> : null}
         {d.promos.length ? <Section title="Your discounts">{d.promos.map((p) => <KV key={p.code} k={`${p.code}: ${p.label}`} v={p.ends_at ? `Use by ${dayOf(p.ends_at)}` : ''} />)}<P quiet>Add a code to a slot request, or to your quote before you pay.</P></Section> : null}

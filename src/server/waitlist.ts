@@ -29,7 +29,7 @@ export async function leaveWaitlist(token: string): Promise<{ ok: boolean; messa
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
 }
 
-/** Every minute: free places go to the next in line, one email each. Marked as sent only once the email is in the outbox. */
+/** Every minute: places that open go to the next in line, one email each. Marked as sent only once the email is in the outbox. */
 export async function waitlistTick(): Promise<{ offered: number }> {
   const due = await rpc<Offer[]>('waitlist_tick');
   if (!due.length) return { offered: 0 };

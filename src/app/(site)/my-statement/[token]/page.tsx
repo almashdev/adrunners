@@ -1,15 +1,18 @@
 import { notFound } from 'next/navigation'
 import { btn, Page } from '@/features/site/Page'
+import { qbtn } from '@/features/choices/styles'
 import { calendarDay } from '@/lib/clock'
 import { dollarsCents } from '@/lib/money'
 import { meta } from '@/lib/page-meta'
 import { distributorBankSave } from '@/server/actions/distributor'
-import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD as WORD, METHOD_WORD as METHOD, bankOnFile, distributorLead, distributorTitle, tipLine, type TipShare } from '@/features/partner/copy'
+import { MonthStatement } from '@/features/partner/MonthStatement'
+import { DocumentSend } from '@/features/partner/DocumentSend'
+import { DISTRIBUTOR_COPY, DOCUMENT_COPY, documentState, monthWords, STATEMENT_COPY, type MonthStatement as Statement, type DistributorDocs, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD as WORD, METHOD_WORD as METHOD, bankOnFile, distributorLead, distributorTitle, tipLine, type TipShare } from '@/features/partner/copy'
 import { rpc } from '@/server/db'
 
 export const metadata = meta({ title: 'Your Distributor Statement', description: 'Your AdRunners distributor statement: every confirmed drop with its doors, rate and amount, and each payment sent to you.', path: '/my-statement', noindex: true })
 
-interface Portal { bank_link: boolean; tips: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
+interface Portal { documents: DistributorDocs; statements: Statement[]; bank_link: boolean; tips: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number
   drops: Array<{ drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; status: string; run_date: string | null; area: string | null }>
   payouts: Array<{ paid_on: string; amount_cents: number; method: string; first_drop_on: string; last_drop_on: string }> }
 interface Bank { holder: string; last4: string; verified: boolean }
@@ -17,7 +20,7 @@ const input = 'mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 te
 
 // A distributor's statement (0056), opened by the link in their email only: each drop is its doors times the rate kept
 // on it, to the cent, and each payment lists the drops it covered.
-export default async function DistributorStatement({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ bank?: string; error?: string }> }) {
+export default async function DistributorStatement({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ bank?: string; error?: string; month?: string }> }) {
   const { token } = await params
   const q = await searchParams
   if (!/^[0-9a-f]{64}$/.test(token)) notFound()
@@ -28,9 +31,9 @@ export default async function DistributorStatement({ params, searchParams }: { p
   return (
     <Page tag={DISTRIBUTOR_COPY.tag} title={distributorTitle(d.name)} trail={[['Home', '/'], ['Your statement']]} path="/my-statement"
       lead={distributorLead(d.rate_per_1000_cents)}>
-      <div className="space-y-10">
-        <div className="grid gap-3 sm:grid-cols-3">{tiles.map(([l, c]) => (
-          <div key={l} className="rounded-2xl border border-border bg-cream p-5"><p className="text-sm font-semibold text-mid">{l}</p><p className="mt-1 font-display text-2xl font-extrabold text-black">{dollarsCents(c)}</p></div>))}</div>
+      <div className="portal space-y-10">
+        <div className="today-tiles today-tiles--three">{tiles.map(([l, c]) => (
+          <div key={l} className="today-tile"><p className="today-tile__label">{l}</p><p className="today-tile__value">{dollarsCents(c)}</p></div>))}</div>
         <section aria-labelledby="ms-drops"><h2 id="ms-drops" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.dropsHeading}</h2>
           {d.drops.length === 0 ? <p className="mt-2 text-mid">{DISTRIBUTOR_COPY.noDrops}</p> : (
             <div role="region" aria-labelledby="ms-drops" tabIndex={0} className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-border text-mid"><th scope="col" className="py-2 pr-4">Date</th><th scope="col" className="py-2 pr-4 max-sm:hidden">Area</th><th scope="col" className="py-2 pr-4">Doors</th><th scope="col" className="py-2 pr-4 max-sm:hidden">Rate per 1,000</th><th scope="col" className="py-2 pr-4">Amount</th><th scope="col" className="py-2">State</th></tr></thead>
@@ -41,6 +44,19 @@ export default async function DistributorStatement({ params, searchParams }: { p
           <ul className="mt-3 space-y-1 text-black" data-testid="statement-tips">{d.tips.map((t, i) => <li key={i}>{tipLine(t, calendarDay)}</li>)}</ul></section>}
         {d.payouts.length > 0 && <section aria-labelledby="ms-paid"><h2 id="ms-paid" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.paidHeading}</h2>
           <ul className="mt-3 space-y-1 text-mid">{d.payouts.map((o, i) => <li key={i}>{calendarDay(o.paid_on)}: <b className="text-black">{dollarsCents(o.amount_cents)}</b> by {METHOD[o.method] ?? o.method}, for drops from {calendarDay(o.first_drop_on)} to {calendarDay(o.last_drop_on)}</li>)}</ul></section>}
+        {d.statements.length > 0 && <section id="monthly" aria-labelledby="ms-months" className="scroll-mt-24"><h2 id="ms-months" className="font-display text-xl font-bold text-black">{STATEMENT_COPY.heading}</h2>
+          <p className="mt-2 text-mid">{STATEMENT_COPY.intro}</p>
+          <div className="mt-3 divide-y divide-border border-y border-border" data-testid="my-months">{d.statements.map((s, i) => (
+            <details key={s.month} open={q.month ? s.month.startsWith(q.month) : i === 0}><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-2 font-semibold text-black"><span>{monthWords(s.month)}</span><span>{s.closing_cents < 0 ? `-${dollarsCents(-s.closing_cents)}` : dollarsCents(s.closing_cents)}</span></summary>
+              <MonthStatement s={s} file={`/api/month-statement?t=${token}&m=${s.month}`} /></details>))}</div>
+        </section>}
+        {(d.documents.kinds.length > 0 || d.documents.docs.length > 0) && <section id="documents" aria-labelledby="ms-docs" className="scroll-mt-24"><h2 id="ms-docs" className="font-display text-xl font-bold text-black">{DOCUMENT_COPY.heading}</h2>
+          <p className="mt-2 text-mid">{DOCUMENT_COPY.intro}</p>
+          {d.documents.docs.length === 0 ? <p className="mt-2 text-mid">{DOCUMENT_COPY.none}</p> : <ul className="mt-3 divide-y divide-border border-y border-border" data-testid="my-documents">{d.documents.docs.map((x) => (
+            <li key={x.id} className="flex flex-wrap items-center justify-between gap-x-4 py-2"><span className="min-w-0"><b className="text-black">{x.kind}</b><span className={`block text-sm ${x.status === 'returned' || x.ended ? 'font-semibold text-red-700' : 'text-mid'}`}>{documentState(x, calendarDay)}</span></span>
+              <a href={`/my-statement/${token}/document/${x.id}`} aria-label={`Open the file of ${x.kind}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-4">Open the file</a></li>))}</ul>}
+          {d.documents.kinds.length > 0 && <DocumentSend token={token} kinds={d.documents.kinds} button={btn} />}
+        </section>}
         <section id="bank" aria-labelledby="ms-bank"><h2 id="ms-bank" className="font-display text-xl font-bold text-black">{DISTRIBUTOR_COPY.bankHeading}</h2>
           <p className="mt-2 text-mid">{DISTRIBUTOR_COPY.bankIntro}</p>
           {bank && <p className="mt-2 text-black" data-testid="bank-on-file">{bankOnFile(bank)}</p>}
@@ -56,7 +72,7 @@ export default async function DistributorStatement({ params, searchParams }: { p
             <div className="sm:col-span-2"><button type="submit" className={btn}>{bank ? 'Replace the bank account' : 'Save the bank account'}</button></div>
           </form>}
         </section>
-        <p><a href={`/my-routes/${token}`} className="inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-4">Open your routes</a></p>
+        <p><a href={`/my-routes/${token}`} className={qbtn}>Open your routes</a></p>
         <p className="text-sm text-mid">{DISTRIBUTOR_COPY.mismatch}</p>
       </div>
     </Page>

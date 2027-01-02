@@ -1,3 +1,4 @@
+import { VoiceEnhancer } from '@almash/kit/dictation/enhancer'
 import { RowAsked } from '@almash/kit/list/tools'
 import '@almash/kit/list/list.css'
 import { notFound } from 'next/navigation'
@@ -19,18 +20,21 @@ export default async function MyRoutesPage({ params }: { params: Promise<{ token
   if (!d) notFound()
   const publicKey = webPushKeys()?.publicKey
   return (
-    <main className="min-h-dvh bg-cream pb-[env(safe-area-inset-bottom)]">
+    <main className="portal min-h-dvh bg-cream pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-xl px-4 pb-16 pt-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.svg" alt="AdRunners" className="h-8 w-auto" />
-        <p className="mt-6 text-sm font-semibold text-mid">{PORTAL.tag}</p>
-        <h1 className="font-display text-2xl font-extrabold text-black">Hi {d.name.split(' ')[0]}</h1>
-        <p className="mb-6"><StatementLink token={token} /></p>
+        <header className="today-hero mt-5">
+          <p className="today-hero__eyebrow">{PORTAL.tag}</p>
+          <h1 className="today-hero__title">Hi {d.name.split(' ')[0]}</h1>
+          <div className="today-hero__actions"><StatementLink token={token} /></div>
+        </header>
         {publicKey && <AlertsStopped as="distributor" link={token} publicKey={publicKey} />}
         <RowAsked />
         <RoutePortal token={token} first={d} />
         {publicKey && <BrowserAlerts as="distributor" link={token} publicKey={publicKey} />}
       </div>
+      <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
     </main>
   )
 }

@@ -14,6 +14,12 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | --- | --- | --- | --- | --- |
 | `advertiser_request_received` | advertiser | transactional | A slot request or an estimate is sent from the site | yes |
 | `advertiser_enquiry_received` | advertiser | transactional | The contact form is sent | yes |
+| `call_link` | lead | transactional | Sales or Operations send a lead the link to pick a time for a call (0197) | yes (db/migrations/0197_calls_and_calendar.sql) |
+| `call_booked` | lead | transactional | A call is booked or moved from a private link, with the calendar file (0197) | yes (db/migrations/0197_calls_and_calendar.sql) |
+| `call_reminder` | lead | transactional | A day before a booked call, once; none when it was booked less than a day before (0197, tick job call_reminders) | yes (db/migrations/0197_calls_and_calendar.sql) |
+| `call_cancelled` | lead | transactional | A booked call is cancelled by them or by staff; it leaves the calendar (0197) | yes (db/migrations/0197_calls_and_calendar.sql) |
+| `staff_call_booked` | staff | staff | A call is booked or moved: the owner of the lead, or the team address, with the calendar file (0197) | yes (db/migrations/0197_calls_and_calendar.sql) |
+| `staff_call_cancelled` | staff | staff | A booked call is cancelled: the same person; it leaves the calendar (0197) | yes (db/migrations/0197_calls_and_calendar.sql) |
 | `advertiser_chat_reply` | advertiser | transactional | Staff answer a live chat after the visitor left the page and left an email (once per ten minutes, src/server/chat.ts) | yes |
 | `advertiser_answer` | advertiser | transactional | An agent of the team answers a slot request or an enquiry, at most one a day for each (0084, src/server/agents.ts) | yes |
 | `advertiser_continue_request` | advertiser | transactional | A slot request form is left unfinished for 30 minutes after the email was typed (0050, src/server/request-draft.ts, tick job request_drafts) | yes |
@@ -43,6 +49,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_run_soon` | advertiser | transactional | A set number of days before the run of a booked slot (daily job, once per run date) (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_change_proposed` | advertiser | transactional | Staff propose another run date for a booked slot, with one reminder before it ends (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_problem_received` | advertiser | transactional | An advertiser reports a problem on a booked slot; says what to do now (0189) | yes (db/migrations/0189_gaps_jan1.sql) |
+| `advertiser_step_corrected` | advertiser | transactional | Operations or an Admin undo the last step of a booking or give it its real day, and choose to tell the advertiser (0220) | yes (db/migrations/0220_step_fix.sql) |
+| `advertiser_problem_update` | advertiser | transactional | Operations or an Admin write an update for the advertiser on an open problem (0217) | yes (db/migrations/0217_incident_steps.sql) |
 | `advertiser_problem_settled` | advertiser | transactional | That problem is settled, with the answer the advertiser reads (0189) | yes (db/migrations/0189_gaps_jan1.sql) |
 | `advertiser_change_proposal_expired` | advertiser | transactional | A new run date that staff proposed passed its day without an answer (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
@@ -64,6 +72,16 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_etransfer_not_found` | advertiser | transactional | Finance did not find an e-Transfer, or says it did not work, with the reason and what is still owed (0108, 0184, `app.etransfer_act`; urgent: also a text) | yes |
 | `advertiser_payment_corrected` | advertiser | transactional | Finance puts right a payment recorded by hand or from a bank email: taken back, another amount, or moved (0184, `app.payment_fix`) | yes (db/migrations/0184_etransfer_match.sql) |
 | `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0098, `app.tip_sync`): a thank-you that is also the receipt | yes |
+| `payer_invoice` | payer | transactional | Finance sends an invoice (0198) | yes |
+| `payer_invoice_reminder` | payer | transactional | Finance sends a reminder about an open invoice (0198) | yes |
+| `payer_invoice_void` | payer | transactional | Finance voids an invoice that was sent (0198) | yes |
+| `payer_payment_received` | payer | transactional | Money comes in for an invoice, or a part of the money for a gift card (0198) | yes |
+| `payer_refund` | payer | transactional | Money goes back on an invoice or a gift card (0198) | yes |
+| `payer_payment_corrected` | payer | transactional | A payment that was recorded by mistake is taken back from an invoice or a gift card (0198) | yes |
+| `payer_etransfer_not_found` | payer | transactional | Finance looked for an e-Transfer for an invoice or a gift card and it is not there (0198) | yes |
+| `gift_bought` | payer | transactional | The money for a gift card is in (0198) | yes |
+| `gift_delivered` | gift | transactional | A paid gift card goes to the person it is for, at once or on the chosen day (0198) | yes |
+| `gift_used` | gift | transactional | A gift card pays for a slot, or for a part of one (0198) | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash), or a payment on a booked slot whose price changed | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid, or a booked slot with a balance after a change, passes its pay-by date (daily job, once a week; urgent: also a text) | yes |
 | `advertiser_price_changed` | advertiser | transactional | Staff change the price of a booked slot: once for each change, with what is left to pay or what comes back (REQ-112) | yes |
@@ -77,6 +95,9 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_game_code` | advertiser | transactional | A visitor wins a code in the discount game on the site | yes |
 | `advertiser_game_code_reminder` | advertiser | transactional | A code won in the game ends in 3 days and is not used (daily job, once, when the player asked for reminders) | yes |
 | `advertiser_promo_last_day` | advertiser | transactional | A code won in the game ends within a day and is not used (daily job, once) | yes |
+| `advertiser_run_news_confirm` | advertiser | transactional | Somebody asks on the site or in the app to hear about new run dates; nothing else goes out before they confirm (0214, src/server/run-news.ts) | yes |
+| `advertiser_run_news` | advertiser | marketing | New run dates or new areas open that a person asked for and confirmed: one email for all of them, at most one a day, each run once (0214, tick job run_news) | yes |
+| `advertiser_promo_event` | advertiser | marketing | The day of a sale or an event that an Admin approved, once each, to advertisers who agreed to tips and offers (0215, src/server/greetings.ts, tick job greetings) | yes |
 | `account_deleted` | account | transactional | An advertiser deletes their own account | yes |
 | `staff_quote_paid` | staff | staff | An advertiser pays a quote or what was left on a booked slot | yes |
 | `staff_payment_failed` | staff | staff | A card payment for a quote does not go through | yes |
@@ -86,6 +107,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_change_request_received` | staff | staff | An advertiser asks to move a slot, add an extra run or change something | yes |
 | `staff_cancellation_received` | staff | staff | An advertiser asks to cancel a paid slot | yes |
 | `staff_digest_morning` | staff | staff | Every morning at 7:40 for each staff member with something waiting for their role (setting digests_on) | yes |
+| `staff_digest_weekly` | staff | staff | Monday at 7:30 for each staff member: last week for their role (setting digests_on) | yes |
 | `staff_digest_eod_admin` | staff | staff | Weekdays at 5:40 PM for Admins (setting digests_on) | yes |
 | `staff_request_waiting` | staff | staff | A slot request has no reply after the set time (minute tick) | yes |
 | `staff_ledger_statement` | staff | staff | The 1st of the month, for Finance (the ledger sweep on the minute tick) | yes |
@@ -103,13 +125,19 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `partner_link` | partner | transactional | An Admin sends a referral partner a new private page link (0055) | yes |
 | `partner_payout_sent` | partner | transactional | An Admin records a referral payout as sent (0055) | yes |
 | `distributor_statement_link` | distributor | transactional | An Admin sends a distributor the link to their statement (0056) | yes |
+| `distributor_statement_ready` | distributor | transactional | Finance or an Admin approve the monthly statement of a distributor (0209) | yes (db/migrations/0209_distributor_statements.sql) |
 | `distributor_payout_sent` | distributor | transactional | An Admin records a distributor payout as sent (0056) | yes |
 | `distributor_route_offered` | distributor | transactional | Operations offer a distributor a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_changed` | distributor | transactional | Operations change, cancel or take back a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_tomorrow` | distributor | transactional | The day before a route starts (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_back` | distributor | transactional | Operations send a finished route back with the reason (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
+| `distributor_problem_update` | distributor | transactional | Operations or an Admin write to the distributor a problem concerns (0217) | yes (db/migrations/0217_incident_steps.sql, with a phone alert) |
 | `distributor_route_problem` | distributor | transactional | A problem is reported on a run they worked on in the last 30 days; once a day for a route, without the words or the name of the advertiser (0189) | yes (db/migrations/0189_gaps_jan1.sql, with a phone alert) |
 | `distributor_step` | distributor | transactional | A step of a new distributor waits for them: after 1, 3 and 6 days, or when staff press Remind them of this step (0150) | yes (db/migrations/0150_suppliers.sql) |
+| `distributor_document_approved` | distributor | transactional | Operations or an Admin approve a document (0200) | yes (db/migrations/0200_distributor_documents.sql, with a phone alert) |
+| `distributor_document_returned` | distributor | transactional | Operations or an Admin send a document back with the reason (0200) | yes (db/migrations/0200_distributor_documents.sql, with a phone alert) |
+| `distributor_document_ending` | distributor | transactional | A document is close to its end date, once for each document (0200, tick job distributor_documents) | yes (db/migrations/0200_distributor_documents.sql, with a phone alert) |
+| `recruit_outreach` | possible distributor or referral partner | marketing | A message an Admin approved, then one reminder at most; off until `recruit_mail_on` (0201, src/server/recruit.ts, tick job recruit) | yes |
 | `distributor_data_check` | distributor | transactional | Staff send a distributor the details to fix on their record (data checks, once a day at most) | yes (db/migrations/0072_data_checks.sql) |
 | `distributor_application_received` | distributor | transactional | Somebody writes on the contact form that they want to deliver for us (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `distributor_declined` | distributor | transactional | Operations say no to somebody who wants to deliver for us (0176) | yes (db/migrations/0176_emails_and_leads.sql) |

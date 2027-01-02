@@ -103,7 +103,7 @@ A run only has so many slots, and capacity is set per run and per slot type. Tha
 
 ## What to ask before you book
 
-- Check that your industry is still free on the run you want.
+- Check that your industry is still available on the run you want.
 - Pick the area where your best customers live.
 - Decide whether one run is enough to see a result.
 
@@ -121,13 +121,13 @@ Most advertisers spend a long time on the design of a hanger and almost no time 
 
 ## Think in the customer's calendar
 
-Ask what the person at the door is about to need. A homeowner in late April is thinking about windows and the garden, not about the furnace. A few months later, it's the reverse. Aim for the moment the problem becomes visible, not the moment you've got free time to print.
+Ask what the person at the door is about to need. A homeowner in late April is thinking about windows and the garden, not about the furnace. A few months later, it's the reverse. Aim for the moment the problem becomes visible, not the moment you've got a moment to print.
 
 Take gutter cleaning. The usual advice is to do it at least twice a year, in late spring and late fall, because clogged gutters can cause leaks, basement flooding and foundation problems. If you're a company that sells it, that tells you when to be on doorsteps: a few weeks before each of those windows. [CleanGuys](https://cleanguys.ca/) is one example of a Toronto-area crew that books gutters, windows and pressure washing as single jobs, and a business like that has an obvious calendar to plan around.
 
 ## Runs are monthly, so plan ahead
 
-By default there's one run per area per month, and the number of slots is limited. That means the month you want may not be the month that's free. Look a couple of months ahead, so that the run you want is still open when you need it.
+By default there's one run per area per month, and the number of slots is limited. That means the month you want may not be the month that's available. Look a couple of months ahead, so that the run you want is still open when you need it.
 
 ## Repeat beats one-off
 
@@ -140,7 +140,7 @@ Rental businesses have their own seasons. A host who manages a few properties an
 ## A small checklist
 
 - Write down the two months your customers are most likely to need you.
-- Check whether your industry is free on a run in the month before.
+- Check whether your industry is available on a run in the month before.
 - Plan the offer to expire, so there's a reason to call this week.
 
 Time it well and a modest hanger can outwork a beautiful one that arrives a month late.

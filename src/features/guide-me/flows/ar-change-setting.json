@@ -1,0 +1,5 @@
+{ "id": "ar-change-setting", "title": "Change a setting", "summary": "Change a price, a limit or a text the site uses.", "who": ["admin"], "start": "/staff/settings",
+  "steps": [
+    { "id": "open", "target": "settings-section", "text": "Press a group, for example Payments or Email.", "on": "/staff/settings", "done": {"clicked": "settings-section"} },
+    { "id": "save", "target": "setting-save", "text": "Change the value and press Save beside it. It works at once, and the audit log keeps who changed it.", "on": "/staff/settings", "done": {"clicked": "setting-save"} }
+  ] }

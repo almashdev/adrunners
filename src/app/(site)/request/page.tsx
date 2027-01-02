@@ -1,3 +1,4 @@
+import { VoiceEnhancer } from '@almash/kit/dictation/enhancer'
 import { stop } from '@almash/kit/time';
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
@@ -41,6 +42,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
         {start.hold && <p role="status" className="mb-6 rounded-xl bg-brand-light p-4 text-base font-semibold text-black" data-testid="held">This place is held for you until {stop(dayClock(start.hold.until))}</p>}
         {kinds && <div className="mb-8"><KindTiles kinds={requestKinds(site)} title={KINDS_TITLE} lead={KINDS_LEAD} words={KINDS_WORDS} /></div>}
         <RequestForm key={pick ? q.pick : ''} picked={pick ? q.pick : ''} initial={start.initial} hold={start.hold} initialArea={pick?.area.slug ?? q.area ?? start.area} initialRun={pick?.run.id ?? q.run ?? start.run} initialPromo={/^[A-Za-z0-9-]{3,24}$/.test(q.promo ?? '') ? q.promo : ''} initialReferral={ref} initialIndustry={q.industry ?? ''} initialQty={pick ? rateCard(site).qty_min : Number(q.qty) || 0} initialSlot={pick?.slot ?? q.slot ?? ''} initialNeed={pick?.need ?? (q.need === 'delivery' ? 'delivery' : 'both')} />
+      <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
       </SiteProvider>
     </Page>
   )

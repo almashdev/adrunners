@@ -1,4 +1,5 @@
 'use client'
+import { phoneHidden } from './phone-hidden'
 import { CallButton } from './CallButton'
 
 import Link from 'next/link'
@@ -83,7 +84,7 @@ export function TextButton({ phone, canSend, call }: { phone: string; canSend: b
   return (
     <span className="inline-flex flex-wrap gap-2">
       {call && <CallButton kind={call.kind} id={call.id} className={sbtn2} />}
-      {canSend && <Link href={`/staff/phone?to=${encodeURIComponent(phone)}`} className={sbtn2}>Text</Link>}
+      {canSend && !phoneHidden(phone) && <Link href={`/staff/phone?to=${encodeURIComponent(phone)}`} className={sbtn2}>Text</Link>}
     </span>
   )
 }

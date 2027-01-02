@@ -2,6 +2,7 @@ import { cookieName } from '@almash/kit/sso';
 import { SLUG } from '@/lib/env';
 import { ACCOUNT_COOKIE, accountFrom } from '@/server/account';
 import { rpc } from '@/server/db';
+import { invoiceFile } from '@/server/invoice';
 import { receiptPdf } from '@/server/pdf';
 
 export const dynamic = 'force-dynamic';
@@ -9,8 +10,11 @@ const cookie = (req: Request, name: string) => (req.headers.get('cookie') ?? '')
 const none = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 
 // A receipt (paid) or an invoice (money still owed) as PDF, for the signed-in advertiser (?n=AR-10001) or by the long link of the request (?t=...).
+// ?i=... is an invoice to anyone (0198), by the long link of its page.
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  const i = url.searchParams.get('i');
+  if (i !== null) return (await invoiceFile(i)) ?? none();
   const n = url.searchParams.get('n') ?? '', t = url.searchParams.get('t') ?? '';
   const authId = await accountFrom(cookie(req, ACCOUNT_COOKIE));
   const okToken = /^[0-9a-f]{40,80}$/.test(t);

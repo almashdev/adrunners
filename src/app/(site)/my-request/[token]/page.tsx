@@ -1,6 +1,8 @@
+import { VoiceEnhancer } from '@almash/kit/dictation/enhancer'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
+import { callTime } from '@/lib/clock'
 import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
 import { AskFreshQuote, ChangeForm, OfferAnswer, PayQuote, ProblemForm, PromoForm, ProofAnswer, QuestionAnswer } from '@/features/pay/QuoteActions'
@@ -31,7 +33,7 @@ interface Mine { id: string; number: string; status: string; created_at: string;
   money: string | null; owed: Owed[]; quote_problem: string | null; credit_cents: number; price_changes: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>
   campaign: { number: string; slots: Array<{ number: string; status: string; money?: string | null; area: string | null; run_date: string | null; token: string }> } | null
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
-  can_report: boolean; problems: Problem[]; info_ask: string | null; offer: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null
+  call_at: string | null; can_call: boolean; can_report: boolean; problems: Problem[]; info_ask: string | null; offer: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
 const CHANGE: Record<string, string> = { waiting: 'With our team', approved: 'Done', declined: 'Not possible' }
 const cap = (w: string | null) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Card')
@@ -42,7 +44,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Your Slot Request', description: 'The status of your AdRunners slot request: the area, the run date, your quote, your payment, your proof and what happens next.', path: '/my-request', noindex: true })
 
 // Opened by the long token in each email. The token is the key: it shows this one request and nothing else.
-export default async function MyRequestPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ sent?: string; paid?: string }> }) {
+export default async function MyRequestPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ sent?: string; paid?: string; gift?: string }> }) {
   const [{ token }, q, site] = await Promise.all([params, searchParams, siteData()])
   const [r, agreement] = /^[0-9a-f]{64}$/.test(token) ? await Promise.all([rpc<Mine | null>('my_request', { p_token: token }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' })]) : [null, null]
   if (!r) notFound()
@@ -65,7 +67,9 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   return (
     <Page tag="Your request" title={q.sent ? 'Your request is in' : `Request ${r.number}`} trail={[['Home', '/'], ['Your request']]} path="/my-request"
       lead={q.sent ? `Thanks. ${setting(site, 'reply_promise')} We also sent this page to your email.` : undefined}>
+      <div className="portal">
       {q.paid && r.owed.length === 0 && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">This is paid already. Nothing more was charged.</p>}
+      {/^[0-9]{1,8}$/.test(q.gift ?? '') && <p role="status" data-testid="gift-used" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">Your gift card paid {dollarsCents(Number(q.gift))}.{r.owed.length === 0 ? ' Nothing is left to pay.' : ''}</p>}
       {balance && <div id="pay" className="scroll-mt-28"><StillToPay owed={[balance]} site={site} /></div>}
       <RequestSteps status={r.status} proof={r.proof_status} own={r.own_prints} money={r.money} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -148,13 +152,18 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
             </section>)}
           {(r.can_report || r.problems.length > 0) && (
             <section id="problem" className={`${card} scroll-mt-28`} aria-labelledby="problem-h" data-guide="advertiser-problem">
-              <h2 id="problem-h" className={`${h2} text-xl`}>Report a problem</h2>
+              <h2 id="problem-h" className={`${h2} text-xl`}>{r.can_report ? 'Report a problem' : 'Problems'}</h2>
               {r.problems.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="problems">{r.problems.map((x) => <li key={x.id} className="py-2">
-                <p className="flex justify-between gap-4"><span className="text-black">{x.what}, {day(x.created_at)}</span><span className="shrink-0 font-semibold text-brand-dark">{x.status === 'resolved' ? 'Answered' : 'With our team'}</span></p>
-                <p className="mt-1 whitespace-pre-wrap text-mid">{x.body}</p>
+                <p className="flex justify-between gap-4"><span className="text-black">{x.what}, {day(x.created_at)}</span><span className="shrink-0 font-semibold text-brand-dark">{x.state}</span></p>
+                {x.body && <p className="mt-1 whitespace-pre-wrap text-mid">{x.body}</p>}
+                {x.updates?.map((u) => <p key={u.at} className="mt-1 whitespace-pre-wrap text-black"><b>{day(u.at)}:</b> {u.text}</p>)}
                 {x.answer && <p className="mt-1 whitespace-pre-wrap text-black"><b>Our answer:</b> {x.answer}</p>}</li>)}</ul>}
               {r.can_report && <ProblemForm token={token} />}
             </section>)}
+          {(r.call_at || r.can_call) && (
+            <section className={card} aria-labelledby="call-h" data-testid="request-call"><h2 id="call-h" className={`${h2} text-xl`}>{r.call_at ? 'We call you' : 'Talk to us'}</h2>
+              <p className="mt-2 text-sm text-black">{r.call_at ? `${callTime(r.call_at)}, Toronto time.` : 'Pick a day and a time, and we call you about this request.'}</p>
+              <Link href={`/call/${token}`} prefetch={false} className={`${btn} mt-4`}>{r.call_at ? 'Change or cancel the call' : 'Pick a time for a call'}</Link></section>)}
           {r.notices.length > 0 && (
             <section className={card} aria-labelledby="updates-h">
               <h2 id="updates-h" className={`${h2} text-xl`}>Updates</h2>
@@ -170,6 +179,8 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
       <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} {r.own_prints ? 'See' : 'Upload artwork and see'} every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={writeTo(setting(site, 'support_email')).href}>{writeTo(setting(site, 'support_email')).text}</a>.</p>
       {walletReady() && ['booked', 'artwork_ok', 'printed', 'delivered'].includes(r.status) && <a href={`/my-request/${token}/wallet`} className={`${btn} mt-6 mr-3`} data-testid="wallet-add">Add to Apple Wallet</a>}
       <Link href="/" className={`${btn} mt-6`}>Back to the AdRunners home page</Link>
+      </div>
+      <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
     </Page>
   )
 }

@@ -1,10 +1,10 @@
-import { dueWords, groups, moneyTiles, MY_WORD, payLine, PORTAL, PROBLEM, routeLine, routeReady, RULES, RULES_DONE, type MyRoutes } from '../routes/model.ts';
+import { dueWords, FORECAST, forecastWords, groups, moneyTiles, MY_WORD, myNext, payLine, PORTAL, PROBLEM, routeLine, routeReady, RULES, RULES_DONE, type MyRoutes } from '../routes/model.ts';
 import { fileSize, longDate, shownKinds, versionLine, type FeedItem, type InvestorMe, type Library } from '@almash/kit/investor';
 import { calendarDay } from '@/lib/clock';
 import { dollarsCents } from '@/lib/money';
 import { ADDRESS_SOON, bareAddress } from '@/lib/site-types';
 import { lineSpec, PRINT_COPY, printPrice, printStatus, printStep, type PrintJob } from '@/features/print/copy';
-import { DISTRIBUTOR_COPY, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD, METHOD_WORD, REFERRAL_COPY, REFERRAL_TILES, REFERRAL_WORD, bankOnFile, distributorLead, distributorTitle, referralLead, tipLine, type TipShare } from '@/features/partner/copy';
+import { STATEMENT_COPY, statementView, type MonthStatement, DISTRIBUTOR_COPY, DOCUMENT_COPY, documentState, type DistributorDocs, DISTRIBUTOR_TILES, DISTRIBUTOR_WORD, METHOD_WORD, REFERRAL_COPY, REFERRAL_TILES, REFERRAL_WORD, bankOnFile, distributorLead, distributorTitle, referralLead, tipLine, type TipShare } from '@/features/partner/copy';
 
 // What the native partner screens draw, built from the same data and words as the website pages (investor portal, /my-partner, /my-statement).
 // Display-ready strings: the phone formats nothing.
@@ -41,7 +41,7 @@ export function referralView(d: ReferralData, own: string | null) {
     paidHeading: REFERRAL_COPY.paidHeading, payouts: d.payouts.map((o) => `${calendarDay(o.paid_on)}: ${dollarsCents(o.amount_cents)} by ${METHOD_WORD[o.method] ?? o.method}`) };
 }
 
-export interface DistributorData { bank_link?: boolean; tips?: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number;
+export interface DistributorData { statements?: MonthStatement[]; documents?: DistributorDocs; bank_link?: boolean; tips?: TipShare[]; name: string; rate_per_1000_cents: number; waiting_cents: number; owed_cents: number; paid_cents: number;
   drops: Array<{ drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; status: string; run_date: string | null; area: string | null }>;
   payouts: Array<{ paid_on: string; amount_cents: number; method: string; first_drop_on: string; last_drop_on: string }> }
 export interface BankData { holder: string; last4: string; verified: boolean }
@@ -51,9 +51,12 @@ export function distributorView(d: DistributorData, bank: BankData | null) {
     tiles: [[DISTRIBUTOR_TILES[0], d.waiting_cents], [DISTRIBUTOR_TILES[1], d.owed_cents], [DISTRIBUTOR_TILES[2], d.paid_cents]].map(([label, c]) => ({ label: label as string, value: dollarsCents(c as number) })),
     dropsHeading: C.dropsHeading, noDrops: C.noDrops, head: C.head,
     drops: d.drops.map((r) => ({ date: calendarDay(r.drop_on), area: r.area ?? '', doors: r.doors.toLocaleString('en-CA'), rate: dollarsCents(r.rate_per_1000_cents), amount: dollarsCents(r.amount_cents), state: DISTRIBUTOR_WORD[r.status] ?? r.status })),
+    monthly: { ...STATEMENT_COPY, months: (d.statements ?? []).map((s) => statementView(s, calendarDay)) },
     tipsHeading: C.tipsHeading, tipsIntro: C.tipsIntro, tips: (d.tips ?? []).map((t) => tipLine(t, calendarDay)),
     paidHeading: C.paidHeading, payouts: d.payouts.map((o) => `${calendarDay(o.paid_on)}: ${dollarsCents(o.amount_cents)} by ${METHOD_WORD[o.method] ?? o.method}, for drops from ${calendarDay(o.first_drop_on)} to ${calendarDay(o.last_drop_on)}`),
-    bankHeading: C.bankHeading, bankIntro: C.bankIntro, bankHelp: C.bankHelp, bankAsk: d.bank_link ? null : C.bankAsk, bankSaved: C.bankSaved, bankOnFile: bank ? bankOnFile(bank) : null, mismatch: C.mismatch };
+    bankHeading: C.bankHeading, bankIntro: C.bankIntro, bankHelp: C.bankHelp, bankAsk: d.bank_link ? null : C.bankAsk, bankSaved: C.bankSaved, bankOnFile: bank ? bankOnFile(bank) : null, mismatch: C.mismatch,
+    documents: d.documents ? { words: DOCUMENT_COPY, kinds: d.documents.kinds.map((k) => ({ id: k.id, name: k.name, hint: k.hint, needs_end: k.needs_end })),
+      docs: d.documents.docs.map((x) => ({ id: x.id, title: x.kind, state: documentState(x, calendarDay), again: x.status === 'returned' || x.ended, pdf: x.pdf })) } : null };
 }
 /** The printer's page (/print-job/[token]): the same words, files and one next step as the site. */
 export function printView(j: PrintJob) {
@@ -72,7 +75,7 @@ export type ReferralView = ReturnType<typeof referralView>;
 export type DistributorView = ReturnType<typeof distributorView>;
 
 /** The distributor's routes for the native screen: the data the website's page reads, with the same words beside it. */
-export const routesView = (d: MyRoutes) => ({ ...d, tiles: moneyTiles(d.money),
+export const routesView = (d: MyRoutes) => ({ ...d, tiles: moneyTiles(d.money), next: myNext(d), coming: forecastWords(d.forecast),
   groups: groups(d).map((g) => ({ key: g.key, title: g.title, ids: g.routes.map((r) => r.id) })),
   lines: Object.fromEntries(d.routes.map((r) => [r.id, { sub: `${routeLine(r)} ${dueWords(r.due_from, r.due_to)}`, state: MY_WORD[r.status] ?? r.status, pay: payLine(r.doors_planned, d.rate_per_1000_cents), ...(r.status === 'accepted' ? { ready: routeReady(r, d.today) } : {}) }])),
-  words: { ...PORTAL, rules: RULES, rules_done: RULES_DONE, problems: PROBLEM } });
+  words: { ...PORTAL, forecast: FORECAST, rules: RULES, rules_done: RULES_DONE, problems: PROBLEM } });

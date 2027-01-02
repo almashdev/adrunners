@@ -26,7 +26,8 @@ const code = await new Promise<number>((resolve) => {
   p.on('exit', (c) => resolve(c ?? 1));
 });
 // No SEO page runs off the side of the screen (REQ-081, kit 0.14.0): same stack, must print 0 problems
-const LIVE = process.env.E2E_LIVE === '1'; // the page sweeps below ran in the full run
+// the page sweeps below look at both widths themselves: once, with the phone run (or with a run of both)
+const LIVE = process.env.E2E_LIVE === '1' || process.argv.includes('--project=desktop-1440');
 const overflow = code === 0 && !LIVE ? await new Promise<number>((resolve) => {
   const p = spawn('node', ['node_modules/@almash/kit/bin/seo-overflow.mjs', '--scope', '.vz-faq', '--max-files', '6', '--max-pages', '60'], { stdio: 'inherit', env: { ...process.env, BASE_URL: S.BASE } });
   p.on('exit', (c) => resolve(c ?? 1));

@@ -2,12 +2,12 @@ import { brandPanel, bullets, card, cards, cta, custom, h2, h3, hero, links, p, 
 import { MENU } from '@/features/site/menu';
 import {
   AREAS_HEADER, AREAS_MORE, AREAS_NOTE, CALC_HEADER, COMPARE, CONTACT_COPY, EXCLUSIVITY, FINAL_CTA, FOOTER_GROUPS, FOOTER_LINKS, HERO_BADGE, HERO_CTA_PRIMARY, HERO_CTA_SECOND,
-  HERO_LEAD, HERO_STATS, HERO_TITLE, HOME_FAQ, HOW_HEADER, HOW_STEPS, MORE_WAYS, OFFERS, PROOF, PROOF_HEADER, QUICK, quickLine, SIZES, STREET_TAG, VALUE_ITEMS, WEB_SUPPORT, WHY_FEATURES, WHY_HEADER,
+  HERO_LEAD, HERO_STATS, HERO_TITLE, HOME_FAQ, REVIEWS, reviewLine, HOW_HEADER, HOW_STEPS, MORE_WAYS, OFFERS, PROOF, PROOF_HEADER, QUICK, quickLine, SIZES, STREET_TAG, VALUE_ITEMS, WEB_SUPPORT, WHY_FEATURES, WHY_HEADER,
 } from '@/features/site/home-copy';
 import { cancellationDoc, privacyDoc, termsDoc, type LegalDoc, type Para } from '@/features/site/legal-copy';
 import {
   ABOUT, BUNDLES, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bundleRepeat, bpText, CAREERS, DELIVER, deliverFaq, centsText, CONTACT_PAGE, FAQ_PAGE, HOW_PAGE, PARTNERS, partnerFaq, partnerLead,
-  partnerSteps, pctText, PRICING,
+  partnerSteps, pctText, PRICING, shareText, bundleNote,
 } from '@/features/site/pages-copy';
 import { kindBlock } from '@almash/kit/by-category';
 import { KINDS_TITLE, KINDS_WORDS, requestKinds } from '@/features/request/pick';
@@ -21,6 +21,8 @@ import { FAQ } from '@/lib/faq';
 import { dollarsCents } from '@/lib/money';
 import { calcDistPrice, calcPrintPrice, perThousand, rateCard } from '@/lib/pricing';
 import { phoneDigits, setting, type SiteData } from '@/lib/site-types';
+import { publicReviews } from '@/server/reviews';
+import { reviewFrom, type PublicReviews } from '@/features/site/review-words';
 import { livePages, type LivePage } from '@/server/staff-pages';
 import { guideBlocks } from './guide-html';
 import { registerPage } from './registry';
@@ -67,7 +69,10 @@ function runCardsHome(site: SiteData): CardItem[] {
 }
 const sizesTable = (site: SiteData): Block => ({ t: 'table', head: ['Size (inches)', SIZES.from], right: [1], rows: Object.entries(rateCard(site).print_base).map(([k, v]) => [k.replace('x', ' x '), centsText(v)]) });
 
-export function homePage(site: SiteData): ViewDoc {
+const reviewCards = (r: PublicReviews, max = 60) => cards(r.rows.slice(0, max).map((x): CardItem => ({ title: `${x.rating} out of 5`, badge: reviewFrom(x), body: x.body ?? undefined })));
+export const reviewsPage = (r: PublicReviews, site: SiteData): ViewDoc => doc('/reviews', [...home, ['Reviews']], [top(REVIEWS.tag, REVIEWS.title, REVIEWS.lead), p(`${reviewLine(r)}.`, false), ...reviewCards(r), cta('Your street is next', undefined, [{ label: 'Request a slot', href: '/request' }])], site);
+
+export function homePage(site: SiteData, reviews: PublicReviews | null = null): ViewDoc {
   const phone = setting(site, 'phone');
   const details = [
     ...(phoneDigits(site) ? [{ label: phone, href: `tel:${phoneDigits(site)}`, detail: 'Phone' }] : []),
@@ -86,6 +91,7 @@ export function homePage(site: SiteData): ViewDoc {
     section(CALC_HEADER.tag, CALC_HEADER.title, CALC_HEADER.lead, 'calculator'), custom('calculator'),
     section(COMPARE.tag, COMPARE.title, COMPARE.lead, 'compare'), ...COMPARE.head.slice(1).map((name, i) => card({ title: name, body: COMPARE.rows.map((r) => `${r[0]}: ${r[i + 1]}.`).join('\n') })),
     webSupport,
+    ...(reviews ? [section(REVIEWS.tag, REVIEWS.title, `${reviewLine(reviews)}.`), ...reviewCards(reviews, 3), links([{ label: REVIEWS.cta, href: '/reviews' }])] : []),
     section(HOME_FAQ.tag, HOME_FAQ.title, undefined, 'questions'), { t: 'faq', items: FAQ.filter((f) => HOME_FAQ.pick.includes(f.question)).map((f) => ({ q: f.question, a: f.answer })) }, links([{ label: HOME_FAQ.cta, href: '/faq' }]),
     section(CONTACT_COPY.tag, CONTACT_COPY.title, CONTACT_COPY.lead, 'contact'),
     links([...details, { label: CONTACT_COPY.area, href: '/areas', detail: 'Service Area' }]), custom('contact'),
@@ -123,7 +129,7 @@ export function pricingPage(site: SiteData): ViewDoc {
     ...Object.entries(c.paper_add).filter(([, a]) => a > 0).map(([k, a]) => `${k}: add ${centsText(a)} per piece`),
   ];
   return doc('/pricing', [...home, ['Pricing']], [
-    top(PRICING.tag, PRICING.title, `Printing is priced per piece, distribution per door. Book both together and the bundle discount takes ${Math.round(c.bundle_discount * 100)}% off.`),
+    top(PRICING.tag, PRICING.title, `Printing is priced per piece, distribution per door. Book both together and the bundle discount takes ${shareText(c.bundle_discount)} off.`),
     kindBlock(requestKinds(site), KINDS_TITLE, KINDS_WORDS),
     h2(PRICING.bundlesTitle),
     p(`${size} full colour, double sided, printed and delivered once in ${site.areas[0]?.name}, bundle discount included.`),
@@ -148,11 +154,11 @@ export function bundlesPage(site: SiteData): ViewDoc {
   const f = bundleFacts(site.settings);
   return doc('/bundles', [...home, ['Pricing', '/pricing'], ['Bundles']], [
     top(BUNDLES.tag, BUNDLES.title, BUNDLES.lead),
-    h2(BUNDLES.saveTitle),
-    { t: 'table', head: BUNDLES.saveHead, rows: f.tiers.map(([n, bp]) => [`${n} or more`, bpText(bp)]) },
-    p(BUNDLES.saveNote),
+    ...(f.tiers.length ? [h2(BUNDLES.saveTitle),
+    { t: 'table' as const, head: BUNDLES.saveHead, rows: f.tiers.map(([n, bp]) => [`${n} or more`, bpText(bp)]) },
+    p(bundleNote(f.cap))] : []),
     h2(BUNDLES.waysTitle), bullets(BUNDLES.ways.map(([h, t]) => `${h} ${t}`)),
-    ...(f.repeat.length ? [h2(BUNDLES.repeatTitle), p(bundleRepeat(f.repeat))] : []),
+    ...(f.repeat.length ? [h2(BUNDLES.repeatTitle), p(bundleRepeat(f.repeat, f.cap))] : []),
     h2(BUNDLES.codesTitle), p(bundleCodes(f.cap)),
     h2(BUNDLES.lateTitle), p(bundleLate(f)),
     h2(BUNDLES.questionsTitle), { t: 'faq', items: bundleQuestions(f).map((q) => ({ q: q.question, a: q.answer })) },
@@ -231,7 +237,7 @@ export const termsPage = (site: SiteData): ViewDoc => doc('/terms', [...home, ['
 export const cancellationPage = (site: SiteData): ViewDoc => doc('/cancellation', [...home, ['Cancellation policy']], [top('Legal', 'Cancellation and refund policy'), ...asDoc(cancellationDoc(setting(site, 'support_email')))], site);
 
 /** The Menu tab: the same tree as the website's navigation (src/features/site/menu.ts), the rest of the footer links, and the account entries. */
-export function menuPage(signedIn: boolean): ViewDoc {
+export function menuPage(signedIn: boolean, gifts = false, reviews = false): ViewDoc {
   const groups: Block[] = MENU.map((m): Block => m.children?.length
     ? links([{ label: m.allLabel ?? m.label, href: m.href }, ...m.children.filter((c) => c.href !== m.href).map((c) => ({ label: c.label, href: c.href }))], m.label)
     : links([{ label: m.label, href: m.href }]));
@@ -240,11 +246,12 @@ export function menuPage(signedIn: boolean): ViewDoc {
   const account: Block = signedIn
     ? links([{ label: 'My account', href: '/account' }, { label: 'Notifications', href: '/account/notifications' }, { label: 'Password', href: '/account/password' }], 'My account')
     : links([{ label: 'Sign in', href: '/sign-in' }, { label: 'Create an account', href: '/sign-up' }], 'Your account');
-  return { title: '', path: signedIn ? '/__menu?in=1' : '/__menu', blocks: [account, ...groups, links(more, 'More'), links([{ label: 'Investor sign-in', href: '/investor/sign-in' }, { label: 'Staff portal', href: '/staff' }], 'Partners and team')] };
+  return { title: '', path: signedIn ? '/__menu?in=1' : '/__menu', blocks: [account, ...groups, links([...more, ...(gifts ? [{ label: 'Gift cards', href: '/gift-cards' }] : []), ...(reviews ? [{ label: 'Reviews', href: '/reviews' }] : [])], 'More'), links([{ label: 'Investor sign-in', href: '/investor/sign-in' }, { label: 'Staff portal', href: '/staff' }], 'Partners and team')] };
 }
 
 const site = async () => (await import('@/server/site')).siteData();
-registerPage('/', async () => homePage(await site()));
+registerPage('/', async () => homePage(await site(), await publicReviews()));
+registerPage('/reviews', async () => { const r = await publicReviews(); return r ? reviewsPage(r, await site()) : null; });
 registerPage('/about', async () => aboutPage(await site()));
 registerPage('/how-it-works', async () => howPage(await site()));
 registerPage('/pricing', async () => pricingPage(await site()));
@@ -268,4 +275,4 @@ registerPage('/deliver', async () => {
   const { openRoles, CAREERS_HOME } = await import('@/server/careers');
   return deliverPage(await openRoles(), await site(), CAREERS_HOME);
 });
-registerPage('/__menu', (ctx) => menuPage(ctx.signedIn));
+registerPage('/__menu', async (ctx) => { const s = (await site().catch(() => null))?.settings; return menuPage(ctx.signedIn, s?.gift_cards_on === true, s?.reviews_shown === true); });

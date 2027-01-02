@@ -24,11 +24,14 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 6. Pricing: the bundle saving (slots in a campaign and the saving on each), **Late booking** (on or off, and the extra by days to the run), the most a bundle and a code together can take off, for the bundle saving and a code together, and the most months on the request form. **Repeat advertiser saving**: on or off, and the steps (paid slots in the last 12 months and the saving on each new quote).
 7. Payments: the refund after the proof is approved (the distribution part), the days between balance reminders (also the days to pay when a price goes up), and electronic signing of the advertising terms (keep it on).
 8. Games: the discount game on or off, the seconds before it shows, the exit-intent switch, the days a code lasts, the days before a person can play again, and the prizes with how often each is drawn.
-9. Email: staff digests on or off for the morning email and your end-of-day summary.
+9. Email: staff digests on or off for the morning email, the summary of the week on Monday and your end-of-day summary.
 10. Card payments switch on once the card processor's keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
 11. Accounting: the share of a slot price booked as printing (the rest is distribution), the card fee booked on each card payment, and the monthly statement email to Finance on or off. Finance and Admin use the **Accounting** page for the books.
 12. **Addresses on another domain** shows at the top only when a saved address (website, support, sender, staff alert, e-Transfer) names a domain this site does not run on. Press the button beside each one to change it, once the new email address works. **Website address** is the one that brings back links, QR codes and the content calendar after a move: change it first.
 13. Tips: on or off, the percentages offered, the salesperson's share (the distributors get the rest), and the smallest and largest tip.
+
+14. Gift cards: on sale or not, and the smallest and largest card. They start off. On, the page **Gift cards** shows on the website and in the app. Off again, nobody can buy one, and a card that was sold still works. Ask your accountant before you turn them on: each card is money we owe until it is used.
+15. Leads: the minutes a lead stays with each group before the next one hears of it, the minutes a claim holds with nothing done (0 keeps it for good), and how many leads in half an hour raise one alert (0 for none). A request you made yourself: open it, or its lead, and press **Mark as a test**. It leaves every count, alert and report until you take the mark off or it is paid.
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
 
@@ -36,7 +39,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 > blurb: What may be switched off, and how long things are held or kept.
 
 1. In **Settings**, the results section holds: count scans, the web addresses a QR code may not lead to, campaign pages on or off, the consent words on their form, how many days an enquiry is kept, and the days after delivery for the two results emails.
-2. The runs section holds: the waitlist on or off, the hours a freed place is held, and the hours it stays held after that business sends its request.
+2. The runs section holds: the waitlist on or off, the hours a place that opens is held, and the hours it stays held after that business sends its request.
 3. Add a site to the blocked list and every QR code that leads there stops at once.
 
 ## Areas and households {#areas}
@@ -83,10 +86,12 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 **Self-healing** shows what the site fixed by itself and what it could not. The site checks itself every minute: failed timed jobs, the email queue, error spikes and crashes, and what the server reports.
 
 1. **Needs you** lists each problem no fix cleared, with what was tried. Fix the cause, then press **Resolve** with one line on what fixed it, or **Save as fix** to add the fix to the library so the site runs it next time.
-2. A fix that fails 4 times in a row switches itself off. Switch it on again in **Fix library** once the cause is fixed.
+2. A fix that fails 4 times in a row switches itself off. Switch it on again in **Fix library** once the cause is fixed. After seven days the site tries it again by itself. A fix you switched off stays off.
 3. Money is never fixed by itself: a money problem always comes to you.
 
 Each crash of the site makes one To do per error (it counts the pages and times). It closes by itself after 24 hours with no new report.
+
+Staff pages that opened slowly the day before come as one To do with their names, and it is the same To do until you close it. Two settings in **Settings** say what is slow: the seconds, and how many openings a page needs.
 
 ### Emails to you
 
@@ -98,7 +103,7 @@ Staff emails to an Admin come in one daily email at 07:00, except the kinds set 
 **Agents** has one agent for each staff role: Admin, Sales, Operations and Finance. Every agent starts off, and it can be switched on only after it passes the academy of its role.
 
 1. Each card shows whether the agent is on, what waits for it now, and what it did in the last 7 days. Press **Switch on** or **Switch off**: it takes effect at once.
-2. **Extra instructions** adds a rule for one agent, for example a week with no new runs. Write no passwords or bank details there.
+2. "Extra instructions" under an agent adds a rule for one agent, for example a week with no new runs. Write no passwords or bank details there.
 3. **What the agents did** lists every piece of work with its steps. **Needs a person** means it stopped and opened a To do. **Run again** starts it once more.
 4. **What the agents changed** lists each change with a link to the record and what it was before. **Undo** puts it back once. Without a button the line says why: a message is already sent, a note stays, or somebody changed the record since.
 5. The Admin agent only prepares: it checks once a day what waits for you and says what our records show. You press the button.
@@ -136,13 +141,46 @@ Greetings are on. On the day of a holiday, each advertiser who agreed to tips an
 - Nobody gets one who unsubscribed, turned off **Offers and rewards**, owes us, disputes a payment or has an open incident.
 - Nothing goes out until our own web address and mailing address are set. Greetings use at most half of the day's email limit in Settings, so a larger list needs a higher limit.
 
+## Emails about new run dates {#run-news}
+
+People can ask for an email when a new date or a new area opens. They confirm it from an email, get at most one a day, and stop it with one press. This is off.
+
+1. Set our own web address and our mailing address first. Without them the form stays closed.
+2. Open **Settings** and switch on **People can ask for an email about new run dates and new areas**.
+3. **Promo calendar** shows how many people asked.
+
+## Reviews on the website {#public-reviews}
+
+A review you published under **Reviews** shows on the website and in the app, with the area and the industry and without a name. The average counts every review we got, the low ones too. While none is published there is no page, no link and no rating.
+
 ## Publish updated terms {#terms}
 > blurb: One click for every advertiser, distributor or staff member, logged.
 
 1. Change the words on the **Terms** page first.
 2. Open **Updated terms**, choose who it is for, say in a sentence or two what changed and press **Publish and email everyone**.
 3. Each person gets one email and a box in their account or portal until they press **I agree**. The table shows how many have agreed to each version.
-4. Distributors have no account: they get the email only. Write the whole change, because their email holds your words and no link. It names the day the terms start, 14 days ahead. Change the days in **Settings**, under Runs.
+4. Distributors have no account: they get the email only, and do not sign. Write the whole change, because their email holds your words and no link. It names the day the terms start, 14 days ahead. Change the days in **Settings**, under Runs.
+
+## Program terms distributors sign {#program-terms}
+> blurb: Read the draft, publish it, and see who signed.
+
+1. Open **Updated terms**. Under **Program terms distributors sign** is a draft. Read it, have your lawyer look at it, change what you want and press **Save the draft**. A line that starts with ## is a heading.
+2. Nothing goes out until you press **Publish the saved draft** and then **Yes, publish and ask everyone to sign**.
+3. Each active or paused distributor gets an email with a page to sign. A new distributor gets it a few minutes after you add them.
+4. Who did not sign gets a reminder after 3 days and another 4 days later. After that Operations get a To do to call.
+5. To change the terms, write the next version and publish it. Everybody signs the new one. What was signed before stays under **Documents to sign**.
+
+> Good to know: A distributor who did not sign can still work. You decide what to do about it.
+
+## How long files are kept {#old-files}
+> blurb: Old artwork, route photos and replaced documents, deleted only when you say yes.
+
+1. Open **Settings**, then **Order files**. Set how many months to keep artwork, route photos, and documents that a newer one replaced. A signed form is always kept. 0 keeps them for ever, and that is how it starts. The least is 6.
+2. Each morning the site counts the files past that date. When there are some, you get one To do.
+3. **Order files past their date** in Settings lists them, oldest first, 200 at a time. Open the ones you are not sure about.
+4. Tick the box and press **Delete these files**. Only the files on the list you saw are deleted, and the log keeps who did it.
+
+> Watch out: A deleted file cannot come back. A slot or a route with an open problem or a card dispute keeps its files.
 
 ## Payouts to banks {#payouts}
 > blurb: Airwallex sends distributor pay to verified bank accounts once you approve it.
@@ -171,6 +209,7 @@ Greetings are on. On the day of a holiday, each advertiser who agreed to tips an
 | A staff member still sees AdRunners after leaving | Press **Switch off** under **Staff**; their session ends at once |
 | An estimate looks wrong | Check the **Rate card** and the audit log for a recent change |
 | A refund waits under **Approvals** | Approve it if you did not ask for it; the person who asked, or who changed the price, cannot |
+| A refund of a gift card or an invoice waits under **Approvals** | Open it and check the payment. Approve or decline it; a card waits on hold until you do |
 | An advertiser cannot delete their account | They have a paid run not delivered yet; deliver it or approve a cancellation |
 | Signed copies are not in Documents | File storage is not set on the server; the copies wait and are made once it is |
 | "Card payments are not switched on yet" on the pay page | The Airwallex keys are not on the server yet (owner steps) |

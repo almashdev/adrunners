@@ -9,6 +9,7 @@ import type { DocSection, FeedRow } from './api';
 import { openInvestorDocument } from './files';
 import { limitSections, readPasted, SIGN_IN } from './logic';
 import { Heading, Lines, PullPage, useLoad, type PageRow } from './Shared';
+import { endToken } from '../../session';
 import { getSecret, partnerApi, setSecret } from './session';
 import { useEffect } from 'react';
 
@@ -197,7 +198,7 @@ export function InvestorAccount() {
         <Row icon="file-text" title="Documents" onPress={() => go('/investor/documents')} />
         <Row icon="newspaper" title="Updates" onPress={() => go('/investor/updates')} last />
       </Group>
-      <Button kind="quiet" icon="log-out" title="Sign out" busy={busy} onPress={async () => { setBusy(true); await partnerApi.investorSignOut(); await setSecret('investor', null); setBusy(false); }} />
+      <Button kind="quiet" icon="log-out" title="Sign out" busy={busy} onPress={async () => { setBusy(true); await endToken('investor', await getSecret('investor'), () => setSecret('investor', null)); setBusy(false); }} />
     </Screen>
   );
 }

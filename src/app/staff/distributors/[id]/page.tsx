@@ -8,8 +8,10 @@ import { Act } from '@/features/staff/Act'
 import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PAYOUT_METHOD } from '@/features/partners/model'
-import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
-import { tipLine, type TipShare } from '@/features/partner/copy'
+import { Back, Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
+import { ToRow } from '@/features/staff/ToRow'
+import { DistributorDocuments } from '@/features/staff/DistributorDocuments'
+import { tipLine, type DistributorDocs, type TipShare } from '@/features/partner/copy'
 import { dollarsCents } from '@/lib/money'
 import { Refusal } from '@/server/db'
 import { StaffDataChecks } from '@/features/staff/DataChecks'
@@ -19,7 +21,7 @@ interface Distributor { id: string; name: string; email: string | null; phone: s
 interface Drop { id: string; drop_on: string; doors: number; rate_per_1000_cents: number; amount_cents: number; proof: string; status: string; payout_id: string | null; void_reason: string | null
   run_date: string | null; area: string | null; recorded_by: string | null; recorded_by_name: string | null; confirmed_by_name: string | null }
 interface Payout { id: string; status: string; amount_cents: number; first_drop_on: string; last_drop_on: string; method: string | null; reference: string | null; paid_on: string | null; note: string | null; created_at: string; drops: number; doors: number; tips_cents?: number }
-interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips: TipShare[]; tips_owed_cents: number; data_checks?: unknown; steps: Track | null }
+interface View { distributor: Distributor; drops: Drop[]; payouts: Payout[]; tips: TipShare[]; tips_owed_cents: number; data_checks?: unknown; steps: Track | null; documents?: DistributorDocs }
 interface BankView { on: boolean; bank: { id: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean } | null
   airwallex: Record<string, { status: string; approved: boolean; tried: boolean; stopped: boolean; ref: string | null; error: string | null }> }
 const AWX: Record<string, string> = { pending: 'Airwallex: approved, sends within minutes', held: 'Airwallex: held', sending: 'Airwallex: sending', sent: 'Airwallex: sent', failed: 'Airwallex: failed, pay it by hand or send again', canceled: 'Airwallex: cancelled', reversed: 'Airwallex: returned by the bank' }
@@ -50,7 +52,8 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
   return (
     <>
       <Live topics={['runs', 'money']} />
-      <p className="mb-2 text-sm"><Link href="/staff/distributors" className={sbtn2}>All distributors</Link></p>
+      <ToRow />
+      <Back href="/staff/distributors">All distributors</Back>
       <Title sub={<span className="flex items-center gap-2"><Badge status={d.status === 'active' ? 'approved' : d.status} /> {dollarsCents(d.rate_per_1000_cents)} per 1,000 doors{d.first_choice && d.status === 'active' ? '. First choice for routes' : ''}</span>}>{d.name}</Title>
       <StaffDataChecks issues={v.data_checks} who={d.name} subject="distributor" subjectId={d.id} canRemind={!!(d.email || d.payout_email)} />
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -64,6 +67,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{facts.filter((f): f is [string, string] => !!f[1]).map(([k, val]) => <div key={k}><dt className={lbl}>{k}</dt><dd className="text-sm text-black break-words">{val}</dd></div>)}</dl>
             {d.note && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-cream p-3 text-sm text-black">{d.note}</p>}
           </Panel>
+          {ops && v.documents && <DistributorDocuments d={v.documents} />}
           <Panel title="Drops">
             {v.drops.length === 0 ? <Empty>No drops yet. Record one on the Distributors page.</Empty> : (
               <Table head={['Date', 'Doors', 'Amount', 'State', '']} label="Drops">
@@ -124,7 +128,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
                     </Act>) : <p className="text-sm text-mid">An Admin sends the money by hand and records it here.</p>}
                 </>
               ) : toPay > 0 ? (
-                <Act action="distributor_payout_prepare" hidden={{ id: d.id }} label={`Prepare a payout of ${dollarsCents(toPay)}`} className="space-y-2"><p className="text-xs text-mid">{v.tips_owed_cents ? `Includes ${dollarsCents(v.tips_owed_cents)} of tips. ` : ''}An Admin gets a To-do to send it. Nothing is sent by the site.</p></Act>
+                <Act action="distributor_payout_prepare" guide="payout-prepare" hidden={{ id: d.id }} label={`Prepare a payout of ${dollarsCents(toPay)}`} className="space-y-2"><p className="text-xs text-mid">{v.tips_owed_cents ? `Includes ${dollarsCents(v.tips_owed_cents)} of tips. ` : ''}An Admin gets a To-do to send it. Nothing is sent by the site.</p></Act>
               ) : <p className="text-sm text-mid">No confirmed drop to pay.</p>}
             </Panel>)}
           {bv && (

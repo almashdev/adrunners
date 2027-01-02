@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Button, Card, CardList, Chip, Empty, Failed, H1, Icon, Note, P, Screen, SearchField, Skeleton, useTheme, type IconName } from '../../ui';
+import { Card, CardList, Chip, Empty, Failed, Icon, Note, Screen, SearchField, Skeleton, TodayHead, useTheme, type IconName } from '../../ui';
 import { space, type } from '../../theme';
 import type { Answer } from './api';
 import { matches, newestFirst } from './form';
@@ -48,8 +48,7 @@ export function StaffList<T>(p: StaffListProps<T>) {
   const shown = (rows ?? []).filter((r) => (!f || f.test(r)) && matches(r, q));
   const head = (
     <View style={{ gap: space.m, paddingBottom: space.xs }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><View style={{ flex: 1 }}><H1>{p.title}</H1></View>{p.onNew ? <Button small icon="plus" title={p.newLabel ?? 'New'} onPress={p.onNew} /> : null}</View>
-      {p.sub ? <P quiet>{p.sub}</P> : null}
+      <TodayHead record title={p.title} lead={p.sub} actions={p.onNew ? [{ label: p.newLabel ?? 'New', icon: 'plus', onPress: p.onNew }] : []} />
       {err && rows ? <Note kind="warn">{`${err} The list shows what loaded last.`}</Note> : null}
       {rows && (rows.length > 6 || q) ? <SearchField value={q} onChange={setQ} label={`Search ${p.title.toLowerCase()}`} /> : null}
       {p.filters?.length && rows?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -space.l }} contentContainerStyle={{ gap: space.s, paddingHorizontal: space.l }}><Chip label={`All ${rows.length}`} on={!f} onPress={() => setFilter(null)} />{p.filters.map((x) => <Chip key={x.id} label={`${x.label} ${rows.filter(x.test).length}`} on={x.id === filter} onPress={() => setFilter(x.id === filter ? null : x.id)} />)}</ScrollView> : null}

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseAdminChange, parseQuiz, pct, scenesText } from '@almash/kit/learn';
 import { matchRoute, MOBILE_ROUTES } from '@/features/mobile/contract';
-import { readCallBody, readChatBody, readFormBody, readQuizBody, STAFF_SALES_ROUTES } from '@/features/mobile/routes-staff-sales';
+import { readCallBody, readChatBody, readFormBody, readInboxBody, readQuizBody, STAFF_SALES_ROUTES } from '@/features/mobile/routes-staff-sales';
 import { STAFF_EXTRA_WRITES, STAFF_READS } from '@/features/mobile/routes-staff';
 import { navFor } from '@/features/staff/nav';
 import { ACTIONS } from '@/server/staff-act';
@@ -25,6 +25,16 @@ describe('native staff sales API (REQ-094)', () => {
     expect(readChatBody({ action: 'inbox', status: 'all' })).toBeNull();
     expect(readChatBody({ action: 'thread', id: 'not-a-uuid' })).toBeNull();
     expect(readChatBody({ action: 'inbox', limit: 9999 })!.limit).toBe(100);
+  });
+  it('the inbox body reads, acts or emails, and the app opens what an alert points at', () => {
+    expect(readInboxBody({ action: 'read', what: 'list' })).toEqual({ action: 'read', what: 'list' });
+    for (const b of [null, [], 'read', {}, { action: 'delete' }]) expect(readInboxBody(b)).toBeNull();
+    expect(matchRoute('POST', '/staff/inbox')?.route.auth).toBe('staff');
+    for (const r of ['admin', 'sales', 'ops', 'finance']) expect(navFor(r).some((n) => n.href === '/staff/inbox'), r).toBe(true);
+    expect(JSON.parse(readFileSync('apps/adrunners-native/parity.json', 'utf8'))['/staff/inbox']).toBe('StaffInbox');
+    // the addresses of the alerts: /staff/leads?lead=, /staff/chat?c=, /staff/inbox?c=
+    expect(app('StaffLeads.tsx')).toContain('q.id ?? q.lead');
+    for (const f of ['StaffChat.tsx', 'StaffInbox.tsx']) expect(app(f)).toContain('queryOf(path).c');
   });
   it('the call body names a lead or a request, never a phone number', () => {
     expect(readCallBody({ kind: 'lead', id: UUID })).toEqual({ kind: 'lead', id: UUID });

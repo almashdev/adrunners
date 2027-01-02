@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, View } from 'react-native';
 import { go } from '../nav';
 import { longDate, money, type Check, type Rewards } from '../api';
+import { PostalField } from '../AddressFields';
 import { api } from '../session';
 import { useBack } from '../Offline';
 import { InSight, Badge, Button, Card, Columns, Empty, Failed, Field, H3, Header, Note, P, Screen, Skeleton, success } from '../ui';
@@ -39,7 +40,8 @@ export function Details({ back }: { back: () => void }) {
               {k.level === 'blocking' ? <Badge kind="warn">Needed</Badge> : null}
               <H3>{k.title}</H3>
               <P quiet>{k.text}</P>
-              {k.field ? <Field label={k.label ?? 'Value'} value={vals[k.code] ?? ''} onChangeText={(v) => setVals((s) => ({ ...s, [k.code]: v }))} autoCapitalize={k.field === 'postal_code' ? 'characters' : 'words'} keyboardType={k.field === 'phone' ? 'phone-pad' : 'default'} /> : null}
+              {k.field === 'postal_code' ? <PostalField label={k.label ?? 'Value'} value={vals[k.code] ?? ''} onChange={(v) => setVals((s) => ({ ...s, [k.code]: v }))} />
+                : k.field ? <Field label={k.label ?? 'Value'} value={vals[k.code] ?? ''} onChangeText={(v) => setVals((s) => ({ ...s, [k.code]: v }))} autoCapitalize="words" keyboardType={k.field === 'phone' ? 'phone-pad' : 'default'} /> : null}
               {k.field ? <Button title="Save" onPress={() => fix(k.code, 'fix')} /> : null}
               {k.level === 'warning' ? <Button kind="quiet" title="Remind me in 30 days" onPress={() => fix(k.code, 'later')} /> : null}
             </Card>))}

@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { Live } from '@/features/staff/Live'
 import { sbtn2 } from '@/features/staff/styles'
 import { Empty, Panel, Table, td, Title } from '@/features/staff/ui'
-import { sortUnanswered, waitWords } from '@/features/unanswered/model'
+import { BatchAnswer } from '@/features/unanswered/BatchAnswer'
+import { sortUnanswered, waitWords, type BatchRow } from '@/features/unanswered/model'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { door, requireStaff } from '@/server/staff'
 
@@ -14,13 +15,14 @@ export const dynamic = 'force-dynamic'
 export default async function Unanswered() {
   const staff = await requireStaff('/staff/unanswered')
   if (staff.role === 'finance') return <NotForRole title="Unanswered" who="Sales and Operations" />
-  const d = await door<{ rows: Row[]; late_after_minutes: number }>(staff, 'staff_read', 'unanswered')
+  const [d, batch] = await Promise.all([door<{ rows: Row[]; late_after_minutes: number }>(staff, 'staff_read', 'unanswered'), door<BatchRow[]>(staff, 'staff_read', 'answer_batch')])
   const rows = sortUnanswered(d.rows)
   const late = rows.filter((r) => r.late).length
   return (
     <>
       <Live topics={['leads', 'texts', 'calls', 'messages']} />
       <Title sub={`A text or call is late after ${d.late_after_minutes} minutes. Chats and missed calls come first.`}>Unanswered</Title>
+      {batch.some((r) => !r.skip) && <div className="mb-5"><Panel title="Answer several at once"><details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Write one answer</summary><BatchAnswer rows={batch} /></details></Panel></div>}
       <Panel title={`${rows.length} waiting${late ? `, ${late} late` : ''}`}>
         {rows.length === 0 ? <Empty>Everyone has an answer. Next, call the hottest <Link href="/staff/leads" className="font-semibold text-brand-dark underline underline-offset-2">lead</Link>.</Empty> : (
           <Table head={['Who', 'What', 'Said', 'Waiting', '']} label="Unanswered" list={{ filters: ['What'] }}>

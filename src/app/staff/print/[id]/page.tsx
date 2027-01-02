@@ -5,7 +5,7 @@ import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { orderNext, orderSteps, type PrintOrder } from '@/features/staff/print-view'
-import { Badge, day, Panel, Table, td, when } from '@/features/staff/ui'
+import { Back, Badge, day, Panel, Table, td, when } from '@/features/staff/ui'
 import { lineSpec } from '@/features/print/copy'
 import { dollarsCents } from '@/lib/money'
 import { door, requireStaff } from '@/server/staff'
@@ -25,13 +25,13 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
   return (
     <>
       <Live topics={['runs', 'money']} />
-      <p className="mb-2 text-sm"><Link href="/staff/print" className={sbtn2}>All print orders</Link></p>
+      <Back href="/staff/print">All print orders</Back>
       <h1 className="font-display text-2xl font-extrabold tracking-tight text-black">Print order {o.number}</h1>
       <p className="mb-4 mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><Badge status={o.status} />{o.late && <strong className="text-red-700">Late</strong>}<span>{o.supplier}, for the <Link href={`/staff/runs/${o.run_id}`} className={link}>{o.area} run of {day(o.run_date)}</Link></span></p>
-      <section aria-labelledby="po-next" data-testid="print-next" className="mb-5 rounded-xl border-2 border-brand-dark bg-white p-4">
+      <section aria-labelledby="po-next" data-testid="print-next" className="mb-5 rounded-xl staff-next border p-4">
         <h2 id="po-next" className="font-display text-lg font-bold text-black">{next.title}</h2><p className="mb-3 text-sm text-mid">{next.detail}</p>
         {canEdit && next.what === 'send' && (
-          <Act action="print_order_act" hidden={{ id: o.id, what: 'send' }} label="Send to the printer" className="space-y-3">
+          <Act action="print_order_act" hidden={{ id: o.id, what: 'send' }} guide="print-send" label="Send to the printer" className="space-y-3">
             {o.unready.length > 0 && <label className="flex min-h-[44px] items-start gap-2 text-sm text-black" data-testid="print-warning"><input type="checkbox" name="anyway" value="true" className="mt-0.5 size-5 shrink-0" /><span><strong>No approved proof for {o.unready.join(', ')}.</strong> Send without them.</span></label>}
           </Act>)}
         {canEdit && next.what === 'agree' && (

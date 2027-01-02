@@ -3,6 +3,7 @@
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react'
 import { sendLead, SentNotice, Trap, Turnstile } from '@/features/site/forms'
+import { PlaceInput } from '@/features/forms/AddressFill'
 import { PARTNER_KINDS } from './model'
 
 // The referral program's sign-up (0055): a pending partner for an Admin to approve. What is missing is listed beside
@@ -52,7 +53,7 @@ export function PartnerSignupForm() {
       <div><label className={label} htmlFor="ps-name">Your name</label><input id="ps-name" className={input} maxLength={120} autoComplete="name" value={f.name} onChange={set('name')} /></div>
       <div><label className={label} htmlFor="ps-email">Email</label><input id="ps-email" type="email" className={input} maxLength={200} autoComplete="email" value={f.email} onChange={set('email')} /><AppleRelayNote inputId="ps-email" className="text-xs text-gray-600" /></div>
       <div><label className={label} htmlFor="ps-phone">Phone (optional)</label><input id="ps-phone" type="tel" className={input} maxLength={40} autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>
-      <div className="md:col-span-2"><label className={label} htmlFor="ps-city">City (optional)</label><input id="ps-city" className={input} maxLength={80} autoComplete="address-level2" value={f.city} onChange={set('city')} /></div>
+      <div className="md:col-span-2"><label className={label} htmlFor="ps-city">City (optional)</label><PlaceInput id="ps-city" className={input} maxLength={80} value={f.city} onValue={(city) => setF((p) => ({ ...p, city }))} /></div>
       <div className="md:col-span-2"><label className={label} htmlFor="ps-note">Anything we should know (optional)</label><textarea id="ps-note" rows={3} className={input} maxLength={1000} value={f.message} onChange={set('message')} /></div>
       <div className="md:col-span-2"><Turnstile onToken={setToken} /></div>
       <div className="md:col-span-2 flex flex-wrap items-center gap-4">

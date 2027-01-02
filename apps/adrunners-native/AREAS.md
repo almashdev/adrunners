@@ -17,11 +17,14 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /privacy
 - /terms
 
-## account (13)
+## account (16)
 - /account
 - /account/notifications
 - /account/password
 - /auth/confirm
+- /gift-cards
+- /gift-cards/[token]
+- /invoice/[token]
 - /my-request/[token]
 - /notifications/[token]
 - /pay/[token]
@@ -88,7 +91,7 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/unanswered
 - /staff/visitors
 
-## staff-ops (33)
+## staff-ops (36)
 - /staff/accounting
 - /staff/advertisers
 - /staff/advertisers/[id]
@@ -106,7 +109,10 @@ Every site route belongs to one area. An area owns apps/adrunners-native/parity/
 - /staff/documents/[id]
 - /staff/supplier-prices
 - /staff/evidence
+- /staff/gift-cards
 - /staff/investors
+- /staff/invoices
+- /staff/invoices/[id]
 - /staff/places
 - /staff/print
 - /staff/print/[id]

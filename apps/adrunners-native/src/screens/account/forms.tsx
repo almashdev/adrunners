@@ -5,6 +5,7 @@ import { getToken } from '../../session';
 import { BackInSight, Button, Field, H2, Note, P, Row, success, TextLink, useTheme } from '../../ui';
 import { brandInk, space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
+import { PlaceField } from '../../AddressFields';
 import { longDate } from '../../dates';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { campaignConfig, dollars, EMAIL, requestMissing, type Need } from './util';
@@ -268,7 +269,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
         <Check label="Add a campaign landing page for the QR code on my piece." value={f.landing} onChange={set('landing')} />
         {extras ? (<>
           <Chips label="How many months" value={f.months} onChange={set('months')} options={months.map((n) => ({ id: String(n), label: n === 1 ? 'One run' : `${n} months, one run a month` }))} />
-          <P quiet>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : 'Book two months or more and each slot costs less.'}</P>
+          <P quiet>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : o.bundle_tiers[0] ? `Book ${o.bundle_tiers[0][0]} months or more and each slot costs less.` : 'We place one slot on the first open run of each month.'}</P>
           <TextLink onPress={() => go('/bundles')}>How bundles work</TextLink>
           <Field label="Promo code (optional)" value={f.promo} onChangeText={(v) => set('promo')(v.toUpperCase())} autoCapitalize="characters" maxLength={24} />
           <Field label="Referral code (optional)" value={f.referral} onChangeText={set('referral')} autoCapitalize="characters" maxLength={12} />
@@ -296,7 +297,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
           <Text style={{ color: brandInk.onDark2, fontSize: type.small, lineHeight: 18 }}>{`${f.need === 'both' ? '4 x 9 inch, full colour, both sides. ' : ''}${o.estimate_note}`}</Text>
         </>) : <Text style={{ color: brandInk.onDark2, fontSize: type.small + 1 }}>Pick an area and a number of doors to see a price.</Text>}
       </View>
-      {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">Still needed:</Note>{missing.map((m) => <P key={m} quiet>{`• ${m}`}</P>)}</View> : null}
+      {tried && missing.length ? <View accessibilityLiveRegion="polite"><Note kind="warn">{`Still needed: ${missing.map((m) => m[0]!.toLowerCase() + m.slice(1)).join(', ')}.`}</Note></View> : null}
       <Says said={said} />
       <Button title={busy ? 'Sending your request' : 'Send slot request'} onPress={send} busy={busy} />
       <P quiet>Free to send. It books nothing.</P>
@@ -338,7 +339,7 @@ export function PartnerSignupForm(_: Props) {
     <Section>
       <Chips label="What kind of business" value={kind} onChange={setKind} options={PARTNER_KINDS.map(([id, label]) => ({ id: id as string, label }))} />
       {fields}
-      <Field label="City (optional)" value={city} onChangeText={setCity} autoComplete="postal-address-locality" maxLength={80} />
+      <PlaceField label="City (optional)" value={city} onChange={setCity} />
       <Field label="Anything we should know (optional)" value={message} onChangeText={setMessage} multiline numberOfLines={3} maxLength={1000} />
       <Missing items={all} tried={tried} />
       <Says said={said} />

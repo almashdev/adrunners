@@ -1,6 +1,9 @@
 import { stop } from '@almash/kit/time';
 import 'server-only';
 import { CONTACT_US } from '@/lib/site-types';
+import { monthWords, statementLine, statementTotals, type MonthStatement } from '@/features/partner/copy';
+import type { Field } from '@almash/kit/sign-docs';
+import type { Invoice } from './account';
 import type { DeliveryProofData } from '@/features/routes/model';
 
 // Receipts, invoices and the card dispute kit as PDF, made on request from one database read (no file is stored: the
@@ -15,7 +18,7 @@ type Row = [string, string];
 interface Section { title: string; rows?: Row[]; lines?: string[]; points?: Array<[number, number]>; photos?: Array<{ bytes: Uint8Array; line: string }> }
 
 /** A small document writer: a title block, then sections of label and value rows or plain lines, flowing over pages. */
-async function write(title: string, sub: string, sections: Section[], foot: string): Promise<Uint8Array> {
+async function write(title: string, sub: string, sections: Section[], foot: string, /** gets the page and the height (from the top) of a row to sign */ sign?: { page: number; y: number }): Promise<Uint8Array> {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -66,8 +69,30 @@ async function write(title: string, sub: string, sections: Section[], foot: stri
     }
     y -= 12;
   }
+  if (sign) {
+    room(70);
+    y -= 34;
+    for (const [x, w, label] of [[M, 200, 'Signature'], [270, 160, 'Name'], [446, 112, 'Date']] as const) {
+      page.drawLine({ start: { x, y }, end: { x: x + w, y }, thickness: 0.6, color: mid });
+      page.drawText(label, { x, y: y - 12, size: 8, font, color: mid });
+    }
+    sign.page = doc.getPageCount(); sign.y = H - y - 31;
+  }
   for (const p of doc.getPages()) p.drawText(clean(foot), { x: M, y: 30, size: 8, font, color: mid });
   return doc.save();
+}
+
+/** The program terms of distributors (0222) with the places to sign at the end. A line that starts with ## is a heading. */
+export async function programTermsPdf(body: string, version: number): Promise<{ bytes: Uint8Array; pages: number; fields: Field[] }> {
+  const sections: Section[] = [];
+  for (const line of body.split('\n').map((x) => x.trim()).filter(Boolean)) {
+    if (line.startsWith('## ') || !sections.length) sections.push({ title: line.replace(/^#+\s*/, ''), lines: [] });
+    else sections.at(-1)!.lines!.push(line);
+  }
+  const at = { page: 1, y: 0 };
+  const bytes = await write('Program terms for distributors', `AdRunners, version ${version}`, sections, `AdRunners program terms, version ${version}`, at);
+  const box = (id: string, kind: Field['kind'], x: number, w: number, label: string): Field => ({ id, kind, who: 'signer', n: 0, page: at.page, x: x / 612, y: at.y / 792, w: w / 612, h: 30 / 792, label, required: true });
+  return { bytes, pages: at.page, fields: [box('sign', 'signature', 54, 200, 'Signature'), box('name', 'name', 270, 160, 'Name'), box('day', 'date', 446, 112, 'Date')] };
 }
 
 interface Receipt {
@@ -76,7 +101,7 @@ interface Receipt {
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; quote_cents: number; tax_cents: number; total_cents: number; paid_cents: number; balance_cents: number | null;
   payments: Array<{ at: string; method: string; cents: number }>; refunded_cents: number;
 }
-const METHOD: Record<string, string> = { card: 'Card', etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Other' };
+const METHOD: Record<string, string> = { card: 'Card', etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', gift_card: 'Gift card', other: 'Other' };
 
 export function receiptPdf(r: Receipt): Promise<Uint8Array> {
   const lines: Row[] = [['Slot', [r.slot_type, r.quantity ? `${r.quantity.toLocaleString('en-CA')} pieces` : ''].filter(Boolean).join(', ')], ['Area', r.area ?? ''], ['Run date', when(r.run_date)]];
@@ -95,6 +120,26 @@ export function receiptPdf(r: Receipt): Promise<Uint8Array> {
     { title: 'Billed to', rows: [['Business', r.to.business ?? ''], ['Contact', r.to.name ?? ''], ['Email', r.to.email ?? ''], ['Issued', when(r.issued)]] },
     { title: 'Your slot', rows: lines }, { title: 'Price', rows: price }, { title: r.status === 'paid' ? 'Paid' : 'Payments', rows: paid }
   ], `${r.business.name}. Questions? Write to ${r.business.support_email || CONTACT_US}`);
+}
+
+/** An invoice to anyone (0198): its lines, HST, and what is paid and open. */
+export function invoicePdf(i: Invoice & { hst_number: string | null }, b: { name: string; origin: string; support_email: string }): Promise<Uint8Array> {
+  const paid = i.status === 'paid';
+  return write(`${paid ? 'Receipt' : 'Invoice'} ${i.number}${i.status === 'void' ? ', void' : ''}`, `${b.name}, ${b.origin.replace(/^https?:\/\//, '')}${i.hst_number ? `, HST ${i.hst_number}` : ''}`, [
+    { title: 'Billed to', rows: ([['Name', i.bill_to], ['Contact', i.contact_name ?? ''], ['Email', i.email ?? ''], ['Address', i.address ?? ''], ['Sent', when(i.sent_at)], ['Due', when(i.due_on)], ['Paid', when(i.paid_at)]] as Row[]).filter((r) => r[1]) },
+    { title: 'For', rows: i.lines.map((l): Row => [money(l.cents), l.quantity === 1 ? l.label : `${l.label}: ${l.quantity.toLocaleString('en-CA')} at ${money(l.unit_cents)}`]) },
+    { title: 'Total', rows: [['Subtotal', money(i.subtotal_cents)], [`HST ${i.tax_rate_bp / 100}%`, money(i.tax_cents)], ['Total', money(i.total_cents)], ...(i.paid_cents ? [['Paid', money(i.paid_cents)] as Row] : []), ...(i.status === 'open' ? [['Left to pay', money(i.owed_cents)] as Row] : [])] },
+    ...(i.note ? [{ title: 'Note', lines: i.note.split('\n') }] : [])
+  ], `${b.name}. Questions? Write to ${b.support_email || CONTACT_US}`);
+}
+
+/** One month of a distributor (0209): the amounts, then each drop, tip and payment. */
+export function statementPdf(s: MonthStatement & { name: string; status: string }, b: { name: string; origin: string; support_email: string }): Promise<Uint8Array> {
+  return write(`Statement, ${monthWords(s.month)}${s.status === 'draft' ? ', draft' : ''}`, `${b.name}, ${b.origin.replace(/^https?:\/\//, '')}`, [
+    { title: 'For', rows: [['Distributor', s.name], ['Month', monthWords(s.month)], ...(s.sent_at ? [['Sent', when(s.sent_at)] as Row] : [])] },
+    { title: 'The month', rows: statementTotals(s).map(([k, v]): Row => [v, k]) },
+    { title: 'Each drop, tip and payment', rows: s.lines.map((l): Row => { const [what, cents] = statementLine(l); return [`${when(l.on)}`, `${cents}: ${what}`]; }) }
+  ], `${b.name}. Something does not match your count? Write to ${b.support_email || CONTACT_US}`);
 }
 
 export interface Kit {
