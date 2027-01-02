@@ -8,6 +8,8 @@ import { alertOf, clearVisitorLimit, sql, staffSignIn, test, unique } from './he
 type Role = Parameters<typeof staffSignIn>[1];
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits`); });
 const as = async (page: Page, role: Role) => { await page.goto('about:blank'); await page.context().clearCookies(); await staffSignIn(page, role); };
+/** A list of more than 60 rows folds after 50 and has a find box; a short one shows every row and has none. */
+const find = async (page: Page, words: string) => { const box = page.getByTestId('list-find').first(); if (await box.count()) await box.fill(words); };
 const staffId = (role: Role) => sql(`select id from app.staff where email = '${role}@example.test'`);
 
 test('leads: the hottest stands first for every role, and all but Finance may take one', async ({ page }) => {
@@ -18,7 +20,7 @@ test('leads: the hottest stands first for every role, and all but Finance may ta
     await as(page, role);
     await page.goto('/staff/leads');
     const rows = page.getByTestId('lead-row'), first = rows.filter({ hasText: hot });
-    await page.getByTestId('list-find').first().fill(tag); // a long list shows its first 50 rows
+    await find(page, tag);
     await expect(first).toContainText('Asked for a slot');
     await expect(first).toContainText('Hot');
     const all = await rows.allInnerTexts();
@@ -161,8 +163,8 @@ test('prize game: a visitor plays and wins, Sales see the lead and every role th
   expect(sql(`select count(*) from app.game_play where email = '${mail}'`)).toBe('1');
   for (const role of ['sales', 'admin', 'operations', 'finance'] as const) {
     await as(page, role);
-    if (role === 'sales') { await page.goto('/staff/leads'); await page.getByTestId('list-find').first().fill(name); await expect(page.getByTestId('lead-row').filter({ hasText: name })).toHaveCount(1); }
-    await page.goto('/staff/promos');
+    if (role === 'sales') { await page.goto('/staff/leads'); await find(page, name); await expect(page.getByTestId('lead-row').filter({ hasText: name })).toHaveCount(1); }
+    await page.goto('/staff/promos'); await find(page, code);
     await expect(page.getByTestId('promos').getByRole('listitem').filter({ hasText: code }), role).toHaveCount(1);
   }
 });
