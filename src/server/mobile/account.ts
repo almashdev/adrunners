@@ -444,7 +444,7 @@ export const accountModule: MobileModule = async (ctx) => {
       const r = await spendGift(t, readGiftCode(((await readJson(req)) ?? {}) as Record<string, unknown>));
       return r.ok ? ctx.ok({ go: r.go }) : ctx.fail(r.message, 'refused', 422);
     }
-    // an invoice and a gift card (0191), by the long link of their page
+    // an invoice and a gift card (0204), by the long link of their page
     case 'GET /invoice/:token': {
       const i = await invoiceBy(params.token ?? '');
       return i ? ctx.ok({ ...i, told: transferWords(i.etransfer) }) : ctx.fail(NO_PAGE, 'not_found', 404);

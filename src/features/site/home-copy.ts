@@ -145,6 +145,6 @@ export const FOOTER_GROUPS: Array<{ title: string; links: Array<{ href: string; 
     { href: '/about', label: 'About' }, { href: '/contact', label: 'Contact' }, { href: '/partners', label: 'Referral Program' }, { href: '/deliver', label: 'Deliver With Us' }, { href: '/careers', label: 'Careers' }, { href: '/sign-in', label: 'Your Account' } ] },
   { title: 'Legal', links: [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 'Terms' }, { href: '/cancellation', label: 'Cancellation policy' }] },
 ]
-/** Gift cards are listed only while they are on sale (setting gift_cards_on, 0191). */
+/** Gift cards are listed only while they are on sale (setting gift_cards_on, 0204). */
 export const footerGroups = (gifts: boolean) => FOOTER_GROUPS.map((g) => (gifts && g.title === 'Advertise' ? { ...g, links: [...g.links, { href: '/gift-cards', label: 'Gift Cards' }] } : g))
 export const FOOTER_LINKS = [...FOOTER_GROUPS.flatMap((g) => g.links), ...OFFERS]

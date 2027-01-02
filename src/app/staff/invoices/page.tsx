@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
 export type Row = Omit<Invoice, 'token' | 'lines' | 'address' | 'note'> & { id: string }
 interface View { tax_rate_bp: number; owed_cents: number; people: Person[]; rows: Row[] }
 
-// Invoices to anyone (0191): an advertiser, a partner or a company that never booked a slot. Finance and Admin only.
+// Invoices to anyone (0204): an advertiser, a partner or a company that never booked a slot. Finance and Admin only.
 export default async function Invoices() {
   const staff = await requireStaff('/staff/invoices')
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')

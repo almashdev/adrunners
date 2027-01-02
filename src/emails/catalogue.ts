@@ -691,7 +691,7 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, we sent the referral fees for ${req(v, 'business')}.` }, rows([['Amount', v.amount], ['Sent on', v.paid_on], ['How', v.method]]),
         { p: 'Your private page lists every referral and fee. Thank you for sending businesses our way.' }] })
   },
-  // Invoices to anyone and gift cards (0191). `what` is invoice or gift.
+  // Invoices to anyone and gift cards (0204). `what` is invoice or gift.
   payer_invoice: {
     trigger: 'Finance sends an invoice', to: 'payer', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'INV-1001', amount: '$113.00', due_on: 'January 16, 2027', items: 'Banner design', url: 'https://adrunners.ca/invoice/sample' },

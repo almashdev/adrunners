@@ -117,7 +117,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   bank_receipt_settle: { call: 'staff_do', fields: ['id', 'do', 'item', 'note', 'payment', 'anyway'] },
   bank_receipt_switch: { call: 'staff_do', fields: ['on'] },
   payment_fix: { call: 'staff_do', fields: ['payment_id', 'do', 'amount', 'to', 'reason'] },
-  // invoices to anyone and gift cards (0191); `ref` is INV-1001 or GIFT-1001
+  // invoices to anyone and gift cards (0204); `ref` is INV-1001 or GIFT-1001
   invoice_save: { call: 'staff_do', fields: ['id', 'bill_to', 'contact_name', 'email', 'address', 'note', 'due_on', 'lines', 'send'] },
   invoice_act: { call: 'staff_do', fields: ['id', 'what', 'reason'] },
   gift_act: { call: 'staff_do', fields: ['id', 'what', 'to_email', 'reason'] },
@@ -216,7 +216,7 @@ export const noAnswer = (e: unknown): boolean => {
   const x = e as { name?: string; status?: number } | null, s = x?.status;
   return typeof s === 'number' ? s >= 500 || s === 408 || s === 409 || s === 429 : ['TypeError', 'AbortError', 'TimeoutError'].includes(x?.name ?? '');
 };
-interface Ready { ready: boolean; declined?: boolean; by_hand?: boolean; /** back on the gift card it was paid with (0191) */ to_card?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
+interface Ready { ready: boolean; declined?: boolean; by_hand?: boolean; /** back on the gift card it was paid with (0204) */ to_card?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
 
 /** Refunds: Finance or an Admin asks (within the Finance limit it goes at once); above the limit an Admin who did not
  *  ask approves. The database decides who may and how much; then the processor is asked and its answer recorded. */

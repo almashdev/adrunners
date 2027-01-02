@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Your AdRunners Invoice', description: 'Your invoice from AdRunners: what it is for, what is paid and what is left to pay, with a PDF copy and a secure way to pay it online.', path: '/invoice', noindex: true })
 const ok = 'rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-900'
 
-// An invoice to anyone (0191). The long link is the key; the email that carried it went to the person it is for.
+// An invoice to anyone (0204). The long link is the key; the email that carried it went to the person it is for.
 export default async function InvoicePage({ params }: { params: Promise<{ token: string }> }) {
   const [i, site] = await Promise.all([invoiceBy((await params).token), siteData()])
   if (!i) notFound()
