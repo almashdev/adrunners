@@ -102,6 +102,8 @@ const jobs: Job[] = [
     await rpc('email_queue', { p_to: w.to, p_code: 'staff_request_waiting', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `waiting:${now.toISOString().slice(0, 10)}` });
   } },
   // reference platform release 50 port (0045): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
+  // staff pages that open slowly (0201): once a day one To do for the Admin
+  { name: 'slow_pages', every: 60, run: () => rpc('slow_pages_tick') },
   { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
   { name: 'admin_digest', every: 15, run: () => sendAdminDigests() },
   { name: 'reply_watch', every: 1, run: () => rpc('reply_watch') }
@@ -181,9 +183,9 @@ export async function runTick(now = new Date()): Promise<TickResult[]> {
   // self-healing (0045): each result is reported, a job a fix asked for runs again once, then the engine runs
   const results = await tickWithHeal(jobs, {
     // the plan first: a job that failed and is no longer in it is forgotten, every other failure stays until its next good run (0189)
-    report: (r) => rpc<string[]>('heal_tick_report', { p: [{ plan: jobs.map((j) => j.name) }, ...r.map((x) => ({ name: x.name, ok: x.ok, error: x.error }))] }),
+    report: (r, plan) => rpc<string[]>('heal_tick_report', { p: [{ plan }, ...r.map((x) => ({ name: x.name, ok: x.ok, error: x.error }))] }),
     heal: () => rpc('job_heal')
-  }, now, torontoOffset(now), SLUG);
+  }, now, torontoOffset(now), SLUG, jobs);
   for (const r of results) if (!r.ok) console.error(`tick job ${r.name} failed: ${r.error ?? 'error'}`);
   return results;
 }

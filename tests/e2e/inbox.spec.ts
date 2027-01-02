@@ -6,6 +6,41 @@ import { axe, clearVisitorLimit, shape, sql, staffSignIn, test, unique } from '.
 test.beforeEach(() => clearVisitorLimit());
 const shot = async (page: import('@playwright/test').Page, name: string) => { if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}-${page.viewportSize()!.width}.png`, fullPage: true }); };
 
+test('an answer stays in the conversation of the lead, and an alert opens its lead', async ({ page }) => {
+  const name = `Lee ${unique('ar')}`, mail = `${unique('ar')}@example.test`, mid = unique('0100019a'), code = `Your code ${unique('4')}`;
+  const lead = sql(`insert into app.lead (name, email, message, source, created_at) values ('${name}', '${mail}', 'How much is a door hanger?', 'website', now() - interval '3 hours') returning id`);
+  sql(`select app.inbox_mail_in(jsonb_build_object('message_id', '<${unique('m')}@example.test>', 'from', '${unique('no')}@example.test', 'to', 'hello@example.test', 'subject', '${code}', 'body', '${code}', 'why', 'code', 'received_at', now()))`);
+  await staffSignIn(page, 'sales');
+  await page.goto(`/staff/leads?lead=${lead}`);
+  await expect(page).toHaveURL(new RegExp(`lead=${lead}#lead-${lead}$`));
+  await expect(page.locator(`#lead-${lead}`)).toBeInViewport();
+  await page.goto(`/staff/inbox?c=lead:${lead}`);
+  await page.getByLabel(`Email to ${mail}`).fill('From 12 cents a door.');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByRole('log')).toContainText('From 12 cents a door.');
+  const back = (words: string, answers: string) => sql(`select app.inbox_mail_in(jsonb_build_object('message_id', '<${unique('m')}@example.test>', 'from', '${mail}', 'to', 'hello@example.test', 'subject', 'Re: Your message', 'body', '${words}', 'words', '${words}', 'in_reply_to', '<${answers}@us-east-2.amazonses.com>', 'received_at', now()))`);
+  const sent = (id: string) => sql(`update app.notification_outbox set message_id = '${id}' where id = (select id from app.notification_outbox where to_address = '${mail}' order by created_at desc limit 1)`);
+  sent(mid); back('Good, two thousand please.', mid);
+  await page.reload();
+  await expect(page.getByRole('log')).toContainText('Good, two thousand please.');
+  await expect(page.getByRole('region', { name: 'Conversation', exact: true }).getByText(/^Waits/)).toBeVisible();
+  await page.getByLabel(`Email to ${mail}`).fill('I made the request.');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByRole('log')).toContainText('I made the request.');
+  sent(`${mid}b`); back('Thank you.', `${mid}b`);
+  await page.reload();
+  await expect(page.getByRole('log')).toContainText('Thank you.');
+  await expect(page.getByRole('log')).toContainText('How much is a door hanger?');
+  await shot(page, 'inbox-lead');
+  // a sign-in code: only an Admin finds it
+  const find = async () => { await page.goto('/staff/inbox'); await page.getByRole('button', { name: 'All', exact: true }).click(); await page.getByLabel('Find a conversation').fill(code); };
+  await find(); await expect(page.getByText('No conversation has that.')).toBeVisible();
+  await page.context().clearCookies(); await staffSignIn(page, 'operations');
+  await find(); await expect(page.getByText('No conversation has that.')).toBeVisible();
+  await page.context().clearCookies(); await staffSignIn(page, 'admin');
+  await find(); await expect(page.getByText(code).first()).toBeVisible();
+});
+
 test('staff link an email to its advertiser, answer it and read it in the history', async ({ page }) => {
   test.setTimeout(120_000);
   const shop = `Maple Bakery ${unique('ib')}`, mail = `${unique('ib')}@example.test`;

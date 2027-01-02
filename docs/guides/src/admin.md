@@ -88,6 +88,8 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 
 Each crash of the site makes one To do per error (it counts the pages and times). It closes by itself after 24 hours with no new report.
 
+Staff pages that opened slowly the day before come as one To do with their names, and it is the same To do until you close it. Two settings in **Settings** say what is slow: the seconds, and how many openings a page needs.
+
 ### Emails to you
 
 Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour). A payment that did not go through, a refund waiting for approval and your morning and end of day summaries come at once by default. Set each kind in **Settings**, **Emails to you**: at once, daily email or off. Security codes, legal notices, pay and receipts always come at once.

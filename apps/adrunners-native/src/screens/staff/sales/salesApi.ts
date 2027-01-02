@@ -16,6 +16,8 @@ export function createSalesApi({ get, post }: Client) {
   return {
     /** One kit chat staff action: inbox, thread, reply, take, release, note, typing, close, reopen. */
     chat: (body: Record<string, unknown>) => post<ChatReply & Partial<ChatThread>>('/staff/chat', body),
+    /** The inbox, as the site's page asks for it: action read, do or email. */
+    inbox: <T = { c?: string }>(body: Record<string, unknown>) => post<{ ok: boolean; error?: string; data?: T }>('/staff/inbox', body),
     /** Place a call on the shared line; the answer is the Almash hub phone address, opened in the phone's browser. */
     call: (kind: 'lead' | 'booking', id: string) => post<{ url: string }>('/staff/call', { kind, id }),
     calls: () => get<Calls>('/staff/calls'),

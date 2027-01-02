@@ -3,24 +3,26 @@ import { AppState, Keyboard, Text, View, type ScrollViewInstance } from 'react-n
 import { useIsFocused } from '@react-navigation/native';
 import { Badge, Button, Empty, Field, Group, H1, NothingOpen, Note, P, Pair, Panes, Picks, Row, Screen, Skeleton, success, SwitchRow, usePanes, useTheme } from '../../../ui';
 import { space, tint, type } from '../../../theme';
+import type { RouteProps } from '../../registry';
 import { StaffGate } from '../StaffGate';
 import type { ChatRow, ChatThread } from './salesApi';
 import { replyReach, tasteLine } from '@almash/kit/src/chat/reply-path.ts';
 import { salesApi } from './salesSession';
-import { CHAT_FILTERS, CHAT_POLL_MS, CHAT_WORD, chatButtons } from './sales';
+import { CHAT_FILTERS, CHAT_POLL_MS, CHAT_WORD, chatButtons, queryOf } from './sales';
 import { Small } from './shared';
 
 /** Live chat: visitors waiting for a person come first. Reply, take, hand back, staff-only note, close and reopen. Polls every 4 seconds while open. */
-export function StaffChat() {
-  return <StaffGate path="/staff/chat">{() => <Inbox />}</StaffGate>;
+export function StaffChat({ path }: RouteProps) {
+  const c = queryOf(path).c ?? null;   // an alert opens its chat
+  return <StaffGate path="/staff/chat">{() => <Inbox key={c} start={c} />}</StaffGate>;
 }
 
-function Inbox() {
+function Inbox({ start }: { start: string | null }) {
   const { c } = useTheme();
   const focused = useIsFocused(), two = usePanes();
   const [filter, setFilter] = useState('open');
   const [rows, setRows] = useState<ChatRow[] | null>(null);
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(start);
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [error, setError] = useState('');
   const [text, setText] = useState('');

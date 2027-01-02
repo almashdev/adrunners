@@ -3,8 +3,9 @@ import { CALLER_POLL_MS, greeting } from '@almash/kit/comms';
 import { staffAction } from '@almash/kit/chat';
 import { learnError, parseAdminChange, parseQuiz } from '@almash/kit/learn';
 import { learn } from '@/features/learn/server';
-import { readCallBody, readChatBody, readFormBody, readQuizBody } from '@/features/mobile/routes-staff-sales';
+import { readCallBody, readChatBody, readFormBody, readInboxBody, readQuizBody } from '@/features/mobile/routes-staff-sales';
 import { staffDb } from '../chat';
+import { staffInbox } from '../inbox';
 import { readJson } from '../request';
 import { liveMapForApp } from '../live-map';
 import { door } from '../staff';
@@ -29,6 +30,11 @@ export const staffSalesModule: MobileModule = async (ctx) => {
       if (!b) return ctx.fail('That could not be read.', 'bad_request', 400);
       const r = await staffAction(staffDb, s.id, b);
       return ctx.ok(r);
+    }
+    case 'POST /staff/inbox': {
+      const b = readInboxBody(await readJson(ctx.req, 90_000));
+      if (!b) return ctx.fail('That could not be read.', 'bad_request', 400);
+      return ctx.ok(await staffInbox(doorStaff(s), b));
     }
     case 'POST /staff/call': {
       const b = readCallBody(await readJson(ctx.req, 1000));
