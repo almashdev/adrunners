@@ -9,6 +9,7 @@ import { DateTile, Questions } from '@/features/site/Parts'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
 import { coverLine, coverQuestion } from '@/lib/seo-cover'
+import { areaLinks } from '@/lib/seo-grid/area-links'
 import { found } from '@/server/found'
 import { seoPage, type SeoPage } from '@/server/seo-pages'
 
@@ -86,6 +87,7 @@ export default async function ServiceInAreaPage({ params }: Props) {
           <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">
             <li><Link className="underline underline-offset-2" href={`/areas/${p.area.area_slug ?? p.area.slug}`}>Door hanger and flyer campaigns in {p.area.name}</Link></li>
             {p.siblings.map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${x.slug}/${slugOf(p)}`}>{x.name} in {nameOf(p)}</Link></li>)}
+            {areaLinks(p.area.name).map((l) => <li key={l.href}><Link className="underline underline-offset-2" href={l.href} prefetch={false}>{l.label}</Link></li>)}
           </ul></div>
         <div><h2 className="font-display text-lg font-bold text-black">{p.term.name} nearby</h2>
           <ul className="mt-2 text-mid [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">{p.nearby.filter((x) => x.slug !== slugOf(p)).slice(0, 6).map((x) => <li key={x.slug}><Link className="underline underline-offset-2" href={`/distribution/${p.term.slug}/${x.slug}`}>{p.term.name} in {x.name}</Link></li>)}</ul></div>
