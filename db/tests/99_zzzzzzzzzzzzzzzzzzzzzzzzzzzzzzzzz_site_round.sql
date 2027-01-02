@@ -83,6 +83,17 @@ create temp table stops as select * from app.text_stop_sync;
 delete from app.text_stop_sync where true;
 select test.eq('not before the STOP list is known', pg_temp.next(40), '');
 insert into app.text_stop_sync select * from stops;
+-- two days between emails with offers (0226)
+begin;
+insert into app.notification_outbox (to_address, subject, html, body_text, category, code, unsubscribe_url, created_at) values ('yes@pc.example.ca', 's', 'h', 't', 'transactional', 'advertiser_birthday_credit', 'https://ads.example.test/u', pg_temp.am(39));
+select pg_temp.next(40) as gap_near \gset
+rollback;
+begin;
+insert into app.notification_outbox (to_address, subject, html, body_text, category, code, unsubscribe_url, created_at) values ('yes@pc.example.ca', 's', 'h', 't', 'transactional', 'advertiser_birthday_credit', 'https://ads.example.test/u', pg_temp.am(37));
+select pg_temp.next(40) as gap_far \gset
+rollback;
+select test.eq('an offer went out the day before: this one leaves them out', :'gap_near', '');
+select test.eq('three days before is long enough', :'gap_far', 'yes@pc.example.ca');
 select test.eq('on its day: only who agreed to offers', pg_temp.next(40), 'yes@pc.example.ca');
 select test.eq('the code: the percent, once a person, never added to another saving', (select p.percent_bp || ' ' || p.max_off_cents || ' ' || p.source from app.promo_code p join app.promo_event e on e.code = p.code where e.id = (select id from e1)), '1000 10000 greeting');
 select test.ok('once in the outbox', app.promo_event_queue((select id from e1), 'yes@pc.example.ca', 'S', '<p>x</p>', 'x', 'https://ads.example.test/u') and not app.promo_event_queue((select id from e1), 'yes@pc.example.ca', 'S', '<p>x</p>', 'x', 'https://ads.example.test/u'));
