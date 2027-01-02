@@ -236,7 +236,7 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 > blurb: Split a run, offer each route, check the photos and doors.
 
 1. Open **Runs** and press **Routes of this run**, or open **Routes** in the menu.
-2. Press **Add a route**: the run, a name, the neighbourhood or postal area, the doors planned, the first and last day, the streets and any instructions. Pick a distributor to offer it at once, or leave it unassigned.
+2. Press **Add a route**: the run, a name, the neighbourhood or postal area, the doors planned, the first and last day, the streets and any instructions. Pick a distributor to offer it at once, or leave it unassigned. Names of neighbourhoods show while you type: pick one, or write your own words.
 3. On the route you can add a map (PNG, JPEG or PDF). A distributor needs an email address before you can offer them a route.
 4. The distributor gets an email with their own private page. They accept or give the route back with a reason. A route given back is unassigned again and Operations gets an alert.
 5. While they work you see the photos arrive with their time and place, and their notes, such as a dog or a no flyers sign.
@@ -434,6 +434,7 @@ An agent works in one staff role: Sales, Operations or Finance. It answers a liv
 2. Its answer shows under **Your requests, and what your agent gave to a person**. Press **Cancel** to stop a request that waits.
 3. When an agent cannot finish, a To do starts with its number (AG-) and says what it found. Open it, decide, then press **Done**.
 4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours. If the visitor writes again and you do not answer for 10 minutes, the agent may answer. It stays out while you type. The assistant shows areas and their next run as cards in the live chat. A visitor can press I like it or Not for me on each. You read both beside the chat, as Likes and Not for them: offer what they liked and leave out the rest.
+5. What you ask an agent to send goes out, at any hour, also to a lead or a request of your own. By itself an agent reminds nobody between 20:00 and 9:00: those reminders go the next morning.
 
 > Good to know: An agent never sends a refund, marks a payment, confirms a drop or approves a proof. You do.
 

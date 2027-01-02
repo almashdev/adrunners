@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-addresses-agents', date: '2027-01-02', summary: 'Agents send what you ask, and remind nobody at night.',
+    items: [
+      'Sales, Operations and Admins: what you ask an agent to send goes out, also to your own lead or request.',
+      'Everybody: by itself an agent reminds nobody between 20:00 and 9:00. Those reminders go the next morning.',
+      'City and neighbourhood fields suggest names while you type. Pick one, or write your own words.',
+      'Admins: a repair that switched itself off is tried again after seven days. One that you switched off stays off.'
+     ] },
+    ] },
   { release: 'p2027-01-02-supply', date: '2027-01-02', summary: 'Call first, documents of distributors, and a list to find new ones.',
     items: [
       'Sales: a lead who left a phone number gets a call before the first email or quote. The page shows the button for the missing step. Somebody who waits for an answer never waits for a call.',
@@ -9,7 +17,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Operations and Admins: Outreach, under Runs, is the list of people and companies who could deliver or refer others.',
       'Admins: outreach messages wait for your approval, and sending is off until you switch it on.'
      ] },
-    ] },
+     ] },
   { release: 'p2027-01-02-invoices-gift-cards', date: '2027-01-02', summary: 'Bill anyone with an invoice, and gift cards are ready to be turned on.',
     items: [
       'Finance and Admins: open Invoices to bill any person or company, a partner too. Write the lines, and they get an email with a page to pay it.',

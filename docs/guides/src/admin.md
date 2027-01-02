@@ -85,7 +85,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 **Self-healing** shows what the site fixed by itself and what it could not. The site checks itself every minute: failed timed jobs, the email queue, error spikes and crashes, and what the server reports.
 
 1. **Needs you** lists each problem no fix cleared, with what was tried. Fix the cause, then press **Resolve** with one line on what fixed it, or **Save as fix** to add the fix to the library so the site runs it next time.
-2. A fix that fails 4 times in a row switches itself off. Switch it on again in **Fix library** once the cause is fixed.
+2. A fix that fails 4 times in a row switches itself off. Switch it on again in **Fix library** once the cause is fixed. After seven days the site tries it again by itself. A fix you switched off stays off.
 3. Money is never fixed by itself: a money problem always comes to you.
 
 Each crash of the site makes one To do per error (it counts the pages and times). It closes by itself after 24 hours with no new report.

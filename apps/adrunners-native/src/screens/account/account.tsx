@@ -9,6 +9,7 @@ import { monthDay } from '../../dates';
 import { Badge, Button, Columns, Failed, Field, H1, H2, Note, P, success, useTheme, Row } from '../../ui';
 import { space, type } from '../../theme';
 import type { RouteProps } from '../registry';
+import { PostalField } from '../../AddressFields';
 import { Details } from '../Details';
 import { Choices, type ChoiceSource } from '../Choices';
 import { acct, Chips, KV, Loading, Page, Says, Section, useLoad, type Said } from './controls';
@@ -76,7 +77,7 @@ function Extras() {
           <Field label="Day" value={dayNo} onChangeText={(v) => setVals({ ...vals, day: v.replace(/\D/g, '').slice(0, 2) })} keyboardType="number-pad" maxLength={2} />
         </Section>) : null}
       <Section title="Business address">
-        <Field label="Business postal code" value={postal} onChangeText={(v) => setVals({ ...vals, postal: v })} autoComplete="postal-code" autoCapitalize="characters" maxLength={7} />
+        <PostalField label="Business postal code" value={postal} onChange={(v) => setVals((o) => ({ ...o, postal: v }))} />
         <Says said={said} />
         <Button title="Save" busy={busy} onPress={async () => { setBusy(true); const res = await acct.saveExtras({ postal_code: postal, birth_month: month, birth_day: dayNo }); setBusy(false); setSaid(res.ok ? { kind: 'ok', text: res.data.message } : { kind: 'bad', text: res.error }); if (res.ok) { success(); r.load(); } }} />
       </Section>

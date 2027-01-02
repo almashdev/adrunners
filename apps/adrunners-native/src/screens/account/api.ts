@@ -69,6 +69,8 @@ export function accountApi(c: Client) {
     forgetCard: () => c.post<Record<string, never>>('/account/card/forget', {}),
     deleteAccount: (confirm: string) => c.post<Record<string, never>>('/account/delete', { confirm }),
     newPassword: (password: string, reset: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string }>('/account/password', { password, reset, platform, device }),
+    postalPlace: (area: string) => c.get<{ place: string | null }>(`/address?postal=${seg(area)}`),
+    places: (kind: 'city' | 'hood', typed: string) => c.get<{ rows: Array<{ name: string; label: string }> }>(`/address?${kind}=${encodeURIComponent(typed.slice(0, 60))}`),
     requestOptions: () => c.get<RequestOptions>('/request/options'),
     estimate: (config: EstimateConfig) => c.post<Estimate>('/request/estimate', { config }),
     draft: (b: { email: string; name?: string; area?: string; run_id?: string; promo?: string }) => c.post<Record<string, never>>('/request/draft', { ...b, website: '' }),

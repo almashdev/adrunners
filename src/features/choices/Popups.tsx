@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { acceptTerms, fixDetail } from '@/server/actions/choices'
+import { PostalInput } from '@/features/forms/AddressFill'
 import { SelfForm } from './SelfForm'
 import { field } from './styles'
 
@@ -38,8 +39,8 @@ export function DataChecks({ checks }: { checks: DataCheck[] }) {
             <p className="mb-2 text-sm text-mid">{c.text}</p>
             {c.field ? (
               <SelfForm run={fixDetail} label="Save" className="flex flex-wrap items-end gap-3" fields={{ code: c.code }}>
-                <label className="min-w-0 text-sm font-semibold text-black">{c.label}<br /><input name="value" defaultValue={c.value ?? ''} required inputMode={c.field === 'phone' ? 'tel' : undefined}
-                  autoComplete={c.field === 'phone' ? 'tel' : c.field === 'postal_code' ? 'postal-code' : 'name'} className={`${field} mt-1 sm:w-64`} /></label>
+                <label className="min-w-0 text-sm font-semibold text-black">{c.label}<br />{c.field === 'postal_code' ? <PostalInput name="value" defaultValue={c.value ?? ''} required className={`${field} mt-1 sm:w-64`} /> : <input name="value" defaultValue={c.value ?? ''} required inputMode={c.field === 'phone' ? 'tel' : undefined}
+                  autoComplete={c.field === 'phone' ? 'tel' : 'name'} className={`${field} mt-1 sm:w-64`} />}</label>
               </SelfForm>
             ) : c.href ? <Link href={c.href} className="inline-flex min-h-[44px] items-center font-semibold text-brand-dark underline underline-offset-2">Open the page to fix it</Link> : null}
             {c.level === 'warning' && <div className="mt-2"><SelfForm run={fixDetail} label="Remind me in 30 days" quiet fields={{ code: c.code, what: 'later', value: c.value ?? '' }} /></div>}

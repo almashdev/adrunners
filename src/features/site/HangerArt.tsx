@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Droplets, Hammer, Leaf, Smile, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 
 // Our product, drawn: a 4 x 9 inch door hanger (viewBox 160 x 360, 40 units to the inch) with its hook cut, printed for a
@@ -22,7 +23,7 @@ export function QrArt({ x, y, size, ink = '#0d0d0d' }: { x: number; y: number; s
 }
 
 export function HangerArt({ trade, className = '', title }: { trade: Trade; className?: string; title?: string }) {
-  const { I } = trade, g = `hg-${trade.id}`
+  const { I } = trade, g = `hg-${useId()}`   // the same card stands on a page more than once
   const long = Math.max(...trade.head.map((h) => h.length)) > 10
   return (
     <svg viewBox="0 0 160 360" className={className} {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true })}>

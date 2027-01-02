@@ -93,7 +93,7 @@ export function Calculator() {
             </div>
           </div>
 
-          <div className="sticky bottom-3 z-10 h-fit rounded-3xl bg-black p-5 text-white shadow-2xl shadow-black/25 sm:p-7 lg:bottom-auto lg:top-24" data-noabar="" data-testid="estimate">
+          <div className="sticky bottom-[4.75rem] z-10 h-fit rounded-3xl bg-black p-5 text-white shadow-2xl shadow-black/25 sm:p-7 lg:bottom-auto lg:top-24" data-noabar="" data-testid="estimate">
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 lg:block">
               <div><h3 className="font-display text-lg font-bold lg:text-xl">Your Estimate</h3><p className="text-xs text-white/65 lg:hidden">{unit}</p></div>
               <p className="font-display text-3xl font-extrabold leading-none lg:mt-4 lg:text-5xl" aria-live="polite"><span key={price} className="stat-value"><span className="text-brand">$</span>{price.toLocaleString('en-CA')}</span></p>

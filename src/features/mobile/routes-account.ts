@@ -25,6 +25,7 @@ export const ACCOUNT_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/documents/:id/file', auth: 'member', perMinute: 60, what: 'Download a signed document' },
   { method: 'GET', path: '/receipt/:number/file', auth: 'member', perMinute: 30, what: 'Download a receipt or invoice (PDF)' },
   // the slot request and the public forms
+  { method: 'GET', path: '/address', auth: 'public', perMinute: 120, what: 'The town of a postal area (first three characters), and town or neighbourhood names while typing' },
   { method: 'GET', path: '/request/options', auth: 'public', perMinute: 60, what: 'Areas, run dates, slot types, industries and the rate card' },
   { method: 'POST', path: '/request/estimate', auth: 'public', perMinute: 60, what: 'Price an estimate from the rate card' },
   { method: 'POST', path: '/request/draft', auth: 'public', perMinute: 10, what: 'Remember an unfinished slot request address' },

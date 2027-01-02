@@ -11,6 +11,6 @@ import { siteData } from '@/server/site'
 export const dynamic = 'force-dynamic'
 const CUSTOMER = /\b(flyers?|door[- ]?hangers?|advertis\w*|slots?|(print|delivery) run|artwork|quotes?|deliver(y|ed)?|AR-?\d+)\b/i
 export async function POST(req: Request): Promise<Response> {
-  const pay = setting(await siteData(), 'etransfer_email')
-  return takeMail(req, { secret: env.mailInSecret, ours: mailDesks(pay), payTo: [pay].filter(Boolean), customer: CUSTOMER, file: (p) => rpc('inbox_mail_in', { p }), receipt: (p) => rpc('bank_receipt_take', { p }) })
+  const site = await siteData(), pay = setting(site, 'etransfer_email')
+  return takeMail(req, { secret: env.mailInSecret, ours: mailDesks(pay, setting(site, 'support_email')), payTo: [pay].filter(Boolean), customer: CUSTOMER, file: (p) => rpc('inbox_mail_in', { p }), receipt: (p) => rpc('bank_receipt_take', { p }) })
 }

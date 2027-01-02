@@ -76,7 +76,7 @@ export function StaffReferralPartner({ params }: RouteProps) {
                 <ActForm title="Change the details" send="Save" action="referral_partner_save" extra={{ id: p.id }} onDone={reload}
                   initial={{ kind: p.kind, business_name: p.business_name, contact_name: p.contact_name ?? '', email: p.email ?? '', phone: p.phone ?? '', city: p.city ?? '', payout_method: p.payout_method, payout_email: p.payout_email ?? '', rate_kind: p.rate_kind, flat: centsToDollars(p.flat_cents), percent: String(p.rate_bp / 100), staff_note: p.staff_note ?? '' }}
                   fields={[{ name: 'kind', label: 'Kind', kind: 'select', options: opts(PARTNER_KINDS) }, { name: 'business_name', label: 'Business name', max: 120 }, { name: 'contact_name', label: 'Contact name', max: 120 }, { name: 'email', label: 'Email', kind: 'email', max: 200 },
-                    { name: 'phone', label: 'Phone', kind: 'phone', max: 40 }, { name: 'city', label: 'City', max: 80 },
+                    { name: 'phone', label: 'Phone', kind: 'phone', max: 40 }, { name: 'city', label: 'City', kind: 'city', max: 80 },
                     ...(admin ? [{ name: 'payout_method', label: 'Paid by', kind: 'select' as const, options: opts(PAYOUT_METHOD) }, { name: 'payout_email', label: 'e-Transfer email', kind: 'email' as const, max: 200 },
                       { name: 'rate_kind', label: 'Rate', kind: 'select' as const, options: [{ value: 'flat', label: 'A flat fee per slot' }, { value: 'percent', label: 'A share of the slot price' }] },
                       { name: 'flat', label: 'Flat fee, dollars', kind: 'money' as const }, { name: 'percent', label: 'Share, percent', kind: 'number' as const }] : []),

@@ -8,6 +8,7 @@ const LINES: [RegExp, string[]][] = [
   [/^\/(for|advertise|services)(\/|$)/, ['Ask what works on a flyer for your kind of business.']],
   [/^\/(deliver|partners)(\/|$)/, ['Ask how working with us goes, and what comes after you sign up.']],
   [/^\/(faq|how-it-works|guide|blog|notes|compare|distribution)(\/|$)/, ['If your question is not on this page, write it here.']],
+  [/^\/(about)?$/, ['New here? Ask how flyers get from the printer to the doors of your area.']],
   [/^\/contact(\/|$)/, ['You can write to us here instead of the form.']],
 ]
 export const chatLines = (path: string): readonly string[] | null => (QUIET.test(path) ? null : [...(LINES.find(([re]) => re.test(path))?.[1] ?? []), ...ALL].slice(0, 4))

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { AlertsStopped } from '@/features/alerts/BrowserAlerts'
+import { PostalInput } from '@/features/forms/AddressFill'
 import { btn, card, h2 } from '@/features/site/Page'
 import { webPushKeys } from '@/integrations/push'
 import { currentAccount } from '@/server/account'
@@ -51,7 +52,7 @@ export async function AccountMore() {
       <h2 className={`${h2} mt-12`}>Business address</h2>
       <div className={`${card} mt-4 max-w-2xl`}>
         <SelfForm run={saveExtras} label="Save" className="space-y-3" fields={{ birth_month: r?.birthday ? String(r.birthday.month) : '', birth_day: r?.birthday ? String(r.birthday.day) : '' }}>
-          <label className="block text-sm font-semibold text-black">Business postal code<br /><input name="postal_code" defaultValue={r?.postal_code ?? ''} autoComplete="postal-code" maxLength={7} className={`${field} mt-1 sm:w-48`} /></label>
+          <label className="block text-sm font-semibold text-black">Business postal code<br /><PostalInput name="postal_code" defaultValue={r?.postal_code ?? ''} className={`${field} mt-1 sm:w-48`} /></label>
         </SelfForm>
       </div>
       <h2 className={`${h2} mt-12`}>Email choices and your data</h2>

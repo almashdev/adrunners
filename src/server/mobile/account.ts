@@ -11,6 +11,7 @@ import { addressKey } from '@almash/kit/security';
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue';
 import { auth, WORDS, type AuthSession } from '@/integrations/auth';
 import { payDb, payments } from '@/integrations/payments';
+import { addressHelp } from '@/lib/address/lookup';
 import { env } from '@/lib/env';
 import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting, writeTo } from '@/lib/site-types';
@@ -100,6 +101,7 @@ export const accountModule: MobileModule = async (ctx) => {
   const key = `${ctx.route.method} ${ctx.route.path}`;
   switch (key) {
     // ---------- sign-in steps ----------
+    case 'GET /address': return ctx.ok(addressHelp(ctx.url.searchParams));
     case 'GET /auth/options': {
       const [site, a] = await Promise.all([siteData(), auth()]);
       const on = (k: string) => site.settings[k] !== false;

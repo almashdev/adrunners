@@ -5,6 +5,7 @@ import { getToken } from '../../session';
 import { BackInSight, Button, Field, H2, Note, P, Row, success, TextLink, useTheme } from '../../ui';
 import { brandInk, space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
+import { PlaceField } from '../../AddressFields';
 import { longDate } from '../../dates';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { campaignConfig, dollars, EMAIL, requestMissing, type Need } from './util';
@@ -338,7 +339,7 @@ export function PartnerSignupForm(_: Props) {
     <Section>
       <Chips label="What kind of business" value={kind} onChange={setKind} options={PARTNER_KINDS.map(([id, label]) => ({ id: id as string, label }))} />
       {fields}
-      <Field label="City (optional)" value={city} onChangeText={setCity} autoComplete="postal-address-locality" maxLength={80} />
+      <PlaceField label="City (optional)" value={city} onChange={setCity} />
       <Field label="Anything we should know (optional)" value={message} onChangeText={setMessage} multiline numberOfLines={3} maxLength={1000} />
       <Missing items={all} tried={tried} />
       <Says said={said} />
