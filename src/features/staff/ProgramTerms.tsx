@@ -8,7 +8,7 @@ export interface ProgramTermsState { draft: { version: number; body: string; upd
   people: Array<{ id: string; name: string; doc_id: string | null; state: string; signed_at: string | null; sent_at: string | null }> }
 const STATE: Record<string, [string, string]> = { no_email: ['No email on file', 'late'], next: ['Goes out in a few minutes', 'new'], sent: ['Waiting for a signature', 'waiting'], opened: ['Opened, not signed', 'waiting'], part: ['Waiting for a signature', 'waiting'], expired: ['The link ended', 'late'], signed: ['Signed', 'done'], withdrawn: ['Withdrawn', 'closed'] }
 
-/** The program terms distributors sign (0220). A draft stays a draft until an Admin publishes it: nothing is sent before. */
+/** The program terms distributors sign (0222). A draft stays a draft until an Admin publishes it: nothing is sent before. */
 export function ProgramTerms({ d }: { d: ProgramTermsState }) {
   const signed = d.people.filter((x) => x.state === 'signed').length
   return (

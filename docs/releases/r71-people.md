@@ -1,6 +1,6 @@
 # January 2, 2027: nobody waits, and a lead has one owner
 
-Built 2027-01-02 (migrations 0201 to 0205, almash REQ-150).
+Built 2027-01-02 (migrations 0203 to 0207, almash REQ-150).
 
 Investor update: New enquiries reach the right salesperson first, and the team answers many people at once without writing to anybody who opted out.
 
@@ -10,4 +10,4 @@ Investor update: New enquiries reach the right salesperson first, and the team a
 - A missed call from a new number becomes a lead, once. A rush of leads alerts Sales and Admins once.
 - Every role gets its week in numbers on Monday morning.
 - An Admin can mark a request as a test: it leaves every count, alert and report.
-- Change record: `docs/changes/0201_people_round.md`.
+- Change record: `docs/changes/0203_people_round.md`.

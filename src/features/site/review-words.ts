@@ -1,4 +1,4 @@
-// A published review as anybody reads it (app.reviews_public, 0214): no name of a person or a business.
+// A published review as anybody reads it (app.reviews_public, 0216): no name of a person or a business.
 export interface PublicReview { rating: number; area: string | null; industry: string | null; on: string; body: string | null }
 export interface PublicReviews { average: number; count: number; shown: number; rows: PublicReview[] }
 /** Said before somebody sends a review. The app says the same (screens/account/request.tsx). */

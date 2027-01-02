@@ -7,7 +7,7 @@ const look = async (page: Page, name: string) => { await shape(page, name); awai
 const payByCard = async (page: Page, total: string) => { await page.getByLabel('Test card').selectOption('4242424242424242'); await page.getByRole('button', { name: `Pay ${total}` }).click(); };
 const gifts = (on: boolean) => sql(`update app.setting set value = '${on}' where key = 'gift_cards_on'`);
 
-// 0196 (almash REQ-150): Finance bills a company that never booked a slot; it is paid once, in parts or by card, and a wrong one is voided.
+// 0198 (almash REQ-150): Finance bills a company that never booked a slot; it is paid once, in parts or by card, and a wrong one is voided.
 test('an invoice to anyone: written, sent, paid on its page, and a second one paid by hand, corrected and voided', async ({ page }) => {
   test.setTimeout(180_000);
   const email = `${unique('inv')}@example.test`, company = `Sample Partner ${unique('co')}`;
@@ -93,7 +93,7 @@ test('an invoice to anyone: written, sent, paid on its page, and a second one pa
   await expect(page).toHaveURL(/\/staff$/);
 });
 
-// 0196: a gift card is bought, works only once paid, pays a part of a slot, and is hidden while it is off.
+// 0198: a gift card is bought, works only once paid, pays a part of a slot, and is hidden while it is off.
 test('a gift card: hidden while off, bought, paid, used on a slot, and a wrong code is refused', async ({ page }, info) => {
   test.setTimeout(180_000);
   const buyer = `${unique('gift')}@example.test`, adv = `${unique('use')}@example.test`, days = info.project.name.startsWith('desktop') ? 141 : 131;

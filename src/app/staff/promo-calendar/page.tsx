@@ -37,7 +37,7 @@ function Plan({ e, cap }: { e?: CalendarEvent; cap: number }) {
   )
 }
 
-// The emails that go to many advertisers, by day (0213). Sales and Admins plan; an Admin approves the exact words; nothing leaves before.
+// The emails that go to many advertisers, by day (0215). Sales and Admins plan; an Admin approves the exact words; nothing leaves before.
 export default async function PromoCalendarPage() {
   const staff = await requireStaff('/staff/promo-calendar')
   if (staff.role !== 'admin' && staff.role !== 'sales') return <NotForRole title="Promo calendar" who="Sales and administrators" />

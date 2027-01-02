@@ -10,7 +10,7 @@ const cookie = (req: Request, name: string) => (req.headers.get('cookie') ?? '')
 const none = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 
 // A receipt (paid) or an invoice (money still owed) as PDF, for the signed-in advertiser (?n=AR-10001) or by the long link of the request (?t=...).
-// ?i=... is an invoice to anyone (0196), by the long link of its page.
+// ?i=... is an invoice to anyone (0198), by the long link of its page.
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const i = url.searchParams.get('i');

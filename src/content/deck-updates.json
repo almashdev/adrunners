@@ -78,7 +78,7 @@
       "A document close to its end reminds the distributor, then Operations.",
       "Outreach: one list of people, delivery companies and business partners, with the place each address is published. An Admin approves the words. Sending is off until an Admin switches it on.",
       "Sales call a lead who left a phone number before the first email or quote. The page shows the missing step.",
-      "Change records: docs/changes/0197_call_first.md, docs/changes/0198_distributor_documents.md, docs/changes/0199_recruit_outreach.md."
+      "Change records: docs/changes/0199_call_first.md, docs/changes/0200_distributor_documents.md, docs/changes/0201_recruit_outreach.md."
     ]
   },
   {
@@ -120,7 +120,7 @@
       "Two leads are one conversation only when a person merged them. The same number or email is a question, not an answer.",
       "Mail set aside, such as sign-in codes, is for an Admin only.",
       "The team is told when one of its own pages opens slowly.",
-      "Change record: docs/changes/0194_inbox_repairs.md."
+      "Change record: docs/changes/0196_inbox_repairs.md."
     ]
   },
   {
@@ -134,7 +134,7 @@
       "Sales and Admins set the weekly hours and the days off. One call at a time.",
       "Calls, confirmed run days and route days reach calendars by email. A new date moves the entry, and a cancellation takes it away.",
       "Signing out of the investor pages on a phone with no signal is finished at the next start, as for every other sign-in.",
-      "Change record: docs/changes/0195_calls_and_calendar.md."
+      "Change record: docs/changes/0197_calls_and_calendar.md."
     ]
   },
   {

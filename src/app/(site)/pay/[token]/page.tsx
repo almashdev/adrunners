@@ -23,7 +23,7 @@ export const metadata = meta({ title: 'Your AdRunners Payment', description: 'Pa
 
 interface View { number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number
   /** a staff page plan (0088) */ plan?: boolean; title?: string; own_prints?: boolean; tip?: boolean; reference?: string; held?: boolean; extra?: boolean; paid_up?: boolean; paid_before_cents?: number; etransfer?: Told | null
-  /** an invoice or a gift card (0196): `token` opens its own page */ side?: 'invoice' | 'gift'; name?: string }
+  /** an invoice or a gift card (0198): `token` opens its own page */ side?: 'invoice' | 'gift'; name?: string }
 
 const CHECKING = <p role="status" className="text-sm text-black">Your payment is being checked. Please do not pay again. We email you when it is done.</p>
 

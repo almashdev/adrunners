@@ -1,4 +1,4 @@
--- 0198: a distributor sends a document, staff approve it or send it back, and its end date is watched (almash REQ-150).
+-- 0200: a distributor sends a document, staff approve it or send it back, and its end date is watched (almash REQ-150).
 select test.suite('distributor documents');
 insert into app.staff (id, email, name, role, active) values (test.id('dd:ops'), 'dd-ops@example.test', 'Oda Ops', 'ops', true), (test.id('dd:fin'), 'dd-fin@example.test', 'Fay Finance', 'finance', true),
   (test.id('dd:sal'), 'dd-sal@example.test', 'Sol Sales', 'sales', true), (test.id('dd:adm'), 'dd-adm@example.test', 'Ade Admin', 'admin', true);

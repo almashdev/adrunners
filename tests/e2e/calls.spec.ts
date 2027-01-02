@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// Calls people book themselves (0195): from a slot request and from a lead's link, changed and cancelled on the same page, seen and settled by staff,
+// Calls people book themselves (0197): from a slot request and from a lead's link, changed and cancelled on the same page, seen and settled by staff,
 // with the calendar file on the emails. SHOTS=<folder> keeps a picture of each page.
 const shot = async (page: import('@playwright/test').Page, name: string) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${page.viewportSize()!.width}.png`, fullPage: true }); };
 const as = async (page: import('@playwright/test').Page, role: Parameters<typeof staffSignIn>[1]) => { await page.goto('about:blank'); await page.context().clearCookies(); await staffSignIn(page, role); };

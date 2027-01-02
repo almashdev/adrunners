@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
 interface Row extends Statement { id: string; distributor_id: string; name: string; has_email: boolean; status: string; approved_at: string | null; approved_by_name: string | null }
 const sum = (c: number) => (c < 0 ? `-${dollarsCents(-c)}` : dollarsCents(c))
 
-// Monthly statements (0207): the night job drafts them, Finance or an Admin checks and approves each one, then it is emailed.
+// Monthly statements (0209): the night job drafts them, Finance or an Admin checks and approves each one, then it is emailed.
 export default async function StatementsPage({ searchParams }: { searchParams: Promise<{ on?: string }> }) {
   const staff = await requireStaff('/staff/statements')
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')

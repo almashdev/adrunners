@@ -8,7 +8,7 @@ import type { Account } from '@/server/account'
 const link = 'inline-flex min-h-[44px] items-center font-semibold text-brand-dark underline underline-offset-2'
 const WORD: Record<string, string> = { open: 'To pay', paid: 'Paid', void: 'Taken back, nothing to pay' }
 
-/** The invoices we sent this person and their gift cards (0196). Nothing is drawn while there are none. */
+/** The invoices we sent this person and their gift cards (0198). Nothing is drawn while there are none. */
 export function AccountSides({ invoices, gifts }: { invoices: Account['invoices']; gifts: Account['gift_cards'] }) {
   return (<>
     {invoices.length > 0 && <section aria-labelledby="invoices"><h2 id="invoices" className={`${h2} mt-12 scroll-mt-24`}>Invoices</h2>

@@ -1,4 +1,4 @@
--- 0201 to 0205: emails from a request, one answer to several people, waves of a lead, a claim that ends, missed callers, a rush, the week, and tests.
+-- 0203 to 0207: emails from a request, one answer to several people, waves of a lead, a claim that ends, missed callers, a rush, the week, and tests.
 select test.suite('99 people round');
 select test.mk_staff('pr_adm', 'admin'), test.mk_staff('pr_sal', 'sales'), test.mk_staff('pr_sal2', 'sales'), test.mk_staff('pr_ops', 'ops'), test.mk_staff('pr_fin', 'finance');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:pr_' || p_who), 'aal2', p_call, p_name, p) $$;

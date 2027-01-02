@@ -9,7 +9,7 @@ import { FILES } from './api';
 import { ActButton, Disclose, Facts, FileButton, Line, OpsPage, Panel } from './parts';
 import { dollarsCents } from './util';
 
-/** A statement as the server sends it to staff, with its words (0207). */
+/** A statement as the server sends it to staff, with its words (0209). */
 interface Row { id: string; name: string; month: string; has_email: boolean; status: string; closing_cents: number; approved_at: string | null; approved_by_name: string | null; sent_at: string | null; title: string; state: string; totals: Array<[string, string]>; rows: Array<[string, string]> }
 const sum = (c: number) => (c < 0 ? `-${dollarsCents(-c)}` : dollarsCents(c));
 

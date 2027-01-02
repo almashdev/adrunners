@@ -5,7 +5,7 @@ import { day, Panel, Table, td, when } from './ui'
 export interface OldFilesState { count: number; removed: number; last_at: string | null; rows: Array<{ id: string; kind: string; name: string; url: string; bytes: number; until: string }> }
 const size = (n: number) => (n < 1_048_576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1_048_576).toFixed(1)} MB`)
 
-/** Order files past their keep-until date (0221). The list deletes nothing by itself: an Admin confirms exactly these files. */
+/** Order files past their keep-until date (0223). The list deletes nothing by itself: an Admin confirms exactly these files. */
 export function OldFiles({ d }: { d: OldFilesState }) {
   return (
     <div id="old-files" data-testid="old-files" className="scroll-mt-24">

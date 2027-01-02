@@ -9,7 +9,7 @@ import { door, requireStaff } from '@/server/staff'
 
 export const dynamic = 'force-dynamic'
 
-// The payout run (0208): everybody who is due money on one page. An Admin approves it once; each payout is then paid by its own rules.
+// The payout run (0210): everybody who is due money on one page. An Admin approves it once; each payout is then paid by its own rules.
 export default async function PayoutRunPage({ searchParams }: { searchParams: Promise<{ on?: string }> }) {
   const staff = await requireStaff('/staff/payout-run')
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')

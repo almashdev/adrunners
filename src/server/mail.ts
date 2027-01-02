@@ -11,7 +11,7 @@ import { siteData } from './site';
 // Emails a staff action asks for (0055, 0056): the database returns the facts and a dedupe key, never the words; they
 // are written here in AdRunners' look and queued in the outbox. A private link token arrives only in this reply (the
 // database keeps its hash) and becomes the link in the email.
-export interface Mail { code: string; to: string; dedupe: string; vars: Record<string, unknown>; /** what it puts in their calendar, changes or takes away (0195) */ event?: CalendarEvent | null }
+export interface Mail { code: string; to: string; dedupe: string; vars: Record<string, unknown>; /** what it puts in their calendar, changes or takes away (0197) */ event?: CalendarEvent | null }
 const METHOD: Record<string, string> = { card: 'Card', cash: 'Cash', etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' };
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : undefined);
 const isMail = (m: unknown): m is Mail => !!m && typeof m === 'object' && typeof (m as Mail).code === 'string' && typeof (m as Mail).to === 'string' && typeof (m as Mail).dedupe === 'string';

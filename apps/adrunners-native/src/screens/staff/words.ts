@@ -15,7 +15,7 @@ export const when = (iso: string | null | undefined) => (iso ? dayClockTo(iso) :
 export const dots = (s: string) => s.replace(/\.\.(?!\.)/g, '.');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** (905) 555-0142 for a North American number; any other stays as it is written. */
-/** A number this person may not read by itself (0214). The Call button works without it. */
+/** A number this person may not read by itself (0216). The Call button works without it. */
 export const phoneHidden = (phone: string | null | undefined): boolean => !!phone?.startsWith('Ends in ');
 export const phoneShown = (phone: string | null | undefined): string | null => phone?.trim().replace(/^(?:\+?1)?[\s.-]*\(?(\d{3})\)?[\s.-]*(\d{3})[\s.-]*(\d{4})$/, '($1) $2-$3') ?? null;
 /** A calendar date ("2026-11-15") as "Nov 15, 2026". A time is read as its day in Toronto: 9 p.m. is still that day. */

@@ -31,7 +31,7 @@ export async function sendDue(now = Date.now()): Promise<{ sent: number; held: n
     quiet: { from: 21, until: 8, offsetMinutes: torontoOffset(new Date(now)) }
   };
   const outcomes: Outcome[] = await runOutbox(due.rows.filter((r) => !r.files), due.from, { ses: primary }, state);
-  // an email with a file goes alone: the kit's outbox joins emails of one minute and knows no attachments (0195)
+  // an email with a file goes alone: the kit's outbox joins emails of one minute and knows no attachments (0197)
   for (const r of due.rows) if (r.files) outcomes.push(...await runOutbox([r], due.from, { ses: primary && withFiles(primary, r.files) }, { ...state, sesUsedToday: used + outcomes.filter((o) => o.status === 'sent').length }));
   await rpc('outbox_result', { p: outcomes.filter((o) => o.status !== 'held').map((o) => ({
     id: o.id, status: o.status, ...(o.status === 'sent' ? { provider: o.provider, message_id: o.messageId } : {}),

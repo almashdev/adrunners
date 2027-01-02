@@ -21,7 +21,7 @@ function jpeg(): ArrayBuffer {
   return b.buffer.slice(b.byteOffset, b.byteOffset + 400) as ArrayBuffer;
 }
 
-describe('photos from the gallery (0216)', () => {
+describe('photos from the gallery (0218)', () => {
   it('reads when and where a photo was taken, and nothing from a broken file', () => {
     const f = photoFacts(jpeg());
     expect(f.taken_at).toBe('2027-01-02T19:03:11.000Z');
@@ -36,7 +36,7 @@ describe('photos from the gallery (0216)', () => {
     expect(pickedWords({ here: 1, other: 0, early: 2, bad: 0, over: 0 })).toBe('1 photo added. 2 photos left out: taken before you started.');
   });
 });
-describe('the next step and what is coming (0219)', () => {
+describe('the next step and what is coming (0221)', () => {
   const base = { today: '2027-01-02', photos_min: 5, photos_doors_each: 100, photos_max: 200, document_need: null, terms_to_sign: false, routes: [] };
   const route = (o: object) => ({ id: 'r', name: 'East side', status: 'accepted', doors_planned: 600, due_from: '2027-01-05', due_to: '2027-01-06', photos: [], ...o });
   const next = (o: object) => myNext({ ...base, ...o } as never);
@@ -56,7 +56,7 @@ it('a day shows only the parts that have something', () => {
   const i = { id: '1', url: '/staff/runs/1', title: 'A', line: '', who: null, status: 'out' };
   expect(daySections({ day: '2027-01-02', starts: [i], ends: [], going: [] } as never).map((s) => s.title)).toEqual(['Starts']);
 });
-it('the program terms become one PDF with room to sign on its last page (0220)', async () => {
+it('the program terms become one PDF with room to sign on its last page (0222)', async () => {
   const { programTermsPdf } = await import('@/server/pdf');
   for (const n of [2, 60]) {
     const r = await programTermsPdf(Array.from({ length: n }, (_, i) => `## Part ${i + 1}\nDeliver to the doors on the map, and take clear photos as you go.`).join('\n'), 3);

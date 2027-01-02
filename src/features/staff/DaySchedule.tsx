@@ -3,7 +3,7 @@ import { daySections, type DayPlan } from './desk-view'
 import { STAFF_WORD } from '../routes/model'
 import { Badge, day, Empty } from './ui'
 
-/** What starts and ends today and tomorrow, with the distributor on each route (0217). Operations and Admins. */
+/** What starts and ends today and tomorrow, with the distributor on each route (0219). Operations and Admins. */
 export function DaySchedule({ days }: { days: DayPlan[] }) {
   return (
     <section aria-labelledby="desk-days"><h2 id="desk-days" className="mb-3 font-display text-lg font-bold text-black">Today and tomorrow</h2>

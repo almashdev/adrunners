@@ -67,7 +67,7 @@ export async function emailLead(id: string, v: { subject: string; body: string }
   if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
   return writeEmail(staff, { id, ...v });
 }
-/** The same from a slot request: the email stands in the notes of the request too (0201). */
+/** The same from a slot request: the email stands in the notes of the request too (0203). */
 export async function emailFromBooking(id: string, booking: string, v: { subject: string; body: string }): Promise<LeadEmailResult> {
   const staff = await currentStaff();
   return staff ? writeEmail(staff, { id, booking, ...v }) : { ok: false, message: 'Your session ended. Sign in again.' };

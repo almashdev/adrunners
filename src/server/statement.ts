@@ -5,7 +5,7 @@ import { rpc } from './db';
 import { statementPdf } from './pdf';
 import { siteData } from './site';
 
-/** One monthly statement of a distributor as PDF (0207): by their private link and the month, or for Finance and Admin by its id. Null when it is not theirs. */
+/** One monthly statement of a distributor as PDF (0209): by their private link and the month, or for Finance and Admin by its id. Null when it is not theirs. */
 export async function statementFile(who: { token: string; month: string } | { staff: string; id: string }): Promise<Response | null> {
   const ok = 'token' in who ? /^[0-9a-f]{64}$/.test(who.token) && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(who.month) : /^[0-9a-f-]{36}$/.test(who.id);
   if (!ok) return null;

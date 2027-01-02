@@ -1,4 +1,4 @@
--- 0212 to 0214: new run dates by email, the promo calendar, published reviews, a search of your own records, and phone numbers by role (almash REQ-150).
+-- 0214 to 0216: new run dates by email, the promo calendar, published reviews, a search of your own records, and phone numbers by role (almash REQ-150).
 select test.suite('site round');
 insert into app.staff (id, email, name, role, active) values (test.id('sr:ops'), 'sr-ops@example.test', 'Oda Ops', 'ops', true), (test.id('sr:sal'), 'sr-sal@example.test', 'Sol Sales', 'sales', true), (test.id('sr:sa2'), 'sr-sa2@example.test', 'Sam Sales', 'sales', true),
   (test.id('sr:adm'), 'sr-adm@example.test', 'Ade Admin', 'admin', true), (test.id('sr:fin'), 'sr-fin@example.test', 'Fay Finance', 'finance', true);

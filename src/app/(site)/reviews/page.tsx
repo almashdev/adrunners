@@ -14,7 +14,7 @@ const PATH = '/reviews'
 export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Reviews From Our Advertisers', path: PATH, description: 'Read what local businesses say after AdRunners printed and delivered their door hangers and flyers, with the average of every review we received.' })
 
-// The published reviews (0214). With none the page does not exist: no empty page, no rating.
+// The published reviews (0216). With none the page does not exist: no empty page, no rating.
 export default async function ReviewsPage() {
   const r = await publicReviews()
   if (!r) notFound()

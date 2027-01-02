@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import { whitePng } from '../fixtures/png';
 import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// 0207 to 0210 (almash REQ-150): monthly statements, the payout run, expenses with a receipt, and the margin.
+// 0209 to 0212 (almash REQ-150): monthly statements, the payout run, expenses with a receipt, and the margin.
 const fine = async (page: Page, what: string) => { await shape(page, what); await axe(page, what); };
 
 test('a statement is approved and read by the distributor; the payout run is approved once', async ({ page }, info) => {

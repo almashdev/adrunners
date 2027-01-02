@@ -34,7 +34,7 @@ function FieldBox({ value, onChange, hint }: { hint?: string; value: string; onC
 }
 
 const STATE: Record<string, string> = { no_email: 'No email on file', next: 'Goes out in a few minutes', sent: 'Waiting for a signature', opened: 'Opened, not signed', part: 'Waiting for a signature', expired: 'The link ended', signed: 'Signed', withdrawn: 'Withdrawn' };
-/** The program terms distributors sign (0220): a draft until an Admin publishes it. */
+/** The program terms distributors sign (0222): a draft until an Admin publishes it. */
 function ProgramPanel({ d, reload }: { d: Program; reload: () => void }) {
   const [sure, setSure] = useState(false), signed = d.people.filter((x) => x.state === 'signed').length;
   return (

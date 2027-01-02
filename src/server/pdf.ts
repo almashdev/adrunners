@@ -82,7 +82,7 @@ async function write(title: string, sub: string, sections: Section[], foot: stri
   return doc.save();
 }
 
-/** The program terms of distributors (0220) with the places to sign at the end. A line that starts with ## is a heading. */
+/** The program terms of distributors (0222) with the places to sign at the end. A line that starts with ## is a heading. */
 export async function programTermsPdf(body: string, version: number): Promise<{ bytes: Uint8Array; pages: number; fields: Field[] }> {
   const sections: Section[] = [];
   for (const line of body.split('\n').map((x) => x.trim()).filter(Boolean)) {
@@ -122,7 +122,7 @@ export function receiptPdf(r: Receipt): Promise<Uint8Array> {
   ], `${r.business.name}. Questions? Write to ${r.business.support_email || CONTACT_US}`);
 }
 
-/** An invoice to anyone (0196): its lines, HST, and what is paid and open. */
+/** An invoice to anyone (0198): its lines, HST, and what is paid and open. */
 export function invoicePdf(i: Invoice & { hst_number: string | null }, b: { name: string; origin: string; support_email: string }): Promise<Uint8Array> {
   const paid = i.status === 'paid';
   return write(`${paid ? 'Receipt' : 'Invoice'} ${i.number}${i.status === 'void' ? ', void' : ''}`, `${b.name}, ${b.origin.replace(/^https?:\/\//, '')}${i.hst_number ? `, HST ${i.hst_number}` : ''}`, [
@@ -133,7 +133,7 @@ export function invoicePdf(i: Invoice & { hst_number: string | null }, b: { name
   ], `${b.name}. Questions? Write to ${b.support_email || CONTACT_US}`);
 }
 
-/** One month of a distributor (0207): the amounts, then each drop, tip and payment. */
+/** One month of a distributor (0209): the amounts, then each drop, tip and payment. */
 export function statementPdf(s: MonthStatement & { name: string; status: string }, b: { name: string; origin: string; support_email: string }): Promise<Uint8Array> {
   return write(`Statement, ${monthWords(s.month)}${s.status === 'draft' ? ', draft' : ''}`, `${b.name}, ${b.origin.replace(/^https?:\/\//, '')}`, [
     { title: 'For', rows: [['Distributor', s.name], ['Month', monthWords(s.month)], ...(s.sent_at ? [['Sent', when(s.sent_at)] as Row] : [])] },

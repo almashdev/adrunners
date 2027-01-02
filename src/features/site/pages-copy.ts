@@ -40,7 +40,7 @@ export const pctText = (m: number) => (m === 1 ? 'Base price' : m < 1 ? `${share
 
 type Tier = [number, number]
 export const bpText = (bp: number) => `${bp / 100} percent`
-/** The bundle and repeat steps, late-booking steps and cap. The database gives the steps as a quote uses them (app.saving_steps, 0206: held at
+/** The bundle and repeat steps, late-booking steps and cap. The database gives the steps as a quote uses them (app.saving_steps, 0208: held at
  *  the cap), so a page only writes them down and never works a saving out itself. */
 export function bundleFacts(settings: Record<string, string | number | boolean>) {
   const list = (v: unknown) => ((Array.isArray(v) ? v : []) as Tier[]).slice().sort((a, b) => a[0] - b[0])

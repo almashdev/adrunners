@@ -9,7 +9,7 @@ import { readRunNews, runNewsPath, unsubscribeUrl } from './links';
 import { clientIp } from './request';
 import { siteData } from './site';
 
-// New run dates and new areas by email (0212). Nothing is sent before the person presses the button behind our first email.
+// New run dates and new areas by email (0214). Nothing is sent before the person presses the button behind our first email.
 // Who gets what, and once, is the database's rule; this writes the words.
 export interface RunNews { email: string; state: 'asked' | 'on' | 'off'; on: boolean; new_areas: boolean; areas: string[] }
 type Done = { ok: boolean; message: string; status?: number };

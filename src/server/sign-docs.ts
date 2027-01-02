@@ -40,7 +40,7 @@ export const signDocs = createSignDocs<DoorStaff>({
   later: (work) => after(work)
 });
 
-/** Emails with a link to sign that a job asks for (0220). One that does not go out is taken back, so the next tick sends it again. */
+/** Emails with a link to sign that a job asks for (0222). One that does not go out is taken back, so the next tick sends it again. */
 export async function postSignMail(list: SignMail[]): Promise<number> {
   const own = list.length ? ownAddress(await siteData()) : null, lost: string[] = [];
   for (const m of list) {

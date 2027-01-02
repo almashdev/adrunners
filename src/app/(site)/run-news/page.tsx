@@ -7,7 +7,7 @@ import { siteDataFresh } from '@/server/site'
 export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'New run dates by email', description: 'Pick your areas and we email you when a new delivery run or a new area opens. One email at most a day, and one link stops them.', path: '/run-news', noindex: true })
 
-// Ask to hear about new run dates (0212). Until an Admin switches it on, the page says how to ask us instead.
+// Ask to hear about new run dates (0214). Until an Admin switches it on, the page says how to ask us instead.
 export default async function RunNewsPage({ searchParams }: { searchParams: Promise<{ area?: string }> }) {
   const [site, { area }] = await Promise.all([siteDataFresh(), searchParams])
   return (

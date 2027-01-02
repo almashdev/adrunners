@@ -38,7 +38,7 @@ const RANK = (k: string) => (k === 'chat' ? 0 : k === 'missed_call' ? 1 : k === 
 export function sortUnanswered<T extends { kind: string; waiting_since: string }>(rows: T[]): T[] {
   return [...rows].sort((a, b) => (RANK(a.kind) - RANK(b.kind)) || Date.parse(a.waiting_since) - Date.parse(b.waiting_since));
 }
-/** One answer to several people (0202), as the site writes it. */
+/** One answer to several people (0204), as the site writes it. */
 export interface BatchRow { key: string; kind: string; name: string; preview: string | null; since: string; channel: 'email' | 'text' | null; to: string | null; send_id: string | null; first: string | null; skip: string | null }
 /** The words one person gets: {name} becomes their first name, or "there" when we do not know it. */
 export const batchText = (words: string, first: string | null) => words.replace(/\{name\}/gi, () => first ?? 'there');/** What the unanswered row opens, as the site's link text. */

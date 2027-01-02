@@ -1,4 +1,4 @@
--- 0208 One payout run: everybody who is due money, live, approved once by an Admin. Approving prepares; it never pays.
+-- 0210 One payout run: everybody who is due money, live, approved once by an Admin. Approving prepares; it never pays.
 select test.suite('payout run');
 select test.mk_staff('pr_adm', 'admin'), test.mk_staff('pr_fin', 'finance'), test.mk_staff('pr_ops', 'ops'), test.mk_staff('pr_sal', 'sales');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;

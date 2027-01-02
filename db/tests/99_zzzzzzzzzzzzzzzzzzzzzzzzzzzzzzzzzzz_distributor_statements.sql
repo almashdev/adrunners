@@ -1,4 +1,4 @@
--- 0207 Distributor statements: each drop, tip and payout on one statement, once; what is open carried forward; drafted by the job, approved by Finance
+-- 0209 Distributor statements: each drop, tip and payout on one statement, once; what is open carried forward; drafted by the job, approved by Finance
 -- or an Admin, and only then sent.
 select test.suite('distributor statements');
 select test.mk_staff('ds_adm', 'admin'), test.mk_staff('ds_fin', 'finance'), test.mk_staff('ds_ops', 'ops');

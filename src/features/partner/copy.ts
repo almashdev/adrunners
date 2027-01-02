@@ -43,7 +43,7 @@ export const distributorLead = (rateCents: number): string => `Your rate: ${doll
 export const bankOnFile = (b: { holder: string; last4: string; verified: boolean }): string =>
   `On file: ${b.holder}, account ending ${b.last4}. ${b.verified ? 'Confirmed.' : 'We will call you to confirm it.'}`
 
-/** The documents of a distributor (0198, app.distributor_docs): what may be sent, and each one sent with where it stands. */
+/** The documents of a distributor (0200, app.distributor_docs): what may be sent, and each one sent with where it stands. */
 export interface DocKind { id: string; name: string; hint: string | null; needs_end: boolean; active?: boolean }
 export interface DistributorDoc { id: string; kind: string; needs_end: boolean; status: string; ends_on: string | null; ended: boolean; reason: string | null; created_at: string; pdf: boolean; decided_at?: string | null; decided_by?: string | null; opened?: number }
 export interface DistributorDocs { kinds: DocKind[]; docs: DistributorDoc[] }
@@ -57,7 +57,7 @@ export const DOCUMENT_COPY = {
 export const documentState = (d: Pick<DistributorDoc, 'status' | 'ends_on' | 'ended' | 'reason'>, date: (d: string) => string): string =>
   d.status === 'waiting' ? 'We are checking it' : d.status === 'returned' ? `Send it again: ${d.reason ?? ''}` : d.ends_on ? (d.ended ? `Ended on ${date(d.ends_on)}. Send the new one.` : `Approved, good until ${date(d.ends_on)}`) : 'Approved'
 
-/** One month of a distributor (0207, app.statement_json): what was open before, each drop, tip and payment once, and what is open after. */
+/** One month of a distributor (0209, app.statement_json): what was open before, each drop, tip and payment once, and what is open after. */
 export interface StatementLine { kind: string; on: string; amount_cents: number; doors: number | null; rate_cents: number | null; area: string | null; method: string | null }
 export interface MonthStatement { month: string; sent_at: string | null; opening_cents: number; earned_cents: number; tips_cents: number; paid_cents: number; closing_cents: number; doors: number; lines: StatementLine[] }
 export const STATEMENT_COPY = { heading: 'Monthly statements', intro: 'One for each month, sent after we checked it. Each drop, tip and payment stands on one statement only. A correction stands on the next one.', file: 'Open the PDF' } as const

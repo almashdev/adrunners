@@ -1,4 +1,4 @@
--- 0206 Every saving step the public site lists is what a quote takes off, for usual steps and for steps above the cap.
+-- 0208 Every saving step the public site lists is what a quote takes off, for usual steps and for steps above the cap.
 select test.suite('saving steps');
 create temp table kept as select key, value from app.setting where key in ('bundle_tiers', 'reward_tiers', 'discount_cap_bp', 'late_booking_on', 'reward_on');
 update app.setting set value = 'false' where key = 'late_booking_on';

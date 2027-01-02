@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import sharp from 'sharp';
 import { axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// 0215 to 0221 in the browser: the days on Overview, a problem step by step, a step undone, program terms from draft to the
+// 0217 to 0223 in the browser: the days on Overview, a problem step by step, a step undone, program terms from draft to the
 // distributor's phone, photos from the gallery, and the list of files past their date.
 const photo = (n: number) => sharp({ create: { width: 900, height: 700, channels: 3, background: { r: (n * 37) % 255, g: (n * 91) % 255, b: 90 } } }).jpeg().toBuffer();
 const tick = () => fetch(`${process.env.E2E_CONTROL_URL}/tick`, { method: 'POST', body: JSON.stringify({ jobs: ['program_terms'] }) });

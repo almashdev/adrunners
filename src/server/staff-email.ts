@@ -8,14 +8,14 @@ import { door, type DoorStaff } from './staff'
 const refusal = (e: unknown) => (e instanceof Refusal ? e.message : null)
 const nameOf = async (staff: DoorStaff) => (await door<{ name: string }>(staff, 'staff_read', 'whoami')).name
 
-/** One email a person writes from a lead, an advertiser or a slot request (0201: a request keeps it in its notes). The database says who may. */
+/** One email a person writes from a lead, an advertiser or a slot request (0203: a request keeps it in its notes). The database says who may. */
 export async function writeEmail(staff: DoorStaff, o: { id: string; booking?: string; subject: string; body: string }, from?: string): Promise<LeadEmailResult> {
   return sendLeadEmail({ brand: investorDeps().brand, id: o.id, subject: o.subject, body: o.body, from: from ?? (await nameOf(staff)), refusal,
     send: (p) => door(staff, 'staff_do', 'lead_email', o.booking ? { ...p, booking: o.booking } : p) })
 }
 
 export const BATCH_MAX = 50
-/** One answer to several people on Unanswered (0202). The list is read again now, so somebody who was answered or opted out since the
+/** One answer to several people on Unanswered (0204). The list is read again now, so somebody who was answered or opted out since the
  *  dry run is left out, and each message goes through the same door as one written by hand. */
 export async function answerBatch(staff: DoorStaff, v: { subject: string; body: string; keys: string[] }): Promise<LeadEmailResult> {
   const subject = v.subject.trim(), body = v.body.trim(), keys = [...new Set(v.keys)]

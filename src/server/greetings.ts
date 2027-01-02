@@ -28,7 +28,7 @@ export async function sendGreetings(): Promise<{ queued: number; failed: number;
   return { queued: out.queued + events.queued, failed: out.failed + events.failed };
 }
 
-// ---- sales and events planned in the calendar (0213). The database hands out only what an Admin approved, on its day.
+// ---- sales and events planned in the calendar (0215). The database hands out only what an Admin approved, on its day.
 export interface EventWords { name?: string | null; subject: string; message: string; code: string | null; percent_bp: number | null; max_off_cents: number | null; ends_on: string }
 function eventVars(e: EventWords, own: string): Record<string, string | undefined> {
   const w = greetingWords({ name: e.name ?? null, greeting: e.subject, message: e.message, solemn: false, points: 0, offer: { code: e.code ?? undefined, bps: e.percent_bp ?? undefined, max_cents: e.max_off_cents ?? undefined, ends_on: e.ends_on } });

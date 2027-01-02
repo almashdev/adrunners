@@ -1,4 +1,4 @@
-// 0195 (almash REQ-150): the calendar file an email carries, which notices move a run day, the available times by day, and the app's copy of them.
+// 0197 (almash REQ-150): the calendar file an email carries, which notices move a run day, the available times by day, and the app's copy of them.
 import { describe, expect, it, vi } from 'vitest';
 import { buildEmail } from '@/emails/catalogue';
 import { byDay, callOutcome } from '@/features/calls/model';

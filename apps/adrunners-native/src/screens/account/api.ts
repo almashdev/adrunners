@@ -3,7 +3,7 @@
 import { seg, type Answer } from '@almash/kit/native-app/api-core';
 
 /** Delivery proof of one booking (server: DeliveryProofData in src/features/routes/model.ts); null while nothing is confirmed. */
-/** My own records, by kind (0214). */
+/** My own records, by kind (0216). */
 export interface Found { key: string; label: string; rows: Array<{ title: string; sub: string; href: string }> }
 export interface Delivery { number: string; area: string | null; doors: number; other_doors: number; first_on: string; last_on: string; photo_count: number;
   hoods: Array<{ hood: string; doors: number; first_on: string; last_on: string }>; photos: Array<{ id: string; hood: string; on: string }>; points: Array<[number, number]> }
@@ -47,7 +47,7 @@ export interface Problem { id: string; what: string; body: string | null; status
 export interface AirwallexCard { env: 'prod' | 'demo'; intent: string; secret: string; currency: string; save: boolean; customer: string | null }
 export interface PayView { side?: 'invoice' | 'gift'; name?: string; gifts?: boolean; extra?: boolean; paid_up?: boolean; plan?: boolean; own_prints?: boolean; title?: string; tip?: boolean; paid_before_cents?: number; number: string; token: string; status: string; area: string | null; run_date: string | null; slot_type?: string; quantity?: number | null; quote_cents?: number; tax_cents?: number; total_cents: number;
   mode: 'paid' | 'held' | 'closed' | 'card' | 'etransfer' | 'unavailable'; card: AirwallexCard | null; etransfer: { steps: string[] | null; email: string; reference: string } | null; tell: boolean; told: Told | null }
-/** An invoice to anyone and a gift card (0196). `line` and `what` are the server's words. */
+/** An invoice to anyone and a gift card (0198). `line` and `what` are the server's words. */
 export interface InvoiceView { number: string; token: string; status: 'open' | 'paid' | 'void'; bill_to: string; note: string | null; subtotal_cents: number; tax_cents: number; tax_rate_bp: number; total_cents: number; paid_cents: number; owed_cents: number; due_on: string | null; sent_at: string | null; hst_number: string | null; told: Told | null; lines: Array<{ label: string; quantity: number; unit_cents: number; cents: number }> }
 export interface GiftShop { on: boolean; amounts: number[]; min_cents: number; max_cents: number }
 export interface GiftView { number: string; token: string; status: 'waiting' | 'active' | 'closed'; line: string; amount_cents: number; balance_cents: number; owed_cents: number; to_name: string | null; to_email: string | null; message: string | null; code: string | null; told: Told | null; moves: Array<{ at: string; what: string; cents: number }> }

@@ -40,8 +40,8 @@ const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   // before the outbox: a greeting held back yesterday is dropped before mail goes out (0140)
   { name: 'greetings', every: 1, run: () => sendGreetings() },
-  { name: 'run_news', every: 10, run: () => sendRunNews() },   // new run dates to people who asked and confirmed, off until an Admin switches it on (0212)
-  { name: 'recruit', every: 10, run: () => sendOutreach() },   // approved outreach, a few a day, off until an Admin switches it on (0199)
+  { name: 'run_news', every: 10, run: () => sendRunNews() },   // new run dates to people who asked and confirmed, off until an Admin switches it on (0214)
+  { name: 'recruit', every: 10, run: () => sendOutreach() },   // approved outreach, a few a day, off until an Admin switches it on (0201)
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'bank_receipts', every: 1, run: () => matchEtransfers() },   // the bank's e-Transfer emails and what each one pays (0184)
   { name: 'waitlist', every: 1, run: () => waitlistTick() },
@@ -76,14 +76,14 @@ const jobs: Job[] = [
   { name: 'route_places', dailyAt: '03:35', run: () => rpc('job_route_places_clear') },
   // 0176: a quote not paid, a run that is near, a new run date that waits, a lead nobody took, and what distributors hear
   { name: 'unfinished_quotes', every: 10, run: () => rpc('job_unfinished_quotes') },
-  { name: 'call_reminders', every: 5, run: async () => mailFrom((await rpc<{ mail: unknown }>('job_call_reminders')).mail) },   // one, a day before a booked call (0195)
+  { name: 'call_reminders', every: 5, run: async () => mailFrom((await rpc<{ mail: unknown }>('job_call_reminders')).mail) },   // one, a day before a booked call (0197)
   { name: 'run_soon', dailyAt: '09:05', run: () => rpc('job_run_soon') },
   { name: 'change_offers', every: 15, run: () => rpc('job_change_offers') },
   { name: 'lead_alerts', every: 5, run: () => rpc('lead_alerts') },
   { name: 'distributor_news', every: 30, run: async () => mailFrom((await rpc<{ mail: unknown }>('distributor_news')).mail) },
-  { name: 'distributor_documents', dailyAt: '08:20', run: async () => mailFrom((await rpc<{ mail: unknown }>('job_distributor_docs')).mail) },   // documents close to their end date (0198)
-  { name: 'distributor_statements', dailyAt: '06:30', run: () => rpc('job_distributor_statements') },   // drafts only: Finance approves each one before it goes out (0207)
-  { name: 'expenses', dailyAt: '06:40', run: () => rpc('job_expenses') },   // the subscriptions of the day, and one reminder a month for their receipts (0209)
+  { name: 'distributor_documents', dailyAt: '08:20', run: async () => mailFrom((await rpc<{ mail: unknown }>('job_distributor_docs')).mail) },   // documents close to their end date (0200)
+  { name: 'distributor_statements', dailyAt: '06:30', run: () => rpc('job_distributor_statements') },   // drafts only: Finance approves each one before it goes out (0209)
+  { name: 'expenses', dailyAt: '06:40', run: () => rpc('job_expenses') },   // the subscriptions of the day, and one reminder a month for their receipts (0211)
   { name: 'distributor_week', dailyAt: '08:30', weekdays: [1], run: async () => mailFrom((await rpc<{ mail: unknown }>('job_distributor_week')).mail) },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },
@@ -92,20 +92,20 @@ const jobs: Job[] = [
   { name: 'disputes', dailyAt: '08:15', run: () => rpc('disputes_tick') },
   { name: 'social_plan', dailyAt: '10:00', run: () => rpc('social_job') },
   { name: 'sign_copies', every: 1, run: () => signDocs.copies() },
-  { name: 'program_terms', every: 5, run: () => sendProgramTerms() },   // distributors sign the published program terms (0220)
-  { name: 'files_past', dailyAt: '08:25', run: () => rpc('job_files_past') },   // counts files past their keep-until date; an Admin confirms (0221)
+  { name: 'program_terms', every: 5, run: () => sendProgramTerms() },   // distributors sign the published program terms (0222)
+  { name: 'files_past', dailyAt: '08:25', run: () => rpc('job_files_past') },   // counts files past their keep-until date; an Admin confirms (0223)
   { name: 'files_removed', every: 15, run: () => dropRemovedFiles() },   // only what an Admin confirmed
   { name: 'sign_files', every: 60, run: () => signDocs.clearFiles() },
   { name: 'sign_check', dailyAt: '03:45', run: () => signDocs.check() },
   { name: 'documents', every: 1, run: async () => runDocumentJobs(setting(await siteData(), 'site_origin')) },
   { name: 'digest_morning', dailyAt: '07:40', run: (now) => sendDigests('morning', now) },
-  { name: 'digest_weekly', dailyAt: '07:30', weekdays: [1], run: (now) => sendDigests('weekly', now) },   // one for each role (0204)
+  { name: 'digest_weekly', dailyAt: '07:30', weekdays: [1], run: (now) => sendDigests('weekly', now) },   // one for each role (0206)
   { name: 'digest_eod', dailyAt: '17:40', weekdays: [1, 2, 3, 4, 5], run: (now) => sendDigests('eod', now) },
   { name: 'rate_limit_purge', dailyAt: '03:20', run: () => rpc('rate_limit_purge') },
   { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'visitor_purge', dailyAt: '03:30', run: () => rpc('job_visitor_purge') },
   { name: 'mobile_purge', dailyAt: '03:40', run: () => rpc('mobile_purge') },
-  { name: 'lead_waves', every: 1, run: () => rpc('lead_waves') },   // a lead goes to the next people, a claim nobody used ends, a rush (0203)
+  { name: 'lead_waves', every: 1, run: () => rpc('lead_waves') },   // a lead goes to the next people, a claim nobody used ends, a rush (0205)
   { name: 'leads_waiting', every: 5, run: () => rpc('leads_waiting') },
   { name: 'lead_follow', every: 5, run: () => rpc('lead_follow') },   // forms left unfinished (0144)
   { name: 'requests_waiting', dailyAt: '09:00', weekdays: [1, 2, 3, 4, 5], run: async (now) => {
@@ -117,7 +117,7 @@ const jobs: Job[] = [
     await rpc('email_queue', { p_to: w.to, p_code: 'staff_request_waiting', p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: `waiting:${now.toISOString().slice(0, 10)}` });
   } },
   // reference platform release 50 port (0045): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
-  // staff pages that open slowly (0194): once a day one To do for the Admin
+  // staff pages that open slowly (0196): once a day one To do for the Admin
   { name: 'slow_pages', every: 60, run: () => rpc('slow_pages_tick') },
   { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
   { name: 'admin_digest', every: 15, run: () => sendAdminDigests() },

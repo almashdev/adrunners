@@ -6,7 +6,7 @@ import { sbtn, sbtn2, sinput } from '@/features/staff/styles'
 import { Said } from '@almash/kit/ui/said'
 import { batchText, type BatchRow } from './model'
 
-/** One answer to several people who wait (0202). First who gets what, word for word, then the button that sends it. */
+/** One answer to several people who wait (0204). First who gets what, word for word, then the button that sends it. */
 export function BatchAnswer({ rows }: { rows: BatchRow[] }) {
   const id = useId()
   const [subject, setSubject] = useState('Your message to AdRunners'), [body, setBody] = useState('')

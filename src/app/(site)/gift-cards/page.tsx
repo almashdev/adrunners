@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> { return meta({ ...w
 
 const HOW: Array<[string, string]> = [['Pick an amount', 'Pay by card or Interac e-Transfer. The card works as soon as your money is in.'], ['Send it or keep it', 'We email the code to you, or to the person you choose on the day you choose.'], ['Use it on a slot', 'Type the code on the payment page of a slot. It pays all of it or a part, and the rest stays on the card.']]
 
-// Gift cards (0196). Off until the owner turns on gift_cards_on: then this page answers 404, except while a sold card still has money on it.
+// Gift cards (0198). Off until the owner turns on gift_cards_on: then this page answers 404, except while a sold card still has money on it.
 export default async function GiftCards() {
   const [state, site] = await Promise.all([giftState(), siteData()])
   if (state === 'off') notFound()

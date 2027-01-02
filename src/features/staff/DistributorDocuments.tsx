@@ -8,7 +8,7 @@ const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const WORD: Record<string, string> = { waiting: 'To check', approved: 'Approved', returned: 'Sent back', replaced: 'Replaced' }
 const TONE: Record<string, string> = { waiting: 'requested', approved: 'approved', returned: 'declined', replaced: 'closed' }
 
-/** What a distributor sent (0198): open it, then approve it or send it back. Under it the list of documents we ask for. */
+/** What a distributor sent (0200): open it, then approve it or send it back. Under it the list of documents we ask for. */
 export function DistributorDocuments({ d }: { d: DistributorDocs }) {
   return (
     <div id="documents" className="scroll-mt-24"><Panel title="Documents">

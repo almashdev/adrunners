@@ -8,7 +8,7 @@ const s: MonthStatement = { month: '2026-12-01', sent_at: null, opening_cents: 1
   lines: [{ kind: 'drop', on: '2026-12-04', amount_cents: 8500, doors: 1000, rate_cents: 8500, area: 'Sample Area', method: null }, { kind: 'tip', on: '2026-12-05', amount_cents: 500, doors: null, rate_cents: null, area: null, method: null },
     { kind: 'payout', on: '2026-12-20', amount_cents: -12000, doors: null, rate_cents: null, area: null, method: 'etransfer' }] };
 
-describe('the monthly statement (0207)', () => {
+describe('the monthly statement (0209)', () => {
   it('says each amount once, and the totals add up to what is open', () => {
     expect(monthWords('2026-12-01')).toBe('December 2026');
     expect(s.opening_cents + s.lines.reduce((n, l) => n + l.amount_cents, 0)).toBe(s.closing_cents);
