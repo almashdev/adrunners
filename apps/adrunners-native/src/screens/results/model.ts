@@ -29,9 +29,11 @@ export type PictureId = 'logo' | 'photo';
 export interface Picture { w: number; h: number; data: string }
 export type Pictures = Partial<Record<PictureId, Picture>>;
 
+/** New run dates by email: the areas to pick from, and with a private link what this person has now. Server: src/server/mobile/results.ts. */
+export interface RunNews { options: Array<{ id: string; label: string }>; open?: boolean; email?: string; state?: 'asked' | 'on' | 'off'; on?: boolean; new_areas?: boolean; areas?: string[] }
 /** A call booked from a private link. Server twin: src/features/calls/model.ts. */
 export interface CallPage { kind: 'advertiser' | 'distributor'; number: string | null; open: boolean; phone_end: string; minutes: number; call: { id: string; starts_at: string; about: string | null } | null; slots: string[] }
-/** The free times under their Toronto day, in order. */
+/** The available times under their Toronto day, in order. */
 export function slotsByDay(slots: readonly string[], dayOf: (iso: string) => string): Array<{ day: string; slots: string[] }> {
   const out: Array<{ day: string; slots: string[] }> = [];
   for (const s of slots) { const day = dayOf(s), last = out[out.length - 1]; if (last?.day === day) last.slots.push(s); else out.push({ day, slots: [s] }); }
@@ -55,6 +57,8 @@ export function resultsApi(c: Client) {
     join: (b: { run_id: string; industry: string; name: string; email: string; business_name: string; phone: string }) => c.post<Msg>('/waitlist', { ...b, website: '' }),
     place: (token: string) => c.get<Place>(`/waitlist/${seg(token)}`),
     leave: (token: string) => c.post<Msg>(`/waitlist/${seg(token)}/leave`, {}),
+    runNews: (key?: string) => c.get<RunNews>(key ? `/run-news/${seg(key)}` : '/run-news'),
+    runNewsSave: (key: string | undefined, b: { areas: string[]; new_areas: boolean; email?: string; what?: 'save' | 'stop' }) => c.post<Msg>(key ? `/run-news/${seg(key)}` : '/run-news', { ...b, website: '' }),
     call: (token: string) => c.get<CallPage>(`/call/${seg(token)}`),
     callDo: (token: string, b: { at?: string; phone?: string; about?: string; do?: 'cancel' }) => c.post<{ message: string; page: CallPage | null }>(`/call/${seg(token)}`, b)
   };

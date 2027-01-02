@@ -9,7 +9,7 @@ export const BAR_MAP: BarMap = {
   '/account/*': { main: ['start'], more: ['help'] },
   '/my-request/*': { main: ['account'], more: ['start', 'help'] },
   '/investor/*': PRIVATE, '/my-partner/*': PRIVATE, '/my-routes/*': PRIVATE, '/my-statement/*': PRIVATE, '/print-job/*': PRIVATE, '/pay/*': PRIVATE, '/invoice/*': PRIVATE, '/auth/*': PRIVATE,
-  '/sign-in': PRIVATE, '/sign-up': PRIVATE, '/reset-password': PRIVATE, '/unsubscribe': PRIVATE, '/notifications/*': PRIVATE, '/waitlist/*': PRIVATE, '/call/*': PRIVATE, '/review/*': PRIVATE
+  '/sign-in': PRIVATE, '/sign-up': PRIVATE, '/reset-password': PRIVATE, '/unsubscribe': PRIVATE, '/notifications/*': PRIVATE, '/waitlist/*': PRIVATE, '/run-news/*': PRIVATE, '/call/*': PRIVATE, '/review/*': PRIVATE
 };
 /** Where the buttons that open a page go, for this person. A page never offers itself. */
 export function barLinks(path: string, roles: string[]): { alerts: string | null; todos: string | null; account: string | null; help: string | null } {

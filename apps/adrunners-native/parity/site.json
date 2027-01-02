@@ -12,5 +12,6 @@
   "/partners": "PageScreen",
   "/pricing": "PageScreen",
   "/privacy": "PageScreen",
+  "/reviews": "PageScreen",
   "/terms": "PageScreen"
 }

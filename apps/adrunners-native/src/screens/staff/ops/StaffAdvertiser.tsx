@@ -4,6 +4,7 @@ import { Columns, Note, P, Row } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
+import { PhoneShow } from '../PhoneShow';
 import { day, phoneShown, when } from '../words';
 import { PersonHistory } from '../sales/PersonHistory';
 import { FILES } from './api';
@@ -26,6 +27,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
           <Note kind="warn">You are viewing this account as the advertiser sees it. Their own page cannot be changed from here, and this view is logged.</Note>
           <Panel title={advertiserName({ business_name: a.business_name, contact_name: a.name, email: a.email })}>
             <Facts rows={[['Name', a.name], ['Email', a.email], ['Phone', phoneShown(a.phone)], ['Postal code', a.postal_code], ['Account', a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'], ['Since', when(a.created_at)]]} />
+            <PhoneShow phone={a.phone} kind="advertiser" id={a.id} />
           </Panel>
           <DataCheckCard issues={a.data_checks} subject="advertiser" id={a.id} canRemind={!!a.email && !a.blocked} reload={reload} />
           {me.role !== 'finance' && !a.blocked ? (
