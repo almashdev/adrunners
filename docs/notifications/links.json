@@ -1,3 +1,15 @@
 {
-  "datesAfter": "0186"
+  "datesAfter": "0186",
+  "pages": {
+    "/staff/accounting app.api_ledger_sweep": "the entry was not made, so it has no row: the page says how many are missing and an entry is posted here",
+    "/staff/seo app.gsc_sync_finish": "the connection itself is made on this page",
+    "/staff/self-healing app.heal_alert_admins": "it is about the site as a whole: the page shows what was fixed and what is open",
+    "/account app.push_on_notice": "only used when a notice has no address of its own",
+    "/account app.push_test": "it only says that alerts work, there is nothing to open",
+    "/staff/distributors app.tip_sync": "only used when the order has no run yet: a distributor is picked here",
+    "/staff/phone app.texts_watch": "it is about the text line, which this page shows",
+    "/staff/alerts app.web_push": "it only says that alerts work, there is nothing to open",
+    "/account app.web_push": "it only says that alerts work, there is nothing to open",
+    "/my-routes app.web_push": "it only says that alerts work, there is nothing to open"
+  }
 }

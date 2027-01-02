@@ -1,4 +1,4 @@
--- 0191_heal_back_on: repairs come back by themselves, failures are counted for a day, settled To dos close (almash REQ-158). See docs/changes.
+-- 0193_heal_back_on: repairs come back by themselves, failures are counted for a day, settled To dos close (almash REQ-158). See docs/changes.
 -- The kit's patch-fn.sql.tmpl and heal-back-on.sql.tmpl (almash packages/kit/src/sql), as they are.
 
 -- Put at the top of any migration that changes a function in place. Migrations are history (spec section 4): an applied
@@ -104,4 +104,4 @@ grant execute on function app.heal_tidy(timestamptz) to service_role;
 select pg_temp.patch_fn('app.job_heal(timestamptz)'::regprocedure, '  -- 1. the problems now: open or update their incidents', '  perform app.heal_tidy(p_now);
   -- 1. the problems now: open or update their incidents');
 
-update app.schema_marker set version = 191, applied_at = now();
+update app.schema_marker set version = 193, applied_at = now();

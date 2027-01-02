@@ -80,7 +80,7 @@ test('a campaign page: written, checked once by staff, live, an enquiry reaches 
   await editor.getByLabel('Your offer').fill('Free check of your sump pump this month');
   await editor.getByLabel('Point 1').fill('We come to you');
   await editor.getByLabel('Offer code (optional)').fill('DRY10');
-  await editor.getByLabel('Photo').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: PNG });
+  await editor.getByTestId('page-photo-input').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: PNG });
   await expect(editor.getByRole('button', { name: 'Remove the photo' })).toBeVisible();
   await axe(page, 'page editor'); await shape(page, 'page editor');
   await editor.getByRole('button', { name: 'Publish' }).click();

@@ -10,6 +10,7 @@ import { FORMATS, SERVICES, CAMPAIGN } from './campaign.ts';
 import { FREQUENCIES, PAPERS, SIZES } from './defs.ts';
 import { placeBySlug, placeIndex, type Place } from './places.ts';
 import { calcPrintPrice, rateCard } from '../pricing.ts';
+import { bpText, bundleFacts } from '../../features/site/pages-copy.ts';
 import type { SiteData } from '../site-types.ts';
 
 /** Shared blocks section C of the plan uses (A1 to A15 that exist today, A26, A28, A51). The kit hides each one that has no data. */
@@ -28,7 +29,7 @@ const ownBlocks = (industry: { name: string; blurb: string; tips: string[] } | n
   out.push({ id: 'papers', heading: 'Paper and sizes', icon: 'palette', paras: ['The paper stocks and card sizes on the rate card.'],
     table: { head: ['Choice', 'Detail'], rows: [...PAPERS.filter((p) => p.blurb).map((p) => [p.name, p.blurb]), ...SIZES.filter((s) => s.blurb).map((s) => [s.name, s.blurb])] } });
   out.push({ id: 'schedule', heading: 'One drop or a repeating schedule', icon: 'calendar', paras: ['How often households see the piece.'],
-    timeline: FREQUENCIES.map((f) => ({ when: f.facts[0]![1] === '1' ? '1 drop' : `${f.facts[0]![1]} drops`, title: f.name, sub: f.tips[0] })) });
+    timeline: FREQUENCIES.map((f) => ({ when: f.facts[0]![1] === '1' ? '1 drop' : f.facts[0]![1].replace(/^(\d+)/, '$1 drops'), title: f.name, sub: f.tips[0] })) });
   out.push({ id: 'tracking', heading: 'Track what the campaign brings in', icon: 'chart', paras: ['Print one way to tell which households responded.'],
     table: { head: ['Idea', 'How it works'], rows: [['QR code', 'Send the household to one page with a short link, and count the visits.'], ['Promo code', 'Print a code that only this campaign carries, and count the redemptions.'], ['Offer name', 'Ask callers to name the offer on the piece.']] } });
   return out;
@@ -55,6 +56,14 @@ function priceBlocks(site: SiteData | null): { sections: VizSection[]; sources: 
     stats: [{ value: money(c.dist_base), unit: 'per door', label: 'Base delivery price', key: true }, ...(c.bundle_discount > 0 ? [{ value: `${Math.round(c.bundle_discount * 100)}%`, label: 'Bundle discount on print and delivery' }] : [])],
     table: sched.length ? { head: ['Schedule', 'Price'], rows: sched } : undefined });
   return { sections, sources: [] };
+}
+
+// ---- multi-slot savings, from the setting an Admin changes (the same tiers /bundles shows)
+function bundleBlock(site: SiteData | null): { sections: VizSection[]; sources: Source[] } {
+  const tiers = site ? bundleFacts(site.settings).tiers : [];
+  if (!tiers.length) return { sections: [], sources: [] };
+  return { sections: [{ id: 'prices-bundles', heading: 'Book several runs, pay less on each', icon: 'tag', paras: ['Slots booked together in one campaign cost less each, before HST.'],
+    table: { head: ['Slots in the campaign', 'Saving on each slot'], rows: tiers.map(([n, bp]) => [`${n} or more`, bpText(bp)]) } }], sources: [] };
 }
 
 // ---- holidays: the statutory days are worked out by rule for the year; the cultural calendar is a dataset
@@ -85,11 +94,15 @@ function culturalBlock(now: Date): { sections: VizSection[]; sources: Source[] }
   return { sections: [{ id: 'cultural-calendar', heading: 'Cultural calendar', icon: 'globe', paras: ['Dates that many households mark in the coming year. Theme a campaign to the ones that fit your neighbours.'], timeline: up.map((e) => ({ when: fmtDay(new Date(`${e.date}T00:00:00Z`)), title: e.name, sub: e.community })) }], sources: [d.source] };
 }
 // ---- bylaws: a cited page of the city, never a summary from memory (dataset bylaws, row per place)
+/** Districts the dataset has no row for, which a city's own by-laws cover. */
+const CITY_OF: Record<string, string> = { Etobicoke: 'canada-ontario-toronto' };
+const bylawRow = (place: Place) => rowOf(makeCtx({ ...ref(place), parent: CITY_OF[place.name] ?? place.parent }, undefined, DATA_DIR), 'bylaws');
+
 function bylawBlock(place: Place | null): { sections: VizSection[]; sources: Source[] } {
   if (!place) return { sections: [], sources: [] };
-  const ctx = makeCtx(ref(place), undefined, DATA_DIR); const r = rowOf(ctx, 'bylaws'); if (!r) return { sections: [], sources: [] };
-  const links = (Array.isArray(r.row.pages) ? r.row.pages : []) as Array<{ title: string; url: string }>; if (!links.length) return { sections: [], sources: [] };
-  return { sections: [{ id: 'bylaws', heading: 'Local rules for flyers and door hangers', icon: 'shield', paras: [`The rules of ${r.fallback ? 'the wider area of ' : ''}${place.name} on flyers, door hangers, signs and no-junk-mail notices are set by the city. Read them on the city's own pages before you print.`], links: links.map((l) => ({ href: l.url, label: l.title })) }], sources: [r.source] };
+  const r = bylawRow(place); if (!r) return { sections: [], sources: [] };
+  if (typeof r.row.url !== 'string') return { sections: [], sources: [] };
+  return { sections: [{ id: 'bylaws', heading: 'Local rules for flyers and door hangers', icon: 'shield', paras: [`${r.fallback ? `${place.name} is part of a larger city. ` : ''}Check the city's own by-law page for any rule on flyers, door hangers or signs before you print.`], links: [{ href: r.row.url, label: 'Official by-law page' }] }], sources: [r.source] };
 }
 // ---- mailbox mix: derived from the census share of home types, shown as an estimate
 function mailboxBlock(place: Place | null): { sections: VizSection[]; sources: Source[] } {
@@ -102,9 +115,17 @@ function mailboxBlock(place: Place | null): { sections: VizSection[]; sources: S
     chart: { caption: 'Estimated delivery mix', bars: [{ label: 'At the door or slot', value: g, text: `${g}%` }, { label: 'Lobby or mail area', value: l, text: `${l}%` }], max: 100 } }], sources: [r.source] };
 }
 
+/** The city's own by-law page for a delivery area, where the shared dataset cites one (a part of a city uses the city's). */
+export function bylawUrl(areaName: string): string | null {
+  const place = placeBySlug(areaSlugInGrid(areaName)); if (!place) return null;
+  const url = bylawRow(place)?.row.url;
+  return typeof url === 'string' ? url : null;
+}
+export const areaSlugInGrid = (areaName: string): string => `canada-ontario-${areaName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
 /** The cards each kind of page is about (almash REQ-112). Every card on every page made two pages read 9 words in 10 the same. */
 const CARDS: Record<string, readonly string[]> = {
-  campaign: ['industry', 'prices-print', 'prices-delivery'], advertise: ['papers', 'formats', 'prices-print'], schedule: ['schedule', 'prices-delivery', 'holidays'],
+  campaign: ['industry', 'prices-print', 'prices-delivery'], advertise: ['papers', 'formats', 'prices-print'], schedule: ['schedule', 'prices-delivery', 'prices-bundles', 'holidays'],
   services: ['services', 'prices-print', 'prices-delivery'], compare: ['formats', 'papers'], for: ['tracking', 'schedule'], in: ['services', 'holidays', 'cultural-calendar', 'bylaws', 'mailboxes']
 };
 /** What a page in a place says of the place: the homes a drop reaches. Everything else we hold about it stands once, on /in/<place>. */
@@ -116,7 +137,7 @@ export function boardForPath(pagePath: string, site: SiteData | null = null, now
   const industry = segs[0] === 'campaign' ? CAMPAIGN.dims[0]!.items.find((i) => i.slug === segs[1]) ?? null : null;
   const shared = place ? placeBoard(makeCtx(ref(place), placeIndex().nearby(place, 8).map((n) => ref(n.place)), DATA_DIR), segs[0] === 'in' ? SHARED : IN_PLACE.filter((x) => (SHARED as readonly string[]).includes(x))) : { sections: [], sources: [] };
   const own = segs[0] === 'compare' && segs[1] === 'areas' ? [] : ownBlocks(industry);
-  const extra = segs[0] === 'compare' && segs[1] === 'areas' ? [] : [priceBlocks(site), holidayBlocks(place, now, place?.admin1 === '08'), culturalBlock(now), bylawBlock(place), mailboxBlock(place)];
+  const extra = segs[0] === 'compare' && segs[1] === 'areas' ? [] : [priceBlocks(site), bundleBlock(site), holidayBlocks(place, now, place?.admin1 === '08'), culturalBlock(now), bylawBlock(place), mailboxBlock(place)];
   const hub = segs[0] === 'in', keep = new Set([...(CARDS[segs[0]!] ?? []), ...(hub ? SHARED : IN_PLACE)]);
   const sections = [...shared.sections, ...extra.flatMap((x) => x.sections), ...own].filter((x) => keep.has(x.id));
   const sources = [...new Map([...shared.sources, ...extra.filter((x) => x.sections.some((y) => keep.has(y.id))).flatMap((x) => x.sources)].map((x) => [x.name, x])).values()];

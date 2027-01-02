@@ -12,7 +12,6 @@ import { PageForm } from '../../results/PageForm';
 import { staffApi } from '../session';
 import { day, when } from '../words';
 import { opsApi, uploadFile } from './native';
-import { pickPicture } from '../../results/native';
 import { ActButton, Disclose, Facts, FileButton, Line, OpsPage, Panel, Rows, StaffBadge } from './parts';
 
 interface Best { name: string; slots: number; scans: number; enquiries: number; per_1000: number }
@@ -54,16 +53,8 @@ export function BookingResults({ id, role }: { id: string; role: string }) {
   useEffect(() => { Promise.resolve().then(load); }, [load]);
   if (!r || r.status === 'cancelled') return null;
   const change = async (act: string, p: Record<string, unknown>) => { const a = await opsApi.bookingResults(id, act, p); if (!a.ok) return { ok: false as const, message: a.error }; await load(); return { ok: true as const, message: a.data.message }; };
-  async function picture(which: 'logo' | 'photo', remove: boolean): Promise<string | null> {
-    try {
-      const file = remove ? null : await pickPicture();
-      if (!remove && !file) return null;
-      const a = await uploadFile(`/staff/results/${id}/picture`, { which }, file, 'Picture added.');
-      if (!a.ok) return a.message;
-      await load();
-      return null;
-    } catch (e) { return e instanceof Error ? e.message : 'The picture did not go through. Try again.'; }
-  }
+  const picture = { sender: 'staffPagePicture', args: { id }, arrived: () => { void load(); },
+    remove: async (which: 'logo' | 'photo') => { const a = await uploadFile(`/staff/results/${id}/picture`, { which }, null, 'Picture removed.'); if (!a.ok) return a.message; await load(); return null; } };
   const edit = role !== 'finance', today = isoDay(new Date());
   return (
     <Panel title="QR code, campaign page and results">
@@ -71,7 +62,7 @@ export function BookingResults({ id, role }: { id: string; role: string }) {
       <FileButton label="QR code for print (PDF)" path={`/qr/${r.code}/pdf`} filename={`adrunners-qr-${r.code}.pdf`} />
       {edit ? <AddressForm key={`${r.url}${r.target}`} r={r} change={change} /> : <P quiet>{`The QR code leads to ${r.target === 'page' ? 'their campaign page' : r.url ?? 'nowhere yet'}.`}</P>}
       {r.landing_on ? <P>{`Campaign page: ${r.page ? (r.page.waiting ? 'live, with changes to check' : PAGE_STATE[r.page.status]) : r.landing_asked ? 'asked for, not written yet' : 'none'}`}</P> : null}
-      {r.landing_on && edit ? <Disclose title={r.page?.status === 'review' || r.page?.waiting ? 'Check the page' : r.page ? 'Edit the page' : 'Write it for them'} open={r.page?.status === 'review' || !!r.page?.waiting}><PageForm key={r.page?.status ?? 'new'} staff r={r} send={change} picture={picture} /></Disclose> : null}
+      {r.landing_on && edit ? <Disclose title={r.page?.status === 'review' || r.page?.waiting ? 'Check the page' : r.page ? 'Edit the page' : 'Write it for them'} open={r.page?.status === 'review' || !!r.page?.waiting}><PageForm key={r.page?.status ?? 'draft'} staff r={r} send={change} picture={picture} /></Disclose> : null}
       {(r.log ?? []).map((l, i) => <P key={i} quiet>{`${when(l.at)}, ${l.by}: ${l.from ?? 'no address'} to ${l.to ?? 'no address'}`}</P>)}
     </Panel>
   );
