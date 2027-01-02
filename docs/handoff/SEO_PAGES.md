@@ -231,3 +231,5 @@ Acceptance for the first family (live site; each is a test or a command):
 - [ ] Search Console connected, sitemap index submitted, the 3-hourly sync fills the striking-distance list (shown empty with a plain reason until data exists).
 
 Expansions are not new code: each later family is a term set, a route prefix and its data block, switched on by Program settings once its stage condition (section 3) holds.
+
+State, Jan 2 2027: the pages above are in pull request 181. They are live only after the next release.
