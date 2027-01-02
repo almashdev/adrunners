@@ -65,10 +65,11 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
   return (
     <Page tag="Your request" title={q.sent ? 'Your request is in' : `Request ${r.number}`} trail={[['Home', '/'], ['Your request']]} path="/my-request"
       lead={q.sent ? `Thanks. ${setting(site, 'reply_promise')} We also sent this page to your email.` : undefined}>
+      <div className="portal">
       {q.paid && r.owed.length === 0 && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">This is paid already. Nothing more was charged.</p>}
       {balance && <div id="pay" className="scroll-mt-28"><StillToPay owed={[balance]} site={site} /></div>}
       <RequestSteps status={r.status} proof={r.proof_status} own={r.own_prints} money={r.money} />
-      <div className="portal grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className={card} data-testid="my-request">
           <dl className="divide-y divide-border">
             {rows.filter((x): x is [string, string] => !!x[1]).map(([k, v]) => (<div key={k} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{k}</dt><dd className="text-right text-sm font-medium text-black">{v}</dd></div>))}
@@ -170,6 +171,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
       <p className="mt-6 max-w-xl text-sm text-mid">{setting(site, 'estimate_note')} {r.own_prints ? 'See' : 'Upload artwork and see'} every request in <Link href="/account" className="underline">your account</Link>. Questions? Write to <a className="underline" href={writeTo(setting(site, 'support_email')).href}>{writeTo(setting(site, 'support_email')).text}</a>.</p>
       {walletReady() && ['booked', 'artwork_ok', 'printed', 'delivered'].includes(r.status) && <a href={`/my-request/${token}/wallet`} className={`${btn} mt-6 mr-3`} data-testid="wallet-add">Add to Apple Wallet</a>}
       <Link href="/" className={`${btn} mt-6`}>Back to the AdRunners home page</Link>
+      </div>
     </Page>
   )
 }

@@ -665,6 +665,7 @@ td a[href^='/staff/bookings/'] { white-space: nowrap; }
 :is(.staff-main, .portal) .rounded-xl.border.bg-white { box-shadow: var(--staff-lift); }
 /* an advertiser's account and a distributor's routes: white cards with the same shadow */
 .portal .rounded-2xl.border:is(.bg-cream, .bg-white) { background: #ffffff; box-shadow: var(--staff-lift); }
+.portal .rounded-2xl.border .rounded-xl.bg-white:not(.border) { background: var(--cream); }
 :is(.staff-main, .portal) :is(.rounded-xl, .rounded-2xl).border .rounded-xl.border.bg-white { box-shadow: none; }
 .staff-main .staff-tile { border-top: 3px solid var(--brand); }
 /* what to do next on one record */
