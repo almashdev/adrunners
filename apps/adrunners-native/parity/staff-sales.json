@@ -6,7 +6,6 @@
   "/staff/chat": "StaffChat",
   "/staff/inbox": "StaffInbox",
   "/staff/guide": "StaffGuide",
-  "/staff/inbox": "StaffInbox",
   "/staff/incidents": "StaffIncidents",
   "/staff/leads": "StaffLeads",
   "/staff/logs": "StaffLogs",
@@ -16,6 +15,5 @@
   "/staff/seo": "StaffSeo",
   "/staff/social": "StaffSocial",
   "/staff/unanswered": "StaffUnanswered",
-  "/staff/visitors": "StaffVisitors",
-  "/staff/inbox": "StaffInbox"
+  "/staff/visitors": "StaffVisitors"
 }
