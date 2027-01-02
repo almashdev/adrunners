@@ -5,7 +5,7 @@ import type { Owed } from './api';
 import { Text, View } from 'react-native';
 import { Button, Field, Note, P, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
-import { acct, Says, Section, useLoad, type Said } from './controls';
+import { acct, Chips, Says, Section, useLoad, type Said } from './controls';
 import { getToken } from '../../session';
 import { FilePicks } from '../../FilePicks';
 import { openFile } from './native';
@@ -19,6 +19,30 @@ export function QuestionAnswer({ token, onDone }: { token: string; onDone?: () =
     <View style={{ gap: space.m }}>
       <Field label="Your answer" value={text} onChangeText={setText} multiline numberOfLines={3} maxLength={2000} />
       <Button title="Send my answer" busy={busy} disabled={busy || text.trim().length < 2} onPress={async () => { setBusy(true); setSaid(null); const r = await acct.answer(token, text); setBusy(false); setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error }); if (r.ok) { success(); onDone?.(); } }} />
+      <Says said={said} />
+    </View>
+  );
+}
+
+/** Report a problem on a booked slot: what to do now shows at once, before anything is sent. */
+export function ProblemForm({ token, kinds, onDone }: { token: string; kinds: Array<{ id: string; label: string; help: string }>; onDone?: () => void }) {
+  const [kind, setKind] = useState(''); const [body, setBody] = useState(''); const [busy, setBusy] = useState(false); const [said, setSaid] = useState<Said>(null);
+  if (said?.kind === 'ok') return <Says said={said} />;
+  const k = kinds.find((x) => x.id === kind);
+  async function send() {
+    setBusy(true); setSaid(null);
+    const r = await acct.problem(token, kind, body.trim());
+    setBusy(false); setSaid(r.ok ? { kind: 'ok', text: r.data.message } : { kind: 'bad', text: r.error });
+    if (r.ok) { success(); onDone?.(); }
+  }
+  return (
+    <View style={{ gap: space.m }}>
+      <Chips label="What is it about?" value={kind} onChange={setKind} options={kinds.map((x) => ({ id: x.id, label: x.label }))} />
+      {k ? <>
+        <Note kind={k.id === 'safety' ? 'bad' : 'ok'}>{k.help}</Note>
+        <Field label="What happened" value={body} onChangeText={setBody} multiline numberOfLines={4} maxLength={4000} />
+        {body.trim().length < 3 ? <P quiet>Still needed: what happened.</P> : null}
+        <Button title="Send my report" busy={busy} disabled={busy || body.trim().length < 3} onPress={send} /></> : null}
       <Says said={said} />
     </View>
   );

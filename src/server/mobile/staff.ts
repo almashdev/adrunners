@@ -8,6 +8,7 @@ import { clientIp } from '@/lib/identity';
 import { rateCard } from '@/lib/pricing';
 import { Refusal, rpc } from '../db';
 import { readJson } from '../request';
+import { NO_PREVIEW, quotePreview } from '../quote-preview';
 import { siteData } from '../site';
 import { door, ROLE_LABEL, type Role } from '../staff';
 import { signDocs } from '../sign-docs';
@@ -70,6 +71,11 @@ export const staffModule: MobileModule = async (ctx) => {
       const b = readDoorBody(await readJson(ctx.req));
       const call = b && Object.hasOwn(STAFF_READS, b.name) ? STAFF_READS[b.name] : undefined;
       if (!b || !call) return ctx.fail('That is not available.', 'not_found', 404);
+      if (b.name === 'quote_preview') {
+        const t = (k: string, max: number) => String(b.p[k] ?? '').slice(0, max);
+        try { const r = await quotePreview(ds, { id: t('id', 36), amount: t('amount', 20), note: t('note', 1000) }); return r ? ctx.ok(r) : ctx.fail(NO_PREVIEW, 'refused', 422); }
+        catch (e) { return ctx.fail(said(e) ?? 'That did not load. Try again in a moment.', 'refused', 422); }
+      }
       try { return ctx.ok(await staffView(b.name, await door(ds, call, b.name, b.p), async () => rateCard(await siteData()))); }
       catch (e) { const m = said(e); return m ? ctx.fail(m, 'refused', 403) : ctx.fail('That did not load. Try again in a moment.', 'refused', 500); }
     }

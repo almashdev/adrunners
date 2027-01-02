@@ -1,4 +1,4 @@
-import { bookingNext, bookingSteps, suggestedPrice, type BookingFacts, type BookingTab } from '@/features/staff/booking-next'
+import { bookingNext, bookingSteps, quoteMissing, suggestedPrice, type BookingFacts, type BookingTab } from '@/features/staff/booking-next'
 import { age, compare, heatWord, KIND_PAGE, numberText, type Desk } from '@/features/staff/desk-view'
 import { orderNext, orderSteps, type PrintOrder } from '@/features/staff/print-view'
 import { FILL_WORD, fillOf, openProofs, runNext, type Plan, type RunFacts, type RunTab } from '@/features/staff/runs-view'
@@ -34,7 +34,7 @@ export async function staffView(name: string, d: unknown, card: () => Promise<Ra
     case 'desk': return deskView(d as unknown as Desk)
     case 'booking': {
       const b = d as unknown as BookingFacts
-      return { ...d, next_step: bookingNext(b) satisfies { tab?: BookingTab }, steps: bookingSteps(b), suggested: ['requested', 'quoted'].includes(b.status) ? suggestedPrice(await card(), b) : null }
+      return { ...d, next_step: bookingNext(b) satisfies { tab?: BookingTab }, steps: bookingSteps(b), quote_missing: ['requested', 'quoted'].includes(b.status) ? quoteMissing(d as never) : null, suggested: ['requested', 'quoted'].includes(b.status) ? suggestedPrice(await card(), b) : null }
     }
     case 'runs_plan': {
       const p = d as unknown as Plan

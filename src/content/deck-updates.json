@@ -1,5 +1,19 @@
 [
   {
+    "id": "r69-small-gaps",
+    "title": "January 1, 2027: a problem gets an answer",
+    "date": "2027-01-01",
+    "summary": "An advertiser can report a problem from the request page and reads how it ended. Staff read a quote before it goes.",
+    "points": [
+      "Report a problem on a booked or delivered slot, on the website and in the app. The page says what to do now.",
+      "The quote lists what is still missing, and shows the email before it is sent.",
+      "A sign-in from a new device is told to the advertiser.",
+      "Two accounts that are joined: one email, and both ways to sign in keep working.",
+      "A reminder is not sent when the matter was settled first.",
+      "The chat shows the name of an advertiser who is signed in, and only they read it on a shared computer."
+    ]
+  },
+  {
     "id": "r68-etransfers",
     "title": "January 1, 2027: e-Transfers find their slot",
     "date": "2027-01-01",

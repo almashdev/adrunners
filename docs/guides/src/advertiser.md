@@ -118,6 +118,8 @@ sort: 10
 3. **Saved card** shows the card you chose to keep. Press **Remove my saved card** to forget it.
 4. **Delete my account**, at the bottom of the page: type DELETE and press the button. We erase your details. A paid run that is not delivered yet has to be delivered or cancelled first.
 5. Lost a phone, or signed in on a shared computer? Press **Sign out everywhere**. Every browser and phone is signed out. A new password does the same.
+6. We email you when somebody signs in from a device your account never used. Was it not you? Press **Sign out everywhere**, choose a new password and write to us.
+7. You had two accounts with us? We can join them. You get an email, and both ways to sign in open the same account.
 
 ## Email choices, details and rewards {#choices}
 > blurb: Choose what we send you, keep your details right and use your birthday credit.
@@ -178,6 +180,15 @@ sort: 10
 | Paid and booked on the run. | Your slot is on the run |
 | Booked on the run. A part is still to pay. | Your slot is on the run, and the rest is under **Still to pay** |
 | Artwork approved. | Your file is ready to print |
+
+## Report a problem {#problem}
+> blurb: Missed doors, damage or a safety concern.
+
+1. Is anyone hurt or in danger? Call 911 first.
+2. Open your request and go to **Report a problem**. It is there once your slot is booked, and after delivery too.
+3. Pick what it is about. The page shows what to do now. Something damaged? Take photos before anything is moved, and keep the pieces.
+4. Write what happened, where and when, then press **Send my report**. You get an email that we have it.
+5. A person on our team looks into it. Their answer comes by email and stands on the same page.
 
 ## See the proof of delivery {#delivery}
 > blurb: Doors, dates, neighbourhoods and photos.

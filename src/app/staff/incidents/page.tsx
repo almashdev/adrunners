@@ -5,7 +5,7 @@ import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 
-interface Row { id: string; created_at: string; kind: string; body: string; status: 'open' | 'resolved'; resolution: string | null; run_date: string | null; booking_id: string | null; number: string | null; reporter: string | null }
+interface Row { id: string; created_at: string; kind: string; body: string; status: 'open' | 'resolved'; resolution: string | null; run_date: string | null; booking_id: string | null; number: string | null; reporter: string | null; by_advertiser: boolean; answer: string | null }
 const KIND: Record<string, string> = { missed_doors: 'Missed doors', complaint: 'Complaint', damaged: 'Damaged', safety: 'Safety', other: 'Other' }
 export const dynamic = 'force-dynamic'
 
@@ -24,13 +24,14 @@ export default async function Incidents() {
           {d.rows.length === 0 ? <Empty>No incidents recorded.</Empty> : (
             <Table head={['When', 'What', 'Request', 'Said', 'State']} label="Incidents" list={{ filters: ['What'] }}>
               {d.rows.map((i) => (
-                <tr key={i.id} data-testid="incident-row" className="border-t border-border">
+                <tr key={i.id} id={`i-${i.id}`} data-testid="incident-row" className="scroll-mt-28 border-t border-border target:bg-amber-50">
                   <td className={td}>{when(i.created_at)}<span className="block text-xs text-mid">{i.reporter}</span></td>
                   <td className={td}>{KIND[i.kind] ?? i.kind}</td>
                   <td className={td}>{i.booking_id ? <Link className="underline" href={`/staff/bookings/${i.booking_id}`}>{i.number}</Link> : ''}</td>
-                  <td className={td}>{i.body}{i.resolution ? <span className="block text-xs text-mid">Settled: {i.resolution}</span> : null}</td>
+                  <td className={td}>{i.body}{i.resolution ? <span className="block text-xs text-mid">Settled: {i.resolution}</span> : null}{i.answer ? <span className="block text-xs text-mid">The advertiser read: {i.answer}</span> : null}</td>
                   <td className={td}>{i.status === 'resolved' ? <Badge status="done" /> : canResolve ? (
-                    <Act action="incident_resolve" hidden={{ id: i.id }} label="Settle" className="space-y-1"><label className="sr-only" htmlFor={`res-${i.id}`}>How it was settled</label><input id={`res-${i.id}`} name="resolution" maxLength={2000} placeholder="How it was settled" className={sinput} /></Act>) : <Badge status="new" />}</td>
+                    <Act action="incident_resolve" hidden={{ id: i.id }} label="Settle" className="space-y-1"><label className="sr-only" htmlFor={`res-${i.id}`}>How it was settled</label><input id={`res-${i.id}`} name="resolution" maxLength={2000} placeholder={i.by_advertiser ? 'Note for the team' : 'How it was settled'} className={sinput} />
+                      {i.by_advertiser ? <><label className="block text-xs font-semibold text-mid" htmlFor={`ans-${i.id}`}>What the advertiser reads</label><textarea id={`ans-${i.id}`} name="answer" required minLength={3} maxLength={1000} rows={3} className={`${sinput} py-2`} /></> : null}</Act>) : <Badge status="new" />}</td>
                 </tr>))}
             </Table>)}
         </Panel>

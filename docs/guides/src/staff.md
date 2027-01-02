@@ -60,7 +60,7 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 1. Open the request. The line at the top shows how far it is, and the box below it says the one next step. The rest is under five tabs: **Overview**, **Quote and payment**, **Artwork and proof**, **Run** and **History**.
 2. Reply to the advertiser the same hour. Add a note with what was said and press **Add note**.
 3. Open **Run**. Under **Run and industry**, set the run and the industry, then press **Save run and industry**. A quote needs a run that can still take the slot.
-4. Open **Quote and payment**. The price is filled in from the request, with today's rate card price beside it. Check it, add a short note, then press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings. A price more than 30 percent below the estimate needs an Admin.
+4. Open **Quote and payment**. The price is filled in from the request, with today's rate card price beside it. The line above it says what is still missing, such as a run date. Check the price, add a short note and press **See the email first** to read what the advertiser will get. Nothing goes out until you press **Send the quote**. The advertiser gets an email with a link to pay; HST is added from the settings. A price more than 30 percent below the estimate needs an Admin.
 5. The advertiser pays on their request page and the slot is booked by itself. You get an alert and an email. To change the price before they pay, press **Send a new quote**: the old pay link closes, and the email shows the price before and the new one.
 6. Paid another way (cheque or bank transfer)? Under **Change the status** on Overview, press **Book the slot** after Finance confirms the money arrived. When only a part is on record, a box asks about the rest. Leave it empty when the rest came another way: the advertiser is asked for nothing. Tick it when the rest is still to be paid: it shows in their account, and they can pay it online.
 
@@ -297,7 +297,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 1. **Details to fix** lists advertisers with a missing name or phone, a postal code outside the areas we serve, a name that does not match what they signed, or an email address that email does not reach. For that last one, call or text them: Sales has a To do, and Operations has one for a distributor. Press **Email a reminder** (once a day at most).
 2. Open **Advertisers** and search by business, name or email. Opening one shows their account the way they see it. It is read only and every view is logged.
-3. An Admin who finds the same business twice opens the one to keep, pastes the id of the other under **Merge a duplicate** and presses **Merge it into this one**. Slot requests, payments and documents move over and the other record is closed.
+3. An Admin who finds the same business twice opens the one to keep, pastes the id of the other under **Merge a duplicate** and presses **Merge it into this one**. When both can sign in, the page shows both names and addresses: turn on **They are the same person** and press again. Slot requests, payments and documents move over and the other record is closed. We email each address that signs in, and both ways to sign in open the account you kept. A new request from the older address lands there too.
 4. Press **Only a person writes to them** for an advertiser who wants no automatic messages. Reminders, digests and automatic texts stop, and no agent writes to them. Sales gets a To do in place of a reminder. Receipts, quotes and proofs still go.
 5. A lead marked "Repeat of" someone already open has a **Merge** button that moves its details onto the first lead.
 
@@ -429,6 +429,16 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 6. A text you send that does not go out within 2 hours is marked **not sent** in the thread and you get an alert. Call or email instead. An automatic text that late is dropped.
 
 > Note: Finance staff read threads but do not send texts.
+
+## Problems on a run {#incidents}
+> blurb: Record one, or answer one an advertiser reported.
+
+1. **Incidents** lists missed doors, damage, safety and complaints, newest first. Sales, Operations and Admins can add one under **Record an incident**. Finance reads the list.
+2. An advertiser reports a problem on their request page. Operations and Admins get an alert, an email and a To do that opens it. The advertiser hears at once that we have it, and for damage or safety what to do now.
+3. For missed doors, damage or safety, each distributor who worked on that run in the last 30 days hears the kind of problem once a day. They never read the words or the name of the advertiser.
+4. Operations or an Admin find out what happened, then settle it. Write a note for the team, and under **What the advertiser reads** the answer. Press **Settle**. They get your answer by email and see it on their request.
+
+> Watch out: Is anyone hurt? Call the advertiser first and write later. Promise no money in your answer: a refund is asked for on the slot, under **Quote and payment**.
 
 ## Visitors, alerts and problems {#visitors}
 > blurb: Who is on the site, what is new, what broke.

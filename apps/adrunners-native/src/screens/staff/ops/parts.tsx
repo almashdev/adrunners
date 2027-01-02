@@ -91,8 +91,8 @@ export function Disclose({ title, children, open: start = false }: { title: stri
 }
 
 /** A write form inside a Disclose. */
-export function ActForm({ title, action, fields, extra, initial, send, onDone, open }: { title: string; action: string; fields: FieldSpec[]; extra?: Record<string, Value>; initial?: Record<string, string>; send?: string; onDone?: () => void; open?: boolean }) {
-  return <Disclose title={title} open={open}><StaffForm action={action} fields={fields} extra={extra} initial={initial} send={send ?? title} onDone={() => onDone?.()} /></Disclose>;
+export function ActForm({ title, action, fields, extra, initial, send, onDone, open, before }: { title: string; action: string; fields: FieldSpec[]; extra?: Record<string, Value>; initial?: Record<string, string>; send?: string; onDone?: () => void; open?: boolean; before?: (v: Record<string, string>) => ReactNode }) {
+  return <Disclose title={title} open={open}><StaffForm action={action} fields={fields} extra={extra} initial={initial} send={send ?? title} onDone={() => onDone?.()} before={before} /></Disclose>;
 }
 
 /** A button that downloads a file (PDF, CSV, artwork) and opens the share sheet. */

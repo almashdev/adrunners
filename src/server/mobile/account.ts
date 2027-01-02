@@ -15,13 +15,14 @@ import { env } from '@/lib/env';
 import { estimate, printNudge, rateCard } from '@/lib/pricing';
 import { setting, writeTo } from '@/lib/site-types';
 import { owedList, quoteStop, type Owed } from '@/features/pay/owed-rows';
+import { isProblemKind, PROBLEM_KINDS, PROBLEM_THANKS, PROBLEMS } from '@/features/pay/problem-words';
 import { transferWords, type Told } from '@/features/pay/transfer-words';
 import { INFO_THANKS, offerThanks, PAY_TOKEN, REQUEST_TOKEN, readAlmash, readChange, readConfirm, readDelete, readEmail, readExtras, readNewPassword, readPayStart, readProfile, readPromo, readProof, readReview, readSignUp, readTip, readTransfer, readUnsub } from '@/features/mobile/account-input';
 import { readChoices } from '@/features/mobile/contract';
 import { artworkResponse, saveArtwork, sentLabel } from '../artwork';
 import { uploadKey } from '@almash/kit/uploads/server';
 import { once } from '../uploads';
-import { queueAccountEmail, type Account } from '../account';
+import { noteDevice, queueAccountEmail, securityNotice, type Account } from '../account';
 import { almashApp, provenSession } from '../almash-login';
 import { captureBody, cleanConfig } from '../capture';
 import { Refusal, rpc } from '../db';
@@ -76,11 +77,12 @@ async function account(authId: string): Promise<Account | null> {
 
 /** After the auth service proved the person: link or make the account, mint a phone session. */
 async function startSession({ user, firstProof }: AuthSession, platform: 'ios' | 'android', device: string): Promise<string> {
-  const a = await rpc<{ id: string; new: boolean; name: string | null }>('advertiser_link', { p_auth: user.id, p_email: user.email, p_name: user.name ?? null });
+  const a = await rpc<{ id: string; new: boolean; name: string | null; auth: string }>('advertiser_link', { p_auth: user.id, p_email: user.email, p_name: user.name ?? null });
   if (a.new) await queueAccountEmail('advertiser_account_created', user.email, { name: a.name ?? user.name ?? '', url: `${setting(await siteData(), 'site_origin')}/account` }, `acct:${a.id}`).catch(() => undefined);
-  if (firstProof) await rpc('mobile_sessions_end_all', { p_auth: user.id });
+  if (firstProof) await rpc('mobile_sessions_end_all', { p_auth: a.auth });
   const t = randomBytes(32).toString('base64url');
-  await rpc('mobile_session_create', { p_auth: user.id, p_hash: sha(t), p_platform: platform, p_device: device });
+  await rpc('mobile_session_create', { p_auth: a.auth, p_hash: sha(t), p_platform: platform, p_device: device });
+  await noteDevice(a.auth, device, platform);
   return t;
 }
 
@@ -204,10 +206,10 @@ export const accountModule: MobileModule = async (ctx) => {
       const a = await account(authId!);
       if (!a) return ctx.fail('Your session ended. Sign in again.', 'auth', 401);
       if (await tooMany(ctx, 'delete', a.email, 5)) return ctx.fail(BUSY, 'rate', 429);
-      let gone: { email: string | null; name: string | null };
-      try { gone = await rpc<{ email: string | null; name: string | null }>('account_delete', { p_auth: a.authId, p: { confirm: readDelete(await readJson(req)) } }); }
+      let gone: { email: string | null; name: string | null; also: string[] };
+      try { gone = await rpc<typeof gone>('account_delete', { p_auth: a.authId, p: { confirm: readDelete(await readJson(req)) } }); }
       catch (e) { return ctx.fail(said(e, 'That did not work. Try again in a moment.'), 'refused', 422); }
-      await (await auth())?.deleteUser(a.authId).catch(() => false);
+      for (const id of [a.authId, ...gone.also]) await (await auth())?.deleteUser(id).catch(() => false);
       if (gone.email) await queueAccountEmail('account_deleted', gone.email, { name: gone.name ?? '' }, `deleted:${a.id}`).catch(() => undefined);
       await rpc('mobile_sessions_end_all', { p_auth: a.authId }).catch(() => undefined);
       await rpc('push_device_remove', { p_auth: a.authId, p_token: null }).catch(() => undefined);
@@ -224,7 +226,7 @@ export const accountModule: MobileModule = async (ctx) => {
       await rpc('mobile_sessions_end_all', { p_auth: a.authId });
       const t = randomBytes(32).toString('base64url');
       await rpc('mobile_session_create', { p_auth: a.authId, p_hash: sha(t), p_platform: r.v.platform, p_device: r.v.device });
-      await queueAccountEmail('account_security_notice', a.email, { what: 'Your password was changed', when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${a.id}:${Math.floor(Date.now() / 60_000)}`);
+      await securityNotice(a.authId, { what: 'Your password was changed', when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${a.id}:${Math.floor(Date.now() / 60_000)}`);
       return ctx.ok({ token: t, expires_in_days: 90 });
     }
     case 'POST /artwork': {
@@ -305,7 +307,7 @@ export const accountModule: MobileModule = async (ctx) => {
       if (!r) return ctx.fail(NO_PAGE, 'not_found', 404);
       const terms = toBlocks(agreement?.body ?? '').filter((b) => b.t !== 'title').map((b) => ({ t: b.t, text: b.text }));
       const notices = ((r.notices as Array<{ code: string; at: string }>) ?? []).map((n) => ({ at: n.at, title: isEmailCode(n.code) ? NOTICE_TITLE[n.code] ?? 'Update' : 'Update' }));
-      return ctx.ok({ ...r, owed: owedList(r.owed as Owed[], owedWords(site)), stop: quoteStop(r as never), told: Number(r.balance_cents) > 0 ? transferWords(r.etransfer as Told | null) : null, tip: tip ? { ...tip, ...tipWords(tip) } : null, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: writeTo(setting(site, 'support_email')).text });
+      return ctx.ok({ ...r, problem_kinds: PROBLEM_KINDS.map((id) => ({ id, ...PROBLEMS[id] })), owed: owedList(r.owed as Owed[], owedWords(site)), stop: quoteStop(r as never), told: Number(r.balance_cents) > 0 ? transferWords(r.etransfer as Told | null) : null, tip: tip ? { ...tip, ...tipWords(tip) } : null, notices, terms, reply_promise: setting(site, 'reply_promise'), estimate_note: setting(site, 'estimate_note'), support_email: writeTo(setting(site, 'support_email')).text });
     }
     case 'POST /my-request/:token/pay': {
       const t = params.token ?? '';
@@ -350,6 +352,17 @@ export const accountModule: MobileModule = async (ctx) => {
       try {
         const r = await rpc<{ cancelled?: boolean }>('change_ask_create', { p_token: t, p: c });
         return ctx.ok({ message: r.cancelled ? 'Your request is cancelled. Nothing was charged.' : 'Thank you. Your request is with our team and we answer within 1 business day.' });
+      } catch (e) { return ctx.fail(said(e, 'That did not send. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'POST /my-request/:token/problem': {
+      const t = params.token ?? '';
+      if (!REQUEST_TOKEN.test(t)) return ctx.fail('That request was not found.', 'not_found', 404);
+      const b = ((await readJson(req)) ?? {}) as Record<string, unknown>;
+      if (!isProblemKind(b.kind)) return ctx.fail('Pick what it is about.', 'bad_request', 400);
+      if (await busy(ctx, 'change', 10)) return slow(ctx);
+      try {
+        await rpc('incident_report', { p_token: t, p: { kind: b.kind, body: String(b.body ?? '').slice(0, 4000) } });
+        return ctx.ok({ message: PROBLEM_THANKS });
       } catch (e) { return ctx.fail(said(e, 'That did not send. Try again in a moment.'), 'refused', 422); }
     }
     case 'POST /my-request/:token/answer':

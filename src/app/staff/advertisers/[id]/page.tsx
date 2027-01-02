@@ -56,8 +56,9 @@ export default async function ViewAs({ params }: { params: Promise<{ id: string 
         </Panel>
         {staff.role === 'admin' && !a.blocked && (
           <Panel title="Merge a duplicate (Admin)">
-            <p className="mb-2 text-sm text-mid">Paste the id of this business&apos;s other record from its address bar. Its slot requests, payments and documents move here, and the other record is closed.</p>
-            <Act action="advertiser_merge" hidden={{ into: a.id }} label="Merge it into this one" quiet className="flex flex-wrap items-center gap-2"><input name="from" required pattern="[0-9a-f\-]{36}" placeholder="Id of the duplicate" aria-label="Id of the duplicate" className={`${sinput} sm:max-w-96`} /></Act>
+            <p className="mb-2 text-sm text-mid">Paste the id of the other record from its address bar. Its requests, payments and documents move here, and it closes.</p>
+            <Act action="advertiser_merge" hidden={{ into: a.id }} label="Merge it into this one" quiet className="flex flex-wrap items-center gap-2"><input name="from" required pattern="[0-9a-f\-]{36}" placeholder="Id of the duplicate" aria-label="Id of the duplicate" className={`${sinput} sm:max-w-96`} />
+              <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="confirm" value="yes" className="size-5" />They are the same person</label></Act>
           </Panel>)}
       </div>
     </>

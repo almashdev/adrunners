@@ -9,7 +9,7 @@ import { clientIp, foldIdentity, passwordTooLong, signupEmailProblem } from '@/l
 import { auth, WORDS } from '@/integrations/auth';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
-import { currentAccount, endAccountSession, endAllSessions, queueAccountEmail, setStep, startAccountSession, takeStep } from '../account';
+import { currentAccount, endAccountSession, endAllSessions, queueAccountEmail, securityNotice, setStep, startAccountSession, takeStep } from '../account';
 import { Refusal, rpc } from '../db';
 import { isPerson } from '../person';
 import { siteData } from '../site';
@@ -117,7 +117,7 @@ export async function newPassword(_p: FormState, f: FormData): Promise<FormState
   await takeStep('pw');
   // a new password ends every other sign-in of this person: browsers and phones; this browser goes on
   await endAllSessions(account.authId, true);
-  await queueAccountEmail('account_security_notice', account.email, { what: 'Your password was changed',
+  await securityNotice(account.authId, { what: 'Your password was changed',
     when: new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `pw:${account.id}:${Math.floor(Date.now() / 60_000)}`);
   redirect('/account?saved=password');
 }
@@ -165,10 +165,10 @@ export async function deleteAccount(_p: FormState, f: FormData): Promise<FormSta
   const a = await currentAccount();
   if (!a) return { ok: false, message: 'Your session ended. Sign in again.' };
   if (await limited('delete', a.email, 5)) return { ok: false, message: BUSY };
-  let gone: { email: string | null; name: string | null };
-  try { gone = await rpc<{ email: string | null; name: string | null }>('account_delete', { p_auth: a.authId, p: { confirm: text(f, 'confirm', 20) } }); }
+  let gone: { email: string | null; name: string | null; also: string[] };
+  try { gone = await rpc<typeof gone>('account_delete', { p_auth: a.authId, p: { confirm: text(f, 'confirm', 20) } }); }
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not work. Try again in a moment.' }; }
-  await (await auth())?.deleteUser(a.authId).catch(() => false);
+  for (const id of [a.authId, ...gone.also]) await (await auth())?.deleteUser(id).catch(() => false);
   if (gone.email) await queueAccountEmail('account_deleted', gone.email, { name: gone.name ?? '' }, `deleted:${a.id}`).catch(() => undefined);
   await endAccountSession();
   redirect('/?account=deleted');

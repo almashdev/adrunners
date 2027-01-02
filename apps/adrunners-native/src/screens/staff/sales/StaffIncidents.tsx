@@ -10,7 +10,7 @@ import { when } from '../words';
 import { INCIDENT_KIND } from './sales';
 import { Page, Panel, Small, useRead } from './shared';
 
-interface Row { id: string; created_at: string; kind: string; body: string; status: 'open' | 'resolved'; resolution: string | null; run_date: string | null; booking_id: string | null; number: string | null; reporter: string | null }
+interface Row { id: string; created_at: string; kind: string; body: string; status: 'open' | 'resolved'; resolution: string | null; run_date: string | null; booking_id: string | null; number: string | null; reporter: string | null; by_advertiser?: boolean; answer?: string | null }
 
 /** Problems on a run or a slot: any staff member records one, Operations and Admin settle it with a note. */
 export function StaffIncidents() {
@@ -38,10 +38,11 @@ function Body({ canResolve, canAdd }: { canResolve: boolean; canAdd: boolean }) 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.m }}><H2>{INCIDENT_KIND[i.kind] ?? i.kind}</H2><StaffBadge status={i.status === 'resolved' ? 'done' : 'new'} /></View>
             <P>{i.body}</P>
             {i.resolution ? <Text style={{ color: c.text2 }}>Settled: {i.resolution}</Text> : null}
+            {i.answer ? <Text style={{ color: c.text2 }}>The advertiser read: {i.answer}</Text> : null}
             <Small>{[i.reporter, when(i.created_at)].filter(Boolean).join(', ')}</Small>
             {i.booking_id ? <Button kind="quiet" title={`Open ${i.number}`} onPress={() => go(`/staff/bookings/${i.booking_id}`)} /> : null}
             {i.status === 'open' && canResolve ? (settling === i.id ? (
-              <StaffForm action="incident_resolve" send="Settle" extra={{ id: i.id }} fields={[{ name: 'resolution', label: 'How it was settled', max: 2000 }]} onDone={() => { setSettling(null); reload(); }} />
+              <StaffForm action="incident_resolve" send="Settle" extra={{ id: i.id }} fields={[{ name: 'resolution', label: i.by_advertiser ? 'Note for the team' : 'How it was settled', max: 2000 }, ...(i.by_advertiser ? [{ name: 'answer', label: 'What the advertiser reads', kind: 'textarea' as const, required: true, max: 1000 }] : [])]} onDone={() => { setSettling(null); reload(); }} />
             ) : <Button kind="quiet" title="Settle" onPress={() => setSettling(i.id)} />) : null}
           </Card>
         </Enter>))}

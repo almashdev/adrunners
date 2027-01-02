@@ -1,6 +1,6 @@
 import 'server-only';
-import { createHmac } from 'node:crypto';
-import { cookies } from 'next/headers';
+import { createHash, createHmac } from 'node:crypto';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import type { AuthSession } from '@/integrations/auth';
@@ -79,15 +79,33 @@ export async function endAllSessions(authId: string, keep: boolean): Promise<voi
   if (keep) await setAccountCookie(authId); else await endAccountSession();
 }
 
+/** A security email goes to every address that proved it opens this account (two after accounts were joined) and names them. Never to one that was only typed. */
+export async function securityNotice(authId: string, vars: Record<string, string | undefined>, dedupe: string): Promise<void> {
+  const to = (await rpc<string[] | null>('account_proven', { p_auth: authId })) ?? [];
+  for (const [i, address] of to.entries()) await queueAccountEmail('account_security_notice', address, { ...vars, sign_ins: to.length > 1 ? to.join(' and ') : undefined }, i ? `${dedupe}:${i + 1}` : dedupe);
+}
+
+/** Tells the advertiser of a sign-in from a device the account never used (0189). The first device of an account says nothing. It never stops a sign-in. */
+export async function noteDevice(authId: string, device: string, platform: 'ios' | 'android' | null = null): Promise<void> {
+  try {
+    const d = await rpc<{ id: string; device: string; at: string } | null>('account_device_seen', { p_auth: authId, p_device: device.slice(0, 400), p_platform: platform });
+    if (!d) return;
+    await securityNotice(authId, { what: `A new sign-in with ${d.device}`, url: `${setting(await siteData(), 'site_origin')}/account#details`,
+      when: new Date(d.at).toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) }, `device:${d.id}:${createHash('sha256').update(d.device).digest('hex').slice(0, 16)}:${d.at.slice(0, 16)}`);
+  } catch (e) { console.error(`device note failed: ${e instanceof Error ? e.name : 'error'}`); }
+}
+
 /** After the auth service proved the person: link or make the account, set the cookie. Throws a Refusal when the account is closed. */
 export async function startAccountSession(s: AuthSession): Promise<{ isNew: boolean }> {
-  const a = await rpc<{ id: string; new: boolean; name: string | null }>('advertiser_link', { p_auth: s.user.id, p_email: s.user.email, p_name: s.user.name ?? null });
-  if (s.firstProof) await rpc('mobile_sessions_end_all', { p_auth: s.user.id });
-  await setAccountCookie(s.user.id);
+  const a = await rpc<{ id: string; new: boolean; name: string | null; auth: string }>('advertiser_link', { p_auth: s.user.id, p_email: s.user.email, p_name: s.user.name ?? null });
+  // after two accounts were joined, the second sign-in opens the one that was kept
+  if (s.firstProof) await rpc('mobile_sessions_end_all', { p_auth: a.auth });
+  await setAccountCookie(a.auth);
   if (a.new) {
     const site = await siteData();
     await queueAccountEmail('advertiser_account_created', s.user.email, { name: a.name ?? s.user.name ?? '', url: `${setting(site, 'site_origin')}/account` }, `acct:${a.id}`);
   }
+  await noteDevice(a.auth, (await headers()).get('user-agent') ?? '');
   return { isNew: a.new };
 }
 

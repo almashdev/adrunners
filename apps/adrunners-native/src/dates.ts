@@ -1,5 +1,5 @@
 // Calendar arithmetic on plain dates ("2026-12-24"), no time zone involved. Pure (dates.test.ts).
-import { isoDay } from '@almash/kit/time';
+import { clockTo, isoDay } from '@almash/kit/time';
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const two = (n: number) => String(n).padStart(2, '0');
 export const iso = (y: number, m: number, d: number) => `${y}-${two(m)}-${two(d)}`;
@@ -21,3 +21,13 @@ export function weeks(y: number, m: number): Array<Array<number | null>> {
 export const shortDate = (v: string | null | undefined): string => { const x = readDate(v); return x ? `${MONTHS[x.m - 1]!.slice(0, 3)} ${x.d}, ${x.y}` : v ?? ''; };
 /** Today in Toronto, where the business runs. */
 export const today = (now = new Date()): string => isoDay(now);
+
+// What a phone calls "en-CA" depends on its make (12/25/2026 on some), so no date here is written or read with the phone's own words.
+/** The calendar day of a date or a moment, in Toronto: 11 p.m. is still that day. */
+const dayIn = (v: string | null | undefined) => readDate(v && v.length > 10 ? isoDay(v) : v);
+/** "December 15, 2026" from a date or a moment, or nothing. */
+export const longDate = (v: string | null | undefined): string => { const x = dayIn(v); return x ? `${MONTHS[x.m - 1]} ${x.d}, ${x.y}` : ''; };
+/** "December 15", or "Dec 15" */
+export const monthDay = (v: string | null | undefined, short = false): string => { const x = dayIn(v); return x ? `${short ? MONTHS[x.m - 1]!.slice(0, 3) : MONTHS[x.m - 1]} ${x.d}` : ''; };
+/** "December 15 at 3:05 p.m." */
+export const dayTime = (v: string): string => { const d = monthDay(v); return d ? `${d} at ${clockTo(v)}` : ''; };

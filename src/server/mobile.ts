@@ -7,6 +7,7 @@ import { env } from '@/lib/env';
 import { clientIp } from '@/lib/identity';
 import { setting } from '@/lib/site-types';
 import type { Account, AccountBooking } from './account';
+import { noteDevice } from './account';
 import { Refusal, rpc } from './db';
 import { readJson } from './request';
 import { siteData } from './site';
@@ -78,9 +79,10 @@ async function run(req: Request, route: MobileRoute, id: string | null, authId: 
       if (!a) return bad(WORDS.down, 'refused', 503);
       const r = await a.password(body.v.email, body.v.password);
       if (!r.ok) return bad(r.reason === 'down' ? r.message : WORDS.invalid, r.reason === 'down' ? 'refused' : 'auth', r.reason === 'down' ? 503 : 401);
-      await rpc('advertiser_link', { p_auth: r.value.user.id, p_email: r.value.user.email, p_name: r.value.user.name ?? null });
+      const linked = await rpc<{ auth: string }>('advertiser_link', { p_auth: r.value.user.id, p_email: r.value.user.email, p_name: r.value.user.name ?? null });
       const t = randomBytes(32).toString('base64url');
-      await rpc('mobile_session_create', { p_auth: r.value.user.id, p_hash: sha(t), p_platform: body.v.platform, p_device: body.v.device });
+      await rpc('mobile_session_create', { p_auth: linked.auth, p_hash: sha(t), p_platform: body.v.platform, p_device: body.v.device });
+      await noteDevice(linked.auth, body.v.device, body.v.platform);
       return reply({ ok: true, data: { token: t, expires_in_days: 90 } });
     }
     case 'POST /auth/sign-out':

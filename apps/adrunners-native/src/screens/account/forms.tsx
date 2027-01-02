@@ -5,6 +5,7 @@ import { getToken } from '../../session';
 import { BackInSight, Button, Field, H2, Note, P, Row, success, TextLink, useTheme } from '../../ui';
 import { brandInk, space, type } from '../../theme';
 import { acct, Check, Chips, KV, MultiChips, Loading, Missing, Says, Section, useLoad, type Said } from './controls';
+import { longDate } from '../../dates';
 import type { Estimate, EstimateConfig, RequestOptions } from './api';
 import { campaignConfig, dollars, EMAIL, requestMissing, type Need } from './util';
 import { Availability } from '../results/Availability';
@@ -15,8 +16,7 @@ import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 type Props = { props?: Record<string, string | number | boolean | null> };
 const MARKETING = 'Send me AdRunners tips and offers by email. You can unsubscribe with one click.';
-const longDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-export const runLabel = (r: { run_date: string; open_slots: number; capacity: number }) => `${longDay(r.run_date)} (${r.open_slots < 1 ? 'full' : `${r.open_slots} of ${r.capacity} slots open`})`;
+export const runLabel = (r: { run_date: string; open_slots: number; capacity: number }) => `${longDate(r.run_date)} (${r.open_slots < 1 ? 'full' : `${r.open_slots} of ${r.capacity} slots open`})`;
 
 /** A signed-in advertiser never types what their account knows: the empty boxes are filled from it, a box with words is left alone. */
 function useMe(fill: (me: { name: string; business: string; email: string; phone: string }) => void) {
@@ -252,7 +252,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
     <View style={{ gap: space.l }}>
       {kinds.length ? <Section title="Pick a kind, we pick the run">{kinds.map((k, i) => <Row key={k.code} title={k.label} detail={k.detail} last={i === kinds.length - 1} {...(k.open ? { onPress: () => pick(k.code) } : {})} />)}</Section> : null}
       <Step n={1} title="Your run" lead="Where, when and how many doors.">
-        {ours && area && run && !taken && !isFull(run, hold) ? <Note kind="ok">{pickedNote(area.name, longDay(run.run_date))}</Note> : null}
+        {ours && area && run && !taken && !isFull(run, hold) ? <Note kind="ok">{pickedNote(area.name, longDate(run.run_date))}</Note> : null}
         <Chips label="Area" value={f.area} onChange={(v) => { setHand(true); setF((p) => ({ ...p, area: v, run: '' })); }} options={o.areas.map((a) => ({ id: a.slug, label: a.name }))} />
         <Chips label="Your industry" value={f.industry} onChange={setIndustry} options={o.industries.map((i) => ({ id: i.id, label: `${i.name}${run && isTaken(run, i.id, hold) ? ' (taken on this run)' : ''}` }))} />
         {area ? <Chips label="Run date" value={f.run} onChange={(v) => { setHand(true); set('run')(v); }} options={area.runs.map((r) => ({ id: r.id, label: hold?.run_id === r.id ? `${runLabel(r).replace(/ \(.*/, '')} (held for you)` : runLabel(r) }))} /> : <P quiet>Choose an area to see the run dates.</P>}

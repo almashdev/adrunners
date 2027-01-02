@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 import { longDate } from '../../api';
+import { monthDay } from '../../dates';
 import { P, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import { fillDays, type DayCount } from './model';
@@ -8,7 +9,7 @@ import { fillDays, type DayCount } from './model';
 export function DayBars({ days, today }: { days: DayCount[]; today: string }) {
   const { c } = useTheme(), rows = fillDays(days, today);
   if (!rows.length) return null;
-  const top = Math.max(...rows.map((d) => d.scans), 1), best = rows.reduce((a, b) => (b.scans > a.scans ? b : a)), short = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const top = Math.max(...rows.map((d) => d.scans), 1), best = rows.reduce((a, b) => (b.scans > a.scans ? b : a)), short = (d: string) => monthDay(d, true);
   return (
     <View style={{ gap: space.s }} accessible accessibilityRole="image" accessibilityLabel={`Scans each day, the last ${rows.length} days. Most on ${longDate(best.day)}: ${best.scans}.`}>
       <Text style={{ color: c.text2, fontSize: type.small, fontWeight: '600' }}>Scans each day</Text>

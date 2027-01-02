@@ -1,3 +1,4 @@
+import { shortDate } from '../../dates.ts';
 import type { EstimateConfig } from './api.ts';
 // REQ-094 account area: pure helpers (no React Native import), tested in util.test.ts.
 
@@ -70,7 +71,7 @@ export function artworkProblem(type: string | undefined, bytes: number | undefin
 }
 export const fileSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
-const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const day = (iso: string) => shortDate(iso.slice(0, 10));
 /** "Nov 3, 2026" or "Nov 3, 2026 to Nov 5, 2026". */
 export const spanWords = (from: string, to: string): string => (from === to ? day(from) : `${day(from)} to ${day(to)}`);
 
