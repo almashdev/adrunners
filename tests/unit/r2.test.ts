@@ -15,6 +15,12 @@ describe('R2 notices', () => {
     for (const c of R2) expect(Object.keys(CATALOGUE)).toContain(c);
     for (const c of R2.filter((x) => x.startsWith('advertiser_'))) expect(NOTICE_TITLE[c as EmailCode], c).toBeTruthy();
   });
+  it('the reminder for the artwork names no date when the run may still change', () => {
+    const v = { ...CATALOGUE.advertiser_artwork_reminder.sample, run_date: undefined, artwork_due: undefined };
+    const words = URGENT_TEXT.advertiser_artwork_reminder!(v) + JSON.stringify(CATALOGUE.advertiser_artwork_reminder.build(v));
+    expect(words).toContain('Please upload it soon: https://');
+    expect(words).not.toMatch(/undefined|today|December/);
+  });
   it('only urgent moments have a text, each short, plain and naming no business', () => {
     expect(Object.keys(URGENT_TEXT).sort()).toEqual(['advertiser_artwork_reminder', 'advertiser_balance_overdue', 'advertiser_etransfer_not_found', 'advertiser_payment_failed']);
     for (const [code, make] of Object.entries(URGENT_TEXT)) {

@@ -303,7 +303,7 @@ export const CATALOGUE = {
     trigger: 'A booked slot has no artwork and its due date is near (daily job, once; urgent: also a text)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', run_date: 'December 15, 2026', artwork_due: 'December 5, 2026', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: v.artwork_due ? `Artwork due ${v.artwork_due} for ${req(v, 'number')}` : `We still need your artwork for ${req(v, 'number')}`, preheader: 'Upload your file so your slot goes out on the run.', heading: 'We need your artwork',
-      blocks: [{ p: `Your slot on the ${req(v, 'area')} run of ${req(v, 'run_date')} is booked, and we do not have your artwork yet. Upload it ${v.artwork_due ? `by ${v.artwork_due}` : 'today'} so we can send you a proof in time.` },
+      blocks: [{ p: `Your slot on the ${req(v, 'area')} run${v.run_date ? ` of ${v.run_date}` : ''} is booked, and we do not have your artwork yet. Upload it ${v.artwork_due ? `by ${v.artwork_due}` : v.run_date ? 'today' : 'soon'} so we can send you a proof in time.` },
         { button: { label: 'Upload artwork', url: req(v, 'url') } }, { note: 'Need design help? Reply to this email and tell us about your offer.' }] })
   },
   advertiser_run_started: {
@@ -859,7 +859,7 @@ export const URGENT_TEXT: Partial<Record<EmailCode, (v: Vars) => string>> = {
   advertiser_payment_failed: (v) => `Hi ${first(v)}, your card payment for request ${req(v, 'number')} did not go through, so nothing was charged. Try again here: ${req(v, 'url')}`,
   advertiser_balance_overdue: (v) => `Hi ${first(v)}, ${req(v, 'balance')} is still owed on your slot ${req(v, 'number')}. ${v.extra === 'yes' ? 'Please pay it here' : 'Pay the rest to keep your place on the run'}: ${req(v, 'url')}`,
   advertiser_etransfer_not_found: (v) => v.reason ? `Hi ${first(v)}, your e-Transfer for request ${req(v, 'number')} did not work, so ${v.balance ?? 'it'} is still to pay. What went wrong and how to send it again: ${req(v, 'url')}` : `Hi ${first(v)}, we looked for your e-Transfer of ${req(v, 'paid')} for request ${req(v, 'number')} and did not find it. Check it with your bank, then tell us again: ${req(v, 'url')}`,
-  advertiser_artwork_reminder: (v) => `Hi ${first(v)}, your slot ${req(v, 'number')} on the ${req(v, 'run_date')} run still needs its artwork. Please upload it ${v.artwork_due ? `by ${v.artwork_due}` : 'today'}: ${req(v, 'url')}`
+  advertiser_artwork_reminder: (v) => `Hi ${first(v)}, your slot ${req(v, 'number')}${v.run_date ? ` on the ${v.run_date} run` : ''} still needs its artwork. Please upload it ${v.artwork_due ? `by ${v.artwork_due}` : v.run_date ? 'today' : 'soon'}: ${req(v, 'url')}`
 };
 /** The words a notice shows in the advertiser's own pages (in-app). */
 export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
