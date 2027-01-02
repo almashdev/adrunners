@@ -15,6 +15,7 @@ import { WhyAdRunners } from '@/features/site/WhyAdRunners'
 import { meta } from '@/lib/page-meta'
 import { seo } from '@/lib/seo'
 import { rateCard } from '@/lib/pricing'
+import { areaLinks } from '@/lib/seo-grid/area-links'
 import { Section, SectionHead } from '@/features/site/Parts'
 import { siteData } from '@/server/site'
 
@@ -48,6 +49,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
               <span key={a.slug}>{i > 0 && ', '}<Link href={`/areas/${a.slug}`} className="underline underline-offset-2">{a.name}</Link></span>
             ))}. See <Link href="/pricing" className="underline underline-offset-2">door hanger and flyer pricing</Link>.
           </p>
+          <ul className="mt-2 flex flex-wrap gap-x-5 text-sm text-mid">{areaLinks(area.name).map((l) => <li key={l.href}><Link href={l.href} prefetch={false} className="inline-flex min-h-[40px] items-center underline underline-offset-2">{l.label}</Link></li>)}</ul>
       </Section>
       <HowItWorks tag={false} />
       <WhyAdRunners />

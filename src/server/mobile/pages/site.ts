@@ -19,7 +19,7 @@ import { payCents } from '@/features/routes/model';
 import { deliveryRole } from '@/features/routes/role';
 import { FAQ } from '@/lib/faq';
 import { dollarsCents } from '@/lib/money';
-import { calcDistPrice, calcPrintPrice, rateCard } from '@/lib/pricing';
+import { calcDistPrice, calcPrintPrice, perThousand, rateCard } from '@/lib/pricing';
 import { phoneDigits, setting, type SiteData } from '@/lib/site-types';
 import { livePages, type LivePage } from '@/server/staff-pages';
 import { guideBlocks } from './guide-html';
@@ -117,7 +117,6 @@ export function pricingPage(site: SiteData): ViewDoc {
   const c = rateCard(site);
   const sample = [1000, 2500, 5000, 10000].filter((q) => q >= c.qty_min && q <= c.qty_max);
   const size = Object.keys(c.print_base)[1] ?? Object.keys(c.print_base)[0] ?? '';
-  const first = Object.keys(c.freq_mult)[0] ?? '';
   const adj = [
     ...Object.entries(c.sides_mult).filter(([, m]) => m !== 1).map(([k, m]) => `${k}: ${pctText(m)}`),
     ...Object.entries(c.color_mult).filter(([, m]) => m !== 1).map(([k, m]) => `${k}: ${pctText(m)}`),
@@ -140,7 +139,7 @@ export function pricingPage(site: SiteData): ViewDoc {
     h2(PRICING.qtyTitle),
     { t: 'table', head: ['Pieces', 'Print price'], rows: c.qty_breaks.map(([q, m]) => [`${q.toLocaleString('en-CA')} or more`, pctText(m)]) },
     h2(PRICING.distTitle),
-    { t: 'table', head: ['Area', 'Per door', 'Per 1,000 doors'], rows: site.areas.map((a) => [a.name, centsText(c.dist_base * a.dist_mult), `$${calcDistPrice(c, 1000, [a.name], first)}`]) },
+    { t: 'table', head: ['Area', 'Per door', 'Per 1,000 doors'], rows: site.areas.map((a) => [a.name, centsText(c.dist_base * a.dist_mult), perThousand(site)(a.name)]) },
     cta(PRICING.cta, undefined, [{ label: PRICING.ctaSecond, href: '/request' }, { label: PRICING.cta, href: '/#calculator', kind: 'quiet' }]),
   ], site);
 }

@@ -2,7 +2,7 @@
 name: Keyword report and offer check
 description: Target queries, who ranks, gaps and which page families show every offer (almash REQ-012)
 ---
-# Keyword report: AdRunners (25 Dec 2026)
+# Keyword report: AdRunners (25 Dec 2026, gaps checked 2 Jan 2027)
 
 Read from the code on `main` (the site is not live). Door jamb and direct mail are not sold: their campaign pages were removed and redirect to door hangers and flyers (`docs/changes/0104-offers-everywhere.md`); direct mail appears only as something we are compared with. Web search: a US-based search tool, so "who ranks now" lists pages it returned, not a measured Canadian rank.
 Search volumes are not included. They come once Search Console is connected.
@@ -41,35 +41,19 @@ State: **has** = a page targets it, **weak** = a page exists but does not target
 | How long does a campaign take? | run dates on `/areas`; no lead time answer |
 | Which areas, which sizes, can you design it? | `/areas`, `/pricing`, `/faq` |
 
-## Gaps, ranked
+## Gaps, ranked (checked against the code 2 Jan 2027)
 
-1. **Toronto has no indexed delivery page.** Seeded areas are Mississauga, Oakville, Etobicoke, Brampton, Burlington (`db/migrations/0008_catalogue.sql:29`). A place with no run is served noindex (`db/migrations/0020_places.sql`, `app.seo_page`). Add Toronto areas only where runs exist.
-2. **Grid pages say "coming soon" inside our own area.** `served` needs a GeoNames city in a fixed list (`src/lib/seo-grid/defs.ts:75-77`): Toronto neighbourhoods fail the `feature === 'city'` test and Etobicoke is not in the list (not checked against the built place data). Drive it from the delivery areas.
-3. **"Flyer" is missing from the main pages.** Home H1 (`src/features/site/home-copy.ts:10`), home title (`src/lib/seo.ts:6`), menu label (`src/features/site/menu.ts:6`), area pages (`src/app/(site)/areas/[slug]/page.tsx:36`, titles from `db/migrations/0008_catalogue.sql:29`).
-4. **No full offer bar on any page** (table below). Fix once in `src/features/site/Page.tsx` and `Footer.tsx`, links from one list (`home-copy.ts:84`).
-5. **`/schedule`, `/for` and `/in` hubs have no link from the menu or footer** (`src/features/site/menu.ts`, `home-copy.ts:84`; grid pages link only within their own family and use case).
-6. **No cost page that names distribution and Toronto** (`src/app/(site)/pricing/page.tsx:10`).
-7. **No delivery proof answer or bylaw answer.** Add to `src/lib/faq.ts` or a guide, with cited sources only.
+1. **Toronto delivery page: built.** `/distribution/<service>/toronto` answers with the Etobicoke runs and says so (`db/migrations/0104_offers_everywhere.sql`).
+2. **"Coming soon" inside our area: built** (`src/lib/seo-grid/defs.ts`, `serve`).
+3. **"Flyer" on the main pages: built** (`home-copy.ts`, `src/lib/seo.ts`, `menu.ts`, area texts in 0104).
+4. **Every offer on every page: built** (`src/features/site/Footer.tsx`, `OFFERS`; test `tests/unit/search-offers.test.ts`).
+5. **Hubs linked from the footer: built** (`home-copy.ts`, `FOOTER_GROUPS` and `OFFERS`).
+6. **Cost page naming distribution and Toronto: built** (`src/app/(site)/pricing/page.tsx`).
+7. **Delivery proof and no flyers signs: built** (`src/lib/faq.ts`). **By-laws: built as links** to each city's own page (`src/lib/seo-grid/board.ts`, `area-links.ts`). No page says whether delivery is legal.
+8. **Delivery areas and search grid linked both ways: built** (`src/lib/seo-grid/area-links.ts`).
 
-## Offer check
+Still open: response rates (our own measured data only), review pages (real reviews), French (owner decision), search volumes (Search Console).
 
-Offers in code: A door hanger delivery, B flyer delivery (`db/migrations/0010_public_reads_seo.sql:44`), C print only, D distribution only (`src/features/site/Calculator.tsx:37`), E print and delivery bundle, F multi-month or multi-area bundle savings (`/bundles`), G repeat schedules: monthly, bi-weekly (`0008_catalogue.sql:79`), H campaign landing pages (`home-copy.ts`, `WEB_SUPPORT`). Also a referral program (`/partners`, not sold).
+## Offer check (2 Jan 2027)
 
-No family shows all of A to H. The menu (`menu.ts:5-8`) gives: Door hanger distribution, Campaigns, Pricing, Bundles, Request. The footer (`home-copy.ts:84`) gives Bundles and Request. Neither names B, C, D, G or H.
-
-| Page family (file) | Shows | Missing |
-|---|---|---|
-| `/` (`app/(site)/page.tsx`) | A, C, D, E in the calculator, H | B by name in the H1, F and G as links |
-| `/how-it-works` | C, D, E in words, H | B, F, G links |
-| `/distribution` (`distribution/page.tsx`) | A, B, E | C, D, F, G, H |
-| `/distribution/[service]`, `/[place]` | own service; place pages link sibling services that pass the gate | C, D, F, G, H |
-| `/areas`, `/areas/[slug]` | A; area pages link `/pricing` | B, C, D, F, G |
-| `/pricing` | prices for C, D, E | A vs B by name, F link, H |
-| `/bundles` | E, F, both formats in words | C, D, G, H |
-| `/faq`, `/about`, `/request`, `/guide`, `/blog` | parts, in text | most links |
-| `/advertise/...` grid | A, B, E | C, D, F, G, H |
-| `/campaign/...` grid | A, B, C, D, E | F, G (text only), H |
-| `/schedule/...` grid | A, B, G | C, D, E, F, H |
-| `/compare/...`, `/for/...`, `/in/...` | links into the grid families | C, D, F, H as named links |
-
-Paths in the table are under `src/`.
+Offers: door hanger delivery, flyer delivery, printing only, delivery only, printing and delivery, multi-month bundles, repeat schedules, campaign web pages. All eight stand, linked, in the "What we do" bar above the footer of every page (`src/features/site/Footer.tsx`), on the website and in the app.

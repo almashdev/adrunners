@@ -4,6 +4,7 @@ import { VizBoard, VizFaq } from '@almash/kit/seo-viz'
 import '@almash/kit/seo-viz/viz.css'
 import '@almash/kit/seo-viz/viz-standalone.css'
 import { vizLinks, vizSections } from './viz'
+import { withRunLinks } from '@/lib/seo-grid/area-links'
 import { boardForPath } from '@/lib/seo-grid/board'
 import { ADRUNNERS } from '@/lib/seo-grid/defs'
 import { placeBySlug } from '@/lib/seo-grid/places'
@@ -31,8 +32,9 @@ function RunsCard({ site, own }: { site: SiteData; own?: string }) {
 }
 
 // One page of the SEO grid (REQ-071). Every sentence comes from the dimension tables and the place data; see src/lib/seo-grid.
-export async function GridView({ page, tag = 'Ads and delivery' }: { page: GridData; tag?: string }) {
+export async function GridView({ page: base, tag = 'Ads and delivery' }: { page: GridData; tag?: string }) {
   const site = await siteData().catch(() => null)
+  const page = withRunLinks(base, site?.areas ?? [])
   const board = boardForPath(page.path, site)
   const m = /\/in\/([^/]+)$/.exec(page.path), place = m ? placeBySlug(m[1]!) : null
   const own = place && site?.areas.some((a) => a.name === place.name) ? place.name : undefined

@@ -105,7 +105,7 @@ describe('SEO grid (REQ-071)', () => {
     expect(boardForPath('/campaign')).toBeNull();
     const b = boardForPath('/campaign/restaurants/door-hangers/print-only/in/canada-ontario-toronto')!;
     const ids = b.sections.map((x) => x.id);
-    expect(ids).toEqual(['dwellings', 'nearby', 'mailboxes', 'industry']); // what this page is about; the place's other facts stand once, on its own page (REQ-112)
+    expect(ids).toEqual(['dwellings', 'nearby', 'bylaws', 'mailboxes', 'industry']); // what this page is about; the place's other facts stand once, on its own page (REQ-112)
     expect(boardForPath('/in/canada-ontario-toronto')!.sections.map((x) => x.id)).toEqual(expect.arrayContaining(['people', 'age', 'income', 'daylight', 'holidays', 'services']));
     expect(b.sources.every((x) => x.name && x.url)).toBe(true);
     expect(JSON.stringify(b.sections.filter((x) => x.id !== 'income'))).not.toMatch(/\$\d/); // census income is data, not a price
@@ -120,6 +120,9 @@ describe('SEO grid (REQ-071)', () => {
     const pr = b.sections.find((x) => x.id === 'prices-print')!; expect(pr.stats?.[0]?.value).toBe('$97'); expect(JSON.stringify(pr.table)).toMatch(/\$0\.11 per piece/);
     const h = boardForPath('/schedule/flyers/monthly/in/canada-ontario-toronto', site, new Date('2026-12-06T12:00:00Z'))!.sections.find((x) => x.id === 'holidays')!; expect(h.timeline?.map((e) => `${e.title} ${e.when}`)).toEqual(expect.arrayContaining(['Christmas Day December 25', 'Good Friday March 26', 'Family Day February 15', 'Victoria Day May 24', 'Labour Day September 6', 'Thanksgiving October 11']));
     expect(boardForPath('/campaign/restaurants/flyers', null)!.sections.map((x) => x.id)).not.toContain('prices-print');
-    expect(ids).not.toContain('cultural-calendar'); expect(ids).not.toContain('bylaws'); expect(ids).toContain('mailboxes');
+    expect(ids).not.toContain('cultural-calendar'); expect(ids).toContain('mailboxes');
+    // the dataset cites Toronto's own by-law page; a place with no cited page shows no card
+    expect(b.sections.find((x) => x.id === 'bylaws')?.links?.[0]?.href).toMatch(/^https:\/\/www\.toronto\.ca\//);
+    expect(boardForPath('/advertise/flyers/in/canada-ontario-ottawa')!.sections.map((x) => x.id)).toContain('bylaws'); expect(boardForPath('/advertise/flyers/in/canada')!.sections.map((x) => x.id)).not.toContain('bylaws');
   });
 });
