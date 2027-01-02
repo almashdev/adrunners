@@ -3,7 +3,7 @@
 --   2. Each step is one dated line: a note for the team, words for the advertiser, words for the distributor it concerns. Only the words written for a person ever reach that person.
 --   3. The advertiser reads the status and the updates on their request page. The distributor gets an email and a phone alert.
 -- Nobody is told unless words for them are written. Nothing goes to old rows.
--- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
+-- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
 declare
@@ -93,5 +93,9 @@ select pg_temp.patch_fn('app.account_delete(uuid,jsonb)'::regprocedure, $o$  upd
   update app.incident set body = case when by_advertiser then 'The account was deleted.' else body end, answer = null where$n$);
 select pg_temp.patch_fn('app.notify_class(text)'::regprocedure, $o$'advertiser_problem_settled') then 'booking'$o$, $n$'advertiser_problem_settled', 'advertiser_problem_update') then 'booking'$n$);
 select pg_temp.patch_fn('app.route_tell(uuid,uuid,text,text,text)'::regprocedure, $o$when 'distributor_route_problem' then$o$, $n$when 'distributor_problem_update' then 'A message about your run' when 'distributor_route_problem' then$n$);
+
+-- a phone alert says what it is about
+select pg_temp.patch_fn('app.push_words(text)'::regprocedure, $o$    else 'An update on your slot'$o$, $n$    when 'advertiser_problem_update' then 'News about your report'
+    else 'An update on your slot'$n$);
 
 update app.schema_marker set version = 201, applied_at = now();

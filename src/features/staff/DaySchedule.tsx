@@ -13,7 +13,7 @@ export function DaySchedule({ days }: { days: DayPlan[] }) {
             <div key={p.title} className="mt-3"><h4 className="text-xs font-semibold uppercase tracking-wide text-mid">{p.title}</h4>
               <ul className="today-rows">{p.items.map((x) => (
                 <li key={x.id} className="today-row"><div className="today-row__main"><Link href={x.url} className="today-row__open">{x.title}</Link><span className="text-sm text-mid">{x.line}</span>
-                  <span className={`text-sm font-semibold ${x.who ? 'text-black' : 'text-red-700'}`}>{x.who ?? 'No distributor yet'}</span></div><span className="shrink-0"><Badge status={x.status} word={STAFF_WORD[x.status]} /></span></li>))}</ul></div>))}
+                  <span className={`block text-sm font-semibold ${x.who ? 'text-black' : 'text-red-700'}`}>{x.who ?? 'No distributor yet'}</span></div><span className="shrink-0"><Badge status={x.status} word={STAFF_WORD[x.status]} /></span></li>))}</ul></div>))}
         </div>) })}</div>
     </section>
   )

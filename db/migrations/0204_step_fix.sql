@@ -1,7 +1,7 @@
 -- 0204 The last step of a booking can be undone or given its real date (almash REQ-150). See docs/changes/0204_step_fix.md.
 -- Operations and Admins undo Artwork approved, Printed or Delivered, or put the real day on it, with a reason that is kept. Nobody is told unless they ask for it.
 -- A step that moved money is never undone here: a quote, a booking, a cancellation, or a delivery whose referral fee is approved or paid.
--- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
+-- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
 declare
@@ -89,5 +89,9 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
 select pg_temp.patch_fn('app.staff_booking(jsonb)'::regprocedure, $o$    'history', (select$o$, $n$    'step_fix_no', app.step_fix_no(b), 'step_fixes', (select coalesce(jsonb_agg(jsonb_build_object('at', f.created_at, 'what', f.what, 'from', f.from_status, 'to', f.to_status, 'was_at', f.was_at, 'new_at', f.new_at, 'reason', f.reason, 'told', f.told, 'by', s.name) order by f.created_at desc), '[]') from app.step_fix f left join app.staff s on s.id = f.staff_id where f.booking_id = b.id),
     'history', (select$n$);
 select pg_temp.patch_fn('app.notify_class(text)'::regprocedure, $o$'advertiser_problem_update') then 'booking'$o$, $n$'advertiser_problem_update', 'advertiser_step_corrected') then 'booking'$n$);
+
+-- a phone alert says what it is about
+select pg_temp.patch_fn('app.push_words(text)'::regprocedure, $o$    else 'An update on your slot'$o$, $n$    when 'advertiser_step_corrected' then 'We corrected a step of your slot'
+    else 'An update on your slot'$n$);
 
 update app.schema_marker set version = 204, applied_at = now();

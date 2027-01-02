@@ -3,7 +3,7 @@
 --   2. Published terms go to each distributor as a document to sign: the same page, signature record and signed copy as any other document.
 --   3. Not signed: a reminder after 3 and 7 days, then a To do for Operations.
 --   4. New terms are a new version: everybody signs again, and an older one still waiting is withdrawn. A new distributor gets the version that counts.
--- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
+-- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
 declare

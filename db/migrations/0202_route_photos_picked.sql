@@ -1,6 +1,6 @@
 -- 0202 Several route photos at once, from the camera or the gallery (almash REQ-150). See docs/changes/0202_route_photos_picked.md.
 -- A photo picked from the gallery says so, keeps the time inside the file, and is refused when that time is before the route began. Before, its time was silently set to now.
--- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
+-- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
 declare

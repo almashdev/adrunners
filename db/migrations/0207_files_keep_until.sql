@@ -2,7 +2,7 @@
 -- cancelled slot request, photos of a finished route, and a distributor's document that a newer one replaced. The job only counts what is
 -- past its date and opens one To do. The list is in Settings. Nothing is deleted until an Admin confirms the files on that list.
 -- New: app.file_removed (the log of what was deleted, by whom, and whether the storage let go of it).
--- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
+-- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
 declare
@@ -19,6 +19,8 @@ insert into app.setting (key, value, label, section) values
   ('keep_artwork_months', '0', 'Months to keep artwork after the run, or after a request is cancelled (0 keeps it for ever, 6 is the least)', 'files'),
   ('keep_route_photo_months', '0', 'Months to keep the photos of a route after it ends (0 keeps them for ever, 6 is the least)', 'files'),
   ('keep_document_months', '0', 'Months to keep a distributor''s document after a newer one took its place (0 keeps it for ever, 6 is the least)', 'files') on conflict (key) do nothing;
+
+insert into app.todo_rule (src, role, admin_only) values ('files_past', 'admin', 'Deleting files cannot be taken back: the owner asks for an Admin''s yes') on conflict (src) do update set admin_only = excluded.admin_only;
 
 create table app.file_removed (
   id uuid primary key, kind text not null check (kind in ('artwork', 'photo', 'document')), subject_id uuid not null, storage_key text not null, sha256 text not null, bytes integer not null,

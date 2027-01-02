@@ -146,7 +146,28 @@ Greetings are on. On the day of a holiday, each advertiser who agreed to tips an
 1. Change the words on the **Terms** page first.
 2. Open **Updated terms**, choose who it is for, say in a sentence or two what changed and press **Publish and email everyone**.
 3. Each person gets one email and a box in their account or portal until they press **I agree**. The table shows how many have agreed to each version.
-4. Distributors have no account: they get the email only. Write the whole change, because their email holds your words and no link. It names the day the terms start, 14 days ahead. Change the days in **Settings**, under Runs.
+4. Distributors have no account: they get the email only, and do not sign. Write the whole change, because their email holds your words and no link. It names the day the terms start, 14 days ahead. Change the days in **Settings**, under Runs.
+
+## Program terms distributors sign {#program-terms}
+> blurb: Read the draft, publish it, and see who signed.
+
+1. Open **Updated terms**. Under **Program terms distributors sign** is a draft. Read it, have your lawyer look at it, change what you want and press **Save the draft**. A line that starts with ## is a heading.
+2. Nothing goes out until you press **Publish the saved draft** and then **Yes, publish and ask everyone to sign**.
+3. Each active or paused distributor gets an email with a page to sign. A new distributor gets it a few minutes after you add them.
+4. Who did not sign gets a reminder after 3 days and another 4 days later. After that Operations get a To do to call.
+5. To change the terms, write the next version and publish it. Everybody signs the new one. What was signed before stays under **Documents to sign**.
+
+> Good to know: A distributor who did not sign can still work. You decide what to do about it.
+
+## How long files are kept {#old-files}
+> blurb: Old artwork, route photos and replaced documents, deleted only when you say yes.
+
+1. Open **Settings**, then **Order files**. Set how many months to keep artwork, route photos, and documents that a newer one replaced. 0 keeps them for ever, and that is how it starts. The least is 6.
+2. Each morning the site counts the files past that date. When there are some, you get one To do.
+3. **Order files past their date** in Settings lists them, oldest first, 200 at a time. Open the ones you are not sure about.
+4. Tick the box and press **Delete these files**. Only the files on the list you saw are deleted, and the log keeps who did it.
+
+> Watch out: A deleted file cannot come back. A slot or a route with an open problem or a card dispute keeps its files.
 
 ## Payouts to banks {#payouts}
 > blurb: Airwallex sends distributor pay to verified bank accounts once you approve it.

@@ -76,6 +76,8 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 
 > Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. When the run is full or the industry is taken, **Run and industry** shows the nearest free dates: press one to move the request there. The refusal names them too.
 
+> Good to know: Pressed a step by mistake, or a day late? Operations and Admins open **History** on the slot. Under **Put the last step right**, press **Undo** or **Save the real day**. Write the reason first: it stays in the history. Nobody is told unless you tick the box. Steps about a quote or money are put right under **Quote and payment**.
+
 | Status | Meaning |
 | --- | --- |
 | Requested | New, waiting for a reply |
@@ -243,7 +245,11 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 6. When the route is finished it shows under **Waiting for review**. Look at the photos, the dots and the doors. Press **Confirm the route**, or **Send it back** with what is missing. The person who gave out the route, or changed its number of doors, cannot confirm it: someone else in Operations or an Admin does.
 7. **Show to advertisers** on a photo puts it on the delivery proof of every advertiser on that run. No photo is shown until you pick it.
 
+8. Distributors can also pick photos from their phone, up to 30 at once. Each goes to the route that was under way when it was taken. A photo from before the route started is refused. The route says which photos came **from the gallery**.
+
 **First choice:** when an Admin has made a distributor the first choice, a route nobody has is offered to them about 15 minutes after it was saved. Pick somebody yourself and it stays that way. If the first choice gives a route back, it is not offered to them again for the same days.
+
+> Good to know: On their page the distributor sees one next step, and what is coming: each route with its days, its doors and what it pays. An offer is counted apart until they accept it.
 
 > Good to know: Finishing a route records the drop for the distributor's pay. Confirming the route confirms that drop: do not type it again under Distributors.
 
@@ -282,6 +288,8 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 3. Something missing? Write what, and press **Send it back**. They read your words in an email and on their page.
 4. Thirty days before a document ends the distributor gets a reminder. Seven days before, with no new one, you get a To do. An Admin changes the days in Settings.
 5. "Documents we ask for", under them, is the list of kinds for every distributor. Add one, change one or hide one. Say what to send, and never ask for an ID number.
+
+6. When an Admin has published the program terms, each distributor gets them by email to sign on the phone. They are under **Documents to sign**. You get a To do to call when they are still not signed a week after the first email.
 
 > Good to know: Only the distributor, Operations and Admins can open a file. The page counts how often our team opened it.
 
@@ -450,6 +458,8 @@ An agent works in one staff role: Sales, Operations or Finance. It answers a liv
 7. Under **Routes and photos**, add the delivery photos of doors that have no route. Pick as many as you like at once, then **Show to advertisers** on the good ones.
 8. To change how many advertiser slots a run has, change the number under **Date and notes** and press **Save**.
 
+9. **Today and tomorrow** on Overview shows Operations and Admins what starts, what ends and what is under way, with the distributor who works each route. A run with bookings and no route is there too. Press a line to open it.
+
 > Good to know: A run that is close and has bookings opens the To-do "Run due". Two days before, a run that is not ready opens a To-do and calls Operations every four hours in the day. A run whose photos are missing is asked for each morning. One business per industry goes on each run.
 
 ## Print a run (Operations) {#print}
@@ -505,6 +515,9 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 2. An advertiser reports a problem on their request page. Operations and Admins get an alert, an email and a To do that opens it. The advertiser hears at once that we have it, and for damage or safety what to do now.
 3. For missed doors, damage or safety, each distributor who worked on that run in the last 30 days hears the kind of problem once a day. They never read the words or the name of the advertiser.
 4. Operations or an Admin find out what happened, then settle it. Write a note for the team, and under **What the advertiser reads** the answer. Press **Settle**. They get your answer by email and see it on their request.
+
+5. Until it is settled, give the problem a status: new, we are looking, waiting for an answer, or being put right. Write a note with each step. Notes have a day and a name, and only the team reads them.
+6. Keep both sides up to date from the same box. Write to the advertiser, to the distributor it concerns, or to both, each in your own words. The advertiser gets an email and sees it on the request page. The distributor gets an email. An empty box writes to nobody.
 
 > Watch out: Is anyone hurt? Call the advertiser first and write later. Promise no money in your answer: a refund is asked for on the slot, under **Quote and payment**.
 

@@ -2,6 +2,15 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-problems-photos', date: '2027-01-02', summary: 'Today and tomorrow on Overview, problems step by step, and steps you can undo.',
+    items: [
+      'Operations and Admins: Overview shows what starts and ends today and tomorrow, and who works each route.',
+      'Operations and Admins: give a problem a status and notes, and keep the advertiser and the distributor up to date in your own words.',
+      'Operations and Admins: undo the last step of a slot, or give it its real day, under History. Nobody is told unless you tick the box.',
+      'Operations: distributors can pick many photos at once from their phone. The route says which ones came from the gallery.',
+      'Admins: program terms for distributors wait as a draft under Updated terms. Nothing is sent until you publish them.',
+      'Admins: choose how long order files are kept in Settings. Nothing is deleted until you confirm the list.'
+    ] },
   { release: 'p2027-01-02-today', date: '2027-01-02', summary: 'Overview has a new look, and Guide me shows more of your work.',
     items: [
       'Everybody: Overview opens with what waits for you, one tile for each list. Press a tile to open it.',
