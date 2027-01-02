@@ -1,5 +1,6 @@
 -- 0205 Money in, cost and margin: what the books say, each amount once, per run and per month.
 select test.suite('finance overview');
+update app.setting set value = 'true' where key = 'ledger_on'; -- a test before this one turns the books off
 select test.mk_staff('fo_fin', 'finance'), test.mk_staff('fo_ops', 'ops');
 create function pg_temp.v() returns jsonb language sql as $$ select app.door(test.id('staff:fo_fin'), 'aal2', 'staff_read', 'finance_overview', '{}') $$;
 select test.throws('Operations cannot read it', $$select app.door(test.id('staff:fo_ops'), 'aal2', 'staff_read', 'finance_overview', '{}')$$, 'Finance and administrators');

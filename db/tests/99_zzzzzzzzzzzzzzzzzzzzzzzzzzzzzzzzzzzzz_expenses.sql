@@ -1,5 +1,6 @@
 -- 0204 Expenses and subscriptions: recorded once, posted once, a receipt, paid back by an Admin, one reminder a month.
 select test.suite('expenses');
+update app.setting set value = 'true' where key = 'ledger_on'; -- a test before this one turns the books off
 select test.mk_staff('ex_adm', 'admin'), test.mk_staff('ex_fin', 'finance'), test.mk_staff('ex_ops', 'ops');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
 create function pg_temp.add(p jsonb) returns uuid language sql as $$ select (pg_temp.d('ex_fin', 'staff_do', 'expense_add', jsonb_build_object('supplier', 'Sample Software', 'account', '5200', 'amount', '113.00', 'tax', '13.00', 'spent_on', app.today()) || p) ->> 'id')::uuid $$;
