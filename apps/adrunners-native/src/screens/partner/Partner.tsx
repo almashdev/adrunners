@@ -4,6 +4,7 @@ import { Button, Card, Empty, Field, H1, Header, Note, P, Screen, success } from
 import { space } from '../../theme';
 import type { RouteProps } from '../registry';
 import type { DistributorPage, ReferralPage } from './api';
+import { Documents } from './Documents';
 import { bankErrors, type BankForm } from './logic';
 import { forgetPage } from './route-native';
 import { Heading, Lines, Pair, PullPage, Tiles, useLoad, type PageRow } from './Shared';
@@ -78,8 +79,8 @@ function BankForm_({ token, saved, onSaved }: { token: string; saved: string; on
   );
 }
 
-/** The statement (`part` statement), the bank form (`bank`) or both (`all`, the website's one page). */
-export function DistributorBody({ token, fromLink, part = 'all' }: { token: string; fromLink?: string; part?: 'all' | 'statement' | 'bank' }) {
+/** The statement (`part` statement), the bank form (`bank`), the documents (`documents`) or everything (`all`, the website's one page). */
+export function DistributorBody({ token, fromLink, part = 'all' }: { token: string; fromLink?: string; part?: 'all' | 'statement' | 'bank' | 'documents' }) {
   const fn = useCallback(() => partnerApi.distributor(token), [token]);
   const { data, err, reload } = useLoad(fn);
   useEffect(() => { if (data) keep('distributor', token, fromLink); }, [data, token, fromLink]);
@@ -105,17 +106,22 @@ export function DistributorBody({ token, fromLink, part = 'all' }: { token: stri
       </Card>) }
   ] : [];
   const rows: PageRow[] = d ? [
-    ...(part !== 'bank' ? statement : []), ...(part !== 'statement' ? bank : [])
+    ...(part === 'all' || part === 'statement' ? statement : []),
+    ...((part === 'all' || part === 'documents') && d.documents ? [{ key: 'documents', node: <Documents token={token} d={d.documents} reload={reload} /> }] : []),
+    ...(part === 'all' || part === 'bank' ? bank : [])
   ] : [];
-  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} />{part !== 'bank' ? <Tiles tiles={d.tiles} /> : null}</> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
+  return <PullPage header={d ? <><Header eyebrow={d.tag} title={d.title} lead={d.lead} />{part === 'all' || part === 'statement' ? <Tiles tiles={d.tiles} /> : null}</> : null} rows={rows} loading={!data} err={err ? err.text : null} onRefresh={reload} onTryAgain={reload} />;
 }
 
 /** /my-statement/[token] */
 export function DistributorStatement({ params }: RouteProps) { return <DistributorBody token={params.token ?? ''} fromLink={params.token ?? ''} />; }
-export function DistributorHome({ part }: { part: 'statement' | 'bank' }) {
+export function DistributorHome({ part }: { part: 'all' | 'statement' | 'bank' | 'documents' }) {
   const t = useToken('distributor');
   return t ? <DistributorBody token={t} part={part} /> : <Screen><Empty title="No statement yet" body="Open the link in your email to add your statement." /></Screen>;
 }
+
+/** /my-statement, where a phone alert about a document leads: the page of the link kept on this phone. */
+export function DistributorStatementHome() { return <DistributorHome part="all" />; }
 
 /** The partner portals' last tab: take this page off the phone. */
 export function PartnerAccount({ kind }: { kind: PartnerKind }) {

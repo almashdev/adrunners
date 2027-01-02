@@ -18,6 +18,7 @@
   "/staff/evidence": "StaffEvidence",
   "/staff/investors": "StaffInvestors",
   "/staff/lens": "StaffLens",
+  "/staff/outreach": "StaffOutreach",
   "/staff/places": "StaffPlaces",
   "/staff/print": "StaffPrintOrders",
   "/staff/print/[id]": "StaffPrintOrder",

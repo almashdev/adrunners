@@ -11,11 +11,12 @@ import { phoneShown, STATUS_WORD, when } from '../words';
 import { LEAD_KIND, queryOf } from './sales';
 import { salesApi } from './salesSession';
 import { ActButton, useRead } from './shared';
+import { CallFirst, type CallFirstState } from './CallFirst';
 import { ActForm } from '../ops/parts';
 import { useState } from 'react';
 import { CALL_TAPS, nextLine } from '@almash/kit/leads';
 
-interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat?: number; why?: string[]; heat_word?: string }
+interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat?: number; why?: string[]; heat_word?: string; no_call?: boolean; call_first?: CallFirstState | null }
 
 /** Leads: one list for every form on the site, hottest first with the reason. Open one to take it, move it on, merge a repeat, call, text or email. */
 export function StaffLeads({ path }: RouteProps) {
@@ -40,7 +41,8 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
   const l = data?.find((x) => x.id === id);
   if (!data) return <StaffDetail title="Lead" sections={[]}>{err ? <Note kind="bad">{err}</Note> : null}</StaffDetail>;
   if (!l) return <StaffDetail title="Lead" sections={[]}><P>This lead is no longer in the list.</P><Button kind="quiet" title="Back to leads" onPress={() => go('/staff/leads')} /></StaffDetail>;
-  const line = calls.data?.line;
+  const line = calls.data?.line, mine = role === 'sales' || role === 'admin', first = mine && l.email ? l.call_first : null;   // the call comes before the email
+  const live = ['new', 'contacted'].includes(l.status);
   async function call() {
     setSaid(null);
     const r = await salesApi.call('lead', l!.id);
@@ -53,8 +55,9 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
         { title: 'The lead', rows: [['From', l.wants === 'deliver' ? 'Wants to deliver for us' : LEAD_KIND[l.kind] ?? l.kind], ['Page', l.source_label ?? l.path], ['Sent', when(l.created_at)], ['How warm', l.heat_word ? `${l.heat_word}${l.why?.length ? `: ${l.why.join(', ')}` : ''}` : null], ['Next', nextLine(l)], ['Owner', l.owner ?? 'No owner'], ['Message', l.message]] }
       ]}
       actions={[
-        ...(l.owner || finance ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),
-        ...(l.phone && ['new', 'contacted'].includes(l.status) && !finance && role !== 'ops' ? CALL_TAPS.map((t) => ({ label: `Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
+        ...(l.owner || finance || first ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),
+        ...(l.phone && live && mine && !l.no_call && !first ? CALL_TAPS.map((t) => ({ label: `Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
+        ...(l.phone && live && mine && !first ? [{ label: l.no_call ? 'They may be called again' : 'They asked us not to call', name: 'lead_no_call', p: { id: l.id, on: !l.no_call } }] : []),
         ...(finance ? [] : l.next).map((to) => ({ label: to === 'new' ? 'Not spam' : STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
       ]}>
       {l.kind === 'unfinished' && l.next.length ? <P>They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</P> : null}
@@ -63,9 +66,11 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
           <Text style={{ color: c.warn, fontSize: type.body, fontWeight: '600' }}>Repeat of {l.repeat_of_name ?? 'an open lead'}</Text>
           {finance ? null : <ActButton label="Merge" name="lead_merge" p={{ id: l.id }} onDone={reload} />}
         </View>) : null}
+      {first ? <CallFirst s={first} onDone={reload} /> : null}
+      {l.no_call ? <Note kind="warn">They asked us not to call. Write to them instead.</Note> : null}
       <Pair>
-      {l.email ? <Button kind="quiet" icon="mail" title="Email" onPress={() => Linking.openURL(`mailto:${l.email}`)} /> : null}
-      {l.phone && l.owner_id ? <Button kind="quiet" icon="phone" title="Call" onPress={call} /> : null}
+      {l.email && !first ? <Button kind="quiet" icon="mail" title="Email" onPress={() => Linking.openURL(`mailto:${l.email}`)} /> : null}
+      {l.phone && l.owner_id && !l.no_call && !first ? <Button kind="quiet" icon="phone" title="Call" onPress={call} /> : null}
       {l.phone && line && !finance ? <Button kind="quiet" icon="message-circle" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
       </Pair>
       {!l.email && ['new', 'contacted'].includes(l.status) && (role === 'sales' || role === 'admin') ? (

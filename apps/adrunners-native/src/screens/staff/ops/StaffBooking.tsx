@@ -9,6 +9,7 @@ import type { FieldSpec } from '../form';
 import { staffApi } from '../session';
 import { day, dollars, dots, phoneShown, statusWord, when } from '../words';
 import { FILES } from './api';
+import { CallFirst, type CallFirstState } from '../sales/CallFirst';
 import { FilePicks } from '../../../FilePicks';
 import { artworkProblem } from '../../account/util';
 import { opsApi } from './native';
@@ -27,7 +28,7 @@ interface Money { word?: string | null; due_cents?: number; quote_cents: number 
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]; no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
-  info_ask?: string | null; info_answer?: string | null; decline_reason?: string | null; offer?: { status: string; run_date: string; until: string } | null;
+  call_first?: CallFirstState | null; info_ask?: string | null; info_answer?: string | null; decline_reason?: string | null; offer?: { status: string; run_date: string; until: string } | null;
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string }; steps: Array<{ id: string; label: string; state: 'done' | 'now' | 'next'; at: string | null }>; suggested: { cents: number; basis: string } | null; quote_missing?: string[] | null
   assignee_staff_id?: string | null; salesperson?: string | null; via_page?: string | null; sellers?: Array<{ id: string; name: string }> }
@@ -117,7 +118,8 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
       {b.decline_reason ? <Panel title="Why it was declined"><P>{b.decline_reason}</P></Panel> : null}
       {!finance && ['requested', 'quoted'].includes(b.status) ? (
         <Panel title="Ask or decline">
-          {b.email ? <ActForm title="Ask for more information" send="Send the question" action="booking_info_ask" extra={{ id: b.id }} fields={[{ name: 'note', label: 'What you need to know', kind: 'textarea', required: true, max: 1000 }]} onDone={reload} /> : null}
+          {b.email && b.call_first ? <><P>{b.call_first.words}</P><Button kind="quiet" title="Open Quote and payment" onPress={() => setTab('money')} /></> : null}
+          {b.email && !b.call_first ? <ActForm title="Ask for more information" send="Send the question" action="booking_info_ask" extra={{ id: b.id }} fields={[{ name: 'note', label: 'What you need to know', kind: 'textarea', required: true, max: 1000 }]} onDone={reload} /> : null}
           {!m.paid_at && !m.paid_cents ? <ActForm title={b.status === 'quoted' ? 'Withdraw the quote' : 'Decline the request'} send={b.status === 'quoted' ? 'Withdraw and tell them' : 'Decline and tell them'} action="booking_decline" extra={{ id: b.id }} fields={[{ name: 'reason', label: 'The reason (the advertiser reads this)', kind: 'textarea', required: true, max: 1000 }]} onDone={reload} /> : null}
         </Panel>) : null}
       {finance ? null : <Panel title="Change the status">
@@ -148,6 +150,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           {m.quote_cents ? <P quiet>{`Sent ${when(m.quote_sent_at)}: ${money(m.quote_cents)} plus HST ${money(m.tax_cents)}${m.quote_expires_at ? `, pay by ${day(m.quote_expires_at)}` : ''}.${m.base_cents && m.base_cents !== m.quote_cents ? ` Your price ${money(m.base_cents)}${m.bundle_cents ? `, bundle saving ${money(m.bundle_cents)}` : ''}${m.late_cents ? `, late booking ${money(m.late_cents)}` : ''}${m.reward_cents ? `, repeat advertiser saving ${money(m.reward_cents)}` : ''}${m.promo_cents ? `, code ${m.promo_code} ${money(m.promo_cents)}` : ''}.` : ''}`}</P> : null}
           {m.rewards?.bp ? <P quiet>{`Repeat advertiser: ${m.rewards.runs} paid slots in 12 months, so ${m.rewards.bp / 100} percent comes off this quote by itself. Type your full price.`}</P> : null}
           {b.suggested ? <P quiet>{`Rate card today: ${dollarsCents(b.suggested.cents)} for ${b.suggested.basis}.${b.estimate_cents !== null && b.estimate_cents !== b.suggested.cents ? ` The price on the request is ${dollarsCents(b.estimate_cents)}.` : ''}`}</P> : null}
+          {b.call_first ? <CallFirst s={b.call_first} onDone={reload} /> : null}
           {b.quote_missing ? b.quote_missing.length ? <Note kind="warn">{`Before you send it: ${b.quote_missing.join(' ')}`}</Note> : <P quiet>Everything the quote needs is here.</P> : null}
           <ActForm open before={(v) => <QuotePreview id={b.id} v={v} />} title={m.quote_cents ? 'Send a new quote' : 'Send the quote'} action="booking_quote" extra={{ id: b.id }} initial={{ amount: m.quote_cents ? centsToDollars(m.base_cents ?? m.quote_cents) : centsToDollars(b.estimate_cents ?? b.suggested?.cents), note: m.quote_note ?? '', tell: 'true' }}
             fields={[{ name: 'amount', label: 'Price before HST, dollars', kind: 'money', required: true }, { name: 'note', label: 'Note for the advertiser', kind: 'textarea', max: 1000 }, ...(b.status === 'quoted' ? [TELL] : [])]} onDone={reload} />

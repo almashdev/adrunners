@@ -53,5 +53,6 @@ export const FILES = {
   routeMap: (id: string) => `/staff/ops/route/${seg(id)}/map`,
   artwork: (id: string) => `/staff/ops/artwork/${seg(id)}/file`,
   printPhoto: (id: string) => `/staff/ops/print/${seg(id)}/photo`,
+  distributorDocument: (id: string) => `/staff/ops/distributor-document/${seg(id)}/file`,
   document: (id: string) => `/staff/ops/document/${seg(id)}/file`
 };

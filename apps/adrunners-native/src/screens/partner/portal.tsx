@@ -22,6 +22,7 @@ export const partnerPortals = (): AppPortal[] => [
   { id: 'distributor', label: 'Distributor', role: 'distributor', icon: 'footprints', tabs: [
     { id: 'routes', label: 'Routes', icon: 'route', render: () => <DistributorRoutesHome /> },
     { id: 'statement', label: 'Statement', icon: 'receipt', render: () => <DistributorHome part="statement" /> },
+    { id: 'documents', label: 'Documents', icon: 'folder', render: () => <DistributorHome part="documents" /> },
     { id: 'bank', label: 'Bank account', icon: 'landmark', render: () => <DistributorHome part="bank" /> },
     { id: 'account', label: 'Account', icon: 'circle-user', render: () => <PartnerAccount kind="distributor" /> }
   ] },
