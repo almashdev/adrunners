@@ -8,6 +8,6 @@ Investor update: Staff open to one screen that says what waits for them. Guide m
 - Late work, what to do next, the runs and the last 30 days follow in that order. Every row opens the exact place.
 - The app shows the same head and the same tiles to staff, and now shows what is late too.
 - On a phone a card in a list opens its record wherever you press it. Folds show an arrow, and links to a page or a file are buttons.
-- An advertiser's account and a distributor's routes use the same cards and tiles.
+- An advertiser's account and request page, and a distributor's routes and statement, use the same cards and tiles.
 - Ten new Guide me tours: claim a lead, plan a run, order prints, give out a route, check photos, record a payment, match an e-Transfer, prepare a payout, change a setting, and check your proof. The list is in `docs/guide-me-coverage.md`.
 - The shared kit moves to 0.126.1.

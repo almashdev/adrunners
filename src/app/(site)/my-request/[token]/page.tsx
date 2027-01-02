@@ -68,7 +68,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
       {q.paid && r.owed.length === 0 && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">This is paid already. Nothing more was charged.</p>}
       {balance && <div id="pay" className="scroll-mt-28"><StillToPay owed={[balance]} site={site} /></div>}
       <RequestSteps status={r.status} proof={r.proof_status} own={r.own_prints} money={r.money} />
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="portal grid items-start gap-6 lg:grid-cols-2">
         <div className={card} data-testid="my-request">
           <dl className="divide-y divide-border">
             {rows.filter((x): x is [string, string] => !!x[1]).map(([k, v]) => (<div key={k} className="flex justify-between gap-6 py-2.5"><dt className="text-sm font-semibold text-mid">{k}</dt><dd className="text-right text-sm font-medium text-black">{v}</dd></div>))}
