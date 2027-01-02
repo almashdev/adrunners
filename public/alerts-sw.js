@@ -15,7 +15,8 @@ self.addEventListener('push', (event) => {
 });
 
 // A tap goes to a window that already shows the page (or a page under it), else opens a new one. An open window is never
-// moved to another page: something may be typed there. Only pages of this site.
+// moved to another page: something may be typed there. An alert about one row (?on=) the window does not show opens its own
+// window, on the page that window has (a distributor's page is under their private key). Only pages of this site.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   let url = new URL('/', self.location.origin);
@@ -26,7 +27,9 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil((async () => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const there = open.find((c) => { const u = new URL(c.url); return u.origin === url.origin && (u.pathname === url.pathname || (url.pathname !== '/' && u.pathname.startsWith(`${url.pathname}/`))); });
-    if (there) await there.focus(); else await self.clients.openWindow(url.href);
+    const on = url.searchParams.get('on');
+    if (there && (!on || new URL(there.url).searchParams.get('on') === on)) { await there.focus(); return; }
+    await self.clients.openWindow(there ? new URL(there.url).pathname + url.search + url.hash : url.href);
   })());
 });
 
