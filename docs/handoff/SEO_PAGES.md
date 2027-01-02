@@ -11,6 +11,56 @@ Read first: `docs/handoff/SEO_STRATEGY.md` in the Almash repo (shared approach, 
 | Quality rule | Index only an area with a real run schedule: at least 8 page-specific facts including households reachable, slots left and next run date; else noindex. |
 | First family ships in | R1 (AR1 GTA), R2 (AR4 cost) |
 
+## 0. What is built (2 Jan 2027, read from the code)
+
+Sections 1 to 5 below are the plan written before the build. This section is the current state and wins where they differ.
+
+### Page families
+
+| Family (address) | Multipliers | Pages | Built in |
+| --- | --- | --- | --- |
+| Hubs `/advertise`, `/campaign`, `/schedule`, `/services`, `/compare`, `/for`, `/in` | one each | 7 | `src/lib/seo-grid/hubs.ts` |
+| Ads `/advertise/...` | product 3, size 5, paper 4, quantity 7, each level a page | 498 | `src/lib/seo-grid/defs.ts` |
+| Campaigns `/campaign/...` | industry 37, format 2, service 3, scope 2 | 777 | `src/lib/seo-grid/campaign.ts` |
+| Services `/services/...` | service 3, product 2 | 9 | `campaign.ts` (`SERVICE_PAGES`) |
+| Schedules `/schedule/...` | product 2, schedule 3 | 8 | `defs.ts` |
+| Comparisons `/compare/<group>/<a>-vs-<b>` | ad channels 4, post or door 2, delivery methods 3 | 10 | `defs.ts` (`COMPARE`) |
+| By advertiser `/for/<use case>` | 8 use cases | 8 | `defs.ts` (`USE_CASES`) |
+| Use case variants `.../for/<use case>` | the 525 base pages with use cases x 8 | 4,200 | `engine.ts` |
+| Place pages `/in/<place>` | 3,622 places | 3,622 | `engine.ts` (`hubPage`) |
+| Every base page in a place `.../in/<place>` | 1,310 base pages x 3,622 places | 4,744,820 | `engine.ts` (`gridParts`: core 3,136,652, deep 1,608,168) |
+| Every use case variant in a place | 4,200 x 3,622 | 15,212,400 | `gridParts` (`for`) |
+| Neighbouring places `/compare/areas/<a>/vs/<b>` | up to 8 neighbours a place, a pair once | up to 28,976 | `engine.ts` (`areasPage`) |
+| Service in area `/distribution/<service>/<place>` (AR1) | 3 services x 30 places (seeded data) | 90 | `app.seo_page`, `app.seo_indexable` |
+| `/distribution` and `/distribution/<service>` | 3 services | 4 | `src/app/(site)/distribution` |
+| Delivery areas `/areas`, `/areas/<slug>` | 5 seeded areas, more as Admin adds them | 6 | `src/app/(site)/areas` |
+
+The grid offers 19,995,335 addresses (`gridCount`; the last part counts neighbour slots with no page of their own). Fixed pages, blog posts and notes stand in `/sitemap.xml`; the grid in `/sitemap-grid.xml`.
+
+### Sections, against the CarmaCars page template
+
+| CarmaCars section | Here | Source | Families |
+| --- | --- | --- | --- |
+| Inventory and prices | next open runs, slots left, price per 1,000 | areas, runs, rate card | every grid page, AR1, areas, service hubs |
+| Price tables | print per piece, delivery per door, bundle discount, multi-slot savings | rate card and settings | advertise, campaign, services, schedule; multi-slot savings on schedule and `/bundles` |
+| Local logistics | homes by type, estimated delivery mix, nearby places, postal areas of the run | census, GeoNames, areas | pages with a place, AR1 |
+| Requirements and local rules | the city's own by-law page, by link | shared `bylaws` dataset | grid pages with a cited place, AR1, areas |
+| The thing's own figures | format, size, paper, quantity and schedule facts | item tables | grid families |
+| Comparison checklist | side by side table | item and place facts | compare |
+| Questions | answered with the page's own facts, FAQPage from 3 | `engine.ts`, AR1 `questions` | grid, AR1, bundles, FAQ |
+| Related links | up, down, across, neighbours, use cases, runs in the area | `engine.ts`, `area-links.ts` | all |
+| Every offer | the "What we do" bar above the footer | `OFFERS` in `home-copy.ts` | every page (`tests/unit/search-offers.test.ts`) |
+
+Each page has one `h1`, a canonical on our own origin, Breadcrumb JSON-LD (plus Organization and WebSite), a title of 20 to 60 characters and a description of 70 to 160.
+
+### Waiting
+
+- Review pages and ratings: real reviews of delivered campaigns.
+- French: an owner decision.
+- Search volumes, striking-distance rewrites and coverage counts: Search Console connection (owner).
+- Quantity-band cost pages in a place (AR4) and industry by place (AR2) exist as grid pages with rate card tables; per-quantity totals wait for a plan to print them without a stale price.
+- Figures from our own past campaigns (response rates, campaigns run in an area): enough delivered runs.
+
 ## 1. Page families
 
 **Dimensions.**
@@ -181,3 +231,5 @@ Acceptance for the first family (live site; each is a test or a command):
 - [ ] Search Console connected, sitemap index submitted, the 3-hourly sync fills the striking-distance list (shown empty with a plain reason until data exists).
 
 Expansions are not new code: each later family is a term set, a route prefix and its data block, switched on by Program settings once its stage condition (section 3) holds.
+
+State, Jan 2 2027: the pages above are in pull request 181. They are live only after the next release.
