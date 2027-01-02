@@ -242,7 +242,7 @@ const coreBases = (brand: Brand): string[] => coreBaseCache.get(brand) ?? (coreB
 const rankCache = new WeakMap<object, Place[]>();
 export const rankedPlaces = (): Place[] => { const all = placeIndex().all; return rankCache.get(all) ?? (rankCache.set(all, [...all].sort((a, b) => rank(b) - rank(a) || (a.slug < b.slug ? -1 : 1))), rankCache.get(all)!); };
 const rank = (p: Place): number => (p.feature === 'country' ? 1e12 : p.feature === 'region' ? 1e11 : 0) + (p.population ?? 0);
-const EPOCH = '2026-12-26';
+const EPOCH = '2027-01-02';
 
 /** Every page of the grid in sitemap files (kit page-files), the strongest first: a file is worked out from its number and nothing is read. */
 export function gridParts(brand: Brand): PagePart[] {

@@ -75,3 +75,9 @@ export function printNudge(c: RateCard, cfg: EstimateConfig): Nudge | null {
   const more = extra > 0 ? `for $${num(extra)} more ${of}` : extra < 0 ? `and ${cfg.tab === 'Bundle Both' ? 'the printing' : 'the total'} is $${num(-extra)} lower` : 'at no extra cost';
   return { text: `Add ${num(u.addUnits)} more and the ${u.step} applies, ${more}. Each costs about ${cents(price(u.toUnits) / u.toUnits)} instead of ${cents(now / q)}.`, button: `Add ${num(u.addUnits)}`, addQty: u.addUnits };
 }
+
+/** Delivery alone, one time, per 1,000 doors in an area: the figure the area lists show, from the live rate card. */
+export const perThousand = (site: Parameters<typeof rateCard>[0]) => {
+  const c = rateCard(site), once = Object.keys(c.freq_mult)[0] ?? '';
+  return (area: string): string => `$${calcDistPrice(c, 1000, [area], once)}`;
+};
