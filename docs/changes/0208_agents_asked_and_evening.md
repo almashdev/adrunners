@@ -1,4 +1,4 @@
-# 0191: what staff ask an agent to send goes out, and no agent writes first at night (REQ-150)
+# 0208: what staff ask an agent to send goes out, and no agent writes first at night (REQ-150)
 
 **Why.** A seller who asked an agent to write to a lead of their own was told "That lead was not found, or it is a colleague's". What a person asked was also stopped by rules that are for what an agent starts by itself: one email a day, four to a lead, three in 30 days. And 0182 held only follow-ups to leads in the evening: a reminder about a quote, a proof or missing artwork could leave at any hour.
 
