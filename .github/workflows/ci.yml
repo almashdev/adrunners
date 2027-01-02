@@ -1,4 +1,4 @@
-# One workflow, two jobs, no scheduled runs (from @almash/kit src/ci/ci.yml). The check job needs no secrets: it runs
+# One workflow, the check jobs and the deploy, no scheduled runs (from @almash/kit src/ci/ci.yml). The check job needs no secrets: it runs
 # against a throwaway Postgres with test data. Deploy runs only from a manual run on main or a tag rNN, after check.
 name: ci
 on:
@@ -76,8 +76,8 @@ jobs:
           if grep -rIl "BAKED_MARKER" .next/static .next/server 2>/dev/null | grep -q .; then echo "A public key was baked into the build:"; grep -rIl "BAKED_MARKER" .next/static .next/server; exit 1; fi
       - name: Smoke, SEO audit and contract test against the standalone server
         run: npm run smoke
-      - name: Browser tests at 375 and 1440 with axe (Playwright)
-        run: npx playwright install --with-deps chromium && npm run e2e
+      - name: Browser tests at 375 with axe (Playwright; the same tests at 1440 are the job desktop)
+        run: npx playwright install --with-deps chromium && npm run e2e -- --project=phone-375
       - name: The public forms and sign-in again, with the settings of the live server (no outside account yet)
         run: E2E_LIVE=1 npm run e2e -- --project=phone-375 public account login site results chat routes
       - uses: actions/upload-artifact@v4
@@ -86,6 +86,30 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4
         with: { name: standalone, path: .next/standalone, retention-days: 3, include-hidden-files: true }
+  desktop:
+    # The browser tests at 1440, beside the job check: both widths in one job take longer than its limit.
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGADMIN: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Browser tests at 1440 with axe (Playwright)
+        run: npx playwright install --with-deps chromium && npm run e2e -- --project=desktop-1440
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: e2e-traces-desktop, path: test-results, retention-days: 3 }
   native:
     # The native app (Expo): types and the API client tests on every run. The store build is EAS (docs/handoff/OWNER_STEPS.md).
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
@@ -119,11 +143,11 @@ jobs:
   # AI review and fix of every pull request (REQ-079): one shared workflow in almashdev/almash. Skips without the
   # CLAUDE_CODE_OAUTH_TOKEN secret; fails only on sure defects the AI could not fix.
   ai:
-    needs: check
+    needs: [check, desktop]
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     permissions: { contents: write, actions: write, pull-requests: read }
     uses: almashdev/almash/.github/workflows/ai-review.yml@main
-    with: { check_result: '${{ needs.check.result }}' }
+    with: { check_result: '${{ needs.check.result == ''success'' && needs.desktop.result || needs.check.result }}' }
     secrets: inherit
 
   # The line "Requested by" plus a name in the description becomes "Requested by the owner".
@@ -133,7 +157,7 @@ jobs:
     uses: almashdev/almash/.github/workflows/pr-words.yml@main
 
   deploy:
-    needs: [check, native]
+    needs: [check, desktop, native]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/r')
     uses: almashdev/almash/.github/workflows/deploy-brand.yml@main
     with: { slug: adrunners, action: "${{ inputs.action || 'deploy' }}", artifact: '', build: 'npm ci --no-audit --no-fund && npm run build' }

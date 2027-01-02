@@ -11,13 +11,14 @@ const as = async (page: Page, role: Role) => { await page.goto('about:blank'); a
 const staffId = (role: Role) => sql(`select id from app.staff where email = '${role}@example.test'`);
 
 test('leads: the hottest stands first for every role, and all but Finance may take one', async ({ page }) => {
-  const hot = `Hot ${unique('l')}`, cool = `Cool ${unique('l')}`;
+  const tag = unique('l'), hot = `Hot ${tag}`, cool = `Cool ${tag}`;
   // the cool one is newer, so a list by date would have it first
   sql(`insert into app.lead (name, phone, email, kind, status, created_at) values ('${hot}', '+15550100141', '${unique('hot')}@example.test', 'slot_request', 'new', now() - interval '2 hours'), ('${cool}', null, '${unique('cool')}@example.test', 'contact', 'contacted', now())`);
   for (const role of ['admin', 'operations', 'finance', 'sales'] as const) {
     await as(page, role);
     await page.goto('/staff/leads');
     const rows = page.getByTestId('lead-row'), first = rows.filter({ hasText: hot });
+    await page.getByTestId('list-find').first().fill(tag); // a long list shows its first 50 rows
     await expect(first).toContainText('Asked for a slot');
     await expect(first).toContainText('Hot');
     const all = await rows.allInnerTexts();
@@ -160,7 +161,7 @@ test('prize game: a visitor plays and wins, Sales see the lead and every role th
   expect(sql(`select count(*) from app.game_play where email = '${mail}'`)).toBe('1');
   for (const role of ['sales', 'admin', 'operations', 'finance'] as const) {
     await as(page, role);
-    if (role === 'sales') { await page.goto('/staff/leads'); await expect(page.getByTestId('lead-row').filter({ hasText: name })).toHaveCount(1); }
+    if (role === 'sales') { await page.goto('/staff/leads'); await page.getByTestId('list-find').first().fill(name); await expect(page.getByTestId('lead-row').filter({ hasText: name })).toHaveCount(1); }
     await page.goto('/staff/promos');
     await expect(page.getByTestId('promos').getByRole('listitem').filter({ hasText: code }), role).toHaveCount(1);
   }
