@@ -199,7 +199,10 @@ end $$;
 create function app.job_call_reminders(p_now timestamptz default now()) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare c app.call_booking; v jsonb := '[]'; v_token text;
 begin
-  for c in update app.call_booking set reminded_at = p_now where status = 'booked' and reminded_at is null and starts_at > p_now + interval '1 hour' and starts_at <= p_now + interval '24 hours' and picked_at < starts_at - interval '24 hours' returning * loop
+  for c in update app.call_booking set reminded_at = p_now where status = 'booked' and reminded_at is null and starts_at > p_now + interval '1 hour' and starts_at <= p_now + interval '24 hours' and picked_at < starts_at - interval '24 hours'
+      and not exists (select 1 from app.lead l where l.id = call_booking.lead_id and l.status = 'spam')
+      and not exists (select 1 from app.slot_booking b join app.advertiser ad on ad.id = b.advertiser_id where b.id = call_booking.booking_id and (b.status = 'cancelled' or ad.blocked))
+    returning * loop
     v_token := coalesce((select public_token from app.slot_booking where id = c.booking_id), app.call_link(c.lead_id));
     v := v || app._call_mails(c, 'reminder', coalesce('/call/' || v_token, '/'), null);
   end loop;

@@ -56,6 +56,7 @@ select test.throws('a row we wrote to is not removed', $$select pg_temp.act('ops
 -- one reminder, after a week, and never a third
 update app.recruit_prospect set sent_at = (select tue from t1) - interval '6 days' where email = 'ann@ro.example.test';
 select test.ok('not after six days', pg_temp.due() not like '%ann@%');
+update app.notification_outbox set status = 'sent', sent_at = now() where dedupe_key = 'recruit:' || (pg_temp.r('ann@ro.example.test')).id || ':1';
 update app.recruit_prospect set sent_at = (select tue from t1) - interval '8 days' where email = 'ann@ro.example.test';
 select test.ok('after a week, before anybody new', pg_temp.due() like 'ann@ro.example.test 2%');
 select test.ok('the reminder goes', pg_temp.queue('ann@ro.example.test', 2));
@@ -80,3 +81,24 @@ select test.eq('a stop in an answer is a stop', (pg_temp.r('ann@ro.example.test'
 select pg_temp.d('adm', 'ops_do', 'outreach_act', '{"what": "approve_all", "kind": "company"}');
 insert into app.distributor (name, email, status, rate_per_1000_cents) values ('Fast Feet', 'feet@ro.example.test', 'active', 7500);
 select test.eq('a distributor of ours gets no invitation', (pg_temp.due() like '%feet@%')::text || ' ' || (pg_temp.r('feet@ro.example.test')).status, 'false joined');
+
+-- an answer is an answer for good, a switch that is off holds what already waits, and a later email of theirs is never lost
+update app.setting set value = '50' where key = 'recruit_mail_daily';
+select pg_temp.add('Rex, rex@ro.example.test'), pg_temp.add('Joy, joy@ro.example.test');
+select pg_temp.act('adm', 'rex@ro.example.test', 'approve', '{"subject": "Hello there", "body": "A message that is long enough."}');
+select pg_temp.act('adm', 'joy@ro.example.test', 'approve', '{"subject": "Hello there", "body": "A message that is long enough."}');
+select pg_temp.queue('rex@ro.example.test'), pg_temp.queue('joy@ro.example.test');
+update app.recruit_prospect set sent_at = (select tue from t1) - interval '8 days' where email = 'rex@ro.example.test';
+select test.ok('no reminder while the first message still waits to leave', pg_temp.due() not like '%rex@%');
+update app.setting set value = 'false' where key = 'recruit_mail_on';
+select test.ok('switched off: what waits in the outbox stays there', not exists (select 1 from jsonb_array_elements(app.outbox_due(200) -> 'rows') r where r ->> 'to' = 'rex@ro.example.test'));
+update app.setting set value = 'true' where key = 'recruit_mail_on';
+select test.ok('switched on again: it goes', exists (select 1 from jsonb_array_elements(app.outbox_due(200) -> 'rows') r where r ->> 'to' = 'rex@ro.example.test'));
+update app.notification_outbox set claimed_at = null where claimed_at is not null;
+update app.notification_outbox set status = 'sent', sent_at = now() where to_address in ('rex@ro.example.test', 'joy@ro.example.test');
+select test.ok('the first one left: the reminder is due', pg_temp.due() like '%rex@%');
+select pg_temp.act('ops', 'rex@ro.example.test', 'replied'), pg_temp.act('ops', 'rex@ro.example.test', 'contacted');
+select test.ok('they answered once: no reminder, whatever the row is set to after', pg_temp.due('60 days') not like '%rex@%' and not pg_temp.queue('rex@ro.example.test', 2));
+select pg_temp.act('ops', 'joy@ro.example.test', 'joined');
+select app.inbox_mail_in(jsonb_build_object('message_id', 'ro-9', 'from', 'joy@ro.example.test', 'to', 'hello@example.test', 'subject', 'A question', 'body', 'Can you call me about a problem with my route?', 'received_at', now()));
+select test.eq('a later email of somebody we once wrote to still gets a To do', (select count(*) from app.todo t join app.lead l on l.id = t.subject_id where l.email = 'joy@ro.example.test' and t.done_at is null), 1::bigint);
