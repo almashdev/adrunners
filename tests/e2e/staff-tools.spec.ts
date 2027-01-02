@@ -112,7 +112,7 @@ test('documents: an Admin and Operations each send a PDF, the customer fills it 
   await expect(page.getByLabel(/^PDF, up to/)).toHaveCount(0);
 });
 
-test('tips: Finance record one that came by hand, the distributor sees their half, an Admin sends the other, Sales and Operations are kept out', async ({ page }) => {
+test('tips: Finance record one that came by hand, the distributor sees their half, Sales read their own, an Admin sends it, Operations are kept out', async ({ page }) => {
   await as(page, 'sales');
   const number = `AR-${unique('t').slice(-6).toUpperCase()}`, mail = unique('tip');
   const run = sql(`insert into app.run (area_id, run_date, capacity, status) select a.id, (select min(run_date) from app.run where area_id = a.id) - 1, 10, 'done' from app.area a where a.slug = 'oakville' returning id`);
@@ -131,7 +131,12 @@ test('tips: Finance record one that came by hand, the distributor sees their hal
   await page.goto(`/my-statement/${sql(`select app.distributor_key_new('${dist}')`)}`);
   await expect(page.getByTestId('statement-tips')).toContainText('$20.00');
 
-  for (const role of ['sales', 'operations'] as const) { await as(page, role); await page.goto('/staff/tips'); await expect(page, role).toHaveURL(/\/staff$/); }
+  await as(page, 'operations'); await page.goto('/staff/tips'); await expect(page).toHaveURL(/\/staff$/);
+  await as(page, 'sales');
+  await page.goto('/staff/tips');
+  await expect(page.getByTestId('my-tips-owed')).toContainText(`$${(owed / 100).toFixed(2)}`);
+  await expect(page.getByTestId('my-tips-row').filter({ hasText: number })).toContainText('$20.00');
+  await expect(page.getByText('Dana Doors')).toHaveCount(0);
   await as(page, 'admin');
   await page.goto('/staff/tips');
   const row = page.getByTestId('tips-owed').getByRole('listitem').filter({ hasText: `Sales Tester: $${(owed / 100).toFixed(2)}` });

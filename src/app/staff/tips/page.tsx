@@ -15,9 +15,33 @@ interface View { on: boolean; sales_share_bp: number; distributors_cents: number
 const HOW: Record<string, string> = { payroll: 'With their pay', etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', cash: 'Cash', other: 'Another way' }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 
+interface Mine { on: boolean; sales_share_bp: number; owed_cents: number; tips: Array<{ id: string; booking_id: string; number: string; paid_at: string; cents: number }>; payouts: Array<{ id: string; amount_cents: number; method: string; reference: string | null; paid_on: string }> }
+
+// A salesperson reads their own tips and nobody else's (0192).
+async function YourTips({ staff }: { staff: Awaited<ReturnType<typeof requireStaff>> }) {
+  const v = await door<Mine>(staff, 'staff_read', 'my_tips')
+  return (
+    <>
+      <Live topics={['money']} />
+      <Title sub={v.on ? `After delivery an advertiser can leave a tip: ${v.sales_share_bp / 100} percent of it is yours when you are the salesperson on the booking.` : 'Tips are off for now.'}>Your tips</Title>
+      <div className="space-y-5">
+        <Panel title="Owed to you"><p className="text-sm text-black" data-testid="my-tips-owed"><b>{dollarsCents(v.owed_cents)}</b> {v.owed_cents < 0 ? 'was paid to you before a refund. It comes off your next tips.' : v.owed_cents > 0 ? 'An Admin sends it to you, for example with your pay.' : 'is waiting to be sent.'}</p></Panel>
+        {v.tips.length === 0 ? <Empty>No tips yet. Each one appears here with your part of it.</Empty> : (
+          <Panel title="Each tip"><Records id="my-tips" className="divide-y divide-border">{v.tips.map((t) => (
+            <li key={t.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0" data-testid="my-tips-row">
+              <p className="text-sm text-black"><Link href={`/staff/bookings/${t.booking_id}`} className="font-semibold text-brand-dark underline underline-offset-2">{t.number}</Link><span className="text-mid">, {day(t.paid_at)}</span></p>
+              <p className="text-sm font-semibold text-black">{dollarsCents(t.cents)}</p>
+            </li>))}</Records></Panel>)}
+        {v.payouts.length > 0 && <Panel title="Sent to you"><Records id="my-tips-sent" className="space-y-1 text-sm text-mid">{v.payouts.map((o) => <li key={o.id}>{day(o.paid_on)}: <b className="text-black">{dollarsCents(o.amount_cents)}</b>, {HOW[o.method] ?? o.method}{o.reference ? `, ${o.reference}` : ''}</li>)}</Records></Panel>}
+      </div>
+    </>
+  )
+}
+
 // Tips (0098): what each salesperson is owed, what the distributors get with their payout, and every tip with its split.
 export default async function TipsPage() {
   const staff = await requireStaff('/staff/tips')
+  if (staff.role === 'sales') return <YourTips staff={staff} />
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')
   const v = await door<View>(staff, 'staff_read', 'tips')
   const share = v.sales_share_bp / 100
