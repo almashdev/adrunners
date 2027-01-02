@@ -1,4 +1,4 @@
-# 0207: outreach to possible distributors and partners (REQ-150)
+# 0198: outreach to possible distributors and partners (REQ-150)
 
 **Why.** Finding new distributors and local partners happened outside the platform, with no list and no proof of where an address came from.
 

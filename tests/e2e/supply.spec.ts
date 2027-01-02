@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 import { alertOf, axe, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// 0205 to 0207 (almash REQ-150): a call before the first email or quote, the documents of a distributor, and the outreach list.
+// 0196 to 0198 (almash REQ-150): a call before the first email or quote, the documents of a distributor, and the outreach list.
 const fine = async (page: Page, what: string) => { await shape(page, what); await axe(page, what); };
 const PDF = (n: string) => ({ name: 'insurance.pdf', mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4\n% ${n}\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n`) });
 const inDays = (n: number) => sql(`select app.today() + ${n}`);

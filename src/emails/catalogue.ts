@@ -54,7 +54,7 @@ export const CATALOGUE = {
     build: (v) => ({ subject: 'We got your message', preheader: `Thanks for writing to AdRunners. ${req(v, 'reply_promise')}`, heading: `Thanks, ${req(v, 'name').split(' ')[0] || 'there'}. We got your message.`,
       blocks: [{ p: `A person on our team will reply to you. ${req(v, 'reply_promise')}` }, { p: 'If it is urgent, reply to this email and it reaches us directly.' }, ...(v.call_url ? [{ p: 'Would you rather talk? Pick a time that suits you, and we call you.' }, { button: { label: 'Pick a time for a call', url: v.call_url } }] : [])] })
   },
-  // calls people book themselves (0203): the readers are advertisers and people who want to deliver, so the words fit both
+  // calls people book themselves (0194): the readers are advertisers and people who want to deliver, so the words fit both
   call_link: {
     trigger: 'Sales or Operations send a lead the link to pick a time for a call', to: 'account', category: 'transactional', why: WHY_CALL,
     sample: { name: 'Sam Sample', url: 'https://adrunners.ca/call/sample' },
@@ -732,7 +732,7 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, we sent the referral fees for ${req(v, 'business')}.` }, rows([['Amount', v.amount], ['Sent on', v.paid_on], ['How', v.method]]),
         { p: 'Your private page lists every referral and fee. Thank you for sending businesses our way.' }] })
   },
-  // Invoices to anyone and gift cards (0204). `what` is invoice or gift.
+  // Invoices to anyone and gift cards (0195). `what` is invoice or gift.
   payer_invoice: {
     trigger: 'Finance sends an invoice', to: 'payer', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'INV-1001', amount: '$113.00', due_on: 'January 16, 2027', items: 'Banner design', url: 'https://adrunners.ca/invoice/sample' },

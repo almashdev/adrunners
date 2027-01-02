@@ -11,7 +11,7 @@ import { ActButton, ActForm, Line } from './parts';
 import { ANYWAY } from './PayFix';
 import { centsToDollars, dollarsCents, METHODS, opts } from './util';
 
-// Invoices to anyone and gift cards (0204): the form of an invoice, and the money of one invoice or card (the site's Side.tsx and SideMoney.tsx).
+// Invoices to anyone and gift cards (0195): the form of an invoice, and the money of one invoice or card (the site's Side.tsx and SideMoney.tsx).
 export interface Person { name: string; email: string; kind: string }
 export interface Draft { id: string; bill_to: string; contact_name: string | null; email: string | null; address: string | null; note: string | null; due_on: string | null; lines: Array<{ label: string; quantity: number; unit_cents: number }> }
 export interface SidePay { payments: Array<{ id: string; kind: string; method: string; status: string; cents: number; refunded_cents: number; card: string | null; note: string | null; at: string; can_take_back: boolean }>; refunds: Array<{ id: string; amount_cents: number; reason: string; status: string; by_hand: boolean; at_bank?: boolean }>; extra_cents: number }

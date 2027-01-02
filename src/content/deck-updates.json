@@ -1,5 +1,46 @@
 [
   {
+    "id": "r70-supply",
+    "title": "January 2, 2027: documents, outreach and a call first",
+    "date": "2027-01-02",
+    "summary": "Distributors send their documents from their own page, and new distributors are found from one list.",
+    "points": [
+      "A distributor sends insurance, a work permit form or a signed form from the private page or the app. Operations approve it or send it back with the reason.",
+      "A document close to its end reminds the distributor, then Operations.",
+      "Outreach: one list of people, delivery companies and business partners, with the place each address is published. An Admin approves the words. Sending is off until an Admin switches it on.",
+      "Sales call a lead who left a phone number before the first email or quote. The page shows the missing step.",
+      "Change records: docs/changes/0196_call_first.md, docs/changes/0197_distributor_documents.md, docs/changes/0198_recruit_outreach.md."
+    ]
+  },
+  {
+    "id": "r70-overview",
+    "title": "January 2, 2027: a clearer first screen",
+    "date": "2027-01-02",
+    "summary": "Staff open to one screen that says what waits for them. Guide me now walks each role through its daily work.",
+    "points": [
+      "Overview opens with a dark box: the day, how much needs a person, the pages used most and a tile for each list of the role. The numbers are the ones in the menu.",
+      "Late work, what to do next, the runs and the last 30 days follow in that order. Every row opens the exact place.",
+      "The app shows the same head and the same tiles to staff, and now shows what is late too.",
+      "On a phone a card in a list opens its record wherever you press it. Folds show an arrow, and links to a page or a file are buttons.",
+      "An advertiser's account and request page, and a distributor's routes and statement, use the same cards and tiles.",
+      "Ten new Guide me tours: claim a lead, plan a run, order prints, give out a route, check photos, record a payment, match an e-Transfer, prepare a payout, change a setting, and check your proof. The..."
+    ]
+  },
+  {
+    "id": "r70-invoices-gift-cards",
+    "title": "January 2, 2027: invoices to anyone and gift cards",
+    "date": "2027-01-02",
+    "summary": "Finance can bill any person or company with a page to pay it. Gift cards are ready, and wait for the owner to put them on sale.",
+    "points": [
+      "Write an invoice with lines, HST and a due day, and send it by email. It is paid by card or e-Transfer, all at once or in parts.",
+      "A sent invoice stays as it is. It can be reminded, copied or voided, and it is never deleted.",
+      "Gift cards: buy one, send it to somebody on a day you choose, and use it on a slot in full or in part.",
+      "A gift card works only when its money is in. Until it is used we owe it, and the books say so.",
+      "An unused gift card goes back only after an Admin says yes.",
+      "Gift cards are off. An Admin turns them on under Settings, Payments."
+    ]
+  },
+  {
     "id": "r70-inbox-app",
     "title": "January 2, 2027: the inbox in the phone app",
     "date": "2027-01-02",
@@ -10,7 +51,35 @@
       "Two leads are one conversation only when a person merged them. The same number or email is a question, not an answer.",
       "Mail set aside, such as sign-in codes, is for an Admin only.",
       "The team is told when one of its own pages opens slowly.",
-      "Change record: docs/changes/0201_inbox_repairs.md."
+      "Change record: docs/changes/0193_inbox_repairs.md."
+    ]
+  },
+  {
+    "id": "r70-booked-calls",
+    "title": "January 2, 2027: pick when we call you",
+    "date": "2027-01-02",
+    "summary": "People pick when we call them, and calls, run days and route days land in their calendar.",
+    "points": [
+      "An advertiser books a call from the request page, or from a link Sales sends on a lead. They change or cancel it on the same page.",
+      "Somebody who wants to deliver books a call with Operations the same way.",
+      "Sales and Admins set the weekly hours and the days off. One call at a time.",
+      "Calls, confirmed run days and route days reach calendars by email. A new date moves the entry, and a cancellation takes it away.",
+      "Signing out of the investor pages on a phone with no signal is finished at the next start, as for every other sign-in.",
+      "Change record: docs/changes/0194_calls_and_calendar.md."
+    ]
+  },
+  {
+    "id": "r70-addresses-and-agents",
+    "title": "January 2, 2027: addresses help, and agents keep office hours",
+    "date": "2027-01-02",
+    "summary": "Forms help with addresses, and the team's agents write at decent hours and do what their colleagues ask.",
+    "points": [
+      "A postal code says its town and province under it, on the website and in the app.",
+      "City and neighbourhood fields suggest names while you type. All of it comes from our own files: no outside service gets an address.",
+      "What one of the team asks an agent to send goes out. No reminder leaves between 20:00 and 9:00.",
+      "A repair that switched itself off is tried again after seven days.",
+      "The chat has a line of its own on the home page and About.",
+      "Email to the address the site shows always reaches the inbox."
     ]
   },
   {

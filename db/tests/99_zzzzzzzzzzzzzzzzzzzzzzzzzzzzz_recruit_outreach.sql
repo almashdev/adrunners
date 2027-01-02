@@ -1,4 +1,4 @@
--- 0207: outreach to possible distributors and partners: a source for each, an Admin approves, a few a day, one reminder, and a stop is a stop (almash REQ-150).
+-- 0198: outreach to possible distributors and partners: a source for each, an Admin approves, a few a day, one reminder, and a stop is a stop (almash REQ-150).
 select test.suite('recruit outreach');
 insert into app.staff (id, email, name, role, active) values (test.id('ro:ops'), 'ro-ops@example.test', 'Oda Ops', 'ops', true), (test.id('ro:sal'), 'ro-sal@example.test', 'Sol Sales', 'sales', true), (test.id('ro:adm'), 'ro-adm@example.test', 'Ade Admin', 'admin', true);
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('ro:' || p_who), 'aal2', p_call, p_name, p) $$;

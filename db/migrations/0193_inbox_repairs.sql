@@ -1,4 +1,4 @@
--- 0201 The inbox repairs of kit 0.122.0 to 0.126.1, and slow staff pages (almash REQ-150). See docs/changes/0201_inbox_repairs.md.
+-- 0193 The inbox repairs of kit 0.122.0 to 0.126.1, and slow staff pages (almash REQ-150). See docs/changes/0193_inbox_repairs.md.
 --   1. An answer comes back to the conversation we wrote in, a lead an email became stays with the lead it answers, and that keeps its seller.
 --      A typed number or address joins no lead to another: only a lead a person merged belongs to the other one.
 --      Take it, Give back and No answer needed do on the lead and in the chat what Leads and Live chat do. Who can only read does none of them.
@@ -729,4 +729,4 @@ end $$;
 
 revoke all on function app._slow_pages_rule(), app._slow_pages_todo(text), app.page_time_add(jsonb), app.slow_pages_tick(timestamptz) from public, anon, authenticated, service_role;
 grant execute on function app.page_time_add(jsonb), app.slow_pages_tick(timestamptz) to service_role;
-update app.schema_marker set version = 191, applied_at = now();
+update app.schema_marker set version = 193, applied_at = now();

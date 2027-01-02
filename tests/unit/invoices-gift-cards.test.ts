@@ -1,4 +1,4 @@
-// 0204 (almash REQ-150): the words, the forms and the steps of an invoice and a gift card. The money rules are in db/tests.
+// 0195 (almash REQ-150): the words, the forms and the steps of an invoice and a gift card. The money rules are in db/tests.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readGift, readGiftCode } from '@/features/mobile/account-input';
 import { giftLine } from '@/features/pay/gift-words';

@@ -6,7 +6,7 @@ import { RefundForm } from './Refund'
 import { sinput } from './styles'
 import { when } from './ui'
 
-// The money of one invoice or gift card (0204). `number` (INV-1001, GIFT-1001) is the reference every payment carries.
+// The money of one invoice or gift card (0195). `number` (INV-1001, GIFT-1001) is the reference every payment carries.
 export interface SidePay { payments: Array<{ id: string; kind: string; method: string; status: string; cents: number; refunded_cents: number; card: string | null; note: string | null; at: string; can_take_back: boolean }>; refunds: Array<HandRefund & { reason: string; at: string }>; extra_cents: number }
 const REFUND: Record<string, string> = { waiting: 'waits for an Admin under Approvals', approved: 'approved', declined: 'declined', done: 'sent', failed: 'refused by the payment provider' }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'

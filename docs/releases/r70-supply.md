@@ -1,6 +1,6 @@
 # January 2, 2027: documents, outreach and a call first
 
-Built 2027-01-02 (migrations 0205 to 0207, almash REQ-150).
+Built 2027-01-02 (migrations 0196 to 0198, almash REQ-150).
 
 Investor update: Distributors send their documents from their own page, and new distributors are found from one list.
 
@@ -8,4 +8,4 @@ Investor update: Distributors send their documents from their own page, and new 
 - A document close to its end reminds the distributor, then Operations.
 - Outreach: one list of people, delivery companies and business partners, with the place each address is published. An Admin approves the words. Sending is off until an Admin switches it on.
 - Sales call a lead who left a phone number before the first email or quote. The page shows the missing step.
-- Change records: `docs/changes/0205_call_first.md`, `docs/changes/0206_distributor_documents.md`, `docs/changes/0207_recruit_outreach.md`.
+- Change records: `docs/changes/0196_call_first.md`, `docs/changes/0197_distributor_documents.md`, `docs/changes/0198_recruit_outreach.md`.

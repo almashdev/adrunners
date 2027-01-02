@@ -1,4 +1,4 @@
-# 0204: invoices to anyone and gift cards (REQ-150)
+# 0195: invoices to anyone and gift cards (REQ-150)
 
 **Why.** Finance could bill a slot and nothing else. `app.payreq_create` (0025) could make a payment link for a typed amount, but no screen called it, and there was no invoice table. Gift cards did not exist.
 

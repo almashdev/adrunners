@@ -1,4 +1,4 @@
--- 0204 invoices to anyone, and gift cards (almash REQ-150). See docs/changes/0204_invoices_gift_cards.md.
+-- 0195 invoices to anyone, and gift cards (almash REQ-150). See docs/changes/0195_invoices_gift_cards.md.
 --   1. Finance writes an invoice to any person or company and sends it with a private page to pay it.
 --   2. A gift card is bought, sent and used on a slot. Selling them is off until the owner turns on gift_cards_on.
 --   3. Both take money through the payments that exist (card link, e-Transfer, by hand, the bank email) under their own
@@ -392,7 +392,7 @@ begin
   insert into app.refund_ask (payment_id, amount_cents, reason, asked_by, by_hand, status, decided_by, decided_at)
     values (y.id, v_cents, v_reason, p_staff, y.kind = 'manual', case when v_now then 'approved' else 'waiting' end, case when v_now then p_staff end, case when v_now then now() end) returning * into a;
   if not v_now then
-    perform app.alert_raise('refund_approval', 'Refund waits for approval: ' || s.number, app.money_text(v_cents), '/staff/approvals');
+    perform app.alert_raise('refund_approval', 'Refund waits for approval: ' || s.number, app.money_text(v_cents), '/staff/approvals?on=' || a.id);
     perform app.live_bump(array['money']);
     return jsonb_build_object('ready', false, 'ask_id', a.id);
   end if;
@@ -787,4 +787,4 @@ do $$ declare f text; begin
 end $$;
 grant execute on function app.invoice_public(text), app.invoice_begin(jsonb), app.gift_begin(jsonb), app.gift_public(text), app.gift_cards_state(), app.gift_balance(text), app.gift_use(jsonb) to service_role;
 
-update app.schema_marker set version = 191, applied_at = now();
+update app.schema_marker set version = 195, applied_at = now();

@@ -1,4 +1,4 @@
--- 0207 Outreach to people who could deliver for us or send businesses our way (almash REQ-150). See docs/changes/0207_recruit_outreach.md.
+-- 0198 Outreach to people who could deliver for us or send businesses our way (almash REQ-150). See docs/changes/0198_recruit_outreach.md.
 --   1. A list of people, delivery companies and business partners, kept by Operations and Admin: by hand or pasted, each with the place the address was published.
 --   2. The message is written from our template for each one. An Admin reads, changes and approves it: nothing goes without that.
 --   3. Approved messages leave through the normal outbox, a few a day, once each and one short reminder at most, with one-click unsubscribe.
@@ -221,4 +221,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
     when 'ops_do:outreach_act' then return app.outreach_act(p, p_staff, v_owner or v_role = 'admin');
     when 'admin_do:distributor_first'$n$);
 
-update app.schema_marker set version = 193, applied_at = now();
+update app.schema_marker set version = 198, applied_at = now();

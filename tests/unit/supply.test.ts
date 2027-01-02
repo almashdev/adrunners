@@ -1,4 +1,4 @@
-// 0205 to 0207 (almash REQ-150): the documents of a distributor, the outreach, and the words both the site and the app show.
+// 0196 to 0198 (almash REQ-150): the documents of a distributor, the outreach, and the words both the site and the app show.
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildEmail } from '@/emails/catalogue';

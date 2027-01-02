@@ -10,6 +10,8 @@
     "/staff/phone app.texts_watch": "it is about the text line, which this page shows",
     "/staff/alerts app.web_push": "it only says that alerts work, there is nothing to open",
     "/account app.web_push": "it only says that alerts work, there is nothing to open",
-    "/my-routes app.web_push": "it only says that alerts work, there is nothing to open"
+    "/my-routes app.web_push": "it only says that alerts work, there is nothing to open",
+    "/staff/self-healing app._slow_pages_todo": "it is about several pages of the site at once: this page lists each slow one",
+    "/my-statement app.distributor_doc_tell": "the page opens at the distributor's own documents, a short list with the state of each"
   }
 }

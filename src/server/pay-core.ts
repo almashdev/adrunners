@@ -92,11 +92,11 @@ export const beginTip = (a: { token: string; amountCents: number; percentBp: num
 export const beginBalance = (token: string): Promise<PayCore> =>
   openLink((sha) => rpc<LinkBegin | { nothing_due: true }>('balance_begin', { p: { token, token_sha256: sha } }), 'balance');
 
-/** Pay what is open on an invoice (0204). */
+/** Pay what is open on an invoice (0195). */
 export const beginInvoice = (token: string): Promise<PayCore> =>
   openLink((sha) => rpc<LinkBegin | { nothing_due: true }>('invoice_begin', { p: { token, token_sha256: sha } }), 'invoice');
 
-/** Buy a gift card, or pay for one that waits for its money (`token`). The card works once all of it is in (0204). */
+/** Buy a gift card, or pay for one that waits for its money (`token`). The card works once all of it is in (0195). */
 export const beginGift = (p: Record<string, string>): Promise<PayCore> =>
   openLink((sha) => rpc<LinkBegin | { nothing_due: true }>('gift_begin', { p: { ...p, token_sha256: sha } }), 'gift card');
 

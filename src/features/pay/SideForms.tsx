@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
 import { buyGift, checkGift, payGift, payInvoice, spendGiftCard, type PayState } from '@/server/actions/pay'
 
-// The forms of an invoice and of a gift card (0204). The next page takes the payment; what was typed stays after a refusal.
+// The forms of an invoice and of a gift card (0195). The next page takes the payment; what was typed stays after a refusal.
 const start: PayState = { ok: true, message: '' }
 const button = 'inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-dark px-6 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-60 sm:w-auto'
 const input = 'mt-1 min-h-[48px] w-full rounded-xl border border-border bg-white px-3 text-base text-black'

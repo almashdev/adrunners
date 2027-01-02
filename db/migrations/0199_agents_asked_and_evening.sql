@@ -1,5 +1,5 @@
--- 0208 What one of the team asks an agent to send goes out, and no agent writes first in the evening or at night (almash REQ-150, REQ-145).
--- See docs/changes/0208_agents_asked_and_evening.md. Small patches of the functions of 0084, 0182 and 0183.
+-- 0199 What one of the team asks an agent to send goes out, and no agent writes first in the evening or at night (almash REQ-150, REQ-145).
+-- See docs/changes/0199_agents_asked_and_evening.md. Small patches of the functions of 0084, 0182 and 0183.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_agents_asked.sql
 set local check_function_bodies = off;
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
@@ -61,4 +61,4 @@ select pg_temp.patch_fn('app._agent_follow_watch(timestamptz)'::regprocedure, $o
        and app._agent_writes_first(i.role, i.source, i.source_ref, i.kind) and exists (select 1 from app.agent_call c where c.item_id = i.id and c.state = 'refused' and c.answer like 'It is evening.%')
        and not exists (select 1 from app.agent_call c where c.item_id = i.id and c.sent);$n$);
 
-update app.schema_marker set version = 191, applied_at = now();
+update app.schema_marker set version = 199, applied_at = now();

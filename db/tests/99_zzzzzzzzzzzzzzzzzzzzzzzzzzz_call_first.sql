@@ -1,4 +1,4 @@
--- 0205: Sales calls a lead before the first email or quote. Answering is free, an Admin and the agents go on without it (almash REQ-150).
+-- 0196: Sales calls a lead before the first email or quote. Answering is free, an Admin and the agents go on without it (almash REQ-150).
 select test.suite('call first');
 insert into app.staff (id, email, name, role, active) values (test.id('cf:sal'), 'cf-sal@example.test', 'Sol Sales', 'sales', true), (test.id('cf:two'), 'cf-two@example.test', 'Tam Sales', 'sales', true),
   (test.id('cf:ops'), 'cf-ops@example.test', 'Oda Ops', 'ops', true), (test.id('cf:adm'), 'cf-adm@example.test', 'Ade Admin', 'admin', true);

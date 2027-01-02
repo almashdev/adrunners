@@ -104,4 +104,4 @@ grant execute on function app.heal_tidy(timestamptz) to service_role;
 select pg_temp.patch_fn('app.job_heal(timestamptz)'::regprocedure, '  -- 1. the problems now: open or update their incidents', '  perform app.heal_tidy(p_now);
   -- 1. the problems now: open or update their incidents');
 
-update app.schema_marker set version = 191, applied_at = now();
+update app.schema_marker set version = 192, applied_at = now();

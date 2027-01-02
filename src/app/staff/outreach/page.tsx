@@ -15,7 +15,7 @@ const TONE: Record<string, string> = { to_contact: 'new', contacted: 'contacted'
 const TABS: Array<[string, string, (p: Prospect) => boolean]> = [['open', 'To do', (p) => p.status === 'to_contact' || p.status === 'replied'], ['contacted', 'Contacted', (p) => p.status === 'contacted'],
   ['joined', 'Joined', (p) => p.status === 'joined'], ['closed', 'Closed', (p) => p.status === 'not_interested' || p.status === 'do_not_contact']]
 
-// Outreach (0207): people, delivery companies and business partners we may write to. Operations keep the list; an Admin
+// Outreach (0198): people, delivery companies and business partners we may write to. Operations keep the list; an Admin
 // approves the exact words and switches sending on. The database decides who gets what, how many a day, and who never does.
 export default async function OutreachPage({ searchParams }: { searchParams: Promise<{ tab?: string; id?: string }> }) {
   const staff = await requireStaff('/staff/outreach')

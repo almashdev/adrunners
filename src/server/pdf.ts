@@ -98,7 +98,7 @@ export function receiptPdf(r: Receipt): Promise<Uint8Array> {
   ], `${r.business.name}. Questions? Write to ${r.business.support_email || CONTACT_US}`);
 }
 
-/** An invoice to anyone (0204): its lines, HST, and what is paid and open. */
+/** An invoice to anyone (0195): its lines, HST, and what is paid and open. */
 export function invoicePdf(i: Invoice & { hst_number: string | null }, b: { name: string; origin: string; support_email: string }): Promise<Uint8Array> {
   const paid = i.status === 'paid';
   return write(`${paid ? 'Receipt' : 'Invoice'} ${i.number}${i.status === 'void' ? ', void' : ''}`, `${b.name}, ${b.origin.replace(/^https?:\/\//, '')}${i.hst_number ? `, HST ${i.hst_number}` : ''}`, [

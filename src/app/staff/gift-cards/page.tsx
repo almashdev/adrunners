@@ -15,7 +15,7 @@ type Row = Omit<GiftPage, 'token' | 'code'> & SidePay & { id: string; buyer_emai
 interface View { on: boolean; unused_cents: number; books_cents: number; rows: Row[] }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 
-// Gift cards (0204): every card, what is left on it, and what we owe on them together. Staff never see a whole code.
+// Gift cards (0195): every card, what is left on it, and what we owe on them together. Staff never see a whole code.
 export default async function GiftCardsStaff() {
   const staff = await requireStaff('/staff/gift-cards')
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')

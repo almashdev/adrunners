@@ -125,7 +125,7 @@ update app.reply_event set received_at = now() - interval '2 hours' where channe
 select app.reply_watch();
 select test.eq('the answer of a lead is with the lead, and a colleague does not find it', pg_temp.find('sal', 'ibis secret') || '/' || pg_temp.find('sal2', 'ibis secret'), 'old.ib|waits/');
 
--- ---- 0201: an answer stays in the conversation we wrote in, however often they write back, and with the seller of it
+-- ---- 0193: an answer stays in the conversation we wrote in, however often they write back, and with the seller of it
 create function pg_temp.wrote(p_who text, p_lead uuid, p_body text, p_mid text) returns text language plpgsql as $$ declare v text; begin
   v := pg_temp.send(p_who, p_lead::text, p_body);
   update app.notification_outbox set message_id = p_mid where id = (select outbox_id from app.lead_email_sent where lead_id = p_lead::text order by id desc limit 1);
