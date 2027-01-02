@@ -24,8 +24,8 @@ language sql stable set search_path = app, pg_temp as $$
     select l.id, b.run_id, e.amount_cents from l join app.referral_earning e on l.source_key = 'refpay:' || e.payout_id join app.slot_booking b on b.id = e.booking_id where l.account_code = '5120'
   )
   select l.month, case when l.type = 'revenue' then (select b.run_id from app.slot_booking b where b.number = l.ref)
-      when l.account_code = '5100' then (select o.run_id from app.supplier_bill s join app.print_order o on o.id = s.order_id where l.source_key in ('pbill:' || s.id, 'pbill_void:' || s.id))
-      when l.account_code = '5110' then (select d.run_id from app.distributor_drop d where l.source_key in ('drop:' || d.id, 'drop_void:' || d.id)) end,
+      when l.account_code = '5100' then (select o.run_id from app.supplier_bill s join app.print_order o on o.id = s.order_id where s.id = case when l.source_key ~ '^pbill(_void)?:' then split_part(l.source_key, ':', 2)::uuid end)
+      when l.account_code = '5110' then (select d.run_id from app.distributor_drop d where d.id = case when l.source_key ~ '^drop(_void)?:' then split_part(l.source_key, ':', 2)::uuid end) end,
     case when l.type = 'revenue' then 'in' when l.account_code = '5100' then 'print' when l.account_code = '5110' then 'drops' when l.account_code = '5120' then 'referral' else 'other' end,
     case when l.type = 'revenue' then -l.cents else l.cents end
     from l where not exists (select 1 from fee where fee.id = l.id)
