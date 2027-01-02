@@ -93,6 +93,15 @@ test('the outreach list: Operations add, an Admin approves and switches sending 
   await page.getByRole('button', { name: 'Switch sending on' }).click();
   await expect(page.getByRole('button', { name: 'Switch sending off' })).toBeVisible();
   expect(sql(`select value from app.setting where key = 'recruit_mail_on'`)).toBe('true');
+  // an on/off button answers every press: off, on, off, each as soon as the last one is in, and a double press counts once
+  for (const [w, next, kept] of [['off', 'on', 'false'], ['on', 'off', 'true'], ['off', 'on', 'false']] as const) {
+    await page.getByRole('button', { name: `Switch sending ${w}` }).click();
+    await expect(page.getByRole('button', { name: `Switch sending ${next}` })).toBeVisible();
+    expect(sql(`select value from app.setting where key = 'recruit_mail_on'`)).toBe(kept);
+  }
+  await page.getByRole('button', { name: 'Switch sending on' }).dblclick();
+  await expect(page.getByRole('button', { name: 'Switch sending off' })).toBeEnabled();
+  expect(sql(`select value from app.setting where key = 'recruit_mail_on'`)).toBe('true');
   await page.getByRole('button', { name: 'Switch sending off' }).click();
   await expect.poll(() => sql(`select value from app.setting where key = 'recruit_mail_on'`)).toBe('false');
   await expect(page.getByTestId('outreach-sending')).toContainText('Sending is off');
