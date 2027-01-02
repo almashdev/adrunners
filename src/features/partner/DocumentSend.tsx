@@ -25,7 +25,7 @@ export function DocumentSend({ token, kinds, button }: { token: string; kinds: D
       <label className="text-sm font-semibold text-black">{C.kind}<select name="kind" value={kind.id} onChange={(e) => setId(e.target.value)} className={input}>{kinds.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
       {kind.needs_end && <label className="text-sm font-semibold text-black">{C.ends}<input key={kind.id} name="ends_on" type="date" required className={input} /></label>}
       {kind.hint && <p className="text-sm text-mid sm:col-span-2">{kind.hint}</p>}
-      <label className="text-sm font-semibold text-black sm:col-span-2">{C.file}<input name="file" type="file" required accept="application/pdf,image/png,image/jpeg" className="mt-1 block w-full text-base text-black file:mr-3 file:min-h-11 file:rounded-lg file:border file:border-border file:bg-white file:px-3 file:text-sm file:font-semibold" /></label>
+      <label className="text-sm font-semibold text-black sm:col-span-2">{C.file}<input name="file" type="file" required accept="application/pdf,image/png,image/jpeg" className="mt-1 block w-full text-base text-black file:mr-3 file:min-h-11 file:rounded-lg file:border file:border-border file:bg-white file:px-3 file:text-base file:font-semibold" /></label>
       <div className="sm:col-span-2"><button type="submit" disabled={up.busy} className={button}>{C.send}</button>
         <UploadStatus upload={up} word="Sending" />
         {up.answer?.ok && <p role="status" className="mt-2 font-semibold text-black">{C.sent}</p>}</div>

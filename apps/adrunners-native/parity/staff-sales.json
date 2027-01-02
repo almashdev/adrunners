@@ -6,7 +6,7 @@
   "/staff/chat": "StaffChat",
   "/staff/inbox": "StaffInbox",
   "/staff/guide": "StaffGuide",
-  "/staff/inbox": "none: the app answers in Live chat, Texts and calls and Leads; the inbox that joins them is on the website first",
+  "/staff/inbox": "StaffInbox",
   "/staff/incidents": "StaffIncidents",
   "/staff/leads": "StaffLeads",
   "/staff/logs": "StaffLogs",
@@ -17,5 +17,5 @@
   "/staff/social": "StaffSocial",
   "/staff/unanswered": "StaffUnanswered",
   "/staff/visitors": "StaffVisitors",
-  "/staff/inbox": "none: the app answers in Live chat, Texts and calls and Leads; the inbox that joins them is on the website first"
+  "/staff/inbox": "StaffInbox"
 }
