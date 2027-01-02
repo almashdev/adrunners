@@ -6,6 +6,7 @@ import type { RouteProps } from '../../registry';
 import { StaffForm } from '../StaffForm';
 import { StaffGate } from '../StaffGate';
 import { phoneShown, when } from '../words';
+import { BookedCalls } from './BookedCalls';
 import { queryOf } from './sales';
 import { ActButton, Page, Panel, Small, useCall, useRead } from './shared';
 import { salesApi } from './salesSession';
@@ -20,10 +21,10 @@ const normal = (n: string) => { const d = n.replace(/\D/g, ''); return d.length 
 /** Texts and calls on the shared line: one thread per phone number, texts signed with your first name, notes, and calls ringing now. */
 export function StaffPhone({ path }: RouteProps) {
   const q = queryOf(path);
-  return <StaffGate path="/staff/phone">{(me) => <Body thread={q.thread} to={q.to ? normal(q.to) : null} canSend={me.role !== 'finance'} />}</StaffGate>;
+  return <StaffGate path="/staff/phone">{(me) => <Body thread={q.thread} to={q.to ? normal(q.to) : null} call={q.call} canSend={me.role !== 'finance'} />}</StaffGate>;
 }
 
-function Body({ thread, to, canSend }: { thread?: string; to: string | null; canSend: boolean }) {
+function Body({ thread, to, call, canSend }: { thread?: string; to: string | null; call?: string; canSend: boolean }) {
   const threads = useRead<Thread[]>('threads', {}, ['texts', 'calls']);
   const line = useRead<{ line: string }>('calls');
   const ringing = useCall(salesApi.calls, ['calls']);
@@ -43,6 +44,7 @@ function Body({ thread, to, canSend }: { thread?: string; to: string | null; can
           {c.person.items.slice(0, 3).map((i) => <Row key={i.id} title={i.label} detail={i.status} onPress={() => go(i.url)} />)}
           <Button kind="quiet" title="Open the thread" onPress={() => go(`/staff/phone?thread=${c.thread_id}`)} />
         </Card>)) : null}
+      {canSend ? <BookedCalls open={call} /> : null}
       {to && !known ? (
         <Panel title={`New text to ${to}`}>
           {canSend && lineOn ? <StaffForm action="text_send" send="Send text" extra={{ phone: to }} fields={[{ name: 'body', label: 'Text', kind: 'textarea', required: true, max: 600, hint: 'Your first name is added at the end.' }]} onDone={() => go('/staff/phone')} />

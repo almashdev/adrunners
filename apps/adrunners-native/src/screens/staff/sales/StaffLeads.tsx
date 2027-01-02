@@ -54,6 +54,7 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
       ]}
       actions={[
         ...(l.owner || finance ? [] : [{ label: 'Take it', name: 'lead_take', p: { id: l.id }, kind: 'primary' as const }]),
+        ...(l.email && ['new', 'contacted'].includes(l.status) && (role === 'admin' || role === (l.wants === 'deliver' ? 'ops' : 'sales')) ? [{ label: 'Email the link to book a call', name: 'call_link_send', p: { id: l.id } }] : []),
         ...(l.phone && ['new', 'contacted'].includes(l.status) && !finance && role !== 'ops' ? CALL_TAPS.map((t) => ({ label: `Call: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, name: 'lead_outcome', p: { id: l.id, result: t.result, again: t.again, lost_why: t.lost_why } })) : []),
         ...(finance ? [] : l.next).map((to) => ({ label: to === 'new' ? 'Not spam' : STATUS_WORD[to] ?? to, name: 'lead_status', p: { id: l.id, to } }))
       ]}>

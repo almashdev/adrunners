@@ -181,6 +181,14 @@ sort: 10
 | Booked on the run. A part is still to pay. | Your slot is on the run, and the rest is under **Still to pay** |
 | Artwork approved. | Your file is ready to print |
 
+## Talk to us {#call}
+> blurb: Pick when we call you.
+
+1. Open your request and press **Pick a time for a call**.
+2. Pick a day, then a time. Times are Toronto time. Write the number we call, or leave it empty to use the one we have.
+3. Press **Book the call**. You get an email with a calendar file, and one reminder the day before.
+4. To change or cancel, open the same page again. It is free and books nothing.
+
 ## Report a problem {#problem}
 > blurb: Missed doors, damage or a safety concern.
 

@@ -8,6 +8,7 @@ import { estimate, rateCard, type EstimateConfig, type EstimateTab } from '@/lib
 import { emailSite, setting, type SiteData } from '@/lib/site-types';
 import { rpc, Refusal } from './db';
 import { isPerson } from './person';
+import { calendarFile, type CalendarEvent } from './calendar';
 import { clientIp, crossSite, json, readJson } from './request';
 import { siteDataFresh } from './site';
 
@@ -43,9 +44,9 @@ export async function prefsLink(code: EmailCode, to: string, origin: string): Pr
   const t = await rpc<string | null>('notify_token', { p_audience: 'advertiser', p_email: to }).catch(() => null);
   return t ? `${origin}/notifications/${t}` : undefined;
 }
-export async function queue(code: EmailCode, to: string, vars: Record<string, string | undefined>, site: SiteData, dedupe: string) {
+export async function queue(code: EmailCode, to: string, vars: Record<string, string | undefined>, site: SiteData, dedupe: string, event?: CalendarEvent | null) {
   const mail = buildEmail(code, vars, emailSite(site, await prefsLink(code, to, setting(site, 'site_origin'))));
-  await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe });
+  await rpc('email_queue', { p_to: to, p_code: code, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_category: mail.category, p_dedupe: dedupe, p_files: await calendarFile(event, to, dedupe, vars.url ?? setting(site, 'site_origin'), site) });
 }
 
 interface Captured { lead_id: string; booking_id: string | null; number: string | null; token: string | null; repeat: boolean; wants?: string | null; junk?: boolean }
@@ -104,13 +105,15 @@ export async function captureBody(body: Record<string, unknown>, key: string | n
       };
       const staffTo = await rpc<string>('setting_text', { p_key: 'staff_alert_email' });
       if (out.junk) return json({ ok: true, number: null, token: null });   // kept under Spam: no email to anybody
+      // the link to pick a time for a call; none while no hours are set
+      const call = lead.lead.email && !out.booking_id ? await rpc<string | null>('call_link', { p_lead: out.lead_id }).catch(() => null) : null, call_url = call ? `${origin}/call/${call}` : undefined;
       if (out.wants === 'deliver') {
-        if (lead.lead.email) await queue('distributor_application_received', lead.lead.email, { name, url: `${origin}/deliver` }, site, `deliver:${out.lead_id}`);
+        if (lead.lead.email) await queue('distributor_application_received', lead.lead.email, { name, url: `${origin}/deliver`, call_url }, site, `deliver:${out.lead_id}`);
       } else if (out.booking_id) {
         if (lead.lead.email) await queue('advertiser_request_received', lead.lead.email, { ...vars, url: `${origin}/my-request/${out.token}` }, site, `req:${out.booking_id}`);
         if (staffTo) await queue('staff_slot_request_new', staffTo, { ...vars, url: `${origin}/staff/bookings/${out.booking_id}` }, site, `staffreq:${out.booking_id}`);
       } else {
-        if (lead.lead.email) await queue('advertiser_enquiry_received', lead.lead.email, vars, site, `enq:${out.lead_id}`);
+        if (lead.lead.email) await queue('advertiser_enquiry_received', lead.lead.email, { ...vars, call_url }, site, `enq:${out.lead_id}`);
         if (staffTo) await queue('staff_lead_new', staffTo, { url: `${origin}/staff/leads` }, site, `stafflead:${out.lead_id}`);
       }
     }

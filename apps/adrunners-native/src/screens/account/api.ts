@@ -35,7 +35,7 @@ export interface MyRequest { money?: string | null; owed?: Owed[]; stop?: { text
   proof_status: string; proof_note: string | null; terms_version: string; refunded_cents: number; artwork_due: string | null; notices: Array<{ at: string; title: string }>;
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; promo_code: string | null; promo_problem: string | null; paid_cents: number; balance_cents: number;
   campaign: { number: string; slots: Array<{ number: string; status: string; money?: string | null; area: string | null; run_date: string | null; token: string }> } | null;
-  can_report?: boolean; problems?: Problem[]; problem_kinds?: Array<{ id: string; label: string; help: string }>; info_ask?: string | null; offer?: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null;
+  call_at?: string | null; can_call?: boolean; can_report?: boolean; problems?: Problem[]; problem_kinds?: Array<{ id: string; label: string; help: string }>; info_ask?: string | null; offer?: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null;
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>;
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }>;
   terms: Array<{ t: string; text: string }>; reply_promise: string; estimate_note: string; support_email: string }

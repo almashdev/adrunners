@@ -19,7 +19,7 @@ export function createSalesApi({ get, post }: Client) {
     /** The inbox, as the site's page asks for it: action read, do or email. */
     inbox: <T = { c?: string }>(body: Record<string, unknown>) => post<{ ok: boolean; error?: string; data?: T }>('/staff/inbox', body),
     /** Place a call on the shared line; the answer is the Almash hub phone address, opened in the phone's browser. */
-    call: (kind: 'lead' | 'booking', id: string) => post<{ url: string }>('/staff/call', { kind, id }),
+    call: (kind: 'lead' | 'booking' | 'call', id: string) => post<{ url: string }>('/staff/call', { kind, id }),
     calls: () => get<Calls>('/staff/calls'),
     /** The Live map's answer, or who is on the site now ('?now=1'); the kit map asks for it itself. */
     liveMap: (query = '') => get<unknown>(`/staff/live-map${query}`),

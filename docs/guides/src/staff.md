@@ -431,6 +431,18 @@ All Almash businesses share one phone line. Greet every caller with your own nam
 
 > Note: Finance staff read threads but do not send texts.
 
+## Booked calls {#booked-calls}
+> blurb: People pick when you call them.
+
+1. An advertiser picks a time on their request page. On a lead with an email address, press **Email the link to book a call**: they get a private link, at most once a day. Somebody who wants to deliver gets the link in the email we send them, and Operations can send it again.
+2. Each booked call stands at the top of **Texts and calls**, the next one first. You get an alert, a To do that opens it and an email that puts it in your calendar. Sales see the calls of advertisers, Operations those of people who want to deliver, Admins both. A lead with an owner alerts that person only.
+3. At the time, press **Call**. It goes out from the shared line, to the number they gave. Greet with your own name.
+4. Afterwards press **We spoke** or **Nobody answered**. The To do closes.
+5. You cannot make it? Press **Cancel this call** and write why. They read it in the email and can pick another time.
+6. Sales and Admins set the days and times under **Hours when people can book**, with the days off. Leave every day empty to switch booking off. Calls that are booked already stay.
+
+> Good to know: One call at a time. A time that is taken is not offered to anybody else. They can change or cancel on the same link, and your calendar follows.
+
 ## Problems on a run {#incidents}
 > blurb: Record one, or answer one an advertiser reported.
 

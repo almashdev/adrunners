@@ -38,7 +38,6 @@ export function createPartnerApi(base: string, build: number, buildHeader: strin
   return {
     investorLink: (email: string): Promise<Answer<{ sent: true }>> => open.post('/investor/link', { email }),
     investorSession: (link: string): Promise<Answer<{ token: string; expires_in_days: number }>> => open.post('/investor/session', { link }),
-    investorSignOut: () => inv.post<Record<string, never>>('/investor/sign-out', {}),
     investorHome: () => inv.get<InvestorHome>('/investor/home'),
     investorDocuments: () => inv.get<InvestorDocs>('/investor/documents'),
     investorUpdates: () => inv.get<InvestorUpdates>('/investor/updates'),

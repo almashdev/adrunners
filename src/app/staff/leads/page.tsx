@@ -56,6 +56,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         {l.phone && l.owner_id && <CallButton kind="lead" id={l.id} className={sbtn2} />}
         {l.phone && line && staff.role !== 'finance' && <Link className={sbtn2} href={`/staff/phone?to=${encodeURIComponent(l.phone)}`}>Text</Link>}
         {l.email && !mayMail && <a className={sbtn2} href={`mailto:${l.email}`}>Email</a>}
+        {l.email && ['new', 'contacted'].includes(l.status) && (staff.role === 'admin' || staff.role === (l.wants === 'deliver' ? 'ops' : 'sales')) && <Act action="call_link_send" hidden={{ id: l.id }} label="Email the link to book a call" quiet />}
         {!l.owner && staff.role !== 'finance' && <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}
       </div>
       {mayMail && (l.email || ['new', 'contacted'].includes(l.status)) && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} add={addLeadAddress.bind(null, l.id)} send={emailLead.bind(null, l.id)} /></div>}

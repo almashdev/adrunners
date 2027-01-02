@@ -152,6 +152,14 @@
       "html": "<div class=\"gd-tablewrap\" role=\"region\" aria-label=\"Table: Status, What it means\" tabindex=\"0\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Status</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td data-label=\"Status\">Received. We are on it.</td><td data-label=\"What it means\">We are preparing your price</td></tr><tr><td data-label=\"Status\">Quote ready. Pay to book.</td><td data-label=\"What it means\">Your price is ready to pay</td></tr><tr><td data-label=\"Status\">Paid and booked on the run.</td><td data-label=\"What it means\">Your slot is on the run</td></tr><tr><td data-label=\"Status\">Booked on the run. A part is still to pay.</td><td data-label=\"What it means\">Your slot is on the run, and the rest is under <b class=\"gd-ui\">Still to pay</b></td></tr><tr><td data-label=\"Status\">Artwork approved.</td><td data-label=\"What it means\">Your file is ready to print</td></tr></tbody></table></div>"
     },
     {
+      "slug": "call",
+      "kind": "chapter",
+      "title": "Talk to us",
+      "blurb": "Pick when we call you.",
+      "body_md": "1. Open your request and press **Pick a time for a call**.\n2. Pick a day, then a time. Times are Toronto time. Write the number we call, or leave it empty to use the one we have.\n3. Press **Book the call**. You get an email with a calendar file, and one reminder the day before.\n4. To change or cancel, open the same page again. It is free and books nothing.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open your request and press <b class=\"gd-ui\">Pick a time for a call</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Pick a day, then a time. Times are Toronto time. Write the number we call, or leave it empty to use the one we have.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Book the call</b>. You get an email with a calendar file, and one reminder the day before.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">To change or cancel, open the same page again. It is free and books nothing.</div></li></ol></div>"
+    },
+    {
       "slug": "problem",
       "kind": "chapter",
       "title": "Report a problem",

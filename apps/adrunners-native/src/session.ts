@@ -35,7 +35,7 @@ export const platform: 'ios' | 'android' = Platform.OS === 'android' ? 'android'
 // Signed out here at once; the server ends the token now, or on the next start when the phone had no signal.
 const ENDINGS = 'adrunners.signouts';
 const endings: EndingStore = { read: () => SecureStore.getItemAsync(ENDINGS, opts), write: (v) => (v ? SecureStore.setItemAsync(ENDINGS, v, opts) : SecureStore.deleteItemAsync(ENDINGS, opts)) };
-export const sendSignOuts = () => flushEndings(endings, (e) => createApi(API_BASE, BUILD, async () => e.token, undefined, BRAND.buildHeader).post(e.kind === 'staff' ? '/staff/sign-out' : '/auth/sign-out', {}));
+export const sendSignOuts = () => flushEndings(endings, (e) => createApi(API_BASE, BUILD, async () => e.token, undefined, BRAND.buildHeader).post({ staff: '/staff/sign-out', investor: '/investor/sign-out', member: '/auth/sign-out' }[e.kind], {}));
 export async function endToken(kind: Ending['kind'], token: string | null, forget: () => Promise<void>): Promise<void> {
   if (token) await addEnding(endings, { kind, token });
   await forget();

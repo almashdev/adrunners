@@ -29,6 +29,15 @@ export type PictureId = 'logo' | 'photo';
 export interface Picture { w: number; h: number; data: string }
 export type Pictures = Partial<Record<PictureId, Picture>>;
 
+/** A call booked from a private link. Server twin: src/features/calls/model.ts. */
+export interface CallPage { kind: 'advertiser' | 'distributor'; number: string | null; open: boolean; phone_end: string; minutes: number; call: { id: string; starts_at: string; about: string | null } | null; slots: string[] }
+/** The free times under their Toronto day, in order. */
+export function slotsByDay(slots: readonly string[], dayOf: (iso: string) => string): Array<{ day: string; slots: string[] }> {
+  const out: Array<{ day: string; slots: string[] }> = [];
+  for (const s of slots) { const day = dayOf(s), last = out[out.length - 1]; if (last?.day === day) last.slots.push(s); else out.push({ day, slots: [s] }); }
+  return out;
+}
+
 type Client = { get: <T>(p: string) => Promise<Answer<T>>; post: <T>(p: string, b: unknown) => Promise<Answer<T>> };
 type Msg = { message: string };
 export function resultsApi(c: Client) {
@@ -45,7 +54,9 @@ export function resultsApi(c: Client) {
     start: (hold?: string, again?: string) => c.get<RequestStart>(`/request/start${query({ hold, again })}`),
     join: (b: { run_id: string; industry: string; name: string; email: string; business_name: string; phone: string }) => c.post<Msg>('/waitlist', { ...b, website: '' }),
     place: (token: string) => c.get<Place>(`/waitlist/${seg(token)}`),
-    leave: (token: string) => c.post<Msg>(`/waitlist/${seg(token)}/leave`, {})
+    leave: (token: string) => c.post<Msg>(`/waitlist/${seg(token)}/leave`, {}),
+    call: (token: string) => c.get<CallPage>(`/call/${seg(token)}`),
+    callDo: (token: string, b: { at?: string; phone?: string; about?: string; do?: 'cancel' }) => c.post<{ message: string; page: CallPage | null }>(`/call/${seg(token)}`, b)
   };
 }
 

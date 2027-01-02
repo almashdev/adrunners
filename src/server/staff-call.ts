@@ -8,7 +8,7 @@ import { door, type DoorStaff } from './staff';
  *  native app (POST /api/m/v1/staff/call): the call is placed in the Almash hub's browser phone from the shared number,
  *  never the staff member's own. The number is read here, on the server (Sales: only a lead they own); it never goes to the app. */
 export async function lineCall(staff: DoorStaff, kind: string, id: string): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
-  if (!['lead', 'booking'].includes(kind) || !/^[0-9a-f-]{36}$/.test(id)) return { ok: false, message: 'Nothing to call.' };
+  if (!['lead', 'booking', 'call'].includes(kind) || !/^[0-9a-f-]{36}$/.test(id)) return { ok: false, message: 'Nothing to call.' };
   let t: { phone: string; name: string | null; about: { kind: string; id: string } };
   try { t = await door(staff, 'staff_read', 'call_target', { kind, id }) as typeof t; }
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not work. Try again.' }; }

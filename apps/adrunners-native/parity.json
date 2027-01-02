@@ -13,6 +13,7 @@
   "/blog/[slug]": "PageScreen",
   "/bundles": "PageScreen",
   "/c/[slug]": "CampaignScreen",
+  "/call/[token]": "CallScreen",
   "/campaign": "PageScreen",
   "/campaign/[...slug]": "PageScreen",
   "/cancellation": "PageScreen",

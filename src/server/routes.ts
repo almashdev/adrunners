@@ -5,6 +5,7 @@ import { storage } from '@/integrations/storage';
 import { LINK_TOKEN, readPlace, readStep, ROUTE_ID, type DeliveryProofData, type MyRoutes } from '@/features/routes/model';
 import { calendarDay } from '@/lib/clock';
 import { Refusal, rpc } from './db';
+import { sendMail } from './mail';
 import { door, type DoorStaff } from './staff';
 
 // Routes (0086): everything a private link or a staff member does with a route's files. The rules, in order: the link and
@@ -81,7 +82,8 @@ export async function routeStep(token: string, body: Record<string, unknown> | n
   if (!p) return { ok: false, status: 400, message: 'That did not send. Try again.' };
   if (!(await linkMay('route-do', token, 600, '1 hour'))) return { ok: false, status: 429, message: 'That is a lot in a short time. Wait a few minutes and try again.' };
   try {
-    const out = await rpc<{ removed?: string | null }>('route_do', { p_token: token, p });
+    const out = await rpc<{ removed?: string | null; mail?: unknown }>('route_do', { p_token: token, p });
+    await sendMail(out.mail);
     if (out.removed) { const s = await storage(); if (s) await Promise.all([s.delete(out.removed), s.delete(small(out.removed))].map((x) => x.catch(() => undefined))); }
     return { ok: true, page: await myRoutes(token) };
   } catch (e) { return e instanceof Refusal ? { ok: false, status: 422, message: e.message } : { ok: false, status: 503, message: RETRY }; }
