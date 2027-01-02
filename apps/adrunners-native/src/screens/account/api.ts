@@ -3,6 +3,8 @@
 import { seg, type Answer } from '@almash/kit/native-app/api-core';
 
 /** Delivery proof of one booking (server: DeliveryProofData in src/features/routes/model.ts); null while nothing is confirmed. */
+/** My own records, by kind (0214). */
+export interface Found { key: string; label: string; rows: Array<{ title: string; sub: string; href: string }> }
 export interface Delivery { number: string; area: string | null; doors: number; other_doors: number; first_on: string; last_on: string; photo_count: number;
   hoods: Array<{ hood: string; doors: number; first_on: string; last_on: string }>; photos: Array<{ id: string; hood: string; on: string }>; points: Array<[number, number]> }
 export interface Client { get: <T>(path: string) => Promise<Answer<T>>; post: <T>(path: string, body: unknown) => Promise<Answer<T>> }
@@ -64,6 +66,7 @@ export function accountApi(c: Client) {
     confirm: (token: string, kind: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string; reset: string | null }>('/auth/confirm', { t: token, k: kind, platform, device }),
     almash: (code: string, verifier: string, platform: 'ios' | 'android', device: string) => c.post<{ token: string }>('/auth/almash', { code, verifier, platform, device }),
     account: () => c.get<AccountView>('/account'),
+    search: (q: string) => c.get<{ groups: Found[] }>(`/account/search?q=${encodeURIComponent(q)}`),
     saveProfile: (p: { name: string; business_name: string; phone: string }) => c.post<Msg>('/account/profile', p),
     saveExtras: (b: { postal_code: string; birth_month: string; birth_day: string }) => c.post<Msg>('/account/extras', b),
     forgetCard: () => c.post<Record<string, never>>('/account/card/forget', {}),

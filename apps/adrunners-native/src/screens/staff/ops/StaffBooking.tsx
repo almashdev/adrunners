@@ -1,3 +1,4 @@
+import { PhoneShow } from '../PhoneShow';
 import { BookingResults } from './StaffResults';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -110,6 +111,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
       <Panel title="Details">
         <Facts rows={[['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', phoneShown(b.phone)], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'], ['Slot', b.slot_type], ['Industry', b.industry],
           ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)], ['Test', b.is_test ? 'Yes: it counts nowhere and alerts nobody' : null]]} />
+        <PhoneShow phone={b.phone} kind="booking" id={b.id} />
         {finance || !b.email || b.call_first || !mail ? null : <EmailForm to={b.email} id={mail} booking={b.id} subject={`Slot request ${b.number}`} onDone={reload} />}
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
@@ -239,7 +241,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
       <Panel title="Run and industry">
         {b.no_room ? (
           <>
-            <Note kind="warn">{`${b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} ${b.free_runs.length ? 'The nearest free dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}`}</Note>
+            <Note kind="warn">{`${b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} ${b.free_runs.length ? 'The nearest available dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}`}</Note>
             {finance ? null : b.free_runs.map((f) => <ActButton key={f.id} label={`${day(f.run_date)}, ${f.open_slots} open`} name="booking_set" p={{ id: b.id, run_id: f.id }} onDone={reload} />)}
           </>) : null}
         {finance ? <P>{[b.run_date ? day(b.run_date) : 'No run yet', b.industry].filter(Boolean).join(', ')}</P> : <ActForm title="Save run and industry" action="booking_set" extra={{ id: b.id }} initial={{ run_id: b.run_id ?? '', industry_id: b.industry_id ?? '', estimate_cents: b.estimate_cents === null ? '' : centsToDollars(b.estimate_cents), tell: 'true' }}

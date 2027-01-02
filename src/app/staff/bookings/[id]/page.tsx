@@ -1,3 +1,4 @@
+import { PhoneNumber } from '@/features/staff/PhoneNumber'
 import { stop } from '@almash/kit/time';
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -213,7 +214,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           <Panel title="Run and industry">
             {b.no_room && (
               <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3" data-testid="free-runs">
-                <p className="text-sm font-semibold text-amber-950">{b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} {b.free_runs.length ? 'The nearest free dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}</p>
+                <p className="text-sm font-semibold text-amber-950">{b.no_room === 'full' ? 'This run is full.' : `${b.industry ?? 'This industry'} is taken on this run.`} {b.free_runs.length ? 'The nearest available dates:' : 'No other planned run of this area has room for them. Add a run, or offer another area.'}</p>
                 {canWrite && b.free_runs.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{b.free_runs.map((f) => <Act key={f.id} action="booking_set" hidden={{ id: b.id, run_id: f.id }} label={`${day(f.run_date)}, ${f.open_slots} open`} quiet />)}</div>}
               </div>)}
             {canWrite ? <Act action="booking_set" hidden={{ id: b.id }} label="Save run and industry" className="space-y-3">
@@ -273,7 +274,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <div><dt className={lbl}>Money</dt><dd className="text-black">{b.money.quote_cents ? `${dollarsCents(b.money.quote_cents + (b.money.tax_cents ?? 0))} with HST` : 'No quote yet'}</dd>{b.money.quote_cents ? <dd className="text-mid">{b.money.balance_cents > 0 ? `${b.money.word ? `${b.money.word}: ` : ''}${dollarsCents(b.money.balance_cents)} to pay` : 'Paid in full'}</dd> : null}</div>
             <div><dt className={lbl}>Proof</dt><dd className="text-black">{PROOF_WORD[b.money.proof_status] ?? b.money.proof_status}</dd></div>
           </dl>
-          {b.phone && phone.line && <div className="mt-3 border-t border-border pt-3"><TextButton phone={b.phone} canSend={canWrite} call={{ kind: 'booking', id: b.id }} /></div>}
+          {b.phone && phone.line && <div className="mt-3 border-t border-border pt-3"><p className="mb-2 text-black"><PhoneNumber phone={b.phone} kind="booking" id={b.id} /></p><TextButton phone={b.phone} canSend={canWrite} call={{ kind: 'booking', id: b.id }} /></div>}
           {staff.role === 'admin' && (b.is_test || ['requested', 'quoted', 'cancelled'].includes(b.status)) && <div className="mt-3 border-t border-border pt-3"><TestMark kind="booking" id={b.id} on={!!b.is_test} /></div>}
         </aside>
         <Tabs label="Parts of this request" tabs={BOOKING_TABS.map((t) => ({ ...t, dot: next.tab === t.id, panel: panels[t.id] }))} />

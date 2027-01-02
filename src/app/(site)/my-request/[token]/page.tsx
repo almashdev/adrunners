@@ -1,3 +1,4 @@
+import { VoiceEnhancer } from '@almash/kit/dictation/enhancer'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
@@ -178,6 +179,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
       {walletReady() && ['booked', 'artwork_ok', 'printed', 'delivered'].includes(r.status) && <a href={`/my-request/${token}/wallet`} className={`${btn} mt-6 mr-3`} data-testid="wallet-add">Add to Apple Wallet</a>}
       <Link href="/" className={`${btn} mt-6`}>Back to the AdRunners home page</Link>
       </div>
+      <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
     </Page>
   )
 }

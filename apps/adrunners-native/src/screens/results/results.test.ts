@@ -11,7 +11,7 @@ test('the api builds the routes the server lists', async () => {
 test('a design link carries its request from the app or the website', () => {
   assert.equal(designToken(`/design?request=${T}`), T); assert.equal(designToken(`/design#request=${T}`), T); assert.equal(designToken('/design'), ''); assert.equal(designToken('/design?request=abc'), '');
 });
-test('what is free instead: here first, then near areas with room', () => {
+test('what is available instead: here first, then near areas with room', () => {
   const run = (id: string, run_date: string, open_slots: number, taken: string[] = []) => ({ id, run_date, open_slots, taken });
   const a = { slug: 'a', name: 'A', near: ['b', 'c'], runs: [run('1', '2027-01-01', 0), run('2', '2027-02-01', 1)] }, b = { slug: 'b', name: 'B', runs: [run('3', '2027-01-01', 1, ['dental'])] }, c = { slug: 'c', name: 'C', runs: [run('4', '2027-01-01', 1)] };
   assert.deepEqual(otherOptions([a, b, c], a, a.runs[0]!, 'dental').map((x) => [x.run.id, x.here]), [['2', true], ['4', false]]);

@@ -10,7 +10,7 @@ sort: 10
 
 1. On the home page, choose **Your area** and **Your industry**. You see the next run, the slots left and a price. Press **Request this slot** and the form opens with both filled in.
 2. Not sure where or when? Under **Pick a kind, we pick the run**, press a slot type or **Delivery only**. The form opens with the lowest price that still has a place, on the soonest date. You can change it.
-3. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry or a full run shows other open dates, free areas nearby and the waitlist.
+3. **Your run**: check the **Area**, **Your industry** and the **Run date**, and write **How many doors**. One business per industry goes on each run, so a taken industry or a full run shows other open dates, available areas nearby and the waitlist.
 4. **Your piece**: choose the **Slot type**, then **Print and deliver** or **Delivery only, I have the pieces**. When we print, say whether your artwork is ready.
 5. **Who do we reply to**: fill in **Your name**, **Business name** and **Email**. The box beside the form shows your run and the estimate as you go.
 6. Press **Send slot request**. We reply within one business day, and your confirmation email has a link to follow your request.
@@ -22,10 +22,20 @@ sort: 10
 ## Wait for a full run {#waitlist}
 > blurb: First in line gets the place when it opens.
 
-1. When a run is full, or your industry is taken on it, the form says so at once and lists what is free: another date in the same area, or an area nearby. Press one to pick it.
+1. When a run is full, or your industry is taken on it, the form says so at once and lists what is available: another date in the same area, or an area nearby. Press one to pick it.
 2. To wait for that run instead, press **Join the waitlist**. We tell you your number in line.
 3. When the place opens we email you one link. Press **Take this place** before the time in the email runs out, and send the request.
 4. Do not need it any more? Press **I do not need it any more** and the next business gets it.
+
+## Hear about new run dates {#run-news}
+
+When these emails are open, **Email me new dates** stands under the dates of an area.
+
+1. Press it, pick your areas, and **New areas** if you like. Type your email address.
+2. Open the email we send you and press **Check and confirm**, then **Confirm**. Nothing else goes out before that.
+3. When new dates open you get one email with all of them, at most one a day. You read about each date once.
+
+To change your areas or stop, open the link at the foot of any of these emails. In the app it opens the same page.
 
 ## Design your hanger {#design}
 > blurb: Print-ready artwork without a designer.
@@ -134,6 +144,13 @@ sort: 10
 6. We email you when somebody signs in from a device your account never used. Was it not you? Press **Sign out everywhere**, choose a new password and write to us.
 7. You had two accounts with us? We can join them. You get an email, and both ways to sign in open the same account.
 
+## Find something in your account {#search}
+
+1. Open **Your account** and type in **Search your account**: a number, an area or a date.
+2. Your requests, invoices, proofs and runs show under the box. Press one to open it.
+
+On the website the search button at the top finds them too. It shows only what is yours.
+
 ## Email choices, details and rewards {#choices}
 > blurb: Choose what we send you, keep your details right and use your birthday credit.
 
@@ -203,6 +220,8 @@ sort: 10
 4. To change or cancel, open the same page again. It is free and books nothing.
 
 ## Report a problem {#problem}
+
+On a long box you can press **Speak** and say it. Read the words before you send them.
 > blurb: Missed doors, damage or a safety concern.
 
 1. Is anyone hurt or in danger? Call 911 first.
@@ -226,7 +245,7 @@ sort: 10
 
 | What you see | What to do |
 | --- | --- |
-| "That run is full" | Pick another date or a free area nearby, or press **Join the waitlist** |
+| "That run is full" | Pick another date or an available area nearby, or press **Join the waitlist** |
 | "Your industry is taken on that run" | Pick another date or area, or press **Join the waitlist**; one business per industry goes on each run |
 | "This place is gone" | The holding time ran out. Pick another date, or join the waitlist again |
 | "That file type is not accepted" | Upload a PNG, a JPEG or a PDF |

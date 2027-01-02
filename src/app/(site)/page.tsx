@@ -7,6 +7,7 @@ import { Areas } from '@/features/site/Areas'
 import { Calculator } from '@/features/site/Calculator'
 import { CompareWays } from '@/features/site/CompareWays'
 import { HomeFaq } from '@/features/site/HomeFaq'
+import { HomeReviews } from '@/features/site/Reviews'
 import { Sizes } from '@/features/site/Sizes'
 import { WebSupport } from '@/features/site/WebSupport'
 import { ContactForm } from '@/features/site/ContactForm'
@@ -30,6 +31,7 @@ export default function Home() {
       <Calculator />
       <CompareWays />
       <WebSupport />
+      <HomeReviews />
       <HomeFaq />
       <ContactForm />
       <FinalCTA />

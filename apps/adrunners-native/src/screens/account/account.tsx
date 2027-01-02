@@ -1,3 +1,4 @@
+import { AccountSearch } from './AccountSearch';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { authChanged, go, goBack, goStart } from '../../nav';
@@ -119,6 +120,7 @@ export function AccountScreen({ path }: RouteProps) {
       {!d ? (a.error ? <Failed text={a.error} onRetry={a.load} /> : <Loading />) : (<>
         <H1>{d.name ? `Hello, ${d.name.split(' ')[0]}` : 'Your account'}</H1>
         {q.saved === 'password' ? <Note kind="ok">Your new password is saved.</Note> : null}
+        <AccountSearch />
         <StillToPay rows={d.owed ?? []} onDone={a.load} />
         <H2>Your slot requests</H2>
         {d.bookings.length === 0 ? (

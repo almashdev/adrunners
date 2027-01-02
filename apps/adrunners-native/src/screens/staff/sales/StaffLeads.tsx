@@ -7,7 +7,8 @@ import { StaffDetail } from '../StaffDetail';
 import { StaffGate } from '../StaffGate';
 import { StaffList } from '../StaffList';
 import { staffApi } from '../session';
-import { phoneShown, STATUS_WORD, when } from '../words';
+import { PhoneShow } from '../PhoneShow';
+import { phoneHidden, phoneShown, STATUS_WORD, when } from '../words';
 import { LEAD_KIND, queryOf } from './sales';
 import { salesApi } from './salesSession';
 import { ActButton, useRead } from './shared';
@@ -72,10 +73,11 @@ function LeadDetail({ id, role }: { id: string; role: string }) {
         </View>) : null}
       {first ? <Card><CallFirst s={first} onDone={reload} /></Card> : null}
       {l.no_call ? <Note kind="warn">They asked us not to call. Write to them instead.</Note> : null}
+      <PhoneShow phone={l.phone} kind="lead" id={l.id} />
       <Pair>
       {l.email && !first && !mine && !theirs ? <Button kind="quiet" icon="mail" title="Email" onPress={() => Linking.openURL(`mailto:${l.email}`)} /> : null}
       {l.phone && l.owner_id && !l.no_call && !first ? <Button kind="quiet" icon="phone" title="Call" onPress={call} /> : null}
-      {l.phone && line && !finance ? <Button kind="quiet" icon="message-circle" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
+      {l.phone && !phoneHidden(l.phone) && line && !finance ? <Button kind="quiet" icon="message-circle" title="Text" onPress={() => go(`/staff/phone?to=${encodeURIComponent(l.phone!)}`)} /> : null}
       </Pair>
       {l.email && !first && mine ? <EmailForm to={l.email} id={l.id} onDone={reload} /> : null}
       {!l.email && ['new', 'contacted'].includes(l.status) && mine ? (

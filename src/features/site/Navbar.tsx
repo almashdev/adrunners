@@ -72,7 +72,7 @@ export function Navbar() {
             </div>
 
             {/* Mobile Menu Button */}
-            <span className="flex shrink-0 items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
+            <span className="flex shrink-0 items-center gap-1"><SiteSearch brand="adrunners" groups={GROUPS} mineUrl="/api/search/mine" order={['pages', 'areas', 'portals']} navigate={router.push} placeholder="A page, an area, a price" /></span>
             <button
               onClick={() => setMobileOpen(true)}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-black transition-colors hover:bg-cream lg:hidden"

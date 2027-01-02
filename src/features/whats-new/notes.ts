@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-promo-calendar', date: '2027-01-02', summary: 'A calendar for sale and event emails, and phone numbers by role.',
+    items: [
+      'Sales and Admins: Promo calendar, under Growth, shows every greeting, sale and event email with its words and how many people get it. Plan one there. It goes out only after an Admin approves it.',
+      "Finance and Operations: a customer's phone number shows its last four digits, unless the record is yours or on your run. Call still works. Show the number shows it and writes down who asked.",
+      'Admins: people can ask for an email about new run dates. It is off. Switch it on in Settings when our web address and mailing address are set.',
+      'Everybody: reviews you published show on the website and in the app, without a name.'
+    ] },
   { release: 'p2027-01-02-money', date: '2027-01-02', summary: 'One payout run, monthly statements, expenses with receipts, and the margin of each run.',
     items: [
       'Finance and Admins: Payout run shows everybody we owe on one page. An Admin approves it once. Each payout is then sent and recorded as before.',
@@ -232,7 +239,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Operations: a run says Good to go or Not yet, with a button for each thing that is missing. It does not go out until the list is done, or you tick Send it out anyway.',
       'Operations: add the delivery photos of doors that have no route under Routes and photos. A run with missing photos is asked for each morning.',
       'Sales: a slot that is not signed or not paid 14 days before its run opens a To-do. The alert comes back once a day until it is done.',
-      'Sales: when a run is full or the industry is taken, the request shows the nearest free dates. Press one to move it.'
+      'Sales: when a run is full or the industry is taken, the request shows the nearest available dates. Press one to move it.'
     ] },
   { release: 'p2026-12-25-todos', date: '2026-12-25', summary: 'One To do for each person, and To dos that close by themselves.',
     items: [

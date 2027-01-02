@@ -36,16 +36,16 @@ describe('results', () => {
   it('a scan code never holds a path', () => { expect(SCAN_CODE.test('abc2345')).toBe(true); expect(SCAN_CODE.test('../staf')).toBe(false); });
 });
 
-describe('waitlist: what is free instead', () => {
+describe('waitlist: what is available instead', () => {
   const run = (id: string, date: string, open: number, taken: string[] = []) => ({ id, run_date: date, capacity: 10, open_slots: open, taken }) as SiteArea['runs'][number];
   const area = (slug: string, near: string[], runs: SiteArea['runs']) => ({ slug, name: slug, near, runs }) as unknown as SiteArea;
   const a = area('oakville', ['burlington', 'milton', 'halton'], [run('1', '2027-01-15', 0), run('2', '2027-02-15', 3, ['plumbing']), run('3', '2027-03-15', 3)]);
   const areas = [a, area('burlington', [], [run('4', '2027-01-15', 2, ['plumbing'])]), area('milton', [], [run('5', '2027-01-20', 2)])];
-  it('offers the next free run here, then near areas with room, and skips the rest', () => {
+  it('offers the next available run here, then near areas with room, and skips the rest', () => {
     const o = otherOptions({ areas }, a, a.runs[0]!, 'plumbing');
     expect(o.here?.run.id).toBe('3'); expect(o.near.map((x) => x.run.id)).toEqual(['5']);
   });
-  it('a held place is free for its holder only, and Other is never taken', () => {
+  it('a held place is available for its holder only, and Other is never taken', () => {
     const hold = { run_id: '2', industry: 'plumbing' }, r = a.runs[1]!;
     expect(isTaken(r, 'plumbing')).toBe(true); expect(isTaken(r, 'plumbing', hold)).toBe(false); expect(isTaken({ ...r, taken: ['other'] }, 'other')).toBe(false);
     expect(isFull(a.runs[0]!)).toBe(true); expect(isFull(a.runs[0]!, { run_id: '1', industry: 'plumbing' })).toBe(false); expect(isFree(r, 'dental')).toBe(true);

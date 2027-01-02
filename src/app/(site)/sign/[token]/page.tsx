@@ -4,6 +4,7 @@ import { signDay } from '@almash/kit/sign-docs'
 import { SignDocument } from '@almash/kit/sign-docs/SignForm'
 import { headers } from 'next/headers'
 import type { ReactNode } from 'react'
+import { KeepTyped } from '@/features/documents/KeepTyped'
 import { SIGN_WORDS } from '@/features/documents/words'
 import { Page } from '@/features/site/Page'
 import { meta } from '@/lib/page-meta'
@@ -23,7 +24,7 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
   if (d.status === 'expired') return <Frame title="This link has ended" lead="Reply to our email and we send you a new link." />
   return (
     <Frame tag={`Document ${d.number}`} title={d.title} lead={d.status === 'open' ? `For ${d.name}. Read it, fill in your places and sign by ${signDay(d.until, SIGN_WORDS.timeZone)}.` : `For ${d.name}.`}>
-      <SignDocument token={token} doc={d} timeZone={SIGN_WORDS.timeZone} consent={CONSENT_TEXT} />
+      <KeepTyped id={`sign:${d.number}`}><SignDocument token={token} doc={d} timeZone={SIGN_WORDS.timeZone} consent={CONSENT_TEXT} /></KeepTyped>
     </Frame>
   )
 }

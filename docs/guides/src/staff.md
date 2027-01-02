@@ -74,7 +74,7 @@ Every request from the site lands in **Slot requests and bookings**, newest firs
 
 > Tip: An advertiser who starts to pay and stops gets one link to finish after an hour. One who does not start gets it a day after the quote. A quote not paid gets one reminder before its pay-by date. After that date it goes back to Requested and the advertiser is told. Send a new quote when they are ready. An advertiser can press **Ask for a fresh quote**: the booking then says so, and your new quote answers it.
 
-> Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. When the run is full or the industry is taken, **Run and industry** shows the nearest free dates: press one to move the request there. The refusal names them too.
+> Watch out: The portal refuses a booking when the run is full or when another business in the same industry already holds that run. When the run is full or the industry is taken, **Run and industry** shows the nearest available dates: press one to move the request there. The refusal names them too.
 
 | Status | Meaning |
 | --- | --- |
@@ -128,7 +128,7 @@ A slot booked without artwork opens the To-do "Artwork missing".
 > blurb: Who gets a place when one opens.
 
 1. **Runs** shows the waitlist by run, first in line on top.
-2. A freed place is offered by itself: the first in line gets one email with a link that holds the place. When the time runs out, the next one gets it. A held place shows as taken everywhere, so you cannot sell it twice by mistake.
+2. A place that opens is offered by itself: the first in line gets one email with a link that holds the place. When the time runs out, the next one gets it. A held place shows as taken everywhere, so you cannot sell it twice by mistake.
 3. Quote a request that came from the waitlist soon. The place stays held only for the time set in Settings.
 4. Press **Remove** when a business tells you it no longer wants the place.
 
@@ -194,7 +194,7 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 > blurb: Advertisers ask; Sales, Operations and Admins answer.
 
 1. A request from an advertiser shows under **Approvals** and on the booking's **Run** tab under **Changes and campaign**, with a To-do and an alert.
-2. **Move to another run date**: press **Approve** and the slot moves (the database checks the run has room and the industry is free).
+2. **Move to another run date**: press **Approve** and the slot moves (the database checks the run has room and the industry is available).
 3. **Add an extra run**: check the price, then **Approve and send the quote**. The extra run is a new slot in the campaign with its own pay link.
 4. A cancellation: call first, a move often saves the booking. **Approve the cancellation** with the refund by tier (you can change it), and Finance gets the refund To-do.
 5. **Decline** always needs the reason; the advertiser reads it word for word.
@@ -220,6 +220,16 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 2. The quote you send is your price: type it in full. The site takes off the bundle saving, then the repeat advertiser saving or a promo code (the larger one), and adds the late-booking extra from the settings; the line shows on the quote.
 3. **Promo codes** lists every code with its uses and end date, including codes won in the discount game. Admins make and switch off codes. The tab **Holiday greetings** shows the next holidays and the gift that goes with each greeting. A code from a greeting works once for each advertiser and is never added to another saving.
 4. A discount game player becomes a lead with a To-do **Call ...**: call within the hour and help them send their first slot request.
+
+## Promo calendar (Sales and Admin) {#promo-calendar}
+
+**Promo calendar**, under Growth, shows the greetings of the next 120 days and every sale or event email, each on its day. Press **See the email** to read it as it goes out. The page says how many people get it: only those who agreed to tips and offers.
+
+1. Under **Plan a sale or an event**, pick the kind, the day, the subject and the message.
+2. A sale needs a percent off and the most it takes off. An event may have none. The page says the limit.
+3. Press **Plan it**. An Admin gets a To do.
+
+An Admin reads the words and presses **Approve these words**. Change them after that, and they wait for approval again. Without approval nothing goes out. Nothing goes out either until our own web address and our mailing address are set.
 
 ## Accounting (Finance and Admin) {#accounting}
 > blurb: The books: every payment posts by itself, you check and close the month.
@@ -368,6 +378,13 @@ In the app, the tab at the bottom is called **Match bank**.
 3. An Admin who finds the same business twice opens the one to keep, pastes the id of the other under **Merge a duplicate** and presses **Merge it into this one**. When both can sign in, the page shows both names and addresses: turn on **They are the same person** and press again. Slot requests, payments and documents move over and the other record is closed. We email each address that signs in, and both ways to sign in open the account you kept. A new request from the older address lands there too.
 4. Press **Only a person writes to them** for an advertiser who wants no automatic messages. Reminders, digests and automatic texts stop, and no agent writes to them. Sales gets a To do in place of a reminder. Receipts, quotes and proofs still go.
 5. A lead marked "Repeat of" someone already open has a **Merge** button that moves its details onto the first lead.
+
+## Phone numbers of customers {#phone-numbers}
+
+Sales and Admins read a customer's number. Finance and Operations read **Ends in** and the last four digits, unless the record is theirs: it is given to them, or it is a booked slot on a run that Operations work on.
+
+- **Call** works without the number.
+- **Show the number** shows one number. The log keeps who asked and for which record.
 
 ## Your email choices {#choices}
 > blurb: Choose which of your emails you get, and how often.

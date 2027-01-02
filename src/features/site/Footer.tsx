@@ -30,7 +30,7 @@ export async function Footer() {
           <Link href="/request" className={`${btn} mt-4`}>Request a slot<Arrow /></Link>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 xl:grid-cols-5">
-          {footerGroups(site?.settings.gift_cards_on === true).map((g) => <div key={g.title} className="min-w-0"><h2 className="font-display text-sm font-bold text-white">{g.title}</h2><ul className="mt-2">{g.links.map((l) => <li key={l.href}><Link href={l.href} prefetch={false} className={link}>{l.label}</Link></li>)}</ul></div>)}
+          {footerGroups(site?.settings.gift_cards_on === true, site?.settings.reviews_shown === true).map((g) => <div key={g.title} className="min-w-0"><h2 className="font-display text-sm font-bold text-white">{g.title}</h2><ul className="mt-2">{g.links.map((l) => <li key={l.href}><Link href={l.href} prefetch={false} className={link}>{l.label}</Link></li>)}</ul></div>)}
         </nav>
       </div>
       <div className="border-t border-white/10"><div className={`${wrap} footer-end flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4 text-sm text-white/65`}><p>© {new Date().getFullYear()} AdRunners. All rights reserved.</p><MotionToggle /></div></div>

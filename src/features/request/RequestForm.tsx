@@ -40,7 +40,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
   const area = site.areas.find((a) => a.slug === f.area)
   const run = area?.runs.find((r) => r.id === f.run)
   const qty = Math.round(Number(f.quantity)), need: Need = f.need === 'delivery' ? 'delivery' : 'both'
-  // still the run we picked: a taken industry moves it to the next free one, a run chosen by hand is theirs
+  // still the run we picked: a taken industry moves it to the next available one, a run chosen by hand is theirs
   const ours = !!picked && !f.hand && !!run
   const setIndustry = (industry: string) => setF((p) => { const next = ours ? pickRun(site.areas, card, industry) : null; return { ...p, industry, ...(next ? { area: next.area.slug, run: next.run.id } : {}) } })
   // a kind was pressed after something was typed: the pick replaces the run, the rest stays as typed
@@ -182,7 +182,7 @@ export function RequestForm({ initialArea, initialRun, initialPromo = '', initia
           {run && <DateTile iso={run.run_date} dark />}
           <div className="min-w-0"><p className="font-display text-xl font-extrabold leading-tight">{area ? area.name : 'Your slot'}</p><p className="text-sm text-white/70">{run ? runDate(run.run_date) : area ? 'Pick a run date' : 'Pick an area to see dates'}</p></div>
         </div>
-        {run && <div className="mt-4 [&_i]:bg-white/85 [&_i.bg-brand\/35]:bg-white/20"><SlotMeter open={run.open_slots} capacity={run.capacity} /><p className="mt-2 text-sm text-white/70">{run.open_slots} of {run.capacity} slots left. {industry && f.industry !== 'other' ? (taken ? `${industry} is taken on this run.` : `${industry} is free: it would be yours alone.`) : 'One business per industry.'}</p></div>}
+        {run && <div className="mt-4 [&_i]:bg-white/85 [&_i.bg-brand\/35]:bg-white/20"><SlotMeter open={run.open_slots} capacity={run.capacity} /><p className="mt-2 text-sm text-white/70">{run.open_slots} of {run.capacity} slots left. {industry && f.industry !== 'other' ? (taken ? `${industry} is taken on this run.` : `${industry} is available: it would be yours alone.`) : 'One business per industry.'}</p></div>}
         <div className="mt-4 border-t border-white/15 pt-4" aria-live="polite">
           {price ? (<>
             <div className="flex items-end justify-between gap-3"><p className="text-sm text-white/70">{need === 'delivery' ? 'Estimate, delivery only' : 'Estimate, printed and delivered'}</p><p className="font-display text-4xl font-extrabold leading-none"><span key={price.total} className="stat-value">{money(price.total)}</span></p></div>

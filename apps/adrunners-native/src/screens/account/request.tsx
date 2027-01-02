@@ -355,6 +355,7 @@ export function ReviewScreen({ params }: RouteProps) {
           : said?.kind === 'ok' ? (<><Says said={said} />{url ? <Button kind="quiet" title="Share it publicly too" onPress={() => go(url)} /> : null}</>) : (<>
             <Chips label="How did the delivery go?" value={rating ? String(rating) : ''} onChange={(x) => setRating(Number(x))} options={[1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: `${n} ${n === 1 ? 'star' : 'stars'}` }))} />
             <Field label="Anything to add? (optional)" value={body} onChangeText={setBody} multiline numberOfLines={4} maxLength={2000} />
+            <P quiet>We may show a review on our website with your area and industry, never with your name.</P>
             <Says said={said} />
             <Button title="Send my review" onPress={send} busy={busy} />
           </>)}

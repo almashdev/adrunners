@@ -4,7 +4,7 @@
 
 **What.**
 
-- **Booking a call.** `/call/<link>` shows the free times of the next two weeks. The link of a slot request works as it is (`slot_booking.public_token`); a lead gets its own (`lead.call_token`), made when it is first sent. The enquiry email, the email to somebody who wants to deliver and the request page lead to it, and staff send it from a lead, once in 12 hours.
+- **Booking a call.** `/call/<link>` shows the available times of the next two weeks. The link of a slot request works as it is (`slot_booking.public_token`); a lead gets its own (`lead.call_token`), made when it is first sent. The enquiry email, the email to somebody who wants to deliver and the request page lead to it, and staff send it from a lead, once in 12 hours.
 - **The hours.** One setting, `call_hours`: a start and an end for each day, the days off, and how long a call is. Edited on Texts and calls by Sales and Admins. It starts as Monday to Friday, 10:00 to 16:00, 15 minutes, two hours of notice. No days at all switches booking off everywhere.
 - **No double booking.** `app.call_booking` has an exclusion constraint: two booked calls never share a minute, whoever writes them. There is one shared line, so one call at a time. `app.call_book` also checks the time against the hours and asks for a real phone number. Ten changes a day for each person, twenty tries an hour for each address on the internet.
 - **Changing and cancelling.** The same page. The To do moves with the call and closes with it. Staff who cancel write a reason the person reads.

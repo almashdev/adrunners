@@ -93,6 +93,9 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_game_code` | advertiser | transactional | A visitor wins a code in the discount game on the site | yes |
 | `advertiser_game_code_reminder` | advertiser | transactional | A code won in the game ends in 3 days and is not used (daily job, once, when the player asked for reminders) | yes |
 | `advertiser_promo_last_day` | advertiser | transactional | A code won in the game ends within a day and is not used (daily job, once) | yes |
+| `advertiser_run_news_confirm` | advertiser | transactional | Somebody asks on the site or in the app to hear about new run dates; nothing else goes out before they confirm (0212, src/server/run-news.ts) | yes |
+| `advertiser_run_news` | advertiser | marketing | New run dates or new areas open that a person asked for and confirmed: one email for all of them, at most one a day, each run once (0212, tick job run_news) | yes |
+| `advertiser_promo_event` | advertiser | marketing | The day of a sale or an event that an Admin approved, once each, to advertisers who agreed to tips and offers (0213, src/server/greetings.ts, tick job greetings) | yes |
 | `account_deleted` | account | transactional | An advertiser deletes their own account | yes |
 | `staff_quote_paid` | staff | staff | An advertiser pays a quote or what was left on a booked slot | yes |
 | `staff_payment_failed` | staff | staff | A card payment for a quote does not go through | yes |

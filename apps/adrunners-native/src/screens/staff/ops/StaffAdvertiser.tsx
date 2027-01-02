@@ -4,6 +4,7 @@ import { Columns, Note, P, Row } from '../../../ui';
 import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
+import { PhoneShow } from '../PhoneShow';
 import { day, phoneShown, when } from '../words';
 import { CallFirst, type CallFirstState } from '../sales/CallFirst';
 import { PersonHistory } from '../sales/PersonHistory';
@@ -29,6 +30,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
           <Panel title="Reach them">
             <Facts rows={[['Name', a.name], ['Email', a.email], ['Phone', phoneShown(a.phone)], ['Postal code', a.postal_code], ['Account', a.blocked ? 'Closed' : a.has_account ? 'Has an account' : 'No account'], ['Since', when(a.created_at)]]} />
             {me.role === 'finance' || !a.email || a.blocked ? null : a.call_first ? <CallFirst s={a.call_first} onDone={reload} /> : <EmailForm to={a.email} id={`inbox:customer:${a.id}`} onDone={reload} />}
+            <PhoneShow phone={a.phone} kind="advertiser" id={a.id} />
           </Panel>
           <DataCheckCard issues={a.data_checks} subject="advertiser" id={a.id} canRemind={!!a.email && !a.blocked} reload={reload} />
           {me.role !== 'finance' && !a.blocked ? (

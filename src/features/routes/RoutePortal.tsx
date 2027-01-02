@@ -154,7 +154,7 @@ function Ask({ label, send, busy, onSend, onCancel }: { label: string; send: str
   const [v, setV] = useState('')
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); onSend(v) }}>
-      <label className="block font-semibold text-black">{label}<textarea value={v} onChange={(e) => setV(e.target.value)} required minLength={3} maxLength={500} rows={2} className={`${field} py-2`} /></label>
+      <label className="block font-semibold text-black">{label}<textarea value={v} onChange={(e) => setV(e.target.value)} required minLength={3} maxLength={500} rows={3} className={`${field} py-2`} /></label>
       <button type="submit" className={main} disabled={busy} title={busy ? 'One moment: this is still working.' : undefined}>{send}</button>
       <button type="button" className={quiet} onClick={onCancel}>Back</button>
     </form>

@@ -2,6 +2,8 @@
   "/c/[slug]": "CampaignScreen",
   "/call/[token]": "CallScreen",
   "/design": "DesignScreen",
+  "/run-news": "RunNewsScreen",
+  "/run-news/[key]": "RunNewsScreen",
   "/staff/results": "StaffResults",
   "/waitlist/[token]": "WaitlistScreen"
 }

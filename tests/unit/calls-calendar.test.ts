@@ -1,4 +1,4 @@
-// 0194 (almash REQ-150): the calendar file an email carries, which notices move a run day, the free times by day, and the app's copy of them.
+// 0194 (almash REQ-150): the calendar file an email carries, which notices move a run day, the available times by day, and the app's copy of them.
 import { describe, expect, it, vi } from 'vitest';
 import { buildEmail } from '@/emails/catalogue';
 import { byDay, callOutcome } from '@/features/calls/model';
@@ -57,7 +57,7 @@ it('the sender puts the file on the email', async () => {
   expect(sent).toEqual([{ to: 'a@people.example', attachments: [file] }]);
 });
 
-it('the free times stand under their Toronto day, the same on the website and in the app', () => {
+it('the available times stand under their Toronto day, the same on the website and in the app', () => {
   const slots = ['2027-01-11T20:00:00Z', '2027-01-12T02:30:00Z', '2027-01-12T15:00:00Z'];
   expect(byDay(slots)).toEqual([{ day: '2027-01-11', slots: slots.slice(0, 2) }, { day: '2027-01-12', slots: slots.slice(2) }]);
   expect(slotsByDay(slots, isoDay)).toEqual(byDay(slots));

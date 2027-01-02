@@ -1,3 +1,4 @@
+import { PhoneShow } from '../PhoneShow';
 import { isoDay } from '@almash/kit/time';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -82,6 +83,7 @@ export function RunWaitlist({ role }: { role: string }) {
         <View key={w.id} style={{ gap: space.xs, borderWidth: 1, borderColor: c.line, borderRadius: radius.inner, padding: space.m }}>
           <Line sub={`${w.area}, ${day(w.run_date)}, ${w.industry}`}>{w.business_name ?? w.name}</Line>
           <P quiet>{`${w.name}, ${w.email}${w.phone ? `, ${w.phone}` : ''}`}</P>
+          <PhoneShow phone={w.phone} kind="waitlist" id={w.id} />
           {w.booking_id ? <Button kind="quiet" title={`Open ${w.number}`} onPress={() => go(`/staff/bookings/${w.booking_id}`)} /> : <P>{w.status === 'waiting' ? 'Waiting' : w.status === 'offered' ? `Held until ${when(w.hold_until)}` : w.status === 'missed' ? 'Did not answer in time' : 'Took the place'}</P>}
           {role !== 'finance' && (w.status === 'waiting' || w.status === 'offered') ? <ActButton label="Remove" name="waitlist_remove" p={{ id: w.id }} confirm="They lose their place in line." onDone={load} /> : null}
         </View>))}

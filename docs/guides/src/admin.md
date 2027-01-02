@@ -39,7 +39,7 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 > blurb: What may be switched off, and how long things are held or kept.
 
 1. In **Settings**, the results section holds: count scans, the web addresses a QR code may not lead to, campaign pages on or off, the consent words on their form, how many days an enquiry is kept, and the days after delivery for the two results emails.
-2. The runs section holds: the waitlist on or off, the hours a freed place is held, and the hours it stays held after that business sends its request.
+2. The runs section holds: the waitlist on or off, the hours a place that opens is held, and the hours it stays held after that business sends its request.
 3. Add a site to the blocked list and every QR code that leads there stops at once.
 
 ## Areas and households {#areas}
@@ -140,6 +140,18 @@ Greetings are on. On the day of a holiday, each advertiser who agreed to tips an
 - The code works once for each advertiser. It is never added to the bundle or repeat advertiser saving: the larger one counts.
 - Nobody gets one who unsubscribed, turned off **Offers and rewards**, owes us, disputes a payment or has an open incident.
 - Nothing goes out until our own web address and mailing address are set. Greetings use at most half of the day's email limit in Settings, so a larger list needs a higher limit.
+
+## Emails about new run dates {#run-news}
+
+People can ask for an email when a new date or a new area opens. They confirm it from an email, get at most one a day, and stop it with one press. This is off.
+
+1. Set our own web address and our mailing address first. Without them the form stays closed.
+2. Open **Settings** and switch on **People can ask for an email about new run dates and new areas**.
+3. **Promo calendar** shows how many people asked.
+
+## Reviews on the website {#public-reviews}
+
+A review you published under **Reviews** shows on the website and in the app, with the area and the industry and without a name. The average counts every review we got, the low ones too. While none is published there is no page, no link and no rating.
 
 ## Publish updated terms {#terms}
 > blurb: One click for every advertiser, distributor or staff member, logged.
