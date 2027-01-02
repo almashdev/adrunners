@@ -70,6 +70,16 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_etransfer_not_found` | advertiser | transactional | Finance did not find an e-Transfer, or says it did not work, with the reason and what is still owed (0108, 0184, `app.etransfer_act`; urgent: also a text) | yes |
 | `advertiser_payment_corrected` | advertiser | transactional | Finance puts right a payment recorded by hand or from a bank email: taken back, another amount, or moved (0184, `app.payment_fix`) | yes (db/migrations/0184_etransfer_match.sql) |
 | `advertiser_tip_received` | advertiser | transactional | An advertiser leaves a tip after delivery (0098, `app.tip_sync`): a thank-you that is also the receipt | yes |
+| `payer_invoice` | payer | transactional | Finance sends an invoice (0204) | yes |
+| `payer_invoice_reminder` | payer | transactional | Finance sends a reminder about an open invoice (0204) | yes |
+| `payer_invoice_void` | payer | transactional | Finance voids an invoice that was sent (0204) | yes |
+| `payer_payment_received` | payer | transactional | Money comes in for an invoice, or a part of the money for a gift card (0204) | yes |
+| `payer_refund` | payer | transactional | Money goes back on an invoice or a gift card (0204) | yes |
+| `payer_payment_corrected` | payer | transactional | A payment that was recorded by mistake is taken back from an invoice or a gift card (0204) | yes |
+| `payer_etransfer_not_found` | payer | transactional | Finance looked for an e-Transfer for an invoice or a gift card and it is not there (0204) | yes |
+| `gift_bought` | payer | transactional | The money for a gift card is in (0204) | yes |
+| `gift_delivered` | gift | transactional | A paid gift card goes to the person it is for, at once or on the chosen day (0204) | yes |
+| `gift_used` | gift | transactional | A gift card pays for a slot, or for a part of one (0204) | yes |
 | `advertiser_payment_received` | advertiser | transactional | Finance records part of a payment made another way (e-Transfer, cheque, cash), or a payment on a booked slot whose price changed | yes |
 | `advertiser_balance_overdue` | advertiser | transactional | A quote with part paid, or a booked slot with a balance after a change, passes its pay-by date (daily job, once a week; urgent: also a text) | yes |
 | `advertiser_price_changed` | advertiser | transactional | Staff change the price of a booked slot: once for each change, with what is left to pay or what comes back (REQ-112) | yes |

@@ -2,6 +2,15 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-invoices-gift-cards', date: '2027-01-02', summary: 'Bill anyone with an invoice, and gift cards are ready to be turned on.',
+    items: [
+      'Finance and Admins: open Invoices to bill any person or company, a partner too. Write the lines, and they get an email with a page to pay it.',
+      'Finance and Admins: an invoice can be paid in parts, by card, e-Transfer, cheque or cash. A sent invoice stays as it is: copy it or void it.',
+      'Finance and Admins: Reconciliation now says Still owed to us, with the slots and the invoices together.',
+      'Finance and Admins: Gift cards lists each card that was sold, what is left on it and what we owe on all of them.',
+      'Admins: gift cards are off. Turn them on under Settings, Payments, when you want to sell them.'
+     ] },
+    ] },
   { release: 'p2027-01-02-booked-calls', date: '2027-01-02', summary: 'People pick when you call them, and it lands in your calendar.',
     items: [
       'Sales and Admins: booked calls stand at the top of Texts and calls, with an alert, a To do and a calendar entry. Press Email the link to book a call on a lead to send yours.',
@@ -9,7 +18,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sales and Admins: set the days and times under Hours when people can book. It starts as Monday to Friday, 10:00 to 16:00.',
       'Operations: a route you offer puts its days in the calendar of the distributor. A change moves them, and a route that is cancelled or given back leaves it.'
      ] },
-    ] },
+     ] },
   { release: 'p2027-01-02-inbox-app', date: '2027-01-02', summary: 'The inbox is in the phone app, and a conversation stays in one piece.',
     items: [
       'Everybody: open Inbox in the phone app. Sales has it at the foot, the others under More. Read, answer, take and link there as on the website.',

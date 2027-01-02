@@ -59,6 +59,16 @@
   "advertiser_etransfer_not_found": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_payment_corrected": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_tip_received": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
+  "payer_invoice": {"roles": ["payer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "payer_invoice_reminder": {"roles": ["payer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "payer_invoice_void": {"roles": ["payer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "payer_payment_received": {"roles": ["payer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "payer_refund": {"roles": ["payer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "payer_payment_corrected": {"roles": ["payer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "payer_etransfer_not_found": {"roles": ["payer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "gift_bought": {"roles": ["payer"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "gift_delivered": {"roles": ["gift"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "gift_used": {"roles": ["gift"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "advertiser_payment_received": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_balance_overdue": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
   "advertiser_price_changed": {"roles": ["advertiser"], "channels": ["email", "push"], "surfaces": ["alert"], "opens": "/account"},
@@ -162,6 +172,8 @@
   "text_failed": {"roles": ["admin", "sales"], "channels": ["push", "inbox"], "surfaces": ["alert"], "opens": "/staff/phone", "extra": "alert rule (app.alert_rule)"},
   "text_in": {"roles": ["admin", "sales"], "channels": ["push", "inbox"], "surfaces": ["alert"], "opens": "/staff/phone", "extra": "alert rule (app.alert_rule)"},
   "texts_failing": {"roles": ["admin"], "channels": ["push", "inbox"], "surfaces": ["alert"], "opens": "/staff/phone", "extra": "alert rule (app.alert_rule)"},
+  "invoice_paid": {"roles": ["admin", "finance"], "channels": ["push", "inbox"], "surfaces": ["alert"], "opens": "/staff/invoices/:id", "extra": "alert rule (app.alert_rule)"},
+  "gift_card_sold": {"roles": ["admin", "finance"], "channels": ["push", "inbox"], "surfaces": ["alert"], "opens": "/staff/gift-cards", "extra": "alert rule (app.alert_rule)"},
   "tip_received": {"roles": ["admin", "sales", "finance"], "channels": ["push", "inbox"], "surfaces": ["alert"], "opens": "/staff/bookings/:id", "extra": "alert rule (app.alert_rule)"}
  }
 }

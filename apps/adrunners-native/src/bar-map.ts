@@ -8,7 +8,7 @@ export const BAR_MAP: BarMap = {
   '/staff/*': { main: ['alerts'], more: ['todos', 'start', 'help'] },
   '/account/*': { main: ['start'], more: ['help'] },
   '/my-request/*': { main: ['account'], more: ['start', 'help'] },
-  '/investor/*': PRIVATE, '/my-partner/*': PRIVATE, '/my-routes/*': PRIVATE, '/my-statement/*': PRIVATE, '/print-job/*': PRIVATE, '/pay/*': PRIVATE, '/auth/*': PRIVATE,
+  '/investor/*': PRIVATE, '/my-partner/*': PRIVATE, '/my-routes/*': PRIVATE, '/my-statement/*': PRIVATE, '/print-job/*': PRIVATE, '/pay/*': PRIVATE, '/invoice/*': PRIVATE, '/auth/*': PRIVATE,
   '/sign-in': PRIVATE, '/sign-up': PRIVATE, '/reset-password': PRIVATE, '/unsubscribe': PRIVATE, '/notifications/*': PRIVATE, '/waitlist/*': PRIVATE, '/call/*': PRIVATE, '/review/*': PRIVATE
 };
 /** Where the buttons that open a page go, for this person. A page never offers itself. */

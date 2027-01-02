@@ -19,6 +19,7 @@ import { requireAccount } from '@/server/account'
 import { forgetCard, signOut, signOutEverywhere } from '@/server/actions/account'
 import { DeleteAccount } from '@/features/account/DeleteAccount'
 import { siteData } from '@/server/site'
+import { AccountSides } from '@/features/account/Sides'
 import { AccountMore, AccountTop } from '@/features/choices/AccountSections'
 
 export const dynamic = 'force-dynamic'
@@ -64,6 +65,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <p className="mt-3 flex flex-wrap gap-x-4 text-sm"><Link href={`/my-request/${b.token}`} className="text-brand-dark underline underline-offset-2" data-guide="advertiser-request-open">Open request {b.number}</Link>{['printed', 'delivered'].includes(b.status) ? <Link href={`/my-request/${b.token}#delivery`} className="text-brand-dark underline underline-offset-2">Delivery proof</Link> : null}{b.quote_cents ? <a href={`/api/receipt?n=${b.number}`} className="text-brand-dark underline underline-offset-2">{b.paid_at ? 'Receipt (PDF)' : 'Invoice (PDF)'}</a> : null}</p>
             </li>)})}
         </ul>)}
+      <AccountSides invoices={account.invoices} gifts={account.gift_cards} />
       <div className="mt-4 lg:columns-2 lg:gap-8 [&>*]:break-inside-avoid [&>div]:max-w-none [&>h2]:!mt-0 [&>h2]:break-after-avoid [&>h2]:pt-8 [&>ul]:max-w-none">
       <h2 id="updates" className={`${h2} mt-12 scroll-mt-24`}>Updates</h2>
       {account.notices.length === 0 ? <p className={`${card} mt-4 max-w-2xl text-sm text-mid`}>No updates yet. Every email we send you is listed here.</p> : (

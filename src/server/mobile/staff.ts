@@ -83,11 +83,11 @@ export const staffModule: MobileModule = async (ctx) => {
       const b = readDoorBody(await readJson(ctx.req, 120_000), 100_000);
       if (!b) return ctx.fail('That could not be read.', 'bad_request', 400);
       // every string but a bank paste is cut as the site's forms cut it
-      const p = b.name === 'bank_lines_add' ? b.p : Object.fromEntries(Object.entries(b.p).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 4000) : v]));
+      const p = b.name === 'bank_lines_add' ? b.p : Object.fromEntries(Object.entries(b.p).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, k === 'lines' ? 12_000 : 4000) : v]));
       let r: ActState;
       // setting_set: the site's form sends the setting's type as _kind; the app sends it as kind
       if (Object.hasOwn(ACTIONS, b.name)) r = await runAct(ds, b.name, fields(p, b.name === 'setting_set' ? { _kind: String(p.kind ?? 'string') } : {}));
-      else if (b.name === 'refund_ask' || b.name === 'refund_decide' || b.name === 'refund_retry') r = await runRefund(ds, fields(p, { _action: b.name }));
+      else if (b.name === 'refund_ask' || b.name === 'refund_decide' || b.name === 'refund_retry' || b.name === 'side_refund_ask') r = await runRefund(ds, fields(p, { _action: b.name }));
       else if (b.name === 'sign_doc_act') {
         const a = await signDocs.act(ds, String(p.id ?? ''), p);
         r = a.ok ? { ok: !a.lost?.length, message: a.lost?.length ? `The email did not go out to ${a.lost.join(', ')}. Check the address or call them.` : p.what === 'withdraw' ? 'Withdrawn.' : 'Sent.' } : { ok: false, message: a.message };

@@ -36,5 +36,8 @@
   "/staff/supplier-prices": "StaffSupplierPrices",
   "/staff/terms": "StaffTerms",
   "/staff/tips": "StaffTips",
-  "/staff/todos": "StaffTodos"
+  "/staff/todos": "StaffTodos",
+  "/staff/invoices": "StaffInvoices",
+  "/staff/invoices/[id]": "StaffInvoice",
+  "/staff/gift-cards": "StaffGiftCards"
 }

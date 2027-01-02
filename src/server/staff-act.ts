@@ -119,13 +119,19 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   // the bank's e-Transfer emails, and a payment put right (0184)
   bank_receipt_settle: { call: 'staff_do', fields: ['id', 'do', 'item', 'note', 'payment', 'anyway'] },
   bank_receipt_switch: { call: 'staff_do', fields: ['on'] },
-  payment_fix: { call: 'staff_do', fields: ['payment_id', 'do', 'amount', 'to', 'reason'] }
+  payment_fix: { call: 'staff_do', fields: ['payment_id', 'do', 'amount', 'to', 'reason'] },
+  // invoices to anyone and gift cards (0204); `ref` is INV-1001 or GIFT-1001
+  invoice_save: { call: 'staff_do', fields: ['id', 'bill_to', 'contact_name', 'email', 'address', 'note', 'due_on', 'lines', 'send'] },
+  invoice_act: { call: 'staff_do', fields: ['id', 'what', 'reason'] },
+  gift_act: { call: 'staff_do', fields: ['id', 'what', 'to_email', 'reason'] },
+  side_payment: { call: 'staff_do', fields: ['ref', 'amount', 'method', 'note', 'anyway'] },
+  side_take_back: { call: 'staff_do', fields: ['payment_id', 'reason'] }
 };
 
 /** Money approved, sent or recorded (almash REQ-097): each of these needs the second sign-in step from the last 15 minutes.
  *  Who may do them is the database's rule (app.door); this only asks the person at the keyboard to prove it is still them. */
 export const MONEY_ACTIONS: ReadonlySet<string> = new Set(['refund_ask', 'refund_decide', 'refund_retry', 'refund_sent', 'payment_manual', 'etransfer_act', 'bank_receipt_settle', 'bank_receipt_switch', 'payment_fix', 'held_payment_book', 'tip_manual', 'tip_no_distributor', 'tip_staff_paid',
-  'distributor_rate_keep', 'distributor_payout_approve', 'distributor_payout_paid', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid']);
+  'distributor_rate_keep', 'distributor_payout_approve', 'distributor_payout_paid', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid', 'side_payment', 'side_take_back']);
 /** Saving a distributor or a partner is a money action only when it changes where or how much they are paid. */
 const PAYEES: Record<string, { read: string; key: string }> = { distributor_save: { read: 'distributor', key: 'distributor' }, referral_partner_save: { read: 'referral_partner', key: 'partner' } };
 async function payChanges(staff: DoorStaff, name: string, p: Record<string, unknown>): Promise<boolean> {
@@ -159,7 +165,7 @@ export async function runAct(staff: ActStaff, name: string, form: Fields): Promi
   const spec = Object.hasOwn(ACTIONS, name) ? ACTIONS[name] : undefined;
   if (!spec) return { ok: false, message: 'That action is not available.' };
   const p: Record<string, unknown> = {};
-  for (const f of spec.fields) if (form.has(f)) p[f] = AMOUNTS.test(f) ? amountText(String(form.get(f) ?? '').slice(0, 40)) : String(form.get(f) ?? '').slice(0, 4000);
+  for (const f of spec.fields) if (form.has(f)) p[f] = AMOUNTS.test(f) ? amountText(String(form.get(f) ?? '').slice(0, 40)) : String(form.get(f) ?? '').slice(0, f === 'lines' ? 12_000 : 4000);
   // "Tell the customer by email" without its tick: a form sends nothing for an empty box
   if (form.has('tell_shown') && !form.has('tell')) p.tell = 'false';
   const stop = moneyStop(staff.money);
@@ -213,21 +219,21 @@ export const noAnswer = (e: unknown): boolean => {
   const x = e as { name?: string; status?: number } | null, s = x?.status;
   return typeof s === 'number' ? s >= 500 || s === 408 || s === 409 || s === 429 : ['TypeError', 'AbortError', 'TimeoutError'].includes(x?.name ?? '');
 };
-interface Ready { ready: boolean; declined?: boolean; by_hand?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
+interface Ready { ready: boolean; declined?: boolean; by_hand?: boolean; /** back on the gift card it was paid with (0204) */ to_card?: boolean; ask_id?: string; intent_id?: string | null; charge_id?: string | null; amount_cents?: number; number?: string; key?: string }
 
 /** Refunds: Finance or an Admin asks (within the Finance limit it goes at once); above the limit an Admin who did not
  *  ask approves. The database decides who may and how much; then the processor is asked and its answer recorded. */
 export async function runRefund(staff: ActStaff, form: Fields): Promise<ActState> {
   const stop = moneyStop(staff.money);
   if (stop) return stop;
-  const act = String(form.get('_action') ?? ''), decide = act === 'refund_decide', again = act === 'refund_retry';
+  const act = String(form.get('_action') ?? ''), decide = act === 'refund_decide', again = act === 'refund_retry', side = act === 'side_refund_ask';
   const p = again ? { id: String(form.get('id') ?? '') } : decide ? { id: String(form.get('id') ?? ''), approve: form.get('approve') === 'true', amount_cents: String(form.get('amount_cents') ?? '').slice(0, 12) }
-    : { id: String(form.get('id') ?? ''), amount: amountText(String(form.get('amount') ?? '').slice(0, 20)), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
+    : { ...(side ? { ref: String(form.get('ref') ?? '').slice(0, 40) } : { id: String(form.get('id') ?? '') }), amount: amountText(String(form.get('amount') ?? '').slice(0, 20)), reason: String(form.get('reason') ?? '').slice(0, 500), payment_id: String(form.get('payment_id') ?? '').slice(0, 36), tip_id: String(form.get('tip_id') ?? '').slice(0, 36) };
   let r: Ready;
-  try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : again ? 'refund_retry' : 'refund_ask', p); }
+  try { r = await door<Ready>(staff, decide ? 'admin_do' : 'staff_do', decide ? 'refund_decide' : again ? 'refund_retry' : side ? 'side_refund_ask' : 'refund_ask', p); }
   catch (e) { return { ok: false, message: e instanceof Refusal ? e.message : 'That did not save. Try again in a moment.' }; }
   revalidatePath('/staff', 'layout');
-  if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : r.by_hand ? 'This was paid by hand, so an Admin sends the money back and records it here. The To do is made.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
+  if (!r.ready) return { ok: true, message: r.declined ? 'Refund declined.' : r.to_card ? 'The money is back on the gift card.' : r.by_hand ? 'This was paid by hand, so an Admin sends the money back and records it here. The To do is made.' : side ? 'The refund waits for an Admin under Approvals.' : 'Above the Finance limit: the refund waits for an Admin approval.' };
   const refused = async (why: string): Promise<ActState> => {
     await rpc('refund_result', { p: { id: r.ask_id, ok: false, error: why } }).catch(() => undefined);
     return { ok: false, message: 'The payment provider refused the refund. Nothing was refunded.' };
@@ -252,7 +258,7 @@ export async function runRefund(staff: ActStaff, form: Fields): Promise<ActState
   try { await rpc('refund_event', { p: { refund_id: out.id, status: out.status, amount: out.amountCents, intent_id: r.intent_id ?? null, charge_id: r.charge_id ?? null, ask_id: r.ask_id ?? null } }); }
   catch { return { ok: true, message: 'Refund sent. This page shows it in a few minutes.' }; }
   revalidatePath('/staff', 'layout');
-  return { ok: true, message: out.status === 'succeeded' ? 'Refund sent. The advertiser is emailed.' : 'Refund sent. It waits for the bank, and this page updates when it goes through.' };
+  return { ok: true, message: out.status === 'succeeded' ? 'Refund sent. They are emailed.' : 'Refund sent. It waits for the bank, and this page updates when it goes through.' };
 }
 
 /** Paste bank statement lines (0057): read here, matched by the database. A row that cannot be read stops the paste. */

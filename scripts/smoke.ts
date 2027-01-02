@@ -50,7 +50,7 @@ try {
   ok('area page shows open runs from the database', /slots open/.test(await (await get('/areas/oakville')).text()));
   for (const p of ['/nope', '/areas/atlantis', '/blog/..%2F..%2Fstaff', '/blog/no-such-post', '/distribution/menu-drops/oakville', '/distribution/door-hangers/atlantis', '/my-request/abc',
     // well-formed links that match nothing: a real 404, never a streamed 200 (docs/almash-port/design-rules-reels.md, HTTP status)
-    '/my-request/' + 'a'.repeat(64), '/pay/' + 'b'.repeat(40)]) ok(`${p} answers 404`, (await get(p)).status === 404, String((await get(p)).status));
+    '/my-request/' + 'a'.repeat(64), '/pay/' + 'b'.repeat(40), '/invoice/' + 'a'.repeat(64), '/gift-cards/' + 'a'.repeat(64), '/gift-cards']) ok(`${p} answers 404`, (await get(p)).status === 404, String((await get(p)).status));
 
   // ---- R2 part 2: bundles from the settings, the game and documents behind their checks
   const bund = await (await get('/bundles')).text();

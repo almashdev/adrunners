@@ -30,6 +30,8 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 12. **Addresses on another domain** shows at the top only when a saved address (website, support, sender, staff alert, e-Transfer) names a domain this site does not run on. Press the button beside each one to change it, once the new email address works. **Website address** is the one that brings back links, QR codes and the content calendar after a move: change it first.
 13. Tips: on or off, the percentages offered, the salesperson's share (the distributors get the rest), and the smallest and largest tip.
 
+14. Gift cards: on sale or not, and the smallest and largest card. They start off. On, the page **Gift cards** shows on the website and in the app. Off again, nobody can buy one, and a card that was sold still works. Ask your accountant before you turn them on: each card is money we owe until it is used.
+
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
 
 ## Results and waitlist settings {#results-settings}
@@ -173,6 +175,7 @@ Greetings are on. On the day of a holiday, each advertiser who agreed to tips an
 | A staff member still sees AdRunners after leaving | Press **Switch off** under **Staff**; their session ends at once |
 | An estimate looks wrong | Check the **Rate card** and the audit log for a recent change |
 | A refund waits under **Approvals** | Approve it if you did not ask for it; the person who asked, or who changed the price, cannot |
+| A refund of a gift card or an invoice waits under **Approvals** | Open it and check the payment. Approve or decline it; a card waits on hold until you do |
 | An advertiser cannot delete their account | They have a paid run not delivered yet; deliver it or approve a cancellation |
 | Signed copies are not in Documents | File storage is not set on the server; the copies wait and are made once it is |
 | "Card payments are not switched on yet" on the pay page | The Airwallex keys are not on the server yet (owner steps) |
