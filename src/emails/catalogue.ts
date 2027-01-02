@@ -443,7 +443,7 @@ export const CATALOGUE = {
     trigger: 'A place opens on a run and this business is next on the waitlist (one email per place held)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', area: 'Oakville', run_date: 'December 15, 2026', industry: 'Plumbing', expires: 'December 1 at 4:00 p.m.', url: 'https://adrunners.ca/waitlist/sample' },
     build: (v) => ({ subject: `A place opened in ${req(v, 'area')}`, preheader: `We hold it for you until ${req(v, 'expires')}.`, heading: 'A place opened for you',
-      blocks: [{ p: `Hi ${first(v)}, you asked us to tell you when a place opens. One is free now and we hold it for you.` }, rows([['Area', v.area], ['Run date', v.run_date], ['Industry', v.industry], ['Held until', v.expires]]),
+      blocks: [{ p: `Hi ${first(v)}, you asked us to tell you when a place opens. One is available now and we hold it for you.` }, rows([['Area', v.area], ['Run date', v.run_date], ['Industry', v.industry], ['Held until', v.expires]]),
         { button: { label: 'Take this place', url: req(v, 'url') } }, { note: 'After that time it goes to the next business in line. If you do not need it any more, the same page lets you give it back.' }] })
   },
   advertiser_payment_received: {
@@ -559,6 +559,32 @@ export const CATALOGUE = {
         ...(v.code ? [{ p: 'Here is a small gift for your next slot:' }, rows([['Your code', v.code], ['You save', v.saves], ['Use it by', v.until]])] : []),
         // a day of remembrance has the words only: no link to buy
         ...(v.url ? [{ button: { label: v.code ? 'Use my code' : 'Book a slot', url: v.url } }] : []),
+        ...(v.code ? [{ note: 'The code works once, on the slot price before HST. It is not added to another saving: the larger one counts.' }] : [])] })
+  },
+  advertiser_run_news_confirm: {
+    why: 'You get this once, because this address was typed on our page about new run dates.',
+    trigger: 'Somebody asks on the site or in the app to hear about new run dates; nothing else goes out before they press the button behind it', to: 'advertiser', category: 'transactional',
+    sample: { areas: 'Oakville, Milton and new areas', url: 'https://adrunners.ca/run-news/sample' },
+    build: (v) => ({ subject: 'Confirm: new run dates by email', preheader: 'One tap, and we tell you about new dates.', heading: 'Is this right?',
+      blocks: [{ p: `You asked us to email you when something new opens: ${req(v, 'areas')}.` }, { button: { label: 'Check and confirm', url: req(v, 'url') } },
+        { note: 'Did not ask for this? Do nothing. We send no more emails about it.' }] })
+  },
+  advertiser_run_news: {
+    why: 'You get this because you asked us to email you about new run dates and confirmed it.',
+    trigger: 'New run dates or new areas open that a person asked for and confirmed: one email for all of them, at most one a day, each run once', to: 'advertiser', category: 'marketing',
+    sample: { title: 'New run dates in Oakville and Milton', runs: 'Oakville: January 25, 2027, 20 places open\nMilton: January 27, 2027, 19 places open', areas: 'Burlington', url: 'https://adrunners.ca/request?area=oakville', manage: 'https://adrunners.ca/run-news/sample' },
+    build: (v) => ({ subject: req(v, 'title'), preheader: 'One business per industry on each run. First in line gets the place.', heading: req(v, 'title'),
+      blocks: [{ p: v.runs ? 'New dates are open. Each run takes one business per industry.' : 'We deliver in more places now.' },
+        ...(v.runs ? v.runs.split('\n').map((p) => ({ p })) : []), ...(v.areas ? [{ p: `New on our map: ${v.areas}.` }] : []),
+        { button: { label: v.runs ? 'Request a slot' : 'See open dates', url: req(v, 'url') } }, { note: `Other areas, or none of these emails any more: ${req(v, 'manage')}` }] })
+  },
+  advertiser_promo_event: {
+    why: WHY_OFFERS,
+    trigger: 'The day of a sale or an event that Sales or an Admin planned and an Admin approved, once each, to advertisers who agreed to tips and offers', to: 'advertiser', category: 'marketing',
+    sample: { hello: 'Hi Sam,', subject: 'Spring runs are open', message: 'Spring is the busy season at the door. Book your area while your industry is open.', code: 'SPRINGSALE270401', saves: '10% off, up to $100', until: 'Thu, Apr 15, 2027', url: 'https://adrunners.ca/request?promo=SPRINGSALE270401' },
+    build: (v) => ({ subject: req(v, 'subject'), preheader: v.code ? `${req(v, 'saves')} your next slot.` : req(v, 'message').slice(0, 120), heading: req(v, 'subject'),
+      blocks: [{ p: req(v, 'hello') }, ...req(v, 'message').split(/\n+/).map((p) => ({ p })),
+        ...(v.code ? [rows([['Your code', v.code], ['You save', v.saves], ['Use it by', v.until]])] : []), { button: { label: v.code ? 'Use my code' : 'Book a slot', url: req(v, 'url') } },
         ...(v.code ? [{ note: 'The code works once, on the slot price before HST. It is not added to another saving: the larger one counts.' }] : [])] })
   },
   account_deleted: {

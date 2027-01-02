@@ -1,3 +1,4 @@
+import { PhoneNumber } from '@/features/staff/PhoneNumber'
 import Link from 'next/link'
 import { e164 } from '@almash/kit/comms'
 import { Act } from '@/features/staff/Act'
@@ -55,7 +56,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
           {detail && (
             <>
               <Panel title={detail.person.name ?? detail.phone}>
-                <p className="text-sm text-mid">{detail.person.business_name ? `${detail.person.business_name}, ` : ''}{detail.phone}{detail.opted_out ? '. Opted out of marketing texts (STOP).' : ''}</p>
+                <p className="text-sm text-mid">{detail.person.business_name ? `${detail.person.business_name}, ` : ''}<PhoneNumber phone={detail.phone} kind="thread" id={detail.id} />{detail.opted_out ? '. Opted out of marketing texts (STOP).' : ''}</p>
                 {detail.person.items.length > 0 && <ul className="mt-2 space-y-1 text-sm">{detail.person.items.map((i) => <li key={i.id}><Link href={i.url} className="font-medium text-brand-dark underline underline-offset-2">{i.label}</Link> <Badge status={i.status} /></li>)}</ul>}
                 {!detail.person.known && <p className="mt-2 text-sm text-mid">No AdRunners record has this number yet.</p>}
               </Panel>

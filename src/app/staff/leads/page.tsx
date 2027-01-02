@@ -1,3 +1,5 @@
+import { PhoneNumber } from '@/features/staff/PhoneNumber'
+import { phoneHidden } from '@/features/staff/phone-hidden'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Flame } from 'lucide-react'
@@ -56,7 +58,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {l.booking_id && <Link className={sbtn} href={`/staff/bookings/${l.booking_id}`} data-guide="lead-request">Open the request</Link>}
         {l.phone && l.owner_id && !l.no_call && !first(l) && <CallButton kind="lead" id={l.id} className={sbtn2} />}
-        {l.phone && line && staff.role !== 'finance' && <Link className={sbtn2} href={`/staff/phone?to=${encodeURIComponent(l.phone)}`}>Text</Link>}
+        {l.phone && !phoneHidden(l.phone) && line && staff.role !== 'finance' && <Link className={sbtn2} href={`/staff/phone?to=${encodeURIComponent(l.phone)}`}>Text</Link>}
         {l.email && !mayMail && <a className={sbtn2} href={`mailto:${l.email}`}>Email</a>}
         {l.email && ['new', 'contacted'].includes(l.status) && (staff.role === 'admin' || staff.role === (l.wants === 'deliver' ? 'ops' : 'sales')) && <Act action="call_link_send" hidden={{ id: l.id }} label="Email the link to book a call" quiet />}
         {!l.owner && staff.role !== 'finance' && !first(l) && <Act action="lead_take" guide="lead-take" hidden={{ id: l.id }} label="Take it" quiet />}
@@ -68,7 +70,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           <select id={`area-${l.id}`} name="area" required defaultValue="" className={sinput}><option value="" disabled>Pick an area</option>{l.areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
           <p className="text-mid">This makes a slot request from the lead. Open it to pick the run and send the quote. Nothing is sent to them yet.</p></Act></details>}
       <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Details and status</summary>
-        <dl className="grid gap-2 text-sm sm:grid-cols-2">{([['Email', l.email], ['Phone', l.phone], ['Owner', l.owner ?? 'Nobody yet'], ['Came from', l.source_label ?? l.path]] as Array<[string, string | null | undefined]>).filter((f) => f[1]).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold text-mid">{k}</dt><dd className="break-words text-black">{v}</dd></div>)}</dl>
+        <dl className="grid gap-2 text-sm sm:grid-cols-2">{([['Email', l.email], ['Phone', l.phone], ['Owner', l.owner ?? 'Nobody yet'], ['Came from', l.source_label ?? l.path]] as Array<[string, string | null | undefined]>).filter((f) => f[1]).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold text-mid">{k}</dt><dd className="break-words text-black">{k === 'Phone' ? <PhoneNumber phone={v!} kind="lead" id={l.id} /> : v}</dd></div>)}</dl>
         {l.message && l.message.length > 180 && <p className="mt-2 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
         {l.repeat_of && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-900">Repeat of {l.repeat_of_name ?? 'an open lead'}{staff.role !== 'finance' && <Act action="lead_merge" hidden={{ id: l.id }} label="Merge" quiet />}</div>}
         {l.phone && !first(l) && mayMail && ['new', 'contacted'].includes(l.status) && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">{l.no_call && <span className="font-semibold text-black">They asked us not to call.</span>}<NoCall id={l.id} on={!l.no_call} /></div>}

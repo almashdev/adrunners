@@ -3,7 +3,7 @@ import { seo, SITE_DESCRIPTION } from '@/lib/seo'
 import { phoneDigits, setting, type SiteData } from '@/lib/site-types'
 
 // Structured data for every public page: the business, the website, and the breadcrumb trail on inner pages.
-// No ratings: there are no published reviews yet.
+// Ratings are only on /reviews, and only from real published reviews (0204).
 export function SiteJsonLd({ site }: { site: SiteData }) {
   const business: Node = {
     '@type': 'LocalBusiness', '@id': `${seo.origin}/#business`, name: 'AdRunners', description: SITE_DESCRIPTION, url: seo.origin,

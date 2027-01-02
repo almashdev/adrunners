@@ -1,3 +1,4 @@
+import { VoiceEnhancer } from '@almash/kit/dictation/enhancer'
 import { RowAsked } from '@almash/kit/list/tools'
 import '@almash/kit/list/list.css'
 import { notFound } from 'next/navigation'
@@ -33,6 +34,7 @@ export default async function MyRoutesPage({ params }: { params: Promise<{ token
         <RoutePortal token={token} first={d} />
         {publicKey && <BrowserAlerts as="distributor" link={token} publicKey={publicKey} />}
       </div>
+      <VoiceEnhancer buttonClass="min-h-[44px] rounded-lg border border-border bg-white px-3 text-sm font-semibold text-black" />
     </main>
   )
 }

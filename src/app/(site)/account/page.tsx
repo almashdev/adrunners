@@ -1,6 +1,7 @@
 import { AccountResults } from '@/features/results/AccountResults'
 import Link from 'next/link'
 import { AdvertiserGuide } from '@/features/guide-me/Help'
+import { AccountSearch } from '@/features/account/AccountSearch'
 import { ArtworkUpload } from '@/features/account/ArtworkUpload'
 import { SignOutForm } from '@/features/uploads/SignOutForm'
 import { fileSize } from '@/lib/file-size'
@@ -35,6 +36,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <Page tag="Your account" title={account.name ? `Hello, ${account.name.split(' ')[0]}` : 'Your account'} trail={[['Home', '/'], ['Your account']]} path="/account">
       <div className="portal">
       <StillToPay owed={account.owed} site={site} />
+      <AccountSearch />
       <AccountTop />
       <p className="mb-4"><AdvertiserGuide /></p>
       {q.saved === 'password' && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">Your new password is saved.</p>}

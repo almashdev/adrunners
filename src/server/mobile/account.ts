@@ -3,6 +3,7 @@ import { kindLine } from '@almash/kit/by-category';
 import { KINDS_WORDS, requestKinds } from '@/features/request/pick';
 import { rewardLines } from '@/features/site/pages-copy';
 import 'server-only';
+import { searchAccount } from '../account-search';
 import { createHash, randomBytes } from 'node:crypto';
 import { customerSignInNotice } from '@almash/kit/customer-login';
 import { toBlocks } from '@almash/kit/esign';
@@ -200,6 +201,10 @@ export const accountModule: MobileModule = async (ctx) => {
     case 'POST /account/extras': {
       try { await rpc('account_extras', { p_auth: authId!, p: readExtras(await readJson(req)) }); return ctx.ok({ message: 'Saved.' }); }
       catch (e) { return ctx.fail(said(e, 'That did not save. Try again in a moment.'), 'refused', 422); }
+    }
+    case 'GET /account/search': {
+      try { return ctx.ok({ groups: await searchAccount(authId!, ctx.url.searchParams.get('q') ?? '') }); }
+      catch { return ctx.fail('Your records did not load. Try again in a moment.', 'refused', 500); }
     }
     case 'GET /account/export': {
       const data = await rpc('advertiser_export', { p_auth: authId! }).catch(() => null);

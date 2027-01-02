@@ -1,3 +1,4 @@
+import { PhoneNumber } from '@/features/staff/PhoneNumber'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
@@ -30,7 +31,7 @@ export default async function ViewAs({ params }: { params: Promise<{ id: string 
   return (
     <>
       <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900" data-testid="view-as-banner">You are viewing this account as the advertiser sees it. Their own page cannot be changed from here, and this view is logged. <Link href="/staff/advertisers" className="underline">Back to advertisers</Link></p>
-      <Title sub={`${a.name ?? ''}${a.email ? `, ${a.email}` : ''}${a.phone ? `, ${a.phone}` : ''}${a.postal_code ? `, ${a.postal_code}` : ''}`}>{a.business_name ?? a.name ?? 'Advertiser'}</Title>
+      <Title sub={<>{[a.name, a.email, a.postal_code].filter(Boolean).join(', ')}{a.phone ? <>, <PhoneNumber phone={a.phone} kind="advertiser" id={a.id} /></> : null}</>}>{a.business_name ?? a.name ?? 'Advertiser'}</Title>
       <div className="space-y-5">
         {staff.role !== 'finance' && a.email && !a.blocked && (a.call_first ? <CallFirst s={a.call_first} back={`/staff/advertisers/${a.id}`} /> : <LeadEmailBox to={a.email} send={emailLead.bind(null, `inbox:customer:${a.id}`)} />)}
         <StaffDataChecks issues={a.data_checks} who={a.business_name ?? a.name ?? 'the advertiser'} subject="advertiser" subjectId={a.id} canRemind={!!a.email && !a.blocked} />

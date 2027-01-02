@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { OpenRuns } from '@/features/request/OpenRuns'
+import { RunNewsLink } from '@/features/run-news/RunNewsLink'
 import { Page } from '@/features/site/Page'
 import { Arrow, btn, h2, TextLink } from '@/features/site/Parts'
 import { meta } from '@/lib/page-meta'
@@ -27,6 +28,7 @@ export default async function AreasPage() {
           </section>
         ))}
       </div>
+      <RunNewsLink site={site} />
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-black p-6 text-white sm:p-8"><p className="font-display text-xl font-bold">Your area is not listed? We add areas often.</p><Link href="/contact" className={btn}>Ask about your area<Arrow /></Link></div>
     </Page>
   )

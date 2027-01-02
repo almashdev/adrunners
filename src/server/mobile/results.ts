@@ -11,6 +11,8 @@ import { qrFile } from '../qr-file';
 import { bookCall, callPage, cancelCall } from '../calls';
 import { clientIp, readJson } from '../request';
 import { pageEnquiry, pageTap, publicPage, readResults, resultsDo, savePicture, type Done, type Owner } from '../results';
+import { askRunNews, runNewsPage, setRunNews } from '../run-news';
+import { siteDataFresh } from '../site';
 import { joinWaitlist, leaveWaitlist, placeView, requestStart } from '../waitlist';
 import type { MobileCtx, MobileModule } from './ctx';
 import { doorStaff } from './staff-auth';
@@ -120,6 +122,19 @@ export const resultsModule: MobileModule = async (ctx) => {
       if (!w) return ctx.fail(GONE, 'not_found', 404);
       const { name: _n, email: _e, phone: _p, business: _b, ...place } = w;
       return ctx.ok(place);
+    }
+    // ---- new run dates by email (0202)
+    case 'GET /run-news': { const s = await siteDataFresh(); return ctx.ok({ open: s.settings.run_news_open === true, options: s.areas.map((a) => ({ id: a.slug, label: a.name })) }); }
+    case 'POST /run-news': {
+      const b = obj(await readJson(req, 4000));
+      if (typeof b.website === 'string' && b.website.trim()) return ctx.ok({ message: 'Check your email.' });
+      const r = await askRunNews(req, b);
+      return r.ok ? ctx.ok({ message: r.message }) : fail(ctx, r);
+    }
+    case 'GET /run-news/:key': { const [n, s] = await Promise.all([runNewsPage(params.key ?? ''), siteDataFresh()]); return n ? ctx.ok({ ...n, options: s.areas.map((a) => ({ id: a.slug, label: a.name })) }) : ctx.fail(GONE, 'not_found', 404); }
+    case 'POST /run-news/:key': {
+      const r = await setRunNews(params.key ?? '', obj(await readJson(req, 4000)));
+      return r.ok ? ctx.ok({ message: r.message }) : fail(ctx, r);
     }
     // ---- a call booked from a private link (0194)
     case 'GET /call/:token': { const c = await callPage(token); return c ? ctx.ok(c) : ctx.fail(GONE, 'not_found', 404); }

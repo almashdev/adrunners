@@ -149,6 +149,7 @@ registerPage('/areas', async () => {
   const all = areasMap(site.areas);
   if (all) blocks.push(all);
   for (const a of site.areas) blocks.push(card({ title: a.name, body: a.intro, href: `/areas/${a.slug}` }), ...runCards(a));
+  if (site.settings.run_news_open === true) blocks.push(links([{ label: 'Email me new dates', href: '/run-news' }]));
   blocks.push(cta('Your area is not listed?', 'We add areas often.', [{ label: 'Ask about your area', href: '/contact' }]));
   return page('/areas', [['Home', '/'], ['Areas']], blocks);
 });
@@ -161,7 +162,7 @@ registerPage('/areas/:slug', async ({ params, origin }) => {
     hero(area.name, area.headline, area.intro, [{ label: 'Request a slot', href: `/request?area=${area.slug}` }, { label: 'See prices', href: '/pricing', kind: 'quiet' }]),
     h2(`Open runs in ${area.name}`),
     p('One business per industry on each run. Pick a date to ask for your slot.'),
-    ...runCards(area)
+    ...runCards(area), ...(site.settings.run_news_open === true ? [links([{ label: 'Email me new dates', href: `/run-news?area=${area.slug}` }])] : [])
   ];
   const live = areaMap(area.name, () => undefined);
   if (live) blocks.push(h3('Live map'), live);

@@ -18,7 +18,11 @@ export const RESULTS_ROUTES: readonly MobileRoute[] = [
   { method: 'POST', path: '/waitlist', auth: 'public', perMinute: 6, what: 'Join the waitlist of a full run or a taken industry' },
   { method: 'GET', path: '/waitlist/:token', auth: 'public', perMinute: 30, what: 'One place on the waitlist by its link' },
   { method: 'POST', path: '/waitlist/:token/leave', auth: 'public', perMinute: 10, what: 'Give a place back to the next in line' },
-  { method: 'GET', path: '/call/:token', auth: 'public', perMinute: 30, what: 'The free times and the booked call of one private link' },
+  { method: 'GET', path: '/run-news', auth: 'public', perMinute: 30, what: 'The areas to hear about, and if these emails are open' },
+  { method: 'POST', path: '/run-news', auth: 'public', perMinute: 6, what: 'Ask for new run dates by email' },
+  { method: 'GET', path: '/run-news/:key', auth: 'public', perMinute: 30, what: 'What one person asked to hear about, by its link' },
+  { method: 'POST', path: '/run-news/:key', auth: 'public', perMinute: 10, what: 'Confirm, change or stop those emails' },
+  { method: 'GET', path: '/call/:token', auth: 'public', perMinute: 30, what: 'The available times and the booked call of one private link' },
   { method: 'POST', path: '/call/:token', auth: 'public', perMinute: 10, what: 'Book, move or cancel that call' },
   { method: 'POST', path: '/staff/results/:id', auth: 'staff', perMinute: 30, what: 'Staff: change the address or the campaign page of a slot booking (the database checks the role)' },
   { method: 'POST', path: '/staff/results/:id/picture', auth: 'staff', perMinute: 10, what: 'Staff: add or take off the logo or photo of a campaign page' }

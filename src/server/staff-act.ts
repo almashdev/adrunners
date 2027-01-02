@@ -36,6 +36,9 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   change_decide: { call: 'staff_do', fields: ['id', 'approve', 'answer', 'amount', 'refund'] },
   booking_copy: { call: 'staff_do', fields: ['id', 'area_id', 'run_id', 'slot_type'] },
   promo_save: { call: 'admin_do', fields: ['id', 'active', 'code', 'label', 'percent', 'amount', 'ends', 'max_uses', 'first_run_only'] },
+  promo_event_save: { call: 'staff_do', fields: ['id', 'kind', 'name', 'subject', 'message', 'send_on', 'percent', 'most', 'valid_days'] },
+  promo_event_act: { call: 'staff_do', fields: ['id', 'what', 'version'] },
+  phone_show: { call: 'staff_do', fields: ['kind', 'id'] },
   tracking_set: { call: 'staff_do', fields: ['id', 'url', 'target'] },
   landing_move: { call: 'staff_do', fields: ['id', 'to', 'note'] },
   waitlist_remove: { call: 'staff_do', fields: ['id'] },
@@ -163,7 +166,7 @@ export function moneyStop(d: MoneyDecision): ActState | null {
 export type Fields = { has(k: string): boolean; get(k: string): unknown };
 
 /** The fields that hold dollars or a percentage: "$1,250" and "12,50" are read before the database sees them. */
-const AMOUNTS = /^(amount|refund|rate|flat|percent|price|estimate_cents|(debit|credit)_\d+)$/;
+const AMOUNTS = /^(amount|refund|rate|flat|percent|price|most|estimate_cents|(debit|credit)_\d+)$/;
 /** A form action by name (`_action`), for a staff member who is signed in. */
 export async function runAct(staff: ActStaff, name: string, form: Fields): Promise<ActState> {
   // own keys only: a name such as "constructor" is not an action
