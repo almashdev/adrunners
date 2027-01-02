@@ -246,6 +246,30 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 
 > Good to know: Getting started goes away once they accept a route or have a drop.
 
+## Documents of a distributor (Operations and Admin) {#distributor-documents}
+> blurb: Insurance, a work permit form or a signed form: open it, then approve it or send it back.
+
+1. A distributor sends a document from their private page or from **Documents** in the app. You get an alert and a To do that opens the document on their page.
+2. Press **Open the file**. Check the name and the end date, then press **Approve**. For a document that ends, the day must be right: the reminders count from it.
+3. Something missing? Write what, and press **Send it back**. They read your words in an email and on their page.
+4. Thirty days before a document ends the distributor gets a reminder. Seven days before, with no new one, you get a To do. An Admin changes the days in Settings.
+5. **Documents we ask for**, under the list, is the list of kinds for every distributor. Add one, change one or hide one. Say what to send, and never ask for an ID number.
+
+> Good to know: Only the distributor, Operations and Admins can open a file. The page counts how often our team opened it.
+
+## Outreach (Operations and Admin) {#outreach}
+> blurb: Find new distributors, delivery companies and business partners.
+
+1. Open **Outreach** under **Runs**. Add people by hand or paste a list: a name with an email address or a phone number, one on each line.
+2. Say where the address is published, for example the contact page of their website, and confirm that it is there for business contact. Without that we may not write to them.
+3. An Admin opens **The message**, changes the words if needed and presses **Approve this message**. Or approves everybody of one kind with our words.
+4. Nothing leaves until an Admin presses **Switch sending on**. Then up to 10 messages leave each weekday, from 9 AM to 5 PM.
+5. Each person gets one message and, after 7 days without an answer, one short reminder. Every email has a link to stop. Who stopped our email or texts gets nothing.
+6. An answer moves the row to **Replied** and opens a To do. Answer from the inbox, then set what came of it: **Joined**, **Not interested** or **Do not contact**.
+7. A phone number and no email address? Call them, and press **I called them**.
+
+> Watch out: Do not add an address that came from a bought list, or a page that says no offers. Canadian anti-spam rules count for every message.
+
 ## Supplier prices (Operations, Finance and Admin) {#supplier-prices}
 > blurb: Put the prices of suppliers for the same thing side by side.
 
@@ -336,6 +360,9 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 9. Sales pitches and codes wait under **Spam**, below the open leads. A real person in there? Press **Not spam**, and the lead is new again.
 10. In an email or a text, use only our own phone number and email address. The site stops a message with another one. Theirs is fine.
 11. Press **Dashboard** at the top of Leads to see where leads come from and what became of them: today, 7, 30 or 90 days, or all time.
+
+12. A lead who left a phone number gets a call before the first email or quote. Where the button would be, the page says **Call this person first** and shows what is missing: **Take it**, **Call**, or what came of the call. After that the email and the quote are open.
+13. They asked us not to call? Press **They asked us not to call**, and write to them. An answer never waits for a call: somebody who wrote to us by email or chat, or sent a question, gets it at once. An Admin can go on without the call.
 
 > Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 
