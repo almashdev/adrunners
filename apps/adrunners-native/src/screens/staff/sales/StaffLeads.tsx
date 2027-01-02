@@ -19,7 +19,7 @@ interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Ar
 
 /** Leads: one list for every form on the site, hottest first with the reason. Open one to take it, move it on, merge a repeat, call, text or email. */
 export function StaffLeads({ path }: RouteProps) {
-  const id = queryOf(path).id;
+  const q = queryOf(path), id = q.id ?? q.lead;   // an alert and a To do open the lead with ?lead=
   return (
     <StaffGate path="/staff/leads">{(me) => (id ? <LeadDetail id={id} role={me.role} /> : (
     <StaffList<Lead> title="Leads" sub="Hottest first, with the reason. A lead without an owner is open to anyone in Sales."

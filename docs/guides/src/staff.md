@@ -27,18 +27,19 @@ sort: 1
 ## The inbox {#inbox}
 > blurb: Every conversation with a person in one place.
 
-1. Open **Inbox** under Today. It holds the website chat, emails to our desk, texts, calls and contact forms, one row for each person. **Waiting** shows who waits for an answer, longest first. **Mine** is what you took, **To link** is who may be an advertiser we know, and **All** is everything, newest first. Pitches and machine emails lie under **Set aside**.
+1. Open **Inbox** under Today. It holds the website chat, emails to our desk, texts, calls and contact forms, one row for each person. **Waiting** shows who waits for an answer, longest first. **Mine** is what you took, **To link** is who may be an advertiser we know, and **All** is everything, newest first. Pitches and machine emails lie under **Set aside**: Admins and Operations read those, because a sign-in code or mail of a bank can be among them.
 2. Open a conversation and read it from the top. Their slot requests stand beside the name: press one to open it.
-3. Write your answer and press **Send**. It goes out the way they wrote. To answer another way, press **Chat**, **Text** or **Email** above the box. Their reply comes back to the same conversation.
-4. Press **Take it** so that others know it is yours. Press **No answer needed** when there is nothing to say: they stop waiting until they write again. A quote counts as an answer too.
+3. Write your answer and press **Send**. It goes out the way they wrote. To answer another way, press **Chat**, **Text** or **Email** above the box. Their reply comes back to the same conversation, however often you write to each other.
+4. Press **Take it** so that others know it is yours, also when a colleague had it. **Give back** lets go of it, and of its chat. Press **No answer needed** when there is nothing to say: they stop waiting until they write again. A quote counts as an answer too.
 5. Someone wrote from an address we have not proven, or only typed the number of an advertiser? The row says "May be" and a name. Check it, then press **Yes, link** or **Not them**. Or open **Link to a customer** and search. Linking sends nothing. To undo it, open **Linked conversations** and press **Not theirs**.
 6. To write first, open the advertiser or their slot request and press their email address.
 7. **History** on the page of an advertiser shows messages, work, updates and visits to the site, newest first. Press one kind to see only that.
+8. The phone app has the same inbox: **Inbox** at the foot for Sales, under **More** for everybody else. An alert about a chat or a lead opens that one.
 
 | Role | In the inbox |
 | --- | --- |
 | Admin | Reads and answers everything |
-| Sales | Everything, without the leads of a colleague |
+| Sales | Everything, without the leads of a colleague and the mail set aside |
 | Operations | Reads everything and writes to advertisers. Sales emails the leads |
 | Finance | Reads advertisers with a price on a request |
 

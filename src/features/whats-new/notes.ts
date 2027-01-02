@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-inbox-app', date: '2027-01-02', summary: 'The inbox is in the phone app, and a conversation stays in one piece.',
+    items: [
+      'Everybody: open Inbox in the phone app. Sales has it at the foot, the others under More. Read, answer, take and link there as on the website.',
+      'Everybody: when they answer our answer, it stays in the same conversation. Before, it could open a new one.',
+      'Everybody: a row in Unanswered, and an alert about a lead or a chat, opens that lead or chat.',
+      'Sales: the seller of a lead keeps every email about it. Mail set aside is read by Admins and Operations only.',
+      'Admins: one To do a day names the staff pages that open slowly. What counts as slow is in Settings.'
+    ] },
   { release: 'p2027-01-01-small-gaps', date: '2027-01-01', summary: 'Read the quote email before it goes, and answer a problem an advertiser reports.',
     items: [
       'Sales, Operations and Admins: the quote says what is still missing. Press See the email first to read what the advertiser will get.',

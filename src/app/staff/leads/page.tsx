@@ -3,6 +3,7 @@ import { Flame } from 'lucide-react'
 import { Act } from '@/features/staff/Act'
 import { sbtn, sbtn2, sinput, spick } from '@/features/staff/styles'
 import { heatWord } from '@/features/staff/desk-view'
+import { ShowLead } from '@/features/staff/ShowLead'
 import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Records, STATUS_WORD, Title, when } from '@/features/staff/ui'
@@ -21,7 +22,7 @@ import '@almash/kit/lead-dashboard/lead-dashboard.css'
 interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number }
 const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page', unfinished: 'Unfinished form' }
 
-export default async function Leads({ searchParams }: { searchParams: Promise<{ view?: string; range?: string; call?: string }> }) {
+export default async function Leads({ searchParams }: { searchParams: Promise<{ view?: string; range?: string; call?: string; lead?: string }> }) {
   const staff = await requireStaff('/staff/leads')
   const mayMail = staff.role === 'admin' || staff.role === 'sales'
   const q = await searchParams, mayDash = staff.role !== 'ops', dash = mayDash && q.view === 'dashboard'
@@ -70,6 +71,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <Live topics={['leads']} />
+      {q.lead && <ShowLead id={q.lead} />}
       <Title sub="Hottest first, with the reason. A lead without an owner is open to anyone in Sales.">Leads</Title>
       {views}
       {q.call === 'no' && <p role="alert" className="mb-4 text-sm font-semibold text-red-700">The call result was not saved. The lead may have changed: look at its status, then try again.</p>}

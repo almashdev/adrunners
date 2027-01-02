@@ -5,6 +5,7 @@ import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day, phoneShown, when } from '../words';
+import { PersonHistory } from '../sales/PersonHistory';
 import { FILES } from './api';
 import { ActButton, ActForm, Facts, FileButton, Line, OpsPage, Panel, StaffBadge } from './parts';
 import { DataCheckCard } from './StaffDataChecks';
@@ -38,6 +39,7 @@ export function StaffAdvertiser({ params }: RouteProps) {
               <Row key={b.id} title={[b.number, b.area, b.run_date ? day(b.run_date) : null].filter(Boolean).join(', ')} badge={<StaffBadge status={b.status} />} onPress={() => go(`/staff/bookings/${b.id}`)}
                 detail={`${b.slot_type}${b.quantity ? `, ${b.quantity.toLocaleString('en-CA')} doors` : ''}. ${b.quote_cents ? `Price ${dollarsCents(b.quote_cents + (b.tax_cents ?? 0))}. ` : ''}Paid ${dollarsCents(b.paid_cents)}. ${b.money ? `${b.money}. ` : ''}${when(b.created_at)}`} />))}
           </Panel>
+          {me.role !== 'finance' || a.bookings.some((b) => b.quote_cents !== null) ? <Panel title="History"><PersonHistory person={`customer:${a.id}`} /></Panel> : null}
           <Panel title="Updates they received">
             {a.notices.length === 0 ? <P quiet>None.</P> : a.notices.map((n, i) => <Line key={i} sub={when(n.at)}>{`${NOTICE_TITLE[n.code] ?? 'Update'}${n.number ? `, ${n.number}` : ''}`}</Line>)}
           </Panel>

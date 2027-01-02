@@ -125,6 +125,44 @@ update app.reply_event set received_at = now() - interval '2 hours' where channe
 select app.reply_watch();
 select test.eq('the answer of a lead is with the lead, and a colleague does not find it', pg_temp.find('sal', 'ibis secret') || '/' || pg_temp.find('sal2', 'ibis secret'), 'old.ib|waits/');
 
+-- ---- 0191: an answer stays in the conversation we wrote in, however often they write back, and with the seller of it
+create function pg_temp.wrote(p_who text, p_lead uuid, p_body text, p_mid text) returns text language plpgsql as $$ declare v text; begin
+  v := pg_temp.send(p_who, p_lead::text, p_body);
+  update app.notification_outbox set message_id = p_mid where id = (select outbox_id from app.lead_email_sent where lead_id = p_lead::text order by id desc limit 1);
+  return v::jsonb ->> 'ok'; exception when others then return v; end $$;
+create function pg_temp.back(p_id text, p_from text, p_words text, p_mid text) returns uuid language plpgsql as $$ begin
+  perform pg_temp.mail(p_id, p_from, p_words, jsonb_build_object('in_reply_to', '<' || p_mid || '@us-east-2.amazonses.com>')); return (select lead_id from app.inbound_mail where message_id = p_id); end $$;
+create function pg_temp.key(p_lead uuid) returns text language sql as $$ select min(key) from app._inbox_all() where conv = 'lead:' || p_lead $$;
+insert into app.lead (id, name, email, message, source, owner_id, created_at) values (test.id('ib:r1'), 'Rae Reply', 'rae.ib@example.test', 'Ibis form of Rae', 'website', test.id('staff:ib_sal'), now() - interval '2 hours');
+create temp table r as select null::uuid as a, null::uuid as b, null::uuid as c;
+select test.eq('we write to the lead of a seller', pg_temp.wrote('sal', test.id('ib:r1'), 'Ibis first', '0100019a-ibis-000011'), 'true');
+update r set a = pg_temp.back('<ib-r1@x>', 'rae.ib@example.test', 'Ibis rae one', '0100019a-ibis-000011');
+select test.eq('we answer the lead the email became', (select pg_temp.wrote('adm', a, 'Ibis second', '0100019a-ibis-000012') from r), 'true');
+update r set b = pg_temp.back('<ib-r2@x>', 'rae.ib@example.test', 'Ibis rae two', '0100019a-ibis-000012');
+select test.eq('and the next', (select pg_temp.wrote('adm', b, 'Ibis third', '0100019a-ibis-000013') from r), 'true');
+update r set c = pg_temp.back('<ib-r3@x>', 'rae.ib@example.test', 'Ibis rae three', '0100019a-ibis-000013');
+select test.eq('all of it is one conversation', (select count(distinct k) || ' ' || min(k) from r, unnest(array[pg_temp.key(a), pg_temp.key(b), pg_temp.key(c)]) k), '1 lead:' || test.id('ib:r1'));
+select test.ok('the lead of the seller reads to the end', pg_temp.lines('sal', 'lead:' || test.id('ib:r1')) like '%Ibis rae one%Ibis rae two%Ibis rae three');
+select test.eq('no other seller finds it', pg_temp.find('sal2', 'ibis rae'), '');
+select test.eq('an answer from another address stays apart', (select pg_temp.key(x) = 'lead:' || x from pg_temp.back('<ib-r4@x>', 'box2.ib@example.test', 'Ibis from a second box', '0100019a-ibis-000011') x), true);
+set session_replication_role = replica;
+update app.lead set status = 'new', owner_id = test.id('staff:ib_sal2') where id = (select a from r);
+set session_replication_role = default;
+select pg_temp.wrote('sal', test.id('ib:r1'), 'Ibis for all', '0100019a-ibis-000014');
+select test.eq('the seller answers for every lead in it, also one a colleague was given', (select string_agg(distinct l.status, ' ') from app.lead l, r where l.id in (a, b, c)), 'contacted');
+select test.eq('one thread still reads as in the whole', (select count(*) from (select distinct conv, key from app._inbox_all()) c where (select array_agg(t order by t.conv, t.last_at, t.words) from app._inbox_thread(c.conv) t) is distinct from (select array_agg(a order by a.conv, a.last_at, a.words) from app._inbox_all() a where a.key = c.key)), 0::bigint);
+-- letting go of a conversation lets go of its chat; taking one somebody answers moves it
+create function pg_temp.chat() returns text language sql as $$ select c.status || ' ' || coalesce((select split_part(s.email, '@', 1) from app.staff s where s.id = c.assigned_to), 'nobody') from app.chat_conversation c where c.id = test.id('ib:chat') $$;
+create temp table chats as select 1 as n, pg_temp.chat() as was;
+select pg_temp.d('adm', 'staff_do', 'inbox', jsonb_build_object('do', 'take', 'c', 'chat:' || test.id('ib:chat')));
+select test.eq('a chat of a colleague moves to who takes it', (select assigned_to from app.chat_conversation where id = test.id('ib:chat')), test.id('staff:ib_adm'));
+select pg_temp.d('adm', 'staff_do', 'inbox', jsonb_build_object('do', 'release', 'c', 'chat:' || test.id('ib:chat')));
+select test.eq('and is nobody''s when they let go', (select assigned_to is null from app.chat_conversation where id = test.id('ib:chat')), true);
+-- mail we set aside can hold a sign-in code
+select pg_temp.mail('<ib-aside@x>', 'code.ib@example.test', 'Ibis code 4411', '{"why": "code"}');
+select test.eq('an email with a code is read by Admins and Operations, not by Sales or Finance', (select string_agg(case when pg_temp.find(w, 'ibis code 4411') = '' then '-' else w end, ' ' order by o) from unnest(array['adm', 'ops', 'sal', 'fin']) with ordinality x(w, o)), 'adm ops - -');
+select test.eq('nor opened by its address', pg_temp.say('sal', 'staff_read', 'inbox', jsonb_build_object('what', 'thread', 'c', (select conv from app.inbound_mail where message_id = '<ib-aside@x>'))), 'That conversation was not found.');
+
 -- ---- an account that is deleted takes along what was linked from another address and the emails to its leads
 insert into app.advertiser (id, email, contact_name) values (test.id('ib:gone'), 'gone.ib@example.test', 'Gus Gone');
 set session_replication_role = replica;

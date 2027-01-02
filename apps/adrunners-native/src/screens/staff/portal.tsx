@@ -8,7 +8,7 @@ import { staffRole } from './session';
 // plus More, which lists every menu item the role sees. The shell shows a switch when a person has more than one portal.
 const MAIN: Record<string, Array<[string, string, string]>> = {
   admin: [['home', 'Overview', '/staff'], ['bookings', 'Slot requests', '/staff/bookings'], ['todos', 'To do', '/staff/todos'], ['approvals', 'Approvals', '/staff/approvals']],
-  sales: [['home', 'Overview', '/staff'], ['leads', 'Leads', '/staff/leads'], ['bookings', 'Slot requests', '/staff/bookings'], ['chat', 'Live chat', '/staff/chat']],
+  sales: [['home', 'Overview', '/staff'], ['leads', 'Leads', '/staff/leads'], ['bookings', 'Slot requests', '/staff/bookings'], ['inbox', 'Inbox', '/staff/inbox']],
   ops: [['home', 'Overview', '/staff'], ['runs', 'Runs', '/staff/runs'], ['bookings', 'Slot requests', '/staff/bookings'], ['todos', 'To do', '/staff/todos']],
   finance: [['home', 'Overview', '/staff'], ['accounting', 'Accounting', '/staff/accounting'], ['approvals', 'Approvals', '/staff/approvals'], ['reconciliation', 'Reconciliation', '/staff/reconciliation']]
 };
