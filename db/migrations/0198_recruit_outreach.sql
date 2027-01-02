@@ -169,7 +169,9 @@ begin
   return (select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'kind', q.kind, 'name', q.name, 'email', q.email, 'step', q.step, 'subject', q.subject, 'body', q.body)), '[]') from (
     select r.id, r.kind, r.name, r.email, r.subject, r.body, case when r.sent_at is null then 1 else 2 end as step from app.recruit_prospect r
      where r.email is not null and r.approved_at is not null and (r.status = 'to_contact' and r.sent_at is null
-       or r.status = 'contacted' and r.sent_at is not null and r.followed_at is null and v_days > 0 and r.sent_at < p_now - make_interval(days => v_days))
+       or r.status = 'contacted' and r.sent_at is not null and r.followed_at is null and r.replied_at is null and v_days > 0 and r.sent_at < p_now - make_interval(days => v_days)
+         -- the reminder never overtakes a first message that still waits in the outbox
+         and not exists (select 1 from app.notification_outbox o where o.dedupe_key = 'recruit:' || r.id || ':1' and o.status = 'queued'))
      order by r.sent_at nulls last, r.approved_at, r.id limit v_room) q);
 end $$;
 
@@ -180,7 +182,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('recruit_mail', 0));
   select * into r from app.recruit_prospect where id = p_id for update;
   if not app.setting_bool('recruit_mail_on', false) or r.approved_at is null or r.email is null or coalesce(p_unsubscribe, '') !~ '^https?://' or app._recruit_today() >= least(app.setting_int('recruit_mail_daily', 10), 50)
-    or not app.email_may_send(r.email, 'marketing') or not (p_step = 1 and r.status = 'to_contact' and r.sent_at is null or p_step = 2 and r.status = 'contacted' and r.sent_at is not null and r.followed_at is null) then return false; end if;
+    or not app.email_may_send(r.email, 'marketing') or not (p_step = 1 and r.status = 'to_contact' and r.sent_at is null or p_step = 2 and r.status = 'contacted' and r.sent_at is not null and r.followed_at is null and r.replied_at is null) then return false; end if;
   perform app.email_queue(r.email, 'recruit_outreach', p_subject, p_html, p_text, 'marketing', p_unsubscribe, 'recruit:' || r.id || ':' || p_step);
   if p_step = 1 then update app.recruit_prospect set sent_at = now() where id = r.id; perform app._recruit_set(r.id, 'contacted');
   else update app.recruit_prospect set followed_at = now() where id = r.id; perform app.live_bump(array['outreach']); end if;
@@ -211,7 +213,10 @@ select pg_temp.patch_fn('app.inbox_mail_in(jsonb)'::regprocedure, $o$  perform a
 -- their answer is for Operations, not a new enquiry for Sales
 select pg_temp.patch_fn('app._mail_lead(text,text,text,text)'::regprocedure, $o$insert into app.lead (name, email, message, source, kind, brand_id, status) values ($o$, $n$insert into app.lead (wants, name, email, message, source, kind, brand_id, status) values ((select 'deliver' from app.recruit_prospect r where r.email = lower(btrim(p_from)) and r.kind <> 'partner' and r.sent_at is not null), $n$);
 -- and it opens one To do, the one of the row (app.recruit_replied)
-select pg_temp.patch_fn('app._mail_lead(text,text,text,text)'::regprocedure, $o$    perform app.lead_call_team(l);$o$, $n$    if not exists (select 1 from app.recruit_prospect r where r.email = lower(btrim(p_from)) and r.sent_at is not null) then perform app.lead_call_team(l); end if;$n$);
+select pg_temp.patch_fn('app._mail_lead(text,text,text,text)'::regprocedure, $o$    perform app.lead_call_team(l);$o$, $n$    if not exists (select 1 from app.recruit_prospect r where r.email = lower(btrim(p_from)) and r.sent_at is not null and r.status in ('contacted', 'replied', 'not_interested')) then perform app.lead_call_team(l); end if;$n$);
+-- switched off, what already waits in the outbox does not leave either
+select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $o$send_after <= now() and (claimed_at is null$o$,
+  $n$send_after <= now() and (code is distinct from 'recruit_outreach' or app.setting_bool('recruit_mail_on', false)) and (claimed_at is null$n$);
 -- a STOP texted from the number on the row counts for their email too
 select pg_temp.patch_fn('app.text_stop_phones(text)'::regprocedure, $o$  select phone from app.supplier where$o$, $n$  select phone from app.recruit_prospect where email = lower(btrim(p_email)) and phone is not null
   union all

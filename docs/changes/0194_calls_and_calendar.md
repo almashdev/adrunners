@@ -14,7 +14,7 @@
 - **Files on emails.** `notification_outbox.files` and the last argument of `app.email_queue`. The kit's outbox runner knows no files, so an email with one is sent on its own.
 - **Personal data.** The copy of an account's data has its calls. Deleting the account cancels them and clears the name, number, address and words, the link and the calendar rows.
 
-**Emails.** New: `call_link`, `call_booked`, `call_reminder`, `call_cancelled`, `staff_call_booked`, `staff_call_cancelled`. Changed: `advertiser_enquiry_received` and `distributor_application_received` offer the call.
+**Emails.** New: `call_link`, `call_booked`, `call_reminder`, `call_cancelled`, `staff_call_booked`, `staff_call_cancelled`. Changed: `advertiser_enquiry_received` and `distributor_application_received` offer the call. No reminder goes for a cancelled request, a blocked advertiser or a lead marked spam.
 
 **Old rows.** Nothing is sent for them. A run booked before this has no invite, so its later emails carry no file. A route offered before this gets its entry with its next change.
 

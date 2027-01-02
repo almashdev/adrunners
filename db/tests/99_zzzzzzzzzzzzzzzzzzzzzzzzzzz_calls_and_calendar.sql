@@ -126,3 +126,13 @@ select test.ok('the copy of their data has their calls', (app.advertiser_export(
 update app.call_booking set status = 'booked' where id = :'call';
 select app.account_delete(test.id('cb:auth'), '{"confirm": "DELETE"}');
 select test.eq('a deleted account leaves no number, no open call and no invite', (select status || ' ' || (phone is null and email is null and about is null) from app.call_booking where id = :'call') || ' ' || (select count(*) from app.calendar_invite where email = 'cb-a@people.example'), 'cancelled true 0');
+
+-- no reminder to a closed request or to spam
+insert into app.lead (id, name, email, phone, kind, status) values (test.id('cb:l8'), 'Sly Spam', 'cb-l8@people.example', '416 555 0148', 'contact', 'new'), (test.id('cb:l9'), 'Cy Closed', 'cb-l9@people.example', '416 555 0149', 'contact', 'new');
+insert into app.advertiser (id, email, contact_name, phone) values (test.id('cb:a9'), 'cb-l9@people.example', 'Cy Closed', '416 555 0149');
+insert into app.slot_booking (id, number, public_token, advertiser_id, lead_id, slot_type_id, status, quantity) values (test.id('cb:b9'), 'AR-CB009', md5('cb9') || md5('b9'), test.id('cb:a9'), test.id('cb:l9'), 'door_hanger', 'requested', 2500);
+select pg_temp.book(pg_temp.token('cb:l8'), pg_temp.at(6, '10:00')), pg_temp.book(md5('cb9') || md5('b9'), pg_temp.at(6, '11:00'));
+update app.call_booking set picked_at = now() - interval '1 day' where lead_id in (test.id('cb:l8'), test.id('cb:l9'));
+update app.lead set status = 'spam' where id = test.id('cb:l8');
+update app.slot_booking set status = 'cancelled' where id = test.id('cb:b9');
+select test.eq('a lead marked spam and a cancelled request get no reminder', (select count(*) from jsonb_array_elements(app.job_call_reminders(pg_temp.at(5, '12:00')) -> 'mail') m where m ->> 'to' in ('cb-l8@people.example', 'cb-l9@people.example')), 0::bigint);
