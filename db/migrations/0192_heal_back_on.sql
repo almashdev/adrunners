@@ -1,4 +1,4 @@
--- 0191_heal_back_on: repairs come back by themselves, failures are counted for a day, settled To dos close (almash REQ-158). See docs/changes.
+-- 0192_heal_back_on: repairs come back by themselves, failures are counted for a day, settled To dos close (almash REQ-158). See docs/changes.
 -- The kit's patch-fn.sql.tmpl and heal-back-on.sql.tmpl (almash packages/kit/src/sql), as they are.
 
 -- Put at the top of any migration that changes a function in place. Migrations are history (spec section 4): an applied
