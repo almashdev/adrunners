@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { orderNext, orderSteps, type PrintOrder } from '@/features/staff/print-view'

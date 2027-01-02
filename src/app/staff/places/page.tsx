@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { Back, Panel, Table, td, Title } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'

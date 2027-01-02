@@ -64,6 +64,11 @@
   --radius: 0.625rem;
 }
 
+/* the staff Today head (kit ui/today.css, almash REQ-159) in our colours: black head, logo blue for the main button and
+   the tile edge, the darker blue for icons on white */
+.staff-main { --today-bg: var(--black); --today-accent: var(--brand); --today-accent-ink: var(--black); --today-tile: #ffffff; --today-tile-ink: var(--black);
+  --today-note: var(--mid); --today-mark: var(--brand-dark); --today-danger: #b91c1c; --today-radius: 0.75rem; --line: var(--border-color); --text-2: var(--mid); }
+
 /* very large screens (over about 2300 px): everything sized in rem grows with the screen, up to 1.5 times; a larger size the
    visitor chose in the browser wins (the kit's ui/tokens.css has the same rule) */
 @media (min-width: 2200px) { :root { font-size: max(100%, min(0.7vw, 24px)); } }
@@ -358,6 +363,9 @@ input[type="range"]::-moz-range-thumb {
   .staff-main .lr-table { display: block; overflow-x: auto; }
   .staff-main .lr-table :is(th, td) { white-space: nowrap; overflow-wrap: normal; }
   .staff-main input[type=file] { width: 100%; max-width: 100%; min-width: 0; }
+  /* a thumb needs 44 px: fields and buttons grow, and a text link takes a taller tap area without moving its line */
+  .staff-main :is(input:not([type=checkbox], [type=radio]), select, button, summary) { min-height: 44px; }
+  .staff-main a.underline { padding-block: 14px; }
 }
 /* A staff table on a phone: each row is a card, each cell a line with its column name in front (features/staff/ui.tsx Table). */
 @media (max-width: 39.99rem) {

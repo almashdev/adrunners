@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Live } from '@/features/staff/Live'
+import { sbtn2 } from '@/features/staff/styles'
 import { Empty, Panel, Table, td, Title } from '@/features/staff/ui'
 import { BatchAnswer } from '@/features/unanswered/BatchAnswer'
 import { sortUnanswered, waitWords, type BatchRow } from '@/features/unanswered/model'

@@ -38,10 +38,10 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
         {view === 'tb' || view === 'bs' ? null : <div><label className={lbl} htmlFor="a_from">From</label><input id="a_from" type="date" name="from" defaultValue={String(d?.from ?? '')} className={sinput} /></div>}
         <div><label className={lbl} htmlFor="a_to">{view === 'tb' || view === 'bs' ? 'As of' : 'To'}</label><input id="a_to" type="date" name="to" defaultValue={String(d?.to ?? '')} className={sinput} /></div>
         {view === 'gl' ? <div><label className={lbl} htmlFor="a_acct">Account (blank: all)</label><input id="a_acct" name="account" inputMode="numeric" maxLength={4} defaultValue={sp.account ?? ''} placeholder="4000" className={sinput} /></div> : null}
-        <button className="inline-flex min-h-[40px] items-center rounded-lg bg-brand-dark px-4 text-sm font-semibold text-white">Show</button>
+        <button className="inline-flex min-h-[44px] items-center lg:min-h-[40px] rounded-lg bg-brand-dark px-4 text-sm font-semibold text-white">Show</button>
         {d ? <>
-          <a className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-white px-4 text-sm font-semibold" href={`/staff/accounting/export?${qs(view, { format: 'csv', ...(sp.account ? { account: sp.account } : {}) })}`} data-testid="ledger-csv">Download CSV</a>
-          <a className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-white px-4 text-sm font-semibold" href={`/staff/accounting/export?${qs(view, { format: 'pdf', ...(sp.account ? { account: sp.account } : {}) })}`}>Download PDF</a></> : null}
+          <a className="inline-flex min-h-[44px] items-center lg:min-h-[40px] rounded-lg border border-border bg-white px-4 text-sm font-semibold" href={`/staff/accounting/export?${qs(view, { format: 'csv', ...(sp.account ? { account: sp.account } : {}) })}`} data-testid="ledger-csv">Download CSV</a>
+          <a className="inline-flex min-h-[44px] items-center lg:min-h-[40px] rounded-lg border border-border bg-white px-4 text-sm font-semibold" href={`/staff/accounting/export?${qs(view, { format: 'pdf', ...(sp.account ? { account: sp.account } : {}) })}`}>Download PDF</a></> : null}
       </form>
       <ExportLink kind="payments" role={staff.role} />
       {error ? <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-800">{error}</p> : null}
