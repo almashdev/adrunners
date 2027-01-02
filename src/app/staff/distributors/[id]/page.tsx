@@ -5,7 +5,7 @@ import { StepsCard } from '@almash/kit/steps/StepsCard'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PAYOUT_METHOD } from '@/features/partners/model'
 import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
@@ -50,7 +50,7 @@ export default async function DistributorPage({ params }: { params: Promise<{ id
   return (
     <>
       <Live topics={['runs', 'money']} />
-      <p className="mb-2 text-sm"><Link href="/staff/distributors" className="text-brand-dark underline underline-offset-2">All distributors</Link></p>
+      <p className="mb-2 text-sm"><Link href="/staff/distributors" className={sbtn2}>All distributors</Link></p>
       <Title sub={<span className="flex items-center gap-2"><Badge status={d.status === 'active' ? 'approved' : d.status} /> {dollarsCents(d.rate_per_1000_cents)} per 1,000 doors{d.first_choice && d.status === 'active' ? '. First choice for routes' : ''}</span>}>{d.name}</Title>
       <StaffDataChecks issues={v.data_checks} who={d.name} subject="distributor" subjectId={d.id} canRemind={!!(d.email || d.payout_email)} />
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">

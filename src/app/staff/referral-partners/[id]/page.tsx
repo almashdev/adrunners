@@ -3,7 +3,7 @@ import { NotForRole } from '@/features/staff/NotForRole'
 import { ADDRESS_SOON, bareAddress } from '@/lib/site-types'
 import { notFound } from 'next/navigation'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { PARTNER_KINDS, PAYOUT_METHOD } from '@/features/partners/model'
 import { Badge, day, Empty, Panel, Table, td, Title, when } from '@/features/staff/ui'
@@ -40,7 +40,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
   return (
     <>
       <Live topics={['leads', 'money']} />
-      <p className="mb-2 text-sm"><Link href="/staff/referral-partners" className="text-brand-dark underline underline-offset-2">All referral partners</Link></p>
+      <p className="mb-2 text-sm"><Link href="/staff/referral-partners" className={sbtn2}>All referral partners</Link></p>
       <Title sub={<span className="flex items-center gap-2"><Badge status={p.status === 'active' ? 'approved' : p.status === 'pending' ? 'new' : p.status} /> {p.rate_text}</span>}>{p.business_name}</Title>
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">

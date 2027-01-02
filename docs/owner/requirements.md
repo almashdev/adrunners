@@ -381,3 +381,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "we need a feature [...] to have a book or purchase by category. [...] We'll pick it for you."
 - Rule: an advertiser picks a kind (each slot type, or delivery only) and the request form opens with the open run that costs least, the soonest date first. The price on the kind is the price in the form. When their industry is taken on that run, we pick the next open run for them. The request says that the next date at the same price is fine, so Sales can move it. It stays a free request: it books nothing. With no open run anywhere, every kind says so and cannot be pressed.
 - Done when: merged, deployed, and on the live site and in the app a kind opens the form with a run picked and the same price.
+
+### REQ-159 A clearer first screen for staff (platform REQ-159)
+- Status: built, not live yet (needs the kit pin at kit-v0.125.0 or later)
+- Proof: src/app/staff/page.tsx (the Today head); src/app/staff/todos/page.tsx; src/app/globals.css
+- Test: tests/e2e/lists.spec.ts; tests/e2e/staff.spec.ts
+- Asked: Jan 2 2027 (owner)
+- Owner: "The Karma Cars app and website just looks way better than the rest." Then: "Yes, roll it out".
+- Rule: the shared parts come from the kit; our name, colours and voice stay ours.
+- Done when: merged, deployed, and each staff role's first screen is checked on the live site on a phone and a computer.
