@@ -99,7 +99,7 @@ export default async function Reconciliation() {
             <Records id="exceptions" className="space-y-3 text-sm text-black">
               {v.overpaid.map((b) => <li key={`o-${b.id}`}><Link className="underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link> was paid {dollarsCents(b.extra_cents)} more than its total. Prepare a refund or note why.</li>)}
               {v.cancelled_kept.map((b) => <li key={`c-${b.id}`}><Link className="underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link> is cancelled and {dollarsCents(b.kept_cents)} was kept. Check that the cancellation terms allow it.</li>)}
-              {v.unclaimed.map((p) => <li key={`u-${p.id}`}>A {p.kind === 'manual' ? 'payment taken by hand' : 'card payment'} of {dollarsCents(p.cents)} on {day(p.on)} names {p.reference}, which is not a slot request.</li>)}
+              {v.unclaimed.map((p) => <li key={`u-${p.id}`} data-row={p.id}>A {p.kind === 'manual' ? 'payment taken by hand' : 'card payment'} of {dollarsCents(p.cents)} on {day(p.on)} names {p.reference}, which is not a slot request.</li>)}
               {v.not_on_bank.map((m, k) => <li key={`n-${k}`}>{m.label} of {dollarsCents(Math.abs(m.cents))} on {day(m.on)} is not on the bank lines yet.</li>)}
               {v.unlinked > 0 && <li>{v.unlinked} card payments are not linked to a slot request. See <Link className="underline" href="/staff/accounting">Accounting</Link>.</li>}
               {v.ledger_on && v.not_posted > 0 && <li>{v.not_posted} payments are not in the books yet after an hour.</li>}

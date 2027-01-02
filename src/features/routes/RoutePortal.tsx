@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { AlertTriangle, Camera, Check, ChevronDown, CloudOff, FileText, Flag, Loader2, MapPin, Play, Trash2 } from 'lucide-react'
 import { dayClock } from '@/lib/clock'
 import { GoodToGo } from '@almash/kit/ready'
@@ -23,7 +24,8 @@ export function RoutePortal({ token, first }: { token: string; first: MyRoutes }
   const [d, setD] = useState(first)
   const [queue, setQueue] = useState<Waiting[]>([])
   const [offline, setOffline] = useState(false)
-  const [openId, setOpenId] = useState<string | null>(first.routes.find((r) => r.status === 'started' || r.status === 'sent_back')?.id ?? (first.routes.length === 1 ? first.routes[0]!.id : null))
+  const asked = useSearchParams()?.get('on') // the route a phone alert is about
+  const [openId, setOpenId] = useState<string | null>(first.routes.find((r) => r.id === asked)?.id ?? first.routes.find((r) => r.status === 'started' || r.status === 'sent_back')?.id ?? (first.routes.length === 1 ? first.routes[0]!.id : null))
   const sending = useRef(false)
   const ids = d.routes.map((r) => r.id).join(',')
 
@@ -114,7 +116,7 @@ function RouteCard({ r, d, token, open, onOpen, step, add, waits, onDrop }: Card
   }
   const live = r.status === 'started' || r.status === 'sent_back'
   return (
-    <li className="rounded-2xl border border-border bg-white" data-testid="route" data-status={r.status}>
+    <li className="rounded-2xl border border-border bg-white" data-row={r.id} data-testid="route" data-status={r.status}>
       <button type="button" onClick={onOpen} aria-expanded={open} className="flex min-h-14 w-full items-center justify-between gap-3 p-4 text-left">
         <span><span className="block font-display text-lg font-bold text-black">{r.name}</span>
           <span className="block text-sm text-mid">{routeLine(r)} {dueWords(r.due_from, r.due_to)}</span>
