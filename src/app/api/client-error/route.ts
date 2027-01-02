@@ -20,6 +20,6 @@ export async function POST(req: Request) {
   const row = { message: withPart(clean(body.message, 500), typeof body.stack === 'string' ? body.stack : null, origin), path: clean(pageField(body.path), 300) || '/', digest: clean(body.digest, 80) };
   await rpc('client_error_add', { p: row }).catch(() => undefined);
   // a real crash of the site's own code (kit clientErrorKind) adds to the open To do of its error (0045)
-  if (row.message && clientErrorKind({ message: row.message, origin }) === 'crash') await rpc('site_error_log', { p: { kind: 'crash', ...row, digest: row.digest || undefined } }).catch(() => undefined);
+  if (row.message && clientErrorKind({ message: row.message, stack: typeof body.stack === 'string' ? body.stack : null, origin }) === 'crash') await rpc('site_error_log', { p: { kind: 'crash', ...row, digest: row.digest || undefined } }).catch(() => undefined);
   return json({ ok: true });
 }

@@ -10,6 +10,7 @@ import { SelectSearch } from '@almash/kit/select'
 import { Amounts } from '@almash/kit/forms/amounts'
 import { KeepPlace } from '@almash/kit/ui/keep-place'
 import { StaleGuard } from '@almash/kit/client-error/StaleGuard'
+import { ReportErrors } from '@/lib/client-error/ReportErrors'
 import { DomGuard } from '@/lib/client-error/DomGuard'
 import { searchVerification } from '@almash/kit/seo'
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-CA">
       <head><DomGuard /></head>
-      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}><StaleGuard /><ButtonMotion /><SelectSearch /><Amounts />{children}<KeepPlace /></body>
+      <body className={`${plusJakartaSans.variable} ${inter.variable} font-sans antialiased`}><StaleGuard /><ReportErrors /><ButtonMotion /><SelectSearch /><Amounts />{children}<KeepPlace /></body>
     </html>
   )
 }
