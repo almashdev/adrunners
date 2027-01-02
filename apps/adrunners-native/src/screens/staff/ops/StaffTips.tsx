@@ -6,6 +6,7 @@ import { space } from '../../../theme';
 import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day } from '../words';
+import { StaffGate } from '../StaffGate';
 import { ActForm, Line, OpsPage, Panel } from './parts';
 import { dollarsCents, opts } from './util';
 
@@ -14,8 +15,37 @@ interface View0 { on: boolean; sales_share_bp: number; distributors_cents: numbe
   payouts: Array<{ id: string; name: string; amount_cents: number; method: string; reference: string | null; paid_on: string }> }
 const HOW: Record<string, string> = { payroll: 'With their pay', etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', cash: 'Cash', other: 'Another way' };
 
-/** /staff/tips: what each salesperson is owed, the distributors' part and every tip with its split. Nothing here moves money. */
-export function StaffTips({ path }: RouteProps) {
+interface Mine { on: boolean; sales_share_bp: number; owed_cents: number; tips: Array<{ id: string; booking_id: string; number: string; paid_at: string; cents: number }>; payouts: Array<{ id: string; amount_cents: number; method: string; reference: string | null; paid_on: string }> }
+
+/** /staff/tips for a salesperson: their own tips and nobody else's. */
+function YourTips({ path }: RouteProps) {
+  const load = useCallback(() => staffApi.read<Mine>('my_tips'), []);
+  return (
+    <OpsPage path={path.split('?')[0]!} title="Your tips" topics={['money']} load={load}>
+      {(v) => (
+        <View style={{ gap: space.m }}>
+          <P quiet>{v.on ? `After delivery an advertiser can leave a tip: ${v.sales_share_bp / 100} percent of it is yours when you are the salesperson on the booking.` : 'Tips are off for now.'}</P>
+          <Panel title="Owed to you"><P>{`${dollarsCents(v.owed_cents)} ${v.owed_cents < 0 ? 'was paid to you before a refund. It comes off your next tips.' : v.owed_cents > 0 ? 'An Admin sends it to you, for example with your pay.' : 'is waiting to be sent.'}`}</P></Panel>
+          <Panel title="Each tip">
+            {v.tips.length === 0 ? <P quiet>No tips yet. Each one appears here with your part of it.</P> : v.tips.map((t) => (
+              <View key={t.id} style={{ gap: space.xs }}>
+                <Line>{`${day(t.paid_at)}: ${dollarsCents(t.cents)}`}</Line>
+                <Button kind="quiet" title={`Open ${t.number}`} onPress={() => go(`/staff/bookings/${t.booking_id}`)} />
+              </View>))}
+          </Panel>
+          {v.payouts.length > 0 ? <Panel title="Sent to you">{v.payouts.map((o) => <P key={o.id} quiet>{`${day(o.paid_on)}: ${dollarsCents(o.amount_cents)}, ${HOW[o.method] ?? o.method}${o.reference ? `, ${o.reference}` : ''}`}</P>)}</Panel> : null}
+        </View>)}
+    </OpsPage>
+  );
+}
+
+/** /staff/tips: a salesperson reads their own, Finance and Admins everybody's. */
+export function StaffTips(r: RouteProps) {
+  return <StaffGate path={r.path.split('?')[0]!}>{(me) => (me.role === 'sales' ? <YourTips {...r} /> : <AllTips {...r} />)}</StaffGate>;
+}
+
+/** What each salesperson is owed, the distributors' part and every tip with its split. Nothing here moves money. */
+function AllTips({ path }: RouteProps) {
   const load = useCallback(() => staffApi.read<View0>('tips'), []);
   return (
     <OpsPage path={path.split('?')[0]!} title="Tips" topics={['money']} load={load}>

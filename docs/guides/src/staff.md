@@ -157,7 +157,7 @@ A payment that was typed in wrong, or belongs to another slot: open **Put it rig
 
 After delivery the advertiser can leave a tip. Half goes to the salesperson, half to the distributor who delivered the run; several distributors share by doors. No HST is added.
 
-1. **Tips** in the menu lists what each salesperson is owed. An Admin pays it (with their pay, for example) and presses **Record it as sent**.
+1. **Tips** in the menu lists what each salesperson is owed. An Admin pays it (with their pay, for example) and presses **Record it as sent**. A salesperson sees their own tips there, and what was sent to them.
 2. The distributor's half joins their next payout by itself.
 3. A tip that came by e-Transfer or cash: open the booking, find **Tips** and press **Record the tip**.
 4. A tip waits when no drop is recorded for the run. Operations records the drop, or press **No distributor: all to the salesperson**.
