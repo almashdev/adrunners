@@ -56,3 +56,20 @@ export const DOCUMENT_COPY = {
 /** Where one document stands, in the distributor's words. */
 export const documentState = (d: Pick<DistributorDoc, 'status' | 'ends_on' | 'ended' | 'reason'>, date: (d: string) => string): string =>
   d.status === 'waiting' ? 'We are checking it' : d.status === 'returned' ? `Send it again: ${d.reason ?? ''}` : d.ends_on ? (d.ended ? `Ended on ${date(d.ends_on)}. Send the new one.` : `Approved, good until ${date(d.ends_on)}`) : 'Approved'
+
+/** One month of a distributor (0202, app.statement_json): what was open before, each drop, tip and payment once, and what is open after. */
+export interface StatementLine { kind: string; on: string; amount_cents: number; doors: number | null; rate_cents: number | null; area: string | null; method: string | null }
+export interface MonthStatement { month: string; sent_at: string | null; opening_cents: number; earned_cents: number; tips_cents: number; paid_cents: number; closing_cents: number; doors: number; lines: StatementLine[] }
+export const STATEMENT_COPY = { heading: 'Monthly statements', intro: 'One for each month, sent after we checked it. Each drop, tip and payment stands on one statement only. A correction stands on the next one.', file: 'Open the PDF' } as const
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+export const monthWords = (d: string): string => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`
+const minus = (c: number): string => (c < 0 ? `-${dollarsCents(-c)}` : dollarsCents(c))
+export const statementTotals = (s: MonthStatement): Array<[string, string]> => [['Carried forward from before', minus(s.opening_cents)], [`Drops, ${s.doors.toLocaleString('en-CA')} doors`, minus(s.earned_cents)], ...(s.tips_cents ? [['Tips', minus(s.tips_cents)] as [string, string]] : []), ['Paid in the month', minus(-s.paid_cents)],
+  [s.closing_cents < 0 ? 'Paid ahead: it comes off the next payment' : 'Still to pay at the end of the month', minus(s.closing_cents)]]
+export const statementLine = (l: StatementLine): [string, string] => {
+  const doors = `${(l.doors ?? 0).toLocaleString('en-CA')} doors${l.area ? ` in ${l.area}` : ''}`
+  return [l.kind === 'drop' ? `${doors} at ${dollarsCents(l.rate_cents ?? 0)} per 1,000` : l.kind === 'drop_void' ? `Taken back: ${doors}` : l.kind === 'tip' ? `${l.amount_cents < 0 ? 'Tip refunded' : 'Tip'}${l.area ? `, run in ${l.area}` : ''}` : l.kind === 'payout' ? `Payment, ${METHOD_WORD[l.method ?? ''] ?? 'another way'}` : 'A payment that came back from the bank', minus(l.amount_cents)]
+}
+export const STATEMENT_STATE: Record<string, string> = { draft: 'To check', approved: 'Approved', sent: 'Sent' }
+/** A statement with its words, for the native app (the same lines as MonthStatement.tsx). */
+export const statementView = (s: MonthStatement, day: (iso: string) => string) => ({ month: s.month, title: monthWords(s.month), totals: statementTotals(s), rows: s.lines.map((l): [string, string] => { const [what, cents] = statementLine(l); return [`${what}: ${cents}`, day(l.on)] }) })

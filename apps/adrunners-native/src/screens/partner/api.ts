@@ -18,8 +18,10 @@ export interface Tile { label: string; value: string }
 export interface ReferralPage { kind: 'referral'; tag: string; title: string; lead: string; code: string; link: string | null; tiles: Tile[]; shareHeading: string; shareText: string;
   referralsHeading: string; noReferrals: string; head: string[]; rows: Array<{ who: string; month: string; state: string; fee: string }>; paidHeading: string; payouts: string[] }
 export interface DistributorPage { kind: 'distributor'; tag: string; title: string; lead: string; tiles: Tile[]; dropsHeading: string; noDrops: string; head: string[];
-  drops: Array<{ date: string; area: string; doors: string; rate: string; amount: string; state: string }>; paidHeading: string; payouts: string[]; tipsHeading?: string; tipsIntro?: string; tips?: string[];
+  drops: Array<{ date: string; area: string; doors: string; rate: string; amount: string; state: string }>; paidHeading: string; payouts: string[]; tipsHeading?: string; tipsIntro?: string; tips?: string[]; monthly?: { heading: string; intro: string; file: string; months: MonthPaper[] };
   bankHeading: string; bankIntro: string; bankHelp: string; bankAsk?: string | null; bankSaved: string; bankOnFile: string | null; mismatch: string; documents?: MyDocuments | null }
+/** One monthly statement with its words (server: statementView in src/features/partner/copy.ts). */
+export interface MonthPaper { month: string; title: string; totals: Array<[string, string]>; rows: Array<[string, string]> }
 /** The documents a distributor sends us (server: distributorView). */
 export interface MyDocuments { words: { heading: string; intro: string; none: string; kind: string; ends: string; send: string; sent: string }; kinds: Array<{ id: string; name: string; hint: string | null; needs_end: boolean }>;
   docs: Array<{ id: string; title: string; state: string; again: boolean; pdf: boolean }> }

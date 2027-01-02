@@ -125,6 +125,8 @@
   "/staff/staff-pages": "StaffPages",
   "/staff/supplier-prices": "StaffSupplierPrices",
   "/staff/terms": "StaffTerms",
+  "/staff/payout-run": "StaffPayoutRun",
+  "/staff/statements": "StaffStatements",
   "/staff/tips": "StaffTips",
   "/staff/todos": "StaffTodos",
   "/staff/unanswered": "StaffUnanswered",

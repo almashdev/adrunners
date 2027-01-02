@@ -54,5 +54,6 @@ export const FILES = {
   artwork: (id: string) => `/staff/ops/artwork/${seg(id)}/file`,
   printPhoto: (id: string) => `/staff/ops/print/${seg(id)}/photo`,
   distributorDocument: (id: string) => `/staff/ops/distributor-document/${seg(id)}/file`,
+  statement: (id: string) => `/staff/ops/statement/${seg(id)}/file`,
   document: (id: string) => `/staff/ops/document/${seg(id)}/file`
 };

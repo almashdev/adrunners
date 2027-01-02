@@ -78,6 +78,7 @@ const jobs: Job[] = [
   { name: 'lead_alerts', every: 5, run: () => rpc('lead_alerts') },
   { name: 'distributor_news', every: 30, run: async () => mailFrom((await rpc<{ mail: unknown }>('distributor_news')).mail) },
   { name: 'distributor_documents', dailyAt: '08:20', run: async () => mailFrom((await rpc<{ mail: unknown }>('job_distributor_docs')).mail) },   // documents close to their end date (0197)
+  { name: 'distributor_statements', dailyAt: '06:30', run: () => rpc('job_distributor_statements') },   // drafts only: Finance approves each one before it goes out (0202)
   { name: 'distributor_week', dailyAt: '08:30', weekdays: [1], run: async () => mailFrom((await rpc<{ mail: unknown }>('job_distributor_week')).mail) },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },

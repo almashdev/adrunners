@@ -114,6 +114,9 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   run_photo_share: { call: 'ops_do', fields: ['id', 'on'] },
   route_photo_share: { call: 'ops_do', fields: ['id', 'on'] },
   distributor_payout_prepare: { call: 'staff_do', fields: ['id', 'note'] },
+  statement_approve: { call: 'staff_do', fields: ['id', 'closing_cents'] },   // 0202
+  payout_run_act: { call: 'staff_do', fields: ['what', 'kind', 'id'] },   // 0203
+  payout_run_approve: { call: 'admin_do', fields: ['amount_cents'] },
   distributor_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
   distributor_payout_approve: { call: 'admin_do', fields: ['id'] },
   distributor_bank_verify: { call: 'admin_do', fields: ['id'] },
@@ -136,7 +139,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
 /** Money approved, sent or recorded (almash REQ-097): each of these needs the second sign-in step from the last 15 minutes.
  *  Who may do them is the database's rule (app.door); this only asks the person at the keyboard to prove it is still them. */
 export const MONEY_ACTIONS: ReadonlySet<string> = new Set(['refund_ask', 'refund_decide', 'refund_retry', 'refund_sent', 'payment_manual', 'etransfer_act', 'bank_receipt_settle', 'bank_receipt_switch', 'payment_fix', 'held_payment_book', 'tip_manual', 'tip_no_distributor', 'tip_staff_paid',
-  'distributor_rate_keep', 'distributor_payout_approve', 'distributor_payout_paid', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid', 'side_payment', 'side_take_back']);
+  'distributor_rate_keep', 'distributor_payout_approve', 'distributor_payout_paid', 'payout_run_approve', 'distributor_bank_verify', 'payout_switch', 'referral_earning_act', 'referral_payout_paid', 'supplier_bill_paid', 'side_payment', 'side_take_back']);
 /** Saving a distributor or a partner is a money action only when it changes where or how much they are paid. */
 const PAYEES: Record<string, { read: string; key: string }> = { distributor_save: { read: 'distributor', key: 'distributor' }, referral_partner_save: { read: 'referral_partner', key: 'partner' } };
 async function payChanges(staff: DoorStaff, name: string, p: Record<string, unknown>): Promise<boolean> {

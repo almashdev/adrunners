@@ -22,6 +22,7 @@ import { publishTermsAs, remindDetailsAs, termsFor } from '../choices';
 import { Refusal, rpc } from '../db';
 import { emailRules } from '../email-rules';
 import { documentResponse } from '../documents';
+import { statementFile } from '../statement';
 import { staffDocumentFile } from '../distributor-documents';
 import { investorDeps } from '../investor';
 import { disputeKitPdf, type Kit } from '../pdf';
@@ -112,6 +113,7 @@ export const staffOpsModule: MobileModule = async (ctx) => {
     }
     case 'GET /staff/ops/artwork/:id/file': return artworkResponse({ staffId: s.id }, ctx.id ?? '');
     case 'GET /staff/ops/document/:id/file': return documentResponse({ staffId: s.id }, ctx.id ?? '');
+    case 'GET /staff/ops/statement/:id/file': return (await statementFile({ staff: s.id, id: ctx.id ?? '' })) ?? ctx.fail('That statement was not found.', 'not_found', 404);
     case 'GET /staff/ops/distributor-document/:id/file': return staffDocumentFile(ds, ctx.id ?? '');
     case 'GET /staff/ops/print/:id/photo': {
       const f = UUID.test(ctx.id ?? '') ? await door<{ storage_key: string; number: string } | null>(ds, 'staff_read', 'print_photo', { id: ctx.id }).catch(() => null) : null;

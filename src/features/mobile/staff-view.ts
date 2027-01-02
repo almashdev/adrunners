@@ -1,5 +1,6 @@
 import { bookingNext, bookingSteps, quoteMissing, suggestedPrice, type BookingFacts, type BookingTab } from '@/features/staff/booking-next'
 import { age, compare, deskActions, deskLead, deskQueues, heatWord, KIND_PAGE, LATE, numberText, type Desk } from '@/features/staff/desk-view'
+import { STATEMENT_STATE, statementView, type MonthStatement } from '@/features/partner/copy'
 import { orderNext, orderSteps, type PrintOrder } from '@/features/staff/print-view'
 import { FILL_WORD, fillOf, openProofs, runNext, type Plan, type RunFacts, type RunTab } from '@/features/staff/runs-view'
 import { lineSpec } from '@/features/print/copy'
@@ -50,6 +51,7 @@ export async function staffView(name: string, d: unknown, card: () => Promise<Ra
       const o = d as unknown as PrintOrder
       return { ...o, next_step: orderNext(o), steps: orderSteps(o), lines: o.lines.map((l) => ({ ...l, spec: lineSpec(l) })) }
     }
+    case 'statements': return { ...d, rows: (d.rows as Array<MonthStatement & { name: string; status: string }>).map((s) => { const w = statementView(s, calendarDay); return { ...s, title: `${s.name}, ${w.title}`, state: STATEMENT_STATE[s.status] ?? s.status, totals: w.totals, rows: w.rows } }) }
     default: return d
   }
 }

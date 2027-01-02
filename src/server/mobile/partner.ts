@@ -10,6 +10,7 @@ import { saveDistributorBank } from '../distributor-bank';
 import { myDocumentFile, takeDocument } from '../distributor-documents';
 import { rpc } from '../db';
 import { printJob, printJobAct } from '../print-job';
+import { statementFile } from '../statement';
 import { readJson } from '../request';
 import { myRouteFile, myRoutes, routeStep, takeRoutePhoto } from '../routes';
 import type { MobileCtx, MobileModule } from './ctx';
@@ -57,6 +58,7 @@ export const partnerModule: MobileModule = async (ctx) => {
     const r = await takeDocument(held, ctx.url.searchParams, ctx.req);
     return r.ok ? ctx.ok({}) : ctx.fail(r.message, r.status === 429 ? 'rate' : r.status === 404 ? 'not_found' : 'refused', r.status);
   }
+  if (key === 'GET /partner/distributor/statement/:month/file') return (await statementFile({ token: held, month: ctx.params.month ?? '' })) ?? ctx.fail('That statement was not found.', 'not_found', 404);
   if (key === 'GET /partner/distributor/document/:id/file') return myDocumentFile(held, ctx.id ?? '');
   if (key === 'GET /partner/routes/photo/:id/file') return myRouteFile(held, 'photo', ctx.id ?? '', ctx.url.searchParams.has('s'));
   if (key === 'GET /partner/routes/:id/map') return myRouteFile(held, 'map', ctx.id ?? '');
