@@ -12,10 +12,13 @@
   "shared_with_processors": [
     "Payment provider (card details)",
     "Email and text delivery",
-    "Google Firebase (alert delivery)"
+    "Google Firebase (alert delivery)",
+    "Cloudflare (speech to text, only when a voice button is pressed)",
+    "AI services run by Cloudflare and Anthropic (read chat and messages to write answers)"
   ],
   "not_collected": [
-    "Precise or coarse location",
+    "Coarse location on its own",
+    "Location in the background",
     "Contacts",
     "Health",
     "Browsing history",
@@ -74,6 +77,16 @@
       ]
     },
     {
+      "type": "Precise location",
+      "group": "location",
+      "why": "Distributors only and only if they allow it: the place of a route photo or a route problem, read while the app is open, never in the background; cleared 180 days after the route is approved",
+      "linked_to_the_person": true,
+      "used_for_tracking": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
       "type": "Card details (payment info)",
       "group": "financial info",
       "why": "Typed into the payment provider's sheet; AdRunners keeps only the brand, last four digits and expiry when the person saves a card",
@@ -96,7 +109,7 @@
     {
       "type": "Photos and files",
       "group": "user content",
-      "why": "Only the artwork a person picks or photographs",
+      "why": "The artwork a person picks or photographs; for distributors, the route photos that prove a delivery",
       "linked_to_the_person": true,
       "used_for_tracking": false,
       "purposes": [
@@ -173,5 +186,25 @@
         "App functionality"
       ]
     }
-  ]
+  ],
+  "age_rating": {
+    "app_store": "4+",
+    "google_play": "Everyone (no violence, sexual content, gambling, or public posting between users)"
+  },
+  "category": {
+    "app_store": "Business",
+    "google_play": "Business"
+  },
+  "ads": false,
+  "encryption_export": "No non-exempt encryption: standard HTTPS only (ITSAppUsesNonExemptEncryption false in app.json)",
+  "permissions": {
+    "note": "iOS words are in app.config.js and app.json; Android asks at the moment of use",
+    "camera": "AdRunners uses the camera when you take a photo of your artwork or of a delivery route.",
+    "photos": "AdRunners reads the photo you pick as your artwork.",
+    "microphone": "AdRunners uses the microphone when you press Speak or Fill by voice, to turn your words into text.",
+    "location_when_in_use": "AdRunners adds the place to your delivery route photos. It is read only while you work on a route in the app.",
+    "face_id": "AdRunners uses Face ID to unlock your account on this phone.",
+    "notifications": "Asked only when the person switches on alerts"
+  },
+  "review_sign_in": "Make one advertiser account for the reviewer on a mailbox the company controls, with one slot in each of these states: Received, Quote ready, Check your proof. Make one distributor test link with one route. Put them only in the sign-in and notes fields of the submission."
 }

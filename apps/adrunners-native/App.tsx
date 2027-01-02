@@ -23,11 +23,13 @@ import { QUICK } from './src/quick';
 import { gate, tooOld } from './src/gate';
 import { statePath } from './src/routing';
 import { dropAccount, go, navigationRef, onAuthChanged } from './src/nav';
+import { setTabs, wantTab } from './src/tabs';
+import { visiblePortals, type Portal } from '@almash/kit/native-app/PortalShell';
 import { useBar } from './src/bar';
 import { PageTop } from './src/page-top';
 import { buildPortals } from './src/portals';
 import { Offline } from './src/Offline';
-import { Shell, TAB_BAR, Wordmark } from './src/Shell';
+import { Shell, TAB_BAR, Wordmark, type AppTab } from './src/Shell';
 import { RouteView } from './src/screens/RouteView';
 import { TermsGate } from './src/screens/TermsGate';
 import { staffRoles } from './src/screens/staff/portal';
@@ -40,7 +42,7 @@ const S = createNativeStackNavigator<Stack>();
 // Links from emails, texts and the web (universal links and app links) open the matching native screen for any site path.
 const linking: LinkingOptions<Stack> = {
   prefixes: [BRAND.site, `${BRAND.scheme}://`, Linking.createURL('/')],
-  getStateFromPath: (p) => { const path = statePath(p); return path === null ? undefined : path === '/' ? ({ routes: [{ name: 'Portal' }] } as never) : ({ routes: [{ name: 'Portal' }, { name: 'Route', params: { path } }] } as never); },
+  getStateFromPath: (p) => { const path = statePath(p); return path === null ? undefined : path === '/' || wantTab(path) ? ({ routes: [{ name: 'Portal' }] } as never) : ({ routes: [{ name: 'Portal' }, { name: 'Route', params: { path } }] } as never); },
   getPathFromState: () => '/'
 };
 
@@ -52,6 +54,9 @@ function Main({ roles, first, signedOut }: { roles: string[]; first: string | nu
   const base = dark ? DarkTheme : DefaultTheme;
   const [ready, setReady] = useState(false);
   const bar = useBar(roles);
+  const portals = buildPortals(signedOut, { advertiser: roles.includes('advertiser') });
+  // before the container reads the link that opened the app, which may name a tab
+  setTabs(visiblePortals(portals as unknown as Portal[], roles).flatMap((p) => p.tabs.flatMap((t) => (t as AppTab).path ?? [])));
   // a tapped alert and a pick from the icon's menu open their page once a page can open, also when they started the app
   useAlertTaps(Notifications, taps, go, ready);
   useQuickActions(QuickActions, QUICK, roles, go, ready);
@@ -59,7 +64,7 @@ function Main({ roles, first, signedOut }: { roles: string[]; first: string | nu
     <BarProvider bar={bar}>
     <NavigationContainer ref={navigationRef} onReady={() => setReady(true)} linking={linking} theme={{ ...base, colors: { ...base.colors, primary: c.ink, background: c.bg, card: c.bg, text: c.text, border: c.line } }}>
       <S.Navigator screenLayout={({ children }) => <ScreenGuard>{children}</ScreenGuard>} screenOptions={{ headerShown: false }}>
-        <S.Screen name="Portal" options={{ title: 'Back' }}>{() => <Shell portals={buildPortals(signedOut, { advertiser: roles.includes('advertiser') })} roles={roles} first={first} onPortal={(id) => { void lastPortal.set(id); }} />}</S.Screen>
+        <S.Screen name="Portal" options={{ title: 'Back' }}>{() => <Shell portals={portals} roles={roles} first={first} onPortal={(id) => { void lastPortal.set(id); }} />}</S.Screen>
         <S.Screen name="Route">
           {({ route }) => <BarFrame at={{ path: route.params.path }}><PageTop><Offline /><RouteView path={route.params.path} /></PageTop></BarFrame>}
         </S.Screen>

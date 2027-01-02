@@ -66,6 +66,10 @@ describe('an address first proven by a sign-in', () => {
 
 describe('the same words on the site and in the app', () => {
   it('Almash login refusals', () => { for (const [k, v] of Object.entries(ALMASH_WORDS)) expect(customerSignInNotice(k), k).toBe(v); });
+  it('privacy names who reads the chat, the alert token and the app\'s error reports', () => {
+    const t = JSON.stringify(privacyDoc('hello@example.test'))
+    for (const words of ['Cloudflare and Anthropic', 'address of your phone', 'sends us the error message']) expect(t).toContain(words)
+  })
   it('terms and privacy both say who runs AdRunners', () => {
     expect(RUN_BY).toBe('AdRunners is run by Almash Corp, Toronto, Ontario, Canada.');
     for (const d of [privacyDoc('hello@example.test'), termsDoc('hello@example.test', 'An estimate.')]) expect(JSON.stringify(d)).toContain(RUN_BY);

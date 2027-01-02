@@ -36,7 +36,7 @@ function SettingRow({ s, onDone }: { s: Settings['settings'][number]; onDone: ()
         <SwitchRow label={s.label} value={v === 'true'} disabled={busy} onChange={(on) => { setV(String(on)); save(String(on)); }} />
       ) : (
         <>
-          <Field label={settingLabel(s.key, s.label)} value={v} onChangeText={setV} keyboardType={typeof s.value === 'number' && !hasWords(s.key) ? 'decimal-pad' : 'default'} {...(manyLines(s.key) || (!hasWords(s.key) && settingKind(s.value) === 'object') ? { multiline: true, autoCapitalize: 'none' as const, autoCorrect: false } : {})} />
+          <Field label={settingLabel(s.key, s.label)} value={v} onChangeText={setV} keyboardType={typeof s.value === 'number' && !hasWords(s.key) ? 'decimal-pad' : undefined} {...(manyLines(s.key) || (!hasWords(s.key) && settingKind(s.value) === 'object') ? { multiline: true, autoCapitalize: 'none' as const, autoCorrect: false } : {})} />
           {hint ? <P quiet>{hint}</P> : null}
           {v === shown ? null : <Button small title="Save" busy={busy} onPress={() => save(v)} />}
         </>)}
