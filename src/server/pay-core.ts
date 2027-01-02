@@ -101,7 +101,7 @@ export const beginGift = (p: Record<string, string>): Promise<PayCore> =>
   openLink((sha) => rpc<LinkBegin | { nothing_due: true }>('gift_begin', { p: { ...p, token_sha256: sha } }), 'gift card');
 
 /** Use a gift card on the slot of an open pay link. What the card does not cover goes on a new link; `go` is the page to show next. */
-export async function useGift(link: string, code: string): Promise<{ ok: boolean; message: string; go?: string; token?: string; link?: string; used_cents?: number; card_left_cents?: number }> {
+export async function spendGift(link: string, code: string): Promise<{ ok: boolean; message: string; go?: string; token?: string; link?: string; used_cents?: number; card_left_cents?: number }> {
   let used: { token: string; used_cents: number; card_left_cents: number } | null = null;
   const current = await linkTokenHash(link);
   const r = await openLink(async (sha) => {

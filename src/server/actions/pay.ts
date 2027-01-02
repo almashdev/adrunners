@@ -10,7 +10,7 @@ import { cardRefused, payDb, payments } from '@/integrations/payments';
 import { Refusal, rpc } from '../db';
 import { INFO_THANKS, offerThanks, PAY_TOKEN, readGift, readGiftCode, readTip, readTransfer } from '@/features/mobile/account-input';
 import { isProblemKind, PROBLEM_THANKS } from '@/features/pay/problem-words';
-import { beginBalance, beginGift, beginInvoice, beginPayment, beginTip, giftLeft, settleLink, tellTransfer, useGift, type Who } from '../pay-core';
+import { beginBalance, beginGift, beginInvoice, beginPayment, beginTip, giftLeft, settleLink, tellTransfer, spendGift, type Who } from '../pay-core';
 import { isPerson } from '../person';
 
 // Signing the advertising terms and paying a quote, adding a promo code, asking for a change and answering a proof,
@@ -100,11 +100,11 @@ export async function payGift(_p: PayState, f: FormData): Promise<PayState> {
 }
 
 /** Use a gift card on the pay page of a slot. A code is long and the tries are few, so it is not guessed. */
-export async function useGiftCard(_p: PayState, f: FormData): Promise<PayState> {
+export async function spendGiftCard(_p: PayState, f: FormData): Promise<PayState> {
   const link = String(f.get('link') ?? '');
   if (!PAY_TOKEN.test(link)) return { ok: false, message: 'That payment link was not found.' };
   if (await busy('gift-code', 10)) return { ok: false, message: SLOW };
-  const r = await useGift(link, readGiftCode(Object.fromEntries(f)));
+  const r = await spendGift(link, readGiftCode(Object.fromEntries(f)));
   if (r.token) revalidatePath(`/my-request/${r.token}`);
   return { ok: r.ok, message: r.message, go: r.go };
 }

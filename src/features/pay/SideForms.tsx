@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { resetBotCheck, Trap, Turnstile } from '@/features/site/forms'
-import { buyGift, checkGift, payGift, payInvoice, useGiftCard, type PayState } from '@/server/actions/pay'
+import { buyGift, checkGift, payGift, payInvoice, spendGiftCard, type PayState } from '@/server/actions/pay'
 
 // The forms of an invoice and of a gift card (0191). The next page takes the payment; what was typed stays after a refusal.
 const start: PayState = { ok: true, message: '' }
@@ -30,7 +30,7 @@ export const PaySide = ({ kind, token, label }: { kind: 'invoice' | 'gift'; toke
 
 /** On the pay page of a slot. */
 export const UseGift = ({ link }: { link: string }) => (
-  <Form action={useGiftCard} label="Use the gift card" busy="One moment" testId="use-gift" className="mt-3 space-y-3"><input type="hidden" name="link" value={link} /><Code id="use-code" /></Form>)
+  <Form action={spendGiftCard} label="Use the gift card" busy="One moment" testId="use-gift" className="mt-3 space-y-3"><input type="hidden" name="link" value={link} /><Code id="use-code" /></Form>)
 export const CheckGift = () => <Form action={checkGift} label="Show what is left" busy="One moment" testId="check-gift"><Code id="check-code" /></Form>
 const Code = ({ id }: { id: string }) => <div><label htmlFor={id} className={lbl}>Gift card code</label><input id={id} name="code" required maxLength={40} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="XXXX-XXXX-XXXX-XXXX" className={`${input} max-w-sm`} /></div>
 

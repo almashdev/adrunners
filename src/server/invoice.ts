@@ -1,5 +1,5 @@
 import 'server-only';
-import { setting } from '@/lib/site-types';
+import { setting, type SiteData } from '@/lib/site-types';
 import type { GiftPage, Invoice } from './account';
 import { rpc } from './db';
 import { invoicePdf } from './pdf';
@@ -12,6 +12,12 @@ export const invoiceBy = async (token: string): Promise<InvoicePage | null> => (
 export const giftBy = async (token: string): Promise<GiftPage | null> => (TOKEN.test(token) ? rpc<GiftPage | null>('gift_public', { p_token: token }) : null);
 /** 'on': on sale. 'use': a card that was sold still pays for a slot. 'off': nobody sees a word about them. */
 export const giftState = (): Promise<'on' | 'use' | 'off'> => rpc<'on' | 'use' | 'off'>('gift_cards_state', {});
+
+/** The amounts to pick from, inside the limits of Settings. */
+export function giftAmounts(site: SiteData): { amounts: number[]; min_cents: number; max_cents: number } {
+  const min_cents = Number(site.settings.gift_min_cents) || 2500, max_cents = Number(site.settings.gift_max_cents) || 100_000;
+  return { amounts: [50, 100, 250, 500, 1000].filter((a) => a * 100 >= min_cents && a * 100 <= max_cents).slice(0, 3), min_cents, max_cents };
+}
 
 export async function invoiceFile(token: string): Promise<Response | null> {
   const i = await invoiceBy(token).catch(() => null);

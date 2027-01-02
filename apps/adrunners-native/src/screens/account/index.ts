@@ -12,9 +12,12 @@ import { MyRequestScreen } from './MyRequestScreen';
 import { PayScreen } from './PayScreen';
 import { RequestScreen } from './RequestScreen';
 import { ReviewScreen } from './ReviewScreen';
+import { InvoiceScreen } from './InvoiceScreen';
+import { GiftCardScreen } from './GiftCardScreen';
+import { GiftCardsScreen } from './GiftCardsScreen';
 import { UnsubscribeScreen } from './UnsubscribeScreen';
 
 /** REQ-094 account area: screen file name -> component (the names used in parity/account.json). */
 export const ACCOUNT_SCREENS: Record<string, ComponentType<RouteProps>> = {
-  AccountScreen, NotificationsScreen, TokenNotificationsScreen, ConfirmScreen, PasswordScreen, ResetPasswordScreen, SignInScreen, SignUpScreen, MyRequestScreen, PayScreen, RequestScreen, ReviewScreen, UnsubscribeScreen
+  AccountScreen, NotificationsScreen, TokenNotificationsScreen, ConfirmScreen, PasswordScreen, ResetPasswordScreen, SignInScreen, SignUpScreen, MyRequestScreen, PayScreen, RequestScreen, ReviewScreen, UnsubscribeScreen, InvoiceScreen, GiftCardsScreen, GiftCardScreen
 };

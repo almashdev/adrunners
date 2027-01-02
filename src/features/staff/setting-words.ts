@@ -3,7 +3,7 @@
 import { amountText } from '@almash/kit/native-app/typing';
 type Way = 'money' | 'percent' | 'percents' | 'tiers' | 'late' | 'prizes' | 'plan' | 'lines';
 const WAY: Record<string, Way> = {
-  referral_flat_cents: 'money', refund_finance_limit_cents: 'money', tip_min_cents: 'money', tip_max_cents: 'money', ledger_card_fee_cents: 'money', birthday_credit_cents: 'money', distributor_rate_per_1000_cents: 'money',
+  referral_flat_cents: 'money', refund_finance_limit_cents: 'money', tip_min_cents: 'money', gift_min_cents: 'money', gift_max_cents: 'money', tip_max_cents: 'money', ledger_card_fee_cents: 'money', birthday_credit_cents: 'money', distributor_rate_per_1000_cents: 'money',
   referral_percent_bp: 'percent', cancel_after_proof_refund_bp: 'percent', ledger_card_fee_bps: 'percent', ledger_print_share_bp: 'percent', tax_rate_bp: 'percent', tip_sales_share_bp: 'percent', discount_cap_bp: 'percent', route_doors_over_bp: 'percent',
   tip_percents_bp: 'percents', bundle_tiers: 'tiers', reward_tiers: 'tiers', late_booking_tiers: 'late', game_prizes: 'prizes', social: 'plan', scan_blocked_hosts: 'lines'
 };
@@ -16,6 +16,9 @@ const LABEL: Record<string, string> = {
   ledger_print_share_bp: 'Accounting: the part of a slot price booked as printing revenue (the rest is distribution)',
   refund_finance_limit_cents: 'Refunds above this amount wait for an Admin approval',
   tax_rate_bp: 'Sales tax (HST) on slot bookings',
+  gift_cards_on: 'Gift cards are on sale on the website and in the app. Off, nobody sees them, and a card that was sold still works',
+  gift_min_cents: 'Smallest gift card',
+  gift_max_cents: 'Largest gift card',
   tip_max_cents: 'Largest tip',
   tip_min_cents: 'Smallest tip',
   tip_percents_bp: 'Tip choices, of the slot price before HST',
@@ -154,6 +157,7 @@ const THING: Record<string, string> = {
 }
 /** Names that do not read as "did a thing". */
 const SAID: Record<string, string> = {
+  invoice_act: 'Sent, reminded, voided or copied an invoice', invoice_void: 'Voided an invoice', gift_act: 'Sent a gift card again or closed its order', gift_card_cancel: 'Closed a gift card order', side_payment: 'Recorded a payment on an invoice or a gift card', side_take_back: 'Took back a payment on an invoice or a gift card', side_refund_ask: 'Asked for a refund of an invoice or a gift card',
   inbox: 'Worked in the inbox', bank_receipt_settle: 'Settled an e-Transfer from the bank', bank_receipt_switch: 'Changed how e-Transfers are recorded', bank_receipt_record: 'Recorded an e-Transfer from the bank', bank_receipt_ignore: 'Closed an e-Transfer from the bank', payment_take_back: 'Took a payment back', payment_amount: 'Changed the amount of a payment', payment_move: 'Moved a payment to another slot', payment_fix: 'Put a payment right', etransfer_not_found: 'Told an advertiser that an e-Transfer did not work', lead_email_add: 'Added the email address of a lead', lead_deliver: 'Answered somebody who wants to deliver',
   booking_info_ask: 'Asked an advertiser for more information', booking_decline: 'Declined a request or withdrew a quote', change_offer: 'Proposed a new run date', change_offer_withdraw: 'Took back a proposed run date', distributor_rate_keep: 'Took back a planned rate of a distributor',
   advertiser_person: 'Chose who writes to an advertiser', booking_price: 'Changed the price of a booked slot', booking_tell: 'Emailed a change to the advertiser', bug_report: 'Reported a problem', data_check_answer: 'Answered a detail to fix', data_check_remind_undo: 'Took back a reminder', distributor_bank_verify: "Confirmed a distributor's bank details", distributor_link: 'Made a private link for a distributor', distributor_first: 'Changed the first choice for routes', distributor_step_nudge: 'Reminded a distributor of their next step', sourcing_item_save: 'Saved something to compare prices for', sourcing_supplier_save: 'Saved a supplier', sourcing_quote_save: 'Saved a supplier price', sourcing_quote_confirm: 'Confirmed a supplier price', sourcing_quote_aside: 'Set a supplier price aside', lead_email: 'Emailed a lead', ledger_entry: 'Added a line in Accounting', ledger_period: 'Closed or opened a month in Accounting', notify_save: 'Changed their alert choices', lead_outcome: 'Said how a call with a lead went', lead_request: 'Made a slot request from a lead',

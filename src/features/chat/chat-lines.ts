@@ -1,6 +1,6 @@
 // What the live chat says first on a public page, up to four lines in a visit (platform REQ-145). Each line stands on its own and promises no
 // price, no date and no result. Pages with nothing to ask about, and pages where somebody signs in, books, signs or pays, stay silent.
-const QUIET = /^\/(account|auth|campaign|cancellation|careers|design|my-partner|my-request|my-statement|notifications|p|pay|print-job|privacy|request|reset-password|review|sign|sign-in|sign-up|terms|unsubscribe|waitlist)(\/|$)/
+const QUIET = /^\/(account|auth|campaign|cancellation|careers|design|gift-cards|invoice|my-partner|my-request|my-statement|notifications|p|pay|print-job|privacy|request|reset-password|review|sign|sign-in|sign-up|terms|unsubscribe|waitlist)(\/|$)/
 const ALL = ['Ask anything about a flyer run here. Common questions get an answer right away.', 'Tell us your business and the area you want to reach, and we help you pick a slot.', 'Leave your email in the chat and the answer reaches you there too.']
 const LINES: [RegExp, string[]][] = [
   [/^\/(pricing|bundles)(\/|$)/, ['Ask what is included in a slot, and what changes its price.']],

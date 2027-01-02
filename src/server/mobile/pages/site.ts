@@ -269,4 +269,4 @@ registerPage('/deliver', async () => {
   const { openRoles, CAREERS_HOME } = await import('@/server/careers');
   return deliverPage(await openRoles(), await site(), CAREERS_HOME);
 });
-registerPage('/__menu', async (ctx) => menuPage(ctx.signedIn, (await site()).settings.gift_cards_on === true));
+registerPage('/__menu', async (ctx) => menuPage(ctx.signedIn, (await site().catch(() => null))?.settings.gift_cards_on === true));
