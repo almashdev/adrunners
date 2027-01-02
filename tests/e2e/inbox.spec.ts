@@ -32,10 +32,12 @@ test('an answer stays in the conversation of the lead, and an alert opens its le
   await expect(page.getByRole('log')).toContainText('Thank you.');
   await expect(page.getByRole('log')).toContainText('How much is a door hanger?');
   await shot(page, 'inbox-lead');
-  // mail set aside: Operations reads it, Sales does not find it
+  // a sign-in code: only an Admin finds it
   const find = async () => { await page.goto('/staff/inbox'); await page.getByRole('button', { name: 'All', exact: true }).click(); await page.getByLabel('Find a conversation').fill(code); };
   await find(); await expect(page.getByText('No conversation has that.')).toBeVisible();
   await page.context().clearCookies(); await staffSignIn(page, 'operations');
+  await find(); await expect(page.getByText('No conversation has that.')).toBeVisible();
+  await page.context().clearCookies(); await staffSignIn(page, 'admin');
   await find(); await expect(page.getByText(code).first()).toBeVisible();
 });
 
