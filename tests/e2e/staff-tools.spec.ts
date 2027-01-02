@@ -6,7 +6,6 @@ import { alertOf, clearVisitorLimit, sql, staffSignIn, test, unique } from './he
 // inbox.spec.ts has Sales and Finance, documents.spec.ts has Sales, money.spec.ts has a tip by card, staff.spec.ts has the
 // greeting and a text, site.spec.ts opens a game. Town hall and interviews live in the Almash hub.
 type Role = Parameters<typeof staffSignIn>[1];
-test.skip(({ viewport }) => viewport!.width < 1000, 'the tools are the same at 375, staff.spec.ts opens every page there');
 test.beforeEach(() => { clearVisitorLimit(); sql(`delete from app.rate_limit_hits`); });
 const as = async (page: Page, role: Role) => { await page.goto('about:blank'); await page.context().clearCookies(); await staffSignIn(page, role); };
 const staffId = (role: Role) => sql(`select id from app.staff where email = '${role}@example.test'`);
@@ -32,7 +31,7 @@ test('leads: the hottest stands first for every role, and all but Finance may ta
 test('calls: each role opens a script on the ringing call, and all but Finance save a note', async ({ page }) => {
   sql(`select app.hub_line_set('+1 555 0100')`);
   for (const [n, role] of (['admin', 'sales', 'operations', 'finance'] as const).entries()) {
-    const call = unique('tool'), phone = `+1555010${7000 + n}`, note = `Asked about ${call}`;
+    const call = unique('tool'), phone = `+1555019700${n}`, note = `Asked about ${call}`;
     sql(`select app.phone_event('{"type":"call","id":"${call}","phone":"${phone}","direction":"in"}')`);
     await as(page, role);
     const card = page.getByTestId('caller-popup').getByRole('region').filter({ hasText: phone });
