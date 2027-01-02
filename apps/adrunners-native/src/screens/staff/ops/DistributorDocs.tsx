@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { stop } from '@almash/kit/time';
 import { Fold, P } from '../../../ui';
 import { space } from '../../../theme';
 import type { FieldSpec } from '../form';
@@ -18,7 +19,7 @@ export function DistributorDocs({ d, docId, reload }: { d: DocsData; docId?: str
     <Panel title="Documents">
       {docs.length === 0 ? <P quiet>Nothing sent yet. They send it from their private page or the app.</P> : docs.map((x) => (
         <View key={x.id} style={{ gap: space.s }}>
-          <Line sub={`Sent ${when(x.created_at)}.${x.ends_on ? ` ${x.ended ? 'Ended' : 'Ends'} ${day(x.ends_on)}.` : ''}${x.status === 'returned' ? ` ${x.reason}` : ''}${x.decided_by ? ` Answered by ${x.decided_by}, ${when(x.decided_at)}.` : ''}${x.opened ? ` Opened ${x.opened} ${x.opened === 1 ? 'time' : 'times'} by our team.` : ''}`}>{`${x.kind}: ${WORD[x.status] ?? x.status}`}</Line>
+          <Line sub={`Sent ${stop(when(x.created_at))}${x.ends_on ? ` ${x.ended ? 'Ended' : 'Ends'} ${day(x.ends_on)}.` : ''}${x.status === 'returned' ? ` ${x.reason}` : ''}${x.decided_by ? ` Answered by ${x.decided_by}, ${stop(when(x.decided_at))}` : ''}${x.opened ? ` Opened ${x.opened} ${x.opened === 1 ? 'time' : 'times'} by our team.` : ''}`}>{`${x.kind}: ${WORD[x.status] ?? x.status}`}</Line>
           <FileButton label="Open the file" path={FILES.distributorDocument(x.id)} filename={`document.${x.pdf ? 'pdf' : 'jpg'}`} />
           {x.status === 'waiting' ? (
             <>

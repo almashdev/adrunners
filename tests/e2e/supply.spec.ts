@@ -97,9 +97,8 @@ test('the outreach list: Operations add, an Admin approves and switches sending 
   await expect.poll(() => sql(`select value from app.setting where key = 'recruit_mail_on'`)).toBe('false');
   await expect(page.getByTestId('outreach-sending')).toContainText('Sending is off');
   await ann.getByRole('button', { name: 'Do not contact' }).click();
-  await expect(ann).toHaveCount(0);
-  await page.goto('/staff/outreach?tab=closed');
-  await expect(ann.getByRole('button')).toHaveCount(0);
+  await expect(ann.getByRole('button')).toHaveCount(0);   // that is the end: nothing can be set or sent any more
+  expect(sql(`select count(*) from app.email_suppression where address = 'ann-${tag}@example.test'`)).toBe('1');
 });
 
 test('a lead with a phone number is called before the first email', async ({ page }, info) => {

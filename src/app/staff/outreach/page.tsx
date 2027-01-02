@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { stop } from '@almash/kit/time'
 import { Act } from '@/features/staff/Act'
 import { Live } from '@/features/staff/Live'
 import { NotForRole } from '@/features/staff/NotForRole'
@@ -62,9 +63,9 @@ function Row({ r, d, admin, open }: { r: Prospect; d: Outreach; admin: boolean; 
     <li id={`p-${r.id}`} className={`scroll-mt-24 space-y-2 rounded-xl border bg-white p-4 text-sm ${open ? 'border-brand-dark' : 'border-border'}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><b className="text-base text-black">{r.name}</b><Badge status={TONE[r.status] ?? r.status} word={PROSPECT_STATUS[r.status]} /><span className="text-mid">{PROSPECT_KIND[r.kind]}{r.area ? `, ${r.area}` : ''}</span></div>
       <p className="break-words text-black">{[r.email, r.phone].filter(Boolean).join(', ')}</p>
-      <p className="break-words text-mid">Address from: {r.source}. Added {when(r.created_at)}{r.added_by ? ` by ${r.added_by}` : ''}.{r.note ? ` ${r.note}` : ''}</p>
+      <p className="break-words text-mid">Address from: {stop(r.source)} Added {stop(`${when(r.created_at)}${r.added_by ? ` by ${r.added_by}` : ''}`)}{r.note ? ` ${r.note}` : ''}</p>
       {line && <p className="text-black">{line}</p>}
-      {r.status === 'replied' && <p className="text-black">They answered {when(r.replied_at)}. <Link href={r.lead_id ? `/staff/inbox?c=lead:${r.lead_id}` : '/staff/inbox'} className="inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-2">Open the inbox</Link></p>}
+      {r.status === 'replied' && <p className="text-black">They answered {stop(when(r.replied_at))} <Link href={r.lead_id ? `/staff/inbox?c=lead:${r.lead_id}` : '/staff/inbox'} className="inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-2">Open the inbox</Link></p>}
       {(mail || r.sent_at) && (
         <details className="rounded-lg bg-cream p-3" open={open && mail}><summary className="min-h-6 cursor-pointer font-semibold text-black">{r.sent_at ? 'What we wrote' : r.approved_at ? 'The approved message' : 'The message'}</summary>
           {mail && admin ? (

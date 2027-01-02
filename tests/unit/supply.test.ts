@@ -66,6 +66,7 @@ describe('the outreach', () => {
   it('says what happens with a message', () => {
     expect(messageLine(P, D, say)).toContain('waits for an Admin'); expect(messageLine({ ...P, approved_at: 'x', approved_by: 'Ade' }, D, say)).toBe('Approved by Ade. It waits until an Admin switches sending on.');
     expect(messageLine({ ...P, status: 'contacted', sent_at: 'Monday' }, D, say)).toContain('One short reminder goes after 7 days'); expect(messageLine({ ...P, stopped: true }, D, say)).toContain('no email goes');
+    expect(messageLine({ ...P, status: 'replied', sent_at: 'Jan 2, 9:00 a.m.' }, D, say)).toBe('We wrote Jan 2, 9:00 a.m.');
     expect(messageLine({ ...P, email: null }, D, say)).toContain('call them'); expect(sendingLine(D)).toContain('Sending is off'); expect(sendingLine({ ...D, on: true, ready: false })).toContain('mailing address'); expect(sendingLine({ ...D, on: true })).toContain('0 of 10');
   });
   it('do not contact is the end', () => { expect(nextStates({ status: 'do_not_contact' })).toEqual([]); expect(nextStates({ status: 'contacted' })).toEqual(['replied', 'joined', 'not_interested', 'do_not_contact']); });

@@ -1,3 +1,4 @@
+import { stop } from '@almash/kit/time'
 import { documentState, type DistributorDocs } from '@/features/partner/copy'
 import { Act } from './Act'
 import { sinput } from './styles'
@@ -13,10 +14,11 @@ export function DistributorDocuments({ d }: { d: DistributorDocs }) {
     <div id="documents" className="scroll-mt-24"><Panel title="Documents">
       {d.docs.length === 0 ? <Empty>Nothing sent yet. They send it from their private page or the app.</Empty> : (
         <ul className="divide-y divide-border" data-testid="distributor-documents">{d.docs.map((x) => (
-          <li key={x.id} id={`doc-${x.id}`} className="scroll-mt-24 space-y-2 py-3 target:bg-brand-light/40">
+          <li key={x.id} id={`doc-${x.id}`} className="scroll-mt-24 -mx-2 space-y-2 rounded-lg px-2 py-3 target:bg-brand-light/40">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><b className="text-sm text-black">{x.kind}</b><Badge status={TONE[x.status] ?? x.status} word={WORD[x.status]} />
               <a href={`/api/distributor-document/${x.id}`} aria-label={`Open the file of ${x.kind}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2">Open the file</a></div>
-            <p className="text-sm text-mid">Sent {when(x.created_at)}.{x.status === 'approved' ? ` ${documentState(x, day)}.` : x.status === 'returned' ? ` Sent back: ${x.reason}` : x.ends_on ? ` Ends ${day(x.ends_on)}.` : ''}{x.decided_by ? ` Answered by ${x.decided_by}, ${when(x.decided_at)}.` : ''}{x.opened ? ` Opened ${x.opened} ${x.opened === 1 ? 'time' : 'times'} by our team.` : ''}</p>
+            <p className="text-sm text-mid">{[`Sent ${stop(when(x.created_at))}`, x.status === 'approved' ? `${documentState(x, day)}.` : x.status === 'returned' ? `Sent back: ${x.reason}` : x.ends_on ? `Ends ${day(x.ends_on)}.` : '',
+              x.decided_by ? `Answered by ${x.decided_by}, ${stop(when(x.decided_at))}` : '', x.opened ? `Opened ${x.opened} ${x.opened === 1 ? 'time' : 'times'} by our team.` : ''].filter(Boolean).join(' ')}</p>
             {x.status === 'waiting' && (
               <div className="grid items-end gap-3 sm:grid-cols-2">
                 <Act action="distributor_doc_act" hidden={{ id: x.id, what: 'approve' }} label="Approve" className="space-y-2">

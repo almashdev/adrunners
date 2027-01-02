@@ -1,3 +1,4 @@
+import { stop } from '@almash/kit/time'
 /** Outreach to possible distributors and partners (0193): the row app.outreach_read returns, and the words around it. */
 export interface Prospect { id: string; kind: 'person' | 'company' | 'partner'; name: string; email: string | null; phone: string | null; area: string | null; source: string; note: string | null; status: string; created_at: string; added_by: string | null
   approved_at: string | null; approved_by: string | null; sent_at: string | null; followed_at: string | null; replied_at: string | null; lead_id: string | null; stopped: boolean; message: { subject: string; body: string } }
@@ -8,8 +9,8 @@ export const PROSPECT_STATUS: Record<string, string> = { to_contact: 'To contact
 export const nextStates = (p: Pick<Prospect, 'status'>): string[] => p.status === 'do_not_contact' ? [] : ['contacted', 'replied', 'joined', 'not_interested', 'do_not_contact'].filter((s) => s !== p.status && !(s === 'contacted' && p.status !== 'to_contact'))
 /** The line under a name: what happened with the message. */
 export function messageLine(p: Prospect, d: Pick<Outreach, 'on' | 'follow_days'>, when: (iso: string) => string): string {
-  if (p.followed_at) return `We wrote ${when(p.sent_at!)} and sent the one reminder ${when(p.followed_at)}. Nothing more goes to them.`
-  if (p.sent_at) return `We wrote ${when(p.sent_at)}.${p.status === 'contacted' ? d.follow_days > 0 ? ` One short reminder goes after ${d.follow_days} days without an answer.` : ' No reminder goes.' : ''}`
+  if (p.followed_at) return `We wrote ${when(p.sent_at!)} and sent the one reminder ${stop(when(p.followed_at))} Nothing more goes to them.`
+  if (p.sent_at) return `We wrote ${stop(when(p.sent_at))}${p.status === 'contacted' ? d.follow_days > 0 ? ` One short reminder goes after ${d.follow_days} days without an answer.` : ' No reminder goes.' : ''}`
   if (p.status !== 'to_contact') return ''
   if (!p.email) return 'No email address: call them.'
   if (p.stopped) return 'This address asked us to stop, so no email goes.'

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
+import { stop } from '@almash/kit/time';
 import { go } from '../../../nav';
 import { Button, Fold, P, useTheme } from '../../../ui';
 import { space, type } from '../../../theme';
@@ -53,7 +54,7 @@ function Row({ r, d, admin, open, reload }: { r: Prospect; d: Outreach; admin: b
     <Panel title={r.name}>
       <Line sub={`Address from: ${r.source}. Added ${when(r.created_at)}${r.added_by ? ` by ${r.added_by}` : ''}.${r.note ? ` ${r.note}` : ''}`}>{`${PROSPECT_STATUS[r.status] ?? r.status}. ${PROSPECT_KIND[r.kind]}${r.area ? `, ${r.area}` : ''}. ${[r.email, r.phone].filter(Boolean).join(', ')}`}</Line>
       {line ? <P>{line}</P> : null}
-      {r.status === 'replied' ? <><P>{`They answered ${when(r.replied_at)}.`}</P><Button title="Open the inbox" onPress={() => go(r.lead_id ? `/staff/inbox?c=lead:${r.lead_id}` : '/staff/inbox')} /></> : null}
+      {r.status === 'replied' ? <><P>{`They answered ${stop(when(r.replied_at))}`}</P><Button title="Open the inbox" onPress={() => go(r.lead_id ? `/staff/inbox?c=lead:${r.lead_id}` : '/staff/inbox')} /></> : null}
       {mail && admin ? (
         <>
           <ActForm title={r.approved_at ? 'The approved message' : 'The message'} send={r.approved_at ? 'Save and approve again' : 'Approve this message'} action="outreach_act" extra={{ id: r.id, what: 'approve' }} initial={r.message} open={open} onDone={reload}
