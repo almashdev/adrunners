@@ -24,13 +24,14 @@ An Admin has every staff page plus **Settings**, **Academy setup** and **Investo
 6. Pricing: the bundle saving (slots in a campaign and the saving on each), **Late booking** (on or off, and the extra by days to the run), the most a bundle and a code together can take off, for the bundle saving and a code together, and the most months on the request form. **Repeat advertiser saving**: on or off, and the steps (paid slots in the last 12 months and the saving on each new quote).
 7. Payments: the refund after the proof is approved (the distribution part), the days between balance reminders (also the days to pay when a price goes up), and electronic signing of the advertising terms (keep it on).
 8. Games: the discount game on or off, the seconds before it shows, the exit-intent switch, the days a code lasts, the days before a person can play again, and the prizes with how often each is drawn.
-9. Email: staff digests on or off for the morning email and your end-of-day summary.
+9. Email: staff digests on or off for the morning email, the summary of the week on Monday and your end-of-day summary.
 10. Card payments switch on once the card processor's keys are on the server. Until then the pay page asks the advertiser to reply for another way to pay.
 11. Accounting: the share of a slot price booked as printing (the rest is distribution), the card fee booked on each card payment, and the monthly statement email to Finance on or off. Finance and Admin use the **Accounting** page for the books.
 12. **Addresses on another domain** shows at the top only when a saved address (website, support, sender, staff alert, e-Transfer) names a domain this site does not run on. Press the button beside each one to change it, once the new email address works. **Website address** is the one that brings back links, QR codes and the content calendar after a move: change it first.
 13. Tips: on or off, the percentages offered, the salesperson's share (the distributors get the rest), and the smallest and largest tip.
 
 14. Gift cards: on sale or not, and the smallest and largest card. They start off. On, the page **Gift cards** shows on the website and in the app. Off again, nobody can buy one, and a card that was sold still works. Ask your accountant before you turn them on: each card is money we owe until it is used.
+15. Leads: the minutes a lead stays with each group before the next one hears of it, the minutes a claim holds with nothing done (0 keeps it for good), and how many leads in half an hour raise one alert (0 for none). A request you made yourself: open it, or its lead, and press **Mark as a test**. It leaves every count, alert and report until you take the mark off or it is paid.
 
 > Watch out: An estimate is only as right as the rate card. Change a price only when the new price is agreed.
 

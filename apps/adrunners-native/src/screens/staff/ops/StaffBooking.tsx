@@ -13,7 +13,7 @@ import { CallFirst, type CallFirstState } from '../sales/CallFirst';
 import { FilePicks } from '../../../FilePicks';
 import { artworkProblem } from '../../account/util';
 import { opsApi } from './native';
-import { ActButton, ActForm, Facts, FileButton, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
+import { ActButton, ActForm, EmailForm, Facts, FileButton, Line, NextStep, OpsPage, Panel, Pick, StaffBadge } from './parts';
 import { ANYWAY, PutRight, TransferFailed } from './PayFix';
 import { centsToDollars, dollarsCents, fileSize, FEE_WORD, METHODS, MOVE_LABEL, opts, pathQuery, PAY_WORD, PROOF_WORD } from './util';
 
@@ -26,7 +26,7 @@ interface Money { word?: string | null; due_cents?: number; quote_cents: number 
   base_cents: number | null; bundle_cents: number; late_cents: number; promo_cents: number; reward_cents: number; rewards: { runs: number; bp: number; next_runs: number | null; next_bp: number | null } | null; promo_code: string | null; paid_cents: number; balance_cents: number; terms_document_id: string | null
   campaign: { number: string; slots: Array<{ id: string; number: string; status: string; area: string | null; run_date: string | null }> } | null
   changes: Array<{ id: string; kind: string; what: string; run_date: string | null; note: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; created_at: string }> }
-interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
+interface Booking { is_test?: boolean; lead_id?: string | null; advertiser_id?: string | null; referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]; no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
   call_first?: CallFirstState | null; info_ask?: string | null; info_answer?: string | null; decline_reason?: string | null; offer?: { status: string; run_date: string; until: string } | null;
   runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
@@ -95,6 +95,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
   const [tab, setTab] = useState<string>(TABS.some((t) => t.id === start) ? start : 'overview');
   const finance = role === 'finance', money$ = role === 'finance' || role === 'admin', sales = role === 'admin' || role === 'sales';
   const open = !['printed', 'delivered', 'cancelled'].includes(b.status);
+  const mail = b.lead_id && sales ? b.lead_id : b.advertiser_id ? `inbox:customer:${b.advertiser_id}` : null;   // as the site: Sales write from the lead
   const left = m.payments.filter((y) => ['charge', 'manual'].includes(y.kind) && y.status === 'succeeded' && y.captured_cents > y.refunded_cents);
   const tips = m.tips.rows.filter((t) => t.status === 'paid');
   const pay: FieldSpec[] = [{ name: 'amount', label: 'Amount received, dollars', kind: 'money', required: true }, { name: 'method', label: 'How', kind: 'select', options: opts(METHODS), required: true }, { name: 'note', label: 'Reference', max: 500 }, ANYWAY];
@@ -108,7 +109,8 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
       {tab === 'overview' ? <>
       <Panel title="Details">
         <Facts rows={[['Business', b.business_name], ['Contact', b.contact_name], ['Email', b.email], ['Phone', phoneShown(b.phone)], ['Area', b.area], ['Run', b.run_date ? day(b.run_date) : 'No run yet'], ['Slot', b.slot_type], ['Industry', b.industry],
-          ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)]]} />
+          ['Doors', b.quantity ? b.quantity.toLocaleString('en-CA') : null], ['Estimate', dollars(b.estimate_cents) || null], ['Landing page add-on', b.landing_page ? 'Yes' : null], ['Sent', when(b.created_at)], ['Test', b.is_test ? 'Yes: it counts nowhere and alerts nobody' : null]]} />
+        {finance || !b.email || b.call_first || !mail ? null : <EmailForm to={b.email} id={mail} booking={b.id} subject={`Slot request ${b.number}`} onDone={reload} />}
         {b.message ? <P>{b.message}</P> : null}
       </Panel>
       {b.info_ask ? <Panel title="Question to the advertiser"><P>{b.info_ask}</P><P quiet>{b.info_answer ? `Their answer: ${b.info_answer}` : 'No answer yet.'}</P></Panel> : null}
@@ -119,6 +121,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
           {b.email && !b.call_first ? <ActForm title="Ask for more information" send="Send the question" action="booking_info_ask" extra={{ id: b.id }} fields={[{ name: 'note', label: 'What you need to know', kind: 'textarea', required: true, max: 1000 }]} onDone={reload} /> : null}
           {!m.paid_at && !m.paid_cents ? <ActForm title={b.status === 'quoted' ? 'Withdraw the quote' : 'Decline the request'} send={b.status === 'quoted' ? 'Withdraw and tell them' : 'Decline and tell them'} action="booking_decline" extra={{ id: b.id }} fields={[{ name: 'reason', label: 'The reason (the advertiser reads this)', kind: 'textarea', required: true, max: 1000 }]} onDone={reload} /> : null}
         </Panel>) : null}
+      {role === 'admin' && (b.is_test || ['requested', 'quoted', 'cancelled'].includes(b.status)) ? <Panel title="A test of our own"><P quiet>{b.is_test ? 'It counts nowhere and alerts nobody.' : 'For a request you made yourself. It leaves every count, alert and report. A paid one cannot be a test.'}</P><ActButton label={b.is_test ? 'This is real: count it again' : 'Mark as a test'} name="test_mark" p={{ kind: 'booking', id: b.id, on: String(!b.is_test) }} onDone={reload} /></Panel> : null}
       {finance ? null : <Panel title="Change the status">
         {b.next.length === 0 ? <P quiet>This slot booking is finished.</P> : b.next.map((to) => to === 'booked' && !m.paid_at && m.paid_cents > 0 && m.balance_cents > 0 ? (
           <ActForm key={to} title={MOVE_LABEL[to] ?? to} action="booking_move" extra={{ id: b.id, to }} initial={{ rest_owed: 'false' }} fields={[{ name: 'rest_owed', label: `The rest, ${money(m.balance_cents)}, is still to be paid. Leave this off when it came another way.`, kind: 'switch' }]} onDone={reload} />

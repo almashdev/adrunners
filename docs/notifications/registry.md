@@ -102,6 +102,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_change_request_received` | staff | staff | An advertiser asks to move a slot, add an extra run or change something | yes |
 | `staff_cancellation_received` | staff | staff | An advertiser asks to cancel a paid slot | yes |
 | `staff_digest_morning` | staff | staff | Every morning at 7:40 for each staff member with something waiting for their role (setting digests_on) | yes |
+| `staff_digest_weekly` | staff | staff | Monday at 7:30 for each staff member: last week for their role (setting digests_on) | yes |
 | `staff_digest_eod_admin` | staff | staff | Weekdays at 5:40 PM for Admins (setting digests_on) | yes |
 | `staff_request_waiting` | staff | staff | A slot request has no reply after the set time (minute tick) | yes |
 | `staff_ledger_statement` | staff | staff | The 1st of the month, for Finance (the ledger sweep on the minute tick) | yes |

@@ -89,6 +89,7 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   ledger_period: { call: 'staff_do', fields: ['month', 'action'] },
   social_act: { call: 'staff_do', fields: ['what', 'id', 'month', 'caption', 'note', 'url'] },
   fee_evidence_act: { call: 'staff_do', fields: ['what', 'id', 'note'] },
+  test_mark: { call: 'admin_do', fields: ['kind', 'id', 'on'] },
   lead_merge: { call: 'staff_do', fields: ['id', 'into'] },
   advertiser_merge: { call: 'admin_do', fields: ['from', 'into', 'confirm'] },
   place_set: { call: 'admin_do', fields: ['slug', 'area_id', 'population', 'lat', 'lng', 'facts_source'] },

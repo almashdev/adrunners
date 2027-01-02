@@ -23,11 +23,12 @@ import { rateCard } from '@/lib/pricing'
 import { door, requireStaff } from '@/server/staff'
 import { StaffBookingResults } from '@/features/results/StaffResults'
 import { siteData } from '@/server/site'
-import { addLeadAddress, emailLead } from '@/server/actions/staff'
+import { TestBadge, TestMark } from '@/features/staff/TestMark'
+import { addLeadAddress, emailFromBooking } from '@/server/actions/staff'
 import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
 import '@almash/kit/ui/lead-email.css'
 
-interface Booking { call_first: CallFirstState | null; referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; lead_id: string | null; advertiser_id?: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
+interface Booking { is_test?: boolean; call_first: CallFirstState | null; referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; lead_id: string | null; advertiser_id?: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area_id?: string | null; area: string | null; run_status: string | null; artwork_due: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; service: string | null; quantity: number | null
   config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]
   no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
@@ -257,7 +258,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <Live topics={['bookings', 'runs']} />
       <Back href="/staff/bookings">All slot requests</Back>
       <div className="mb-4"><h1 className="font-display text-2xl font-extrabold tracking-tight text-black">Slot request {b.number}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} />{b.config.tab === 'Distribution' ? <span>Brings printed pieces</span> : <>{b.artwork_status !== 'missing' && <span>Artwork</span>}<Badge status={b.artwork_status} /></>}</p></div>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><span className="font-semibold text-black">{b.business_name ?? b.contact_name}</span><Badge status={b.status} />{b.is_test && <TestBadge />}{b.config.tab === 'Distribution' ? <span>Brings printed pieces</span> : <>{b.artwork_status !== 'missing' && <span>Artwork</span>}<Badge status={b.artwork_status} /></>}</p></div>
       <Timeline steps={bookingSteps(b)} cancelled={b.status === 'cancelled'} />
       <section aria-labelledby="next-step" data-testid="next-action" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl staff-next border p-4">
         <div className="min-w-0"><h2 id="next-step" className="font-display text-lg font-bold text-black">{next.title}</h2><p className="text-sm text-mid">{next.detail}</p></div>
@@ -267,12 +268,13 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <aside aria-label="Summary" className="rounded-xl border border-border bg-white p-4 text-sm lg:sticky lg:top-4 lg:order-last" data-testid="booking-summary">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-            <div className="min-w-0"><dt className={lbl}>Contact</dt><dd className="text-black">{b.contact_name ?? 'Not given'}</dd>{(b.email || (b.lead_id && (staff.role === 'admin' || staff.role === 'sales'))) && <dd>{b.call_first && b.email ? <><span className="block break-words text-black">{b.email}</span><Link className={link} href={`/staff/bookings/${b.id}?tab=money`}>Call them first</Link></> : b.lead_id && (staff.role === 'admin' || staff.role === 'sales') ? <LeadEmailBox to={b.email} add={addLeadAddress.bind(null, b.lead_id)} send={emailLead.bind(null, b.lead_id)} subject={`Slot request ${b.number}`} /> : canWrite && b.advertiser_id ? <LeadEmailBox to={b.email} send={emailLead.bind(null, `inbox:customer:${b.advertiser_id}`)} subject={`Slot request ${b.number}`} /> : b.email}</dd>}{b.phone && !phone.line && <dd><a className={link} href={`tel:${b.phone}`}>{b.phone}</a></dd>}{b.phone && phone.line && <dd className="text-black">{b.phone}</dd>}</div>
+            <div className="min-w-0"><dt className={lbl}>Contact</dt><dd className="text-black">{b.contact_name ?? 'Not given'}</dd>{(b.email || (b.lead_id && (staff.role === 'admin' || staff.role === 'sales'))) && <dd>{b.call_first && b.email ? <><span className="block break-words text-black">{b.email}</span><Link className={link} href={`/staff/bookings/${b.id}?tab=money`}>Call them first</Link></> : b.lead_id && (staff.role === 'admin' || staff.role === 'sales') ? <LeadEmailBox to={b.email} add={addLeadAddress.bind(null, b.lead_id)} send={emailFromBooking.bind(null, b.lead_id, b.id)} subject={`Slot request ${b.number}`} /> : canWrite && b.advertiser_id ? <LeadEmailBox to={b.email} send={emailFromBooking.bind(null, `inbox:customer:${b.advertiser_id}`, b.id)} subject={`Slot request ${b.number}`} /> : b.email}</dd>}{b.phone && !phone.line && <dd><a className={link} href={`tel:${b.phone}`}>{b.phone}</a></dd>}{b.phone && phone.line && <dd className="text-black">{b.phone}</dd>}</div>
             <div><dt className={lbl}>Run</dt><dd className="text-black">{b.area ?? 'No area'}</dd><dd>{b.run_id && b.run_date ? <Link className={link} href={`/staff/runs/${b.run_id}`}>{day(b.run_date)}</Link> : <span className="text-mid">No run yet</span>}</dd>{b.artwork_due && ['requested', 'quoted', 'booked'].includes(b.status) && <dd className="text-mid">Artwork by {day(b.artwork_due)}</dd>}</div>
             <div><dt className={lbl}>Money</dt><dd className="text-black">{b.money.quote_cents ? `${dollarsCents(b.money.quote_cents + (b.money.tax_cents ?? 0))} with HST` : 'No quote yet'}</dd>{b.money.quote_cents ? <dd className="text-mid">{b.money.balance_cents > 0 ? `${b.money.word ? `${b.money.word}: ` : ''}${dollarsCents(b.money.balance_cents)} to pay` : 'Paid in full'}</dd> : null}</div>
             <div><dt className={lbl}>Proof</dt><dd className="text-black">{PROOF_WORD[b.money.proof_status] ?? b.money.proof_status}</dd></div>
           </dl>
           {b.phone && phone.line && <div className="mt-3 border-t border-border pt-3"><TextButton phone={b.phone} canSend={canWrite} call={{ kind: 'booking', id: b.id }} /></div>}
+          {staff.role === 'admin' && (b.is_test || ['requested', 'quoted', 'cancelled'].includes(b.status)) && <div className="mt-3 border-t border-border pt-3"><TestMark kind="booking" id={b.id} on={!!b.is_test} /></div>}
         </aside>
         <Tabs label="Parts of this request" tabs={BOOKING_TABS.map((t) => ({ ...t, dot: next.tab === t.id, panel: panels[t.id] }))} />
       </div>

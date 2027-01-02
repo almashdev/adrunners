@@ -621,6 +621,13 @@ export const CATALOGUE = {
       blocks: [{ p: `Here is what waits for ${req(v, 'role')} today.` }, { rows: req(v, 'lines').split('\n').filter(Boolean).map((l) => l.split('|') as [string, string]) },
         { button: { label: 'Open the staff portal', url: req(v, 'url') } }] })
   },
+  staff_digest_weekly: {
+    trigger: 'Monday at 7:30 for each staff member: last week for their role (setting digests_on)', to: 'staff', category: 'staff',
+    sample: { name: 'Sol Sales', role: 'Sales', lines: 'New leads|14\nQuotes sent|9\nSlots paid|5', url: 'https://adrunners.ca/staff' },
+    build: (v) => ({ subject: `Last week at AdRunners for ${req(v, 'role')}`, preheader: 'Monday to Sunday, in numbers.', heading: `Last week, ${first(v)}`,
+      blocks: [{ p: `This is what ${req(v, 'role')} did from Monday to Sunday, and what still waits.` }, { rows: req(v, 'lines').split('\n').filter(Boolean).map((l) => l.split('|') as [string, string]) },
+        { button: { label: 'Open the staff portal', url: req(v, 'url') } }] })
+  },
   staff_digest_eod_admin: {
     trigger: 'Weekdays at 5:40 PM for Admins (setting digests_on)', to: 'staff', category: 'staff',
     sample: { name: 'Abe Admin', lines: 'Slot requests today|4\nSlots paid today|2\nMoney taken today|$904.00', url: 'https://adrunners.ca/staff' },

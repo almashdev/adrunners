@@ -2,7 +2,7 @@
 // body. Tested in sales.test.ts (node:test), which also fails when a copy drifts from the site.
 import type { StaffMe } from '../api.ts';
 
-export const LEAD_KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page', unfinished: 'Unfinished form' };
+export const LEAD_KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page', unfinished: 'Unfinished form', missed_call: 'Missed call' };
 export const INCIDENT_KIND: Record<string, string> = { missed_doors: 'Missed doors', complaint: 'Complaint', damaged: 'Damaged', safety: 'Safety', other: 'Other' };
 export const REVIEW_WORD: Record<string, string> = { published: 'Published', private: 'Private (3 stars or less)', hidden: 'Hidden' };
 export const UNANSWERED_WHAT: Record<string, string> = { lead: 'Lead', text: 'Text', missed_call: 'Missed call', chat: 'Live chat' };
@@ -36,7 +36,10 @@ const RANK = (k: string) => (k === 'chat' ? 0 : k === 'missed_call' ? 1 : k === 
 export function sortUnanswered<T extends { kind: string; waiting_since: string }>(rows: T[]): T[] {
   return [...rows].sort((a, b) => (RANK(a.kind) - RANK(b.kind)) || Date.parse(a.waiting_since) - Date.parse(b.waiting_since));
 }
-/** What the unanswered row opens, as the site's link text. */
+/** One answer to several people (0202), as the site writes it. */
+export interface BatchRow { key: string; kind: string; name: string; preview: string | null; since: string; channel: 'email' | 'text' | null; to: string | null; send_id: string | null; first: string | null; skip: string | null }
+/** The words one person gets: {name} becomes their first name, or "there" when we do not know it. */
+export const batchText = (words: string, first: string | null) => words.replace(/\{name\}/gi, () => first ?? 'there');/** What the unanswered row opens, as the site's link text. */
 export const unansweredAction = (kind: string) => (kind === 'lead' ? 'Open' : kind === 'text' || kind === 'chat' ? 'Reply' : 'Call back');
 /** The app screen for the site's row address (the site links /staff/leads, /staff/phone?thread=..., /staff/chat). Anything else stays as is. */
 export const unansweredPath = (url: string) => url;
