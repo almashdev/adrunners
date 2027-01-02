@@ -8,7 +8,11 @@ export interface DeskNumber { key: string; label: string; unit: 'cents' | 'count
 export interface DeskLate { key: string; n: number; cents: number | null }
 export const LATE: Record<string, [string, string]> = { runs: ['Runs late', '/staff/runs?show=late'], routes: ['Routes late', '/staff/routes?show=late'], print: ['Print orders late', '/staff/print?show=late'],
   owing: ['Slots not paid', '/staff/reconciliation#owing'], bills: ['Bills overdue', '/staff/bills?show=late'] }
-export interface Desk { late: DeskLate[]; next: DeskItem[]; more: number; runs: DeskRun[]; numbers: DeskNumber[] }
+/** What starts, ends and is under way on a day (0203). `days` is null for Sales and Finance. */
+export interface DayItem { id: string; url: string; title: string; line: string; who: string | null; status: string }
+export interface DayPlan { day: string; starts: DayItem[]; ends: DayItem[]; going: DayItem[] }
+export const daySections = (d: DayPlan): Array<{ title: string; items: DayItem[] }> => [{ title: 'Starts', items: d.starts }, { title: 'Ends', items: d.ends }, { title: 'Under way', items: d.going }].filter((x) => x.items.length > 0)
+export interface Desk { days?: DayPlan[] | null; late: DeskLate[]; next: DeskItem[]; more: number; runs: DeskRun[]; numbers: DeskNumber[] }
 
 /** How long something has waited: "12 minutes", "5 hours", "3 days". */
 export function age(at: string | null, now = Date.now()): string | null {

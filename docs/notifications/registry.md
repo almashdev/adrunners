@@ -49,6 +49,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `advertiser_run_soon` | advertiser | transactional | A set number of days before the run of a booked slot (daily job, once per run date) (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_change_proposed` | advertiser | transactional | Staff propose another run date for a booked slot, with one reminder before it ends (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_problem_received` | advertiser | transactional | An advertiser reports a problem on a booked slot; says what to do now (0189) | yes (db/migrations/0189_gaps_jan1.sql) |
+| `advertiser_step_corrected` | advertiser | transactional | Operations or an Admin undo the last step of a booking or give it its real day, and choose to tell the advertiser (0204) | yes (db/migrations/0204_step_fix.sql) |
+| `advertiser_problem_update` | advertiser | transactional | Operations or an Admin write an update for the advertiser on an open problem (0201) | yes (db/migrations/0201_incident_steps.sql) |
 | `advertiser_problem_settled` | advertiser | transactional | That problem is settled, with the answer the advertiser reads (0189) | yes (db/migrations/0189_gaps_jan1.sql) |
 | `advertiser_change_proposal_expired` | advertiser | transactional | A new run date that staff proposed passed its day without an answer (0176) | yes (db/migrations/0176_emails_and_leads.sql) |
 | `advertiser_quote_expired` | advertiser | transactional | A quote passes its pay-by date unpaid (daily job) | yes |
@@ -124,6 +126,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `distributor_route_changed` | distributor | transactional | Operations change, cancel or take back a route (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_tomorrow` | distributor | transactional | The day before a route starts (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
 | `distributor_route_back` | distributor | transactional | Operations send a finished route back with the reason (0086) | yes (db/migrations/0086_routes.sql, with a phone alert) |
+| `distributor_problem_update` | distributor | transactional | Operations or an Admin write to the distributor a problem concerns (0201) | yes (db/migrations/0201_incident_steps.sql, with a phone alert) |
 | `distributor_route_problem` | distributor | transactional | A problem is reported on a run they worked on in the last 30 days; once a day for a route, without the words or the name of the advertiser (0189) | yes (db/migrations/0189_gaps_jan1.sql, with a phone alert) |
 | `distributor_step` | distributor | transactional | A step of a new distributor waits for them: after 1, 3 and 6 days, or when staff press Remind them of this step (0150) | yes (db/migrations/0150_suppliers.sql) |
 | `distributor_document_approved` | distributor | transactional | Operations or an Admin approve a document (0197) | yes (db/migrations/0197_distributor_documents.sql, with a phone alert) |

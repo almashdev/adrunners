@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays, CircleAlert, CircleCheck, CreditCard, Inbox, ListTodo, MailQuestion, MessageCircle, Printer, ReceiptText, ShieldAlert, Truck, Users, type LucideIcon } from 'lucide-react'
 import { TodayHero } from '@almash/kit/ui/today'
 import { age, compare, deskActions, deskLead, deskQueues, KIND_PAGE, LATE, numberText, type Desk } from '@/features/staff/desk-view'
+import { DaySchedule } from '@/features/staff/DaySchedule'
 import { Live } from '@/features/staff/Live'
 import { sbtn2 } from '@/features/staff/styles'
 import { Badge, day, Empty, FillBar } from '@/features/staff/ui'
@@ -41,6 +42,7 @@ export default async function StaffHome() {
                   </li>) })}
               </ol>)}
           </section>
+          {d.days && <DaySchedule days={d.days} />}
           <section aria-labelledby="desk-runs"><h2 id="desk-runs" className={h2}>{week ? "This week's runs" : 'Next runs'}</h2>
             {d.runs.length === 0 ? <Empty>No runs are planned yet. They are planned each night, or add one under <Link href="/staff/runs" className={link}>Runs</Link>.</Empty> : (
               <ul className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] xl:grid-cols-4">

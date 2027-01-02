@@ -8,6 +8,7 @@ import { emailRules as readEmailRules } from '@/server/email-rules'
 import { emailRuleSet } from '@/server/actions/heal'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
+import { OldFiles, type OldFilesState } from '@/features/staff/OldFiles'
 import { AreaMapUpload } from '@/features/staff/AreaMapUpload'
 import { DomainCheck } from '@/features/staff/DomainCheck'
 import { Panel, Records, Table, td, Title, when } from '@/features/staff/ui'
@@ -19,12 +20,12 @@ interface Settings { settings: Array<{ key: string; value: string | number | boo
   audit: Array<{ at: string; by: string; action: string; subject: string | null }> }
 const RATE_KIND: Record<string, string> = { print_base: 'Print, dollars per piece', color_mult: 'Colour multiplier', sides_mult: 'Sides multiplier', paper_add: 'Paper, dollars added per piece', qty_break: 'Quantity break multiplier', freq_mult: 'Frequency multiplier' }
 
-const SECTION: Record<string, string> = { signin: 'Sign-in', search: 'Search engines', games: 'Discount game', results: 'Results and landing pages', partners: 'Referral partners' }
+const SECTION: Record<string, string> = { signin: 'Sign-in', search: 'Search engines', games: 'Discount game', results: 'Results and landing pages', partners: 'Referral partners', files: 'Order files' }
 
 export default async function SettingsPage() {
   const staff = await requireStaff('/staff/settings')
   if (staff.role !== 'admin') redirect('/staff')
-  const [s, emailRules] = await Promise.all([door<Settings>(staff, 'admin_read', 'settings'), readEmailRules(staff.id)])
+  const [s, old, emailRules] = await Promise.all([door<Settings>(staff, 'admin_read', 'settings'), door<OldFilesState>(staff, 'admin_read', 'files_past'), readEmailRules(staff.id)])
   const sections = [...new Set(s.settings.map((x) => x.section))]
   return (
     <>
@@ -57,6 +58,7 @@ export default async function SettingsPage() {
             </ul>
           </details>
         ))}
+        <OldFiles d={old} />
         <Panel title="Rate card">
           <ul className="grid gap-3 md:grid-cols-2">
             {s.rates.map((r) => (

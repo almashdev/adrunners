@@ -151,10 +151,11 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
             </section>)}
           {(r.can_report || r.problems.length > 0) && (
             <section id="problem" className={`${card} scroll-mt-28`} aria-labelledby="problem-h" data-guide="advertiser-problem">
-              <h2 id="problem-h" className={`${h2} text-xl`}>Report a problem</h2>
+              <h2 id="problem-h" className={`${h2} text-xl`}>{r.can_report ? 'Report a problem' : 'Problems'}</h2>
               {r.problems.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="problems">{r.problems.map((x) => <li key={x.id} className="py-2">
-                <p className="flex justify-between gap-4"><span className="text-black">{x.what}, {day(x.created_at)}</span><span className="shrink-0 font-semibold text-brand-dark">{x.status === 'resolved' ? 'Answered' : 'With our team'}</span></p>
-                <p className="mt-1 whitespace-pre-wrap text-mid">{x.body}</p>
+                <p className="flex justify-between gap-4"><span className="text-black">{x.what}, {day(x.created_at)}</span><span className="shrink-0 font-semibold text-brand-dark">{x.state}</span></p>
+                {x.body && <p className="mt-1 whitespace-pre-wrap text-mid">{x.body}</p>}
+                {x.updates?.map((u) => <p key={u.at} className="mt-1 whitespace-pre-wrap text-black"><b>{day(u.at)}:</b> {u.text}</p>)}
                 {x.answer && <p className="mt-1 whitespace-pre-wrap text-black"><b>Our answer:</b> {x.answer}</p>}</li>)}</ul>}
               {r.can_report && <ProblemForm token={token} />}
             </section>)}

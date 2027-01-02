@@ -26,12 +26,13 @@ export interface MyDocuments { words: { heading: string; intro: string; none: st
 /** The printer's page of one order (src/features/mobile/partner-views.ts printView). */
 export interface PrintPage { kind: 'printer'; tag: string; title: string; lead: string; step: 'accept' | 'wait' | 'print' | 'ship' | 'done' | 'cancelled'; cancelled: boolean; nextHeading: string; status: string | null; acceptHelp: string; late: string; price: string | null;
   initial: { cost: string; ready_on: string; note: string }; filesHeading: string; paper: string | null; lines: Array<{ label: string; spec: string; quantity: string; file: string | null; file_name: string; file_size: string | null }>; deliverHeading: string; deliverTo: string | null; note: string | null }
-export interface MyRoute { id: string; name: string; hood: string; area: string; instructions: string | null; streets: string | null; map: string | null; doors_planned: number; doors_done: number | null; due_from: string; due_to: string; status: string; back_reason: string | null;
+export interface MyRoute { id: string; name: string; hood: string; area: string; instructions: string | null; streets: string | null; map: string | null; doors_planned: number; doors_done: number | null; due_from: string; due_to: string; status: string; started_at: string | null; back_reason: string | null;
   photos: Array<{ id: string; taken_at: string; place: boolean }>; problems: Array<{ id: string; kind: string; note: string | null; at: string }> }
 /** The routes page (server: routesView in src/features/mobile/partner-views.ts). */
 export interface RoutesPage { name: string; today: string; rate_per_1000_cents: number; photos_min: number; photos_doors_each: number; photos_max: number; routes: MyRoute[]; tiles?: Array<{ label: string; value: string }>; steps?: Track | null;
+  /** The one thing to do now, and what is coming with what it pays (the server's words). */ next?: { title: string; why: string; button: string; route?: string; to?: 'terms' | 'documents' } | null; coming?: { rows: Array<{ id: string; name: string; line: string; pay: string }>; totals: string[] } | null; terms_to_sign?: boolean;
   groups: Array<{ key: string; title: string; ids: string[] }>; lines: Record<string, { sub: string; state: string; pay: string; ready?: ReadyLine[] }>;
-  words: { tag: string; none: string; statement: string; expired: string; rules: string[]; rules_done: string; problems: Record<string, string> } }
+  words: { forecast?: { title: string; note: string }; tag: string; none: string; statement: string; expired: string; rules: string[]; rules_done: string; problems: Record<string, string> } }
 export interface OpenDoc { url: string; pdf: boolean; filename: string | null }
 
 type Fetch = Parameters<typeof createClient>[4];
@@ -50,6 +51,7 @@ export function createPartnerApi(base: string, build: number, buildHeader: strin
     distributor: (token: string) => open.post<DistributorPage>('/partner/distributor', { token }),
     print: (token: string) => open.post<PrintPage>('/partner/print', { token }),
     routes: (token: string) => open.post<RoutesPage>('/partner/routes', { token }),
+    termsLink: (token: string) => open.post<{ path: string }>('/partner/routes/terms', { token }),
     routeStep: (token: string, b: Record<string, string | boolean>) => open.post<RoutesPage>('/partner/routes/do', { ...b, token }),
     routePush: (token: string, push: string, platform: 'ios' | 'android', device: string) => open.post<Record<string, never>>('/partner/push', { token, push, platform, device }),
     glance: (token: string, b: Record<string, unknown>) => open.post<GlanceSeen>('/partner/glance', { ...b, token }),

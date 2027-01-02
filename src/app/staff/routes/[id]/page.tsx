@@ -13,7 +13,7 @@ import { door, requireStaff } from '@/server/staff'
 
 interface View extends StaffRoute { instructions: string | null; streets: string | null; map: string | null; finish_note: string | null; back_reason: string | null; start_lat: number | null; start_lng: number | null; photos_needed: number; other_drop: boolean
   drop: { id: string; status: string; amount_cents: number; rate_per_1000_cents: number } | null; distributors: Person[]
-  photo_list: Array<{ id: string; taken_at: string; received_at: string; lat: number | null; lng: number | null; accuracy_m: number | null; shared: boolean; seen_before: boolean }>
+  photo_list: Array<{ id: string; taken_at: string; received_at: string; lat: number | null; lng: number | null; accuracy_m: number | null; shared: boolean; picked: boolean; seen_before: boolean }>
   problem_list: Array<{ kind: string; note: string | null; at: string; lat: number | null; lng: number | null }>; events: Array<{ kind: string; who: string; note: string | null; at: string }> }
 const spot = (lat: number, lng: number) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`
 const link = 'font-semibold text-brand-dark underline underline-offset-2'
@@ -59,7 +59,7 @@ export default async function RoutePage({ params }: { params: Promise<{ id: stri
                   <a href={`/api/route-file/photo/${p.id}`} target="_blank" rel="noopener">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/api/route-file/photo/${p.id}?s=1`} alt={`Photo taken ${when(p.taken_at)}`} loading="lazy" className="aspect-square w-full rounded-lg object-cover" /></a>
-                  <p className="mt-1 text-xs text-mid">{when(p.taken_at)}{p.lat !== null && p.lng !== null ? <>, <a href={spot(p.lat, p.lng)} target="_blank" rel="noopener noreferrer" className={link}>place</a>{p.accuracy_m !== null ? ` within ${p.accuracy_m} m` : ''}</> : ', no place'}{p.seen_before ? '. Also on another route' : ''}</p>
+                  <p className="mt-1 text-xs text-mid">{when(p.taken_at)}{p.lat !== null && p.lng !== null ? <>, <a href={spot(p.lat, p.lng)} target="_blank" rel="noopener noreferrer" className={link}>place</a>{p.accuracy_m !== null ? ` within ${p.accuracy_m} m` : ''}</> : ', no place'}{p.picked ? ', from the gallery' : ''}{p.seen_before ? '. Also on another route' : ''}</p>
                   <Act action="route_photo_share" guide="route-photo-share" hidden={{ id: p.id, on: p.shared ? 'false' : 'true' }} label={p.shared ? 'Shown: hide it' : 'Show to advertisers'} quiet className="mt-1 [&_button]:w-full [&_button]:px-2" /></li>))}</ul></>}
           </Panel>
           {r.problem_list.length > 0 && <Panel title="Notes from the street"><ul className="space-y-1 text-sm text-black">{r.problem_list.map((p, i) => <li key={i}><b>{PROBLEM[p.kind] ?? p.kind}</b>{p.note ? `: ${p.note}` : ''} <span className="text-mid">{when(p.at)}</span>{p.lat !== null && p.lng !== null && <> <a href={spot(p.lat, p.lng)} target="_blank" rel="noopener noreferrer" className={link}>place</a></>}</li>)}</ul></Panel>}

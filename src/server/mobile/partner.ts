@@ -11,6 +11,7 @@ import { myDocumentFile, takeDocument } from '../distributor-documents';
 import { rpc } from '../db';
 import { printJob, printJobAct } from '../print-job';
 import { readJson } from '../request';
+import { programTermsLink } from '../program-terms';
 import { myRouteFile, myRoutes, routeStep, takeRoutePhoto } from '../routes';
 import type { MobileCtx, MobileModule } from './ctx';
 
@@ -151,6 +152,10 @@ export const partnerModule: MobileModule = async (ctx) => {
       const r = await routeStep(readPartnerToken(body) ?? '', body);
       if (!r.ok) return ctx.fail(r.message, r.status === 429 ? 'rate' : 'refused', r.status);
       return r.page ? ctx.ok(routesView(r.page)) : ctx.fail(TOKEN_BAD, 'not_found', 404);
+    }
+    case 'POST /partner/routes/terms': {
+      const path = await programTermsLink(readPartnerToken(body) ?? '');
+      return path ? ctx.ok({ path }) : ctx.fail('There is nothing to sign right now.', 'not_found', 404);
     }
     case 'POST /partner/push': {
       const token = readPartnerToken(body), p = readPush(body);

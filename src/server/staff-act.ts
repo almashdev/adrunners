@@ -7,6 +7,8 @@ import { payments, refundSent } from '@/integrations/payments';
 import { parseBankLines } from '@/lib/bank-lines';
 import { Refusal, rpc } from './db';
 import { sendMail } from './mail';
+import { dropRemovedFiles } from './files-past';
+import { publishProgramTerms } from './program-terms';
 import { door, type DoorCall, type DoorStaff } from './staff';
 import { readWords } from '@/features/staff/setting-words';
 import { sameShape } from '@/server/setting-shape';
@@ -82,6 +84,11 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   phone_note: { call: 'staff_do', fields: ['thread', 'body', 'call'] },
   review_set: { call: 'admin_do', fields: ['id', 'status'] },
   incident_add: { call: 'staff_do', fields: ['kind', 'body', 'number'] },
+  files_past_remove: { call: 'admin_do', fields: ['lines', 'sure'] },
+  program_terms_save: { call: 'admin_do', fields: ['body'] },
+  program_terms_publish: { call: 'admin_do', fields: [] },
+  booking_step_fix: { call: 'ops_do', fields: ['id', 'what', 'step', 'on', 'reason', 'tell'] },
+  incident_step: { call: 'ops_do', fields: ['id', 'stage', 'note', 'tell_advertiser', 'tell_distributor', 'distributor_id'] },
   incident_resolve: { call: 'staff_do', fields: ['id', 'resolution', 'answer'] },
   gsc_disconnect: { call: 'admin_do', fields: [] },
   advertiser_block: { call: 'admin_do', fields: ['id', 'blocked'] },
@@ -169,8 +176,9 @@ export async function runAct(staff: ActStaff, name: string, form: Fields): Promi
   // own keys only: a name such as "constructor" is not an action
   const spec = Object.hasOwn(ACTIONS, name) ? ACTIONS[name] : undefined;
   if (!spec) return { ok: false, message: 'That action is not available.' };
+  if (name === 'program_terms_publish') return publishProgramTerms(staff);
   const p: Record<string, unknown> = {};
-  for (const f of spec.fields) if (form.has(f)) p[f] = AMOUNTS.test(f) ? amountText(String(form.get(f) ?? '').slice(0, 40)) : String(form.get(f) ?? '').slice(0, f === 'lines' ? 12_000 : 4000);
+  for (const f of spec.fields) if (form.has(f)) p[f] = AMOUNTS.test(f) ? amountText(String(form.get(f) ?? '').slice(0, 40)) : String(form.get(f) ?? '').slice(0, f === 'lines' ? 12_000 : name === 'program_terms_save' ? 20_001 : 4000);
   // "Tell the customer by email" without its tick: a form sends nothing for an empty box
   if (form.has('tell_shown') && !form.has('tell')) p.tell = 'false';
   const stop = moneyStop(staff.money);
@@ -209,6 +217,7 @@ export async function runAct(staff: ActStaff, name: string, form: Fields): Promi
   try {
     const out = await door<{ mail?: unknown } | null>(staff, spec.call, name, p);
     revalidatePath('/staff', 'layout');
+    if (name === 'files_past_remove') await dropRemovedFiles().catch(() => undefined);   // what the storage does not let go of now, the tick tries again
     // a partner or distributor email the write asked for (0055, 0056); the write stands even when queueing fails
     if (out && typeof out === 'object' && 'mail' in out && !(await sendMail(out.mail))) return { ok: true, message: 'Saved. The email did not queue: send a new link from this page.' };
     if (out && typeof out === 'object' && (out as { quiet?: unknown }).quiet === true) return { ok: true, message: 'Saved. No email went out. You can send it later from Quote and payment.' };

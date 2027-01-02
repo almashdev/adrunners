@@ -29,7 +29,7 @@ interface Money { word?: string | null; due_cents?: number; quote_cents: number 
 interface Booking { referral: { id: string; business_name: string; code: string; fee: { status: string; amount_cents: number } | null } | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; email: string | null; phone: string | null
   area: string | null; run_id: string | null; run_date: string | null; slot_type: string; industry_id: string | null; industry: string | null; quantity: number | null; config: Record<string, unknown>; estimate_cents: number | null; artwork_status: string; artwork_note: string | null; landing_page: boolean; message: string | null; next: string[]; no_room: 'full' | 'taken' | null; free_runs: Array<{ id: string; run_date: string; open_slots: number }>
   call_first?: CallFirstState | null; info_ask?: string | null; info_answer?: string | null; decline_reason?: string | null; offer?: { status: string; run_date: string; until: string } | null;
-  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
+  runs: Array<{ id: string; run_date: string; open_slots: number }>; areas: Array<{ id: string; name: string }>; history: Array<{ at: string; from: string | null; to: string; by: string | null }>; step_fix_no?: string | null; step_fixes?: Array<{ at: string; what: string; from: string; was_at: string; new_at: string | null; reason: string; told: boolean; by: string | null }>; money: Money; notes: Array<{ at: string; body: string; by: string | null }>
   next_step: { title: string; detail: string; label?: string; tab?: string; to?: string; url?: string }; steps: Array<{ id: string; label: string; state: 'done' | 'now' | 'next'; at: string | null }>; suggested: { cents: number; basis: string } | null; quote_missing?: string[] | null
   assignee_staff_id?: string | null; salesperson?: string | null; via_page?: string | null; sellers?: Array<{ id: string; name: string }> }
 interface Files { id: string; label: string | null; bytes: number; created_at: string; by: string }
@@ -54,6 +54,7 @@ export function StaffBooking({ path, params }: RouteProps) {
   );
 }
 
+const STEP_WHY: FieldSpec[] = [{ name: 'reason', label: 'Why', required: true, max: 500 }, { name: 'tell', label: 'Tell the advertiser by email', kind: 'switch' }];
 const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'money', label: 'Quote and payment' }, { id: 'artwork', label: 'Artwork and proof' }, { id: 'run', label: 'Run' }, { id: 'history', label: 'History' }];
 
 /** The six steps from request to delivery: a bar each, and the step it is on in words. */
@@ -93,6 +94,7 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
   const m = b.money, n = b.next_step;
   const [tab, setTab] = useState<string>(TABS.some((t) => t.id === start) ? start : 'overview');
   const finance = role === 'finance', money$ = role === 'finance' || role === 'admin', sales = role === 'admin' || role === 'sales';
+  const fixes = b.step_fixes ?? [], canFix = (role === 'admin' || role === 'ops') && ['artwork_ok', 'printed', 'delivered'].includes(b.status) && b.step_fix_no !== undefined;
   const open = !['printed', 'delivered', 'cancelled'].includes(b.status);
   const left = m.payments.filter((y) => ['charge', 'manual'].includes(y.kind) && y.status === 'succeeded' && y.captured_cents > y.refunded_cents);
   const tips = m.tips.rows.filter((t) => t.status === 'paid');
@@ -272,6 +274,15 @@ function Body({ b, industries, files, slots, reload, role, start }: { b: Booking
       <Panel title="History">
         {b.history.map((h, i) => <P key={i} quiet>{`${when(h.at)}: ${statusWord(h.from ?? '')} to ${statusWord(h.to)}${h.by ? `, by ${h.by}` : ''}`}</P>)}
         <P quiet>{`${when(b.created_at)}: request sent from the website`}</P>
+      </Panel>) : null}
+      {tab === 'history' && (fixes.length || canFix) ? (
+      <Panel title="Put the last step right">
+        {canFix && b.step_fix_no ? <P quiet>{b.step_fix_no}</P> : null}
+        {canFix && !b.step_fix_no ? <>
+          <ActForm title={`Undo: ${statusWord(b.status)}`} action="booking_step_fix" extra={{ id: b.id, what: 'undo', step: b.status }} initial={{ tell: 'false' }} onDone={reload} fields={STEP_WHY} />
+          <ActForm title="Save the real day" action="booking_step_fix" extra={{ id: b.id, what: 'date', step: b.status }} initial={{ tell: 'false' }} onDone={reload} fields={[{ name: 'on', label: `${statusWord(b.status)} on`, kind: 'date', required: true }, ...STEP_WHY]} />
+        </> : null}
+        {fixes.map((f) => <P key={f.at} quiet>{`${when(f.at)}: ${f.what === 'undo' ? `${statusWord(f.from)} undone` : `${statusWord(f.from)} put on ${when(f.new_at ?? '')}`}${f.by ? `, by ${f.by}` : ''}. ${f.reason.replace(/\.$/, '')}. ${f.told ? 'The advertiser was told.' : 'Nobody was told.'}`}</P>)}
       </Panel>) : null}
     </View>
   );
