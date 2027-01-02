@@ -1,4 +1,4 @@
--- 0202 New run dates and new areas by email (almash REQ-150, new-listing-digest). See docs/changes/0202_run_news.md.
+-- 0212 New run dates and new areas by email (almash REQ-150, new-listing-digest). See docs/changes/0212_run_news.md.
 -- A person picks areas, says yes from a link we email, and then gets at most one email a day with what is new, each run once.
 -- This yes is for run dates only: it lives here and never counts as a yes to offers (app.contact_consent).
 -- Shipped off (setting run_news_on). It also waits for our own web address and our mailing address, as the greetings do.

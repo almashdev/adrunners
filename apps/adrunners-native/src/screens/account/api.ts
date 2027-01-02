@@ -3,7 +3,7 @@
 import { seg, type Answer } from '@almash/kit/native-app/api-core';
 
 /** Delivery proof of one booking (server: DeliveryProofData in src/features/routes/model.ts); null while nothing is confirmed. */
-/** My own records, by kind (0204). */
+/** My own records, by kind (0214). */
 export interface Found { key: string; label: string; rows: Array<{ title: string; sub: string; href: string }> }
 export interface Delivery { number: string; area: string | null; doors: number; other_doors: number; first_on: string; last_on: string; photo_count: number;
   hoods: Array<{ hood: string; doors: number; first_on: string; last_on: string }>; photos: Array<{ id: string; hood: string; on: string }>; points: Array<[number, number]> }

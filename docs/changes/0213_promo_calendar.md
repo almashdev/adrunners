@@ -1,4 +1,4 @@
-# 0203: the promo calendar (REQ-150)
+# 0213: the promo calendar (REQ-150)
 
 **Why.** Greetings go out by themselves, but a sale or an event had no place where it is planned, read and approved.
 

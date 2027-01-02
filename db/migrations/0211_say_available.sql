@@ -1,4 +1,4 @@
--- 0201 A day, a slot or a run is "available", never "free" (almash REQ-150). "Free" stays where something costs nothing. See docs/changes/0201_say_available.md.
+-- 0211 A day, a slot or a run is "available", never "free" (almash REQ-150). "Free" stays where something costs nothing. See docs/changes/0211_say_available.md.
 -- Test: db/tests/99_zz_run_start.sql and scripts/check-text.sh
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$

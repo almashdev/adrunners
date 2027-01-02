@@ -38,7 +38,7 @@ const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   // before the outbox: a greeting held back yesterday is dropped before mail goes out (0140)
   { name: 'greetings', every: 1, run: () => sendGreetings() },
-  { name: 'run_news', every: 10, run: () => sendRunNews() },   // new run dates to people who asked and confirmed, off until an Admin switches it on (0202)
+  { name: 'run_news', every: 10, run: () => sendRunNews() },   // new run dates to people who asked and confirmed, off until an Admin switches it on (0212)
   { name: 'recruit', every: 10, run: () => sendOutreach() },   // approved outreach, a few a day, off until an Admin switches it on (0198)
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'bank_receipts', every: 1, run: () => matchEtransfers() },   // the bank's e-Transfer emails and what each one pays (0184)

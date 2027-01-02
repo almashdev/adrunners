@@ -45,7 +45,7 @@ test('a PDF is sent, signed by two people and downloaded', async ({ page, browse
   await drawn(first);
   for (const f of await first.locator('#sg-fill ~ label input:not([type=checkbox])').all()) if (!(await f.inputValue())) await f.fill('12 Sample Street');
   await first.getByLabel(/^Your full name/).fill('Sam Sample');
-  // a refresh loses nothing that was typed (0204 round, KeepTyped)
+  // a refresh loses nothing that was typed (0214 round, KeepTyped)
   await first.reload(); await drawn(first);
   await expect(first.getByLabel(/^Your full name/)).toHaveValue('Sam Sample');
   await expect(first.getByRole('checkbox').last()).not.toBeChecked();

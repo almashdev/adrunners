@@ -1,4 +1,4 @@
--- 0203 The calendar of greeting, sale and event emails (almash REQ-150, promo-calendar). See docs/changes/0203_promo_calendar.md.
+-- 0213 The calendar of greeting, sale and event emails (almash REQ-150, promo-calendar). See docs/changes/0213_promo_calendar.md.
 -- Sales or an Admin plan a sale or an event with a small discount. Nothing leaves before an Admin approved exactly those words, and
 -- nothing leaves without our own web address and mailing address (app.greeting_hold), to the people the greetings go to, once each.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_site_round.sql

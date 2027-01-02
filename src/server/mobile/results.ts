@@ -123,7 +123,7 @@ export const resultsModule: MobileModule = async (ctx) => {
       const { name: _n, email: _e, phone: _p, business: _b, ...place } = w;
       return ctx.ok(place);
     }
-    // ---- new run dates by email (0202)
+    // ---- new run dates by email (0212)
     case 'GET /run-news': { const s = await siteDataFresh(); return ctx.ok({ open: s.settings.run_news_open === true, options: s.areas.map((a) => ({ id: a.slug, label: a.name })) }); }
     case 'POST /run-news': {
       const b = obj(await readJson(req, 4000));

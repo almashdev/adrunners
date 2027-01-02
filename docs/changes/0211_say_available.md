@@ -1,4 +1,4 @@
-# 0201: say available (REQ-150)
+# 0211: say available (REQ-150)
 
 **Why.** "A free date" reads as a date that costs nothing.
 

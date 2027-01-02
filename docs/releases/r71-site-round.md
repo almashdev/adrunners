@@ -1,6 +1,6 @@
 # January 2, 2027: new dates by email, and a calendar for offers
 
-Built 2027-01-02 (migrations 0201 to 0204, almash REQ-150).
+Built 2027-01-02 (migrations 0211 to 0214, almash REQ-150).
 
 Investor update: People can ask to hear about new run dates, Sales plan offers in one calendar, and advertisers find their own records from one box.
 
@@ -12,4 +12,4 @@ Investor update: People can ask to hear about new run dates, Sales plan offers i
 - Long boxes of the request form, a problem report and a route can be spoken on the website.
 - A document to sign keeps what was typed after a refresh.
 - We say "available" for a day, a place, a run or a lead. "Free" is kept for what costs nothing.
-- Change records: `docs/changes/0201_say_available.md`, `docs/changes/0202_run_news.md`, `docs/changes/0203_promo_calendar.md`, `docs/changes/0204_reviews_search_phones.md`.
+- Change records: `docs/changes/0211_say_available.md`, `docs/changes/0212_run_news.md`, `docs/changes/0213_promo_calendar.md`, `docs/changes/0214_reviews_search_phones.md`.

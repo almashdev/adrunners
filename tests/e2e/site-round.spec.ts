@@ -1,7 +1,7 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import { axe, clearVisitorLimit, emailLink, PNG, shape, sql, staffSignIn, test, unique } from './helpers';
 
-// The January round (0201 to 0204, REQ-150): emails about new run dates, the promo calendar, published reviews, a customer's number
+// The January round (0211 to 0214, REQ-150): emails about new run dates, the promo calendar, published reviews, a customer's number
 // by role, the search of an advertiser's own account, and an artwork file that goes on after a lost connection and a refresh.
 test.beforeEach(clearVisitorLimit);
 const look = async (page: Page, info: TestInfo, name: string) => { await shape(page, name); await axe(page, name); await page.screenshot({ path: info.outputPath(`${name.replace(/\W+/g, '-')}.png`), fullPage: true }); };

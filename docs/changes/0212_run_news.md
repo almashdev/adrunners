@@ -1,4 +1,4 @@
-# 0202: new run dates and new areas by email (REQ-150)
+# 0212: new run dates and new areas by email (REQ-150)
 
 **Why.** Somebody who looked for a date in an area and found none had no way to hear about the next one.
 
