@@ -1,4 +1,4 @@
--- 0194: calls people book from set weekly hours, and the calendar entry of a call, a run day and a route day (almash REQ-150).
+-- 0195: calls people book from set weekly hours, and the calendar entry of a call, a run day and a route day (almash REQ-150).
 select test.suite('calls and calendar');
 insert into app.staff (id, email, name, role, active) values (test.id('cb:sal'), 'cb-sal@example.test', 'Sol Sales', 'sales', true), (test.id('cb:sal2'), 'cb-sal2@example.test', 'Sid Sales', 'sales', true), (test.id('cb:ops'), 'cb-ops@example.test', 'Oda Ops', 'ops', true),
   (test.id('cb:fin'), 'cb-fin@example.test', 'Fay Finance', 'finance', true), (test.id('cb:adm'), 'cb-adm@example.test', 'Ade Admin', 'admin', true);
@@ -64,7 +64,7 @@ select test.eq('the Call button rings the number they gave', pg_temp.d('cb:sal',
 select test.throws('not the call of a colleague', format('select pg_temp.d(''cb:sal'', ''staff_read'', ''call_target'', %L)', jsonb_build_object('kind', 'call', 'id', :'call2')), '%no phone number%');
 
 -- moved and cancelled by the same link
-select pg_temp.book(md5('cb') || md5('b'), pg_temp.at(4, '11:30'), '416 555 0199') as m \gset
+select pg_temp.book(md5('cb') || md5('b'), pg_temp.at(4, '11:30'), '416 555 0200') as m \gset
 select test.eq('moved: the same call, its To do has the new day', (select count(*) || ' ' || max(t.due) || ' ' || bool_or((:'m'::jsonb ->> 'moved')::boolean) from app.todo t where t.subject_id = :'call'), '1 ' || (app.today() + 4) || ' true');
 select test.ok('its old time is free again', pg_temp.at(2, '10:00') in (select app.call_slots()));
 select test.eq('no reminder yet', jsonb_array_length(app.job_call_reminders(pg_temp.at(3, '11:00')) -> 'mail'), 0);
@@ -122,7 +122,7 @@ select app.distributor_key_new(test.id('cb:d')) as dk \gset
 select test.eq('a route given back leaves the calendar', pg_temp.ev(app.route_do(:'dk', jsonb_build_object('what', 'decline', 'id', test.id('cb:r'), 'reason', 'Away that week')) -> 'mail'), 'true ' || (app.today() + 30) || ' ' || (app.today() + 31) || ' false');
 
 -- their own data
-select test.ok('the copy of their data has their calls', (app.advertiser_export(test.id('cb:auth')) -> 'calls')::text like '%416 555 0199%');
+select test.ok('the copy of their data has their calls', (app.advertiser_export(test.id('cb:auth')) -> 'calls')::text like '%416 555 0200%');
 update app.call_booking set status = 'booked' where id = :'call';
 select app.account_delete(test.id('cb:auth'), '{"confirm": "DELETE"}');
 select test.eq('a deleted account leaves no number, no open call and no invite', (select status || ' ' || (phone is null and email is null and about is null) from app.call_booking where id = :'call') || ' ' || (select count(*) from app.calendar_invite where email = 'cb-a@people.example'), 'cancelled true 0');

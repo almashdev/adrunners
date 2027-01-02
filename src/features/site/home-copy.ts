@@ -145,7 +145,7 @@ export const FOOTER_GROUPS: Array<{ title: string; links: Array<{ href: string; 
     { href: '/about', label: 'About' }, { href: '/contact', label: 'Contact' }, { href: '/partners', label: 'Referral Program' }, { href: '/deliver', label: 'Deliver With Us' }, { href: '/careers', label: 'Careers' }, { href: '/sign-in', label: 'Your Account' } ] },
   { title: 'Legal', links: [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 'Terms' }, { href: '/cancellation', label: 'Cancellation policy' }] },
 ]
-/** Gift cards are listed only while they are on sale (setting gift_cards_on, 0195), reviews only when one is published (0214). */
+/** Gift cards are listed only while they are on sale (setting gift_cards_on, 0196), reviews only when one is published (0214). */
 export const footerGroups = (gifts: boolean, reviews = false) => FOOTER_GROUPS.map((g) => (gifts && g.title === 'Advertise' ? { ...g, links: [...g.links, { href: '/gift-cards', label: 'Gift Cards' }] } : reviews && g.title === 'Learn' ? { ...g, links: [...g.links, { href: '/reviews', label: 'Reviews' }] } : g))
 export const REVIEWS = { tag: 'Reviews', title: 'What advertisers say', cta: 'Read every review', lead: 'Written by businesses after their delivery. We leave names out.' }
 /** The average counts every review we got, also the ones that are not shown. */

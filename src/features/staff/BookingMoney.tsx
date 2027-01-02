@@ -12,7 +12,7 @@ export interface Held { payment_id: string; cents: number; at: string; booked: b
 export interface HandRefund { id: string; amount_cents: number; status: string; by_hand: boolean; at_bank?: boolean }
 export interface Tips { can: boolean; rows: Array<{ id: string; reference: string; status: string; amount_cents: number; refunded_cents: number; paid_at: string | null; waits: boolean; sales: boolean; payment: { id: string; left_cents: number; can_fix?: boolean } | null; shares: Array<{ name: string; cents: number }> }> }
 export const METHODS: Array<[string, string]> = [['etransfer', 'e-Transfer'], ['cheque', 'Cheque'], ['cash', 'Cash'], ['bank', 'Bank transfer'], ['other', 'Another way']]
-/** `gift_card` is never typed in by hand: it is used by its code on the pay page (0195). */
+/** `gift_card` is never typed in by hand: it is used by its code on the pay page (0196). */
 export const HOW: Record<string, string> = { ...Object.fromEntries(METHODS), gift_card: 'Gift card' }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'
 const field = (id: string, label: string, el: React.ReactNode) => <div><label className={lbl} htmlFor={id}>{label}</label>{el}</div>

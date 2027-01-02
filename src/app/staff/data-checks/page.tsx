@@ -6,7 +6,6 @@ import { AnswerForms } from '@/features/staff/DataChecks'
 import { sbtn2 } from '@/features/staff/styles'
 import { Empty, Panel, Records, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
-import { sbtn2 } from '@/features/staff/styles'
 
 interface Row { id: string; name: string; email: string | null; issues: unknown; reminded_at: string | null }
 

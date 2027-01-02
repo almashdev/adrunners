@@ -1,4 +1,4 @@
--- 0194 calls people book themselves, and calendar invites (almash REQ-150). See docs/changes/0194_calls_and_calendar.md.
+-- 0195 calls people book themselves, and calendar invites (almash REQ-150). See docs/changes/0195_calls_and_calendar.md.
 --   1. An advertiser lead or somebody who wants to deliver picks the time of a call from set weekly hours, and changes or cancels it
 --      by the same private link. One call at a time on the line: the table itself refuses a second one.
 --   2. A booked call, a confirmed run day and a route day reach calendars as invites, with their changes and cancellations.
@@ -377,4 +377,4 @@ revoke all on function app.call_when(timestamptz), app._call_who(text), app.call
 grant execute on function app.call_link(uuid), app.call_page(text), app.call_book(text, jsonb), app.call_cancel(text), app.job_call_reminders(timestamptz), app.calendar_next(jsonb),
   app.email_queue(text, text, text, text, text, text, text, text, jsonb) to service_role;
 
-update app.schema_marker set version = 194, applied_at = now();
+update app.schema_marker set version = 195, applied_at = now();

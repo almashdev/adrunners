@@ -1,4 +1,4 @@
--- 0197 The documents of a distributor (almash REQ-150). See docs/changes/0197_distributor_documents.md.
+-- 0198 The documents of a distributor (almash REQ-150). See docs/changes/0198_distributor_documents.md.
 --   1. A distributor sends a document from their private page or the app: insurance, a work permit form or a signed form. Operations keep the list of kinds.
 --   2. Operations or an Admin approve it or send it back with the reason, and the distributor is told.
 --   3. A document close to its end date reminds the distributor, then opens a To do for Operations.
@@ -214,4 +214,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
     when 'ops_do:distributor_doc_kind_save' then return app.distributor_doc_kind_save(p);
     when 'admin_do:distributor_first'$n$);
 
-update app.schema_marker set version = 197, applied_at = now();
+update app.schema_marker set version = 198, applied_at = now();

@@ -1,13 +1,13 @@
 # 0201 to 0205: answers to people, turns for new leads, the week, and tests (REQ-150)
 
 **0201 Email from a record.** The pages of an advertiser and of a slot request already had the email box and the Inbox kept the answer (0179,
-0193). New: an email from a request stands in its notes, the app has the form on both pages and on a lead, and an answer goes to who wrote.
+0194). New: an email from a request stands in its notes, the app has the form on both pages and on a lead, and an answer goes to who wrote.
 The desk makes a lead of every email, with a To do for all of Sales. For an answer, that lead and its To do are now the writer's, and the To do
 opens the conversation. Two answers in a row open one To do.
 
 **0202 One answer to several people.** `app.answer_batch` is the dry run: each person who waits on Unanswered, how they are reached, and why
 somebody is left out. The server reads it again when it sends, and each message goes through `lead_email` or `text_send`, so every rule of a
-message written by hand holds. Left out: no consent or STOP, a bounced address, call first (0196), a lead of a colleague, people who want to
+message written by hand holds. Left out: no consent or STOP, a bounced address, call first (0197), a lead of a colleague, people who want to
 deliver, chats, a second line of the same person, a closed account. Fifty people at most in one go.
 
 **0203 Turns, claims, missed callers, a rush.** A new lead goes to the salesperson of a returning advertiser (the newest request or lead with an

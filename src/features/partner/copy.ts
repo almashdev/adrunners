@@ -43,7 +43,7 @@ export const distributorLead = (rateCents: number): string => `Your rate: ${doll
 export const bankOnFile = (b: { holder: string; last4: string; verified: boolean }): string =>
   `On file: ${b.holder}, account ending ${b.last4}. ${b.verified ? 'Confirmed.' : 'We will call you to confirm it.'}`
 
-/** The documents of a distributor (0197, app.distributor_docs): what may be sent, and each one sent with where it stands. */
+/** The documents of a distributor (0198, app.distributor_docs): what may be sent, and each one sent with where it stands. */
 export interface DocKind { id: string; name: string; hint: string | null; needs_end: boolean; active?: boolean }
 export interface DistributorDoc { id: string; kind: string; needs_end: boolean; status: string; ends_on: string | null; ended: boolean; reason: string | null; created_at: string; pdf: boolean; decided_at?: string | null; decided_by?: string | null; opened?: number }
 export interface DistributorDocs { kinds: DocKind[]; docs: DistributorDoc[] }

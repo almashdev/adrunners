@@ -1,4 +1,4 @@
--- 0195 invoices to anyone, and gift cards (almash REQ-150). See docs/changes/0195_invoices_gift_cards.md.
+-- 0196 invoices to anyone, and gift cards (almash REQ-150). See docs/changes/0196_invoices_gift_cards.md.
 --   1. Finance writes an invoice to any person or company and sends it with a private page to pay it.
 --   2. A gift card is bought, sent and used on a slot. Selling them is off until the owner turns on gift_cards_on.
 --   3. Both take money through the payments that exist (card link, e-Transfer, by hand, the bank email) under their own
@@ -806,4 +806,4 @@ do $$ declare f text; begin
 end $$;
 grant execute on function app.invoice_public(text), app.invoice_begin(jsonb), app.gift_begin(jsonb), app.gift_public(text), app.gift_cards_state(), app.gift_balance(text), app.gift_use(jsonb) to service_role;
 
-update app.schema_marker set version = 195, applied_at = now();
+update app.schema_marker set version = 196, applied_at = now();

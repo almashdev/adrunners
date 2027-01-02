@@ -12,4 +12,4 @@ begin
 end $$;
 select pg_temp.patch_fn('app.run_near_words(uuid, text)'::regprocedure, ' Free close to it: ', ' Available close to it: ');
 update app.setting set label = 'Hours a place that opens is held for the first business on the waitlist' where key = 'waitlist_hold_hours';
-update app.schema_marker set version = 201, applied_at = now();
+update app.schema_marker set version = 211, applied_at = now();

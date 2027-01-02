@@ -6,7 +6,6 @@ import { BatchAnswer } from '@/features/unanswered/BatchAnswer'
 import { sortUnanswered, waitWords, type BatchRow } from '@/features/unanswered/model'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { door, requireStaff } from '@/server/staff'
-import { sbtn2 } from '@/features/staff/styles'
 
 interface Row { kind: 'lead' | 'text' | 'missed_call' | 'chat'; id: string; name: string; preview: string | null; waiting_since: string; minutes: number; late: boolean; url: string }
 const WHAT: Record<Row['kind'], string> = { lead: 'Lead', text: 'Text', missed_call: 'Missed call', chat: 'Live chat' }

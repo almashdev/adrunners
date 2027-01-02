@@ -98,4 +98,4 @@ select pg_temp.patch_fn('app.route_tell(uuid,uuid,text,text,text)'::regprocedure
 select pg_temp.patch_fn('app.push_words(text)'::regprocedure, $o$    else 'An update on your slot'$o$, $n$    when 'advertiser_problem_update' then 'News about your report'
     else 'An update on your slot'$n$);
 
-update app.schema_marker set version = 201, applied_at = now();
+update app.schema_marker set version = 215, applied_at = now();

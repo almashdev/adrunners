@@ -374,7 +374,7 @@ export function TodayHead({ eyebrow, title, lead, record, children, actions = []
         <Pressy key={a.label} role="link" label={a.label} onPress={a.onPress} style={{ flexGrow: 1 }}>
           <View style={{ minHeight: HIT, flexDirection: 'row', gap: space.s, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.s + 2, borderRadius: radius.pill, borderWidth: 1, borderColor: i ? brandInk.lineDark : brandInk.blue, backgroundColor: i ? brandInk.raisedDark : brandInk.blue }}>
             {a.icon ? <Icon name={a.icon} size={18} color={i ? brandInk.onDark : brandInk.black} /> : null}
-            <Text numberOfLines={1} style={{ color: i ? brandInk.onDark : brandInk.black, fontSize: type.small + 1, fontWeight: '700' }}>{a.label}</Text>
+            <Text numberOfLines={1} style={{ flexShrink: 1, color: i ? brandInk.onDark : brandInk.black, fontSize: type.small + 1, fontWeight: '700' }}>{a.label}</Text>
           </View>
         </Pressy>))}</View> : null}
       {tiles.length ? <Queues tiles={tiles} /> : null}

@@ -1,5 +1,4 @@
 import { Back } from '@/features/staff/ui'
-import { sbtn2 } from '@/features/staff/styles'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import '@almash/kit/sign-docs/sign-docs.css'

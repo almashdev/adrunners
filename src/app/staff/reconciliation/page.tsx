@@ -13,7 +13,7 @@ import { door, requireStaff } from '@/server/staff'
 
 interface Candidate { kind: string; id: string; label: string; on: string; days: number }
 interface Line { id: string; line_on: string; amount_cents: number; description: string; status: string; match_kind: string | null; note: string | null; candidates: Candidate[]; matched: string | null }
-/** `url`: an invoice or a gift card (0195); without one it is a slot */
+/** `url`: an invoice or a gift card (0196); without one it is a slot */
 interface Slot { id: string; number: string; status: string; url?: string }
 const at = (b: { id: string; url?: string }) => b.url ?? `/staff/bookings/${b.id}`
 interface Told { id: string; number: string; booking_id: string; url?: string; amount_cents: number; bank_reference: string | null; at: string; cancelled: boolean; owed_cents: number }

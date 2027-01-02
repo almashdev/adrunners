@@ -6,7 +6,7 @@ import { centsInput, dollarsCents } from '@/lib/money'
 import { Act } from './Act'
 import { sbtn2, sinput } from './styles'
 
-// Writing an invoice to anyone (0195): lines with a running total. The database adds it up again and decides the HST.
+// Writing an invoice to anyone (0196): lines with a running total. The database adds it up again and decides the HST.
 export interface Person { name: string; email: string; kind: string }
 export interface Draft { id: string; bill_to: string; contact_name: string | null; email: string | null; address: string | null; note: string | null; due_on: string | null; lines: Array<{ label: string; quantity: number; unit_cents: number }> }
 const lbl = 'text-xs font-semibold uppercase tracking-wide text-mid'

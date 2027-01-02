@@ -8,7 +8,7 @@ import { storedDownload } from './print-job';
 import { linkMay, redraw } from './routes';
 import type { DoorStaff } from './staff';
 
-// The documents of a distributor (0197), for the site and the app. The link, the kind and the date are checked in the database
+// The documents of a distributor (0198), for the site and the app. The link, the kind and the date are checked in the database
 // before a byte is read, the type comes from the bytes, a picture is drawn again, the key is made here, and every file is
 // served only after the database said yes and wrote who opened it.
 type Out = { ok: true } | { ok: false; status: number; message: string };

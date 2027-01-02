@@ -1,4 +1,4 @@
-# 0196: a call before the first email or quote (REQ-150)
+# 0197: a call before the first email or quote (REQ-150)
 
 **Why.** Sales could email or quote a lead with a phone number without a word on the phone.
 

@@ -64,7 +64,7 @@ create trigger area_opened before insert or update of active on app.area for eac
 /* May we offer it now: an Admin switched it on, and an email of ours can carry our address. */
 create function app.run_news_open() returns boolean language sql stable security definer set search_path = app, pg_temp as $$
   select app.setting_bool('run_news_on', false) and app.greeting_hold() is null $$;
-select pg_temp.patch_fn('app.site_data()'::regprocedure, $o$jsonb_build_object('own_address',$o$, $n$jsonb_build_object('run_news_open', app.run_news_open(), 'own_address',$n$);
+select pg_temp.patch_fn('app.site_data()'::regprocedure, $o$'own_address',$o$, $n$'run_news_open', app.run_news_open(), 'own_address',$n$);
 
 -- The form on the site. The answer to the visitor is always the same, so nobody learns whose address is on the list.
 -- Null: no email goes out (asked too often, or the address cannot get one).
@@ -169,4 +169,4 @@ select pg_temp.patch_fn('app.recruit_queue(uuid, integer, text, text, text, text
 revoke all on function app.run_news_open(), app.run_news_ask(jsonb), app.run_news_view(uuid), app.run_news_set(uuid, jsonb), app.run_news_items(app.run_news), app.run_news_may(app.run_news), app.run_news_due(timestamptz),
   app.run_news_queue(uuid, jsonb, text, text, text, text, timestamptz), app.email_said_no(text) from public, anon, authenticated, service_role;
 grant execute on function app.run_news_ask(jsonb), app.run_news_view(uuid), app.run_news_set(uuid, jsonb), app.run_news_due(timestamptz), app.run_news_queue(uuid, jsonb, text, text, text, text, timestamptz) to service_role;
-update app.schema_marker set version = 202, applied_at = now();
+update app.schema_marker set version = 212, applied_at = now();

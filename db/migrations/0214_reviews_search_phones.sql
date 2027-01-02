@@ -22,7 +22,7 @@ create function app.reviews_public() returns jsonb language sql stable security 
       where rv.status = 'published' order by rv.created_at desc limit 60) x)) end $$;
 revoke all on function app.reviews_public() from public, anon, authenticated, service_role;
 grant execute on function app.reviews_public() to service_role;
-select pg_temp.patch_fn('app.site_data()'::regprocedure, $o$jsonb_build_object('run_news_open',$o$, $n$jsonb_build_object('reviews_shown', exists (select 1 from app.review where status = 'published'), 'run_news_open',$n$);
+select pg_temp.patch_fn('app.site_data()'::regprocedure, $o$'run_news_open',$o$, $n$'reviews_shown', exists (select 1 from app.review where status = 'published'), 'run_news_open',$n$);
 
 -- ---- 2. an advertiser finds their own requests, invoices, proofs and runs. The account is the one of the sign-in, never one from the page.
 create function app.account_search(p_auth uuid, p_q text) returns jsonb language plpgsql stable security definer set search_path = app, pg_temp as $$
@@ -113,4 +113,4 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
 -- a read-only role may ask too: it changes nothing but the log
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$'release_seen_mark', 'alert_read',$o$, $n$'release_seen_mark', 'phone_show', 'alert_read',$n$);
 revoke all on function app._phone_mine(uuid, text, text, uuid), app._phone_hides(uuid), app._phone_for(uuid, text, uuid, text), app._me(), app._inbox_phones(uuid, jsonb), app.phone_show(jsonb, uuid) from public, anon, authenticated, service_role;
-update app.schema_marker set version = 204, applied_at = now();
+update app.schema_marker set version = 214, applied_at = now();

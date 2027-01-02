@@ -101,7 +101,7 @@ export function readTransfer(b: Record<string, unknown>): { amount: string; bank
   return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(amount) && Number(amount) > 0 ? { amount, bankReference: text(b.bank_reference, 40) } : null;
 }
 
-/** The form that buys a gift card (0195). The database checks each value and says what is missing. */
+/** The form that buys a gift card (0196). The database checks each value and says what is missing. */
 export function readGift(b: Record<string, unknown>): { p: Record<string, string>; trap: boolean } {
   return { trap: !!text(b.website, 200), p: { amount: typeof b.amount === 'string' ? amountText(b.amount).slice(0, 12) : '', buyer_name: text(b.buyer_name, 120), buyer_email: foldIdentity(text(b.buyer_email, 200)), to_name: text(b.to_name, 120), to_email: foldIdentity(text(b.to_email, 200)), message: text(b.message, 600), send_on: text(b.send_on, 10) } };
 }

@@ -196,4 +196,4 @@ select pg_temp.patch_fn('app.account_delete(uuid, jsonb)'::regprocedure, $o$dele
   delete from app.promo_event_send where email = ad.email;$n$);
 select pg_temp.patch_fn('app.account_delete(uuid, jsonb)'::regprocedure, $o$delete from app.greeting_send where email = v_old;$o$, $n$delete from app.greeting_send where email = v_old;
     delete from app.promo_event_send where email = v_old;$n$);
-update app.schema_marker set version = 203, applied_at = now();
+update app.schema_marker set version = 213, applied_at = now();

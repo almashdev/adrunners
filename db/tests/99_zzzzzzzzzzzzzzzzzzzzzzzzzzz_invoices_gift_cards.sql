@@ -1,4 +1,4 @@
--- 0195: invoices to anyone and gift cards (almash REQ-150). What must be refused comes first: paid twice, a wrong code, more than the balance,
+-- 0196: invoices to anyone and gift cards (almash REQ-150). What must be refused comes first: paid twice, a wrong code, more than the balance,
 -- a card that is not paid, money on a void invoice. Then rounding, tax, the books and reconciliation.
 select test.suite('invoices and gift cards');
 insert into app.staff (id, email, name, role, active) values (test.id('iv:sal'), 'iv-sal@example.test', 'Sol Sales', 'sales', true),

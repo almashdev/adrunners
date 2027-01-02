@@ -5,7 +5,7 @@ import { rpc } from './db';
 import { invoicePdf } from './pdf';
 import { siteData } from './site';
 
-// An invoice and a gift card by the long link of their page (0195): the site's pages and the app's API read them here.
+// An invoice and a gift card by the long link of their page (0196): the site's pages and the app's API read them here.
 const TOKEN = /^[0-9a-f]{64}$/;
 export type InvoicePage = Invoice & { hst_number: string | null };
 export const invoiceBy = async (token: string): Promise<InvoicePage | null> => (TOKEN.test(token) ? rpc<InvoicePage | null>('invoice_public', { p_token: token }) : null);

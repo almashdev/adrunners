@@ -1,4 +1,4 @@
--- 0196 Sales calls a lead before the first email or quote (almash REQ-150). See docs/changes/0196_call_first.md.
+-- 0197 Sales calls a lead before the first email or quote (almash REQ-150). See docs/changes/0197_call_first.md.
 --   1. A lead who left a phone number is taken and called first. How the call went, answered or not, is what opens the email and the quote.
 --   2. An Admin goes on without it. So do the agents and every automatic message: they never pass this check.
 --   3. Answering is always free: a person who wrote by email, chat or text, asked not to be called, left no number or is a customer already is never held back.
@@ -87,4 +87,4 @@ select pg_temp.patch_fn('app.staff_leads()'::regprocedure, $o$'owner_id', l.owne
 select pg_temp.patch_fn('app.staff_booking(jsonb)'::regprocedure, $o$'lead_id', b.lead_id,$o$, $n$'lead_id', b.lead_id, 'call_first', case when b.status in ('requested', 'quoted') then app.lead_call_first(b.lead_id, nullif(current_setting('app.staff_id', true), '')::uuid) end,$n$);
 select pg_temp.patch_fn('app.staff_advertiser(jsonb)'::regprocedure, $o$'person_only', a.person_only,$o$, $n$'person_only', a.person_only, 'call_first', app.lead_call_first(app._lead_of_mail('inbox:customer:' || a.id), nullif(current_setting('app.staff_id', true), '')::uuid),$n$);
 
-update app.schema_marker set version = 196, applied_at = now();
+update app.schema_marker set version = 197, applied_at = now();

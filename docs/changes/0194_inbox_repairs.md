@@ -1,4 +1,4 @@
-# 0193: the inbox repaired, in the phone app, and slow staff pages (REQ-150)
+# 0194: the inbox repaired, in the phone app, and slow staff pages (REQ-150)
 
 **Why.** An answer to our second email could open a new conversation, and then no longer belonged to the seller of the lead. Everybody could read mail we set aside, which can hold a sign-in code. The phone app had no inbox. Nobody was told when a staff page opened slowly.
 
