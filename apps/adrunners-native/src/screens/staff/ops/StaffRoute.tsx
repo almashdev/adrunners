@@ -3,7 +3,7 @@ import { Image, View } from 'react-native';
 import { go } from '../../../nav';
 import { FilePicks } from '../../../FilePicks';
 import { uploads } from '../../../uploads';
-import { Badge, Button, HeadBadges, Note, P, Pressy, Said, success, useTheme } from '../../../ui';
+import { Badge, Button, HeadBadges, Note, P, Pressy, Said, success, Tiles, useTheme, useWide } from '../../../ui';
 import { radius, space } from '../../../theme';
 import { Dots } from '../../Dots';
 import type { RouteProps } from '../../registry';
@@ -77,13 +77,13 @@ function Body({ r, reload }: { r: View0; reload: () => void }) {
   );
 }
 function Photos({ list, reload }: { list: Shot[]; reload: () => void }) {
-  const { c } = useTheme();
+  const { c } = useTheme(), { columns } = useWide();
   const [h, setH] = useState<Record<string, string> | null>(null), [bad, setBad] = useState<string | null>(null);
   useEffect(() => { headers().then(setH); }, []);
   return (
     <View style={{ gap: space.m }}>
       {bad ? <Note kind="bad">{bad}</Note> : null}
-      {list.map((p) => (
+      <Tiles n={columns === 1 ? 2 : 3}>{list.map((p) => (
         <View key={p.id} style={{ gap: space.xs }}>
           <Pressy label={`Photo taken ${when(p.taken_at).replace(/\.$/, '')}. Open it.`} onPress={async () => setBad(await openStaffFile(FILES.routePhoto(p.id), 'route-photo.jpg'))}>
             {h ? <Image source={staffSource(FILES.routePhoto(p.id, true), h)} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.inner, backgroundColor: c.surface, borderWidth: p.shared ? 3 : 0, borderColor: c.ink }} /> : null}
@@ -91,7 +91,7 @@ function Photos({ list, reload }: { list: Shot[]; reload: () => void }) {
           <P quiet>{`${when(p.taken_at)}${p.lat === null ? ', no place' : p.accuracy_m !== null ? `, within ${p.accuracy_m} m` : ''}${p.seen_before ? '. Also on another route' : ''}`}</P>
           {p.lat !== null && p.lng !== null ? <Button kind="quiet" title="Open the place" onPress={() => openOutside(spot(p.lat!, p.lng!))} /> : null}
           <ActButton label={p.shared ? 'Shown: hide it' : 'Show to advertisers'} name="route_photo_share" p={{ id: p.id, on: p.shared ? 'false' : 'true' }} onDone={reload} />
-        </View>))}
+        </View>))}</Tiles>
     </View>
   );
 }

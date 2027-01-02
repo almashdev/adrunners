@@ -20,3 +20,10 @@ const bigger = (Of, box) => React.forwardRef(function Bigger({ maxFontSizeMultip
 });
 export const useWindowDimensions = () => ({ ...R.useWindowDimensions(), fontScale: scale });
 export const Text = bigger(R.Text, false), TextInput = bigger(R.TextInput, true);
+// a browser sends no headers with a picture: fetch the ones that need a sign-in
+export const Image = React.forwardRef(function Picture({ source, ...p }, ref) {
+  const [uri, setUri] = React.useState(null), ask = source?.headers ? source.uri : null;
+  React.useEffect(() => { if (ask) fetch(ask, { headers: source.headers }).then((r) => (r.ok ? r.blob() : Promise.reject(r))).then((b) => setUri(URL.createObjectURL(b)), () => p.onError?.()); }, [ask]);
+  return React.createElement(R.Image, { ...p, ref, source: ask ? (uri ? { uri } : undefined) : source });
+});
+Image.getSize = R.Image.getSize; Image.prefetch = R.Image.prefetch;

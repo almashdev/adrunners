@@ -18,7 +18,7 @@ import { voice } from '@almash/kit/native-app/voice-slot';
 export { useTheme, ThemeProvider } from '@almash/kit/native-app/theme';
 import { usePageTitle } from './page-top';
 export { Icon, type IconName } from './icons';
-export { Columns, Grid, Pair, Panes, useKeepPlace, usePanes, useWide } from './layout';
+export { Columns, Grid, Pair, Panes, Tiles, useKeepPlace, usePanes, useWide } from './layout';
 
 const ease = Easing.bezier(0.4, 0, 0.2, 1);
 const tick = () => { Haptics.selectionAsync().catch(() => {}); };

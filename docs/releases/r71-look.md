@@ -10,4 +10,5 @@ Investor update: The staff app has one clear look on phones, tablets and folding
 - Amounts fit their tiles on a small phone. With larger text the tiles stand two in a row, so words stay whole.
 - An open folding phone fills both columns, and a card stays on its side.
 - An on/off button answers every press. The guard against a double press dropped a second press within half a second, also when the button already asked for the opposite. The button now waits that half second with "Saving", so no press is lost and a double press counts once (`src/features/staff/Act.tsx`, for every staff form).
-- Website: an amount on an invoice stays on one line on a phone, and a booked call shows the phone number with spaces.
+- Website: an amount on an invoice stays on one line on a phone, and a booked call shows the phone number the way people write it.
+- Route and run photos in the app stand two in a row on a phone and three on a tablet, so nine photos are checked at a glance.

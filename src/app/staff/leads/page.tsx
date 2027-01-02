@@ -4,7 +4,6 @@ import { Flame } from 'lucide-react'
 import { Act } from '@/features/staff/Act'
 import { sbtn, sbtn2, sinput, spick } from '@/features/staff/styles'
 import { heatWord } from '@/features/staff/desk-view'
-import { ShowLead } from '@/features/staff/ShowLead'
 import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Records, STATUS_WORD, Title, when } from '@/features/staff/ui'
@@ -78,7 +77,6 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <Live topics={['leads']} />
-      {q.lead && <ShowLead id={q.lead} />}
       <Title sub="Hottest first, with the reason. A lead without an owner is open to anyone in Sales.">Leads</Title>
       {views}
       {q.call === 'no' && <p role="alert" className="mb-4 text-sm font-semibold text-red-700">The call result was not saved. The lead may have changed: look at its status, then try again.</p>}
