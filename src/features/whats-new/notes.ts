@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-staff-tools', date: '2027-01-02', summary: 'Your own tips, and the whole question of a waiting chat.',
+    items: [
+      'Sales: open Tips in the menu to see what is owed to you, your part of each tip and what was sent to you. Nobody else sees it there but Finance and Admins.',
+      'Everybody: a To do for a waiting chat shows the last three messages, so you read the question and not only "hello?".',
+      'Sales: an old lead that is still hot stays on the Leads page, also when many new ones came in.'
+    ] },
   { release: 'p2027-01-01-pictures-behind', date: '2027-01-01', summary: 'A picture or a map is sent while you carry on.',
     items: [
       'Sales and Admins: add a logo or a photo to a campaign page and keep typing. Publish opens when the picture has arrived.',

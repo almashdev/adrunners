@@ -317,7 +317,10 @@ try {
   // search tools
   const seoAdmin = await (await get('/staff/seo', { cookie: admin })).text();
   ok('the SEO page opens: Search Console not connected, IndexNow on', /Google Search Console/.test(seoAdmin) && /Not connected/.test(seoAdmin) && /pages sent so far/.test(seoAdmin));
-  ok('IndexNow sends the new pages of the sitemap once', (await job('indexnow')).status === 200 && Number(sql(`select urls from app.indexnow_run where ok order by at desc limit 1`)) >= 17 && (await job('indexnow')).status === 200 && sql(`select count(*) from app.indexnow_run`) === '1');
+  // the full tick above sends them already when it falls on this job's own minute of the hour; a page changed since then is sent again
+  const nowSent = (await job('indexnow')).status, nowRuns = sql(`select count(*) from app.indexnow_run`);
+  ok('IndexNow sends the new pages of the sitemap once', nowSent === 200 && Number(sql(`select count(*) from app.indexnow_url`)) >= 17 && sql(`select count(*) from app.indexnow_run where not ok`) === '0' && (await job('indexnow')).status === 200 && sql(`select count(*) from app.indexnow_run`) === nowRuns,
+    sql(`select coalesce(json_agg(r), '[]') from app.indexnow_run r`));
   ok('the Search Console job does nothing while Google is not connected', (await job('gsc')).status === 200 && sql(`select last_sync_at is null from app.gsc_link`) === 't');
   ok('an unknown job name is a 404', (await job('nope')).status === 404);
   ok('the places page lists the municipalities in scope', /444 Ontario municipalities/.test(await (await get('/staff/places', { cookie: admin })).text()));

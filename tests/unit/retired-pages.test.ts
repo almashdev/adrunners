@@ -11,7 +11,8 @@ const live = (p: string) => resolve(ADRUNNERS, p) !== null;
 const rows = loadWorldPlaces(dir()).all();
 
 describe('removed pages', () => {
-  it('the layout level of a campaign goes to the campaign page', () => {
+  // the first look-up reads every place of the world: 2 s alone, more when the whole suite runs beside it
+  it('the layout level of a campaign goes to the campaign page', { timeout: 30000 }, () => {
     expect(live('/campaign/restaurants/door-hangers/print-only/part-campaign/half-page-one-side')).toBe(false);
     expect(retiredTarget('/campaign/restaurants/door-hangers/print-only/part-campaign/half-page-one-side', live)).toBe('/campaign/restaurants/door-hangers/print-only/part-campaign');
     expect(retiredTarget('/campaign/restaurants/door-hangers/print-only/part-campaign/half-page-one-side/in/canada-ontario-toronto', live)).toBe('/campaign/restaurants/door-hangers/print-only/part-campaign/in/canada-ontario-toronto');
