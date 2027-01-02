@@ -1,6 +1,7 @@
 import 'server-only';
 import { HOLD } from '@/features/chat/topics';
 import { browseWords, codeThenAi, matching, siteAnswer, visitorAction, type BrandChat, type ChatTool, type StaffDb, type VisitorDeps } from '@almash/kit/chat';
+import { sharedRead } from '@almash/kit/db';
 import { cleanLead } from '@almash/kit/track';
 import { env } from '@/lib/env';
 import { setting } from '@/lib/site-types';
@@ -64,7 +65,8 @@ export async function visitorStep(body: J, auth: string | null, deps: () => Prom
 }
 
 export async function adrunnersChat(): Promise<BrandChat> {
-  const site = await siteData();
+  // `known`: what our team tells advertisers, one list for the agents and this assistant (0196)
+  const [site, known] = await Promise.all([siteData(), sharedRead('site_knowledge', () => rpc<NonNullable<BrandChat['known']>>('site_knowledge'))]);
   const areas = site.areas.map((a) => a.name);
   const types = site.slot_types.map((t) => t.name);
   const phone = setting(site, 'phone');
@@ -80,6 +82,7 @@ export async function adrunnersChat(): Promise<BrandChat> {
       'A slot request is sent from the Request page (/request); the team replies with a quote.',
       phone ? `A person can also be reached on the shared phone line, ${phone}.` : 'A person replies in the chat or by email.'
     ].join('\n'),
+    known,
     allowed: () => ({ cents: [], percents: [] }),
     neverSay: ['guarantee', 'discount', 'free'],
     // Instant reply (REQ-103): a problem or payment question reads a fixed answer at once, then a person replies.

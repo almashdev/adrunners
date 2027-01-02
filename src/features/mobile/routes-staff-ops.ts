@@ -65,11 +65,11 @@ export function investorForm(b: unknown): { what: InvestorAct; form: FormData } 
   return { what, form };
 }
 
-const AGENT_KEYS = ['action', 'role', 'title', 'detail', 'id', 'on', 'note'] as const;
+const AGENT_KEYS = ['action', 'role', 'title', 'detail', 'id', 'on', 'note', 'topic', 'ask', 'answer', 'website'] as const;
 /** The body of /staff/ops/agents-act as the form the site's Agents page sends (kit deskAction reads both). */
 export function agentForm(b: unknown): FormData {
   const o = (b && typeof b === 'object' && !Array.isArray(b) ? b : {}) as Record<string, unknown>, form = new FormData();
-  for (const k of AGENT_KEYS) if (typeof o[k] === 'string' || typeof o[k] === 'boolean') form.set(k, String(o[k]));
+  for (const k of AGENT_KEYS) if (typeof o[k] === 'string' || (typeof o[k] === 'boolean' && (k !== 'website' || o[k]))) form.set(k, String(o[k]));   // a box that is not ticked sends nothing
   return form;
 }
 

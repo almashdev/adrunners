@@ -373,12 +373,15 @@ Nobody can change or delete a signed document. In the phone app you see the list
 ## Agents {#agents}
 > blurb: Ask the agent of your role, and finish what it hands back.
 
-An agent works in one staff role: Sales, Operations or Finance. It answers a live chat nobody took after about 2 minutes, answers other people who wait over 10 minutes, does simple checks, and gives a person everything about refunds, complaints and decisions. An Admin switches each agent on or off.
+We have five agents, and only our team uses their names. Olivia answers advertisers who have or had a paid slot. Felix answers new people, requests and quotes. Gordon looks after runs, proofs and problems, and answers people who want to deliver for us. Victoria checks the money. Skye writes social drafts and words for our pages, and looks each week at where enquiries come from. An agent answers a live chat nobody took after about 2 minutes, answers other people who wait over 10 minutes, does simple checks, and gives a person everything about refunds, complaints and decisions. An Admin switches each agent on or off.
 
 1. Open **Agents**. Pick your agent, write what it should do, add the request number under **Details**, and press **Ask**.
 2. Its answer shows under **Your requests, and what your agent gave to a person**. Press **Cancel** to stop a request that waits.
-3. When an agent cannot finish, a To do starts with its number (AG-) and says what it found. Open it, decide, then press **Done**.
+3. An agent passes work that is not its own to the right one. When no agent can finish it, a To do starts with its number (AG-) and says what it found. Open it, decide, then press **Done**.
 4. In a chat or a text an agent signs as "The team". You can answer in the same chat at any time: from then on it is yours. If the visitor writes again and you do not answer for 10 minutes, the agent may answer. It stays out while you type. The assistant shows areas and their next run as cards in the live chat. A visitor can press I like it or Not for me on each. You read both beside the chat, as Likes and Not for them: offer what they liked and leave out the rest.
+
+5. Answer in full. What you tell an advertiser, every agent can tell the next one from the day after. Prices, discounts and promises to one person are left out.
+6. After a call on the shared line the agent of that advertiser does what you agreed, for example the quote you promised. Say the next steps out loud before you hang up.
 
 > Good to know: An agent never sends a refund, marks a payment, confirms a drop or approves a proof. You do.
 

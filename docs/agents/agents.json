@@ -36,6 +36,25 @@
      "tag": "todos"
     },
     {
+     "tool": "todo",
+     "call": "own_read",
+     "name": "todo",
+     "about": "One To do: what it is about, its detail, who has it and whether it is done. Read it before you close it.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the To do, from todos."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "todo",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00a"
+     }
+    },
+    {
      "tool": "booking_find",
      "call": "own_read",
      "name": "booking_find",
@@ -257,6 +276,25 @@
      "tag": "bugs"
     },
     {
+     "tool": "bug_report",
+     "call": "own_read",
+     "name": "bug_report",
+     "about": "One bug report: the page, what happened, how bad it is and the notes. Read it before you mark it.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the report, from bug_reports."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "bug",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00e"
+     }
+    },
+    {
      "tool": "partners",
      "call": "staff_read",
      "name": "referral_partners",
@@ -319,7 +357,13 @@
       "id": "00000000-0000-4000-8000-00000000a00d",
       "status": "published"
      },
-     "undo": {"table": "app.review", "path": "/staff/reviews", "cols": ["status"]}
+     "undo": {
+      "table": "app.review",
+      "path": "/staff/reviews",
+      "cols": [
+       "status"
+      ]
+     }
     },
     {
      "tool": "booking_note",
@@ -346,7 +390,8 @@
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a001",
       "note": "Asked for the artwork."
-     }
+     },
+     "preview": false
     },
     {
      "tool": "lead_status",
@@ -378,13 +423,23 @@
       "id": "00000000-0000-4000-8000-00000000a002",
       "to": "spam"
      },
-     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads", "cols": ["status", "last_contact_at", "follow_up_at"]}
+     "undo": {
+      "table": "app.lead",
+      "label": "name",
+      "path": "/staff/leads",
+      "cols": [
+       "status",
+       "last_contact_at",
+       "follow_up_at"
+      ]
+     },
+     "preview": false
     },
     {
      "tool": "incident_resolve",
      "call": "staff_do",
      "name": "incident_resolve",
-     "about": "Prepares closing an incident with how it was settled.",
+     "about": "Closes an incident with how it was settled, when our records show it. A complaint, damage or a safety problem only when an Admin asks.",
      "params": {
       "id": {
        "type": "string",
@@ -406,7 +461,18 @@
       "id": "00000000-0000-4000-8000-00000000a009",
       "resolution": "The doors were done again."
      },
-     "undo": {"table": "app.incident", "label": "kind", "path": "/staff/incidents", "cols": ["status", "resolution", "resolved_at", "resolved_by"]}
+     "undo": {
+      "table": "app.incident",
+      "label": "kind",
+      "path": "/staff/incidents",
+      "cols": [
+       "status",
+       "resolution",
+       "resolved_at",
+       "resolved_by"
+      ]
+     },
+     "preview": false
     },
     {
      "tool": "todo_add",
@@ -428,6 +494,70 @@
      ],
      "sample": {
       "title": "Sales: check the area of a request"
+     },
+     "preview": false
+    },
+    {
+     "tool": "todo_close",
+     "call": "own_do",
+     "name": "todo_close",
+     "about": "Closes a To do about answering a person (a lead, a request, a call back), of any role, once our records show the answer. Every other To do is closed by a person or by itself.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the To do, from todos."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00a"
+     },
+     "needs": [
+      "todo"
+     ],
+     "undo": {
+      "table": "app.todo",
+      "label": "title",
+      "path": "/staff/todos",
+      "cols": [
+       "done_at"
+      ]
+     },
+     "preview": false
+    },
+    {
+     "tool": "bug_note",
+     "call": "own_do",
+     "name": "bug_note",
+     "about": "Marks a new bug report as looked at and writes a note with what you found. A person fixes it and closes it.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the report, from bug_report."
+      },
+      "note": {
+       "type": "string",
+       "description": "The page, the steps, and whether others reported the same. 10 to 1,000 characters."
+      }
+     },
+     "required": [
+      "id",
+      "note"
+     ],
+     "needs": [
+      "bug"
+     ],
+     "preview": false,
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00e",
+      "note": "Seen on the Runs page. One other report says the same."
+     },
+     "undo": {
+      "table": "app.bug_report",
+      "label": "happened",
+      "path": "/staff/bug-reports"
      }
     }
    ]
@@ -822,6 +952,155 @@
    ]
   },
   {
+   "role": "growth",
+   "label": "Growth",
+   "tools": [
+    {
+     "tool": "facts",
+     "call": "own_read",
+     "name": "facts",
+     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, the tax in percent, artwork rules. Read it before you state any of these.",
+     "tag": "facts"
+    },
+    {
+     "tool": "social_posts",
+     "call": "staff_read",
+     "name": "social",
+     "about": "The posts of one month of our social plan: id, channel, day, subject, words and status (draft, approved, rejected, posted). Without a month: the first month that still has drafts.",
+     "params": {
+      "month": {
+       "type": "string",
+       "description": "The first day of the month, YYYY-MM-DD."
+      }
+     },
+     "tag": "posts"
+    },
+    {
+     "tool": "social_post",
+     "call": "own_read",
+     "name": "social_post",
+     "about": "One post of the social plan. Read it before you write it again.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the post, from social_posts."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "post",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00f"
+     }
+    },
+    {
+     "tool": "leads_figures",
+     "call": "staff_read",
+     "name": "lead_dashboard",
+     "about": "Leads of a period by source: how many came in, were answered, sent a request and booked a slot.",
+     "params": {
+      "range": {
+       "type": "string",
+       "description": "The period in days, or today or all.",
+       "enum": [
+        "today",
+        "7",
+        "30",
+        "90",
+        "all"
+       ]
+      }
+     },
+     "required": [
+      "range"
+     ],
+     "tag": "figures",
+     "sample": {
+      "range": "7"
+     }
+    },
+    {
+     "tool": "search_figures",
+     "call": "staff_read",
+     "name": "seo",
+     "about": "What Google Search shows of our site: clicks and views by page and by the words people typed, and the pages whose words are due for a rewrite.",
+     "tag": "search"
+    },
+    {
+     "tool": "reviews",
+     "call": "staff_read",
+     "name": "reviews",
+     "about": "The reviews advertisers left after a delivery, with their rating and whether they are shown on the site. The private ones first, 20 at most.",
+     "tag": "reviews"
+    },
+    {
+     "tool": "todos",
+     "call": "own_read",
+     "name": "todos",
+     "about": "The open To dos of your role and the ones staff wrote with no role, 20 at most, the urgent ones first.",
+     "tag": "todos"
+    },
+    {
+     "tool": "social_draft",
+     "call": "own_do",
+     "name": "social_draft",
+     "about": "Writes the words of one draft post again. It stays a draft: a person approves it and posts it. No price, no percentage, no business name.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the post, from social_posts."
+      },
+      "words": {
+       "type": "string",
+       "description": "The new words of the post, 40 to 900 characters."
+      }
+     },
+     "required": [
+      "id",
+      "words"
+     ],
+     "needs": [
+      "post"
+     ],
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a00f",
+      "words": "One street, one day, one business of each kind. Which street would you start with?"
+     },
+     "undo": {
+      "table": "app.social_plan_post",
+      "label": "pillar",
+      "path": "/staff/social",
+      "cols": [
+       "caption"
+      ]
+     }
+    },
+    {
+     "tool": "todo_add",
+     "call": "staff_do",
+     "name": "todo_add",
+     "about": "Adds a To do for the staff. Start the title with who should do it, for example \"Operations: check the count of run Oakville\".",
+     "params": {
+      "title": {
+       "type": "string",
+       "description": "What must be done, 200 characters at most."
+      },
+      "due": {
+       "type": "string",
+       "description": "The day it is due, as YYYY-MM-DD."
+      }
+     },
+     "required": [
+      "title"
+     ],
+     "sample": {
+      "title": "Sales: check the area of a request"
+     }
+    }
+   ]
+  },
+  {
    "role": "ops",
    "label": "Operations",
    "tools": [
@@ -877,6 +1156,25 @@
      "tag": "booking",
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a001"
+     }
+    },
+    {
+     "tool": "lead",
+     "call": "own_read",
+     "name": "lead",
+     "about": "One lead: the form they sent, their details, the requests they already have and the notes. For you only somebody who wants to deliver for us: Sales answers everybody else.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the lead, from the item."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "lead",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a010"
      }
     },
     {
@@ -1068,7 +1366,17 @@
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a003"
      },
-     "undo": {"table": "app.chat_conversation", "label": "name", "path": "/staff/chat", "cols": ["status", "closed_at", "closed_by", "closed_reason"]}
+     "undo": {
+      "table": "app.chat_conversation",
+      "label": "name",
+      "path": "/staff/chat",
+      "cols": [
+       "status",
+       "closed_at",
+       "closed_by",
+       "closed_reason"
+      ]
+     }
     },
     {
      "tool": "text_reply",
@@ -1098,6 +1406,66 @@
      "sample": {
       "thread": "00000000-0000-4000-8000-00000000a004",
       "body": "Thanks for your text. Your proof is on your request page."
+     }
+    },
+    {
+     "tool": "lead_email",
+     "call": "own_do",
+     "name": "lead_email",
+     "about": "Emails a lead and marks it contacted. The site adds the greeting, a button to our page for people who deliver and the footer. One a day at most for a lead. No amounts. Refused for somebody who opted out, unless they wait for this answer. For you only somebody who wants to deliver for us: Sales answers everybody else.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the lead, from lead."
+      },
+      "body": {
+       "type": "string",
+       "description": "The message, 20 to 1,800 characters. An empty line starts a new paragraph."
+      }
+     },
+     "required": [
+      "id",
+      "body"
+     ],
+     "needs": [
+      "lead",
+      "facts"
+     ],
+     "body_key": "body",
+     "target_key": "id",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a010",
+      "body": "Thanks for writing. We deliver door hangers and flyers by area."
+     }
+    },
+    {
+     "tool": "lead_text",
+     "call": "own_do",
+     "name": "lead_text",
+     "about": "Texts a lead that left a phone number and no email, and marks it contacted. It works only when facts says texts can be sent. For you only somebody who wants to deliver for us: Sales answers everybody else.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the lead, from lead."
+      },
+      "body": {
+       "type": "string",
+       "description": "The text, 600 characters at most."
+      }
+     },
+     "required": [
+      "id",
+      "body"
+     ],
+     "needs": [
+      "lead",
+      "facts"
+     ],
+     "body_key": "body",
+     "target_key": "id",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a010",
+      "body": "Thanks for your message. Which area would you like to reach?"
      }
     },
     {
@@ -1214,7 +1582,12 @@
       "id": "00000000-0000-4000-8000-00000000a005",
       "to": "printing"
      },
-     "undo": {"sent": true, "table": "app.run", "label": "run_date", "path": "/staff/runs/{id}"}
+     "undo": {
+      "sent": true,
+      "table": "app.run",
+      "label": "run_date",
+      "path": "/staff/runs/{id}"
+     }
     },
     {
      "tool": "slot_step",
@@ -1246,7 +1619,9 @@
       "id": "00000000-0000-4000-8000-00000000a001",
       "to": "printed"
      },
-     "undo": {"sent": true}
+     "undo": {
+      "sent": true
+     }
     },
     {
      "tool": "drop_record",
@@ -1355,7 +1730,17 @@
       "id": "00000000-0000-4000-8000-00000000a009",
       "resolution": "The doors were done again."
      },
-     "undo": {"table": "app.incident", "label": "kind", "path": "/staff/incidents", "cols": ["status", "resolution", "resolved_at", "resolved_by"]}
+     "undo": {
+      "table": "app.incident",
+      "label": "kind",
+      "path": "/staff/incidents",
+      "cols": [
+       "status",
+       "resolution",
+       "resolved_at",
+       "resolved_by"
+      ]
+     }
     },
     {
      "tool": "todo_add",
@@ -1695,7 +2080,17 @@
      "sample": {
       "id": "00000000-0000-4000-8000-00000000a003"
      },
-     "undo": {"table": "app.chat_conversation", "label": "name", "path": "/staff/chat", "cols": ["status", "closed_at", "closed_by", "closed_reason"]}
+     "undo": {
+      "table": "app.chat_conversation",
+      "label": "name",
+      "path": "/staff/chat",
+      "cols": [
+       "status",
+       "closed_at",
+       "closed_by",
+       "closed_reason"
+      ]
+     }
     },
     {
      "tool": "text_reply",
@@ -1817,7 +2212,16 @@
       "id": "00000000-0000-4000-8000-00000000a002",
       "to": "spam"
      },
-     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads", "cols": ["status", "last_contact_at", "follow_up_at"]}
+     "undo": {
+      "table": "app.lead",
+      "label": "name",
+      "path": "/staff/leads",
+      "cols": [
+       "status",
+       "last_contact_at",
+       "follow_up_at"
+      ]
+     }
     },
     {
      "tool": "run_choose",
@@ -2012,7 +2416,402 @@
      "needs": [
       "todo"
      ],
-     "undo": {"table": "app.todo", "label": "title", "path": "/staff/todos", "cols": ["done_at"]}
+     "undo": {
+      "table": "app.todo",
+      "label": "title",
+      "path": "/staff/todos",
+      "cols": [
+       "done_at"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "role": "support",
+   "label": "Customer service",
+   "tools": [
+    {
+     "tool": "facts",
+     "call": "own_read",
+     "name": "facts",
+     "about": "Our areas with the next open run date, the slot types, the industries with their ids, and the settings an Admin can change: smallest and largest quantity, bundle and repeat savings, the late booking extra, quote days, the tax in percent, artwork rules. Read it before you state any of these.",
+     "tag": "facts"
+    },
+    {
+     "tool": "promo_lookup",
+     "call": "own_read",
+     "name": "promo_lookup",
+     "about": "One code a person gives you: if we have it, if it works today, what it takes off and its rules. It never lists codes. Look one up only when the person typed it, and never offer a code yourself.",
+     "params": {
+      "code": {
+       "type": "string",
+       "description": "The code, as the person wrote it."
+      }
+     },
+     "required": [
+      "code"
+     ],
+     "sample": {
+      "code": "NOSUCHCODE"
+     }
+    },
+    {
+     "tool": "chat",
+     "call": "own_read",
+     "name": "chat",
+     "about": "One live chat with every message, what the visitor typed as name, email and phone and whether they are still on the page. Typed details prove nothing, so no record of ours is with it.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the chat, from the item."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "chat",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a003"
+     }
+    },
+    {
+     "tool": "text_thread",
+     "call": "staff_read",
+     "name": "thread",
+     "about": "One thread of the shared line: every text and call, the notes. In an answer to a text it names no person: a number on a form proves nothing.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the thread, from the item or lead."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "text",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a004"
+     }
+    },
+    {
+     "tool": "runs",
+     "call": "own_read",
+     "name": "runs",
+     "about": "The next 20 runs: area, date, open slots and the industries already taken. One business per industry goes on a run.",
+     "params": {
+      "q": {
+       "type": "string",
+       "description": "Part of an area name, to see one area only."
+      }
+     },
+     "tag": "runs",
+     "sample": {
+      "q": "Oak"
+     }
+    },
+    {
+     "tool": "booking_find",
+     "call": "own_read",
+     "name": "booking_find",
+     "about": "Finds slot requests and bookings, newest first, 15 at most.",
+     "params": {
+      "q": {
+       "type": "string",
+       "description": "A request number such as AR-10001, a business or contact name, a full email address or a phone number."
+      },
+      "status": {
+       "type": "string",
+       "description": "Only this status.",
+       "enum": [
+        "requested",
+        "quoted",
+        "booked",
+        "artwork_ok",
+        "printed",
+        "delivered",
+        "cancelled"
+       ]
+      }
+     },
+     "sample": {
+      "q": "AR-1"
+     }
+    },
+    {
+     "tool": "booking",
+     "call": "staff_read",
+     "name": "booking",
+     "about": "One slot request or booking: the advertiser, area, run, industry, estimate, quote and payments, artwork and proof, what they asked to change, the steps so far and the notes. The runs it can still take are under runs. Amounts are in cents. It stays closed in an answer to a chat or a text.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the booking, from the item, booking_find or lead."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "booking",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a001"
+     }
+    },
+    {
+     "tool": "advertiser_find",
+     "call": "staff_read",
+     "name": "advertisers",
+     "about": "Finds advertisers by business name, contact name or part of an email address, 100 at most: be specific.",
+     "params": {
+      "q": {
+       "type": "string",
+       "description": "At least three letters of the name or the email."
+      }
+     },
+     "required": [
+      "q"
+     ],
+     "sample": {
+      "q": "sample"
+     }
+    },
+    {
+     "tool": "advertiser",
+     "call": "staff_read",
+     "name": "advertiser",
+     "about": "One advertiser: contact details, every booking, their saving as a repeat advertiser, promo codes and details to fix. Every view is logged.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the advertiser, from advertiser_find, booking_find or lead."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "advertiser",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a008"
+     }
+    },
+    {
+     "tool": "changes",
+     "call": "staff_read",
+     "name": "changes",
+     "about": "Changes, extra runs and cancellations that advertisers asked for and nobody answered yet. A person decides them.",
+     "tag": "changes"
+    },
+    {
+     "tool": "reviews",
+     "call": "staff_read",
+     "name": "reviews",
+     "about": "The reviews advertisers left after a delivery, with their rating and whether they are shown on the site. The private ones first, 20 at most.",
+     "tag": "reviews"
+    },
+    {
+     "tool": "chat_reply",
+     "call": "own_do",
+     "name": "chat_reply",
+     "about": "Answers a live chat. A visitor who left the page gets the same words by email when they gave an address; the answer says how it went out. No amounts.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the chat, from chat."
+      },
+      "body": {
+       "type": "string",
+       "description": "The answer, 2,000 characters at most. Plain words, two to four short sentences."
+      }
+     },
+     "required": [
+      "id",
+      "body"
+     ],
+     "needs": [
+      "chat",
+      "facts"
+     ],
+     "body_key": "body",
+     "target_key": "id",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a003",
+      "body": "Thanks for your question. We print and deliver door hangers by area."
+     }
+    },
+    {
+     "tool": "chat_close",
+     "call": "own_do",
+     "name": "chat_close",
+     "about": "Closes a live chat that is finished: the visitor said thanks or goodbye, or it is spam. It opens again when they write.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the chat, from chat."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "needs": [
+      "chat"
+     ],
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a003"
+     },
+     "undo": {
+      "table": "app.chat_conversation",
+      "label": "name",
+      "path": "/staff/chat",
+      "cols": [
+       "status",
+       "closed_at",
+       "closed_by",
+       "closed_reason"
+      ]
+     }
+    },
+    {
+     "tool": "text_reply",
+     "call": "staff_do",
+     "name": "text_send",
+     "about": "Answers a person on the shared line by text. It is signed \"The team\". It works only when facts says texts can be sent. No amounts. Outside the inbox it is refused for a number that asked for no texts.",
+     "params": {
+      "thread": {
+       "type": "string",
+       "description": "The id of the thread, from text_thread."
+      },
+      "body": {
+       "type": "string",
+       "description": "The text, 600 characters at most."
+      }
+     },
+     "required": [
+      "thread",
+      "body"
+     ],
+     "needs": [
+      "text",
+      "facts"
+     ],
+     "body_key": "body",
+     "target_key": "thread",
+     "sample": {
+      "thread": "00000000-0000-4000-8000-00000000a004",
+      "body": "Thanks for your text. Your proof is on your request page."
+     }
+    },
+    {
+     "tool": "booking_email",
+     "call": "own_do",
+     "name": "booking_email",
+     "about": "Emails the advertiser of a booking with a button to their private request page, and keeps the words as a note. One a day at most for a booking. An amount must be one on this booking. Refused for somebody who opted out, unless they wait for this answer.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the booking, from booking."
+      },
+      "body": {
+       "type": "string",
+       "description": "The message, 20 to 1,800 characters. An empty line starts a new paragraph. The greeting, the button and the footer are added by the site."
+      }
+     },
+     "required": [
+      "id",
+      "body"
+     ],
+     "needs": [
+      "booking"
+     ],
+     "body_key": "body",
+     "target_key": "id",
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a001",
+      "body": "Please upload your artwork on your request page when it is ready."
+     }
+    },
+    {
+     "tool": "booking_note",
+     "call": "staff_do",
+     "name": "booking_note",
+     "about": "Adds a note on a booking for the team. Advertisers never see it. Refused for a request that is not the one of this item, when you answer somebody.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the booking, from booking."
+      },
+      "note": {
+       "type": "string",
+       "description": "What the next person needs to know, 2,000 characters at most."
+      }
+     },
+     "required": [
+      "id",
+      "note"
+     ],
+     "needs": [
+      "booking"
+     ],
+     "sample": {
+      "id": "00000000-0000-4000-8000-00000000a001",
+      "note": "Asked for the artwork."
+     }
+    },
+    {
+     "tool": "incident_add",
+     "call": "staff_do",
+     "name": "incident_add",
+     "about": "Records a problem with a delivery that an advertiser or a colleague reports. Admins and Operations are alerted. One for each item. In an answer to a chat or a text leave the number out: write in the text which number they gave.",
+     "params": {
+      "kind": {
+       "type": "string",
+       "description": "What kind of problem.",
+       "enum": [
+        "missed_doors",
+        "complaint",
+        "damaged",
+        "safety",
+        "other"
+       ]
+      },
+      "body": {
+       "type": "string",
+       "description": "What happened, where and when, in their words."
+      },
+      "number": {
+       "type": "string",
+       "description": "The request number it is about, when there is one."
+      }
+     },
+     "required": [
+      "kind",
+      "body"
+     ],
+     "sample": {
+      "kind": "complaint",
+      "body": "A flyer was left on the lawn."
+     }
+    },
+    {
+     "tool": "todo_add",
+     "call": "staff_do",
+     "name": "todo_add",
+     "about": "Adds a To do for the staff. Start the title with who should do it, for example \"Operations: check the count of run Oakville\".",
+     "params": {
+      "title": {
+       "type": "string",
+       "description": "What must be done, 200 characters at most."
+      },
+      "due": {
+       "type": "string",
+       "description": "The day it is due, as YYYY-MM-DD."
+      }
+     },
+     "required": [
+      "title"
+     ],
+     "sample": {
+      "title": "Sales: check the area of a request"
+     }
     }
    ]
   }
