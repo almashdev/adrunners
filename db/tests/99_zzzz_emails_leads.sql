@@ -82,6 +82,23 @@ select test.eq('booked slots of a near run hear it once, a request and a later r
 -- ------------------------------------------------------------------ a new run date we propose
 select pg_temp.mk('o1', 'booked'), pg_temp.mk('o2', 'booked'), pg_temp.mk('o3', 'booked');
 select pg_temp.d('sal', 'staff_do', 'change_offer', jsonb_build_object('id', test.id('el:' || x), 'run_id', pg_temp.run(54), 'note', 'The printer needs a week.')) is not null from unnest(array['o1', 'o2', 'o3']) x;
+-- the reminder for the artwork names no date while the run may still change (0225)
+begin;
+update app.notice set state = 'done' where state = 'queued';
+select app.notify('advertiser_artwork_reminder', test.id('el:o1'), '{}'::jsonb, true, 'advertiser', 'artrem:t1');
+create function pg_temp.dates() returns text language sql as $$ select coalesce(x #>> '{vars,run_date}', '-') || ' ' || coalesce(x #>> '{vars,artwork_due}', '-') from jsonb_array_elements(app.notices_due(200)) x where x ->> 'code' = 'advertiser_artwork_reminder' and (x #>> '{vars,booking_id}')::uuid = test.id('el:o1') $$;
+select pg_temp.dates() as art_wait \gset
+select pg_temp.d('sal', 'staff_do', 'change_offer_withdraw', jsonb_build_object('id', test.id('el:o1')));
+select pg_temp.dates() as art_sure \gset
+-- and the text that goes with it is stored whole, or not at all
+update app.advertiser set phone = '+15550100188' where id = (select advertiser_id from app.slot_booking where id = test.id('el:o1'));
+update app.setting set value = '"+1 555 0100"' where key = 'phone';
+select app.notices_sent(jsonb_build_array(jsonb_build_object('id', (select id from app.notice where booking_id = test.id('el:o1') and code = 'advertiser_artwork_reminder'), 'text', 'Hi Lee, your slot needs its artwork. ' || repeat('We like to help with words and pictures. ', 9) || 'Upload it here: https://example.test/a')));
+select body as art_text from app.text_outbox where to_phone = '+15550100188' \gset
+rollback;
+select test.eq('the reminder for the artwork names no date while a new run date waits for an answer', :'art_wait', '- -');
+select test.eq('and names both once it is settled', :'art_sure', (app.today() + 47) || ' ' || (app.today() + 47 - app.setting_int('artwork_deadline_days', 10)));
+select test.ok('a long text keeps whole sentences and its link, in 300 letters', length(:'art_text') <= 300 and :'art_text' like 'Hi Lee, your slot needs its artwork. %' and :'art_text' like '%. Upload it here: https://example.test/a');
 select test.throws('one offer at a time', format('select pg_temp.d(''sal'', ''staff_do'', ''change_offer'', %L)', jsonb_build_object('id', test.id('el:o1'), 'run_id', pg_temp.run(54))), 'already');
 select test.eq('nothing moves before they say yes', (select run_id from app.slot_booking where id = test.id('el:o1')), pg_temp.run(47));
 select app.change_offer_answer(pg_temp.tok('o1'), '{"accept": true}'), app.change_offer_answer(pg_temp.tok('o2'), '{"accept": false}');
