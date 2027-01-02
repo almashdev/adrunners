@@ -1,9 +1,13 @@
 'use client'
 
-import { ExternalLink, ImagePlus, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { guestKey, useUploads } from '@almash/kit/uploads'
+import { MultiPhoto } from '@almash/kit/uploads/picker'
+import '@almash/kit/uploads/uploads.css'
+import { ExternalLink, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { LandingView } from '@/features/landing/LandingView'
-import { change, sendPicture, type Answer, type OwnerRef } from './client'
+import { linkUploads, staffUploads } from '@/features/uploads/queue'
+import { change, removePicture, type Answer, type OwnerRef } from './client'
 import type { LandingPage, Results } from './model'
 
 const input = 'mt-1 min-h-[48px] w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base text-black focus:border-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/20'
@@ -19,24 +23,29 @@ export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerR
   const [f, setF] = useState({ business: p?.business ?? c.business ?? '', headline: p?.headline ?? '', offer: p?.offer ?? '', points: [...(p?.points ?? []), '', '', ''].slice(0, Math.max(3, p?.points.length ?? 0)), offer_code: p?.offer_code ?? '', hours: p?.hours ?? '', phone: (p ? p.phone : c.phone) ?? '',
     address: p?.address ?? '', colour: p?.colour ?? '#125C8C', notify_email: (p ? p.notify_email : c.email) ?? '', ends_on: p?.ends_on ?? '' })
   const [busy, setBusy] = useState(''), [said, setSaid] = useState<Answer | null>(null), [note, setNote] = useState(''), dirty = useRef(false)
-  const [pct, setPct] = useState(0), [kept, setKept] = useState<{ which: 'logo' | 'photo'; file: File | null } | null>(null)
-  async function pictureSend(which: 'logo' | 'photo', file: File | null) {
-    setKept(null); setPct(0)
-    await go(which, async () => { const a = await sendPicture(who, which, file, setPct); if (!a.ok && a.again) setKept({ which, file }); return a })
-  }
+  // the logo and the photo go behind the person (kit uploads): the words can be typed and saved meanwhile
+  const link = 'token' in who, box = link ? linkUploads : staffUploads
+  useUploads(box)
+  const group = (which: 'logo' | 'photo') => `page-${which}:${data.code}`, sending = box.unsent(group('logo')) + box.unsent(group('photo'))
+  const now = useRef({ who, onChange })
+  useEffect(() => { now.current = { who, onChange } })
+  useEffect(() => {
+    if (link) void linkUploads.setUser(guestKey('adrunners-link'))
+    const read = () => void change(now.current.who, 'read').then((a) => { if (a.ok && a.data) now.current.onChange(a.data) })
+    const off = box.onSaved((g) => { if (g === `page-logo:${data.code}` || g === `page-photo:${data.code}`) read() })
+    read() // a picture may have arrived while the editor was shut
+    return off
+  }, [box, link, data.code])
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { dirty.current = true; setF((x) => ({ ...x, [k]: e.target.value })) }
   async function go(name: string, call: () => Promise<Answer>) { setBusy(name); setSaid(null); const a = await call(); if (a.data) onChange(a.data); if (a.ok) dirty.current = false; setSaid(a); setBusy('') }
   const pic = (name: string | null | undefined) => (p && name ? `/c/${p.slug}/${name}` : null), live = p?.status === 'live'
   const field = (k: 'business' | 'headline' | 'offer_code' | 'phone' | 'address' | 'notify_email' | 'ends_on', text: string, more: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div><label className={label} htmlFor={`pe-${k}`}>{text}</label><input id={`pe-${k}`} className={input} value={f[k]} onChange={set(k)} {...more} /></div>)
   const picture = (which: 'logo' | 'photo', text: string) => (
-    <div>
-      <p className={label}>{text}</p>
-      <div className="mt-1 flex items-center gap-3">
-        <label className={`${quiet} cursor-pointer focus-within:ring-2 focus-within:ring-brand`}><ImagePlus aria-hidden="true" className="size-5" />{busy === which ? (pct ? `Adding ${pct}%` : 'Adding') : p?.[which] ? 'Change' : 'Add'}
-          <input type="file" accept="image/png,image/jpeg" className="sr-only" aria-label={text} disabled={!!busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void pictureSend(which, file) }} /></label>
-        {p?.[which] && <button type="button" className="inline-flex size-12 items-center justify-center rounded-xl text-mid hover:text-black" aria-label={`Remove the ${which}`} disabled={!!busy} onClick={() => void pictureSend(which, null)}><Trash2 aria-hidden="true" className="size-5" /></button>}
-      </div>
+    <div className="flex items-start gap-1">
+      <MultiPhoto box={box} group={group(which)} sender="pagePicture" args={{ ...who, which }} label={text} max={1} maxMb={25} accept="image/png,image/jpeg"
+        shrink={false} keep={false} camera={false} alone chooseLabel={p?.[which] ? 'Change' : 'Add'} buttonClass={quiet} testId={`page-${which}`} />
+      {p?.[which] && <button type="button" className="mt-6 inline-flex size-12 items-center justify-center rounded-xl text-mid hover:text-black" aria-label={`Remove the ${which}`} disabled={!!busy} onClick={() => { box.clear(group(which)); void go(which, () => removePicture(who, which)) }}><Trash2 aria-hidden="true" className="size-5" /></button>}
     </div>)
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]" data-testid="page-editor">
@@ -57,7 +66,6 @@ export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerR
           </div>
         </fieldset>
         <div className="flex flex-wrap gap-x-8 gap-y-4">{picture('logo', 'Logo')}{picture('photo', 'Photo')}</div>
-        {kept && <button type="button" className={quiet} disabled={!!busy} onClick={() => void pictureSend(kept.which, kept.file)}>Try again</button>}
         <details className="rounded-xl border border-border bg-white px-4"><summary className="flex min-h-[48px] cursor-pointer items-center font-semibold text-black">Hours, address, end date</summary>
           <div className="space-y-4 pb-4">
             {field('business', 'Business name', { maxLength: 80 })}
@@ -69,13 +77,14 @@ export function PageEditor({ who, data, onChange, staff = false }: { who: OwnerR
         </details>
         <div className="flex flex-wrap items-center gap-3">
           {live && !staff ? <button type="submit" className={main} disabled={!!busy}>{busy === 'save' ? 'Saving' : 'Save changes'}</button> : <>
-            <button type="button" className={main} disabled={!!busy} onClick={() => void go('publish', () => change(who, 'page_publish', { ...f, pictures: `${p?.logo ?? ''}|${p?.photo ?? ''}` }))}>{busy === 'publish' ? 'Sending' : staff ? (live ? (p?.waiting ? 'Approve the changes' : 'Save and keep live') : 'Approve and publish') : p?.checked ? 'Publish' : p?.status === 'review' ? 'Send again' : 'Publish'}</button>
+            <button type="button" className={main} disabled={!!busy || sending > 0} title={sending > 0 ? 'Waits for the picture to arrive.' : undefined} onClick={() => void go('publish', () => change(who, 'page_publish', { ...f, pictures: `${p?.logo ?? ''}|${p?.photo ?? ''}` }))}>{busy === 'publish' ? 'Sending' : staff ? (live ? (p?.waiting ? 'Approve the changes' : 'Save and keep live') : 'Approve and publish') : p?.checked ? 'Publish' : p?.status === 'review' ? 'Send again' : 'Publish'}</button>
             <button type="submit" className={quiet} disabled={!!busy}>{busy === 'save' ? 'Saving' : 'Save draft'}</button></>}
           {(live || p?.status === 'review') && <button type="button" className={quiet} disabled={!!busy} onClick={() => void go('off', () => change(who, 'page_off'))}>Take it down</button>}
         </div>
         {!staff && <p className="text-sm text-mid">{p?.waiting ? 'We are checking your last change. Until then your page stays as it was.' : 'We check each page before it goes live, and each change after that. A live page stays as it was until then.'}</p>}
         {staff && p && p.status !== 'draft' && <div className="flex flex-wrap items-end gap-3 border-t border-border pt-4"><div className="min-w-0 flex-1 basis-56"><label className={label} htmlFor="pe-note">Send it back with a note</label><input id="pe-note" className={input} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></div>
           <button type="button" className={quiet} disabled={!!busy || note.trim().length < 3} title={note.trim().length < 3 ? 'Write what to change first.' : undefined} onClick={() => void go('back', () => change(who, 'page_back', { note }))}>Send back</button></div>}
+        {sending > 0 && <p className="text-sm text-mid">{live && !staff ? 'Your picture is still sending.' : 'Publish opens when your picture has arrived.'}</p>}
         <p aria-live="polite" className={`text-sm font-semibold ${said && !said.ok ? 'text-red-700' : 'text-emerald-800'}`}>{said?.message}</p>
       </form>
       <div>
