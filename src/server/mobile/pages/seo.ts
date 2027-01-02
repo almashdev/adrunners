@@ -11,6 +11,7 @@ import { calendarDay } from '@/lib/clock';
 import { sanitizeHtml } from '@/lib/sanitize-html';
 import { coverLine, coverQuestion } from '@/lib/seo-cover';
 import type { SiteArea } from '@/lib/site-types';
+import { areaLinks, withRunLinks } from '@/lib/seo-grid/area-links';
 import { boardForPath } from '@/lib/seo-grid/board';
 import { ADRUNNERS } from '@/lib/seo-grid/defs';
 import { resolve, type GridPage } from '@/lib/seo-grid/engine';
@@ -19,6 +20,7 @@ import { rpc } from '../../db';
 import { publishedNote, publishedNotes } from '../../notes';
 import { seoPage, type SeoPage } from '../../seo-pages';
 import { siteData } from '../../site';
+import { perThousand } from '@/lib/pricing';
 import { registerPage, type PageBuilder } from './registry';
 import { areaMap, areasMap } from './area-geo';
 
@@ -47,11 +49,11 @@ for (const root of GRID_ROOTS) {
     const r = resolve(ADRUNNERS, path);
     if (!r) return null;
     const site = await siteData().catch(() => null);
-    return gridDoc(r.page, TAG, boardForPath(r.page.path, site));
+    return gridDoc(withRunLinks(r.page, site?.areas ?? []), TAG, boardForPath(r.page.path, site));
   });
   registerPage(`/${root}`, () => {
     const h = HUBS[root]!;
-    const pg: GridPage = { path: `/${root}`, canonical: `/${root}`, title: h.h1.length < 20 ? `${h.h1}: A Plain Guide` : h.h1, description: h.intro.slice(0, 160), h1: h.h1, lead: h.intro, trail: [['Home', '/'], [h.name]],
+    const pg: GridPage = { path: `/${root}`, canonical: `/${root}`, title: h.h1.length < 20 ? `${h.h1}: A Plain Guide` : h.h1, description: h.intro, h1: h.h1, lead: h.intro, trail: [['Home', '/'], [h.name]],
       sections: [], faqs: [], links: hubGroups(root), cta: { label: 'Get an estimate', href: '/request' }, facts: 0, credit: null };
     return gridDoc(pg, TAG, null);
   });
@@ -74,9 +76,10 @@ registerPage('/distribution/:service', async ({ params }) => {
   const t = (await terms()).find((x) => x.slug === params.service);
   if (!t) return null;
   const site = await siteData();
+  const price = perThousand(site);
   return page(`/distribution/${t.slug}`, [['Home', '/'], ['Distribution', '/distribution'], [t.name]], [
     hero(DIST, `${t.name} in the GTA`, `Choose an area to see when your ${t.noun} can go out and how many slots are open.`),
-    ...cards(site.areas.map((a): CardItem => ({ title: `${t.name} in ${a.name}`, href: `/distribution/${t.slug}/${a.slug}`, body: a.runs[0] ? `${a.runs[0].open_slots} slots open on the next run` : 'Ask for the next run date' })))]);
+    ...cards(site.areas.map((a): CardItem => ({ title: `${t.name} in ${a.name}`, href: `/distribution/${t.slug}/${a.slug}`, body: `Delivery alone ${price(a.name)} per 1,000 doors. ${a.runs[0] ? `${a.runs[0].open_slots} slots open on the next run` : 'Ask for the next run date'}` })))]);
 });
 
 const slugOf = (p: SeoPage) => p.area.page_slug ?? p.area.slug;
@@ -127,7 +130,7 @@ registerPage('/distribution/:service/:place', async ({ params }) => {
   blocks.push(cta(pg.run ? `Next run: ${runDate(pg.run.run_date)}` : 'Ask for the next date', `${fact(pg, 'price_per_1000')} per 1,000 doors delivered.`, [
     { label: `Request a slot in ${pg.area.name}`, href: `/request?area=${areaSlug}${pg.run ? `&run=${pg.run.id}` : ''}` }, { label: 'Open the price calculator', href: '/#calculator', kind: 'quiet' }]));
   blocks.push(links([{ label: `Door hanger and flyer campaigns in ${pg.area.name}`, href: `/areas/${areaSlug}` },
-    ...pg.siblings.map((x) => ({ label: `${x.name} in ${name}`, href: `/distribution/${x.slug}/${slugOf(pg)}` }))], `More in ${pg.area.name}`));
+    ...pg.siblings.map((x) => ({ label: `${x.name} in ${name}`, href: `/distribution/${x.slug}/${slugOf(pg)}` })), ...areaLinks(pg.area.name)], `More in ${pg.area.name}`));
   const near = pg.nearby.filter((x) => x.slug !== slugOf(pg)).slice(0, 6);
   if (near.length) blocks.push(links(near.map((x) => ({ label: `${pg.term.name} in ${x.name}`, href: `/distribution/${pg.term.slug}/${x.slug}` })), `${pg.term.name} nearby`));
   return page(path, steps, blocks);
@@ -172,6 +175,7 @@ registerPage('/areas/:slug', async ({ params, origin }) => {
   }
   const others = site.areas.filter((a) => a.slug !== area.slug);
   blocks.push(links([...others.map((a) => ({ label: a.name, href: `/areas/${a.slug}` })), { label: 'Door hanger and flyer pricing', href: '/pricing' }], 'Other areas'),
+    links(areaLinks(area.name), `More about ${area.name}`),
     h2(HOW_HEADER.title, HOW_HEADER.tag), ...cards(HOW_STEPS.map((s) => ({ title: s.title, body: s.body, number: s.number }))),
     h2(WHY_HEADER.title, WHY_HEADER.tag), ...cards(WHY_FEATURES.map((f) => ({ title: f.title, body: f.body }))),
     cta(`${EXCLUSIVITY.title}${EXCLUSIVITY.accent}`, EXCLUSIVITY.body, [{ label: EXCLUSIVITY.cta, href: `/request?area=${area.slug}` }]),
