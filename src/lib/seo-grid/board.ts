@@ -28,7 +28,7 @@ const ownBlocks = (industry: { name: string; blurb: string; tips: string[] } | n
   out.push({ id: 'papers', heading: 'Paper and sizes', icon: 'palette', paras: ['The paper stocks and card sizes on the rate card.'],
     table: { head: ['Choice', 'Detail'], rows: [...PAPERS.filter((p) => p.blurb).map((p) => [p.name, p.blurb]), ...SIZES.filter((s) => s.blurb).map((s) => [s.name, s.blurb])] } });
   out.push({ id: 'schedule', heading: 'One drop or a repeating schedule', icon: 'calendar', paras: ['How often households see the piece.'],
-    timeline: FREQUENCIES.map((f) => ({ when: f.facts[0]![1] === '1' ? '1 drop' : `${f.facts[0]![1]} drops`, title: f.name, sub: f.tips[0] })) });
+    timeline: FREQUENCIES.map((f) => ({ when: f.facts[0]![1] === '1' ? '1 drop' : f.facts[0]![1].replace(/^\d+/, '$& drops'), title: f.name, sub: f.tips[0] })) });
   out.push({ id: 'tracking', heading: 'Track what the campaign brings in', icon: 'chart', paras: ['Print one way to tell which households responded.'],
     table: { head: ['Idea', 'How it works'], rows: [['QR code', 'Send the household to one page with a short link, and count the visits.'], ['Promo code', 'Print a code that only this campaign carries, and count the redemptions.'], ['Offer name', 'Ask callers to name the offer on the piece.']] } });
   return out;

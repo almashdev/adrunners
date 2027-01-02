@@ -15,7 +15,7 @@ export function FinalCTA({ calculator = '/#calculator' }: { calculator?: string 
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/70">{F.lead}</p>
           <div className="mt-7 flex flex-wrap gap-3"><Link href="/request" className={btn}>{F.primary}<Arrow /></Link><Link href={calculator} className={btnOnDark}>{F.second}</Link></div>
         </div>
-        <div className="fan -mb-32 h-[270px] lg:mb-0 lg:h-[400px]" aria-hidden="true">{TRADES.map((t, i) => <div key={t.id} className="fan__card" style={{ ['--k' as string]: i - 2 }}><HangerArt trade={{ ...t, id: `fan-${t.id}` }} className="block h-auto w-full drop-shadow-2xl" /></div>)}</div>
+        <div className="fan -mb-32 h-[270px] lg:mb-0 lg:h-[400px]" aria-hidden="true">{TRADES.map((t, i) => <div key={t.id} className="fan__card" style={{ ['--k' as string]: i - 2 }}><HangerArt trade={t} className="block h-auto w-full drop-shadow-2xl" /></div>)}</div>
       </div>
     </section>
   )

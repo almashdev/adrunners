@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-addresses-agents', date: '2027-01-02', summary: 'Agents send what you ask, and remind nobody at night.',
+    items: [
+      'Sales, Operations and Admins: what you ask an agent to send goes out, also to your own lead or request.',
+      'Everybody: by itself an agent reminds nobody between 20:00 and 9:00. Those reminders go the next morning.',
+      'City and neighbourhood fields suggest names while you type. Pick one, or write your own words.',
+      'Admins: a repair that switched itself off is tried again after seven days. One that you switched off stays off.'
+    ] },
   { release: 'p2027-01-01-small-gaps', date: '2027-01-01', summary: 'Read the quote email before it goes, and answer a problem an advertiser reports.',
     items: [
       'Sales, Operations and Admins: the quote says what is still missing. Press See the email first to read what the advertiser will get.',
