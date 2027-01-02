@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import Link from 'next/link'
 import { emitTrack } from '@almash/kit/track/emit'
 import { estimate, printNudge, type EstimateTab, type RateCard } from '@/lib/pricing'
+import { shareText } from '@/features/site/pages-copy'
 import { nextRun, requestHref } from '@/features/request/quick'
 import { useSite } from './SiteContext'
 import { EstimateModal } from './EstimateModal'
@@ -103,7 +104,7 @@ export function Calculator() {
               <div className="mt-5">
                 {showPrint && <LineItem label={`Printing (${printQty.toLocaleString('en-CA')})`} value={`$${printPrice.toLocaleString('en-CA')}`} />}
                 {showDist && <LineItem label={`Distribution (${distQty.toLocaleString('en-CA')})`} value={`$${distPrice.toLocaleString('en-CA')}`} />}
-                {bundleDiscount > 0 && <LineItem label={`Bundle Discount (${Math.round(card.bundle_discount * 100)}%)`} value={`-$${bundleDiscount.toLocaleString('en-CA')}`} highlight />}
+                {bundleDiscount > 0 && <LineItem label={`Bundle Discount (${shareText(card.bundle_discount)})`} value={`-$${bundleDiscount.toLocaleString('en-CA')}`} highlight />}
               </div>
             </div>
             {nudge && (

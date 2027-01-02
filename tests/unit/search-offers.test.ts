@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { OFFERS } from '@/features/site/home-copy';
+import { bundleCodes, bundleFacts, bundleNote, bundleQuestions, bundleRepeat, shareText } from '@/features/site/pages-copy';
 import { areaLinks, withRunLinks } from '@/lib/seo-grid/area-links';
 import { boardForPath } from '@/lib/seo-grid/board';
 import { ADRUNNERS } from '@/lib/seo-grid/defs';
@@ -53,6 +54,17 @@ describe('links and facts between the families', () => {
     const card = (s: Record<string, unknown>) => boardForPath('/schedule/flyers/monthly', data(s))!.sections.find((x) => x.id === 'prices-bundles');
     expect(card({ bundle_tiers: [[3, 1000], [2, 500]] })?.table?.rows).toEqual([['2 or more', '5 percent'], ['3 or more', '10 percent']]);
     expect(card({})).toBeUndefined();
+  });
+  // the steps come from the database as a quote uses them (db/tests/..._saving_steps.sql walks each against a real quote): a page that reads the setting
+  // or works a saving out by itself could promise more than the order gives
+  it('reads the saving steps in one place, and says where all savings together stop', () => {
+    const files = (readdirSync(new URL('../../src', import.meta.url), { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/whats-new|db\/types|setting-(words|kind)/.test(f));
+    expect(files.length).toBeGreaterThan(300);
+    expect(files.filter((f) => /settings\.(bundle_tiers|reward_tiers|discount_cap_bp)/.test(src(f)))).toEqual(['features/site/pages-copy.ts']);
+    const f = bundleFacts({ bundle_tiers: [[2, 1000], [4, 3000]] as never, reward_tiers: [[3, 500]] as never, discount_cap_bp: 3000 });
+    for (const text of [bundleNote(f.cap), bundleCodes(f.cap), bundleRepeat(f.repeat, f.cap), bundleQuestions(f)[0]!.answer]) expect(text).toMatch(/(most|stop at) 30 percent/);
+    expect(bundleFacts({ discount_cap_bp: 0 }).cap).toBe(0);
+    expect([shareText(0.1), shareText(0.125), shareText(1 - 0.88)]).toEqual(['10%', '12.5%', '12%']);
   });
   it('says delivery per 1,000 doors to the cent, as the place pages do', () => {
     const price = perThousand({ settings: { dist_base_cents_per_door: 8 }, rates: [{ kind: 'freq_mult', key: 'One-Time', value: 1 }], areas: [{ name: 'Brampton', dist_mult: 0.97 }, { name: 'Oakville', dist_mult: 1.05 }] } as never);

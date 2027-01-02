@@ -7,7 +7,7 @@ import {
 import { cancellationDoc, privacyDoc, termsDoc, type LegalDoc, type Para } from '@/features/site/legal-copy';
 import {
   ABOUT, BUNDLES, bundleCodes, bundleFacts, bundleLate, bundleQuestions, bundleRepeat, bpText, CAREERS, DELIVER, deliverFaq, centsText, CONTACT_PAGE, FAQ_PAGE, HOW_PAGE, PARTNERS, partnerFaq, partnerLead,
-  partnerSteps, pctText, PRICING,
+  partnerSteps, pctText, PRICING, shareText, bundleNote,
 } from '@/features/site/pages-copy';
 import { kindBlock } from '@almash/kit/by-category';
 import { KINDS_TITLE, KINDS_WORDS, requestKinds } from '@/features/request/pick';
@@ -123,7 +123,7 @@ export function pricingPage(site: SiteData): ViewDoc {
     ...Object.entries(c.paper_add).filter(([, a]) => a > 0).map(([k, a]) => `${k}: add ${centsText(a)} per piece`),
   ];
   return doc('/pricing', [...home, ['Pricing']], [
-    top(PRICING.tag, PRICING.title, `Printing is priced per piece, distribution per door. Book both together and the bundle discount takes ${Math.round(c.bundle_discount * 100)}% off.`),
+    top(PRICING.tag, PRICING.title, `Printing is priced per piece, distribution per door. Book both together and the bundle discount takes ${shareText(c.bundle_discount)} off.`),
     kindBlock(requestKinds(site), KINDS_TITLE, KINDS_WORDS),
     h2(PRICING.bundlesTitle),
     p(`${size} full colour, double sided, printed and delivered once in ${site.areas[0]?.name}, bundle discount included.`),
@@ -148,11 +148,11 @@ export function bundlesPage(site: SiteData): ViewDoc {
   const f = bundleFacts(site.settings);
   return doc('/bundles', [...home, ['Pricing', '/pricing'], ['Bundles']], [
     top(BUNDLES.tag, BUNDLES.title, BUNDLES.lead),
-    h2(BUNDLES.saveTitle),
-    { t: 'table', head: BUNDLES.saveHead, rows: f.tiers.map(([n, bp]) => [`${n} or more`, bpText(bp)]) },
-    p(BUNDLES.saveNote),
+    ...(f.tiers.length ? [h2(BUNDLES.saveTitle),
+    { t: 'table' as const, head: BUNDLES.saveHead, rows: f.tiers.map(([n, bp]) => [`${n} or more`, bpText(bp)]) },
+    p(bundleNote(f.cap))] : []),
     h2(BUNDLES.waysTitle), bullets(BUNDLES.ways.map(([h, t]) => `${h} ${t}`)),
-    ...(f.repeat.length ? [h2(BUNDLES.repeatTitle), p(bundleRepeat(f.repeat))] : []),
+    ...(f.repeat.length ? [h2(BUNDLES.repeatTitle), p(bundleRepeat(f.repeat, f.cap))] : []),
     h2(BUNDLES.codesTitle), p(bundleCodes(f.cap)),
     h2(BUNDLES.lateTitle), p(bundleLate(f)),
     h2(BUNDLES.questionsTitle), { t: 'faq', items: bundleQuestions(f).map((q) => ({ q: q.question, a: q.answer })) },

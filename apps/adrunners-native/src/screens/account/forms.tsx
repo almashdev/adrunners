@@ -269,7 +269,7 @@ export function RequestFormBody({ o, initial, start = null }: { o: RequestOption
         <Check label="Add a campaign landing page for the QR code on my piece." value={f.landing} onChange={set('landing')} />
         {extras ? (<>
           <Chips label="How many months" value={f.months} onChange={set('months')} options={months.map((n) => ({ id: String(n), label: n === 1 ? 'One run' : `${n} months, one run a month` }))} />
-          <P quiet>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : 'Book two months or more and each slot costs less.'}</P>
+          <P quiet>{saving > 0 ? `${f.months} slots in one campaign save ${saving} percent on each slot.` : o.bundle_tiers[0] ? `Book ${o.bundle_tiers[0][0]} months or more and each slot costs less.` : 'We place one slot on the first open run of each month.'}</P>
           <TextLink onPress={() => go('/bundles')}>How bundles work</TextLink>
           <Field label="Promo code (optional)" value={f.promo} onChangeText={(v) => set('promo')(v.toUpperCase())} autoCapitalize="characters" maxLength={24} />
           <Field label="Referral code (optional)" value={f.referral} onChangeText={set('referral')} autoCapitalize="characters" maxLength={12} />
