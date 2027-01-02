@@ -322,10 +322,11 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 > Watch out: The page stops a payment that is on a bank email already. Tick **Record it anyway** only when it is another payment.
 
 ## Your morning email {#digest}
-> blurb: What waits for your role, every morning.
+> blurb: What waits for your role every morning, and your week on Monday.
 
 1. At 7:40 each morning you get one email with what waits for your role: requests to quote, payments, changes, artwork, proofs, runs or refunds.
 2. A day with nothing waiting sends nothing. Admins also get a summary of the day at 5:40 PM on weekdays.
+3. On Monday at 7:30 you get last week in numbers for your role, and what still waits.
 
 ## Fee evidence and card disputes (Finance and Admin) {#evidence}
 > blurb: Proof for every fee, and the dispute kit for a chargeback.
@@ -378,7 +379,7 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 > blurb: Every form on the site in one list.
 
 1. Open **Leads**: the contact form, estimates, slot requests and search pages, hottest first. Each lead is **Hot**, **Warm** or **Cool** and says why: what they asked for, how fresh it is and how soon the run goes.
-2. A lead without an owner is open to anyone in Sales: press **Take it**.
+2. A new lead goes out in turns. Somebody who bought before goes to their own salesperson first, for the minutes an Admin sets (10 to start). Then it is open to everybody in Sales: the first to press **Take it** has it. After that the Admins hear of it too. Take it and do something: a call, an email or a note. With nothing done in two hours of the day it opens to everybody again.
 3. Reach them by email, **Call** or **Text**, then move the lead to Contacted, Won, Lost or Spam. A caller who left no email address: ask for it, type it under **Their email address** and press **Save email address**. The quote goes there.
 4. After a call, press what came of it, under **After the call: say how it went**: talked, no answer, left a message, call later or not interested. Write the note first if you have one. The lead moves on by itself, and a To do opens when it is time to call again.
 5. Press **Open the request** to go to its slot request.
@@ -391,6 +392,9 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 
 12. A lead who left a phone number gets a call before the first email or quote. Where the button would be, the page says **Call this person first** and shows what is missing: **Take it**, **Call**, or what came of the call. After that the email and the quote are open.
 13. They asked us not to call? Press **They asked us not to call**, and write to them. An answer never waits for a call: somebody who wrote to us by email or chat, or sent a question, gets it at once. An Admin can go on without the call.
+14. Somebody new called and nobody answered? The call makes a lead, once for each number, and a To do to call back. A number on the STOP list, a customer, a distributor or a partner makes none.
+15. To answer several people with one message, open **Unanswered** and **Write one answer**. Write it, put {name} where the first name goes, and press **Show who gets what**. You see each message word for word, and who is left out and why: they wrote STOP, a colleague has them, or a call comes first. Untick anybody, then press **Send**.
+16. Email an advertiser from their page or from their slot request, on the website or in the app. Their answer comes back to the same conversation in the **Inbox**, and a To do opens for you at once.
 
 > Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 

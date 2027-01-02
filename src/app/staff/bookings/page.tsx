@@ -3,9 +3,10 @@ import { ExportLink } from '@/features/staff/ExportLink'
 import { Live } from '@/features/staff/Live'
 import { spick } from '@/features/staff/styles'
 import { Badge, day, dollars, Empty, STATUS_WORD, Table, td, Title, when } from '@/features/staff/ui'
+import { TestBadge } from '@/features/staff/TestMark'
 import { door, requireStaff } from '@/server/staff'
 
-interface Row { money?: string | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string; own_prints: boolean; industry: string | null }
+interface Row { is_test?: boolean; money?: string | null; id: string; number: string; status: string; created_at: string; business_name: string | null; contact_name: string | null; area: string | null; run_date: string | null; slot_type: string; quantity: number | null; estimate_cents: number | null; artwork_status: string; own_prints: boolean; industry: string | null }
 const STATUSES = ['requested', 'quoted', 'booked', 'artwork_ok', 'printed', 'delivered', 'cancelled']
 
 export default async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
@@ -31,7 +32,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
               <td className={td}>{r.slot_type}<span className="block text-xs text-mid">{r.quantity ? `${r.quantity.toLocaleString('en-CA')} doors` : ''}</span></td>
               <td className={td}>{dollars(r.estimate_cents)}</td>
               <td className={td}>{r.own_prints ? 'Brings pieces' : <Badge status={r.artwork_status} />}</td>
-              <td className={td}><Badge status={r.status} />{r.money && <span className="mt-1 block text-xs font-semibold text-amber-900">{r.money}</span>}</td>
+              <td className={td}><Badge status={r.status} /> {r.is_test && <TestBadge />}{r.money && <span className="mt-1 block text-xs font-semibold text-amber-900">{r.money}</span>}</td>
               <td className={td}>{when(r.created_at)}</td>
             </tr>
           ))}

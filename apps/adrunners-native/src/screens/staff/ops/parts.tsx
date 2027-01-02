@@ -95,6 +95,12 @@ export function ActForm({ title, action, fields, extra, initial, send, onDone, o
   return <Disclose title={title} open={open}><StaffForm action={action} fields={fields} extra={extra} initial={initial} send={send ?? title} onDone={() => onDone?.()} before={before} /></Disclose>;
 }
 
+/** An email to a person from their record: in our look, signed with your first name, and the answer comes back to the same conversation in the Inbox. */
+export function EmailForm({ to, id, booking, subject = '', onDone }: { to: string; id: string; booking?: string; subject?: string; onDone?: () => void }) {
+  return <ActForm title={`Email ${to}`} send="Send the email" action="lead_email" extra={{ id, ...(booking ? { booking } : {}) }} initial={{ subject }} onDone={onDone}
+    fields={[{ name: 'subject', label: 'Subject', required: true, max: 200 }, { name: 'body', label: 'Message', kind: 'textarea', required: true, max: 4000, hint: 'Signed with your first name. Their answer comes back to the Inbox.' }]} />;
+}
+
 /** A button that downloads a file (PDF, CSV, artwork) and opens the share sheet. */
 export function FileButton({ label, path, filename, kind = 'quiet' }: { label: string; path: string; filename: string; kind?: 'primary' | 'accent' | 'quiet' }) {
   const [busy, setBusy] = useState(false);

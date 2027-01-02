@@ -1,6 +1,7 @@
 {
   "datesAfter": "0186",
   "pages": {
+    "/staff/leads app.lead_waves": "a rush is about all the leads that came in, newest first on this page",
     "/staff/accounting app.api_ledger_sweep": "the entry was not made, so it has no row: the page says how many are missing and an entry is posted here",
     "/staff/seo app.gsc_sync_finish": "the connection itself is made on this page",
     "/staff/self-healing app.heal_alert_admins": "it is about the site as a whole: the page shows what was fixed and what is open",

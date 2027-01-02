@@ -8,7 +8,7 @@ import { metadata as bundles } from '@/app/(site)/bundles/page';
 const site = { origin: 'https://adrunners.ca', supportEmail: 'sales@adrunners.ca' };
 const R2B = ['advertiser_payment_received', 'advertiser_balance_overdue', 'advertiser_terms_signed', 'advertiser_change_request_received', 'advertiser_change_request_approved',
   'advertiser_change_request_declined', 'advertiser_extension_approved', 'advertiser_cancellation_confirmed', 'advertiser_game_code', 'advertiser_game_code_reminder', 'advertiser_promo_last_day',
-  'account_deleted', 'staff_change_request_received', 'staff_cancellation_received', 'staff_digest_morning', 'staff_digest_eod_admin'];
+  'account_deleted', 'staff_change_request_received', 'staff_cancellation_received', 'staff_digest_morning', 'staff_digest_weekly', 'staff_digest_eod_admin'];
 
 describe('R2 part 2: notices, pages and words', () => {
   it('every moment of part 2 has its email, and every advertiser one shows in their pages', () => {

@@ -2,6 +2,16 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-people', date: '2027-01-02', summary: 'New leads go out in turns, and one answer can go to several people.',
+    items: [
+      'Sales: somebody who bought before goes to their own salesperson first, then to everybody in Sales, then to the Admins.',
+      'Sales: a lead you took opens again when nothing was done in two hours of the day. A call, an email or a note keeps it yours.',
+      'Sales and Operations: Unanswered has Write one answer. You see who gets what before it goes, and who is left out and why.',
+      'Sales and Operations: an answer to your email opens a To do for you at once. In the app you can email from the advertiser and the slot request too.',
+      'Sales: a missed call from a new number becomes a lead, once for each number.',
+      'Everybody: on Monday morning you get last week in numbers for your role.',
+      'Admins: press Mark as a test on a request you made yourself. It leaves every count, alert and report.'
+    ] },
   { release: 'p2027-01-02-today', date: '2027-01-02', summary: 'Overview has a new look, and Guide me shows more of your work.',
     items: [
       'Everybody: Overview opens with what waits for you, one tile for each list. Press a tile to open it.',
