@@ -96,6 +96,8 @@ create function app.payout_run_view() returns jsonb language sql stable set sear
 create function app.payout_run_act(p jsonb, p_staff uuid) returns jsonb language plpgsql set search_path = app, pg_temp as $$
 declare v_total bigint;
 begin
+  -- one at a time with an approval
+  perform pg_advisory_xact_lock(hashtext('app.payout_run'));
   if p ->> 'what' = 'ask' then
     select coalesce(sum(amount_cents), 0) into v_total from app._payout_due() where not left_out;
     if v_total <= 0 then raise exception 'There is nothing to pay now.' using errcode = '22023'; end if;
@@ -130,7 +132,8 @@ begin
     insert into app.payout_run_item (run_id, amount_cents, distributor_payout_id, referral_payout_id, staff_id)
     values (v_run, q.amount_cents, case when q.kind = 'distributor' then v_pay end, case when q.kind = 'partner' then v_pay end, case when q.kind = 'staff' then q.party_id end);
   end loop;
-  if exists (select 1 from app.payout_run_item i left join app.distributor_payout d on d.id = i.distributor_payout_id left join app.referral_payout r on r.id = i.referral_payout_id where i.run_id = v_run and i.amount_cents <> coalesce(d.amount_cents, r.amount_cents, i.amount_cents)) then
+  if exists (select 1 from app.payout_run_item i left join app.distributor_payout d on d.id = i.distributor_payout_id left join app.referral_payout r on r.id = i.referral_payout_id where i.run_id = v_run and i.amount_cents <> coalesce(d.amount_cents, r.amount_cents, i.amount_cents))
+    or v_total is distinct from (select sum(amount_cents) from app.payout_run_item where run_id = v_run) then
     raise exception 'The amounts changed while you looked. Look again, then approve it.' using errcode = '22023';
   end if;
   delete from app.payout_run_left where true;

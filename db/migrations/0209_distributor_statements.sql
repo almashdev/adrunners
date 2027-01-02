@@ -103,7 +103,7 @@ begin
       v_month := (v_month + interval '1 month')::date;
     end loop;
   end loop;
-  for x in select s.id from app.distributor_statement s where s.status = 'draft' loop perform app._statement_fill(x.id); end loop;
+  for x in select s.id from app.distributor_statement s where s.status = 'draft' order by s.id loop perform app._statement_fill(x.id); end loop;
   if n > 0 then perform app.live_bump(array['money']); end if;
   return jsonb_build_object('drafted', n);
 end $$;
@@ -116,10 +116,14 @@ create function app.statement_json(s app.distributor_statement) returns jsonb la
     'lines', coalesce(jsonb_agg(jsonb_build_object('kind', l.kind, 'on', l.on_day, 'amount_cents', l.amount_cents, 'doors', l.doors, 'rate_cents', l.rate_cents, 'area', l.area, 'method', l.method) order by l.on_day, l.kind, l.source_id) filter (where l.kind is not null), '[]'))
   from (select 1) o left join app.distributor_statement_line l on l.statement_id = s.id and not l.carried $$;
 
-create function app.statements_view(p jsonb) returns jsonb language sql stable set search_path = app, pg_temp as $$
-  select jsonb_build_object('drafts', (select count(*) from app.distributor_statement where status = 'draft'),
+-- The drafts are worked out again first, so the amount a person approves is the one they see.
+create function app.statements_view(p jsonb) returns jsonb language plpgsql set search_path = app, pg_temp as $$
+begin
+  perform app._statement_fill(x.id) from (select s.id from app.distributor_statement s where s.status = 'draft' order by s.id) x;
+  return (select jsonb_build_object('drafts', (select count(*) from app.distributor_statement where status = 'draft'),
     'rows', (select coalesce(jsonb_agg(app.statement_json(s) || jsonb_build_object('id', s.id, 'distributor_id', d.id, 'name', d.name, 'has_email', coalesce(d.email, d.payout_email) is not null and d.status <> 'ended', 'approved_by_name', (select name from app.staff where id = s.approved_by)) order by s.status = 'draft' desc, s.month desc, d.name), '[]')
-      from (select * from app.distributor_statement x where nullif(p ->> 'id', '') is null or x.id = (p ->> 'id')::uuid order by x.status = 'draft' desc, x.month desc limit 200) s join app.distributor d on d.id = s.distributor_id)) $$;
+      from (select * from app.distributor_statement x where nullif(p ->> 'id', '') is null or x.id = (p ->> 'id')::uuid order by x.status = 'draft' desc, x.month desc limit 200) s join app.distributor d on d.id = s.distributor_id)));
+end $$;
 
 -- Approve a draft: it is worked out once more, and refused when the amount is not the one the person saw. With an email address it goes out now.
 create function app.statement_approve(p jsonb, p_staff uuid) returns jsonb language plpgsql set search_path = app, pg_temp as $$

@@ -33,6 +33,7 @@ select test.throws('nor approve one', format($$select pg_temp.d('ds_ops', 'staff
 -- the drop is confirmed late, between the look and the press
 update app.distributor_drop set status = 'confirmed' where id = :'unsure';
 select test.throws('an amount that changed is looked at again', format($$select pg_temp.d('ds_fin', 'staff_do', 'statement_approve', '{"id": "%s", "closing_cents": "14000"}')$$, pg_temp.st('a', '2019-04-01') ->> 'id'), 'The amounts changed');
+select test.eq('the page shows the amount as it is now, so it can be approved', (select x ->> 'closing_cents' from jsonb_array_elements(pg_temp.d('ds_fin', 'staff_read', 'statements') -> 'rows') x where x ->> 'id' = pg_temp.st('a', '2019-04-01') ->> 'id'), '35000');
 select app.distributor_key_new(test.id('ds:a')) as key_0 \gset
 select test.ok('a draft is not on the private page', app.distributor_statements(:'key_0') = '[]');
 create temp table sent as select pg_temp.d('ds_fin', 'staff_do', 'statement_approve', jsonb_build_object('id', pg_temp.st('a', '2019-04-01') ->> 'id', 'closing_cents', '35000')) as r;

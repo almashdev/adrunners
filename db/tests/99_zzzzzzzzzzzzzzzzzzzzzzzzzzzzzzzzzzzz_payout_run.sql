@@ -26,6 +26,11 @@ select test.ok('Finance asks an Admin', exists (select 1 from app.todo where kin
 select pg_temp.d('pr_fin', 'staff_do', 'referral_payout_prepare', jsonb_build_object('id', test.id('prun:p')));
 select test.eq('a payout prepared before counts once', pg_temp.v() ->> 'total_cents', '11500');
 select test.throws('a total that changed is looked at again', $$select pg_temp.d('pr_adm', 'admin_do', 'payout_run_approve', '{"amount_cents": "15000"}')$$, 'The amounts changed');
+-- somebody is kept out between the count and the payouts (a second person pressing at the same moment): nothing is approved
+create function pg_temp.meanwhile() returns trigger language plpgsql as $$ begin insert into app.payout_run_left (kind, party_id) values ('distributor', test.id('prun:a')); return new; end $$;
+create trigger meanwhile after insert on app.payout_run for each row execute function pg_temp.meanwhile();
+select test.throws('a run never says more than it holds', $$select pg_temp.d('pr_adm', 'admin_do', 'payout_run_approve', '{"amount_cents": "11500"}')$$, 'The amounts changed');
+drop trigger meanwhile on app.payout_run;
 create temp table paid_before as select (select count(*) from app.distributor_payout where status = 'paid') + (select count(*) from app.referral_payout where status = 'paid') + (select count(*) from app.tip_payout) + (select count(*) from app.payout) as n;
 select pg_temp.d('pr_adm', 'admin_do', 'payout_run_approve', '{"amount_cents": "11500"}');
 select test.eq('approving pays nobody and sends nothing to the bank', (select count(*) from app.distributor_payout where status = 'paid') + (select count(*) from app.referral_payout where status = 'paid') + (select count(*) from app.tip_payout) + (select count(*) from app.payout), (select n from paid_before));
