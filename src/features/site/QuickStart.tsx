@@ -37,7 +37,7 @@ export function QuickStart() {
       <div className="mt-3 flex items-center gap-3 rounded-xl bg-cream p-3" aria-live="polite">
         {run ? <DateTile iso={run.run_date} /> : null}
         <div className="min-w-0 flex-1 text-sm">
-          <p className="font-bold text-black">{run ? `${skipped ? 'First free run' : 'Next run'}: ${runDate(run.run_date)}` : `No open date in ${area?.name ?? 'this area'} yet`}</p>
+          <p className="font-bold text-black">{run ? `${skipped ? 'First available run' : 'Next run'}: ${runDate(run.run_date)}` : `No open date in ${area?.name ?? 'this area'} yet`}</p>
           <p className="text-mid">{run ? `${run.open_slots} of ${run.capacity} slots open` : 'Ask and we suggest one'}</p>
         </div>
         <p className="shrink-0 text-right"><span className="block text-xs text-mid">About</span><span key={price.total} className="stat-value font-display text-2xl font-extrabold leading-none text-black">${price.total.toLocaleString('en-CA')}</span></p>

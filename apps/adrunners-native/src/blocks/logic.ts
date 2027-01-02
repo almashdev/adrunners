@@ -17,7 +17,7 @@ export const HOUSES = art.houses;
 export type QuickRun = { id: string; day: string; open: number; capacity: number; taken: string[] };
 export type QuickArea = { slug: string; name: string; price: number; runs: QuickRun[] };
 export type Quick = { title: string; area: string; industry: string; cta: string; line: string; qty: number; areas: QuickArea[]; industries: Array<{ id: string; name: string }> };
-/** The first run with an open slot where the industry is still free: the website's nextRun. */
+/** The first run with an open slot where the industry is still available: the website's nextRun. */
 export const pickRun = (a: QuickArea, industry: string): QuickRun | undefined => a.runs.find((r) => r.open > 0 && !(industry && industry !== 'other' && r.taken.includes(industry)));
 export const requestPath = (area: string, run: string | undefined, industry: string, qty: number): string =>
   `/request?${[['area', area], ['run', run], ['industry', industry], ['qty', String(qty)]].filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v!)}`).join('&')}`;

@@ -14,7 +14,7 @@ create temp table b1 as select pg_temp.bk('rs5', 'booked', (select a from i)) as
 
 -- 102: the nearest free dates
 select test.throws('a full run is refused with the nearest free dates', format($$select app.run_check(%L, null)$$, test.id('run:rs5')),
-  'This run is full. Pick another run date. Free close to it: ' || to_char(app.today() + 1, 'FMMonth FMDD') || ', ' || to_char(app.today() + 9, 'FMMonth FMDD') || ', ' || to_char(app.today() + 30, 'FMMonth FMDD') || '.');
+  'This run is full. Pick another run date. Available close to it: ' || to_char(app.today() + 1, 'FMMonth FMDD') || ', ' || to_char(app.today() + 9, 'FMMonth FMDD') || ', ' || to_char(app.today() + 30, 'FMMonth FMDD') || '.');
 create temp table b2 as select pg_temp.bk('rs5', 'quoted', (select b from i), false) as id;
 create temp table s2 as select pg_temp.d('rs_sal', 'staff_read', 'booking', jsonb_build_object('id', (select id from b2))) as v;
 select test.eq('the staff page says the run is full', (select v ->> 'no_room' from s2), 'full');

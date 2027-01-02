@@ -9,7 +9,7 @@ const start = { ok: true, message: '' }
 const input = 'w-full rounded-xl border border-border bg-white px-3 text-base text-black'
 const pick = 'flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-border bg-white px-1 whitespace-nowrap text-center text-sm font-semibold text-black has-[:checked]:border-brand-dark has-[:checked]:bg-brand-light has-[:checked]:text-brand-deep has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-dark'
 
-/** The booked call with its two ways out, or the free times. A time is picked in two taps: the day, then the hour. */
+/** The booked call with its two ways out, or the available times. A time is picked in two taps: the day, then the hour. */
 export function CallPicker({ token, page, btn }: { token: string; page: CallPage; /** the site's button look (Page.tsx reads the server) */ btn: string }) {
   const [s, run, pending] = useActionState(callAction, start)
   const [change, setChange] = useState<string | null>(null), [sure, setSure] = useState(false)

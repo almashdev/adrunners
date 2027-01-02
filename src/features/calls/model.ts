@@ -1,8 +1,8 @@
-// A call people book themselves (0194): what the private page reads, and the free times by day. Pure.
+// A call people book themselves (0194): what the private page reads, and the available times by day. Pure.
 import { isoDay } from '@almash/kit/time'
 export interface CallPage { kind: 'advertiser' | 'distributor'; name: string; number: string | null; open: boolean; phone_end: string; minutes: number; call: { id: string; starts_at: string; ends_at: string; about: string | null } | null; slots: string[] }
 export const CALL_TOKEN = /^[0-9a-f]{64}$/
-/** The free times under their Toronto day, in order. */
+/** The available times under their Toronto day, in order. */
 export function byDay(slots: readonly string[]): Array<{ day: string; slots: string[] }> {
   const out: Array<{ day: string; slots: string[] }> = []
   for (const s of slots) { const day = isoDay(s), last = out[out.length - 1]; if (last?.day === day) last.slots.push(s); else out.push({ day, slots: [s] }) }
