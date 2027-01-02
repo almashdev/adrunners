@@ -99,6 +99,7 @@
   "staff_ledger_statement": {"roles": ["staff"], "channels": ["email"], "surfaces": [], "opens": null, "why": "a summary or a receipt: email only"},
   "advertiser_terms_updated": {"roles": ["account"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "advertiser_holiday_greeting": {"roles": ["advertiser"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
+  "partner_holiday_greeting": {"roles": ["partner"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "advertiser_run_news_confirm": {"roles": ["advertiser"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "advertiser_run_news": {"roles": ["advertiser"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},
   "advertiser_promo_event": {"roles": ["advertiser"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only"},

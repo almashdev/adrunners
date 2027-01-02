@@ -113,6 +113,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_ledger_statement` | staff | staff | The 1st of the month, for Finance (the ledger sweep on the minute tick) | yes |
 | `advertiser_terms_updated` | account | transactional | An Admin publishes new terms for advertisers (one email each, with the pop-up in the account) | yes |
 | `advertiser_holiday_greeting` | advertiser | marketing | The day of a holiday, once each, to advertisers who agreed to tips and offers (0138, src/server/greetings.ts, tick job greetings) | yes |
+| `partner_holiday_greeting` | partner | marketing | The day of a holiday, once each, to distributors, referral partners and suppliers who work with us now (0227, src/server/greetings.ts, tick job greetings) | yes |
 | `advertiser_birthday_credit` | advertiser | transactional | An advertiser who gave their birthday has it today (daily job, once a year) | yes |
 | `advertiser_digest` | advertiser | transactional | An advertiser chose a daily or weekly digest: what was held, in one email (minute tick, from 8 AM, weekly on Monday) | yes |
 | `advertiser_data_check` | advertiser | transactional | Staff send a reminder naming what to fix on an advertiser account (once a day at most) | yes |

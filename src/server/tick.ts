@@ -93,6 +93,7 @@ const jobs: Job[] = [
   { name: 'social_plan', dailyAt: '10:00', run: () => rpc('social_job') },
   { name: 'sign_copies', every: 1, run: () => signDocs.copies() },
   { name: 'program_terms', every: 5, run: () => sendProgramTerms() },   // distributors sign the published program terms (0222)
+  { name: 'sign_chase', dailyAt: '09:20', run: async () => (ownAddress(await siteData()) ? signDocs.chase() : 0) },   // who has not signed yet; nothing without an address of our own (0227)
   { name: 'files_past', dailyAt: '08:25', run: () => rpc('job_files_past') },   // counts files past their keep-until date; an Admin confirms (0223)
   { name: 'files_removed', every: 15, run: () => dropRemovedFiles() },   // only what an Admin confirmed
   { name: 'sign_files', every: 60, run: () => signDocs.clearFiles() },

@@ -457,6 +457,7 @@ Sales and Admins read a customer's number. Finance and Operations read **Ends in
 3. If someone must act once it is signed, write it under **What we must do once it is signed**. It becomes a To do. Leave it empty if nobody must act.
 4. Press **Send to be signed**. Each person gets an email with a private link. They read the PDF, fill in their places, agree and sign, typed or drawn, on a phone or a computer.
 5. The page of the document shows who opened it and who signed. **Send a reminder** sends a new email, once a day at most. **Copy the link** is for a person who does not find the email: give it to that person only, because it opens the document.
+6. Who has not signed gets a reminder by itself 2, 5 and 10 days after the first email. One you send counts as one of them. Four days after the last one, or when no email gets through, your desk gets a To do to call. It closes when they sign.
 6. When everyone has signed, each person and you get the signed PDF by email. Its certificate says who signed, when and how. An advertiser finds it in their account too.
 7. A document that was sent does not change. Nobody signed yet: **Withdraw it**, then **Change it and send again**. Somebody signed: write why, and that person is told. Everyone signed: it stays. For a longer period or new terms, press **Make a new one from it**. The first one stays valid for its own period.
 

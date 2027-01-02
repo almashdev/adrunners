@@ -52,6 +52,12 @@ update app.setting set value = '200' where key = 'email_daily_cap';
 -- ---- who
 select test.eq('not the team, a test address, a blocked account, a person who turned offers off, complains or owes us',
   (select string_agg(split_part(email, '@', 1), ' ' order by email) from app.greeting_people() where email like '%greet.example.ca' or email = 'probe@example.test'), 'good noask');
+-- 0227: who works with us is greeted too, in words only
+insert into app.distributor (name, email, phone, status, rate_per_1000_cents) values ('Dee Dropper', 'Dee@greet.example.ca', '+14165550141', 'active', 7000), ('Good Both', 'good@greet.example.ca', null, 'active', 7000), ('Gone Dropper', 'gone@greet.example.ca', null, 'ended', 7000),
+  ('Stop Dropper', 'stop@greet.example.ca', '+14165550142', 'active', 7000), ('No News', 'nonews@greet.example.ca', null, 'paused', 7000), ('Quin Quiet', 'quiet@greet.example.ca', null, 'active', 7000), ('Tia Team', 'team@greet.example.ca', null, 'active', 7000);
+insert into app.supplier (name, contact_name, email, status) values ('Sample Print', 'Pia Printer', 'pia@greet.example.ca', 'active');
+insert into app.email_suppression (address, reason) values ('nonews@greet.example.ca', 'unsubscribe');
+select app.text_stops_set('["+14165550142"]');
 create temp table opened as select app.greeting_open('2027-10-11 15:00+00') as r;
 begin;
 insert into app.notification_outbox (to_address, subject, html, body_text, category, code, status, sent_at, unsubscribe_url, created_at) values ('good@greet.example.ca', 's', 'h', 't', 'marketing', 'advertiser_promo_event', 'sent', '2027-10-10 15:00+00', 'https://ads.example.test/u', '2027-10-10 15:00+00');
@@ -59,7 +65,12 @@ select count(*) as gap_greet from jsonb_array_elements(app.greeting_next(25, '20
 select reason as gap_why from app.greeting_send where email = 'good@greet.example.ca' \gset
 rollback;
 select test.eq('a sale email the day before: no greeting on top of it (0226)', :'gap_greet' || ' ' || :'gap_why', '0 another offer email went out within two days');
-create temp table nxt as select x from jsonb_array_elements(app.greeting_next(25, '2027-10-11 15:00+00')) x where x ->> 'email' like '%greet.example.ca';
+create temp table pnxt as select x from jsonb_array_elements(app.greeting_next(25, '2027-10-11 15:00+00')) x where x ->> 'email' like '%greet.example.ca';
+select test.eq('a distributor and a printer get the words only; not one who left, unsubscribed, texted STOP, turned offers off or is on the team', (select string_agg(x ->> 'email' || ' ' || (x ->> 'points') || ' ' || (x ->> 'offer'), ', ' order by x ->> 'email') from pnxt where (x ->> 'partner')::boolean), 'dee@greet.example.ca 0 {}, pia@greet.example.ca 0 {}');
+select app.greeting_queue((x ->> 'run_id')::uuid, x ->> 'email', 'Happy Thanksgiving', 'h', 't', 'https://ads.example.test/u', '2027-10-11 15:00+00') from pnxt where x ->> 'email' = 'dee@greet.example.ca';
+select test.ok('it is queued under its own name, once', (select count(*) = 1 and bool_and(code = 'partner_holiday_greeting' and category = 'marketing' and status = 'queued') from app.notification_outbox where to_address = 'dee@greet.example.ca'));
+select app.text_stops_set('[]');
+create temp table nxt as select x from pnxt where not (x ->> 'partner')::boolean;
 select test.eq('only a person who agreed to marketing email is greeted, without points', (select string_agg(x ->> 'email' || ' ' || (x ->> 'points'), ' ') from nxt), 'good@greet.example.ca 0');
 select test.eq('the holiday made one capped code with an end', (select percent_bp || ' ' || max_off_cents || ' ' || source || ' ' || (ends_at - starts_at > interval '14 days' and ends_at - starts_at < interval '15 days') from app.promo_code where code = 'THANKSGIVINGGIFT27'), '500 5000 greeting true');
 select test.ok('the email and the mark go in one step, once', (select app.greeting_queue((x ->> 'run_id')::uuid, x ->> 'email', 'Happy Thanksgiving', 'h', 't', 'https://ads.example.test/u', '2027-10-11 15:00+00')

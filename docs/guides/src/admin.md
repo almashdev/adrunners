@@ -133,6 +133,8 @@ An agent sees each change before it makes it, and it has no tool for refunds, pa
 
 Greetings are on. On the day of a holiday, each advertiser who agreed to tips and offers gets one greeting by email, between 10 in the morning and 6 in the evening. It has a small code. On Remembrance Day and the National Day for Truth and Reconciliation it has the words only.
 
+Distributors, referral partners and suppliers who work with us now get the words of the day too: no code and no link to buy. Somebody who is an advertiser as well gets the advertiser's greeting only. One who unsubscribed or texted STOP gets nothing.
+
 1. Open **Promo codes**, then the tab **Holiday greetings**. The next holiday is at the top, with how many people the last one reached.
 2. **Change the gift** sets the percent off, the most it takes off and the days the code works. Tick or untick **Send a greeting on each holiday** and press **Save** to start or stop all of them.
 3. **Edit** beside a holiday changes its words, turns that one off, or moves its day by up to 7 days (Eid can move with the moon).
