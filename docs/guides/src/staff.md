@@ -253,7 +253,7 @@ After delivery the advertiser can leave a tip. Half goes to the salesperson, hal
 2. Press **Open the file**. Check the name and the end date, then press **Approve**. For a document that ends, the day must be right: the reminders count from it.
 3. Something missing? Write what, and press **Send it back**. They read your words in an email and on their page.
 4. Thirty days before a document ends the distributor gets a reminder. Seven days before, with no new one, you get a To do. An Admin changes the days in Settings.
-5. **Documents we ask for**, under the list, is the list of kinds for every distributor. Add one, change one or hide one. Say what to send, and never ask for an ID number.
+5. "Documents we ask for", under them, is the list of kinds for every distributor. Add one, change one or hide one. Say what to send, and never ask for an ID number.
 
 > Good to know: Only the distributor, Operations and Admins can open a file. The page counts how often our team opened it.
 
