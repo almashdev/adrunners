@@ -1,3 +1,4 @@
+import { PlaceInput } from '@/features/forms/AddressFill'
 import { dueWords, STAFF_WORD, type StaffRoute } from './model'
 
 // its own string: a class exported by a 'use client' file (Act.tsx) does not reach a server page as text
@@ -20,7 +21,7 @@ export function RouteFields({ runs, run, today, distributors, v }: { runs?: Arra
       <div className={`grid gap-3 ${v ? '' : 'sm:grid-cols-2'}`}>
         {runs && <div className={wide}><label className={lab} htmlFor={`${k}-run`}>Run</label><select id={`${k}-run`} name="run_id" required defaultValue={run || ''} className={`mt-1 ${sinput}`}><option value="" disabled>Pick the run</option>{runs.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></div>}
         <div><label className={lab} htmlFor={`${k}-name`}>Route name</label><input id={`${k}-name`} name="name" required minLength={2} maxLength={80} defaultValue={v?.name} placeholder="North side" className={`mt-1 ${sinput}`} /></div>
-        <div><label className={lab} htmlFor={`${k}-hood`}>Neighbourhood or postal area</label><input id={`${k}-hood`} name="hood" required minLength={2} maxLength={80} defaultValue={v?.hood} placeholder="L5B, near the park" className={`mt-1 ${sinput}`} /></div>
+        <div><label className={lab} htmlFor={`${k}-hood`}>Neighbourhood or postal area</label><PlaceInput hood id={`${k}-hood`} name="hood" required minLength={2} maxLength={80} defaultValue={v?.hood} placeholder="L5B, near the park" className={`mt-1 ${sinput}`} /></div>
         <div><label className={lab} htmlFor={`${k}-doors`}>Doors planned</label><input id={`${k}-doors`} name="doors_planned" type="number" inputMode="numeric" min={1} max={99999} required defaultValue={v?.doors_planned} className={`mt-1 ${sinput}`} /></div>
         <div className={`grid gap-3 ${v ? 'sm:grid-cols-2 lg:grid-cols-1' : 'grid-cols-2'}`}><div><label className={lab} htmlFor={`${k}-from`}>First day</label><input id={`${k}-from`} name="due_from" type="date" required defaultValue={v?.due_from ?? today} className={`mt-1 ${sinput}`} /></div>
           <div><label className={lab} htmlFor={`${k}-to`}>Last day</label><input id={`${k}-to`} name="due_to" type="date" required defaultValue={v?.due_to ?? today} className={`mt-1 ${sinput}`} /></div></div>

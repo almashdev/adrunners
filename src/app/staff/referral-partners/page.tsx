@@ -1,3 +1,4 @@
+import { PlaceInput } from '@/features/forms/AddressFill'
 import Link from 'next/link'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { Act } from '@/features/staff/Act'
@@ -48,7 +49,7 @@ export default async function ReferralPartners() {
               <div><label className={lbl} htmlFor="contact_name">Contact name</label><input id="contact_name" name="contact_name" maxLength={120} className={sinput} /></div>
               <div><label className={lbl} htmlFor="email">Email (their link goes here)</label><input id="email" name="email" type="email" maxLength={200} className={sinput} /></div>
               <div><label className={lbl} htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" maxLength={40} className={sinput} /></div>
-              <div><label className={lbl} htmlFor="city">City</label><input id="city" name="city" maxLength={80} className={sinput} /></div>
+              <div><label className={lbl} htmlFor="city">City</label><PlaceInput id="city" name="city" maxLength={80} className={sinput} /></div>
               <div><label className={lbl} htmlFor="payout_method">Paid by</label><select id="payout_method" name="payout_method" className={sinput} defaultValue="etransfer">{Object.entries(PAYOUT_METHOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
               {admin && <div><label className={lbl} htmlFor="flat">Fee per slot, dollars</label><input id="flat" name="flat" inputMode="decimal" defaultValue={String(d.defaults.flat_cents / 100)} className={sinput} /></div>}
               <p className="text-xs text-mid">{admin ? 'An Admin adds the partner as active and they get their link by email at once.' : 'The partner waits for an Admin to approve them and set the rate.'}</p>

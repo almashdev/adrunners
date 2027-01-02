@@ -1,3 +1,4 @@
+import { PlaceInput } from '@/features/forms/AddressFill'
 import Link from 'next/link'
 import { NotForRole } from '@/features/staff/NotForRole'
 import { ADDRESS_SOON, bareAddress } from '@/lib/site-types'
@@ -116,7 +117,7 @@ export default async function ReferralPartner({ params }: { params: Promise<{ id
                 <div><label className={lbl} htmlFor="e_contact">Contact name</label><input id="e_contact" name="contact_name" maxLength={120} defaultValue={p.contact_name ?? ''} className={sinput} /></div>
                 <div><label className={lbl} htmlFor="e_email">Email</label><input id="e_email" name="email" type="email" maxLength={200} defaultValue={p.email ?? ''} className={sinput} /></div>
                 <div><label className={lbl} htmlFor="e_phone">Phone</label><input id="e_phone" name="phone" type="tel" maxLength={40} defaultValue={p.phone ?? ''} className={sinput} /></div>
-                <div><label className={lbl} htmlFor="e_city">City</label><input id="e_city" name="city" maxLength={80} defaultValue={p.city ?? ''} className={sinput} /></div>
+                <div><label className={lbl} htmlFor="e_city">City</label><PlaceInput id="e_city" name="city" maxLength={80} defaultValue={p.city ?? ''} className={sinput} /></div>
                 {admin && <>
                   <div><label className={lbl} htmlFor="e_method">Paid by</label><select id="e_method" name="payout_method" defaultValue={p.payout_method} className={sinput}>{Object.entries(PAYOUT_METHOD).map(([k, val]) => <option key={k} value={k}>{val}</option>)}</select></div>
                 <div><label className={lbl} htmlFor="e_payemail">e-Transfer email</label><input id="e_payemail" name="payout_email" type="email" maxLength={200} defaultValue={p.payout_email ?? ''} className={sinput} /></div>

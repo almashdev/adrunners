@@ -1,6 +1,6 @@
 // Pure rules for StaffForm and StaffList (tested in staff.test.ts).
 import { amountText } from '@almash/kit/native-app/typing';
-export type FieldKind = 'text' | 'textarea' | 'money' | 'number' | 'date' | 'select' | 'switch' | 'email' | 'phone';
+export type FieldKind = 'text' | 'textarea' | 'money' | 'number' | 'date' | 'select' | 'switch' | 'email' | 'phone' | /** a town, or a neighbourhood, with names to tap */ 'city' | 'hood';
 export interface FieldSpec { name: string; label: string; kind?: FieldKind; required?: boolean; options?: Array<{ value: string; label: string }>; hint?: string; max?: number; /** may go below zero: an iPhone's number keys have no minus */ minus?: boolean }
 
 /** A field's value is ready to send: money is dollars with up to 2 decimals, a date is YYYY-MM-DD, a select is one of its options. */

@@ -38,6 +38,12 @@ test('sign up, confirm, upload artwork, sign out, sign in again', async ({ page,
   await expect(page.getByTestId('account-bookings')).toContainText(/Request AR-\d+/);
   await shape(page, '/account');
   await axe(page, '/account');
+  // a postal code is written the usual way and says its town (REQ-150)
+  await page.getByLabel('Business postal code').fill('l5b3c1');
+  await expect(page.getByTestId('postal-place')).toHaveText('Mississauga, Ontario');
+  await page.getByLabel('Business postal code').blur();
+  await expect(page.getByLabel('Business postal code')).toHaveValue('L5B 3C1');
+  await shape(page, '/account postal');
 
   // signed in: the forms know who they are (REQ-135)
   await page.goto('/request');

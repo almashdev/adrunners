@@ -31,7 +31,7 @@ export function StaffReferralPartners({ path }: RouteProps) {
             <Panel title="Add a partner">
               <ActForm title="Add the partner" action="referral_partner_save" onDone={reload} initial={{ kind: 'business', payout_method: 'etransfer', ...(me.role === 'admin' ? { flat: centsToDollars(d.defaults.flat_cents) } : {}) }}
                 fields={[{ name: 'kind', label: 'Kind', kind: 'select', options: opts(PARTNER_KINDS) }, { name: 'business_name', label: 'Business name', required: true, max: 120 }, { name: 'contact_name', label: 'Contact name', max: 120 },
-                  { name: 'email', label: 'Email (their link goes here)', kind: 'email', max: 200 }, { name: 'phone', label: 'Phone', kind: 'phone', max: 40 }, { name: 'city', label: 'City', max: 80 },
+                  { name: 'email', label: 'Email (their link goes here)', kind: 'email', max: 200 }, { name: 'phone', label: 'Phone', kind: 'phone', max: 40 }, { name: 'city', label: 'City', kind: 'city', max: 80 },
                   { name: 'payout_method', label: 'Paid by', kind: 'select', options: opts(PAYOUT_METHOD) }, ...(me.role === 'admin' ? [{ name: 'flat', label: 'Fee per slot, dollars', kind: 'money' as const }] : [])]} />
               <P quiet>{me.role === 'admin' ? 'An Admin adds the partner as active and they get their link by email at once.' : 'The partner waits for an Admin to approve them and set the rate.'}</P>
             </Panel>) : null}
