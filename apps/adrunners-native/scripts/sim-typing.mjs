@@ -28,8 +28,9 @@ if (kind === 'duo') for (const [n, how] of ['open', 'close', 'open', 'close', 'o
   await duo(how, '--duration', '1'); await sleep(4000); const name = `fold-${n + 1}-${how}`;
   if (pid() !== first) { fault(`the app stopped at ${name}`); break; }
   if (!hand([['shot', name]], how === 'open')) { fault(`${name}: no picture`); continue; }
-  const page = readFileSync(join(out, `${name}.txt`), 'utf8'); // what the phone says is on the page, with each field's words
-  const lost = Object.values(WORDS).filter((w) => !page.includes(w)); if (lost.length) fault(`${name}: gone from the form: ${lost.join(' | ')}`); else say(`${name}: every word is there`);
+  const page = readFileSync(join(out, `${name}.txt`), 'utf8'); // what the phone says is on the page, with the start of each field's words
+  // the phone's own list shows the first 18 letters of a value and then "..."; the hand has compared every letter when it typed them
+  const lost = Object.values(WORDS).filter((w) => !page.includes(`value: ${w.length > 20 ? `${w.slice(0, 18)}...` : w}`)); if (lost.length) fault(`${name}: gone from the form: ${lost.join(' | ')}`); else say(`${name}: every word is there`);
 }
 if (pid() !== first) fault('the app is not the same run any more');
 const logs = join(homedir(), 'Library/Logs/DiagnosticReports'); let left = []; try { left = readdirSync(logs).filter((f) => f.startsWith('AdRunners') && f.endsWith('.ips')); } catch { /* none was ever written */ }
