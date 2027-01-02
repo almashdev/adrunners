@@ -70,6 +70,7 @@ const jobs: Job[] = [
   { name: 'route_places', dailyAt: '03:35', run: () => rpc('job_route_places_clear') },
   // 0176: a quote not paid, a run that is near, a new run date that waits, a lead nobody took, and what distributors hear
   { name: 'unfinished_quotes', every: 10, run: () => rpc('job_unfinished_quotes') },
+  { name: 'call_reminders', every: 5, run: async () => mailFrom((await rpc<{ mail: unknown }>('job_call_reminders')).mail) },   // one, a day before a booked call (0191)
   { name: 'run_soon', dailyAt: '09:05', run: () => rpc('job_run_soon') },
   { name: 'change_offers', every: 15, run: () => rpc('job_change_offers') },
   { name: 'lead_alerts', every: 5, run: () => rpc('lead_alerts') },

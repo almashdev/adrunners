@@ -8,6 +8,7 @@ import { ADDRESS_SOON } from '@/lib/site-types';
 import { rpc } from '../db';
 import { attachDesign, BUSY, Busy, DESIGN_BODY_MAX, designPdf, designPreview, pdfName, readJob } from '../design';
 import { qrFile } from '../qr-file';
+import { bookCall, callPage, cancelCall } from '../calls';
 import { clientIp, readJson } from '../request';
 import { pageEnquiry, pageTap, publicPage, readResults, resultsDo, savePicture, type Done, type Owner } from '../results';
 import { joinWaitlist, leaveWaitlist, placeView, requestStart } from '../waitlist';
@@ -119,6 +120,12 @@ export const resultsModule: MobileModule = async (ctx) => {
       if (!w) return ctx.fail(GONE, 'not_found', 404);
       const { name: _n, email: _e, phone: _p, business: _b, ...place } = w;
       return ctx.ok(place);
+    }
+    // ---- a call booked from a private link (0191)
+    case 'GET /call/:token': { const c = await callPage(token); return c ? ctx.ok(c) : ctx.fail(GONE, 'not_found', 404); }
+    case 'POST /call/:token': {
+      const b = obj(await readJson(req, 4000)), r = b.do === 'cancel' ? await cancelCall(token, clientIp(req)) : await bookCall(token, b, clientIp(req));
+      return r.ok ? ctx.ok({ message: r.message, page: await callPage(token).catch(() => null) }) : fail(ctx, r);
     }
     case 'POST /waitlist/:token/leave': {
       const r = TOKEN.test(token) ? await leaveWaitlist(token) : { ok: false, message: GONE };

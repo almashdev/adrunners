@@ -17,7 +17,7 @@ export function createSalesApi({ get, post }: Client) {
     /** One kit chat staff action: inbox, thread, reply, take, release, note, typing, close, reopen. */
     chat: (body: Record<string, unknown>) => post<ChatReply & Partial<ChatThread>>('/staff/chat', body),
     /** Place a call on the shared line; the answer is the Almash hub phone address, opened in the phone's browser. */
-    call: (kind: 'lead' | 'booking', id: string) => post<{ url: string }>('/staff/call', { kind, id }),
+    call: (kind: 'lead' | 'booking' | 'call', id: string) => post<{ url: string }>('/staff/call', { kind, id }),
     calls: () => get<Calls>('/staff/calls'),
     /** The Live map's answer, or who is on the site now ('?now=1'); the kit map asks for it itself. */
     liveMap: (query = '') => get<unknown>(`/staff/live-map${query}`),

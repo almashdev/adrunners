@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { NOTICE_TITLE, isEmailCode } from '@/emails/catalogue'
+import { callTime } from '@/lib/clock'
 import { runDate } from '@/features/request/OpenRuns'
 import { toBlocks } from '@almash/kit/esign'
 import { AskFreshQuote, ChangeForm, OfferAnswer, PayQuote, ProblemForm, PromoForm, ProofAnswer, QuestionAnswer } from '@/features/pay/QuoteActions'
@@ -31,7 +32,7 @@ interface Mine { id: string; number: string; status: string; created_at: string;
   money: string | null; owed: Owed[]; quote_problem: string | null; credit_cents: number; price_changes: Array<{ at: string; reason: string | null; from_cents: number; to_cents: number }>
   campaign: { number: string; slots: Array<{ number: string; status: string; money?: string | null; area: string | null; run_date: string | null; token: string }> } | null
   changes: Array<{ id: string; what: string; run_date: string | null; status: string; answer: string | null; refund_cents: number | null; new_number: string | null; new_token: string | null; created_at: string }>
-  can_report: boolean; problems: Problem[]; info_ask: string | null; offer: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null
+  call_at: string | null; can_call: boolean; can_report: boolean; problems: Problem[]; info_ask: string | null; offer: { old_run_date: string; new_run_date: string; note: string | null; until: string } | null
   cancel_refund_cents: number | null; terms_signed: boolean; saved_card: { brand: string | null; last4: string | null } | null; runs: Array<{ id: string; run_date: string }> }
 const CHANGE: Record<string, string> = { waiting: 'With our team', approved: 'Done', declined: 'Not possible' }
 const cap = (w: string | null) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Card')
@@ -155,6 +156,10 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
                 {x.answer && <p className="mt-1 whitespace-pre-wrap text-black"><b>Our answer:</b> {x.answer}</p>}</li>)}</ul>}
               {r.can_report && <ProblemForm token={token} />}
             </section>)}
+          {(r.call_at || r.can_call) && (
+            <section className={card} aria-labelledby="call-h" data-testid="request-call"><h2 id="call-h" className={`${h2} text-xl`}>{r.call_at ? 'We call you' : 'Talk to us'}</h2>
+              <p className="mt-2 text-sm text-black">{r.call_at ? `${callTime(r.call_at)}, Toronto time.` : 'Pick a day and a time, and we call you about this request.'}</p>
+              <Link href={`/call/${token}`} prefetch={false} className={`${btn} mt-4`}>{r.call_at ? 'Change or cancel the call' : 'Pick a time for a call'}</Link></section>)}
           {r.notices.length > 0 && (
             <section className={card} aria-labelledby="updates-h">
               <h2 id="updates-h" className={`${h2} text-xl`}>Updates</h2>

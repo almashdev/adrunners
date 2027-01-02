@@ -10,6 +10,7 @@ import { DeliveryProof } from './DeliveryProof';
 import { FileButton, OfferAnswer, ProblemForm, ProofAnswer, ProofFiles, QuestionAnswer, StillToPay } from './parts';
 import { RequestForm } from './forms';
 import { ResultsSection } from '../results/ResultsSection';
+import { callTime } from '../../dates';
 import { untilWords } from '../results/WaitlistScreen';
 import { isToken } from '../results/model';
 import { res } from '../results/native';
@@ -155,6 +156,7 @@ export function MyRequest({ token, sent }: { token: string; sent?: boolean }) {
       <Columns>
       <Section><View>{rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}</View></Section>
       {r.info_ask ? <Section title="We have a question"><P>{r.info_ask}</P><QuestionAnswer token={token} onDone={m.load} /></Section> : null}
+      {r.call_at || r.can_call ? <Section title={r.call_at ? 'We call you' : 'Talk to us'}><P>{r.call_at ? `${callTime(r.call_at)}, Toronto time.` : 'Pick a day and a time, and we call you about this request.'}</P><Button kind="quiet" icon="phone" title={r.call_at ? 'Change or cancel the call' : 'Pick a time for a call'} onPress={() => go(`/call/${token}`)} /></Section> : null}
       {r.offer ? (
         <Section title="Can your slot move?">
           <P>{`We ask to move your slot from ${longDate(r.offer.old_run_date)} to ${longDate(r.offer.new_run_date)}. Your price stays the same. Answer by ${dayOf(r.offer.until)}. No answer means it stays.`}</P>

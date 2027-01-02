@@ -1,5 +1,6 @@
 import { isProblemKind, PROBLEMS } from '@/features/pay/problem-words';
 import { markTogether } from '@almash/kit/email';
+import { stop } from '@almash/kit/time';
 import { CONTACT_US } from '../lib/site-types';
 import { renderEmail, type Block, type Rendered } from './theme';
 
@@ -24,6 +25,7 @@ const WHY: Record<Entry['to'], string> = {
   staff: 'You get this as part of the AdRunners team.', partner: 'You get this because your business signed up as a referral partner.', distributor: 'You get this because you deliver for AdRunners.', supplier: 'You get this because you print for AdRunners.', signer: 'You get this because AdRunners asked you to sign a document.'
 };
 const WHY_CODE = 'You get this because you have a discount code from AdRunners. Turn these emails off in your email choices.';
+const WHY_CALL = 'You get this because you asked AdRunners for help or for work.';
 const WHY_OFFERS = 'You get this because AdRunners may send you tips and offers by email. One click below stops them.';
 const WHY_PLAN = 'You get this because you have a page with AdRunners.';
 const PLAN_SAMPLE: Vars = { name: 'Sam Sample', plan: 'Pro', number: 'PLAN-1001', amount: '$15.00', tax: '$1.73', until: 'January 24, 2027', url: 'https://adrunners.ca/staff/my-page#plan' };
@@ -47,9 +49,48 @@ export const CATALOGUE = {
   },
   advertiser_enquiry_received: {
     trigger: 'The contact form is sent', to: 'advertiser', category: 'transactional',
-    sample: { name: 'Sam Sample', reply_promise: 'We reply within 1 business day.' },
+    sample: { name: 'Sam Sample', reply_promise: 'We reply within 1 business day.', call_url: 'https://adrunners.ca/call/sample' },
     build: (v) => ({ subject: 'We got your message', preheader: `Thanks for writing to AdRunners. ${req(v, 'reply_promise')}`, heading: `Thanks, ${req(v, 'name').split(' ')[0] || 'there'}. We got your message.`,
-      blocks: [{ p: `A person on our team will reply to you. ${req(v, 'reply_promise')}` }, { p: 'If it is urgent, reply to this email and it reaches us directly.' }] })
+      blocks: [{ p: `A person on our team will reply to you. ${req(v, 'reply_promise')}` }, { p: 'If it is urgent, reply to this email and it reaches us directly.' }, ...(v.call_url ? [{ p: 'Would you rather talk? Pick a time that suits you, and we call you.' }, { button: { label: 'Pick a time for a call', url: v.call_url } }] : [])] })
+  },
+  // calls people book themselves (0191): the readers are advertisers and people who want to deliver, so the words fit both
+  call_link: {
+    trigger: 'Sales or Operations send a lead the link to pick a time for a call', to: 'account', category: 'transactional', why: WHY_CALL,
+    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/call/sample' },
+    build: (v) => ({ subject: 'When can we call you?', preheader: 'Pick a day and a time. It takes a minute.', heading: `Hi ${first(v)}, when can we call you?`,
+      blocks: [{ p: v.deliver ? 'You told us you want to deliver for AdRunners. A short call is the fastest way to talk about it.' : 'You asked us about advertising. A short call is the fastest way to talk about your area, your flyer and the price.' }, { p: 'Pick a day and a time that suit you, and we call you then.' },
+        { button: { label: 'Pick a time', url: req(v, 'url') } }, { note: 'The call is free and books nothing. You can change or cancel it on the same page.' }] })
+  },
+  call_booked: {
+    trigger: 'A call is booked or moved from a private link. Carries the calendar entry', to: 'account', category: 'transactional', why: WHY_CALL,
+    sample: { name: 'Sam Sample', when: 'Monday, January 11 at 10:15 a.m.', phone_end: '43', url: 'https://adrunners.ca/call/sample' },
+    build: (v) => ({ subject: `We call you on ${req(v, 'when')}`, preheader: 'It is in the calendar file with this email.', heading: 'Your call is booked',
+      blocks: [rows([['When', v.when], ['We call', v.phone_end ? `The number that ends in ${v.phone_end}` : undefined]]), { p: 'The time is Toronto time. Open the file with this email to put it in your calendar.' },
+        { button: { label: 'Change or cancel the call', url: req(v, 'url') } }] })
+  },
+  call_reminder: {
+    trigger: 'A day before a booked call, once. None when the call was booked less than a day before', to: 'account', category: 'transactional', why: WHY_CALL,
+    sample: { name: 'Sam Sample', when: 'Monday, January 11 at 10:15 a.m.', phone_end: '43', url: 'https://adrunners.ca/call/sample' },
+    build: (v) => ({ subject: `Reminder: we call you on ${req(v, 'when')}`, preheader: 'Keep your phone near you.', heading: 'We call you soon',
+      blocks: [rows([['When', v.when], ['We call', v.phone_end ? `The number that ends in ${v.phone_end}` : undefined]]), { p: 'Does the time still suit you? If not, pick another one on your page.' }, { button: { label: 'Change or cancel the call', url: req(v, 'url') } }] })
+  },
+  call_cancelled: {
+    trigger: 'A booked call is cancelled, by them or by staff. Takes it out of the calendar', to: 'account', category: 'transactional', why: WHY_CALL,
+    sample: { name: 'Sam Sample', when: 'Monday, January 11 at 10:15 a.m.', by_us: 'yes', reason: 'The person who calls you is away that day.', url: 'https://adrunners.ca/call/sample' },
+    build: (v) => ({ subject: `Cancelled: the call on ${req(v, 'when')}`, preheader: 'You can pick another time.', heading: v.by_us ? 'We had to cancel our call' : 'Your call is cancelled',
+      blocks: [{ p: v.by_us ? `We are sorry: we cannot call you on ${stop(v.when)}` : `We do not call you on ${stop(v.when)}` }, ...(v.reason ? [{ p: `Why: ${v.reason}` }] : []), { p: 'Pick another time whenever it suits you.' }, { button: { label: 'Pick another time', url: req(v, 'url') } }] })
+  },
+  staff_call_booked: {
+    trigger: 'The same moment, to the owner of the lead or the team address. Carries the calendar entry', to: 'staff', category: 'staff',
+    sample: { who: 'Sam', when: 'Monday, January 11 at 10:15 a.m.', url: 'https://adrunners.ca/staff/phone' },
+    build: (v) => ({ subject: `Call ${req(v, 'who')} on ${req(v, 'when')}`, preheader: 'It is in the calendar file with this email.', heading: 'A call is booked',
+      blocks: [{ p: `${req(v, 'who')} picked ${req(v, 'when')} for a call ${v.deliver ? 'about delivering for us' : 'about a slot'}. Call from the shared line at that time.` }, { button: { label: 'Open the call', url: req(v, 'url') } }] })
+  },
+  staff_call_cancelled: {
+    trigger: 'The same moment, to the owner of the lead or the team address. Takes it out of the calendar', to: 'staff', category: 'staff',
+    sample: { who: 'Sam', when: 'Monday, January 11 at 10:15 a.m.', url: 'https://adrunners.ca/staff/phone' },
+    build: (v) => ({ subject: `Cancelled: the call with ${req(v, 'who')} on ${req(v, 'when')}`, preheader: 'Nothing to do at that time.', heading: 'A call is cancelled',
+      blocks: [{ p: `The call with ${req(v, 'who')} on ${req(v, 'when')} does not happen.` }, { button: { label: 'See the calls', url: req(v, 'url') } }] })
   },
   advertiser_chat_reply: {
     trigger: 'Staff answer a live chat after the visitor left the page', to: 'advertiser', category: 'transactional',
@@ -744,10 +785,10 @@ export const CATALOGUE = {
   },
   distributor_application_received: {
     trigger: 'Somebody writes on the contact form that they want to deliver for us', to: 'distributor', category: 'transactional',
-    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/deliver' },
+    sample: { name: 'Sam Sample', url: 'https://adrunners.ca/deliver', call_url: 'https://adrunners.ca/call/sample' },
     build: (v) => ({ subject: 'You want to deliver for AdRunners: we have it', preheader: 'What happens next, and the page to apply.', heading: `Thank you, ${first(v)}`,
       blocks: [{ p: 'We have your message. A person in Operations reads it and answers you by email.' }, { p: 'The page below shows the work, the pay per door and the button to apply. If you have not applied there yet, please do: it is the fastest way in.' },
-        { button: { label: 'See the work and apply', url: req(v, 'url') } }] })
+        { button: { label: 'See the work and apply', url: req(v, 'url') } }, ...(v.call_url ? [{ link: { label: 'Or pick a time and we call you about it', url: v.call_url } }] : [])] })
   },
   distributor_declined: {
     trigger: 'Operations say no to somebody who wants to deliver for us', to: 'distributor', category: 'transactional',

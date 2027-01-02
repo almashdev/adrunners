@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-booked-calls', date: '2027-01-02', summary: 'People pick when you call them, and it lands in your calendar.',
+    items: [
+      'Sales and Admins: booked calls stand at the top of Texts and calls, with an alert, a To do and a calendar entry. Press Email the link to book a call on a lead to send yours.',
+      'Operations and Admins: somebody who wants to deliver can book a call too.',
+      'Sales and Admins: set the days and times under Hours when people can book. It starts as Monday to Friday, 10:00 to 16:00.',
+      'Operations: a route you offer puts its days in the calendar of the distributor. A change moves them, and a route that is cancelled or given back leaves it.'
+    ] },
   { release: 'p2027-01-01-small-gaps', date: '2027-01-01', summary: 'Read the quote email before it goes, and answer a problem an advertiser reports.',
     items: [
       'Sales, Operations and Admins: the quote says what is still missing. Press See the email first to read what the advertiser will get.',

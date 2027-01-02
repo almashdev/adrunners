@@ -9,7 +9,7 @@ import { pageRoute } from '@/server/page-host';
 // Before every page and route: the bot shield (blocked crawlers, no crawler in the portals), the cross-site write
 // guard, and a per-request nonce for the content security policy. Signed senders (/internal, webhooks, one-click
 // unsubscribe) check their own signatures.
-const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'print-job', 'sign', 'my-routes', 'r', 'q'] });
+const { shield } = createShield({ portalSegments: ['staff', 'sso', 'my-request', 'unsubscribe', 'account', 'auth', 'sign-in', 'sign-up', 'reset-password', 'pay', 'my-partner', 'my-statement', 'print-job', 'sign', 'my-routes', 'r', 'q', 'call'] });
 // a route's photos and map (0086), for its distributor, staff and the advertiser
 const ROUTE_FILE = /^\/(my-routes\/[^/]+\/file|my-request\/[^/]+\/delivery|api\/route-file)\//;
 // the PDF of a document to sign (0111, 0147), for its signer and for staff

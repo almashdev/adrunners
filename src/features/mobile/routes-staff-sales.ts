@@ -39,9 +39,9 @@ export function readChatBody(b: unknown): Record<string, unknown> | null {
 }
 
 /** The call body: a lead or a slot request and its uuid. */
-export function readCallBody(b: unknown): { kind: 'lead' | 'booking'; id: string } | null {
+export function readCallBody(b: unknown): { kind: 'lead' | 'booking' | 'call'; id: string } | null {
   const o = obj(b);
-  return o && (o.kind === 'lead' || o.kind === 'booking') && typeof o.id === 'string' && UUID.test(o.id) ? { kind: o.kind, id: o.id } : null;
+  return o && (o.kind === 'lead' || o.kind === 'booking' || o.kind === 'call') && typeof o.id === 'string' && UUID.test(o.id) ? { kind: o.kind, id: o.id } : null;
 }
 
 /** A flat body of plain values as the form fields the kit's parsers read (`parseQuiz`, `parseAdminChange`): at most 40 keys. */

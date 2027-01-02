@@ -5,6 +5,7 @@
   "/staff/alerts": "StaffAlerts",
   "/staff/chat": "StaffChat",
   "/staff/guide": "StaffGuide",
+  "/staff/inbox": "none: the app answers in Live chat, Texts and calls and Leads; the inbox that joins them is on the website first",
   "/staff/incidents": "StaffIncidents",
   "/staff/leads": "StaffLeads",
   "/staff/logs": "StaffLogs",

@@ -3,6 +3,8 @@ import { e164 } from '@almash/kit/comms'
 import { Act } from '@/features/staff/Act'
 import { sinput } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
+import { BookedCalls } from '@/features/calls/BookedCalls'
+import type { StaffCalls } from '@/features/calls/model'
 import type { Person } from '@/features/staff/Phone'
 import { Badge, Empty, Panel, Records, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
@@ -13,11 +15,11 @@ interface Detail { id: string; phone: string; opted_out: boolean; person: Person
 
 // Texts and calls: one thread per phone number, on the shared line. Texts leave through the hub and are signed with
 // the sender's first name. Until the hub gives this app the shared number, the page says so and sending stays off.
-export default async function PhonePage({ searchParams }: { searchParams: Promise<{ thread?: string; to?: string }> }) {
+export default async function PhonePage({ searchParams }: { searchParams: Promise<{ thread?: string; to?: string; call?: string }> }) {
   const q = await searchParams
   const staff = await requireStaff('/staff/phone')
   const canSend = staff.role !== 'finance'
-  const [threads, calls] = await Promise.all([door<Thread[]>(staff, 'staff_read', 'threads'), door<{ line: string }>(staff, 'staff_read', 'calls')])
+  const [threads, calls, booked] = await Promise.all([door<Thread[]>(staff, 'staff_read', 'threads'), door<{ line: string }>(staff, 'staff_read', 'calls'), canSend ? door<StaffCalls>(staff, 'staff_read', 'call_bookings') : null])
   const to = q.to ? e164(q.to) : null
   const known = to ? threads.find((t) => t.phone === to) : undefined
   const openId = /^[0-9a-f-]{36}$/.test(q.thread ?? '') ? q.thread! : known?.id
@@ -27,6 +29,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
     <>
       <Live topics={['texts', 'calls']} />
       <Title sub={lineOn ? `Shared line ${calls.line}. Greet callers with your own name.` : 'The shared phone line is not connected yet. Calls and texts appear here once the Almash hub provides the number.'}>Texts and calls</Title>
+      {booked && <BookedCalls data={booked} open={q.call} />}
       <div className="grid items-start gap-5 [&>*]:min-w-0 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Panel title="Threads">
           {threads.length === 0 ? <p className="text-sm text-mid">No calls or texts yet.</p> : (

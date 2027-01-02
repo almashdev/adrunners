@@ -31,3 +31,8 @@ export const longDate = (v: string | null | undefined): string => { const x = da
 export const monthDay = (v: string | null | undefined, short = false): string => { const x = dayIn(v); return x ? `${short ? MONTHS[x.m - 1]!.slice(0, 3) : MONTHS[x.m - 1]} ${x.d}` : ''; };
 /** "December 15 at 3:05 p.m." */
 export const dayTime = (v: string): string => { const d = monthDay(v); return d ? `${d} at ${clockTo(v)}` : ''; };
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** "Monday, January 4" from a date or a moment, in Toronto. */
+export const weekDay = (v: string): string => { const x = dayIn(v); return x ? `${DAYS[new Date(Date.UTC(x.y, x.m - 1, x.d)).getUTCDay()]}, ${MONTHS[x.m - 1]} ${x.d}` : ''; };
+/** "Monday, January 4 at 10:15 a.m." */
+export const callTime = (v: string): string => `${weekDay(v)} at ${clockTo(v)}`;
