@@ -102,7 +102,7 @@ function bylawBlock(place: Place | null): { sections: VizSection[]; sources: Sou
   if (!place) return { sections: [], sources: [] };
   const r = bylawRow(place); if (!r) return { sections: [], sources: [] };
   if (typeof r.row.url !== 'string') return { sections: [], sources: [] };
-  return { sections: [{ id: 'bylaws', heading: 'Local rules for flyers and door hangers', icon: 'shield', paras: [`The rules of ${r.fallback ? 'the wider area of ' : ''}${place.name} on flyers, door hangers, signs and no-junk-mail notices are set by the city. Read them on the city's own pages before you print.`], links: [{ href: r.row.url, label: 'Official by-law page' }] }], sources: [r.source] };
+  return { sections: [{ id: 'bylaws', heading: 'Local rules for flyers and door hangers', icon: 'shield', paras: [`${r.fallback ? `${place.name} is part of a larger city. ` : ''}Check the city's own by-law page for any rule on flyers, door hangers or signs before you print.`], links: [{ href: r.row.url, label: 'Official by-law page' }] }], sources: [r.source] };
 }
 // ---- mailbox mix: derived from the census share of home types, shown as an estimate
 function mailboxBlock(place: Place | null): { sections: VizSection[]; sources: Source[] } {

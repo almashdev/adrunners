@@ -7,7 +7,7 @@ import { KINDS_LEAD, KINDS_TITLE, KINDS_WORDS, requestKinds } from '@/features/r
 import { requestHref } from '@/features/request/quick'
 import { centsText as cents, PRICING as P, pctText as pct } from '@/features/site/pages-copy'
 import { meta } from '@/lib/page-meta'
-import { calcDistPrice, calcPrintPrice, rateCard } from '@/lib/pricing'
+import { calcDistPrice, calcPrintPrice, perThousand, rateCard } from '@/lib/pricing'
 import { setting } from '@/lib/site-types'
 import { siteData } from '@/server/site'
 
@@ -22,7 +22,7 @@ export default async function PricingPage() {
   const c = rateCard(site)
   const sample = [1000, 2500, 5000, 10000].filter((q) => q >= c.qty_min && q <= c.qty_max)
   const size = Object.keys(c.print_base)[1] ?? Object.keys(c.print_base)[0] ?? ''
-  const once = Object.keys(c.freq_mult)[0] ?? ''
+  const price = perThousand(site)
   const extras: Array<[string, string]> = [
     ...Object.entries(c.sides_mult).filter(([, m]) => m !== 1).map(([k, m]): [string, string] => [k, pct(m)]),
     ...Object.entries(c.color_mult).filter(([, m]) => m !== 1).map(([k, m]): [string, string] => [k, pct(m)]),
@@ -59,7 +59,7 @@ export default async function PricingPage() {
       <div className="mt-10 grid items-start gap-5 md:grid-cols-2">
         <div className={cardWhite}>
           <h2 className={h2}>{P.distTitle}</h2>
-          <div className="mt-3"><DataTable caption={P.distTitle} head={['Area', 'Per door', 'Per 1,000 doors']} rows={site.areas.map((a) => [<Link key={a.slug} className="underline underline-offset-4" href={`/areas/${a.slug}`}>{a.name}</Link>, cents(c.dist_base * a.dist_mult), `$${calcDistPrice(c, 1000, [a.name], once)}`])} /></div>
+          <div className="mt-3"><DataTable caption={P.distTitle} head={['Area', 'Per door', 'Per 1,000 doors']} rows={site.areas.map((a) => [<Link key={a.slug} className="underline underline-offset-4" href={`/areas/${a.slug}`}>{a.name}</Link>, cents(c.dist_base * a.dist_mult), price(a.name)])} /></div>
         </div>
         <div className={cardWhite}>
           <h2 className={h2}>{P.qtyTitle}</h2>

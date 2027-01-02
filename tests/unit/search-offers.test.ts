@@ -7,6 +7,7 @@ import { boardForPath } from '@/lib/seo-grid/board';
 import { ADRUNNERS } from '@/lib/seo-grid/defs';
 import { resolve } from '@/lib/seo-grid/engine';
 import { HUBS } from '@/lib/seo-grid/hubs';
+import { perThousand } from '@/lib/pricing';
 
 vi.mock('server-only', () => ({}));
 const src = (f: string) => readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8');
@@ -52,6 +53,14 @@ describe('links and facts between the families', () => {
     const card = (s: Record<string, unknown>) => boardForPath('/schedule/flyers/monthly', data(s))!.sections.find((x) => x.id === 'prices-bundles');
     expect(card({ bundle_tiers: [[3, 1000], [2, 500]] })?.table?.rows).toEqual([['2 or more', '5 percent'], ['3 or more', '10 percent']]);
     expect(card({})).toBeUndefined();
+  });
+  it('says delivery per 1,000 doors to the cent, as the place pages do', () => {
+    const price = perThousand({ settings: { dist_base_cents_per_door: 8 }, rates: [{ kind: 'freq_mult', key: 'One-Time', value: 1 }], areas: [{ name: 'Brampton', dist_mult: 0.97 }, { name: 'Oakville', dist_mult: 1.05 }] } as never);
+    expect([price('Brampton'), price('Oakville')]).toEqual(['$77.60', '$84.00']);
+  });
+  it('states no rule of its own on the by-law card', () => {
+    const card = boardForPath('/advertise/flyers/in/canada-ontario-etobicoke')!.sections.find((x) => x.id === 'bylaws')!;
+    expect(card.paras).toEqual(["Etobicoke is part of a larger city. Check the city's own by-law page for any rule on flyers, door hangers or signs before you print."]);
   });
   it('gives each hub a description that is whole, between 70 and 160', () => {
     for (const [root, h] of Object.entries(HUBS)) { expect(h.intro.length, root).toBeGreaterThanOrEqual(70); expect(h.intro.length, root).toBeLessThanOrEqual(160); }

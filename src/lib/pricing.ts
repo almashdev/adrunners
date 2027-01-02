@@ -76,8 +76,9 @@ export function printNudge(c: RateCard, cfg: EstimateConfig): Nudge | null {
   return { text: `Add ${num(u.addUnits)} more and the ${u.step} applies, ${more}. Each costs about ${cents(price(u.toUnits) / u.toUnits)} instead of ${cents(now / q)}.`, button: `Add ${num(u.addUnits)}`, addQty: u.addUnits };
 }
 
-/** Delivery alone, one time, per 1,000 doors in an area: the figure the area lists show, from the live rate card. */
+/** Delivery alone, one time, per 1,000 doors in an area: the figure the area lists and the price tables show, from the live rate card. */
 export const perThousand = (site: Parameters<typeof rateCard>[0]) => {
   const c = rateCard(site), once = Object.keys(c.freq_mult)[0] ?? '';
-  return (area: string): string => `$${calcDistPrice(c, 1000, [area], once)}`;
+  // to the cent, as the place pages say it (app.seo_page price_per_1000): calcDistPrice rounds a whole order to dollars
+  return (area: string): string => `$${(1000 * c.dist_base * (c.area_mult[area] ?? 1) * (c.freq_mult[once] ?? 1)).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };

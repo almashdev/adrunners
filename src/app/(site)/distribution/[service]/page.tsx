@@ -33,7 +33,7 @@ export default async function ServiceHubPage({ params }: Props) {
         {site.areas.map((a) => (
           <li key={a.slug} className={`lift relative flex items-center gap-4 ${cardWhite}`}>{a.runs[0] && <DateTile iso={a.runs[0].run_date} />}<div className="min-w-0">
             <Link href={`/distribution/${t.slug}/${a.slug}`} className="font-display text-lg font-bold text-black underline-offset-4 after:absolute after:inset-0 hover:underline">{t.name} in {a.name}</Link>
-            <p className="mt-1 text-sm text-mid">{price(a.name)} per 1,000 doors delivered. {a.runs[0] ? `${a.runs[0].open_slots} slots open on the next run` : 'Ask for the next run date'}</p></div>
+            <p className="mt-1 text-sm text-mid">Delivery alone {price(a.name)} per 1,000 doors. {a.runs[0] ? `${a.runs[0].open_slots} slots open on the next run` : 'Ask for the next run date'}</p></div>
           </li>
         ))}
       </ul>

@@ -79,7 +79,7 @@ registerPage('/distribution/:service', async ({ params }) => {
   const price = perThousand(site);
   return page(`/distribution/${t.slug}`, [['Home', '/'], ['Distribution', '/distribution'], [t.name]], [
     hero(DIST, `${t.name} in the GTA`, `Choose an area to see when your ${t.noun} can go out and how many slots are open.`),
-    ...cards(site.areas.map((a): CardItem => ({ title: `${t.name} in ${a.name}`, href: `/distribution/${t.slug}/${a.slug}`, body: `${price(a.name)} per 1,000 doors delivered. ${a.runs[0] ? `${a.runs[0].open_slots} slots open on the next run` : 'Ask for the next run date'}` })))]);
+    ...cards(site.areas.map((a): CardItem => ({ title: `${t.name} in ${a.name}`, href: `/distribution/${t.slug}/${a.slug}`, body: `Delivery alone ${price(a.name)} per 1,000 doors. ${a.runs[0] ? `${a.runs[0].open_slots} slots open on the next run` : 'Ask for the next run date'}` })))]);
 });
 
 const slugOf = (p: SeoPage) => p.area.page_slug ?? p.area.slug;
