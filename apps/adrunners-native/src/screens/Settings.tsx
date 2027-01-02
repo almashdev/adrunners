@@ -4,7 +4,7 @@ import { go } from '../nav';
 import { api, biometricOn, BUILD, setBiometric, setToken, signOut as endMember } from '../session';
 import { dropFiles } from '../uploads';
 import { alertsOn, turnOffAlerts, turnOnAlerts } from '../push';
-import { Button, Card, Columns, Group, Header, Note, Row, Screen, Small, success, SwitchRow } from '../ui';
+import { InSight, Button, Card, Columns, Group, Header, Note, Row, Screen, Small, success, SwitchRow } from '../ui';
 import { Details } from './Details';
 
 // Settings: phone alerts, the email, alert and text choices, details to fix and rewards, unlock, the staff portal for team
@@ -29,7 +29,7 @@ export function Settings({ signedOut }: { signedOut: () => void }) {
   return (
     <Screen>
       <Header title="Settings" />
-      {msg ? <Note kind={msg.kind}>{msg.text}</Note> : null}
+      {msg ? <InSight key={msg.text}><Note kind={msg.kind}>{msg.text}</Note></InSight> : null}
       {msg?.settings ? <Button kind="quiet" icon="settings" title="Open the phone settings" onPress={() => Linking.openSettings()} /> : null}
       <Columns>
         <Card>

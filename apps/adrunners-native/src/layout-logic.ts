@@ -51,3 +51,6 @@ export function foldHalf(half: boolean, win: { width: number; height: number }, 
   if (!half || Math.max(win.width, win.height) < Math.max(screen.width, screen.height) - 1) return null;
   return win.width > win.height ? 'right' : 'bottom';
 }
+
+/** Where a page scrolls to so an answer at `y`, `h` tall, is in sight; null when it already is. */
+export const sightAt = (y: number, h: number, top: number, seen: number): number | null => (y >= top && y + h <= top + seen ? null : Math.max(0, y - 12));

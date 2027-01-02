@@ -1,4 +1,4 @@
-AdRunners prints door hangers and flyers and delivers them by hand to homes in areas the customer chooses. The app is a fully native app with no website pages shown inside it. The service is a physical, real-world delivery, so in-app purchase does not apply (guideline 3.1.5a): a card is typed into our payment provider's own native sheet.
+AdRunners prints door hangers and flyers and delivers them by hand to homes in areas the customer chooses. The app is a fully native app with no website pages shown inside it. The service is a physical, real-world delivery, so in-app purchase does not apply (guideline 3.1.3(e)): a card is typed into our payment provider's own native sheet.
 
 WITHOUT AN ACCOUNT: Home, Advertise, Pricing with the price calculator, Request (choose an area, a run date and an industry; sending is free) and Menu (areas, guide, questions, contact).
 
@@ -12,6 +12,10 @@ WITH THE DEMO ACCOUNT (its email and sign-in are in the sign-in fields of this s
 A new account can also be made in the app: Menu, Create an account. A confirmation email opens the app.
 
 OTHER PORTALS: referral partners, distributors and investors open a private page with a link we email them. Staff sign in at our company sign-in page with two steps; it is for our own team and holds no customer features.
+
+DISTRIBUTORS (the camera and location questions): the people who walk a delivery route open the app with a private link, not an account. The place is read only while they work on a route in the app, only if they allow it, and never in the background; with the route photo it proves the delivery. To try it, use the distributor test link given in the notes of this submission: open a route, press Start, take a photo. Make that link from the staff portal with a made-up distributor and route; do not put it in the repository.
+
+MICROPHONE: signed in, long text boxes have a Speak button. The phone asks for the microphone only then. The recording is turned into words on our speech service (Cloudflare) and is not kept.
 
 Tablets: the app has its own two-column layout with a side bar, in both directions.
 Export compliance: only standard HTTPS is used (ITSAppUsesNonExemptEncryption is false). No tracking and no advertising identifier.

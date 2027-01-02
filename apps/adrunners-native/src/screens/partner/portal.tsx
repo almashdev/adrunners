@@ -10,9 +10,9 @@ import { heldKinds } from './session';
 const NO_ROUTE = { path: '', params: {} };
 export const partnerPortals = (): AppPortal[] => [
   { id: 'investor', label: 'Investor', role: 'investor', icon: 'trending-up', tabs: [
-    { id: 'home', label: 'Dashboard', icon: 'layout-grid', render: () => <InvestorHome {...NO_ROUTE} /> },
-    { id: 'documents', label: 'Documents', icon: 'folder', render: () => <InvestorDocuments {...NO_ROUTE} /> },
-    { id: 'updates', label: 'Updates', icon: 'bell', render: () => <InvestorUpdates {...NO_ROUTE} /> },
+    { path: '/investor', id: 'home', label: 'Dashboard', icon: 'layout-grid', render: () => <InvestorHome {...NO_ROUTE} /> },
+    { path: '/investor/documents', id: 'documents', label: 'Documents', icon: 'folder', render: () => <InvestorDocuments {...NO_ROUTE} /> },
+    { path: '/investor/updates', id: 'updates', label: 'Updates', icon: 'bell', render: () => <InvestorUpdates {...NO_ROUTE} /> },
     { id: 'account', label: 'Account', icon: 'circle-user', render: () => <InvestorAccount /> }
   ] },
   { id: 'referral', label: 'Referral partner', role: 'referral', icon: 'handshake', tabs: [
@@ -20,7 +20,7 @@ export const partnerPortals = (): AppPortal[] => [
     { id: 'account', label: 'Account', icon: 'circle-user', render: () => <PartnerAccount kind="referral" /> }
   ] },
   { id: 'distributor', label: 'Distributor', role: 'distributor', icon: 'footprints', tabs: [
-    { id: 'routes', label: 'Routes', icon: 'route', render: () => <DistributorRoutesHome /> },
+    { path: '/my-routes', id: 'routes', label: 'Routes', icon: 'route', render: () => <DistributorRoutesHome /> },
     { id: 'statement', label: 'Statement', icon: 'receipt', render: () => <DistributorHome part="statement" /> },
     { id: 'documents', label: 'Documents', icon: 'folder', render: () => <DistributorHome part="documents" /> },
     { id: 'bank', label: 'Bank account', icon: 'landmark', render: () => <DistributorHome part="bank" /> },

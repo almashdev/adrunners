@@ -2,7 +2,7 @@
 // (src/server/mobile/pages/site.ts) both import this file, so the two never drift. An icon is a key of the site's icon
 // set (icons.tsx), never a picture character.
 export const HERO_STATS = [
-  { display: '50K+', label: 'Doors hit per campaign' },
+  { display: 'Proof', label: 'You approve it before we print' },
   { display: '1:1', label: 'Exclusivity per industry' },
   { display: 'GTA', label: 'Coverage across the region' },
   { display: '2-in-1', label: 'Print + distribute in one' },
@@ -12,7 +12,7 @@ export const HERO_TITLE = { before: 'Door Hanger and Flyer Campaigns That ', acc
 export const HERO_LEAD = 'High-quality printing and reliable neighbourhood distribution, done for you. We put your business in front of real households in the areas you want to grow, and no competitor of yours rides along.'
 export const HERO_CTA_PRIMARY = 'Request a Slot'
 export const HERO_CTA_SECOND = 'See How It Works'
-export const STREET_TAG = '50K+ doors per campaign'
+export const STREET_TAG = 'One business per industry on each run'
 /** The quick start box in the hero. */
 export const QUICK = { title: 'See your next run and price', area: 'Your area', industry: 'Your industry', any: 'Choose one', cta: 'Request this slot',
   qty: 2500, note: 'Free to ask. Nothing is booked or charged until you approve a quote.' }

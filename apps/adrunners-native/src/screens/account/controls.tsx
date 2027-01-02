@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { api } from '../../session';
 import { accountApi, type AccountApi } from './api';
 import { pageRef } from '../pages/ref';
-import { Button, Card, Chip, H2, Note, Screen, Skeleton, SwitchRow, useTheme } from '../../ui';
+import { InSight, Button, Card, Chip, H2, Note, Screen, Skeleton, SwitchRow, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import { useBack } from '../../Offline';
 
@@ -34,7 +34,7 @@ export function useLoad<T>(fn: () => Promise<{ ok: true; data: T } | { ok: false
 
 export const Loading = () => <><Skeleton lines={2} height={26} /><Skeleton cards={3} /></>;
 export type Said = { kind: 'ok' | 'bad'; text: string } | null;
-export const Says = ({ said }: { said: Said }) => (said ? <Note kind={said.kind}>{said.text}</Note> : null);
+export const Says = ({ said }: { said: Said }) => (said ? <InSight key={said.text}><Note kind={said.kind}>{said.text}</Note></InSight> : null);
 
 /** One picked out of several: areas, dates, sizes, slot types. */
 export { Choice as Chips } from '../../pick';

@@ -13,10 +13,11 @@ import { Icon, InFront, Pressy, Row, Sheet, useTheme, type IconName } from './ui
 import { brandInk, HIT, space, tint, type } from './theme';
 import { Offline } from './Offline';
 import { navigationRef } from './nav';
+import { onTab, takeTab } from './tabs';
 
 /** The height of the tab bar on a phone, above the safe area. */
 export const TAB_BAR = 64;
-export type AppTab = Omit<PortalTab, 'icon'> & { icon?: IconName };
+export type AppTab = Omit<PortalTab, 'icon'> & { icon?: IconName; /** the site page the tab shows: a link to it switches here */ path?: string };
 export type AppPortal = Omit<Portal, 'tabs'> & { tabs: AppTab[]; icon?: IconName };
 
 /** The brand's own logo, the same shapes as the website's header. `size` is its height. */
@@ -47,6 +48,14 @@ export function Shell({ portals, roles, first, onPortal }: { portals: AppPortal[
   // a portal the person just signed in to opens by itself
   const before = useRef(roles);
   useEffect(() => { const g = gained(before.current, roles, portals); before.current = roles; if (g) { setPid(g); onPortal?.(g); } }, [roles]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a link or an alert that names a tab (src/tabs.ts): that tab, in the portal in front when it has it
+  const jump = useRef(() => {});
+  jump.current = () => {
+    const to = takeTab();
+    const p = to ? [portal, ...shown].find((x) => x?.tabs.some((t) => t.path === to)) : undefined;
+    if (p) { pick(p.id); setTids((t) => ({ ...t, [p.id]: p.tabs.find((x) => x.path === to)!.id })); }
+  };
+  useEffect(() => { jump.current(); return onTab(() => jump.current()); }, []);
   const key = portal && tab ? `${portal.id}/${tab.id}` : '';
   useEffect(() => { if (key) setSeen((s) => (s.includes(key) ? s : [...s, key])); }, [key]);
   // Android's back: from another tab to the first one, then out of the app. A page over the tabs closes first

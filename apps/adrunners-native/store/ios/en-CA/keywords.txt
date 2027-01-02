@@ -1,1 +1,1 @@
-leaflet,print,marketing,advertising,small business,delivery,campaign,neighbourhood,contractor,gta
+leaflet,print,marketing,advertising,small business,delivery,toronto,mississauga,gta,contractor

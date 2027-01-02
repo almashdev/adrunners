@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { foldHalf, liftFor, listWidth, pageSize, placeCards, samePlace, wholeOnes } from './layout-logic.ts';
+import { foldHalf, liftFor, listWidth, pageSize, placeCards, samePlace, sightAt, wholeOnes } from './layout-logic.ts';
 
 test('the page size follows the room a screen really has', () => {
   assert.deepEqual(pageSize(466, 382), { cls: 'compact', columns: 1, max: undefined }); // iPhone Duo closed
@@ -48,4 +48,11 @@ test('the field somebody types in stands clear of the keyboard', () => {
   assert.equal(liftFor({ y: 428, height: 104 }, free), 140); // the box of Dec 26, wholly under the keyboard
   assert.equal(liftFor({ y: 356, height: 48 }, free), 12); // its edge on the keyboard
   assert.equal(liftFor({ y: 300, height: 600 }, free), 182); // taller than the free part: its label and first lines
+});
+
+test('an answer out of sight is scrolled to, one in sight stays put', () => {
+  assert.equal(sightAt(40, 60, 900, 700), 28);
+  assert.equal(sightAt(1700, 60, 900, 700), 1688);
+  assert.equal(sightAt(1000, 60, 900, 700), null);
+  assert.equal(sightAt(0, 60, 0, 700), null);
 });

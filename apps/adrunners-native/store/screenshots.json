@@ -21,15 +21,19 @@
       2034
     ],
     "iphone-duo-inner": [
-      2007,
-      2853
+      2853,
+      2007
     ]
   },
-  "how": "Drawn from this app's own screens running in a browser, with sample data and made-up business names. Files are 01.png, 02.png and so on in store/screenshots/<device>/, in the order below. Compare them with the first test build on a real phone; take a screen again on the device if it looks different there.",
+  "frame": {
+    "background": "#1872AD",
+    "text": "#FFFFFF"
+  },
+  "how": "Screens are captured from this app running in a browser, with sample data and made-up business names (status bar drawn), then framed by node node_modules/@almash/kit/bin/native-store-frame.mjs <captures>, run from the repo root. Compare them with the first test build on a real phone; take a screen again on the device if it looks different there.",
   "shots": [
     {
       "screen": "Home",
-      "caption": "Door hangers and flyers, delivered by hand"
+      "caption": "Door hangers and flyers, hand delivered"
     },
     {
       "screen": "Request",
