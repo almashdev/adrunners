@@ -22,7 +22,8 @@ const NO_NET = 'No signal. Try again when you have a bar or two.';
 type Step = Record<string, string | boolean>;
 type Act = (what: string, make?: () => Step | Promise<Step>) => Promise<void>;
 
-export function RoutesBody({ token, fromLink }: { token: string; fromLink?: string }) {
+/** on: the route a phone alert is about (?on=), open when the page opens. */
+export function RoutesBody({ token, fromLink, on }: { token: string; fromLink?: string; on?: string | null }) {
   const fn = useCallback(() => partnerApi.routes(token), [token]);
   const { data, err, reload } = useLoad(fn);
   const [page, setPage] = useState<RoutesPage | null>(null);
@@ -63,7 +64,7 @@ export function RoutesBody({ token, fromLink }: { token: string; fromLink?: stri
   if (err?.code === 'not_found') return <Expired kind="distributor" />;
   const d = page, waits = items.filter((w) => !w.error).length;
   const live = d?.routes.find((r) => r.status === 'started' || r.status === 'sent_back')?.id ?? (d?.routes.length === 1 ? d.routes[0]!.id : null);
-  const open = openId === undefined ? live : openId;
+  const open = openId === undefined ? d?.routes.find((r) => r.id === on)?.id ?? live : openId;
   const rows: PageRow[] = !d ? [] : [
     { key: 'h', wide: true, node: <View style={{ gap: space.s }}><P quiet>{d.words.tag}</P><H1>{d.name}</H1></View> },
     ...(d.tiles?.length ? [{ key: 'money', node: <Card>{d.tiles.map((t) => <View key={t.label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m }}><P quiet>{t.label}</P><P>{t.value}</P></View>)}</Card> }] : []),
@@ -227,11 +228,12 @@ function Work({ r, d, token, act, busy, waits, added, onDrop }: { r: MyRoute; d:
   );
 }
 
+const onOf = (path?: string) => new URLSearchParams(path?.split('?')[1] ?? '').get('on');
 /** /my-routes/[token] */
-export function DistributorRoutes({ params }: RouteProps) { return <RoutesBody token={params.token ?? ''} fromLink={params.token ?? ''} />; }
+export function DistributorRoutes({ path, params }: RouteProps) { return <RoutesBody token={params.token ?? ''} fromLink={params.token ?? ''} on={onOf(path)} />; }
 /** /my-routes, and the portal's first tab: the routes of the link kept on this phone. */
-export function DistributorRoutesHome() {
+export function DistributorRoutesHome({ path }: Partial<RouteProps>) {
   const t = useToken('distributor');
   if (t === undefined) return <Screen><P quiet>One moment.</P></Screen>;
-  return t ? <RoutesBody token={t} /> : <Screen><Empty title="No routes page yet" body="Open the link in your email to add your routes." /></Screen>;
+  return t ? <RoutesBody token={t} on={onOf(path)} /> : <Screen><Empty title="No routes page yet" body="Open the link in your email to add your routes." /></Screen>;
 }

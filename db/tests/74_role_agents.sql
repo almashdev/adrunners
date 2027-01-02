@@ -142,7 +142,7 @@ select test.eq('and sent', (select pg_temp.call('sales', id, 'chat_reply', jsonb
 select test.eq('the visitor reads it from the team', (select x ->> 'staff' from jsonb_array_elements(app.chat_messages_json(pg_temp.i('b003'), 0, false)) x where x ->> 'body' like 'We send the proof%'), 'The team');
 select test.eq('the chat waits no more', pg_temp.waits('chat:' || pg_temp.i('b003')), null);
 select test.eq('Sales hands back what a person decides', (select pg_temp.op('sales', 'finish', jsonb_build_object('id', id, 'result', 'hand_back', 'summary', 'Answered. They ask for their proof.')) ->> 'status' from o_id), 'handed_back');
-select test.eq('the To do says what the agent found and opens the chat', (select role || ' ' || kind || ' ' || url || ' ' || detail from app.todo where source = 'agent_handback:sales:chat:' || pg_temp.i('b003')), 'sales agent_handback /staff/chat Answered. They ask for their proof.');
+select test.eq('the To do says what the agent found and opens the chat', (select role || ' ' || kind || ' ' || url || ' ' || detail from app.todo where source = 'agent_handback:sales:chat:' || pg_temp.i('b003')), 'sales agent_handback /staff/chat?c=' || pg_temp.i('b003') || ' Answered. They ask for their proof.');
 select test.eq('no agent takes that To do', (select count(*) from app.agent_role r, lateral app._agent_work(r.role) w where w.kind = 'agent_handback'), 0::bigint);
 select app.chat_staff_do(test.id('staff:ag_sal'), 'reply', jsonb_build_object('id', pg_temp.i('b003'), 'body', 'Sam here, I make it now.'));
 select test.eq('a person can take over a chat an agent answered', (select sender || ':' || staff_id from app.chat_message where conversation_id = pg_temp.i('b003') order by id desc limit 1), 'staff:' || test.id('staff:ag_sal'));
@@ -209,7 +209,7 @@ select test.eq('a To do about ' || m.kind || ' (' || m.source || ') is closed by
 select test.eq('and stays open', (select count(*)::int from app.todo t join money_todo m on m.id = t.id where t.done_at is null), 8);
 delete from app.todo where id in (select id from money_todo);
 select pg_temp.op('admin', 'finish', jsonb_build_object('id', id, 'result', 'hand_back', 'summary', 'One review can be shown.')) from a_id;
-select test.ok('an Admin gets the To do', exists (select 1 from app.todo where source = 'agent_handback:admin:review:' || pg_temp.i('a00d') and role = 'admin' and url = '/staff/agents' and done_at is null));
+select test.ok('an Admin gets the To do', exists (select 1 from app.todo where source = 'agent_handback:admin:review:' || pg_temp.i('a00d') and role = 'admin' and url = '/staff/agents?on=' || (select id from a_id) and done_at is null));
 
 -- ---------------------------------------------------------------- stricter rules (0086)
 create function pg_temp.item(p_role text, p_source text, p_ref text, p_title text default 'Check', p_detail text default null, p_by uuid default null) returns text language plpgsql as $$
