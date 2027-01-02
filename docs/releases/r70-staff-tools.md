@@ -1,6 +1,6 @@
 # January 2, 2027: who to call first, in their own words
 
-Built 2027-01-02 (migrations 0193 and 0194, almash REQ-046 and REQ-141).
+Built 2027-01-02 (migrations 0194 and 0195, almash REQ-046 and REQ-141).
 
 Investor update: The one list of everybody who waits now shows what each person wrote and who to call first.
 
@@ -8,4 +8,4 @@ Investor update: The one list of everybody who waits now shows what each person 
 - A hot lead stays on the Leads page however many new ones come in.
 - A To do for a waiting chat shows the last three messages.
 - Sales read their own tips under Tips.
-- Change record: `docs/changes/2027-01-02-0193_staff_tools.md`.
+- Change record: `docs/changes/2027-01-02-0194_staff_tools.md`.

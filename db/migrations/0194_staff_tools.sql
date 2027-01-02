@@ -1,4 +1,4 @@
--- 0193 The database part of the staff tools (almash REQ-046, REQ-141). See docs/changes/2027-01-02-0193_staff_tools.md.
+-- 0194 The database part of the staff tools (almash REQ-046, REQ-141). See docs/changes/2027-01-02-0194_staff_tools.md.
 -- The hub reads what a person wrote and how hot the lead is; an old hot lead is never cut off the list; the To do of a waiting
 -- chat says their last three messages; a salesperson reads their own tips. Test: db/tests/99_zz_staff_tools.sql.
 create or replace function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $patch$
@@ -72,4 +72,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
       return app.my_tips(p_staff);
     when 'staff_read:tips', 'staff_do:tip_manual'$n$);
 
-update app.schema_marker set version = 193, applied_at = now();
+update app.schema_marker set version = 194, applied_at = now();

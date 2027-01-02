@@ -11,7 +11,7 @@ select app.reply_watch();
 select test.eq('a newer, long message joins them, cut short', (select left(detail, 50) || length(detail) || right(detail, 3) from app.todo where source = 'reply_unanswered:chat:00000000-0000-4000-8000-0000000141c1' and done_at is null), 'They wrote: Hello / Is it open today? / long long 160...');
 select test.eq('nothing is written again without a change', app.reply_todo_words(), 0);
 select test.eq('visitors cannot call it', has_function_privilege('anon', 'app.reply_todo_words()', 'execute'), false);
--- 0193: "hello?" after a question does not hide the question
+-- 0194: "hello?" after a question does not hide the question
 insert into app.chat_conversation (id) values ('00000000-0000-4000-8000-0000000141c2');
 insert into app.chat_message (conversation_id, sender, body) select '00000000-0000-4000-8000-0000000141c2', 'visitor', b from unnest(array['First', 'Do you print menus?', 'For June', 'hello?']) with ordinality x(b, o) order by o;
 update app.reply_event set received_at = now() - interval '3 hours' where ref = '00000000-0000-4000-8000-0000000141c2';
