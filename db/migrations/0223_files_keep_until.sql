@@ -18,7 +18,7 @@ end $$;
 insert into app.setting (key, value, label, section) values
   ('keep_artwork_months', '0', 'Months to keep artwork after the run, or after a request is cancelled (0 keeps it for ever, 6 is the least)', 'files'),
   ('keep_route_photo_months', '0', 'Months to keep the photos of a route after it ends (0 keeps them for ever, 6 is the least)', 'files'),
-  ('keep_document_months', '0', 'Months to keep a distributor''s document after a newer one took its place (0 keeps it for ever, 6 is the least)', 'files') on conflict (key) do nothing;
+  ('keep_document_months', '0', 'Months to keep a distributor''s insurance page or permit after a newer one took its place (0 keeps it for ever, 6 is the least). Signed forms stay', 'files') on conflict (key) do nothing;
 
 insert into app.todo_rule (src, role, admin_only) values ('files_past', 'admin', 'Deleting files cannot be taken back: the owner asks for an Admin''s yes') on conflict (src) do update set admin_only = excluded.admin_only;
 
@@ -37,7 +37,7 @@ create function app.files_past(p_today date) returns table (kind text, id uuid, 
     select 'artwork' as kind, a.id, b.id as subject_id, 'Artwork of ' || b.number as name, '/staff/bookings/' || b.id as url, a.storage_key, a.sha256, a.bytes,
         (greatest(a.created_at::date, case b.status when 'delivered' then r.run_date else b.updated_at::date end) + make_interval(months => greatest(k.art, 6)))::date as until
       from keep k, app.artwork_file a join app.slot_booking b on b.id = a.booking_id left join app.run r on r.id = b.run_id
-      where k.art > 0 and b.status in ('delivered', 'cancelled') and not exists (select 1 from app.incident i where i.booking_id = b.id and i.status = 'open')
+      where k.art > 0 and b.status in ('delivered', 'cancelled') and not exists (select 1 from app.incident i where i.status = 'open' and (i.booking_id = b.id or i.booking_id is null and i.run_id = b.run_id))
         and not exists (select 1 from app.payment_dispute q where app.dispute_booking(q) = b.id and q.status not in ('won', 'lost', 'warning_closed'))
     union all
     select 'photo', h.id, t.id, 'Photo of the route ' || t.name, '/staff/routes/' || t.id, h.storage_key, h.sha256, h.bytes, (coalesce(t.finished_at, t.updated_at)::date + make_interval(months => greatest(k.photo, 6)))::date
@@ -48,7 +48,7 @@ create function app.files_past(p_today date) returns table (kind text, id uuid, 
     select 'document', d.id, w.id, n.name || ' of ' || w.name, '/staff/distributors/' || w.id, d.storage_key, d.sha256, d.bytes, (newer.at::date + make_interval(months => greatest(k.doc, 6)))::date
       from keep k, app.distributor_doc d join app.distributor w on w.id = d.distributor_id join app.distributor_doc_kind n on n.id = d.kind_id
       cross join lateral (select min(x.created_at) as at from app.distributor_doc x where x.distributor_id = d.distributor_id and x.kind_id = d.kind_id and x.created_at > d.created_at) newer
-      where k.doc > 0 and d.status = 'replaced')
+      where k.doc > 0 and d.status = 'replaced' and n.needs_end)   -- a kind with no end date is a signed form: it stays
   select * from f where f.until < p_today
 $$;
 
