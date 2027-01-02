@@ -26,11 +26,11 @@ export async function shrink(file: File, max: number, keepPng: boolean): Promise
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('picture'))), png ? 'image/png' : 'image/jpeg', 0.88))
 }
 
-export async function sendPicture(who: OwnerRef, which: 'logo' | 'photo', file: File | null, onProgress?: (pct: number) => void): Promise<Answer & { again?: boolean }> {
+/** Take the logo or the photo off the page. Adding one goes through the upload queue (features/uploads/queue.ts). */
+export async function removePicture(who: OwnerRef, which: 'logo' | 'photo'): Promise<Answer> {
   const f = new FormData()
   for (const [k, v] of Object.entries(who)) f.set(k, v)
   f.set('which', which)
-  if (file) { try { f.set('file', await shrink(file, which === 'logo' ? 800 : 1800, which === 'logo'), which) } catch { return { ok: false, message: 'That picture could not be read. Pick a PNG or JPEG.' } } }
-  const a = await sendUpload('/api/results/picture', f, 'page picture', onProgress)
-  return { ...(a.data as Answer | undefined), ok: a.ok, message: a.message, again: a.again }
+  const a = await sendUpload('/api/results/picture', f, 'page picture')
+  return { ...(a.data as Answer | undefined), ok: a.ok, message: a.message }
 }

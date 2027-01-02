@@ -11,7 +11,7 @@ import { Chips, KV, Says, Section, useLoad, type Said } from '../account/control
 import { FileButton } from '../account/parts';
 import { DayBars } from './DayBars';
 import { returnTimes, type PhoneResults, type Results } from './model';
-import { pickPicture, res, sendPagePicture } from './native';
+import { res, sendPagePicture } from './native';
 import { PageForm } from './PageForm';
 
 type Change = (act: string, p: Record<string, unknown>) => Promise<{ ok: true; message: string } | { ok: false; message: string }>;
@@ -63,10 +63,8 @@ export function ResultsSection({ token, artwork }: { token: string; artwork: boo
   if (!r || r.status === 'cancelled') return null;
   const take = (x: PhoneResults | null) => { if (x) m.setData(x); };
   const change: Change = async (act, p) => { const a = await res.change(token, act, p); if (a.ok) { take(a.data.results); return { ok: true, message: a.data.message }; } return { ok: false, message: a.error }; };
-  async function picture(which: 'logo' | 'photo', remove: boolean): Promise<string | null> {
-    try { const file = remove ? null : await pickPicture(); if (!remove && !file) return null; const a = await sendPagePicture(token, which, file); if (!a.ok) return a.error; take(a.data.results); return null; }
-    catch (e) { return e instanceof Error ? e.message : 'The picture did not go through. Try again.'; }
-  }
+  const picture = { sender: 'pagePicture', args: { token }, arrived: () => { void m.load(); },
+    remove: async (which: 'logo' | 'photo') => { const a = await sendPagePicture(token, which, null); if (!a.ok) return a.error; take(a.data.results); return null; } };
   const paid = !['requested', 'quoted'].includes(r.status);
   return (
     <>
