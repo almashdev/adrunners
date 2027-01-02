@@ -1,4 +1,4 @@
--- 0204 Expenses and subscriptions: recorded once, posted once, a receipt, paid back by an Admin, one reminder a month.
+-- 0209 Expenses and subscriptions: recorded once, posted once, a receipt, paid back by an Admin, one reminder a month.
 select test.suite('expenses');
 update app.setting set value = 'true' where key = 'ledger_on'; -- a test before this one turns the books off
 select test.mk_staff('ex_adm', 'admin'), test.mk_staff('ex_fin', 'finance'), test.mk_staff('ex_ops', 'ops');

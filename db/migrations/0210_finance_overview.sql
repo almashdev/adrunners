@@ -1,4 +1,4 @@
--- 0205 Money in, cost and margin, per run and per month (almash REQ-150). See docs/changes/0205_finance_overview.md. Everything is read from the books
+-- 0210 Money in, cost and margin, per run and per month (almash REQ-150). See docs/changes/0210_finance_overview.md. Everything is read from the books
 -- (0032), where each amount stands once; a line is tied to its run through the slot, the print bill, the drop or the referral fee it is about.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_finance_overview.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void

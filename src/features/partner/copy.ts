@@ -57,7 +57,7 @@ export const DOCUMENT_COPY = {
 export const documentState = (d: Pick<DistributorDoc, 'status' | 'ends_on' | 'ended' | 'reason'>, date: (d: string) => string): string =>
   d.status === 'waiting' ? 'We are checking it' : d.status === 'returned' ? `Send it again: ${d.reason ?? ''}` : d.ends_on ? (d.ended ? `Ended on ${date(d.ends_on)}. Send the new one.` : `Approved, good until ${date(d.ends_on)}`) : 'Approved'
 
-/** One month of a distributor (0202, app.statement_json): what was open before, each drop, tip and payment once, and what is open after. */
+/** One month of a distributor (0207, app.statement_json): what was open before, each drop, tip and payment once, and what is open after. */
 export interface StatementLine { kind: string; on: string; amount_cents: number; doors: number | null; rate_cents: number | null; area: string | null; method: string | null }
 export interface MonthStatement { month: string; sent_at: string | null; opening_cents: number; earned_cents: number; tips_cents: number; paid_cents: number; closing_cents: number; doors: number; lines: StatementLine[] }
 export const STATEMENT_COPY = { heading: 'Monthly statements', intro: 'One for each month, sent after we checked it. Each drop, tip and payment stands on one statement only. A correction stands on the next one.', file: 'Open the PDF' } as const

@@ -4,7 +4,7 @@ import { crossSite, json } from '@/server/request';
 import { currentStaff } from '@/server/staff';
 
 export const dynamic = 'force-dynamic';
-// The receipt of an expense (0204). Order: same-site check, who is asking, the declared size before any byte is read, a rate limit, then the checks.
+// The receipt of an expense (0209). Order: same-site check, who is asking, the declared size before any byte is read, a rate limit, then the checks.
 export async function POST(req: Request) {
   if (crossSite(req)) return json({ ok: false, message: 'This form was sent from another website, so it was not accepted. Open the site and try again.' }, 403);
   const staff = await currentStaff();

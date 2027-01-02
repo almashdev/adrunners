@@ -110,7 +110,7 @@ export function invoicePdf(i: Invoice & { hst_number: string | null }, b: { name
   ], `${b.name}. Questions? Write to ${b.support_email || CONTACT_US}`);
 }
 
-/** One month of a distributor (0202): the amounts, then each drop, tip and payment. */
+/** One month of a distributor (0207): the amounts, then each drop, tip and payment. */
 export function statementPdf(s: MonthStatement & { name: string; status: string }, b: { name: string; origin: string; support_email: string }): Promise<Uint8Array> {
   return write(`Statement, ${monthWords(s.month)}${s.status === 'draft' ? ', draft' : ''}`, `${b.name}, ${b.origin.replace(/^https?:\/\//, '')}`, [
     { title: 'For', rows: [['Distributor', s.name], ['Month', monthWords(s.month)], ...(s.sent_at ? [['Sent', when(s.sent_at)] as Row] : [])] },

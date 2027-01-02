@@ -16,7 +16,7 @@ interface View { month_cents: number; back_cents: number; no_receipt: number; ac
 const lbl = 'mb-1 block text-xs font-semibold text-mid'
 const tick = 'flex min-h-11 items-center gap-3 text-sm text-black'
 
-// Expenses (0204): a cost or a subscription with its receipt, who paid and whether they get it back. Each posts to the books once.
+// Expenses (0209): a cost or a subscription with its receipt, who paid and whether they get it back. Each posts to the books once.
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<{ on?: string }> }) {
   const staff = await requireStaff('/staff/expenses')
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')

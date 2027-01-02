@@ -1,5 +1,5 @@
--- 0203 One payout run (almash REQ-150): what is due to distributors, referral partners and the team's share of tips on one page, live, and approved
--- once by an Admin. See docs/changes/0203_payout_run.md. Approving prepares each payout with the functions that exist (0055, 0056, 0098); it sends no
+-- 0208 One payout run (almash REQ-150): what is due to distributors, referral partners and the team's share of tips on one page, live, and approved
+-- once by an Admin. See docs/changes/0208_payout_run.md. Approving prepares each payout with the functions that exist (0055, 0056, 0098); it sends no
 -- money. Each one is then paid by hand or through the bank payout, by its own rules.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_payout_run.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
@@ -44,8 +44,8 @@ create table app.payout_run_left (
   primary key (kind, party_id)
 );
 create index payout_run_left_by on app.payout_run_left (left_by);
-comment on table app.payout_run is 'A run of payouts an Admin approved (0203). It sends nothing: each payout of it is paid by its own rules';
-comment on table app.payout_run_left is 'People kept out of the next payout run (0203). The marks go when the run is approved';
+comment on table app.payout_run is 'A run of payouts an Admin approved (0208). It sends nothing: each payout of it is paid by its own rules';
+comment on table app.payout_run_left is 'People kept out of the next payout run (0208). The marks go when the run is approved';
 do $$ declare t text; begin
   foreach t in array array['payout_run', 'payout_run_item', 'payout_run_left'] loop
     execute format('alter table app.%I enable row level security', t);

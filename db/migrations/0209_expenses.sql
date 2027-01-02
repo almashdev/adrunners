@@ -1,5 +1,5 @@
--- 0204 Expenses and subscriptions with a receipt (almash REQ-150): Finance and Admin record a cost once, with who paid and whether that person is
--- paid back; it posts to the books once. See docs/changes/0204_expenses.md. Nothing here pays anybody: an Admin pays and records it.
+-- 0209 Expenses and subscriptions with a receipt (almash REQ-150): Finance and Admin record a cost once, with who paid and whether that person is
+-- paid back; it posts to the books once. See docs/changes/0209_expenses.md. Nothing here pays anybody: an Admin pays and records it.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_expenses.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
@@ -74,8 +74,8 @@ create index expense_account on app.expense (account_code);
 create index expense_paid_by on app.expense (paid_by);
 create index expense_back_by on app.expense (back_by);
 create index expense_created_by on app.expense (created_by);
-comment on table app.expense is 'A cost of the business that no print order, drop or fee covers (0204). Never changed after it is recorded: a mistake is taken back and recorded again';
-comment on table app.expense_plan is 'A cost that comes back each month (0204). The night job records one expense on each of its days';
+comment on table app.expense is 'A cost of the business that no print order, drop or fee covers (0209). Never changed after it is recorded: a mistake is taken back and recorded again';
+comment on table app.expense_plan is 'A cost that comes back each month (0209). The night job records one expense on each of its days';
 do $$ declare t text; begin
   foreach t in array array['expense', 'expense_plan'] loop
     execute format('alter table app.%I enable row level security', t);

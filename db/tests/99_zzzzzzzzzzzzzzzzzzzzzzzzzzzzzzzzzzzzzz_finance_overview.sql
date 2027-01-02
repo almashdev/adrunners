@@ -1,4 +1,4 @@
--- 0205 Money in, cost and margin: what the books say, each amount once, per run and per month.
+-- 0210 Money in, cost and margin: what the books say, each amount once, per run and per month.
 select test.suite('finance overview');
 update app.setting set value = 'true' where key = 'ledger_on'; -- a test before this one turns the books off
 select test.mk_staff('fo_fin', 'finance'), test.mk_staff('fo_ops', 'ops');

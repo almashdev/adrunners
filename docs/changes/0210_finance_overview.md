@@ -1,4 +1,4 @@
-# 0205 Money in, cost and margin
+# 0210 Money in, cost and margin
 
 REQ-150. `/staff/finance` shows Finance and Admin the money in, the cost (printing, distributors, referral fees) and the margin, for each month and for each run.
 

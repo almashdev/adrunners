@@ -1,4 +1,4 @@
-# 0204 Expenses and subscriptions with a receipt
+# 0209 Expenses and subscriptions with a receipt
 
 REQ-150. Finance and Admin record a cost on `/staff/expenses`: who was paid, what for, the amount, the HST in it, the day, who paid and whether that person is paid back.
 

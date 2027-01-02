@@ -10,7 +10,7 @@ import { door, type DoorStaff } from './staff';
 export const RECEIPT_MAX = 15 * 1024 * 1024;
 type Out = { ok: true } | { ok: false; status: number; message: string };
 
-/** The receipt of an expense (0204): a PDF or a picture, read from its bytes. A new one replaces the one before. Finance and Admins: the door decides. */
+/** The receipt of an expense (0209): a PDF or a picture, read from its bytes. A new one replaces the one before. Finance and Admins: the door decides. */
 export async function saveReceipt(staff: DoorStaff, id: string, file: File): Promise<Out> {
   if (!ROUTE_ID.test(id)) return { ok: false, status: 400, message: 'That expense was not found.' };
   if (file.size === 0) return { ok: false, status: 400, message: 'The file is empty.' };

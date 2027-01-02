@@ -1,6 +1,6 @@
 # January 2, 2027: one payout run, statements, expenses and the margin
 
-Built 2027-01-02 (migrations 0201 to 0205, almash REQ-150).
+Built 2027-01-02 (migrations 0206 to 0210, almash REQ-150).
 
 Investor update: Everybody who is owed money stands in one payout run, each distributor gets a monthly statement, and the margin of each run and month is on one page.
 

@@ -114,12 +114,12 @@ export const ACTIONS: Record<string, { call: DoorCall; fields: readonly string[]
   run_photo_share: { call: 'ops_do', fields: ['id', 'on'] },
   route_photo_share: { call: 'ops_do', fields: ['id', 'on'] },
   distributor_payout_prepare: { call: 'staff_do', fields: ['id', 'note'] },
-  statement_approve: { call: 'staff_do', fields: ['id', 'closing_cents'] },   // 0202
-  expense_add: { call: 'staff_do', fields: ['supplier', 'account', 'amount', 'tax', 'spent_on', 'paid_by', 'pay_back', 'monthly', 'anyway', 'note'] },   // 0204
+  statement_approve: { call: 'staff_do', fields: ['id', 'closing_cents'] },   // 0207
+  expense_add: { call: 'staff_do', fields: ['supplier', 'account', 'amount', 'tax', 'spent_on', 'paid_by', 'pay_back', 'monthly', 'anyway', 'note'] },   // 0209
   expense_void: { call: 'staff_do', fields: ['id', 'reason'] },
   expense_plan_end: { call: 'staff_do', fields: ['id'] },
   expense_paid_back: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
-  payout_run_act: { call: 'staff_do', fields: ['what', 'kind', 'id'] },   // 0203
+  payout_run_act: { call: 'staff_do', fields: ['what', 'kind', 'id'] },   // 0208
   payout_run_approve: { call: 'admin_do', fields: ['amount_cents'] },
   distributor_payout_paid: { call: 'admin_do', fields: ['id', 'method', 'reference', 'paid_on'] },
   distributor_payout_approve: { call: 'admin_do', fields: ['id'] },

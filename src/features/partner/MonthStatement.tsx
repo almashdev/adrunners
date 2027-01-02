@@ -1,7 +1,7 @@
 import { calendarDay } from '@/lib/clock'
 import { STATEMENT_COPY, statementLine, statementTotals, type MonthStatement as Statement } from './copy'
 
-/** One month, as the distributor and staff both see it (0202). */
+/** One month, as the distributor and staff both see it (0207). */
 export function MonthStatement({ s, file }: { s: Statement; file: string | null }) {
   return (
     <div className="pb-4 text-sm text-black">

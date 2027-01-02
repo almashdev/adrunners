@@ -13,7 +13,7 @@ const sum = (c: number) => (c < 0 ? `-${dollarsCents(-c)}` : dollarsCents(c))
 const num = `${td} whitespace-nowrap text-right`
 const part = (s: Sums) => (s.in_cents > 0 ? `${sum(s.margin_cents)} (${Math.round((s.margin_cents * 100) / s.in_cents)}%)` : sum(s.margin_cents))
 
-// Money in, cost and margin (0205), read from the books, so each amount counts once.
+// Money in, cost and margin (0210), read from the books, so each amount counts once.
 export default async function FinancePage() {
   const staff = await requireStaff('/staff/finance')
   if (!['admin', 'finance'].includes(staff.role)) redirect('/staff')

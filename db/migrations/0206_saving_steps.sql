@@ -1,4 +1,4 @@
--- 0201 The saving steps the site shows are the steps a quote gives (almash REQ-150). A quote never takes off more than discount_cap_bp, but the
+-- 0206 The saving steps the site shows are the steps a quote gives (almash REQ-150). A quote never takes off more than discount_cap_bp, but the
 -- pages listed every step as typed in Settings. Now one function reads the steps (held at the cap, a step that adds nothing left out) and
 -- both the quote and the public site use it. What is charged stays the same.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_saving_steps.sql

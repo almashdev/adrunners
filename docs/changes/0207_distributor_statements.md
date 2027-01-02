@@ -1,4 +1,4 @@
-# 0202 A statement for each distributor and month
+# 0207 A statement for each distributor and month
 
 REQ-150. A distributor gets one statement for a month with work or a payment in it.
 

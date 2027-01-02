@@ -1,5 +1,5 @@
--- 0202 A statement for each distributor and month (almash REQ-150): a job drafts it, Finance or an Admin approves it, and then it goes out with the
--- private page and a PDF. See docs/changes/0202_distributor_statements.md. Each drop, tip share and payout stands on one statement, once: the key
+-- 0207 A statement for each distributor and month (almash REQ-150): a job drafts it, Finance or an Admin approves it, and then it goes out with the
+-- private page and a PDF. See docs/changes/0207_distributor_statements.md. Each drop, tip share and payout stands on one statement, once: the key
 -- of app.distributor_statement_line sees to it. What was still open before is carried forward and shown.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_distributor_statements.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
@@ -30,7 +30,7 @@ create table app.distributor_statement (
 );
 create unique index distributor_statement_one_draft on app.distributor_statement (distributor_id) where status = 'draft';
 create index distributor_statement_approved_by on app.distributor_statement (approved_by);
-comment on table app.distributor_statement is 'What a distributor earned and was paid in a month (0202). A draft is worked out again until it is approved; then it never changes, and a correction stands on the next one';
+comment on table app.distributor_statement is 'What a distributor earned and was paid in a month (0207). A draft is worked out again until it is approved; then it never changes, and a correction stands on the next one';
 
 create table app.distributor_statement_line (
   kind         text not null check (kind in ('drop', 'drop_void', 'tip', 'payout', 'payout_back')),
@@ -46,7 +46,7 @@ create table app.distributor_statement_line (
   primary key (kind, source_id)
 );
 create index distributor_statement_line_statement on app.distributor_statement_line (statement_id, on_day);
-comment on table app.distributor_statement_line is 'One drop, tip share or payout of a statement (0202). The key is the source itself, so nothing can stand on two statements. carried: from before the first month, counted in the opening amount';
+comment on table app.distributor_statement_line is 'One drop, tip share or payout of a statement (0207). The key is the source itself, so nothing can stand on two statements. carried: from before the first month, counted in the opening amount';
 
 alter table app.distributor_statement enable row level security;
 alter table app.distributor_statement_line enable row level security;

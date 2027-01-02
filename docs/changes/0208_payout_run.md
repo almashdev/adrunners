@@ -1,4 +1,4 @@
-# 0203 One payout run
+# 0208 One payout run
 
 REQ-150. Everybody who is due money stands on `/staff/payout-run`: distributors with their tips, referral partners, and the sales share of tips.
 
