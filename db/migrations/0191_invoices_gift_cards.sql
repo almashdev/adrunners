@@ -426,7 +426,7 @@ select pg_temp.patch_fn('app.refund_sent(jsonb)'::regprocedure, $o$  select * in
 select pg_temp.patch_fn('app.staff_approvals()'::regprocedure, $o$ a join app.slot_booking b on b.id = a.booking_id
     join app.advertiser ad$o$, $n$ a join app.payment p on p.id = a.payment_id left join app.slot_booking b on b.id = a.booking_id left join lateral app.side_item(p.reference) i on true
     left join app.advertiser ad$n$);
-select pg_temp.patch_fn('app.staff_approvals()'::regprocedure, $o$'number', b.number, 'business_name', ad.business_name,$o$, $n$'number', p.reference, 'business_name', coalesce(ad.business_name, i.names[1]), 'url', i.url,$n$);
+select pg_temp.patch_fn('app.staff_approvals()'::regprocedure, $o$'number', b.number, 'business_name', ad.business_name,$o$, $n$'number', p.reference, 'business_name', coalesce(ad.business_name, i.names[1]), 'url', coalesce('/staff/bookings/' || b.id, i.url),$n$);
 select pg_temp.patch_fn('app.staff_approvals()'::regprocedure, $o$ where y.reference = b.number and$o$, $n$ where y.reference = p.reference and$n$);
 select pg_temp.patch_fn('app.internal_approvals()'::regprocedure, $o$from app.refund_ask r join app.slot_booking b on b.id = r.booking_id$o$, $n$from app.refund_ask r join app.payment p on p.id = r.payment_id left join app.slot_booking b on b.id = r.booking_id$n$);
 select pg_temp.patch_fn('app.internal_approvals()'::regprocedure, $o$'Refund on ' || b.number$o$, $n$'Refund on ' || p.reference$n$);

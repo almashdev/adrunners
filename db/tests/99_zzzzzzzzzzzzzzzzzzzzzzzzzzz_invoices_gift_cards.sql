@@ -188,6 +188,8 @@ select test.eq('Finance asks: nothing is sent', pg_temp.fin('staff_do:side_refun
 select pg_temp.link('iv:s3', 's3');
 select test.throws('on hold meanwhile', format($$select pg_temp.use('s3', %L)$$, :'rcode'), 'on hold');
 select test.eq('Approvals shows it with its page', (select (x ->> 'number') || ' ' || (x ->> 'url') from jsonb_array_elements(app.staff_approvals()) x where x ->> 'status' = 'waiting' and x ->> 'number' = :'rno'), :'rno' || ' /staff/gift-cards#' || :'rno');
+select test.eq('a refund on a slot still opens the slot', (select string_agg(distinct x ->> 'url', ' ') from jsonb_array_elements(app.staff_approvals()) x where x ->> 'booking_id' = test.id('iv:s1')::text), '/staff/bookings/' || test.id('iv:s1'));
+select test.ok('every row in Approvals opens a page', not exists (select 1 from jsonb_array_elements(app.staff_approvals()) x where x ->> 'url' is null));
 select test.throws('Finance does not approve', format($$select pg_temp.fin('admin_do:refund_decide', '{"id":"%s","approve":true}')$$, (select a.id from app.refund_ask a join app.payment y on y.id = a.payment_id where y.reference = :'rno')), 'administrators');
 select pg_temp.fin('admin_do:refund_decide', jsonb_build_object('approve', false, 'id', (select a.id from app.refund_ask a join app.payment y on y.id = a.payment_id where y.reference = :'rno')), 'iv:adm');
 select test.ok('declined: it works again', not app.gift_hold(g)) from app.gift_card g where g.id = :'rid';

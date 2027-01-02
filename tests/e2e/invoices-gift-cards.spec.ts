@@ -87,6 +87,7 @@ test('an invoice to anyone: written, sent, paid on its page, and a second one pa
   await expect(page.getByText('This invoice was taken back, so there is nothing to pay.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Pay/ })).toHaveCount(0);
 
+  await page.context().clearCookies();
   await staffSignIn(page, 'sales');
   await page.goto('/staff/invoices');
   await expect(page).toHaveURL(/\/staff$/);
