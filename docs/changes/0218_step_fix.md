@@ -1,4 +1,4 @@
-# 0204: undo the last step or give it its real day (REQ-150)
+# 0218: undo the last step or give it its real day (REQ-150)
 
 **Why.** A step pressed by mistake could not be taken back.
 

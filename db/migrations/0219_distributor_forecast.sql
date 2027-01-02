@@ -1,4 +1,4 @@
--- 0205 The distributor's page: one next step across all routes, and what is coming with what it pays (almash REQ-150). See docs/changes/0205_distributor_forecast.md.
+-- 0219 The distributor's page: one next step across all routes, and what is coming with what it pays (almash REQ-150). See docs/changes/0219_distributor_forecast.md.
 -- The pay is the rate that counts on the last day of the route, so a planned new rate is already right. It is a forecast: the doors really delivered are paid.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void

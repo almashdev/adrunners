@@ -1,4 +1,4 @@
-# 0206: program terms distributors sign (REQ-150)
+# 0220: program terms distributors sign (REQ-150)
 
 **Why.** Distributors worked without signed terms.
 

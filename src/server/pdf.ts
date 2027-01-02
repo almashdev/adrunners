@@ -81,7 +81,7 @@ async function write(title: string, sub: string, sections: Section[], foot: stri
   return doc.save();
 }
 
-/** The program terms of distributors (0206) with the places to sign at the end. A line that starts with ## is a heading. */
+/** The program terms of distributors (0220) with the places to sign at the end. A line that starts with ## is a heading. */
 export async function programTermsPdf(body: string, version: number): Promise<{ bytes: Uint8Array; pages: number; fields: Field[] }> {
   const sections: Section[] = [];
   for (const line of body.split('\n').map((x) => x.trim()).filter(Boolean)) {

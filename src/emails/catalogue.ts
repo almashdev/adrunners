@@ -288,13 +288,13 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, you wrote to us about ${req(v, 'number')}: ${req(v, 'what')}.` }, { p: req(v, 'answer') }, { button: { label: 'See your report', url: req(v, 'url') } }, { note: 'Not solved for you? Reply to this email and a person reads it.' }] })
   },
   advertiser_problem_update: {
-    trigger: 'Operations or an Admin write an update for the advertiser on an open problem (0201)', to: 'advertiser', category: 'transactional',
+    trigger: 'Operations or an Admin write an update for the advertiser on an open problem (0215)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', what: 'Doors we missed', answer: 'We checked the photos of Maple Street. A distributor goes back on Tuesday.', url: 'https://adrunners.ca/my-request/sample#problem' },
     build: (v) => ({ subject: `An update on ${req(v, 'number')}: ${req(v, 'what').toLowerCase()}`, preheader: 'Where it stands now.', heading: 'An update on your slot',
       blocks: [{ p: `Hi ${first(v)}, here is where we are with ${req(v, 'number')}: ${req(v, 'what').toLowerCase()}.` }, { p: req(v, 'answer') }, { button: { label: 'See where it stands', url: req(v, 'url') } }, { note: 'We write again when it is settled. Something to add? Reply to this email.' }] })
   },
   advertiser_step_corrected: {
-    trigger: 'Operations or an Admin undo the last step of a booking or give it its real day, and choose to tell the advertiser (0204)', to: 'advertiser', category: 'transactional',
+    trigger: 'Operations or an Admin undo the last step of a booking or give it its real day, and choose to tell the advertiser (0218)', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', area: 'Oakville', kind: 'undo', what: 'printed', answer: 'artwork approved', url: 'https://adrunners.ca/my-request/sample' },
     build: (v) => ({ subject: `A correction on your slot ${req(v, 'number')}`, preheader: 'Nothing to do for you.', heading: 'We put your slot right',
       blocks: [{ p: `Hi ${first(v)}, ${v.kind === 'date' ? `we had the wrong day for your slot. It was ${req(v, 'what')} on ${req(v, 'new_run_date')}.` : `your slot showed as ${req(v, 'what')}, and that was our mistake. It is now at: ${req(v, 'answer')}.`}` }, rows([['Slot', v.number], ['Area', v.area]]),
@@ -857,7 +857,7 @@ export const CATALOGUE = {
         { p: 'You do not need to go back now. Do you know something about it? Reply to this email. Operations write to you when there is something to do.' }, { button: { label: 'Open your routes', url: req(v, 'url') } }] })
   },
   distributor_problem_update: {
-    trigger: 'Operations or an Admin write to the distributor a problem concerns, in words meant for them (0201)', to: 'distributor', category: 'transactional',
+    trigger: 'Operations or an Admin write to the distributor a problem concerns, in words meant for them (0215)', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', route: 'North side', hood: 'L5B', area: 'Mississauga', doors: '600', due: 'December 28, 2026', reason: 'Please go back to Maple Street, numbers 2 to 40, by Tuesday. We pay those doors again.', url: 'https://adrunners.ca/my-routes/sample' },
     build: (v) => ({ subject: `A message about your route ${req(v, 'route')}`, preheader: 'From our Operations team.', heading: 'A message about your route',
       blocks: [{ p: `Hi ${first(v)}, this is about ${req(v, 'route')} in ${req(v, 'hood')}.` }, { p: req(v, 'reason') }, { button: { label: 'Open your routes', url: req(v, 'url') } }, { note: 'A question, or do you see it in another way? Reply to this email.' }] })

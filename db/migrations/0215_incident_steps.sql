@@ -1,4 +1,4 @@
--- 0201 A problem has a status, dated notes and updates in plain words (almash REQ-150). See docs/changes/0201_incident_steps.md.
+-- 0215 A problem has a status, dated notes and updates in plain words (almash REQ-150). See docs/changes/0215_incident_steps.md.
 --   1. Operations or an Admin move an open incident through: new, looking into it, waiting for an answer, putting it right. Settled stays the last step.
 --   2. Each step is one dated line: a note for the team, words for the advertiser, words for the distributor it concerns. Only the words written for a person ever reach that person.
 --   3. The advertiser reads the status and the updates on their request page. The distributor gets an email and a phone alert.

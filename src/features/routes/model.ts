@@ -14,7 +14,7 @@ export interface MyRoute {
 }
 export interface MyRoutes { name: string; today: string; rate_per_1000_cents: number; photos_min: number; photos_doors_each: number; photos_max: number; photo_max_mb: number; routes: MyRoute[]
   money?: { waiting_cents: number; owed_cents: number; paid_cents: number }; steps?: Track | null
-  /** what is coming and what it pays (0205) */ forecast?: Forecast; /** a document that needs them */ document_need?: string | null; /** the program terms wait for a signature (0206) */ terms_to_sign?: boolean }
+  /** what is coming and what it pays (0219) */ forecast?: Forecast; /** a document that needs them */ document_need?: string | null; /** the program terms wait for a signature (0220) */ terms_to_sign?: boolean }
 export interface Forecast { rows: Array<{ id: string; name: string; hood: string; due_from: string; due_to: string; status: string; doors: number; cents: number }>; yours_cents: number; offered_cents: number }
 export interface DeliveryProofData {
   number: string; area: string | null; doors: number; other_doors: number; first_on: string; last_on: string; photo_count: number

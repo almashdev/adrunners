@@ -11,7 +11,7 @@ import { postSignMail } from './sign-docs';
 import type { ActState } from './staff-act';
 import { door, type DoorStaff } from './staff';
 
-// The program terms of distributors (0206). The text is a draft of an Admin. Publishing makes one PDF of it, and the tick gives each
+// The program terms of distributors (0220). The text is a draft of an Admin. Publishing makes one PDF of it, and the tick gives each
 // distributor that PDF as a document to sign: the page to sign, the record of the signature and the signed copy are the ones of Documents.
 
 /** Admin: the draft becomes the version that counts. The PDF is made from the text the database still has when it is saved. */

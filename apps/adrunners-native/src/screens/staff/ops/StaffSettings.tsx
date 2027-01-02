@@ -20,7 +20,7 @@ interface EmailRule { template: string; label: string | null; default: 'now' | '
 const WORD = { now: 'At once', digest: 'Daily email', off: 'Off' } as const;
 
 interface OldFilesState { count: number; removed: number; last_at: string | null; rows: Array<{ id: string; name: string; url: string; bytes: number; until: string }> }
-/** Order files past their keep-until date (0207): the list deletes nothing by itself, an Admin confirms exactly these files. */
+/** Order files past their keep-until date (0221): the list deletes nothing by itself, an Admin confirms exactly these files. */
 function OldFiles({ d, onDone }: { d: OldFilesState; onDone: () => void }) {
   const n = d.rows.length, label = n === 1 ? 'Delete this file' : `Delete these ${n} files`;
   return (

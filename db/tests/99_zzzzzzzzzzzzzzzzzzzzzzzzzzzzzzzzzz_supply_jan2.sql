@@ -1,4 +1,4 @@
--- 0201 to 0207: problems with steps, photos from the gallery, the days, undoing a step, the forecast, program terms, and files past their date (almash REQ-150).
+-- 0215 to 0221: problems with steps, photos from the gallery, the days, undoing a step, the forecast, program terms, and files past their date (almash REQ-150).
 select test.suite('supply jan2');
 select test.mk_staff('sj_adm', 'admin'), test.mk_staff('sj_ops', 'ops'), test.mk_staff('sj_sal', 'sales'), test.mk_staff('sj_fin', 'finance');
 create function pg_temp.d(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:sj_' || p_who), 'aal2', p_call, p_name, p) $$;

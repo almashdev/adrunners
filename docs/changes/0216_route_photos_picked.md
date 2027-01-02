@@ -1,4 +1,4 @@
-# 0202: photos from the gallery (REQ-150)
+# 0216: photos from the gallery (REQ-150)
 
 **Why.** A distributor could only send photos one by one from the camera.
 

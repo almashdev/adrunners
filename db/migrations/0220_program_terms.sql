@@ -1,4 +1,4 @@
--- 0206 The program terms of distributors, signed (almash REQ-150). See docs/changes/0206_program_terms.md.
+-- 0220 The program terms of distributors, signed (almash REQ-150). See docs/changes/0220_program_terms.md.
 --   1. An Admin writes the terms as a draft and publishes them. Until then nothing is sent and nobody is asked for anything.
 --   2. Published terms go to each distributor as a document to sign: the same page, signature record and signed copy as any other document.
 --   3. Not signed: a reminder after 3 and 7 days, then a To do for Operations.

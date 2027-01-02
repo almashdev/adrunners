@@ -5,7 +5,7 @@ import { small } from './routes';
 
 interface Gone { id: string; kind: 'artwork' | 'photo' | 'document'; key: string }
 
-/** The storage lets go of the files an Admin confirmed (0207). One it could not delete stays on the list and is tried again. */
+/** The storage lets go of the files an Admin confirmed (0221). One it could not delete stays on the list and is tried again. */
 export async function dropRemovedFiles(): Promise<number> {
   const list = await rpc<Gone[]>('files_removed_open'), store = list.length ? await storage() : null;
   if (!store) return 0;

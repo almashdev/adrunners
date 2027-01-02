@@ -1,4 +1,4 @@
--- 0207: how long order files are kept (REQ-150). Three settings in months, each 0 (off) until an Admin sets one: artwork of a finished or
+-- 0221: how long order files are kept (REQ-150). Three settings in months, each 0 (off) until an Admin sets one: artwork of a finished or
 -- cancelled slot request, photos of a finished route, and a distributor's document that a newer one replaced. The job only counts what is
 -- past its date and opens one To do. The list is in Settings. Nothing is deleted until an Admin confirms the files on that list.
 -- New: app.file_removed (the log of what was deleted, by whom, and whether the storage let go of it).

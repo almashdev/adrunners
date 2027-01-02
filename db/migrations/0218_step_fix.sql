@@ -1,4 +1,4 @@
--- 0204 The last step of a booking can be undone or given its real date (almash REQ-150). See docs/changes/0204_step_fix.md.
+-- 0218 The last step of a booking can be undone or given its real date (almash REQ-150). See docs/changes/0218_step_fix.md.
 -- Operations and Admins undo Artwork approved, Printed or Delivered, or put the real day on it, with a reason that is kept. Nobody is told unless they ask for it.
 -- A step that moved money is never undone here: a quote, a booking, a cancellation, or a delivery whose referral fee is approved or paid.
 -- Test: db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_supply_jan2.sql
