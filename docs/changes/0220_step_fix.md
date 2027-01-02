@@ -2,7 +2,7 @@
 
 **Why.** A step pressed by mistake could not be taken back.
 
-**What.** `app.booking_step_fix` takes back artwork approved, printed or delivered, or sets the real day. `app.step_fix` logs who, what, when and why. Refused for a quote, a payment, a cancelled slot, and a delivered slot whose referral fee was approved or paid. An email that says delivered and still waits is dropped. New email `advertiser_step_corrected`, only when staff tick the box.
+**What.** `app.booking_step_fix` takes back artwork approved, printed or delivered, or sets the real day. `app.step_fix` logs who, what, when and why. Refused for a quote, a payment, a cancelled slot, and a delivered slot whose referral fee was approved or paid. An undo is also refused when the prints came in with a print order, or a tip was paid. An undo to booked works also after the run went out. An email that says delivered and still waits is dropped. New email `advertiser_step_corrected`, only when staff tick the box.
 
 **Who.** Operations and Admins.
 

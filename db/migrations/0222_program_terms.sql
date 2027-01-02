@@ -105,11 +105,13 @@ end $$;
 create function app.job_program_terms(p_now timestamptz default now()) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare t app.program_terms; d app.distributor; r record; v_doc uuid; v_mail jsonb := '[]';
 begin
+  select * into t from app.program_terms where status = 'published' order by version desc limit 1;
+  -- a To do stays while their copy waits, or could not be made yet
   for r in select x.subject_id from app.todo x where x.kind = 'program_terms_unsigned' and x.done_at is null and not exists (
-      select 1 from app.program_terms_doc q join app.sign_doc s on s.id = q.doc_id join app.distributor w on w.id = q.distributor_id where q.distributor_id = x.subject_id and s.status = 'sent' and w.status in ('active', 'paused')) loop
+      select 1 from app.program_terms_doc q join app.sign_doc s on s.id = q.doc_id join app.distributor w on w.id = q.distributor_id where q.distributor_id = x.subject_id and s.status = 'sent' and w.status in ('active', 'paused'))
+      and not exists (select 1 from app.distributor w where w.id = x.subject_id and w.status in ('active', 'paused') and not exists (select 1 from app.program_terms_doc q where q.distributor_id = w.id and q.version = t.version)) loop
     perform app.todo_close('program_terms_unsigned', r.subject_id);
   end loop;
-  select * into t from app.program_terms where status = 'published' order by version desc limit 1;
   if t.version is null then return '[]'; end if;
   for r in select s.id from app.program_terms_doc q join app.sign_doc s on s.id = q.doc_id where q.version < t.version and s.status = 'sent' limit 50 loop
     perform app.sign_doc_act(jsonb_build_object('id', r.id, 'what', 'withdraw', 'note', 'New terms take its place.'), t.published_by, 'admin');
@@ -121,13 +123,17 @@ begin
       perform app.sign_signers_set(v_doc, jsonb_build_array(jsonb_build_object('name', d.name, 'email', d.email, 'party_kind', 'distributor', 'party_id', d.id)), 'admin', 'ops');
       v_mail := v_mail || (app.sign_doc_send(jsonb_build_object('id', v_doc, 'updated_at', (select updated_at from app.sign_doc where id = v_doc), 'sent_key', t.file_key, 'sent_sha256', t.file_sha256), t.published_by, 'admin') -> 'mail');
       insert into app.program_terms_doc (distributor_id, version, doc_id) values (d.id, t.version, v_doc);
+      perform app.todo_close('program_terms_unsigned', d.id);
     exception when sqlstate 'P0001' then   -- a name or an address a document cannot carry: a person looks
       perform app.todo_open('program_terms_unsigned', d.id, 'The program terms could not go to ' || d.name || ': check the name and the email', 'ops', '/staff/distributors/' || d.id, app.today(), 2);
     end;
   end loop;
   for r in select s.id, g.id as signer, g.told_count, g.told_at, g.link_until, w.id as who, w.name from app.program_terms_doc q join app.sign_doc s on s.id = q.doc_id join app.sign_doc_signer g on g.doc_id = s.id join app.distributor w on w.id = q.distributor_id
-      where q.version = t.version and s.status = 'sent' and g.signed_at is null and w.status in ('active', 'paused') and g.told_at < p_now - interval '3 days' limit 50 loop
-    if r.told_count = 1 or (r.told_count = 2 and r.told_at < p_now - interval '4 days') then
+      where q.version = t.version and s.status = 'sent' and g.signed_at is null and w.status in ('active', 'paused') and (g.told_at < p_now - interval '3 days' or g.told_at is null and app.own_address() is not null) limit 50 loop
+    -- an email that did not leave (no address of our own yet, or the queue refused it) goes again
+    if r.told_at is null then
+      v_mail := v_mail || app.sign_doc_tell((select x from app.sign_doc x where x.id = r.id), array[r.signer], 'document_to_sign', t.published_by, 'admin');
+    elsif r.told_count = 1 or (r.told_count = 2 and r.told_at < p_now - interval '4 days') then
       v_mail := v_mail || app.sign_doc_tell((select x from app.sign_doc x where x.id = r.id), array[r.signer], 'document_reminder', t.published_by, 'admin');
     elsif r.told_count >= 3 then
       perform app.todo_open('program_terms_unsigned', r.who, 'Call ' || r.name || ': the program terms are not signed yet', 'ops', '/staff/distributors/' || r.who, app.today(), 2);

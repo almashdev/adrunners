@@ -14,6 +14,9 @@ begin
 end $$;
 
 
+-- going back to booked asks for no new place on the run: the slot held it all along, also when the run is out by now
+select pg_temp.patch_fn('app.slot_booking_guard()'::regprocedure, $o$if new.status = 'booked' then$o$, $n$if new.status = 'booked' and current_setting('app.step_undo', true) is distinct from new.id::text then$n$);
+
 create table app.step_fix (
   id          uuid primary key default gen_random_uuid(),
   created_at  timestamptz not null default now(),
@@ -54,6 +57,13 @@ begin
   v_no := app.step_fix_no(b);
   if v_no is not null then raise exception '%', v_no using errcode = 'P0001'; end if;
   if length(coalesce(v_reason, '')) < 3 then raise exception 'Say why. The reason is kept in the history.' using errcode = 'P0001'; end if;
+  -- taking a step back is refused when something real stands behind it; its day can still be put right
+  if v_undo and b.status = 'printed' and exists (select 1 from app.print_order_line l join app.print_order o on o.id = l.order_id where l.booking_id = b.id and o.status = 'received') then
+    raise exception 'The prints for this slot came in with a print order, so the step stays.' using errcode = 'P0001';
+  end if;
+  if v_undo and b.status = 'delivered' and exists (select 1 from app.tip t where t.booking_id = b.id and t.status = 'paid') then
+    raise exception 'A tip was paid because this slot was delivered, so the step stays.' using errcode = 'P0001';
+  end if;
   select * into h from app.status_history x where x.entity = 'slot_booking' and x.entity_id = b.id and x.to_status = b.status order by x.at desc, x.id desc limit 1;
   if v_undo then
     v_to := h.from_status;

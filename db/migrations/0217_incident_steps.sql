@@ -55,7 +55,8 @@ begin
   v_stage := coalesce(nullif(p ->> 'stage', ''), i.stage);
   if v_stage not in ('new', 'looking', 'waiting', 'fixing') then raise exception 'Pick a status from the list.' using errcode = 'P0001'; end if;
   v_who := case when p ? 'distributor_id' then nullif(p ->> 'distributor_id', '')::uuid else i.distributor_id end;
-  if v_who is not null then
+  -- a route taken away later does not lock the problem: it is asked for a new choice, or for words to them
+  if v_who is not null and (v_dis is not null or v_who is distinct from i.distributor_id) then
     select r.id into v_route from app.route r where r.run_id = i.run_id and r.distributor_id = v_who and r.status <> 'cancelled' order by r.due_to desc, r.id limit 1;
     if v_route is null then raise exception 'That distributor has no route on this run.' using errcode = 'P0001'; end if;
   end if;
