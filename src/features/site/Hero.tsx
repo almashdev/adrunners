@@ -1,4 +1,3 @@
-import { CountUp } from './Motion'
 import { DoorScene } from './DoorScene'
 import { HeroStreet } from './HeroStreet'
 import { QuickStart } from './QuickStart'
@@ -23,8 +22,8 @@ export function Hero() {
       </div>
       <div className={`${wrap} relative`}>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/12 py-6 lg:grid-cols-4">
-          {HERO_STATS.map((s) => { const m = /^(\d+)(K\+)$/.exec(s.display); return (
-            <div key={s.label} className="flex flex-col-reverse"><dt className="mt-0.5 text-sm font-medium text-white/65">{s.label}</dt><dd className="font-display text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-3xl">{m ? <CountUp to={Number(m[1])} suffix={m[2]} /> : s.display}</dd></div>) })}
+          {HERO_STATS.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse"><dt className="mt-0.5 text-sm font-medium text-white/65">{s.label}</dt><dd className="font-display text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-3xl">{s.display}</dd></div>))}
         </dl>
       </div>
       <HeroStreet />
