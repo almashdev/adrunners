@@ -1,4 +1,4 @@
--- 0192 The database part of the staff tools (almash REQ-046, REQ-141). See docs/changes/2027-01-02-0192_staff_tools.md.
+-- 0193 The database part of the staff tools (almash REQ-046, REQ-141). See docs/changes/2027-01-02-0193_staff_tools.md.
 -- The hub reads what a person wrote and how hot the lead is; an old hot lead is never cut off the list; the To do of a waiting
 -- chat says their last three messages; a salesperson reads their own tips. Test: db/tests/99_zz_staff_tools.sql.
 create or replace function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $patch$
@@ -35,15 +35,16 @@ select pg_temp.patch_fn('app.staff_leads()'::regprocedure, 'else 2 end, l.create
 select pg_temp.patch_fn('app.staff_leads()'::regprocedure, 'select app.lead_heat(l) as h, jsonb_build_object', 'select hh.h, jsonb_build_object');
 
 -- 4. "hello?" after a question no longer hides the question: the last three messages of one day, oldest first (kit reply-words-all).
+-- Each message is cut on its own, to 120 characters, so long older ones never push the newest off the end.
 create or replace function app.reply_todo_words() returns integer
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare n integer;
 begin
   with w as (
-    select t.id, '/staff/chat?c=' || c.ref as url, 'They wrote: ' || nullif(case when length(m.body) > 400 then left(m.body, 397) || '...' else m.body end, '') as detail
+    select t.id, '/staff/chat?c=' || c.ref as url, 'They wrote: ' || nullif(m.body, '') as detail
       from app.todo t
       cross join lateral (select case when split_part(t.source, ':', 3) ~ '^[0-9a-f]{8}-[0-9a-f-]{27}$' then split_part(t.source, ':', 3)::uuid end as ref) c
-      left join lateral (select string_agg(y.body, ' / ' order by y.id) as body
+      left join lateral (select string_agg(case when length(y.body) > 120 then left(y.body, 117) || '...' else y.body end, ' / ' order by y.id) as body
                            from (select x.id, x.at as created_at, max(x.at) over () as last, btrim(regexp_replace(x.body, '\s+', ' ', 'g')) as body from app.chat_message x
                                   where x.conversation_id = c.ref and x.sender = 'visitor' order by x.id desc limit 3) y
                           where y.body <> '' and y.created_at > y.last - interval '1 day') m on true
@@ -71,4 +72,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
       return app.my_tips(p_staff);
     when 'staff_read:tips', 'staff_do:tip_manual'$n$);
 
-update app.schema_marker set version = 192, applied_at = now();
+update app.schema_marker set version = 193, applied_at = now();

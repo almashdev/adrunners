@@ -8,6 +8,12 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Everybody: a To do for a waiting chat shows the last three messages, so you read the question and not only "hello?".',
       'Sales: an old lead that is still hot stays on the Leads page, also when many new ones came in.'
     ] },
+  { release: 'p2027-01-01-pictures-behind', date: '2027-01-01', summary: 'A picture or a map is sent while you carry on.',
+    items: [
+      'Sales and Admins: add a logo or a photo to a campaign page and keep typing. Publish opens when the picture has arrived.',
+      'Operations and Admins: a route map is sent while you open another page.',
+      'The waitlist counts only the businesses still waiting or holding a place.'
+    ] },
   { release: 'p2027-01-01-small-gaps', date: '2027-01-01', summary: 'Read the quote email before it goes, and answer a problem an advertiser reports.',
     items: [
       'Sales, Operations and Admins: the quote says what is still missing. Press See the email first to read what the advertiser will get.',

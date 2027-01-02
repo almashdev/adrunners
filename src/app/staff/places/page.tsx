@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Act } from '@/features/staff/Act'
-import { sinput } from '@/features/staff/styles'
+import { sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { Panel, Table, td, Title } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
@@ -26,7 +26,7 @@ export default async function PlacesPage() {
   return (
     <>
       <Live topics={['seo']} />
-      <p className="mb-2 text-sm"><Link href="/staff/seo" className="text-brand-dark underline underline-offset-2">SEO</Link></p>
+      <p className="mb-2 text-sm"><Link href="/staff/seo" className={sbtn2}>SEO</Link></p>
       <Title sub={`${d.counts.all} Ontario municipalities. ${d.counts.in_scope} in the ${d.scope === 'full' ? 'Full' : 'Core (Toronto area)'} scope, ${d.counts.served} with an area, ${d.counts.with_facts} with figures.`}>Places</Title>
       <Panel>
         <p className="mb-4 text-sm text-mid">A place with a delivery area shows its runs and prices. A page without one asks visitors if they want a run there. Both are listed in search.</p>

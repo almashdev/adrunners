@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { go } from '../../../nav';
+import { FilePicks } from '../../../FilePicks';
+import { uploads } from '../../../uploads';
 import { Button, Note, Said, P, Pressy, success, useTheme } from '../../../ui';
 import { radius, space } from '../../../theme';
 import { Dots } from '../../Dots';
@@ -8,7 +10,7 @@ import type { RouteProps } from '../../registry';
 import { staffApi } from '../session';
 import { day, when } from '../words';
 import { FILES } from './api';
-import { headers, openOutside, openStaffFile, pickArtwork, staffSource, uploadFile } from './native';
+import { headers, openOutside, openStaffFile, staffSource, uploadFile } from './native';
 import { ActButton, ActForm, FileButton, Line, OpsPage, Panel } from './parts';
 import { personOptions, ROUTE_FIELDS, RouteBadges } from './RouteForm';
 import { dueLine, EVENT, PROBLEM, scatter, spot, type Person, type StaffRouteRow } from './routes';
@@ -98,21 +100,12 @@ function Photos({ list, reload }: { list: Shot[]; reload: () => void }) {
 function RouteMap({ id, type, reload }: { id: string; type: string | null; reload: () => void }) {
   const [busy, setBusy] = useState(false), [said, setSaid] = useState<{ ok: boolean; message: string } | null>(null);
   const done = (r: { ok: boolean; message: string }) => { setSaid(r); if (r.ok) { success(); reload(); } };
-  async function up() {
-    setSaid(null);
-    try {
-      const f = await pickArtwork('files');
-      if (!f) return;
-      const no = mapProblem(f.type, f.size);
-      if (no) return setSaid({ ok: false, message: no });
-      setBusy(true); done(await uploadFile('/staff/ops/route-map', { id }, f, 'Map saved.'));
-    } catch (e) { setSaid({ ok: false, message: e instanceof Error ? e.message : 'The file could not be opened.' }); } finally { setBusy(false); }
-  }
   return (
     <View style={{ gap: space.s }}>
       {type ? <FileButton label="Open the map" path={FILES.routeMap(id)} filename={`route-map.${type === 'application/pdf' ? 'pdf' : type === 'image/png' ? 'png' : 'jpg'}`} /> : null}
-      <Button kind="quiet" title={type ? 'Replace the map' : 'Add a map (PNG, JPEG or PDF)'} busy={busy} onPress={up} />
-      {type ? <Button kind="quiet" title="Take the map off" busy={busy} onPress={async () => { setBusy(true); done(await uploadFile('/staff/ops/route-map', { id, remove: '1' }, null, 'Map taken off.')); setBusy(false); }} /> : null}
+      <P quiet>{type ? 'A new file replaces the map.' : 'Add a map: PNG, JPEG or PDF.'}</P>
+      <FilePicks group={`route-map:${id}`} sender="routeMap" args={{ id }} mb={15} most={1} check={mapProblem} done="Map saved." onDone={() => { setSaid(null); reload(); }} />
+      {type ? <Button kind="quiet" title="Take the map off" busy={busy} onPress={async () => { uploads.clear(`route-map:${id}`); setBusy(true); done(await uploadFile('/staff/ops/route-map', { id, remove: '1' }, null, 'Map taken off.')); setBusy(false); }} /> : null}
       {said ? <Said ok={said.ok}>{said.message}</Said> : null}
     </View>
   );

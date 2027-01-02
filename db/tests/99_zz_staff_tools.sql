@@ -1,4 +1,4 @@
--- 0192: what a person wrote and how hot they are reach the hub, an old hot lead stays on the list, and own tips only.
+-- 0193: what a person wrote and how hot they are reach the hub, an old hot lead stays on the list, and own tips only.
 select test.suite('99_zz_staff_tools');
 select test.mk_staff('st_adm', 'admin'), test.mk_staff('st_sal', 'sales'), test.mk_staff('st_sal2', 'sales'), test.mk_staff('st_ops', 'ops'), test.mk_staff('st_fin', 'finance');
 create function pg_temp.d(p_who text, p_name text) returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', 'staff_read', p_name, '{}') $$;
