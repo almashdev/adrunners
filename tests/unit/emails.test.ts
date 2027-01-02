@@ -80,6 +80,9 @@ describe('emails: every template in the AdRunners theme', () => {
     for (const words of ['Unsubscribe', '1 Sample Street', 'THANKSGIVINGGIFT27', '5% off, up to $50']) { expect(m.html).toContain(words); expect(m.text).toContain(words); }
     expect(buildEmail('advertiser_quote_ready', CATALOGUE.advertiser_quote_ready.sample, at).html).not.toContain('Unsubscribe');
     const w = greetingWords({ name: 'Sam Sample', greeting: 'Lest we forget', message: 'today we remember.', solemn: true, points: 0, offer: {} });
+    // who works with us gets the words only, and a foot that does not speak of offers (0227)
+    const partner = buildEmail('partner_holiday_greeting', CATALOGUE.partner_holiday_greeting.sample, at);
+    expect(partner.text).toContain('you work with AdRunners'); expect(partner.text).toContain('Unsubscribe'); expect(partner.text).not.toMatch(/code|Book a slot|tips and offers/i);
     const solemn = buildEmail('advertiser_holiday_greeting', { hello: w.hello, greeting: w.subject, message: w.message, ...w.code }, at);
     expect(solemn.text).toContain('Today we remember.'); expect(solemn.text).not.toMatch(/code|request|Book a slot/i);
   });

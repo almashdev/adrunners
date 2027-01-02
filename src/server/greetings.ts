@@ -20,7 +20,7 @@ export async function sendGreetings(): Promise<{ queued: number; failed: number;
     next: async (n) => (room > 0 ? rpc<GreetingRow[]>('greeting_next', { p_limit: Math.min(n, room) }) : []),
     queue: async (row, w) => {
       const url = row.solemn ? undefined : `${own}/request${w.code ? `?promo=${encodeURIComponent(w.code.code)}` : ''}`;
-      const mail = buildEmail('advertiser_holiday_greeting', { hello: w.hello, greeting: w.subject, message: w.message, ...w.code, url },
+      const mail = row.partner ? buildEmail('partner_holiday_greeting', { hello: w.hello, greeting: w.subject, message: w.message }, { ...emailSite(site), unsubscribeUrl: unsubscribeUrl(own, row.email) }) : buildEmail('advertiser_holiday_greeting', { hello: w.hello, greeting: w.subject, message: w.message, ...w.code, url },
         { ...emailSite(site, await prefsLink('advertiser_holiday_greeting', row.email, own)), unsubscribeUrl: unsubscribeUrl(own, row.email) });
       return rpc<boolean>('greeting_queue', { p_run: row.run_id, p_email: row.email, p_subject: mail.subject, p_html: mail.html, p_text: mail.text, p_unsubscribe: unsubscribeUrl(own, row.email, '/api/unsubscribe') });
     }

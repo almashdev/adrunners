@@ -574,6 +574,13 @@ export const CATALOGUE = {
         ...(v.url ? [{ button: { label: v.code ? 'Use my code' : 'Book a slot', url: v.url } }] : []),
         ...(v.code ? [{ note: 'The code works once, on the slot price before HST. It is not added to another saving: the larger one counts.' }] : [])] })
   },
+  partner_holiday_greeting: {
+    why: 'You get this because you work with AdRunners. One click below stops these greetings.',
+    trigger: 'The day of a holiday, once each, to distributors, referral partners and suppliers who work with us now', to: 'partner', category: 'marketing',
+    sample: { hello: 'Hi Sam,', greeting: 'Happy Thanksgiving', message: 'We are thankful for you. We wish you a full table and a good long weekend.' },
+    // the words of the day only: no code and nothing to buy
+    build: (v) => ({ subject: req(v, 'greeting'), preheader: req(v, 'message'), heading: req(v, 'greeting'), blocks: [{ p: req(v, 'hello') }, { p: req(v, 'message') }, { p: 'Thank you for working with us.' }] })
+  },
   advertiser_run_news_confirm: {
     why: 'You get this once, because this address was typed on our page about new run dates.',
     trigger: 'Somebody asks on the site or in the app to hear about new run dates; nothing else goes out before they press the button behind it', to: 'advertiser', category: 'transactional',
