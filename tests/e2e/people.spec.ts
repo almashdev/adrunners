@@ -27,23 +27,24 @@ test('one answer to several people: who gets what first, then it goes', async ({
   await page.screenshot({ path: test.info().outputPath('unanswered.png'), fullPage: true })
   await box.getByRole('button', { name: 'Send to 1 person' }).click()
   await expect(page.getByText('Sent to 1 person.').first()).toBeVisible()
-  expect(sql(`select count(*) from app.notification_outbox where to_address = '${a}@example.test' and text like 'Hi Ana, yes%'`)).toBe('1')
+  expect(sql(`select count(*) from app.notification_outbox where to_address = '${a}@example.test' and html like '%Hi Ana, yes%'`)).toBe('1')
   expect(sql(`select count(*) from app.notification_outbox where to_address = '${b}@example.test'`)).toBe('0')
 })
 
 test('a lead offered to a colleague has no Take it, and an email from a request stays with it', async ({ page }) => {
   await staffSignIn(page, 'sales')
   const who = unique('rita')
-  sql(`insert into app.staff (email, name, role) values ('${who}.s@example.test', 'Pat Partner', 'sales');
+  sql(`insert into app.staff (id, email, name, role) values (gen_random_uuid(), '${who}.s@example.test', 'Pat Partner', 'sales');
     insert into app.lead (name, email, message, source, offered_to, offered_until) select 'Rita Return ${who}', '${who}@example.test', 'Again, please.', 'website', id, now() + interval '9 minutes' from app.staff where email = '${who}.s@example.test';
     update app.staff set active = false where email = '${who}.s@example.test'`)
   await page.goto('/staff/leads')
   const card = page.getByTestId('lead-row').filter({ hasText: who }).first()
   await expect(card.getByTestId('lead-offered')).toContainText('is offered to Pat Partner')
   await expect(card.getByRole('button', { name: 'Take it' })).toHaveCount(0)
+  await expect(card.getByText(`Email ${who}@example.test`)).toHaveCount(0)
   await look(page, 'leads'); await card.screenshot({ path: test.info().outputPath('lead.png') })
 
-  await staffSignIn(page, 'operations')
+  await page.context().clearCookies(); await staffSignIn(page, 'operations')
   const id = sql(`with a as (insert into app.advertiser (email, contact_name, business_name) values ('${who}.b@example.test', 'Bea Buyer', 'Bea Books') returning id) insert into app.slot_booking (advertiser_id, slot_type_id) select id, 'door_hanger' from a returning id`)
   await page.goto(`/staff/bookings/${id}`)
   const side = page.getByTestId('booking-summary')
@@ -67,6 +68,6 @@ test('an Admin marks a request as a test and takes the mark off', async ({ page 
   await page.goto(`/staff/bookings/${id}`)
   await page.getByRole('button', { name: 'This is real: count it again' }).click()
   await expect(page.getByRole('button', { name: 'Mark as a test' })).toBeVisible()
-  await staffSignIn(page, 'sales'); await page.goto(`/staff/bookings/${id}`)
+  await page.context().clearCookies(); await staffSignIn(page, 'sales'); await page.goto(`/staff/bookings/${id}`)
   await expect(page.getByTestId('test-mark')).toHaveCount(0)
 })

@@ -12,7 +12,7 @@ test('an answer stays in the conversation of the lead, and an alert opens its le
   sql(`select app.inbox_mail_in(jsonb_build_object('message_id', '<${unique('m')}@example.test>', 'from', '${unique('no')}@example.test', 'to', 'hello@example.test', 'subject', '${code}', 'body', '${code}', 'why', 'code', 'received_at', now()))`);
   await staffSignIn(page, 'sales');
   await page.goto(`/staff/leads?lead=${lead}`);
-  await expect(page).toHaveURL(new RegExp(`lead=${lead}#lead-${lead}$`));
+  await expect(page).toHaveURL(new RegExp(`on=${lead}`));
   await expect(page.locator(`#lead-${lead}`)).toBeInViewport();
   await page.goto(`/staff/inbox?c=lead:${lead}`);
   await page.getByLabel(`Email to ${mail}`).fill('From 12 cents a door.');

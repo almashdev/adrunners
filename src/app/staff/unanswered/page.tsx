@@ -22,7 +22,7 @@ export default async function Unanswered() {
     <>
       <Live topics={['leads', 'texts', 'calls', 'messages']} />
       <Title sub={`A text or call is late after ${d.late_after_minutes} minutes. Chats and missed calls come first.`}>Unanswered</Title>
-      {batch.some((r) => !r.skip) && <Panel title="Answer several at once"><details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Write one answer</summary><BatchAnswer rows={batch} /></details></Panel>}
+      {batch.some((r) => !r.skip) && <div className="mb-5"><Panel title="Answer several at once"><details><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Write one answer</summary><BatchAnswer rows={batch} /></details></Panel></div>}
       <Panel title={`${rows.length} waiting${late ? `, ${late} late` : ''}`}>
         {rows.length === 0 ? <Empty>Everyone has an answer. Next, call the hottest <Link href="/staff/leads" className="font-semibold text-brand-dark underline underline-offset-2">lead</Link>.</Empty> : (
           <Table head={['Who', 'What', 'Said', 'Waiting', '']} label="Unanswered" list={{ filters: ['What'] }}>

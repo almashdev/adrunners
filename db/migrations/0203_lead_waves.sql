@@ -180,6 +180,10 @@ select pg_temp.patch_fn('app.lead_text()'::regprocedure, $o$if new.source = 'unf
 -- the call itself is on Unanswered, so its lead is not listed a second time
 select pg_temp.patch_fn('app.unanswered_list()'::regprocedure, $o$where l.source <> 'unfinished_form' and l.status = 'new'$o$, $n$where l.source <> 'unfinished_form' and not (l.source = 'missed_call' and l.created_at > now() - interval '3 days') and l.status = 'new'$n$);
 
+-- one answer to several people (0202) leaves out a lead that is a colleague's turn
+select pg_temp.patch_fn('app.answer_batch(uuid)'::regprocedure, $o$then 'A colleague has this lead'$o$, $n$then 'A colleague has this lead'
+        when w.role = 'sales' and d.owner_id is null and d.offered_to <> p_staff and d.offered_until > now() then 'A colleague has it first'$n$);
+
 do $$
 declare f regprocedure;
 begin

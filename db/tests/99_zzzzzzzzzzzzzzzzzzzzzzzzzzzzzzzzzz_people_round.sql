@@ -67,6 +67,7 @@ select test.eq('a returning advertiser: only their own salesperson', (select pg_
 select test.eq('and the To do is theirs', (select assignee_staff_id from app.todo, w where kind = 'lead_reply' and subject_id = own and done_at is null), test.id('staff:pr_sal2'));
 select test.ok('a colleague cannot take it in that time', (select pg_temp.say('sal', 'staff_do', 'lead_take', jsonb_build_object('id', own)) like 'This lead is offered to %' from w));
 select test.ok('nor by a status', (select pg_temp.say('sal', 'staff_do', 'lead_status', jsonb_build_object('id', own, 'to', 'contacted')) like 'This lead is offered to %' from w));
+select test.eq('one answer to several people leaves it out', (select pg_temp.batch('sal', own::text) || ' ' || pg_temp.batch('sal2', own::text) from w), 'email|A colleague has it first email|goes');
 select test.eq('the list says so', (select (x -> 'offered' ->> 'mine') from jsonb_array_elements(pg_temp.d('sal', 'staff_read', 'leads')) x, w where x ->> 'id' = own::text), 'false');
 update app.lead set offered_until = now() - interval '1 minute' where id = (select own from w);
 select app.lead_waves();
