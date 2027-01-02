@@ -1,3 +1,5 @@
+import { RowAsked } from '@almash/kit/list/tools'
+import '@almash/kit/list/list.css'
 import { notFound } from 'next/navigation'
 import { AlertsStopped, BrowserAlerts } from '@/features/alerts/BrowserAlerts'
 import { PORTAL } from '@/features/routes/model'
@@ -25,6 +27,7 @@ export default async function MyRoutesPage({ params }: { params: Promise<{ token
         <h1 className="font-display text-2xl font-extrabold text-black">Hi {d.name.split(' ')[0]}</h1>
         <p className="mb-6"><StatementLink token={token} /></p>
         {publicKey && <AlertsStopped as="distributor" link={token} publicKey={publicKey} />}
+        <RowAsked />
         <RoutePortal token={token} first={d} />
         {publicKey && <BrowserAlerts as="distributor" link={token} publicKey={publicKey} />}
       </div>

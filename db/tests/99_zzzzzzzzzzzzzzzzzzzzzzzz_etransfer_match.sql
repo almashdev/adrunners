@@ -48,7 +48,7 @@ select test.eq('it ships off', (select by_itself from app.bank_receipt_setting),
 select test.eq('off: it waits', pg_temp.take('e-1', 45200, 'Tara Vance', pg_temp.num('a')), 'new');
 update app.bank_receipt set received_at = now() - interval '30 minutes' where ref = 'e-1';
 select app.bank_receipt_tick(); select app.bank_receipt_tick();
-select test.eq('it waits as one To do of Finance that opens Reconciliation', (select string_agg(role || ' ' || url, ',') from app.todo where kind = 'bank_receipt' and done_at is null), 'finance /staff/reconciliation#bank');
+select test.eq('it waits as one To do of Finance that opens Reconciliation', (select string_agg(role || ' ' || regexp_replace(url, '[0-9a-f-]{36}', 'the payment'), ',') from app.todo where kind = 'bank_receipt' and done_at is null), 'finance /staff/reconciliation?on=the payment#bank');
 select test.eq('Finance sees the slot it is for', pg_temp.d('em_fin', 'bank_receipts', '{}', 'staff_read') #>> '{waiting,0,number}', pg_temp.num('a'));
 select test.throws('Sales does not read the bank emails', $$select pg_temp.d('em_sal', 'bank_receipts', '{}', 'staff_read')$$, 'access');
 select test.throws('Finance does not turn it on', $$select pg_temp.d('em_fin', 'bank_receipt_switch', '{"on":true}')$$, 'Only an owner changes this.');
