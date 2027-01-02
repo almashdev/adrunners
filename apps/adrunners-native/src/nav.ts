@@ -1,6 +1,7 @@
 import { createNavigationContainerRef, StackActions } from '@react-navigation/native';
 import { Alert, Linking } from 'react-native';
 import { nextMove, outside } from './routing';
+import { wantTab } from './tabs';
 
 export const navigationRef = createNavigationContainerRef<{ Portal: undefined; Route: { path: string } }>();
 // A list with its record beside it (src/screens/Split.tsx) takes the paths of its own records, so they open there and not on top.
@@ -14,6 +15,7 @@ export function go(href: string): void {
   if (/\/null(?=[/?#]|$)/.test(href)) { Alert.alert('This page needs a signal', 'It opens as soon as the phone reaches us again.'); return; }
   if (pane?.(href)) return;
   if (!navigationRef.isReady()) return;
+  if (wantTab(href)) { if (navigationRef.canGoBack()) navigationRef.dispatch(StackActions.popToTop()); return; }
   // `navigate` alone would put the new page in place of the one in front, and Back would skip that one
   const how = nextMove((navigationRef.getRootState()?.routes ?? []).map((r) => (r.params as { path?: string } | undefined)?.path ?? null), href);
   if (how === 'push') navigationRef.dispatch(StackActions.push('Route', { path: href }));

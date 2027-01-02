@@ -2,13 +2,14 @@
 // of the kit's component set (@almash/kit/native-app/ui), drawn in AdRunners' look: the site's heading face, cream ground, white
 // cards with a hairline, logo blue, lucide icons. Theme, press timing and reduced motion are the kit's. How to use it: README.md.
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Animated, Easing, FlatList, Image, Keyboard, KeyboardAvoidingView, LayoutAnimation, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type HostInstance, type KeyboardEvent, type ScrollViewInstance, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, Easing, FlatList, Image, Keyboard, KeyboardAvoidingView, LayoutAnimation, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type HostInstance, type KeyboardEvent, type ScrollViewInstance, type ViewInstance, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@almash/kit/native-app/theme';
 import { Icon, type IconName } from './icons';
 import { Columns, Grid, useFoldHalf, useKeepPlace, useWide, useWindowEdges, whole } from './layout';
 import { chunk } from './view/rows';
+import { sightAt } from './layout-logic';
 import { brandInk, font, HIT, lift, motion, radius, space, tint, type } from './theme';
 
 import { Done } from '@almash/kit/native-app/Done';
@@ -187,6 +188,13 @@ export function useSides() {
   const i = useSafeAreaInsets();
   return { left: i.left, right: i.right, bottom: i.bottom };
 }
+const InSightContext = createContext<((node: ViewInstance) => void) | null>(null);
+/** The answer to a press: a page scrolled past it moves so it can be read (REQ-149). */
+export function InSight({ children }: { children: ReactNode }) {
+  const show = useContext(InSightContext), me = useRef<ViewInstance>(null);
+  useEffect(() => { const t = setTimeout(() => { if (me.current) show?.(me.current); }, 60); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <View ref={me} collapsable={false}>{children}</View>;
+}
 /** A page: cream ground, readable width on a tablet, clear of the home bar and the keyboard, pull to refresh when `onRefresh` is given.
  *  `foot` stays under the scroll (a main action near the thumb). */
 export function Screen({ children, scroll = true, pad = true, onRefresh, refreshing, foot, scrollRef, narrow }: { children: ReactNode; /** a short form: a readable width on a tablet */ narrow?: boolean; scroll?: boolean; pad?: boolean; onRefresh?: () => unknown; refreshing?: boolean; foot?: ReactNode; scrollRef?: Ref<ScrollViewInstance> }) {
@@ -196,15 +204,19 @@ export function Screen({ children, scroll = true, pad = true, onRefresh, refresh
   const [busy, setBusy] = useState(false);
   const box = useRef<ScrollViewInstance | null>(null);
   const keep = useKeepPlace((y, animated) => box.current?.scrollTo({ y, animated }));
+  const content = useRef<ViewInstance>(null), at = useRef({ y: 0, h: 0 });
+  const show = useCallback((node: ViewInstance) => {
+    if (content.current) node.measureLayout(content.current, (_x, y, _w, h) => { const to = sightAt(y, h, at.current.y, at.current.h); if (to !== null) box.current?.scrollTo({ y: to, animated: true }); }, () => {});
+  }, []);
   const inner: ViewStyle = { width: '100%', maxWidth: narrow ? 560 : max, alignSelf: 'center', padding: pad ? space.l : 0, gap: space.l };
   const sides = { flex: 1, backgroundColor: c.bg, paddingLeft: side.left, paddingRight: side.right } as const;
   if (!scroll) return <View style={sides}><View style={[inner, { flex: 1, paddingBottom: 0 }]}>{children}</View></View>;
   const pull = onRefresh ? async () => { setBusy(true); try { await onRefresh(); } finally { setBusy(false); } } : undefined;
   return (
     <KeyboardSafe all={!!foot} under={foot ? side.bottom : 0}><View style={sides}>
-      <ScrollView ref={(x) => { box.current = x; if (typeof scrollRef === 'function') scrollRef(x); else if (scrollRef) scrollRef.current = x; }} {...keep} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets={!foot}
+      <ScrollView ref={(x) => { box.current = x; if (typeof scrollRef === 'function') scrollRef(x); else if (scrollRef) scrollRef.current = x; }} {...keep} onScroll={(e) => { at.current.y = e.nativeEvent.contentOffset.y; keep.onScroll?.(e); }} onLayout={(e) => { at.current.h = e.nativeEvent.layout.height; keep.onLayout?.(e); }} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets={!foot}
         contentContainerStyle={{ paddingBottom: space.xl + (foot ? 0 : side.bottom) }} refreshControl={pull ? <RefreshControl refreshing={refreshing ?? busy} onRefresh={pull} tintColor={c.ink} colors={[c.ink]} progressBackgroundColor={c.card} /> : undefined}>
-        <View style={inner}>{children}</View>
+        <View ref={content} collapsable={false} style={inner}><InSightContext.Provider value={show}>{children}</InSightContext.Provider></View>
       </ScrollView>
       {foot ? <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line, backgroundColor: c.card, paddingBottom: side.bottom, marginLeft: -side.left, marginRight: -side.right, paddingLeft: side.left, paddingRight: side.right }}><View style={[inner, { padding: space.m, gap: space.s }]}>{foot}</View></View> : null}
     </View></KeyboardSafe>
@@ -270,7 +282,7 @@ export function Note({ kind, children }: { kind: Kind; children: ReactNode }) {
   );
 }
 /** What came of a save: the tick when it is done, or why not. */
-export function Said({ ok, children }: { ok: boolean; children: string }) { return ok ? <Done tap={false}>{children}</Done> : <Note kind="bad">{children}</Note>; }
+export function Said({ ok, children }: { ok: boolean; children: string }) { return <InSight key={children}>{ok ? <Done tap={false}>{children}</Done> : <Note kind="bad">{children}</Note>}</InSight>; }
 export function Badge({ children, kind = 'accent' }: { children: ReactNode; kind?: Kind | 'quiet' }) {
   const { c } = useTheme();
   const fg = kind === 'accent' ? c.ink2 : kind === 'quiet' ? c.text2 : c[kind];

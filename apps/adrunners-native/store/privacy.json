@@ -13,7 +13,8 @@
     "Payment provider (card details)",
     "Email and text delivery",
     "Google Firebase (alert delivery)",
-    "Cloudflare (speech to text, only when a voice button is pressed)"
+    "Cloudflare (speech to text, only when a voice button is pressed)",
+    "AI services run by Cloudflare and Anthropic (read chat and messages to write answers)"
   ],
   "not_collected": [
     "Coarse location on its own",

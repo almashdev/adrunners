@@ -46,7 +46,9 @@ try {
   }
   const home = await (await get('/')).text();
   ok('home keeps the original sections and anchors', ['id="how-it-works"', 'id="why-adrunners"', 'id="areas"', 'id="calculator"', 'id="contact"'].every((a) => home.includes(a)));
-  ok('home shows no hard-coded phone number while the shared line is not set', !/\(?647\)?[ .-]?\d{3}[ .-]?\d{4}/.test(home));
+  // a phone number stands on its own: the same ten digits inside a longer id, hash or nonce (a new one each run) are not one
+  const phone = /(?<![\w-])(?:\+?1[ .-]?)?\(?647\)?[ .-]?\d{3}[ .-]?\d{4}(?!\w)/.exec(home);
+  ok('home shows no hard-coded phone number while the shared line is not set', !phone, phone ? home.slice(Math.max(0, phone.index - 60), phone.index + 40) : '');
   ok('area page shows open runs from the database', /slots open/.test(await (await get('/areas/oakville')).text()));
   for (const p of ['/nope', '/areas/atlantis', '/blog/..%2F..%2Fstaff', '/blog/no-such-post', '/distribution/menu-drops/oakville', '/distribution/door-hangers/atlantis', '/my-request/abc',
     // well-formed links that match nothing: a real 404, never a streamed 200 (docs/almash-port/design-rules-reels.md, HTTP status)
