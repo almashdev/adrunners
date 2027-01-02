@@ -4,7 +4,9 @@
 - App: the answer to a press low on a page is scrolled into view. A link or an alert that names a tab switches to it. A number setting with words gets the normal keyboard.
 - Store pictures: framed by the kit tool, no door count claim, no bundle saving line in the sample receipt.
 - iOS builds use an Xcode 27 image.
-- Guides: none. Learn: none.
+Guide: none, the privacy page gains one section and the app fixes change no steps.
+What's new: none, the release note below says it.
+Deck: none, no investor-visible change.
 
 ## For visitors
 - The privacy page says who reads the chat.

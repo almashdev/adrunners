@@ -282,7 +282,7 @@ export function Note({ kind, children }: { kind: Kind; children: ReactNode }) {
   );
 }
 /** What came of a save: the tick when it is done, or why not. */
-export function Said({ ok, children }: { ok: boolean; children: string }) { return <InSight key={children}>{ok ? <Done tap={false}>{children}</Done> : <Note kind="bad">{children}</Note>}</InSight>; }
+export function Said({ ok, children }: { ok: boolean; children: string }) { return ok ? <InSight key={children}><Done tap={false}>{children}</Done></InSight> : <InSight key={children}><Note kind="bad">{children}</Note></InSight>; }
 export function Badge({ children, kind = 'accent' }: { children: ReactNode; kind?: Kind | 'quiet' }) {
   const { c } = useTheme();
   const fg = kind === 'accent' ? c.ink2 : kind === 'quiet' ? c.text2 : c[kind];
