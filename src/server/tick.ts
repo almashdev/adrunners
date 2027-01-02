@@ -95,6 +95,7 @@ const jobs: Job[] = [
   { name: 'program_terms', every: 5, run: () => sendProgramTerms() },   // distributors sign the published program terms (0222)
   { name: 'files_past', dailyAt: '08:25', run: () => rpc('job_files_past') },   // counts files past their keep-until date; an Admin confirms (0223)
   { name: 'files_removed', every: 15, run: () => dropRemovedFiles() },   // only what an Admin confirmed
+  { name: 'sign_chase', dailyAt: '09:15', run: () => signDocs.chase() },   // unsigned documents: reminders, then one To do to call (0227)
   { name: 'sign_files', every: 60, run: () => signDocs.clearFiles() },
   { name: 'sign_check', dailyAt: '03:45', run: () => signDocs.check() },
   { name: 'documents', every: 1, run: async () => runDocumentJobs(setting(await siteData(), 'site_origin')) },

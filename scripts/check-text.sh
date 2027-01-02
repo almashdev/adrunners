@@ -12,7 +12,7 @@ WORDS='(CarmaCars|carmacars|\brenter|\bvehicle|car rental|@vercel/|vercel\.json|
 # "Available", never "free", for a day, a slot, a run, an item or a lead. "Free" stays where something costs nothing (a free quote).
 # The guide content and the deck updates are built from files that are read here.
 THING='(date|day|time|slot|run|place|spot|area|lead|item|industry|hour|month|week|car)'
-FREE="\\bfreed\\b|\\bfrees? up\\b|\\bfree (right )?now\\b|\\bfree (close|near)|\\b(still|what is|that's|next) free\\b|\\bfree (run )?${THING}s?\\b|\\b${THING}s?[^ .,;:]{0,4} (is|are|was|were|becomes?) (now |still |again )?free\\b"
+FREE="\\bfreed\\b|\\bfrees? up\\b|\\bfree (right )?now\\b|\\bfree (close|near)|\\b(still|what is|that's|next) free\\b|\\bfree (run )?${THING}s?\\b|\\b${THING}s?[^ .,;:]{0,4} (is|are|was|were|becomes?) (now |still |again )?free\\b|\\bteam (is|are) free\\b"
 HITS=0
 hit() { echo "$1"; HITS=$((HITS + 1)); }
 while IFS= read -r -d '' f; do

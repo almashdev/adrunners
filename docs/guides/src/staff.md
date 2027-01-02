@@ -225,7 +225,7 @@ Gift cards are on sale only after an Admin turns them on. The page says so at th
 
 ## Promo calendar (Sales and Admin) {#promo-calendar}
 
-**Promo calendar**, under Growth, shows the greetings of the next 120 days and every sale or event email, each on its day. Press **See the email** to read it as it goes out. The page says how many people get it: only those who agreed to tips and offers.
+**Promo calendar**, under Growth, shows the greetings of the next 120 days and every sale or event email, each on its day. Press **See the email** to read it as it goes out. The page says how many people get it: only those who agreed to tips and offers. Distributors also get each holiday greeting, with the words only: no code and no button. One who unsubscribed or texted STOP gets none.
 
 1. Under **Plan a sale or an event**, pick the kind, the day, the subject and the message.
 2. A sale needs a percent off and the most it takes off. An event may have none. The page says the limit.
@@ -456,7 +456,7 @@ Sales and Admins read a customer's number. Finance and Operations read **Ends in
 2. Press **Upload and find the places**. The page marks what is to be filled in: names, dates, boxes and signatures. Check each one. Drag a place to move it, and choose who fills it in. Fill in the places that are ours yourself: they are printed on the PDF before it goes out.
 3. If someone must act once it is signed, write it under **What we must do once it is signed**. It becomes a To do. Leave it empty if nobody must act.
 4. Press **Send to be signed**. Each person gets an email with a private link. They read the PDF, fill in their places, agree and sign, typed or drawn, on a phone or a computer.
-5. The page of the document shows who opened it and who signed. **Send a reminder** sends a new email, once a day at most. **Copy the link** is for a person who does not find the email: give it to that person only, because it opens the document.
+5. The page of the document shows who opened it and who signed. **Send a reminder** sends a new email, once a day at most. **Copy the link** is for a person who does not find the email: give it to that person only, because it opens the document. Reminders also go by themselves 2, 5 and 10 days after the first email, and one you send counts as one of them. When somebody still has not signed, or no email reaches them, you get a To do to call. It closes when they sign or you withdraw the document. A document sent more than 45 days ago is left to you. Program terms of distributors keep their own reminders.
 6. When everyone has signed, each person and you get the signed PDF by email. Its certificate says who signed, when and how. An advertiser finds it in their account too.
 7. A document that was sent does not change. Nobody signed yet: **Withdraw it**, then **Change it and send again**. Somebody signed: write why, and that person is told. Everyone signed: it stays. For a longer period or new terms, press **Make a new one from it**. The first one stays valid for its own period.
 

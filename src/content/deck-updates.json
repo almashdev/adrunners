@@ -69,6 +69,18 @@
     ]
   },
   {
+    "id": "r71-chase",
+    "title": "January 2, 2027: reminders to sign and holiday greetings",
+    "date": "2027-01-02",
+    "summary": "A document that waits to be signed is now followed up by itself, and distributors hear from us on holidays.",
+    "points": [
+      "A document to sign that waits gets a reminder after 2, 5 and 10 days. Then the desk gets a To do to call.",
+      "Sales, Operations and Admins see it under Documents to sign.",
+      "Distributors get the holiday greeting, with the words of the day only.",
+      "The chat says a person is \"available\"."
+    ]
+  },
+  {
     "id": "r70-supply",
     "title": "January 2, 2027: documents, outreach and a call first",
     "date": "2027-01-02",

@@ -63,7 +63,7 @@ export default async function PromoCalendarPage() {
           <Panel title="Sales and events">{coming.length ? <ul className="divide-y divide-border">{coming.map(row)}</ul> : <Empty>Nothing is planned.</Empty>}</Panel>
           <Panel title="Greetings in the next 120 days">
             {!d.greetings_on && <p className="mb-2 text-sm text-black">The greetings are switched off. An Admin switches them on under <Link className={link} href="/staff/promos?tab=greetings">Promo codes</Link>.</p>}
-            {d.greetings.length ? <ul className="divide-y divide-border">{d.greetings.map((g) => <li key={g.code + g.send_on} className="py-3"><p className="font-semibold text-black">{day(g.send_on)}: {g.name}</p><p className="text-sm text-mid">{g.subject}. {d.greetings_on ? `Goes to ${people(d.people)}.` : 'Off.'}</p><Preview text={g.text} /></li>)}</ul> : <Empty>No holiday is close.</Empty>}
+            {d.greetings.length ? <ul className="divide-y divide-border">{d.greetings.map((g) => <li key={g.code + g.send_on} className="py-3"><p className="font-semibold text-black">{day(g.send_on)}: {g.name}</p><p className="text-sm text-mid">{g.subject}. {d.greetings_on ? `Goes to ${people(d.people)}, and to distributors as words only.` : 'Off.'}</p><Preview text={g.text} /></li>)}</ul> : <Empty>No holiday is close.</Empty>}
           </Panel>
           {past.length > 0 && <Panel title="Last 60 days"><ul className="divide-y divide-border">{past.map(row)}</ul></Panel>}
         </div>

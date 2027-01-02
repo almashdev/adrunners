@@ -83,6 +83,15 @@ describe('emails: every template in the AdRunners theme', () => {
     const solemn = buildEmail('advertiser_holiday_greeting', { hello: w.hello, greeting: w.subject, message: w.message, ...w.code }, at);
     expect(solemn.text).toContain('Today we remember.'); expect(solemn.text).not.toMatch(/code|request|Book a slot/i);
   });
+
+  it('greets a distributor with the words only, in their own footer', () => {
+    const at = { ...site, mailAddress: '1 Sample Street, Toronto, ON', unsubscribeUrl: 'https://adrunners.ca/unsubscribe?e=a&s=b' };
+    const m = buildEmail('advertiser_holiday_greeting', { hello: 'Hi Dee,', greeting: 'Happy Thanksgiving', message: 'We wish you a good long weekend.', partner: 'yes' }, at);
+    expect(m.category).toBe('marketing');
+    expect(m.text).toContain('because you deliver for AdRunners');
+    expect(m.text).toContain('Unsubscribe');
+    expect(m.text).not.toMatch(/offers|Book a slot|Use my code|Email choices/);
+  });
 });
 
 describe('no address of ours yet (0125)', () => {

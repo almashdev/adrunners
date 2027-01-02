@@ -10,7 +10,7 @@ export interface Site { origin: string; supportEmail: string; phone?: string; ma
 export type Category = 'transactional' | 'marketing' | 'staff';
 export interface Built extends Rendered { subject: string; category: Category }
 type Vars = Record<string, string | undefined>;
-interface Entry { /** the line at the foot when the usual one for these readers does not fit */ why?: string; trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor' | 'supplier' | 'signer' | 'payer' | 'gift'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
+interface Entry { /** the line at the foot when the usual one for these readers does not fit */ why?: string; trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor' | 'supplier' | 'signer' | 'payer' | 'gift'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[]; why?: string } }
 
 const req = (v: Vars, k: string): string => v[k] ?? '';
 const first = (v: Vars): string => req(v, 'name').split(' ')[0] || 'there';
@@ -28,6 +28,7 @@ const WHY: Record<Entry['to'], string> = {
 const WHY_CODE = 'You get this because you have a discount code from AdRunners. Turn these emails off in your email choices.';
 const WHY_CALL = 'You get this because you asked AdRunners for help or for work.';
 const WHY_OFFERS = 'You get this because AdRunners may send you tips and offers by email. One click below stops them.';
+const WHY_PARTNER_GREETING = 'You get this because you deliver for AdRunners. One click below stops these greetings.';
 const WHY_PLAN = 'You get this because you have a page with AdRunners.';
 const PLAN_SAMPLE: Vars = { name: 'Sam Sample', plan: 'Pro', number: 'PLAN-1001', amount: '$15.00', tax: '$1.73', until: 'January 24, 2027', url: 'https://adrunners.ca/staff/my-page#plan' };
 const DOC_SAMPLE: Vars = { name: 'Sam Sample', number: 'DOC-1001', title: 'Distributor agreement 2027', due_on: 'January 12, 2027', url: 'https://adrunners.ca/sign/sample' };
@@ -565,9 +566,9 @@ export const CATALOGUE = {
   },
   advertiser_holiday_greeting: {
     why: WHY_OFFERS,
-    trigger: 'The day of a holiday, once each, to advertisers who agreed to tips and offers', to: 'advertiser', category: 'marketing',
+    trigger: 'The day of a holiday, once each, to advertisers who agreed to tips and offers; distributors get the words of the day only', to: 'advertiser', category: 'marketing',
     sample: { hello: 'Hi Sam,', greeting: 'Happy Thanksgiving', message: 'We are thankful for you. We wish you a full table and a good long weekend.', code: 'THANKSGIVINGGIFT27', saves: '5% off, up to $50', until: 'Mon, Oct 25, 2027', url: 'https://adrunners.ca/request?promo=THANKSGIVINGGIFT27' },
-    build: (v) => ({ subject: req(v, 'greeting'), preheader: v.code ? `A small gift from AdRunners: ${req(v, 'saves')} your next slot.` : req(v, 'message'), heading: req(v, 'greeting'),
+    build: (v) => ({ ...(v.partner ? { why: WHY_PARTNER_GREETING } : {}), subject: req(v, 'greeting'), preheader: v.code ? `A small gift from AdRunners: ${req(v, 'saves')} your next slot.` : req(v, 'message'), heading: req(v, 'greeting'),
       blocks: [{ p: req(v, 'hello') }, { p: req(v, 'message') },
         ...(v.code ? [{ p: 'Here is a small gift for your next slot:' }, rows([['Your code', v.code], ['You save', v.saves], ['Use it by', v.until]])] : []),
         // a day of remembrance has the words only: no link to buy
@@ -1021,7 +1022,7 @@ export const CATALOGUE = {
         { button: { label: 'Read and sign', url: req(v, 'url') } }, { note: 'This link is private to you. Please do not forward it. Questions? Reply to this email.' }] })
   },
   document_reminder: {
-    trigger: 'Staff remind the signer of a document (once a day at most)', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
+    trigger: 'Staff remind the signer of a document (once a day at most), or by itself 2, 5 and 10 days after the first email', to: 'signer', category: 'transactional', sample: DOC_SAMPLE,
     build: (v) => ({ subject: `Reminder: please sign ${req(v, 'number')}`, preheader: `${short(v.title)} waits for you until ${req(v, 'due_on')}.`, heading: 'Your document is still waiting',
       blocks: [{ p: `Hi ${first(v)}, this document still needs your signature:` }, rows([['Document', v.title], ['Number', v.number], ['Sign by', v.due_on]]), { button: { label: 'Read and sign', url: req(v, 'url') } }, { note: 'This link is private to you. Not the right person? Reply to this email.' }] })
   },
@@ -1077,6 +1078,6 @@ export const GO_ALONE: readonly EmailCode[] = ['printer_job_sent', 'payer_invoic
 export function buildEmail(code: EmailCode, vars: Vars, site: Site): Built {
   const e: Entry = CATALOGUE[code];
   const b = e.build(vars, site);
-  const r = renderEmail({ preheader: b.preheader, heading: b.heading, blocks: b.blocks, site, why: e.why ?? WHY[e.to], staff: e.category === 'staff', unsubscribeUrl: e.category === 'marketing' ? site.unsubscribeUrl : undefined });
+  const r = renderEmail({ preheader: b.preheader, heading: b.heading, blocks: b.blocks, site, why: b.why ?? e.why ?? WHY[e.to], staff: e.category === 'staff', unsubscribeUrl: e.category === 'marketing' ? site.unsubscribeUrl : undefined });
   return { subject: b.subject, category: e.category, text: r.text, html: markTogether(r.html, code, e.category, GO_ALONE) };
 }
