@@ -13,7 +13,7 @@ const me = { id: 's1' } as never
 const row = (key: string, channel: string, first: string | null, skip: string | null = null) => ({ key, kind: 'lead', name: key, preview: null, since: '', channel, to: `${key}@example.test`, send_id: `id-${key}`, first, skip })
 let rows: unknown[] = [], sent: Array<[string, Record<string, unknown>]> = [], stop: string | null = null
 beforeEach(() => {
-  rows = [row('a', 'email', 'Ann'), row('b', 'text', null), row('c', 'email', 'Cy', 'They asked for no emails'), row('d', 'email', 'Dee')]; sent = []; stop = null
+  rows = [row('a', 'email', 'Ann'), { ...row('b', 'text', null), kind: 'text' }, row('c', 'email', 'Cy', 'They asked for no emails'), row('d', 'email', 'Dee')]; sent = []; stop = null
   door.mockReset(); door.mockImplementation(async (_s: unknown, call: string, name: string, p: Record<string, unknown>) => {
     if (name === 'whoami') return { name: 'Sol Sales' }
     if (name === 'answer_batch') return rows
@@ -31,6 +31,11 @@ describe('one answer to several people', () => {
     expect(r).toEqual({ ok: true, message: 'Sent to 2 people. 2 left out. They were answered or may not be written to.' })
     expect(sent.map(([n, p]) => [n, p.id ?? p.thread, p.body])).toEqual([['lead_email', 'id-a', 'Hi Ann, yes.'], ['text_send', 'id-b', 'Hi there, yes.']])
     expect(sent[0]![1].subject).toBe('Your question, Ann'); expect(String(sent[0]![1].text)).toContain('Sol')
+  })
+  it('a lead who left only a phone number is texted by that number', async () => {
+    rows = [{ ...row('a', 'text', 'Ann'), to: '+15550100499', since: '2027-01-01T10:00:00Z' }]
+    expect((await answerBatch(me, { subject: 'S', body: 'Yes.', keys: ['a'] })).ok).toBe(true)
+    expect(sent).toEqual([['text_send', { phone: '+15550100499', body: 'Yes.', since: '2027-01-01T10:00:00Z' }]])
   })
   it('one refusal stops nobody else and is said', async () => {
     stop = 'id-a'

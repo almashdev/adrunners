@@ -22,3 +22,5 @@
 **Tests.** `db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_site_round.sql`, `tests/unit/site-round.test.ts`, `tests/e2e/site-round.spec.ts`.
 
 **Undo.** Set `run_news_on` to false.
+
+**Second reading.** An earlier unsubscribe stays: a person who confirms run dates gets that email only (`app.run_news_address_ok`).

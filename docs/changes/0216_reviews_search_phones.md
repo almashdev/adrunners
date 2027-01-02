@@ -14,3 +14,5 @@
 **Tests.** `db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_site_round.sql`, `tests/unit/site-round.test.ts`, `tests/e2e/site-round.spec.ts`.
 
 **Undo.** A new migration restores the patched functions.
+
+**Second reading.** Every review waits for an Admin to publish it, also four and five stars, and those published by themselves before are private again. Unanswered, its dry run and the text way in the inbox hide numbers by role too.

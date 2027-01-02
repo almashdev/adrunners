@@ -45,4 +45,18 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
       if v_role not in ('admin', 'sales', 'ops') and not v_owner then raise exception 'This is for Sales, Operations and administrators.' using errcode = '42501'; end if;
       return app.answer_batch(p_staff);$n$);
 
+-- A batch says since when each person waits. Somebody else, or an earlier press, may have answered while it ran: then nothing more goes.
+select pg_temp.patch_fn('app.lead_email_send(uuid, jsonb)'::regprocedure, $o$  if not app.rate_check('lead_email:' || p_staff, 60, '1 hour')$o$, $n$  if p ->> 'since' is not null and (exists (select 1 from app.lead_email_sent where lead_id = v_id and sent_at >= (p ->> 'since')::timestamptz)
+      or exists (select 1 from app.lead where id::text = v_id and last_contact_at >= (p ->> 'since')::timestamptz)) then
+    raise exception 'Somebody answered them just now. Nothing more was sent.' using errcode = 'P0001';
+  end if;
+  if not app.rate_check('lead_email:' || p_staff, 60, '1 hour')$n$);
+select pg_temp.patch_fn('app.text_send(jsonb, uuid)'::regprocedure, $o$  v_signer := app._staff_first_name(p_staff);$o$, $n$  if p ->> 'since' is not null then
+    perform pg_advisory_xact_lock(hashtextextended('text_send:' || v_thread, 0));
+    if exists (select 1 from app.text_outbox where thread_id = v_thread and sent_by is not null and created_at >= (p ->> 'since')::timestamptz) then
+      raise exception 'Somebody answered them just now. Nothing more was sent.' using errcode = 'P0001';
+    end if;
+  end if;
+  v_signer := app._staff_first_name(p_staff);$n$);
+
 update app.schema_marker set version = 204, applied_at = now();

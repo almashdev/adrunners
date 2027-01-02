@@ -9,9 +9,9 @@ const refusal = (e: unknown) => (e instanceof Refusal ? e.message : null)
 const nameOf = async (staff: DoorStaff) => (await door<{ name: string }>(staff, 'staff_read', 'whoami')).name
 
 /** One email a person writes from a lead, an advertiser or a slot request (0203: a request keeps it in its notes). The database says who may. */
-export async function writeEmail(staff: DoorStaff, o: { id: string; booking?: string; subject: string; body: string }, from?: string): Promise<LeadEmailResult> {
+export async function writeEmail(staff: DoorStaff, o: { id: string; booking?: string; subject: string; body: string; since?: string }, from?: string): Promise<LeadEmailResult> {
   return sendLeadEmail({ brand: investorDeps().brand, id: o.id, subject: o.subject, body: o.body, from: from ?? (await nameOf(staff)), refusal,
-    send: (p) => door(staff, 'staff_do', 'lead_email', o.booking ? { ...p, booking: o.booking } : p) })
+    send: (p) => door(staff, 'staff_do', 'lead_email', { ...p, ...(o.booking ? { booking: o.booking } : {}), ...(o.since ? { since: o.since } : {}) }) })
 }
 
 export const BATCH_MAX = 50
@@ -31,8 +31,8 @@ export async function answerBatch(staff: DoorStaff, v: { subject: string; body: 
   for (const r of rows) {
     const text = batchText(body, r.first)
     try {
-      const done = r.channel === 'email' ? await writeEmail(staff, { id: r.send_id!, subject: batchText(subject, r.first), body: text }, from)
-        : (await door(staff, 'staff_do', 'text_send', { thread: r.send_id, body: text }), { ok: true, message: '' })
+      const done = r.channel === 'email' ? await writeEmail(staff, { id: r.send_id!, subject: batchText(subject, r.first), body: text, since: r.since }, from)
+        : (await door(staff, 'staff_do', 'text_send', { ...(r.kind === 'lead' ? { phone: r.to } : { thread: r.send_id }), body: text, since: r.since }), { ok: true, message: '' })
       if (done.ok) sent += 1; else last = done.message
     } catch (e) { last = refusal(e) ?? 'One message did not go. Look at who still waits.' }
   }

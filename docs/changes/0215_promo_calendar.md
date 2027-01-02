@@ -20,3 +20,5 @@
 **Tests.** `db/tests/99_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_site_round.sql`, `tests/unit/site-round.test.ts`, `tests/e2e/site-round.spec.ts`.
 
 **Undo.** Cancel what is planned. The tables can stay.
+
+**Second reading.** Sales and event emails wait for the list of numbers that texted STOP, as the greetings do.

@@ -24,6 +24,10 @@ revoke all on function app.reviews_public() from public, anon, authenticated, se
 grant execute on function app.reviews_public() to service_role;
 select pg_temp.patch_fn('app.site_data()'::regprocedure, $o$'run_news_open',$o$, $n$'reviews_shown', exists (select 1 from app.review where status = 'published'), 'run_news_open',$n$);
 
+-- Four and five stars were published by themselves, before any review could show on the site. Now an Admin presses Publish first.
+select pg_temp.patch_fn('app.review_submit(text, jsonb)'::regprocedure, $o$case when v_rating >= 4 then 'published' else 'private' end$o$, $n$'private'$n$);
+update app.review set status = 'private' where status = 'published';
+
 -- ---- 2. an advertiser finds their own requests, invoices, proofs and runs. The account is the one of the sign-in, never one from the page.
 create function app.account_search(p_auth uuid, p_q text) returns jsonb language plpgsql stable security definer set search_path = app, pg_temp as $$
 declare ad app.advertiser; v text := lower(btrim(left(coalesce(p_q, ''), 60))); v_like text;
@@ -90,12 +94,31 @@ begin
     return jsonb_set(v, '{rows}', (select coalesce(jsonb_agg(case when r ->> 'name' ~ v_hide then r || jsonb_build_object('name', 'Ends in ' || right(regexp_replace(r ->> 'name', '\D', '', 'g'), 4)) else r end order by o), '[]') from jsonb_array_elements(v -> 'rows') with ordinality x(r, o)));
   end if;
   if coalesce((v ->> 'mine')::boolean, false) or split_part(v_key, ':', 1) in ('customer', 'lead') and app._phone_mine(p_staff, v_role, case split_part(v_key, ':', 1) when 'customer' then 'advertiser' else 'lead' end, split_part(v_key, ':', 2)::uuid) then return v; end if;
+  -- the way to answer by text names the number too
+  if jsonb_typeof(v -> 'ways') = 'array' then
+    v := jsonb_set(v, '{ways}', (select coalesce(jsonb_agg(case when w ->> 'channel' = 'text' and w ->> 'to' is not null then w || jsonb_build_object('to', 'Ends in ' || right(regexp_replace(w ->> 'to', '\D', '', 'g'), 4)) else w end order by o), '[]') from jsonb_array_elements(v -> 'ways') with ordinality x(w, o)));
+  end if;
   if v ->> 'phone' is not null then v := v || jsonb_build_object('phone', 'Ends in ' || right(regexp_replace(v ->> 'phone', '\D', '', 'g'), 4)); end if;
   if v ->> 'name' ~ v_hide then v := v || jsonb_build_object('name', 'Ends in ' || right(regexp_replace(v ->> 'name', '\D', '', 'g'), 4)); end if;
   if v #>> '{card,phone}' is not null then v := jsonb_set(v, '{card,phone}', to_jsonb('Ends in ' || right(regexp_replace(v #>> '{card,phone}', '\D', '', 'g'), 4))); end if;
   if v #>> '{card,label}' ~ v_hide then v := jsonb_set(v, '{card,label}', v #> '{card,phone}'); end if;
   return v;
 end $$;
+
+-- Unanswered and its dry run name a caller by their number, and say where a text goes
+create function app._wait_phones(p_staff uuid, v jsonb) returns jsonb language plpgsql stable security definer set search_path = app, pg_temp as $$
+declare v_hide text := '^\+?[0-9 ().-]{7,}$';
+begin
+  if app._phone_hides(p_staff) is null then return v; end if;
+  return (select coalesce(jsonb_agg(r || case when r ->> 'name' ~ v_hide then jsonb_build_object('name', app._phone_for(p_staff, k.kind, k.id, r ->> 'name')) else '{}' end
+        || case when r ->> 'to' ~ v_hide then jsonb_build_object('to', app._phone_for(p_staff, k.kind, k.id, r ->> 'to')) else '{}' end order by o), '[]')
+    from jsonb_array_elements(v) with ordinality x(r, o)
+    cross join lateral (select case when r ->> 'kind' = 'lead' then 'lead' else 'thread' end as kind,
+        case r ->> 'kind' when 'missed_call' then (select c.thread_id from app.phone_call c where c.id::text = r ->> 'id') when 'chat' then null else (r ->> 'id')::uuid end as id) k);
+end $$;
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$return app.unanswered_list();$o$,
+  $n$return (select u || jsonb_build_object('rows', app._wait_phones(p_staff, u -> 'rows')) from app.unanswered_list() u);$n$);
+select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$return app.answer_batch(p_staff);$o$, $n$return app._wait_phones(p_staff, app.answer_batch(p_staff));$n$);
 
 -- "Show the number": for one record, written down with who and when
 create function app.phone_show(p jsonb, p_staff uuid) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
@@ -112,5 +135,5 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
     when 'staff_do:phone_show' then return app.phone_show(p, p_staff);$n$);
 -- a read-only role may ask too: it changes nothing but the log
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$'release_seen_mark', 'alert_read',$o$, $n$'release_seen_mark', 'phone_show', 'alert_read',$n$);
-revoke all on function app._phone_mine(uuid, text, text, uuid), app._phone_hides(uuid), app._phone_for(uuid, text, uuid, text), app._me(), app._inbox_phones(uuid, jsonb), app.phone_show(jsonb, uuid) from public, anon, authenticated, service_role;
+revoke all on function app._phone_mine(uuid, text, text, uuid), app._phone_hides(uuid), app._phone_for(uuid, text, uuid, text), app._me(), app._inbox_phones(uuid, jsonb), app._wait_phones(uuid, jsonb), app.phone_show(jsonb, uuid) from public, anon, authenticated, service_role;
 update app.schema_marker set version = 216, applied_at = now();
