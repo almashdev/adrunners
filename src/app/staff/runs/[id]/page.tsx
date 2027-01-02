@@ -5,7 +5,7 @@ import { GoodToGo } from '@almash/kit/ready'
 import type { ReadyLine } from '@almash/kit/ready/model'
 import '@almash/kit/ready/ready.css'
 import { RunPhotos, type RunPhotoSet } from '@/features/staff/RunPhotos'
-import { sbtn, sinput } from '@/features/staff/styles'
+import { sbtn, sinput, sbtn2 } from '@/features/staff/styles'
 import { Live } from '@/features/staff/Live'
 import { RunRoutesSlot } from '@/features/staff/RunRoutesSlot'
 import { PRINT_WORD, readyFor, runNext, type RunPrint, type RunTab } from '@/features/staff/runs-view'
@@ -94,7 +94,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   return (
     <>
       <Live topics={['runs', 'bookings']} />
-      <p className="mb-2 text-sm"><Link href="/staff/runs" className="text-brand-dark underline underline-offset-2">All runs</Link></p>
+      <p className="mb-2 text-sm"><Link href="/staff/runs" className={sbtn2}>All runs</Link></p>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div><h1 className="font-display text-2xl font-extrabold tracking-tight text-black">{r.area}, {day(r.run_date)}</h1><p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mid"><Badge status={r.status} />{r.status === 'planned' && <span>Artwork by {day(r.artwork_due)}</span>}</p></div>
         <div className="w-full sm:w-56"><FillBar booked={booked} capacity={r.capacity} /></div>
