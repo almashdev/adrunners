@@ -19,7 +19,7 @@ export async function sitemapUrls(): Promise<SitemapUrl[]> {
   const [notes, people, found] = await Promise.all([publishedNotes(), livePages().catch(() => []), gated.length ? [] : foundUrls().catch(() => [])]);   // found pages matter only while an Admin keeps the service pages out (REQ-112)
   const noteUrls: SitemapUrl[] = notes.length ? [{ path: NOTES_PATH, lastmod: notes[0]!.updatedAt }, ...notes.map((n) => ({ path: `${NOTES_PATH}/${n.slug}`, lastmod: n.updatedAt }))] : [];
   return [
-    ...FIXED_PAGES.map((path) => ({ path })),
+    ...FIXED_PAGES.map((path) => ({ path })), ...(site.settings.gift_cards_on === true ? [{ path: '/gift-cards' }] : []),
     ...site.areas.map((a) => ({ path: `/areas/${a.slug}`, lastmod: a.updated_at })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.published_at && !Number.isNaN(Date.parse(p.published_at)) ? p.published_at : null })),
     ...people.filter((p) => !p.domain).map((p) => ({ path: `/p/${p.handle}`, lastmod: p.updated_at })),

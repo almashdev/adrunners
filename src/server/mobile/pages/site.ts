@@ -232,7 +232,7 @@ export const termsPage = (site: SiteData): ViewDoc => doc('/terms', [...home, ['
 export const cancellationPage = (site: SiteData): ViewDoc => doc('/cancellation', [...home, ['Cancellation policy']], [top('Legal', 'Cancellation and refund policy'), ...asDoc(cancellationDoc(setting(site, 'support_email')))], site);
 
 /** The Menu tab: the same tree as the website's navigation (src/features/site/menu.ts), the rest of the footer links, and the account entries. */
-export function menuPage(signedIn: boolean): ViewDoc {
+export function menuPage(signedIn: boolean, gifts = false): ViewDoc {
   const groups: Block[] = MENU.map((m): Block => m.children?.length
     ? links([{ label: m.allLabel ?? m.label, href: m.href }, ...m.children.filter((c) => c.href !== m.href).map((c) => ({ label: c.label, href: c.href }))], m.label)
     : links([{ label: m.label, href: m.href }]));
@@ -241,7 +241,7 @@ export function menuPage(signedIn: boolean): ViewDoc {
   const account: Block = signedIn
     ? links([{ label: 'My account', href: '/account' }, { label: 'Notifications', href: '/account/notifications' }, { label: 'Password', href: '/account/password' }], 'My account')
     : links([{ label: 'Sign in', href: '/sign-in' }, { label: 'Create an account', href: '/sign-up' }], 'Your account');
-  return { title: '', path: signedIn ? '/__menu?in=1' : '/__menu', blocks: [account, ...groups, links(more, 'More'), links([{ label: 'Investor sign-in', href: '/investor/sign-in' }, { label: 'Staff portal', href: '/staff' }], 'Partners and team')] };
+  return { title: '', path: signedIn ? '/__menu?in=1' : '/__menu', blocks: [account, ...groups, links(gifts ? [...more, { label: 'Gift cards', href: '/gift-cards' }] : more, 'More'), links([{ label: 'Investor sign-in', href: '/investor/sign-in' }, { label: 'Staff portal', href: '/staff' }], 'Partners and team')] };
 }
 
 const site = async () => (await import('@/server/site')).siteData();
@@ -269,4 +269,4 @@ registerPage('/deliver', async () => {
   const { openRoles, CAREERS_HOME } = await import('@/server/careers');
   return deliverPage(await openRoles(), await site(), CAREERS_HOME);
 });
-registerPage('/__menu', (ctx) => menuPage(ctx.signedIn));
+registerPage('/__menu', async (ctx) => menuPage(ctx.signedIn, (await site()).settings.gift_cards_on === true));

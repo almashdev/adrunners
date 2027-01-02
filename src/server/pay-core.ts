@@ -4,6 +4,7 @@ import { ensureCustomer, linkTokenHash, newLinkToken, payLinkFacts, settlePayLin
 import { planPaid } from '@almash/kit/plans/run';
 import type { FnName } from '@/lib/db/types';
 import { payDb, payments } from '@/integrations/payments';
+import { dollarsCents } from '@/lib/money';
 import { setting } from '@/lib/site-types';
 import { Refusal, rpc } from './db';
 import { siteData } from './site';
@@ -90,6 +91,37 @@ export const beginTip = (a: { token: string; amountCents: number; percentBp: num
 /** Pay what is left on a booked slot (REQ-112). The terms were signed when it was booked. An earlier open link of this slot closes. */
 export const beginBalance = (token: string): Promise<PayCore> =>
   openLink((sha) => rpc<LinkBegin | { nothing_due: true }>('balance_begin', { p: { token, token_sha256: sha } }), 'balance');
+
+/** Pay what is open on an invoice (0191). */
+export const beginInvoice = (token: string): Promise<PayCore> =>
+  openLink((sha) => rpc<LinkBegin | { nothing_due: true }>('invoice_begin', { p: { token, token_sha256: sha } }), 'invoice');
+
+/** Buy a gift card, or pay for one that waits for its money (`token`). The card works once all of it is in (0191). */
+export const beginGift = (p: Record<string, string>): Promise<PayCore> =>
+  openLink((sha) => rpc<LinkBegin | { nothing_due: true }>('gift_begin', { p: { ...p, token_sha256: sha } }), 'gift card');
+
+/** Use a gift card on the slot of an open pay link. What the card does not cover goes on a new link; `go` is the page to show next. */
+export async function useGift(link: string, code: string): Promise<{ ok: boolean; message: string; go?: string; token?: string; link?: string; used_cents?: number; card_left_cents?: number }> {
+  let used: { token: string; used_cents: number; card_left_cents: number } | null = null;
+  const current = await linkTokenHash(link);
+  const r = await openLink(async (sha) => {
+    const u = await rpc<(LinkBegin | { nothing_due: true }) & { token: string; used_cents: number; card_left_cents: number }>('gift_use', { p: { token_sha256: current, code, next_sha256: sha } });
+    used = { token: u.token, used_cents: u.used_cents, card_left_cents: u.card_left_cents };
+    return u;
+  }, 'slot');
+  const u = used as { token: string; used_cents: number; card_left_cents: number } | null;
+  if (!u) return { ok: false, message: r.message };
+  // the card is used; when the next link did not open, the request page shows what is left to pay
+  return { ok: true, message: '', ...u, link: r.link, go: r.link ? `/pay/${r.link}?gift=${u.used_cents}` : `/my-request/${u.token}?gift=${u.used_cents}` };
+}
+
+/** What is left on a card, for the person who types its code. */
+export async function giftLeft(code: string): Promise<{ ok: boolean; message: string }> {
+  try {
+    const b = await rpc<{ balance_cents: number; held: boolean }>('gift_balance', { p_code: code });
+    return { ok: true, message: b.held ? `This card has ${dollarsCents(b.balance_cents)} on it. It is on hold while its payment is looked at.` : b.balance_cents ? `This card has ${dollarsCents(b.balance_cents)} left.` : 'This card is used up.' };
+  } catch (e) { return { ok: false, message: said(e, 'That did not work. Try again in a moment.') }; }
+}
 
 /** After the card was confirmed in the provider's form (and on the pay page's return): read the payment from the provider and book. */
 export async function settleLink(link: string): Promise<PayCore> {

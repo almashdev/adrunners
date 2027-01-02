@@ -42,7 +42,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = meta({ title: 'Your Slot Request', description: 'The status of your AdRunners slot request: the area, the run date, your quote, your payment, your proof and what happens next.', path: '/my-request', noindex: true })
 
 // Opened by the long token in each email. The token is the key: it shows this one request and nothing else.
-export default async function MyRequestPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ sent?: string; paid?: string }> }) {
+export default async function MyRequestPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ sent?: string; paid?: string; gift?: string }> }) {
   const [{ token }, q, site] = await Promise.all([params, searchParams, siteData()])
   const [r, agreement] = /^[0-9a-f]{64}$/.test(token) ? await Promise.all([rpc<Mine | null>('my_request', { p_token: token }), rpc<{ body: string } | null>('agreement_current', { p_kind: 'advertising_terms' })]) : [null, null]
   if (!r) notFound()
@@ -66,6 +66,7 @@ export default async function MyRequestPage({ params, searchParams }: { params: 
     <Page tag="Your request" title={q.sent ? 'Your request is in' : `Request ${r.number}`} trail={[['Home', '/'], ['Your request']]} path="/my-request"
       lead={q.sent ? `Thanks. ${setting(site, 'reply_promise')} We also sent this page to your email.` : undefined}>
       {q.paid && r.owed.length === 0 && <p role="status" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">This is paid already. Nothing more was charged.</p>}
+      {/^[0-9]{1,8}$/.test(q.gift ?? '') && <p role="status" data-testid="gift-used" className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">Your gift card paid {dollarsCents(Number(q.gift))}.{r.owed.length === 0 ? ' Nothing is left to pay.' : ''}</p>}
       {balance && <div id="pay" className="scroll-mt-28"><StillToPay owed={[balance]} site={site} /></div>}
       <RequestSteps status={r.status} proof={r.proof_status} own={r.own_prints} money={r.money} />
       <div className="grid items-start gap-6 lg:grid-cols-2">

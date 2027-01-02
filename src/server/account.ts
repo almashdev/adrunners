@@ -7,6 +7,7 @@ import type { AuthSession } from '@/integrations/auth';
 import { buildEmail, type EmailCode } from '@/emails/catalogue';
 import { env } from '@/lib/env';
 import type { Owed } from '@/features/pay/owed-rows';
+import type { Told } from '@/features/pay/transfer-words';
 import { emailSite, setting } from '@/lib/site-types';
 import { rpc } from './db';
 import { constantTimeEqual } from './request';
@@ -46,9 +47,15 @@ export interface AccountFile { id: string; label: string | null; content_type: s
 export interface AccountBooking { id: string; number: string; status: string; created_at: string; area: string | null; run_date: string | null; slot_type: string; quantity: number | null
   estimate_cents: number | null; artwork_status: string; own_prints: boolean; token: string; files: AccountFile[]
   quote_cents: number | null; tax_cents: number | null; quote_expires_at: string | null; paid_at: string | null; proof_status: string; campaign: string | null; balance_cents: number; money: string | null }
+/** An invoice and a gift card (0191), as the account page, the private page and the staff page read them. */
+export interface Invoice { number: string; token: string; status: 'draft' | 'open' | 'paid' | 'void'; bill_to: string; contact_name: string | null; email: string | null; address: string | null; note: string | null; subtotal_cents: number; tax_cents: number; tax_rate_bp: number; total_cents: number; paid_cents: number; owed_cents: number
+  due_on: string | null; late: boolean; created_at: string; sent_at: string | null; reminded_at: string | null; paid_at: string | null; voided_at: string | null; void_reason: string | null; etransfer: Told | null; lines: Array<{ label: string; quantity: number; unit_cents: number; cents: number }> }
+export interface Gift { number: string; status: 'waiting' | 'active' | 'closed'; held: boolean; amount_cents: number; balance_cents: number; owed_cents: number; buyer_name: string; to_name: string | null; message: string | null; send_on: string | null; created_at: string; activated_at: string | null; closed_at: string | null; etransfer: Told | null }
+export interface AccountGift extends Gift { mine: boolean; token: string | null; code: string | null }
+export interface GiftPage extends Gift { token: string; to_email: string | null; code: string | null; moves: Array<{ at: string; kind: 'load' | 'use' | 'back' | 'out'; cents: number; left_cents: number }> }
 export interface Account { authId: string; id: string; email: string; name: string | null; business_name: string | null; phone: string | null; bookings: AccountBooking[]; notices: Array<{ code: string; at: string; number: string | null }>
   saved_card: { brand: string | null; last4: string | null } | null; documents: Array<{ id: string; kind: string; subject: string; created_at: string }>; promos: Array<{ code: string; label: string; ends_at: string | null }>
-  rewards: RewardStatus | null; owed: Owed[] }
+  rewards: RewardStatus | null; owed: Owed[]; invoices: Array<Omit<Invoice, 'lines' | 'reminded_at'>>; gift_cards: AccountGift[] }
 
 export const currentAccount = cache(async (): Promise<Account | null> => {
   const authId = await accountFrom((await cookies()).get(ACCOUNT_COOKIE)?.value);

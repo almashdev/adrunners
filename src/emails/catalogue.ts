@@ -9,7 +9,7 @@ export interface Site { origin: string; supportEmail: string; phone?: string; ma
 export type Category = 'transactional' | 'marketing' | 'staff';
 export interface Built extends Rendered { subject: string; category: Category }
 type Vars = Record<string, string | undefined>;
-interface Entry { /** the line at the foot when the usual one for these readers does not fit */ why?: string; trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor' | 'supplier' | 'signer'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
+interface Entry { /** the line at the foot when the usual one for these readers does not fit */ why?: string; trigger: string; to: 'advertiser' | 'staff' | 'account' | 'partner' | 'distributor' | 'supplier' | 'signer' | 'payer' | 'gift'; category: Category; sample: Vars; build(v: Vars, site: Site): { subject: string; preheader: string; heading: string; blocks: Block[] } }
 
 const req = (v: Vars, k: string): string => v[k] ?? '';
 const first = (v: Vars): string => req(v, 'name').split(' ')[0] || 'there';
@@ -21,7 +21,8 @@ const rows = (pairs: Array<[string, string | undefined]>): Block => ({ rows: pai
 // The one line at the foot that says why this person gets the email.
 const WHY: Record<Entry['to'], string> = {
   advertiser: 'You get this because you asked AdRunners for a slot, a price or help.', account: 'You get this because this address has an AdRunners account.',
-  staff: 'You get this as part of the AdRunners team.', partner: 'You get this because your business signed up as a referral partner.', distributor: 'You get this because you deliver for AdRunners.', supplier: 'You get this because you print for AdRunners.', signer: 'You get this because AdRunners asked you to sign a document.'
+  staff: 'You get this as part of the AdRunners team.', partner: 'You get this because your business signed up as a referral partner.', distributor: 'You get this because you deliver for AdRunners.', supplier: 'You get this because you print for AdRunners.', signer: 'You get this because AdRunners asked you to sign a document.',
+  payer: 'You get this because this address is on an invoice or a gift card from AdRunners.', gift: 'You get this because someone gave you an AdRunners gift card.'
 };
 const WHY_CODE = 'You get this because you have a discount code from AdRunners. Turn these emails off in your email choices.';
 const WHY_OFFERS = 'You get this because AdRunners may send you tips and offers by email. One click below stops them.';
@@ -278,10 +279,10 @@ export const CATALOGUE = {
   advertiser_refund_issued: {
     trigger: 'Money is given back on a payment: by card, by hand or on a tip', to: 'advertiser', category: 'transactional',
     sample: { name: 'Sam Sample', number: 'AR-10001', refund: '$100.00', card: '4242', url: 'https://adrunners.ca/my-request/sample' },
-    build: (v) => ({ subject: `Refund of ${req(v, 'refund')} for ${req(v, 'number')}`, preheader: v.card ? 'It reaches your card in 5 to 10 business days.' : 'We sent the money back to you.', heading: 'Your refund is on its way',
+    build: (v) => ({ subject: `Refund of ${req(v, 'refund')} for ${req(v, 'number')}`, preheader: v.gift === 'yes' ? 'It is back on your gift card.' : v.card ? 'It reaches your card in 5 to 10 business days.' : 'We sent the money back to you.', heading: v.gift === 'yes' ? 'Your refund is on your gift card' : 'Your refund is on its way',
       blocks: [{ p: v.tip === 'yes' ? `We refunded ${req(v, 'refund')} of your tip on request ${req(v, 'number')}.` : `We refunded ${req(v, 'refund')} for request ${req(v, 'number')}.` }, rows([['Refund', v.refund], ['Card ending', v.card], ['How', v.card ? undefined : v.method]]),
         ...(v.url ? [{ button: { label: 'See your request', url: req(v, 'url') } }] : []),
-        { note: v.card ? 'Banks take 5 to 10 business days to show a refund on the card statement.' : 'Not there in 2 business days? Reply to this email.' }] })
+        { note: v.gift === 'yes' ? 'You paid with a gift card, so the money is back on that card and can be used now.' : v.card ? 'Banks take 5 to 10 business days to show a refund on the card statement.' : 'Not there in 2 business days? Reply to this email.' }] })
   },
   advertiser_booking_cancelled_by_us: {
     trigger: 'Staff cancel a slot request or a booked slot', to: 'advertiser', category: 'transactional',
@@ -690,6 +691,71 @@ export const CATALOGUE = {
       blocks: [{ p: `Hi ${first(v)}, we sent the referral fees for ${req(v, 'business')}.` }, rows([['Amount', v.amount], ['Sent on', v.paid_on], ['How', v.method]]),
         { p: 'Your private page lists every referral and fee. Thank you for sending businesses our way.' }] })
   },
+  // Invoices to anyone and gift cards (0191). `what` is invoice or gift.
+  payer_invoice: {
+    trigger: 'Finance sends an invoice', to: 'payer', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'INV-1001', amount: '$113.00', due_on: 'January 16, 2027', items: 'Banner design', url: 'https://adrunners.ca/invoice/sample' },
+    build: (v) => ({ subject: `Invoice ${req(v, 'number')} from AdRunners, ${req(v, 'amount')}`, preheader: `Due ${req(v, 'due_on')}. See it, print it or pay it on one page.`, heading: `Your invoice ${req(v, 'number')}`,
+      blocks: [{ p: `Hi ${first(v)}, here is your invoice from AdRunners.` }, ...(v.message ? [{ p: req(v, 'message') }] : []), rows([['Invoice', v.number], ['For', v.items], ['Total with HST', v.amount], ['Due', v.due_on]]),
+        { button: { label: 'See and pay the invoice', url: req(v, 'url') } }, { note: 'The page is private to you: anyone with the link can see the invoice. Something not right? Reply to this email.' }] })
+  },
+  payer_invoice_reminder: {
+    trigger: 'Finance sends a reminder about an open invoice', to: 'payer', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'INV-1001', amount: '$113.00', due_on: 'January 16, 2027', waiting: 'yes', url: 'https://adrunners.ca/invoice/sample' },
+    build: (v) => ({ subject: `${v.waiting === 'yes' ? 'Overdue' : 'Reminder'}: invoice ${req(v, 'number')}, ${req(v, 'amount')}`, preheader: `${req(v, 'amount')} is still open. It was due ${req(v, 'due_on')}.`.replace('was due', v.waiting === 'yes' ? 'was due' : 'is due'), heading: `${req(v, 'amount')} is still open`,
+      blocks: [{ p: `Hi ${first(v)}, invoice ${req(v, 'number')} ${v.waiting === 'yes' ? 'was' : 'is'} due on ${req(v, 'due_on')} and ${req(v, 'amount')} is still open.` }, { button: { label: 'Pay the invoice', url: req(v, 'url') } }, { note: 'Paid in the last day or two? Thank you, and ignore this email.' }] })
+  },
+  payer_invoice_void: {
+    trigger: 'Finance voids an invoice that was sent', to: 'payer', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'INV-1001', amount: '$113.00', reason: 'It was written twice.', url: 'https://adrunners.ca/invoice/sample' },
+    build: (v) => ({ subject: `Invoice ${req(v, 'number')} is taken back`, preheader: 'There is nothing to pay on it.', heading: 'You have nothing to pay on this invoice',
+      blocks: [{ p: `Hi ${first(v)}, we took back invoice ${req(v, 'number')} of ${req(v, 'amount')}. Please do not pay it.` }, ...(v.reason ? [{ p: `Why: ${req(v, 'reason')}` }] : []), { note: 'Already sent the money? Reply to this email and we send it back.' }] })
+  },
+  payer_payment_received: {
+    trigger: 'Money comes in for an invoice, or a part of the money for a gift card', to: 'payer', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'INV-1001', what: 'invoice', amount: '$60.00', balance: '$53.00', method: 'e-Transfer', url: 'https://adrunners.ca/invoice/sample' },
+    build: (v) => ({ subject: `Receipt: ${req(v, 'amount')} for ${req(v, 'number')}`, preheader: v.waiting ? 'It is more than was open. We look at it and write to you.' : v.balance ? `${v.balance} is still open.` : 'It is paid in full. Thank you.', heading: v.balance ? 'We have your payment' : 'Paid. Thank you',
+      blocks: [{ p: `Hi ${first(v)}, we received ${req(v, 'amount')} for ${v.what === 'gift' ? 'gift card' : 'invoice'} ${req(v, 'number')}.` }, rows([[v.what === 'gift' ? 'Gift card' : 'Invoice', v.number], ['Received', v.amount], ['How', v.method], ['Still open', v.balance]]),
+        ...(v.waiting ? [{ p: 'This is more than was open. A person looks at it and sends back what is too much.' }] : []), { button: { label: v.what === 'gift' ? 'See the gift card' : v.balance ? 'See and pay the rest' : 'See the invoice', url: req(v, 'url') } }] })
+  },
+  payer_refund: {
+    trigger: 'Money goes back on an invoice or a gift card', to: 'payer', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'GIFT-1001', what: 'gift', amount: '$100.00', message: 'the card ending in 4242', url: 'https://adrunners.ca/gift-cards/sample' },
+    build: (v) => ({ subject: `Refund of ${req(v, 'amount')} for ${req(v, 'number')}`, preheader: v.message ? 'It reaches your card in 5 to 10 business days.' : 'We sent the money back to you.', heading: 'Your refund is on its way',
+      blocks: [{ p: `Hi ${first(v)}, we sent ${req(v, 'amount')} back to ${v.message ?? 'you'} for ${v.what === 'gift' ? 'gift card' : 'invoice'} ${req(v, 'number')}.` }, { note: v.message ? 'Banks take 5 to 10 business days to show a refund on the card statement.' : 'Not there in 2 business days? Reply to this email.' }] })
+  },
+  payer_payment_corrected: {
+    trigger: 'A payment that was recorded by mistake is taken back from an invoice or a gift card', to: 'payer', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'INV-1001', what: 'invoice', amount: '$113.00', reason: 'The payment was for another invoice.', balance: '$113.00', url: 'https://adrunners.ca/invoice/sample' },
+    build: (v) => ({ subject: `We corrected a payment on ${req(v, 'number')}`, preheader: v.balance ? `${v.balance} is open on it.` : 'Nothing is open on it.', heading: 'We corrected a payment',
+      blocks: [{ p: `Hi ${first(v)}, we had recorded ${req(v, 'amount')} on ${req(v, 'number')} and took it back.` }, { p: `Why: ${req(v, 'reason')}` }, rows([['Number', v.number], ['Open now', v.balance]]), { button: { label: 'See it', url: req(v, 'url') } }, { note: 'Does this look wrong? Reply to this email and a person checks it.' }] })
+  },
+  payer_etransfer_not_found: {
+    trigger: 'Finance looked for an e-Transfer for an invoice or a gift card and it is not there', to: 'payer', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'INV-1001', what: 'invoice', amount: '$113.00', reason: 'The bank sent it back to you.', url: 'https://adrunners.ca/invoice/sample' },
+    build: (v) => ({ subject: `Your e-Transfer for ${req(v, 'number')} did not reach us`, preheader: 'Please check it with your bank, then send it again.', heading: 'Your e-Transfer did not reach us',
+      blocks: [{ p: `Hi ${first(v)}, we looked for your e-Transfer of ${req(v, 'amount')} for ${req(v, 'number')} and it is not in our account.` }, ...(v.reason ? [{ p: `What we saw: ${req(v, 'reason')}` }] : []), { p: 'Check it with your bank first. If the money is still with you, open the page below to pay again.' }, { button: { label: 'Open the page', url: req(v, 'url') } }] })
+  },
+  gift_bought: {
+    trigger: 'The money for a gift card is in', to: 'payer', category: 'transactional',
+    sample: { name: 'Sam Sample', number: 'GIFT-1001', amount: '$100.00', method: 'e-Transfer', to_name: 'Alex Sample', from_on: 'January 20, 2027', url: 'https://adrunners.ca/gift-cards/sample' },
+    build: (v) => ({ subject: `Receipt for your ${req(v, 'amount')} gift card`, preheader: v.to_name ? `We send it to ${v.to_name}${v.from_on ? ` on ${v.from_on}` : ' now'}.` : 'Your card is ready. Its code is on your page.', heading: 'Your gift card is paid',
+      blocks: [{ p: `Hi ${first(v)}, thank you. ${v.to_name ? `We email the card to ${v.to_name}${v.from_on ? ` on ${v.from_on}` : ' now'}.` : 'The code is on your page. Give it to the person it is for.'}` }, rows([['Gift card', v.number], ['Paid', v.amount], ['How', v.method]]), { button: { label: 'See your gift card', url: req(v, 'url') } },
+        { note: 'No HST is charged on a gift card. HST is part of the price of the slot it pays for. The card does not expire.' }] })
+  },
+  gift_delivered: {
+    trigger: 'A paid gift card goes to the person it is for, at once or on the chosen day', to: 'gift', category: 'transactional',
+    sample: { name: 'Alex Sample', from: 'Sam Sample', amount: '$100.00', message: 'Good luck with the new shop.', code: 'A1B2-C3D4-E5F6-7890', url: 'https://adrunners.ca/gift-cards#balance' },
+    build: (v) => ({ subject: `${req(v, 'from')} sent you a ${req(v, 'amount')} AdRunners gift card`, preheader: 'Use it toward a flyer or door hanger slot.', heading: `A ${req(v, 'amount')} gift card for you`,
+      blocks: [{ p: `Hi ${first(v)}, ${req(v, 'from')} sent you ${req(v, 'amount')} toward advertising with AdRunners.` }, ...(v.message ? [{ p: `"${req(v, 'message')}"` }] : []), rows([['Your code', v.code], ['Worth', v.amount]]),
+        { p: 'Ask for a slot on our site. When you pay for it, choose "Use a gift card" and type the code. What is left stays on the card, and it does not expire.' }, { button: { label: 'See what is on the card', url: req(v, 'url') } }, { note: 'Keep this email. Anyone with the code can use the card.' }] })
+  },
+  gift_used: {
+    trigger: 'A gift card pays for a slot, or for a part of one', to: 'gift', category: 'transactional', why: 'You get this because this address is on an AdRunners gift card.',
+    sample: { name: 'Alex Sample', number: 'GIFT-1001', amount: '$56.50', balance: '$43.50', url: 'https://adrunners.ca/gift-cards#balance' },
+    build: (v) => ({ subject: `${req(v, 'amount')} of your gift card was used`, preheader: v.balance ? `${v.balance} is left on it.` : 'The card is used up.', heading: v.balance ? `${v.balance} is left on your card` : 'Your gift card is used up',
+      blocks: [{ p: `Hi ${first(v)}, ${req(v, 'amount')} of gift card ${req(v, 'number')} paid for a slot with AdRunners.` }, rows([['Used', v.amount], ['Left on the card', v.balance ?? '$0.00']]), { note: 'Was this not you? Reply to this email right away.' }] })
+  },
   distributor_statement_link: {
     trigger: 'An Admin sends a distributor the link to their statement', to: 'distributor', category: 'transactional',
     sample: { name: 'Sam Sample', url: 'https://adrunners.ca/my-statement/sample' },
@@ -879,8 +945,8 @@ export const NOTICE_TITLE: Partial<Record<EmailCode, string>> = {
 };
 export const isEmailCode = (c: string): c is EmailCode => c in CATALOGUE;
 /** Emails that go on their own beside the kinds the kit already keeps apart (sign-in, money, papers, late, safety,
- *  summaries, marketing): the job a printer works from. */
-export const GO_ALONE: readonly EmailCode[] = ['printer_job_sent'];
+ *  summaries, marketing): the job a printer works from, an invoice, and a gift from somebody. */
+export const GO_ALONE: readonly EmailCode[] = ['printer_job_sent', 'payer_invoice', 'gift_delivered'];
 /** Emails to one person that are due in the same minute go as one (kit email/combine). */
 export function buildEmail(code: EmailCode, vars: Vars, site: Site): Built {
   const e: Entry = CATALOGUE[code];

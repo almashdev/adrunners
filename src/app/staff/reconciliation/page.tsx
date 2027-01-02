@@ -13,10 +13,12 @@ import { door, requireStaff } from '@/server/staff'
 
 interface Candidate { kind: string; id: string; label: string; on: string; days: number }
 interface Line { id: string; line_on: string; amount_cents: number; description: string; status: string; match_kind: string | null; note: string | null; candidates: Candidate[]; matched: string | null }
-interface Slot { id: string; number: string; status: string }
-interface Told { id: string; number: string; booking_id: string; amount_cents: number; bank_reference: string | null; at: string; cancelled: boolean; owed_cents: number }
+/** `url`: an invoice or a gift card (0191); without one it is a slot */
+interface Slot { id: string; number: string; status: string; url?: string }
+const at = (b: { id: string; url?: string }) => b.url ?? `/staff/bookings/${b.id}`
+interface Told { id: string; number: string; booking_id: string; url?: string; amount_cents: number; bank_reference: string | null; at: string; cancelled: boolean; owed_cents: number }
 interface View { open_lines: number; bank_to: string | null; lines: Line[]; etransfers: Told[]
-  owing: Array<Slot & { total_cents: number; paid_cents: number; owed_cents: number; run_date: string | null }>
+  owing: Array<Slot & { total_cents: number; paid_cents: number; owed_cents: number; run_date: string | null; name?: string; due_on?: string | null }>
   overpaid: Array<Slot & { total_cents: number; paid_cents: number; extra_cents: number }>
   cancelled_kept: Array<{ id: string; number: string; kept_cents: number }>
   unclaimed: Array<{ id: string; reference: string; kind: string; cents: number; on: string }>
@@ -47,7 +49,7 @@ export default async function Reconciliation() {
               <Records id="etransfers" className="divide-y divide-border">
                 {v.etransfers.map((e) => (
                   <li key={e.id} data-testid="etransfer-row" className="space-y-2 py-3 text-sm text-black">
-                    <p><Link className="font-semibold underline" href={`/staff/bookings/${e.booking_id}`}>{e.number}</Link>: {dollarsCents(e.amount_cents)} sent, {dollarsCents(e.owed_cents)} {e.cancelled ? 'on the quote. This request is cancelled' : 'owed'}. Told us on {day(e.at)}{e.bank_reference ? `, bank reference ${e.bank_reference}` : ''}.</p>
+                    <p><Link className="font-semibold underline" href={at({ id: e.booking_id, url: e.url })}>{e.number}</Link>: {dollarsCents(e.amount_cents)} sent, {dollarsCents(e.owed_cents)} {e.cancelled ? 'on the quote. This request is cancelled' : 'owed'}. Told us on {day(e.at)}{e.bank_reference ? `, bank reference ${e.bank_reference}` : ''}.</p>
                     <div className="flex flex-wrap items-end gap-3">
                       {!e.cancelled && <Act action="etransfer_act" hidden={{ id: e.id, what: 'confirm' }} label="It is in the bank" className="space-y-1"><label className={sub} htmlFor={`et-${e.id}`}>Amount that came in, dollars</label><input id={`et-${e.id}`} name="amount" inputMode="decimal" required maxLength={12} defaultValue={(e.amount_cents / 100).toFixed(2)} className={sinput} /><Anyway id={`ea-${e.id}`} /></Act>}
                     </div>
@@ -86,20 +88,20 @@ export default async function Reconciliation() {
                   </tr>))}
               </Table>)}
           </Panel>
-          <div id="owing" className="scroll-mt-20"><Panel title="Slots still owing">
-            {v.owing.length === 0 ? <Empty>Every booked slot is paid.</Empty> : (
+          <div id="owing" className="scroll-mt-20"><Panel title="Still owed to us">
+            {v.owing.length === 0 ? <Empty>Every booked slot and every invoice is paid.</Empty> : (
               <>
-                <p className={`mb-2 ${sub}`}>{v.owing.length} slots owe {dollarsCents(sum(v.owing))} in all.</p>
-                <Table head={['Slot', 'Run', 'Total', 'Paid', 'Owed']} label="Slots still owing">
-                  {v.owing.map((b) => <tr key={b.id} className="border-t border-border"><td className={td}><Link className="underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link></td><td className={td}>{b.run_date ? day(b.run_date) : 'Not set'}</td><td className={td}>{dollarsCents(b.total_cents)}</td><td className={td}>{dollarsCents(b.paid_cents)}</td><td className={td}>{dollarsCents(b.owed_cents)}</td></tr>)}
+                <p className={`mb-2 ${sub}`}>{v.owing.length} {v.owing.length === 1 ? 'slot or invoice owes' : 'slots and invoices owe'} {dollarsCents(sum(v.owing))} in all.</p>
+                <Table head={['Slot or invoice', 'Run or due day', 'Total', 'Paid', 'Owed']} label="Still owed to us">
+                  {v.owing.map((b) => <tr key={b.id} className="border-t border-border"><td className={td}><Link className="underline" href={at(b)}>{b.number}</Link>{b.name ? <span className="block text-mid">{b.name}</span> : null}</td><td className={td}>{b.due_on ? `Due ${day(b.due_on)}` : b.run_date ? day(b.run_date) : 'Not set'}</td><td className={td}>{dollarsCents(b.total_cents)}</td><td className={td}>{dollarsCents(b.paid_cents)}</td><td className={td}>{dollarsCents(b.owed_cents)}</td></tr>)}
                 </Table>
               </>)}
           </Panel></div>
           <Panel title="Exceptions">
             <Records id="exceptions" className="space-y-3 text-sm text-black">
-              {v.overpaid.map((b) => <li key={`o-${b.id}`}><Link className="underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link> was paid {dollarsCents(b.extra_cents)} more than its total. Prepare a refund or note why.</li>)}
+              {v.overpaid.map((b) => <li key={`o-${b.id}`}><Link className="underline" href={at(b)}>{b.number}</Link> was paid {dollarsCents(b.extra_cents)} more than its total. Prepare a refund or note why.</li>)}
               {v.cancelled_kept.map((b) => <li key={`c-${b.id}`}><Link className="underline" href={`/staff/bookings/${b.id}`}>{b.number}</Link> is cancelled and {dollarsCents(b.kept_cents)} was kept. Check that the cancellation terms allow it.</li>)}
-              {v.unclaimed.map((p) => <li key={`u-${p.id}`}>A {p.kind === 'manual' ? 'payment taken by hand' : 'card payment'} of {dollarsCents(p.cents)} on {day(p.on)} names {p.reference}, which is not a slot request.</li>)}
+              {v.unclaimed.map((p) => <li key={`u-${p.id}`}>A {p.kind === 'manual' ? 'payment taken by hand' : 'card payment'} of {dollarsCents(p.cents)} on {day(p.on)} names {p.reference}, which is not a slot request, an invoice or a gift card.</li>)}
               {v.not_on_bank.map((m, k) => <li key={`n-${k}`}>{m.label} of {dollarsCents(Math.abs(m.cents))} on {day(m.on)} is not on the bank lines yet.</li>)}
               {v.unlinked > 0 && <li>{v.unlinked} card payments are not linked to a slot request. See <Link className="underline" href="/staff/accounting">Accounting</Link>.</li>}
               {v.ledger_on && v.not_posted > 0 && <li>{v.not_posted} payments are not in the books yet after an hour.</li>}

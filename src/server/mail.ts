@@ -9,7 +9,7 @@ import { siteData } from './site';
 // are written here in AdRunners' look and queued in the outbox. A private link token arrives only in this reply (the
 // database keeps its hash) and becomes the link in the email.
 export interface Mail { code: string; to: string; dedupe: string; vars: Record<string, unknown> }
-const METHOD: Record<string, string> = { etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' };
+const METHOD: Record<string, string> = { card: 'Card', cash: 'Cash', etransfer: 'e-Transfer', cheque: 'Cheque', bank: 'Bank transfer', other: 'Another way' };
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : undefined);
 const isMail = (m: unknown): m is Mail => !!m && typeof m === 'object' && typeof (m as Mail).code === 'string' && typeof (m as Mail).to === 'string' && typeof (m as Mail).dedupe === 'string';
 
@@ -24,6 +24,7 @@ export function mailVars(m: Pick<Mail, 'code' | 'vars'>, origin: string, own: st
     first_drop_on: day('first_drop_on'), last_drop_on: day('last_drop_on'), drops: v.drops === 0 ? undefined : str(v.drops), tips: typeof v.tips_cents === 'number' && v.tips_cents !== 0 ? dollarsCents(v.tips_cents) : undefined, doors: typeof v.doors === 'number' ? v.doors.toLocaleString('en-CA') : str(v.doors),
     number: str(v.number), title: str(v.title), what: str(v.what), answer: str(v.answer), due_on: day('due_on'), files: str(v.files), total: typeof v.total === 'number' ? v.total.toLocaleString('en-CA') : str(v.total),
     old_rate: cents('old_cents'), new_rate: cents('new_cents'), from_on: day('from_on'), stays: str(v.stays), waiting: str(v.waiting), next: str(v.next),
+    from: str(v.from), to_name: str(v.to_name), balance: cents('balance_cents'),
     route: str(v.route), hood: str(v.hood), area: str(v.area), due: str(v.due_from) ? (v.due_from === v.due_to ? day('due_from') : `${day('due_from')} to ${day('due_to')}`) : undefined,
     link: code && own ? `${own}/r/${code}` : undefined, url: page ?? `${origin}/partners`
   };

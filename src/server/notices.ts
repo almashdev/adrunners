@@ -22,7 +22,7 @@ const longDate = (v: unknown): string | undefined => {
 const today = (): string => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
 /** A day we ask them to do something by: never one that is already over. */
 const deadline = (v: unknown): string | undefined => (typeof v === 'string' && (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v < today() : Date.parse(v) <= Date.now()) ? undefined : longDate(v));
-const METHOD: Record<string, string> = { card: 'Card', etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', other: 'Another way' };
+const METHOD: Record<string, string> = { card: 'Card', etransfer: 'e-Transfer', cheque: 'Cheque', cash: 'Cash', bank: 'Bank transfer', gift_card: 'Gift card', other: 'Another way' };
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'yes' : 'no') : undefined);
 
 /** The words the templates read, from the facts the database gave. */
@@ -31,7 +31,7 @@ export function noticeVars(n: Pick<Due, 'code' | 'audience' | 'vars'>, origin: s
   return {
     name: str(v.name), number: str(v.number), area: str(v.area), slot_type: str(v.slot_type), run_date: longDate(v.run_date), artwork_due: deadline(v.artwork_due), own_prints: str(v.own_prints),
     quote: money(v.quote_cents), tax: money(v.tax_cents), total: money(v.total_cents), expires: deadline(v.quote_expires_at), note: n.code === 'advertiser_quote_ready' ? str(v.quote_note) : n.code === 'advertiser_proof_ready' ? str(v.proof_note) : str(v.note),
-    paid: n.audience === 'staff' || 'paid_cents' in v ? (money(v.paid_cents) ?? str(v.paid)) : str(v.paid), refund: money(v.refund_cents), card: str(v.card_last4),
+    paid: n.audience === 'staff' || 'paid_cents' in v ? (money(v.paid_cents) ?? str(v.paid)) : str(v.paid), refund: money(v.refund_cents), card: str(v.card_last4), gift: str(v.gift),
     error: str(v.error), reason: str(v.reason), approved: str(v.approved), review_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/review/${str(v.token)}` : str(v.review_url),
     proof_url: n.code === 'advertiser_run_done' && str(v.token) ? `${origin}/my-request/${str(v.token)}#delivery` : undefined,
     begun: str(v.begun), again: str(v.again), until: deadline(v.until), doors: typeof v.quantity === 'number' ? v.quantity.toLocaleString('en-CA') : undefined,
