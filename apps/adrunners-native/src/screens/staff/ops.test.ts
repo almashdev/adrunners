@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createOpsApi, FILES, ledgerPath } from './ops/api.ts';
 import { addMonths, blockingFirst, dollarsCents, mapProblem, monthName, NOTICE_TITLE, pathQuery, RUN_SHOW, runShown, settingKind, settingText, type PlanRun } from './ops/util.ts';
 import { crawlerVerdict, healLines, healSections } from './ops/heal.ts';
-import { agentState, SOURCE_WORDS, STATUS_WORDS } from './ops/agents.ts';
+import { agentName, agentState, SOURCE_WORDS, STATUS_WORDS, type AgentRole } from './ops/agents.ts';
 import { slideLines } from './ops/deck.ts';
 import { docLine, longDate } from './ops/investors.ts';
 
@@ -66,6 +66,8 @@ test('the Agents screen says the same words as the site page', () => {
   assert.equal(agentState({ ...r, academy: { sections: 4, passed: 1, trained: false } }), 'Off: 1 of 4 academy sections passed');
   assert.equal(agentState({ ...r, enabled: true, academy: { sections: 4, passed: 1, trained: false } }), 'Paused: it must pass its academy again');
   assert.equal(agentState(r), 'Off: ready to switch on'); assert.equal(agentState({ ...r, enabled: true }), 'On');
+  const gordon = { role: 'ops', label: 'Operations', name: 'Gordon' } as AgentRole, roles = [{ ...gordon, desks: [gordon, { role: 'admin', label: 'Admin' } as AgentRole] }, { role: 'sales', label: 'Sales' } as AgentRole];
+  assert.deepEqual(['ops', 'admin', 'sales', 'gone'].map((x) => agentName(roles, x)), ['Gordon', 'Gordon, Admin desk', 'Sales', 'gone']);
   assert.equal(STATUS_WORDS.handed_back, 'Needs a person'); assert.equal(SOURCE_WORDS.inbox, 'Someone waited for an answer');
 });
 

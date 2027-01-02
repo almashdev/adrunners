@@ -1,5 +1,19 @@
 [
   {
+    "id": "r71-five-agents",
+    "title": "January 2, 2027: five agents, one for each part of the work",
+    "date": "2027-01-02",
+    "summary": "Five agents now share the daily work, and what our team tells one advertiser helps the next one.",
+    "points": [
+      "Customer service and growth each have an agent of their own, beside sales, operations and finance.",
+      "People who want to deliver for us get an answer from an agent.",
+      "The agents and the assistant on the website answer from one list, taken from what our team tells advertisers. The website says a new line after an Admin agrees.",
+      "What was agreed in a phone call is done by the agent of that advertiser.",
+      "Every agent is off until an Admin switches it on.",
+      "Change record: docs/changes/2027-01-02-0196_five_agents.md."
+    ]
+  },
+  {
     "id": "r70-staff-tools",
     "title": "January 2, 2027: who to call first, in their own words",
     "date": "2027-01-02",

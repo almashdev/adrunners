@@ -1,5 +1,5 @@
 import 'server-only';
-import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, createInternalHandler, parseApprovalAction, parseDoorCall, healthPayload, MAX_NOTE_CHARS, MemoryIdempotency, once, REQUIRED_ACTIONS, type Route, type RouteContext } from '@almash/kit/internal';
+import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, callStepsRoute, createInternalHandler, parseApprovalAction, parseDoorCall, healthPayload, MAX_NOTE_CHARS, MemoryIdempotency, once, REQUIRED_ACTIONS, type Route, type RouteContext } from '@almash/kit/internal';
 import { textStopsRoute } from '@almash/kit/comms';
 import { env, SLUG } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
@@ -87,6 +87,8 @@ const routes: Record<string, Route> = {
     }
     return { data: { ok: true, taken, refused: events.length - taken } };
   } },
+  // what was agreed in a call on the shared line becomes the work of the agent who has that person (kit internal/call-steps.ts, 0196)
+  'POST /calls/steps': callStepsRoute((steps) => rpc('_agent_call_steps', { p: steps })),
   // the hub's word on a person: role, name, and active or ended (hub push.ts)
   'POST /staff/sync': { async handle(ctx) {
     const b = ctx.body as { staff_id?: unknown; email?: unknown; name?: unknown; role?: unknown; status?: unknown } | null;

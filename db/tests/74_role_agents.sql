@@ -14,6 +14,9 @@ insert into app.advertiser (id, email, phone, business_name, contact_name) value
 insert into app.lead (id, name, email, kind, source, message, advertiser_id, status, created_at) values
   (pg_temp.i('b002'), 'Jo Sample', 'jo@sampleplumbing.example', 'slot', 'request_form', 'Door hangers in Oakville please', pg_temp.i('a008'), 'new', now() - interval '30 minutes'),
   (pg_temp.i('a002'), 'Lee Query', 'lee@samplegym.example', 'contact', 'contact_form', 'Do you deliver in Burlington?', null, 'new', now() - interval '40 minutes');
+insert into app.lead (id, name, email, phone, kind, source, message, wants, status, created_at) values (pg_temp.i('a010'), 'Dee Driver', 'dee@sampledoors.example', '+14165550197', 'contact', 'contact_form', 'I want to deliver flyers', 'deliver', 'contacted', now() - interval '40 minutes');
+insert into app.bug_report (id, reporter_id, happened, severity, page_path) values (pg_temp.i('a00e'), test.id('staff:ag_sal'), 'The sample page stays empty after I press the button', 'annoying', '/staff');
+insert into app.social_plan_post (id, month, channel, day, pillar, format, caption) select pg_temp.i('a00f'), date_trunc('month', d)::date, 'agsample', d, 'Door hangers', 'photo', 'The first words of this post are weak.' from (select (now() at time zone 'America/Toronto')::date as d) x;
 insert into app.slot_booking (id, number, public_token, advertiser_id, lead_id, area_id, run_id, slot_type_id, industry_id, status, quantity, config, estimate_cents)
   select pg_temp.i('a001'), 'AR-AG001', repeat('7', 64), pg_temp.i('a008'), pg_temp.i('b002'), r.area_id, r.id, 'door_hanger', (select id from app.industry where active and id <> 'other' order by id limit 1), 'requested', 2500, '{"tab": "Distribution", "areas": ["Oakville"], "distQuantity": 2500, "frequency": "One-Time", "total": 400}', 40000
   from app.run r where r.id = pg_temp.i('a005');
@@ -79,13 +82,15 @@ select test.eq('a wait of 61 days is too old', pg_temp.waits('lead:' || pg_temp.
 update app.lead set created_at = now() - interval '40 minutes' where id = pg_temp.i('a002');
 
 -- ---------------------------------------------------------------- one piece of work a role, as the runner does it
-create function pg_temp.op(p_role text, p_op text, p jsonb default '{}') returns jsonb language sql as $$ select app.agent_op(md5(p_role) || md5(p_role), p_op, p) $$;
+-- the Admin desk works with the key of its agent
+create function pg_temp.op(p_role text, p_op text, p jsonb default '{}') returns jsonb language sql as $$ select app.agent_op((select md5(g.k) || md5(g.k) from (select coalesce(gone_to, role) as k from app.agent_role where role = p_role) g), p_op, p) $$;
 create function pg_temp.call(p_role text, p_id text, p_tool text, p jsonb, p_confirm boolean default false) returns jsonb language sql as $$
   select pg_temp.op(p_role, 'call', jsonb_build_object('id', p_id, 'tool', p_tool, 'args', p, 'confirm', p_confirm)) $$;
 select test.eq('an agent that is off gets no work', pg_temp.op('sales', 'next') ->> 'error', 'This agent is switched off.');
 insert into app.academy_attempt (staff_id, section_id, correct, total, score_bps, passed)
-  select distinct r.staff_id, ps.section_id, 1, 1, 10000, true from app.agent_role r join app.academy_path p on r.role = any (p.roles) join app.academy_path_section ps on ps.path_code = p.code;
-update app.agent_role set enabled = true;
+  select distinct r.staff_id, ps.section_id, 1, 1, 10000, true from app.agent_role r join app.academy_path p on app._agent_staff_role(r.role) = any (p.roles) join app.academy_path_section ps on ps.path_code = p.code;
+-- Customer Service is switched on further down: until then Sales keeps the chats and texts of an advertiser
+update app.agent_role set enabled = role <> 'support';
 update app.agent_setting set swept_at = null;
 select test.ok('the sweep queues what waits', (pg_temp.op('sales', 'sweep') ->> 'queued')::integer >= 7);
 select test.eq('one wait is queued once', (select count(*) from app.agent_item where source_ref like 'chat:' || pg_temp.i('a003') || '@%'), 1::bigint);
@@ -190,7 +195,8 @@ select test.eq('Finance writes to nobody: only the note on a fee is checked as a
 select test.throws('and cannot by its own tools either', $$select app._agent_own((select staff_id from app.agent_role where role = 'finance'), 'booking_email', '{}')$$, 'not available');
 select test.eq('Finance finishes', (select pg_temp.op('finance', 'finish', jsonb_build_object('id', id, 'result', 'done', 'summary', 'Proof noted.')) ->> 'status' from f_id), 'done');
 
--- Admin: prepares and never does
+-- The Admin desk: a decision is prepared, never taken
+update app.agent_item set priority = 5 where role = 'ops' and status = 'queued';
 create temp table a_id as select app._agent_enqueue('admin', 'routine', d.ref || '@test', 'daily', d.title, d.detail, 1)::text id from app._agent_daily('admin') d where d.ref = 'review:' || pg_temp.i('a00d');
 select test.eq('the Admin agent gets the daily check', (select pg_temp.op('admin', 'next') -> 'item' ->> 'id'), (select id from a_id));
 select pg_temp.call('admin', id, 'review', jsonb_build_object('id', pg_temp.i('a00d'))) from a_id;
@@ -213,8 +219,9 @@ select test.ok('an Admin gets the To do', exists (select 1 from app.todo where s
 
 -- ---------------------------------------------------------------- stricter rules (0086)
 create function pg_temp.item(p_role text, p_source text, p_ref text, p_title text default 'Check', p_detail text default null, p_by uuid default null) returns text language plpgsql as $$
-declare v uuid := app._agent_enqueue(p_role, p_source, p_ref, 'test', p_title, p_detail, 1, p_by);
-begin update app.agent_item set status = 'running', claimed_at = now() where id = v; return v::text; end $$;
+-- straight into the list: several items about one person run side by side in this file, which the site never does
+declare v uuid;
+begin insert into app.agent_item (role, source, source_ref, kind, title, detail, priority, asked_by, status, claimed_at) values (p_role, p_source, p_ref, 'test', p_title, p_detail, 1, p_by, 'running', now()) returning id into v; return v::text; end $$;
 create function pg_temp.msg(p_role text, p_id text, p_tool text, p jsonb) returns text language sql as $$ select coalesce(x ->> 'message', x::text) from pg_temp.call(p_role, p_id, p_tool, p) x $$;
 create function pg_temp.does(p_role text, p_id text, p_tool text, p jsonb) returns text language plpgsql as $$
 declare a jsonb := pg_temp.call(p_role, p_id, p_tool, p); b jsonb;
@@ -363,7 +370,7 @@ insert into app.todo (id, title, kind, role, source, subject_id, detail) values 
 create temp table p_id as select x.n, pg_temp.item(x.role, x.source, x.ref, 'Ask for the file', 'Then open ' || pg_temp.i('d001') || ' and ' || pg_temp.i('b002')) id, x.role from (values ('todo', 'sales', 'todo', pg_temp.i('a2f1')::text), ('daily', 'sales', 'routine', 'booking:' || pg_temp.i('b001') || '@test'), ('loose', 'sales', 'routine', 'daily@test-p'), ('ops', 'ops', 'routine', 'booking:' || pg_temp.i('b001') || '@test')) x(n, role, source, ref);
 select test.eq('its own booking opens', (select count(*) from p_id where pg_temp.call(role, id, 'booking', jsonb_build_object('id', pg_temp.i('b001'))) -> 'result' ->> 'number' = 'AR-AG002'), 4::bigint);
 select test.eq('nobody else does', (select string_agg(n || ' ' || t.x, ', ') from p_id, lateral (values ('booking', pg_temp.i('d001')), ('lead', pg_temp.i('b002')), ('advertiser', pg_temp.i('a008')), ('chat', pg_temp.i('a003')), ('text_thread', pg_temp.i('b004'))) t(x, i)
-  where pg_temp.msg(role, id, t.x, jsonb_build_object('id', t.i)) !~ '(about somebody else|not one of yours)'), null);
+  where pg_temp.msg(role, id, t.x, jsonb_build_object('id', t.i)) !~ '(about somebody else|not one of yours|wants to advertise)'), null);
 select test.eq('and no list', (select string_agg(n || ' ' || t.x, ', ') from p_id, unnest(array['booking_find', 'lead_find', 'advertiser_find', 'changes', 'todos', 'todo', 'incidents', 'distributors']) t(x) where pg_temp.msg(role, id, t.x, case when t.x like '%find' then '{"q": "sample"}' when t.x = 'todo' then jsonb_build_object('id', pg_temp.i('a00a'))::text else '{}' end::jsonb) !~ '(about one person|not one of yours)'), null);
 select pg_temp.call(role, id, 'run', jsonb_build_object('id', pg_temp.i('a005'))) from p_id;
 select test.ok('the slots on a run come without their names', (select bool_and(pg_temp.call(role, id, 'run', jsonb_build_object('id', pg_temp.i('a005'))) -> 'result' -> 'slots' -> 0 ? 'number' and pg_temp.call(role, id, 'run', jsonb_build_object('id', pg_temp.i('a005')))::text not like '%Sample%') from p_id));
@@ -388,10 +395,10 @@ select pg_temp.call('sales', id, 'todo', jsonb_build_object('id', pg_temp.i('e00
 create function pg_temp.close_msg(p text) returns text language sql as $$ select pg_temp.msg('sales', id, 'todo_close', jsonb_build_object('id', pg_temp.i(p))) from d_id $$;
 select test.ok('not while nobody answered', pg_temp.close_msg('e001') like 'Our records show no answer%');
 select test.ok('not one a colleague has', pg_temp.close_msg('e003') ~ '(A colleague has this|You have not read)');
-select test.ok('not one of another role, about an approval, or written by hand', (select bool_and(pg_temp.close_msg(x) ~ '(A person closes this|You have not read)') from unnest(array['e004', 'e005', 'e006']) x));
+select test.ok('not one of another role, about an approval, or written by hand', (select bool_and(pg_temp.close_msg(x) ~ '(A person closes this|You have not read|Only an Admin settles this)') from unnest(array['e004', 'e005', 'e006']) x));
 select test.ok('not one an agent handed back', pg_temp.close_msg('e007') like '%person%');
 select test.eq('an answered one is closed', (select pg_temp.does('sales', id, 'todo_close', jsonb_build_object('id', pg_temp.i('e002'))) from d_id), 'done');
-select test.eq('the other roles close none', (select count(*) from app.agent_tool where name = 'todo_close' and role <> 'sales'), 0::bigint);
+select test.eq('Sales and the Admin desk close one, the other roles none', (select count(*) from app.agent_tool where name = 'todo_close' and role not in ('sales', 'admin')), 0::bigint);
 delete from app.todo where id in (select pg_temp.i('e00' || n) from generate_series(1, 7) n);
 
 -- E: runs, slots, drops, leads, chats and problems have limits
@@ -461,13 +468,21 @@ select test.ok('and no amount that is not on the booking', (select pg_temp.msg('
 
 -- the tools not yet shown above: each reads its record first, then previews and confirms
 insert into app.lead (id, name, phone, kind, source, message) values (pg_temp.i('fa01'), 'Ray Caller', '+14165550195', 'contact', 'contact_form', 'Please text me.');
-insert into app.chat_conversation (id, name, status, visitor_seen_at) values (pg_temp.i('fa02'), 'Ana Visitor', 'waiting', now()), (pg_temp.i('fa03'), 'Ben Visitor', 'waiting', now());
-insert into app.chat_message (conversation_id, sender, body) values (pg_temp.i('fa02'), 'visitor', 'Which areas do you cover?'), (pg_temp.i('fa03'), 'visitor', 'Where do I upload my artwork?');
-insert into app.phone_thread (id, phone, unread) values (pg_temp.i('fa04'), '+14165550196', 1);
+insert into app.chat_conversation (id, name, status, visitor_seen_at) values (pg_temp.i('fa02'), 'Ana Visitor', 'waiting', now()), (pg_temp.i('fa03'), 'Ben Visitor', 'waiting', now()), (pg_temp.i('fa06'), 'Cam Visitor', 'waiting', now());
+insert into app.chat_message (conversation_id, sender, body) values (pg_temp.i('fa02'), 'visitor', 'Which areas do you cover?'), (pg_temp.i('fa03'), 'visitor', 'Where do I upload my artwork?'), (pg_temp.i('fa06'), 'visitor', 'Where do I upload my artwork?');
+insert into app.phone_thread (id, phone, unread) values (pg_temp.i('fa04'), '+14165550196', 1), (pg_temp.i('fa07'), '+14165550198', 1);
 insert into app.phone_message (id, thread_id, direction, at, body) values ('ag-m9', pg_temp.i('fa04'), 'in', now(), 'When is my run?');
 insert into app.incident (id, kind, body) values (pg_temp.i('fa05'), 'missed_doors', 'Two streets were missed.');
+insert into app.todo (id, title, kind, role, source, subject_id) values (pg_temp.i('fa08'), 'Reply', 'lead_reply', 'sales', 'auto', pg_temp.i('c002'));
 create temp table way (n serial, role text, reads text[], id uuid, tool text, args jsonb);
 insert into way (role, reads, id, tool, args) values
+  ('ops', '{lead,facts}', pg_temp.i('a010'), 'lead_email', '{"body": "Thanks for asking about delivery work. Which days of the week suit you?"}'), ('ops', '{lead,facts}', pg_temp.i('a010'), 'lead_text', '{"body": "Thanks for asking about delivery work. Which days of the week suit you?"}'),
+  ('support', '{chat,facts}', pg_temp.i('fa06'), 'chat_reply', '{"body": "Please upload it on your request page."}'), ('support', '{chat}', pg_temp.i('fa06'), 'chat_close', '{}'),
+  ('support', '{text_thread,facts}', pg_temp.i('fa07'), 'text_reply', '{"body": "Thanks for your text. Open your request page for the day of your run."}'),
+  ('support', '{booking,facts}', pg_temp.i('b011'), 'booking_email', '{"body": "Please check your request page for the results of your run."}'), ('support', '{booking}', pg_temp.i('b011'), 'booking_note', '{"note": "Asked about the results."}'),
+  ('support', '{}', null, 'incident_add', '{"kind": "missed_doors", "body": "They say one building was missed."}'), ('support', '{}', null, 'todo_add', '{"title": "Operations: check the count of the run"}'),
+  ('growth', '{social_post}', pg_temp.i('a00f'), 'social_draft', '{"words": "A door hanger stays on the door until somebody reads it. What should yours say first?"}'), ('growth', '{}', null, 'todo_add', '{"title": "Admin: new words for the page /areas"}'),
+  ('admin', '{todo}', pg_temp.i('fa08'), 'todo_close', '{}'), ('admin', '{bug_report}', pg_temp.i('a00e'), 'bug_note', '{"note": "Seen on the sample page with a narrow screen."}'),
   ('sales', '{lead,facts}', pg_temp.i('fa01'), 'lead_text', '{"body": "Thanks for your message. Which area would you like to reach?"}'),
   ('sales', '{chat,facts}', pg_temp.i('fa02'), 'chat_reply', '{"body": "We cover the areas on our site. Which one is yours?"}'), ('sales', '{chat}', pg_temp.i('fa02'), 'chat_close', '{}'),
   ('ops', '{chat,facts}', pg_temp.i('fa03'), 'chat_reply', '{"body": "Please upload it on your request page."}'), ('ops', '{chat}', pg_temp.i('fa03'), 'chat_close', '{}'),
@@ -484,18 +499,19 @@ declare v text := pg_temp.item(w.role, 'staff', null, 'Do it', null, test.id('st
 begin
   if w.tool = 'incident_resolve' then perform pg_temp.call(w.role, v, 'incident', jsonb_build_object('id', w.id)); end if;
   foreach r in array w.reads loop perform pg_temp.call(w.role, v, r, case when r = 'facts' then '{}' else jsonb_build_object('id', w.id) end); end loop;
-  return case when w.role = 'admin' then pg_temp.call(w.role, v, w.tool, a) ->> 'message' else pg_temp.does(w.role, v, w.tool, a) end;
+  return case when w.role = 'admin' and (select coalesce(t.preview, true) from app.agent_tool t where t.role = 'admin' and t.tool = w.tool) then pg_temp.call(w.role, v, w.tool, a) ->> 'message' else pg_temp.does(w.role, v, w.tool, a) end;
 end $$;
+update app.agent_role set enabled = true where role = 'support';
 create temp table way_out as select w.n, w.role, w.tool, pg_temp.way(w) as said from way w order by w.n;
 select test.ok(role || ' can use ' || tool, said ~ '^(done$|Nothing changed yet)', said) from way_out order by n;
 -- every tool that writes has passed the whole way in this file: read, preview, confirm
-select test.eq('each tool that writes passed the whole way', (select string_agg(distinct t.tool, ' ' order by t.tool) from app.agent_tool t where t.call like '%\_do' and t.role <> 'admin'
+select test.eq('each tool that writes passed the whole way', (select string_agg(distinct t.tool, ' ' order by t.tool) from app.agent_tool t where t.call like '%\_do' and not coalesce(t.preview, t.role = 'admin')
   and not exists (select 1 from app.agent_call c join app.agent_item i on i.id = c.item_id where i.role = t.role and c.tool = t.tool and c.state = 'done')), null);
-select test.eq('and each one of the Admin agent its preview', (select string_agg(distinct t.tool, ' ' order by t.tool) from app.agent_tool t where t.call like '%\_do' and t.role = 'admin'
+select test.eq('and each decision of an Admin its preview', (select string_agg(distinct t.tool, ' ' order by t.tool) from app.agent_tool t where t.call like '%\_do' and t.role = 'admin' and coalesce(t.preview, true)
   and not exists (select 1 from app.agent_call c join app.agent_item i on i.id = c.item_id where i.role = 'admin' and c.tool = t.tool and c.state = 'preview')), null);
 
 -- ---------------------------------------------------------------- the Agents page
-select test.eq('an Admin sees every agent', (select jsonb_array_length(app.agent_overview(test.id('staff:ag_adm')) -> 'roles')), 4);
+select test.eq('an Admin sees every agent', (select jsonb_array_length(app.agent_overview(test.id('staff:ag_adm')) -> 'roles')), 5);
 select test.eq('Sales asks its own agent', app.agent_desk_do(test.id('staff:ag_sal'), 'ask', '{"role": "sales", "title": "Check AR-AG001"}') ->> 'ok', 'true');
 select test.throws('and no other', $$select app.agent_desk_do(test.id('staff:ag_sal'), 'ask', '{"role": "finance", "title": "Check AR-AG001"}')$$, 'your own role');
 select test.throws('only an Admin switches an agent', $$select app.agent_desk_do(test.id('staff:ag_sal'), 'switch', '{"role": "sales", "on": false}')$$, 'administrators');
@@ -530,6 +546,7 @@ select test.eq('the list says before the press what an undo does', (select strin
 select test.ok('and changes of the agents are put back', (select count(*) from undone where said = 'undone') > 0);
 
 delete from app.agent_item;
+delete from app.social_plan_post where id = pg_temp.i('a00f');
 delete from app.payment_dispute where dispute_id = 'dp_sample';
 delete from app.bank_line where id = pg_temp.i('a00b');
 update app.chat_conversation set status = 'closed', closed_at = now() where id in (pg_temp.i('a003'), pg_temp.i('b003'));
