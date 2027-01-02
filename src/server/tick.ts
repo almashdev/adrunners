@@ -26,6 +26,7 @@ import { sendNotifyDigests } from './choices';
 import { sendDraftReminders } from './request-draft';
 import { sendGreetings } from './greetings';
 import { runNotes } from './notes';
+import { sendOutreach } from './recruit';
 import { waitlistTick } from './waitlist';
 import { domainsTick, plansTick } from './staff-pages';
 
@@ -36,6 +37,7 @@ const jobs: Job[] = [
   { name: 'notices', every: 1, run: () => sendNotices() },
   // before the outbox: a greeting held back yesterday is dropped before mail goes out (0140)
   { name: 'greetings', every: 1, run: () => sendGreetings() },
+  { name: 'recruit', every: 10, run: () => sendOutreach() },   // approved outreach, a few a day, off until an Admin switches it on (0207)
   { name: 'outbox', every: 1, run: () => sendDue() },
   { name: 'bank_receipts', every: 1, run: () => matchEtransfers() },   // the bank's e-Transfer emails and what each one pays (0184)
   { name: 'waitlist', every: 1, run: () => waitlistTick() },
@@ -75,6 +77,7 @@ const jobs: Job[] = [
   { name: 'change_offers', every: 15, run: () => rpc('job_change_offers') },
   { name: 'lead_alerts', every: 5, run: () => rpc('lead_alerts') },
   { name: 'distributor_news', every: 30, run: async () => mailFrom((await rpc<{ mail: unknown }>('distributor_news')).mail) },
+  { name: 'distributor_documents', dailyAt: '08:20', run: async () => mailFrom((await rpc<{ mail: unknown }>('job_distributor_docs')).mail) },   // documents close to their end date (0206)
   { name: 'distributor_week', dailyAt: '08:30', weekdays: [1], run: async () => mailFrom((await rpc<{ mail: unknown }>('job_distributor_week')).mail) },
   { name: 'booking_followups', dailyAt: '09:30', run: () => rpc('job_booking_followups') },
   { name: 'promo_balance', dailyAt: '09:35', run: () => rpc('job_promo_balance') },

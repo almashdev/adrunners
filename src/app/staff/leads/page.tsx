@@ -10,6 +10,7 @@ import { Live } from '@/features/staff/Live'
 import { Badge, Empty, Records, STATUS_WORD, Title, when } from '@/features/staff/ui'
 import { door, requireStaff } from '@/server/staff'
 import { CallButton } from '@/features/staff/CallButton'
+import { CallFirst, NoCall, type CallFirstState } from '@/features/staff/CallFirst'
 import { callResult, addLeadAddress, emailLead } from '@/server/actions/staff'
 import { LeadEmailBox } from '@almash/kit/ui/lead-email-box'
 import '@almash/kit/ui/lead-email.css'
@@ -20,7 +21,7 @@ import { LeadDashboard } from '@almash/kit/lead-dashboard/view'
 import { rangeOf, type LeadDashboardData } from '@almash/kit/lead-dashboard'
 import '@almash/kit/lead-dashboard/lead-dashboard.css'
 
-interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number }
+interface Lead { wants?: string | null; follow_up_at?: string | null; areas?: Array<{ slug: string; name: string }> | null; source_label?: string | null; repeat_of?: string | null; repeat_of_name?: string | null; id: string; created_at: string; status: string; kind: string; name: string | null; business_name: string | null; email: string | null; phone: string | null; message: string | null; path: string | null; owner: string | null; owner_id: string | null; booking_id: string | null; next: string[]; heat: number; why: string[]; repeats?: number; no_call: boolean; call_first: CallFirstState | null }
 const KIND: Record<string, string> = { contact: 'Contact form', estimate: 'Estimate', slot_request: 'Slot request', place_lead: 'Search page', unfinished: 'Unfinished form' }
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ view?: string; range?: string; call?: string; lead?: string }> }) {
@@ -36,6 +37,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   }
   const [rows, { line }] = await Promise.all([door<Lead[]>(staff, 'staff_read', 'leads'), door<{ line: string }>(staff, 'staff_read', 'calls')])
   const open = rows.filter((l) => l.heat > 0), spam = rows.filter((l) => l.status === 'spam'), closed = rows.filter((l) => l.heat <= 0 && l.status !== 'spam')
+  const first = (l: Lead) => mayMail && !!l.email && !!l.call_first   // the call comes before the email
   const card = (l: Lead) => (
     <li key={l.id} id={`lead-${l.id}`} data-testid="lead-row" className="scroll-mt-20 rounded-xl border border-border bg-white p-4 target:border-brand-dark">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -53,14 +55,14 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           <label className="block font-semibold" htmlFor={`no-${l.id}`}>Reason (they read this, you can leave it empty)</label><input id={`no-${l.id}`} name="reason" maxLength={500} className={sinput} /></Act></details></div>}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {l.booking_id && <Link className={sbtn} href={`/staff/bookings/${l.booking_id}`}>Open the request</Link>}
-        {l.phone && l.owner_id && <CallButton kind="lead" id={l.id} className={sbtn2} />}
+        {l.phone && l.owner_id && !l.no_call && !first(l) && <CallButton kind="lead" id={l.id} className={sbtn2} />}
         {l.phone && line && staff.role !== 'finance' && <Link className={sbtn2} href={`/staff/phone?to=${encodeURIComponent(l.phone)}`}>Text</Link>}
         {l.email && !mayMail && <a className={sbtn2} href={`mailto:${l.email}`}>Email</a>}
         {l.email && ['new', 'contacted'].includes(l.status) && (staff.role === 'admin' || staff.role === (l.wants === 'deliver' ? 'ops' : 'sales')) && <Act action="call_link_send" hidden={{ id: l.id }} label="Email the link to book a call" quiet />}
-        {!l.owner && staff.role !== 'finance' && <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}
+        {!l.owner && staff.role !== 'finance' && !first(l) && <Act action="lead_take" hidden={{ id: l.id }} label="Take it" quiet />}
       </div>
-      {mayMail && (l.email || ['new', 'contacted'].includes(l.status)) && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} add={addLeadAddress.bind(null, l.id)} send={emailLead.bind(null, l.id)} /></div>}
-      {l.phone && ['new', 'contacted'].includes(l.status) && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">After the call: say how it went</summary><CallResult id={l.id} act={callResult} /></details>}
+      {first(l) ? <CallFirst s={l.call_first!} /> : mayMail && (l.email || ['new', 'contacted'].includes(l.status)) && <div className="mt-2 text-sm"><LeadEmailBox to={l.email} add={addLeadAddress.bind(null, l.id)} send={emailLead.bind(null, l.id)} /></div>}
+      {l.phone && !l.no_call && !first(l) && ['new', 'contacted'].includes(l.status) && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">After the call: say how it went</summary><CallResult id={l.id} act={callResult} /></details>}
       {l.areas && !l.wants && mayMail && <details className="mt-2"><summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-brand-dark">Make an offer</summary>
         <Act action="lead_request" hidden={{ id: l.id }} label="Start the request" className="space-y-2 text-sm"><label className="block font-semibold" htmlFor={`area-${l.id}`}>Area</label>
           <select id={`area-${l.id}`} name="area" required defaultValue="" className={sinput}><option value="" disabled>Pick an area</option>{l.areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
@@ -69,6 +71,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <dl className="grid gap-2 text-sm sm:grid-cols-2">{([['Email', l.email], ['Phone', l.phone], ['Owner', l.owner ?? 'Nobody yet'], ['Came from', l.source_label ?? l.path]] as Array<[string, string | null | undefined]>).filter((f) => f[1]).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold text-mid">{k}</dt><dd className="break-words text-black">{v}</dd></div>)}</dl>
         {l.message && l.message.length > 180 && <p className="mt-2 whitespace-pre-wrap text-sm text-black">{l.message}</p>}
         {l.repeat_of && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-amber-900">Repeat of {l.repeat_of_name ?? 'an open lead'}{staff.role !== 'finance' && <Act action="lead_merge" hidden={{ id: l.id }} label="Merge" quiet />}</div>}
+        {l.phone && !first(l) && mayMail && ['new', 'contacted'].includes(l.status) && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">{l.no_call && <span className="font-semibold text-black">They asked us not to call.</span>}<NoCall id={l.id} on={!l.no_call} /></div>}
         {l.next.length > 0 && staff.role !== 'finance' && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-mid">Mark as</span>{l.next.map((to) => <Act key={to} action="lead_status" hidden={{ id: l.id, to }} label={to === 'new' ? 'Not spam' : STATUS_WORD[to] ?? to} quiet />)}</div>}
       </details>
     </li>)

@@ -41,3 +41,25 @@ export async function sendPrint(token: string, what: string, fields: Record<stri
     return j?.ok ? null : j?.error ?? 'That did not save. Try again.';
   } catch { return 'No connection. Check your signal and try again.'; }
 }
+
+const link = (token: string) => ({ ...BUILD_HEADERS, 'x-partner-link': token });
+/** One document of a distributor to us. The link goes in a header, never in the address. The words of a refusal, or null when it was saved. */
+export async function sendDocument(token: string, kind: string, ends: string, f: { uri: string; name: string; type: string }): Promise<string | null> {
+  const body = new FormData();
+  body.append('file', { uri: f.uri, name: f.name, type: f.type } as unknown as Blob);
+  try {
+    const r = await fetch(`${API_BASE}/partner/distributor/document?kind=${encodeURIComponent(kind)}&ends_on=${encodeURIComponent(ends)}`, { method: 'POST', headers: link(token), body });
+    const j = (await r.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    return j?.ok ? null : j?.error ?? 'That did not send. Try again.';
+  } catch { return 'No connection. Check your signal and try again.'; }
+}
+/** Open a document this distributor sent, in the phone's own viewer. */
+export async function openDocumentSent(token: string, id: string, pdf: boolean): Promise<string | null> {
+  try {
+    const d = await FileSystem.downloadAsync(`${API_BASE}/partner/distributor/document/${id}/file`, `${FileSystem.cacheDirectory}document.${pdf ? 'pdf' : 'jpg'}`, { headers: link(token) });
+    if (d.status !== 200) return 'That file could not be opened. Try again.';
+    if (!(await Sharing.isAvailableAsync())) return 'This phone cannot open the file from here.';
+    await Sharing.shareAsync(d.uri, { mimeType: pdf ? 'application/pdf' : 'image/jpeg', dialogTitle: 'Open the document' });
+    return null;
+  } catch { return 'No connection. Check your signal and try again.'; }
+}

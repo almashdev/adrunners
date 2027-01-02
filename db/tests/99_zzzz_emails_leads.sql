@@ -67,6 +67,7 @@ select test.throws('a booked slot is not declined', format('select pg_temp.d(''s
 select pg_temp.mk('lq'), pg_temp.mk('ln');
 -- by phone only: the agents leave a test address alone
 insert into app.lead (id, name, phone, source, kind, created_at) select test.id('el:lead' || x), 'Lena ' || x, '+14165550177', 'website', 'slot_request', now() - interval '2 hours' from unnest(array['lq', 'ln']) x;
+update app.lead set no_call = true where id in (test.id('el:leadlq'), test.id('el:leadln')); -- so the question may go without a call first (0205)
 update app.slot_booking b set lead_id = test.id('el:lead' || x) from unnest(array['lq', 'ln']) x where b.id = test.id('el:' || x);
 create function pg_temp.waits() returns text language sql as $$ select (select count(*) from jsonb_array_elements(app.unanswered_list() -> 'rows') r where r ->> 'id' in (test.id('el:leadlq')::text, test.id('el:leadln')::text)) || ' ' || (select count(*) from app._agent_inbox() i where i::text ~ (test.id('el:leadlq') || '|' || test.id('el:leadln') || '|' || test.id('el:lq') || '|' || test.id('el:ln'))) $$;
 select test.eq('both wait', pg_temp.waits(), '2 2');

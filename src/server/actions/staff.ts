@@ -37,7 +37,8 @@ export async function callResult(form: FormData): Promise<void> {
   const p = callTap(form), staff = p && await currentStaff();
   if (!p) return;
   const r = staff ? await runAct(staff, 'lead_outcome', { has: (k) => k in p, get: (k) => p[k] }) : { ok: false };
-  redirect(`/staff/leads${r.ok ? '' : '?call=no'}#lead-${p.id}`);
+  const back = /^\/staff\/(bookings|advertisers)\/[0-9a-f-]{36}(\?tab=money)?$/.exec(String(form.get('back') ?? ''))?.[0];
+  redirect(back && r.ok ? back : `/staff/leads${r.ok ? '' : '?call=no'}#lead-${p.id}`);
 }
 
 /** Call on the shared line (r44 port, kit 0.1.4): the call is placed in the Almash hub's browser phone from the shared

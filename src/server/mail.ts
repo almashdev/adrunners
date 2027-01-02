@@ -19,7 +19,7 @@ const isMail = (m: unknown): m is Mail => !!m && typeof m === 'object' && typeof
 export function mailVars(m: Pick<Mail, 'code' | 'vars'>, origin: string, own: string | null = origin): Record<string, string | undefined> {
   const v = m.vars, token = str(v.token), code = str(v.code), day = (k: string) => (str(v[k]) && /^\d{4}-\d{2}-\d{2}$/.test(String(v[k])) ? longDate(String(v[k])) : undefined);
   const cents = (k: string) => (typeof v[k] === 'number' ? dollarsCents(v[k]) : undefined);
-  const path = str(v.path), page = path?.startsWith('/') ? `${origin}${path}` : token ? `${origin}${m.code.startsWith('printer_') ? '/print-job/' : (m.code.startsWith('distributor_route_') || m.code === 'distributor_first_live') ? '/my-routes/' : m.code.startsWith('distributor_') ? '/my-statement/' : '/my-partner/'}${token}` : undefined;
+  const path = str(v.path), page = path?.startsWith('/') ? `${origin}${path}` : token ? `${origin}${m.code.startsWith('printer_') ? '/print-job/' : (m.code.startsWith('distributor_route_') || m.code === 'distributor_first_live') ? '/my-routes/' : m.code.startsWith('distributor_') ? '/my-statement/' : '/my-partner/'}${token}${m.code.startsWith('distributor_document_') ? '#documents' : ''}` : undefined;
   return {
     name: str(v.name), business: str(v.business), items: str(v.items), code, message: str(v.message), rate: str(v.rate), reason: str(v.reason), action: str(v.action), why: str(v.why), time: str(v.time),
     amount: typeof v.amount_cents === 'number' ? dollarsCents(v.amount_cents) : undefined, paid_on: day('paid_on'), method: METHOD[str(v.method) ?? ''],

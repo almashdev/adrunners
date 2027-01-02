@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew'
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the id is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-supply', date: '2027-01-02', summary: 'Call first, documents of distributors, and a list to find new ones.',
+    items: [
+      'Sales: a lead who left a phone number gets a call before the first email or quote. The page shows the button for the missing step. Somebody who waits for an answer never waits for a call.',
+      'Operations and Admins: distributors send insurance and forms from their page or the app. Open the distributor, then approve the document or send it back.',
+      'Operations and Admins: Outreach, under Runs, is the list of people and companies who could deliver or refer others.',
+      'Admins: outreach messages wait for your approval, and sending is off until you switch it on.'
+     ] },
+    ] },
   { release: 'p2027-01-02-invoices-gift-cards', date: '2027-01-02', summary: 'Bill anyone with an invoice, and gift cards are ready to be turned on.',
     items: [
       'Finance and Admins: open Invoices to bill any person or company, a partner too. Write the lines, and they get an email with a page to pay it.',
@@ -10,7 +18,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Finance and Admins: Gift cards lists each card that was sold, what is left on it and what we owe on all of them.',
       'Admins: gift cards are off. Turn them on under Settings, Payments, when you want to sell them.'
      ] },
-    ] },
+     ] },
   { release: 'p2027-01-02-booked-calls', date: '2027-01-02', summary: 'People pick when you call them, and it lands in your calendar.',
     items: [
       'Sales and Admins: booked calls stand at the top of Texts and calls, with an alert, a To do and a calendar entry. Press Email the link to book a call on a lead to send yours.',

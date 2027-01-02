@@ -42,3 +42,17 @@ export const distributorTitle = (name: string): string => `Statement for ${name}
 export const distributorLead = (rateCents: number): string => `Your rate: ${dollarsCents(rateCents)} per 1,000 doors. Each drop keeps the rate it was recorded at.`
 export const bankOnFile = (b: { holder: string; last4: string; verified: boolean }): string =>
   `On file: ${b.holder}, account ending ${b.last4}. ${b.verified ? 'Confirmed.' : 'We will call you to confirm it.'}`
+
+/** The documents of a distributor (0206, app.distributor_docs): what may be sent, and each one sent with where it stands. */
+export interface DocKind { id: string; name: string; hint: string | null; needs_end: boolean; active?: boolean }
+export interface DistributorDoc { id: string; kind: string; needs_end: boolean; status: string; ends_on: string | null; ended: boolean; reason: string | null; created_at: string; pdf: boolean; decided_at?: string | null; decided_by?: string | null; opened?: number }
+export interface DistributorDocs { kinds: DocKind[]; docs: DistributorDoc[] }
+export const DOCUMENT_COPY = {
+  heading: 'Your documents',
+  intro: 'Send us a document we asked for, as a PDF or a clear photo. Only Operations and our Admins open it. Cover ID numbers first: we do not need them.',
+  none: 'Nothing sent yet.',
+  kind: 'Which document', ends: 'The day it ends', file: 'The file (PDF, PNG or JPEG, up to 15 MB)', send: 'Send the document', sent: 'Sent. We check it and write to you.'
+} as const
+/** Where one document stands, in the distributor's words. */
+export const documentState = (d: Pick<DistributorDoc, 'status' | 'ends_on' | 'ended' | 'reason'>, date: (d: string) => string): string =>
+  d.status === 'waiting' ? 'We are checking it' : d.status === 'returned' ? `Send it again: ${d.reason ?? ''}` : d.ends_on ? (d.ended ? `Ended on ${date(d.ends_on)}. Send the new one.` : `Approved, good until ${date(d.ends_on)}`) : 'Approved'

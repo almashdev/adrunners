@@ -41,7 +41,7 @@ export const RULES: readonly string[] = [
   'Stay on the walkway. Skip the door if there is a loose dog or it does not feel safe.'
 ]
 export const RULES_DONE = 'I skipped every door with a no flyers or no junk mail sign.'
-export const PORTAL = { tag: 'Your routes', none: 'No routes right now. We email you when there is one for you.', statement: 'Your pay statement', expired: 'This link has expired. Ask us for a new one.' }
+export const PORTAL = { tag: 'Your routes', none: 'No routes right now. We email you when there is one for you.', statement: 'Your pay statement and documents', expired: 'This link has expired. Ask us for a new one.' }
 
 /** The money first: the same three amounts as on the statement. */
 export const moneyTiles = (m: MyRoutes['money']): Array<{ label: string; value: string }> =>
