@@ -43,3 +43,6 @@ select test.ok('the approved post left the queue', not exists (select 1 from jso
 select test.throws('a refund is decided in the portal', $$select app.internal_approval_decide(test.id('staff:hubowner'), 'refund:' || gen_random_uuid(), true, null)$$, 'portal');
 select test.ok('a hub read is not an audit row', (app.hub_door(test.id('staff:hubowner'), 'staff_read', 'social', '{}') ->> 'audit_id') is null);
 select test.ok('a hub door write is audited with via hub', (app.hub_door(test.id('staff:hubowner'), 'staff_do', 'social_act', '{"what": "plan"}', 'req-1') ->> 'audit_id') is not null);
+
+-- 0192: pages the hub could not show yet
+select test.eq('the hub lists the pages of 0192', (select count(*)::int from app.hub_door_allow where call like '%\_read' and name in ('distributors', 'incidents', 'reviews', 'tips')), 4);
