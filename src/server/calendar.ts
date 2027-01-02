@@ -4,7 +4,7 @@ import { setting, type SiteData } from '@/lib/site-types';
 import { rpc } from './db';
 
 // The one place that makes a calendar file: a booked call, a confirmed run day and a route day. The email of the moment carries
-// it, so there is no second email. The database keeps what each calendar shows (app.calendar_next, 0191), so a change updates the
+// it, so there is no second email. The database keeps what each calendar shows (app.calendar_next, 0203), so a change updates the
 // same entry and a cancellation takes it away. The kit writes the file (@almash/kit/calendar); it has no whole-day events and always
 // asks for an answer, so those lines are changed here until it does.
 

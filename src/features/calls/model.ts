@@ -1,4 +1,4 @@
-// A call people book themselves (0191): what the private page reads, and the free times by day. Pure.
+// A call people book themselves (0203): what the private page reads, and the free times by day. Pure.
 import { isoDay } from '@almash/kit/time'
 export interface CallPage { kind: 'advertiser' | 'distributor'; name: string; number: string | null; open: boolean; phone_end: string; minutes: number; call: { id: string; starts_at: string; ends_at: string; about: string | null } | null; slots: string[] }
 export const CALL_TOKEN = /^[0-9a-f]{64}$/

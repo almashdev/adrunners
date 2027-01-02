@@ -53,7 +53,7 @@ export const CATALOGUE = {
     build: (v) => ({ subject: 'We got your message', preheader: `Thanks for writing to AdRunners. ${req(v, 'reply_promise')}`, heading: `Thanks, ${req(v, 'name').split(' ')[0] || 'there'}. We got your message.`,
       blocks: [{ p: `A person on our team will reply to you. ${req(v, 'reply_promise')}` }, { p: 'If it is urgent, reply to this email and it reaches us directly.' }, ...(v.call_url ? [{ p: 'Would you rather talk? Pick a time that suits you, and we call you.' }, { button: { label: 'Pick a time for a call', url: v.call_url } }] : [])] })
   },
-  // calls people book themselves (0191): the readers are advertisers and people who want to deliver, so the words fit both
+  // calls people book themselves (0203): the readers are advertisers and people who want to deliver, so the words fit both
   call_link: {
     trigger: 'Sales or Operations send a lead the link to pick a time for a call', to: 'account', category: 'transactional', why: WHY_CALL,
     sample: { name: 'Sam Sample', url: 'https://adrunners.ca/call/sample' },
