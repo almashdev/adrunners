@@ -113,4 +113,4 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
 -- a read-only role may ask too: it changes nothing but the log
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $o$'release_seen_mark', 'alert_read',$o$, $n$'release_seen_mark', 'phone_show', 'alert_read',$n$);
 revoke all on function app._phone_mine(uuid, text, text, uuid), app._phone_hides(uuid), app._phone_for(uuid, text, uuid, text), app._me(), app._inbox_phones(uuid, jsonb), app.phone_show(jsonb, uuid) from public, anon, authenticated, service_role;
-update app.schema_marker set version = 214, applied_at = now();
+update app.schema_marker set version = 216, applied_at = now();

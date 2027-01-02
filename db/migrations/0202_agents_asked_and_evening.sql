@@ -61,4 +61,4 @@ select pg_temp.patch_fn('app._agent_follow_watch(timestamptz)'::regprocedure, $o
        and app._agent_writes_first(i.role, i.source, i.source_ref, i.kind) and exists (select 1 from app.agent_call c where c.item_id = i.id and c.state = 'refused' and c.answer like 'It is evening.%')
        and not exists (select 1 from app.agent_call c where c.item_id = i.id and c.sent);$n$);
 
-update app.schema_marker set version = 200, applied_at = now();
+update app.schema_marker set version = 202, applied_at = now();

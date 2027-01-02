@@ -125,4 +125,4 @@ select pg_temp.patch_fn('app.staff_leads()'::regprocedure, $o$'no_call', l.no_ca
 select pg_temp.patch_fn('app.staff_bookings(jsonb)'::regprocedure, $o$'number', b.number,$o$, $n$'number', b.number, 'is_test', b.is_test,$n$);
 select pg_temp.patch_fn('app.staff_booking(jsonb)'::regprocedure, $o$'number', b.number,$o$, $n$'number', b.number, 'is_test', b.is_test,$n$);
 
-update app.schema_marker set version = 205, applied_at = now();
+update app.schema_marker set version = 207, applied_at = now();

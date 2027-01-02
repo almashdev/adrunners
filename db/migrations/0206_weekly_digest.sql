@@ -38,4 +38,4 @@ update app.setting set label = 'Each staff member gets a morning email of what w
 insert into app.email_life (code, hours) values ('staff_digest_weekly', 24);
 insert into app.admin_email_rule (template, mode, label) values ('staff_digest_weekly', 'now', 'The summary of the week');
 
-update app.schema_marker set version = 204, applied_at = now();
+update app.schema_marker set version = 206, applied_at = now();

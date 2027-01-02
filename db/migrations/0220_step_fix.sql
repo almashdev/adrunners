@@ -94,4 +94,4 @@ select pg_temp.patch_fn('app.notify_class(text)'::regprocedure, $o$'advertiser_p
 select pg_temp.patch_fn('app.push_words(text)'::regprocedure, $o$    else 'An update on your slot'$o$, $n$    when 'advertiser_step_corrected' then 'We corrected a step of your slot'
     else 'An update on your slot'$n$);
 
-update app.schema_marker set version = 218, applied_at = now();
+update app.schema_marker set version = 220, applied_at = now();

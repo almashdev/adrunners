@@ -23,4 +23,4 @@ select pg_temp.patch_fn('app.route_photo_add(text,jsonb)'::regprocedure, $o$p ->
   on conflict$n$);
 select pg_temp.patch_fn('app.route_view(jsonb)'::regprocedure, $o$'seen_before', exists$o$, $n$'picked', f.picked, 'seen_before', exists$n$);
 
-update app.schema_marker set version = 216, applied_at = now();
+update app.schema_marker set version = 218, applied_at = now();

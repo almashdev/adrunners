@@ -52,4 +52,4 @@ select pg_temp.patch_fn('app.inbox_mail_in(jsonb)'::regprocedure, $o$  if not v_
   perform set_config('app.mail_writer', '', true);
   if not v_machine then perform app.recruit_replied($n$);
 
-update app.schema_marker set version = 201, applied_at = now();
+update app.schema_marker set version = 203, applied_at = now();

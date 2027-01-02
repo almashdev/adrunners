@@ -38,4 +38,4 @@ select pg_temp.patch_fn('app.site_data()'::regprocedure, $o$jsonb_build_object('
       'reward_tiers', (select coalesce(jsonb_agg(jsonb_build_array(s.n, s.bp) order by s.n), '[]') from app.saving_steps('reward_tiers') s),
       'own_address',$n$);
 
-update app.schema_marker set version = 206, applied_at = now();
+update app.schema_marker set version = 208, applied_at = now();

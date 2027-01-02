@@ -226,4 +226,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
     when 'ops_do:outreach_act' then return app.outreach_act(p, p_staff, v_owner or v_role = 'admin');
     when 'admin_do:distributor_first'$n$);
 
-update app.schema_marker set version = 199, applied_at = now();
+update app.schema_marker set version = 201, applied_at = now();

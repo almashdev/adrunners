@@ -214,4 +214,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
     when 'ops_do:distributor_doc_kind_save' then return app.distributor_doc_kind_save(p);
     when 'admin_do:distributor_first'$n$);
 
-update app.schema_marker set version = 198, applied_at = now();
+update app.schema_marker set version = 200, applied_at = now();

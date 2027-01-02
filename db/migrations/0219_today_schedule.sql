@@ -32,4 +32,4 @@ create function app.day_schedule(p_today date default app.today()) returns jsonb
 revoke all on function app.day_schedule(date) from public, anon, authenticated;
 select pg_temp.patch_fn('app.staff_desk(uuid,text)'::regprocedure, $o$'next', v_next, 'more',$o$, $n$'days', case when v_ops then app.day_schedule(v_today) end, 'next', v_next, 'more',$n$);
 
-update app.schema_marker set version = 217, applied_at = now();
+update app.schema_marker set version = 219, applied_at = now();

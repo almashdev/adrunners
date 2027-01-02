@@ -377,4 +377,4 @@ revoke all on function app.call_when(timestamptz), app._call_who(text), app.call
 grant execute on function app.call_link(uuid), app.call_page(text), app.call_book(text, jsonb), app.call_cancel(text), app.job_call_reminders(timestamptz), app.calendar_next(jsonb),
   app.email_queue(text, text, text, text, text, text, text, text, jsonb) to service_role;
 
-update app.schema_marker set version = 195, applied_at = now();
+update app.schema_marker set version = 197, applied_at = now();

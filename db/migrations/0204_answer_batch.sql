@@ -45,4 +45,4 @@ select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure,
       if v_role not in ('admin', 'sales', 'ops') and not v_owner then raise exception 'This is for Sales, Operations and administrators.' using errcode = '42501'; end if;
       return app.answer_batch(p_staff);$n$);
 
-update app.schema_marker set version = 202, applied_at = now();
+update app.schema_marker set version = 204, applied_at = now();

@@ -162,4 +162,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
       return case p_name when 'statements' then app.statements_view(p) else app.statement_approve(p, p_staff) end;
     when 'admin_do:distributor_payout_paid'$n$);
 
-update app.schema_marker set version = 207, applied_at = now();
+update app.schema_marker set version = 209, applied_at = now();

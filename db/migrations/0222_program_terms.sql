@@ -156,4 +156,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
     when 'admin_do:program_terms_publish' then return app.program_terms_publish(p, p_staff);
     when 'ops_do:incident_step' then$n$);
 
-update app.schema_marker set version = 220, applied_at = now();
+update app.schema_marker set version = 222, applied_at = now();

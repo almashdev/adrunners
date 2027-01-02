@@ -87,4 +87,4 @@ select pg_temp.patch_fn('app.staff_leads()'::regprocedure, $o$'owner_id', l.owne
 select pg_temp.patch_fn('app.staff_booking(jsonb)'::regprocedure, $o$'lead_id', b.lead_id,$o$, $n$'lead_id', b.lead_id, 'call_first', case when b.status in ('requested', 'quoted') then app.lead_call_first(b.lead_id, nullif(current_setting('app.staff_id', true), '')::uuid) end,$n$);
 select pg_temp.patch_fn('app.staff_advertiser(jsonb)'::regprocedure, $o$'person_only', a.person_only,$o$, $n$'person_only', a.person_only, 'call_first', app.lead_call_first(app._lead_of_mail('inbox:customer:' || a.id), nullif(current_setting('app.staff_id', true), '')::uuid),$n$);
 
-update app.schema_marker set version = 197, applied_at = now();
+update app.schema_marker set version = 199, applied_at = now();

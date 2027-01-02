@@ -806,4 +806,4 @@ do $$ declare f text; begin
 end $$;
 grant execute on function app.invoice_public(text), app.invoice_begin(jsonb), app.gift_begin(jsonb), app.gift_public(text), app.gift_cards_state(), app.gift_balance(text), app.gift_use(jsonb) to service_role;
 
-update app.schema_marker set version = 196, applied_at = now();
+update app.schema_marker set version = 198, applied_at = now();

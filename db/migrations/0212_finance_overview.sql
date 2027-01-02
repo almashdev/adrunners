@@ -50,4 +50,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
       return app.finance_overview();
     when 'admin_do:distributor_payout_paid'$n$);
 
-update app.schema_marker set version = 210, applied_at = now();
+update app.schema_marker set version = 212, applied_at = now();

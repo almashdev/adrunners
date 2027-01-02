@@ -262,4 +262,4 @@ select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$
         when 'expense_receipt_set' then app.expense_receipt_set(p) when 'expense_plan_end' then app.expense_plan_end(p) else app.expense_paid_back(p, p_staff) end;
     when 'admin_do:distributor_payout_paid'$n$);
 
-update app.schema_marker set version = 209, applied_at = now();
+update app.schema_marker set version = 211, applied_at = now();

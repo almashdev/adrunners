@@ -66,8 +66,7 @@
 
 /* the staff Today head (kit ui/today.css, almash REQ-159) in our colours: black head, logo blue for the main button and
    the tile edge, the darker blue for icons on white */
-.staff-main { --today-bg: var(--black); --today-accent: var(--brand); --today-accent-ink: var(--black); --today-tile: #ffffff; --today-tile-ink: var(--black);
-  --today-note: var(--mid); --today-mark: var(--brand-dark); --today-danger: #b91c1c; --today-radius: 0.75rem; --line: var(--border-color); --text-2: var(--mid); }
+.staff-main { --line: var(--border-color); --text-2: var(--mid); }
 
 /* very large screens (over about 2300 px): everything sized in rem grows with the screen, up to 1.5 times; a larger size the
    visitor chose in the browser wins (the kit's ui/tokens.css has the same rule) */
@@ -653,7 +652,7 @@ td a[href^='/staff/bookings/'] { white-space: nowrap; }
 
 /* ─── The staff pages (almash REQ-159) ────────────────────────────────────────────────────────────────────────────── */
 /* The dark head of Overview and its tiles (kit ui/today), in the logo's black and blue. */
-:root { --today-bg: var(--black); --today-accent: var(--brand); --today-accent-ink: var(--black); --today-tile-ink: var(--black); --today-note: var(--mid); --today-mark: var(--brand-dark); --today-danger: #b91c1c; --today-radius: 0.625rem; }
+:root { --today-bg: var(--black); --today-accent: var(--brand); --today-accent-ink: var(--black); --today-tile: #ffffff; --today-tile-ink: var(--black); --today-note: var(--mid); --today-mark: var(--brand-dark); --today-danger: #b91c1c; --today-radius: 0.75rem; }
 .today-hero__title, .today-tile__value { font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; }
 /* a role with three queues gets three wide tiles */
 @media (min-width: 48rem) { .today-hero__tiles:not(:has(> :nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -28,4 +28,4 @@ create function app.distributor_doc_open_need(p_id uuid) returns text language s
 revoke all on function app.distributor_forecast(app.distributor), app.distributor_doc_open_need(uuid) from public, anon, authenticated;
 select pg_temp.patch_fn('app.distributor_routes(text)'::regprocedure, $o$'name', d.name, 'today',$o$, $n$'forecast', app.distributor_forecast(d), 'document_need', app.distributor_doc_open_need(d.id), 'name', d.name, 'today',$n$);
 
-update app.schema_marker set version = 219, applied_at = now();
+update app.schema_marker set version = 221, applied_at = now();

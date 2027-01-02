@@ -169,4 +169,4 @@ select pg_temp.patch_fn('app.recruit_queue(uuid, integer, text, text, text, text
 revoke all on function app.run_news_open(), app.run_news_ask(jsonb), app.run_news_view(uuid), app.run_news_set(uuid, jsonb), app.run_news_items(app.run_news), app.run_news_may(app.run_news), app.run_news_due(timestamptz),
   app.run_news_queue(uuid, jsonb, text, text, text, text, timestamptz), app.email_said_no(text) from public, anon, authenticated, service_role;
 grant execute on function app.run_news_ask(jsonb), app.run_news_view(uuid), app.run_news_set(uuid, jsonb), app.run_news_due(timestamptz), app.run_news_queue(uuid, jsonb, text, text, text, text, timestamptz) to service_role;
-update app.schema_marker set version = 212, applied_at = now();
+update app.schema_marker set version = 214, applied_at = now();

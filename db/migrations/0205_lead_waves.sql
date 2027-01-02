@@ -193,4 +193,4 @@ begin
 end $$;
 grant execute on function app.lead_waves(timestamptz) to service_role;   -- the minute tick
 
-update app.schema_marker set version = 203, applied_at = now();
+update app.schema_marker set version = 205, applied_at = now();
